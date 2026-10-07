@@ -1,0 +1,30 @@
+{
+  "taskId": "A220-R20",
+  "kind": "Only failed role selected, no additional standard full",
+  "baseHead": "31a4d8acbecb98a95b8424450b21e857b6ed6e6f",
+  "startedAt": "2026-10-07T14:53:05.590600+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "full",
+    "--only",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "scripts": [
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "count": 1,
+  "targetedOnly": true,
+  "standardFullRunsUsed": 4,
+  "wrapperSha256": "65bfe941e8ebe80859ee557447d36cfd5165b3b7c0422098090d148df4fd8925",
+  "planSha256": "be48e5a9928d00f53a5e84aa35631d570160369244f00fc8fdd95db701325801",
+  "readinessSha256": "3f0da96856cdeb2bb0e2888a399e868caa2a3c7d23591182ef40bb091ff420c9",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-full-selected-1-de8989e829a10147-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-r20-selected-private-01",
+  "noAutomaticRetry": true,
+  "newStandardFull": false,
+  "authorization": "user_20261007_failed_and_unexecuted_delta_request"
+}

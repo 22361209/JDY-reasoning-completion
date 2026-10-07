@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "independentConcreteReviewAccepted": true,
+  "taskId": "A220-R20",
+  "runId": "0dfe0674eca745d3a8b398226fefd25d",
+  "baseHead": "31a4d8acbecb98a95b8424450b21e857b6ed6e6f",
+  "actualResultTier": "full-only-a220-document-role-regression",
+  "actualLatestPath": "verification/regression-tier-full-only-a220-document-role-regression-latest.json",
+  "originalExpectedLatestPath": "verification/regression-tier-full-selected-1-de8989e829a10147-latest.json",
+  "originalCloseNotExecuted": true,
+  "originalLauncherFailurePreserved": true,
+  "originalCloseWrapperSha256": "a1bac1b29f691c24a18a64bab994cedb7b9bc7c6830248e78205471bce31f011",
+  "assessmentWrapperSha256": "743a58683b7a507fbb254cfa388ecddba2e59f67f951688df3dd30fdfe3c21ca",
+  "readbackWrapperSha256": "48e797bc3be108af49f8e89316b1c1bdbf278693b195c26e2edfa971473d55f7",
+  "recoveredCompletionSha256": "a9568bcec77f3df1abc3a2e95da5296d55ad6da51eff2a9e03a83018c82ad83e",
+  "reviewPins": [
+    {
+      "path": "verification/a220-r20/selected-prep-01/recovered-closure-static-review.md",
+      "sha256": "8785c9cfc0271f406fcb7701dad645d83c3028f9765aeec347b7a20f2ba2e5a5"
+    }
+  ]
+}

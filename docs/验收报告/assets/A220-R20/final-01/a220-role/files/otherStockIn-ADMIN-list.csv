@@ -1,0 +1,2 @@
+﻿billNo,billDate,businessType,status,department,productCode,productName,warehouse,unit,netWeight,grossWeight,qty,unitCost,inCost,auditStatus,closeStatusLabel,frozenStatusLabel,voidStatus
+QTRK000006,2026-10-06,其他入库,草稿,岗位验收,A220-909a01c80c72f352-MAT,A220-909a01c80c72f352岗位物料,冲压区材料仓,PCS,,,1,1.00,1.00,未审核,未关闭,未冻结,未作废

@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "taskId": "A220-R20",
+  "sourceKeys": 1050,
+  "changed": [
+    "docs/12-当前批次验收清单.md",
+    "scripts/a220-document-role-regression.mjs",
+    "scripts/helpers/regression-child-process-guard.mjs",
+    "scripts/helpers/regression-preflight.mjs",
+    "scripts/regression-admin-credential-contract.mjs",
+    "scripts/regression-child-process-guard-contract.mjs"
+  ],
+  "unchanged": 1044,
+  "currentActualDirectGuardContractsPassed": true,
+  "productionAuthRunnerManifestUnchanged": true,
+  "priorBusinessPassedEntryCount": 171,
+  "notCurrentWholeSuiteOneRun": true,
+  "originalFullFailuresPreserved": true,
+  "roleStillPending": true,
+  "sharedGuardApplicability": "Reviewed exact A220 regular branch changed; other canonical headless-shell and entry authorization branches unchanged, original adversarial and real shell contracts passed. Do not call old guard-specific model expectations valid without separate audit."
+}

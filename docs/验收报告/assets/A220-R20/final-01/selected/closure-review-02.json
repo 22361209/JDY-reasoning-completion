@@ -1,0 +1,376 @@
+{
+  "taskId": "A220-R20",
+  "runId": "0dfe0674eca745d3a8b398226fefd25d",
+  "executionHead": "31a4d8acbecb98a95b8424450b21e857b6ed6e6f",
+  "parentSha256": "5b88487f34877b80754f1ba1a913443bc86859f1ba184477fb4d0eca7b825a60",
+  "targetedOnly": true,
+  "newStandardFull": false,
+  "standardFullRunsUsed": 4,
+  "exitCode": 0,
+  "elapsedSeconds": 1052.273053,
+  "allPassed": true,
+  "parentSafe": true,
+  "childClosureProven": true,
+  "safeToContinue": true,
+  "originalFourFullFailuresPreserved": true,
+  "originalLauncherFailurePreserved": true,
+  "originalCloseNotExecuted": true,
+  "plannedResultTierMismatchPreserved": true,
+  "actualResultTier": "full-only-a220-document-role-regression",
+  "closureAssessmentSha256": "743a58683b7a507fbb254cfa388ecddba2e59f67f951688df3dd30fdfe3c21ca",
+  "boundary": "Only failed role; all other unchanged business entries are prior source-applicable separate runs, guard diff directly tested. Original full FAIL records remain. Independent role visual review still required.",
+  "parentTenChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "sourcePinsUnchanged": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "executed": 1,
+  "passed": 1,
+  "unexecuted": [],
+  "selectedGatePassed": true,
+  "roleRun": "A220-909a01c80c72f352",
+  "roleResultPath": "verification/a220/roles/909a01c80c72f352/result.json",
+  "roleResultSha256": "1cd31aeb87703f2504252b94cacff9146d23197e4f99a3bef30104bf51fde0c2",
+  "roleSummaryBound": true,
+  "roleChecks": {
+    "ok": true,
+    "businessComplete": true,
+    "noFailures": true,
+    "knownWrites": true,
+    "recoveryHealthy": true,
+    "clientsClosed": true,
+    "ownedRolesRemoved": true,
+    "matrix28": true,
+    "cleanupCount": true,
+    "cleanupPhases": true,
+    "controllerClosure": true,
+    "originalStateProtected": true,
+    "artifactCounts": true,
+    "outputHashesBound": true
+  },
+  "roleClosureProven": true,
+  "roleArtifacts": [
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/matrix-salesOrder-RA.png",
+      "sha256": "89ce93448ee0c8e9becafa7e054bb564c2fe759b5a3a1242f1a7075d8315d2c3",
+      "bytes": 234820
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/sales-R.png",
+      "sha256": "e2f571104e8e077048f6d7504a82d2e631ea4fb4db235c5d34a9ffc9d5de6f8d",
+      "bytes": 108934
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/salesOrder-R-list.csv",
+      "sha256": "e8a23878d8d003d20dbc6f338e1a01d8a9834f1a7ab030305121cba6fb400998",
+      "bytes": 495
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/salesOrder-R-document.csv",
+      "sha256": "e49053a45cbd0d2b908300f226e1b75fd7d9d241c2cd9369b2549eccc928e2cc",
+      "bytes": 393
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/salesOrder-R-document-download.png",
+      "sha256": "6dbff16b50169ea835dc365ec0dbda46bbefddc07c8fedb00c3c6da1fc2342a4",
+      "bytes": 107231
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/sales-RC.png",
+      "sha256": "dd0384f0a107ae0ea47c603087d20808166a8fff23d5ee9ce0b9b5299fe335d3",
+      "bytes": 108617
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/salesOrder-RC-revoked.png",
+      "sha256": "e20617d3feb023394d3879047d5429ae57d78b7cc59fb557adb9c894eaf2847d",
+      "bytes": 48820
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/sales-RA.png",
+      "sha256": "1be7ac1ded0733134979e383883479e8981af72a00bca704c7cfc0f95ac545c9",
+      "bytes": 109477
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/sales-RV.png",
+      "sha256": "6ebccd965f06f868ea441f2b1f5da4a8ca69a49db355206ec16b0f2720763346",
+      "bytes": 111620
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/sales-RD.png",
+      "sha256": "d9f2e391f085aa69f40e7e8a90d5e9e1d8c18dccc452365f469886c94425a33f",
+      "bytes": 109802
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/sales-EMPTY.png",
+      "sha256": "5007df504e875efe2e13c24c0a1214d0df6cfdeff34dc01446b306c87b42492e",
+      "bytes": 62553
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/sales-ADMIN.png",
+      "sha256": "6c53fa49e5676116905008ca7758cdd8dc539227cd9225bea0980d1cf4339982",
+      "bytes": 108527
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/salesOrder-ADMIN-list.csv",
+      "sha256": "c50b8e20e01e7e9cc92fd5885b0770a58f11da55cc46a69bd42fd705d01ef34a",
+      "bytes": 488
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/salesOrder-ADMIN-document.csv",
+      "sha256": "936ef31e67b35ff48db19808f7e355e82ed0e3ed114d23a278239955b3f3c9df",
+      "bytes": 386
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/salesOrder-ADMIN-document-download.png",
+      "sha256": "dd56ae5d7fc35cc02f1d2c8cea05141e23372a4397a7d13f43435d5e3d9e8487",
+      "bytes": 106750
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/matrix-purchaseOrder-RA.png",
+      "sha256": "e29f9f5a09217569852a5a510b8e1a228b36ffde4dd1772bb9a534346080286f",
+      "bytes": 234692
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchase-R.png",
+      "sha256": "d69de43b03152b7a560bda952b17eebc1fcf298f56d045c1997d550fc38456ee",
+      "bytes": 132310
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchaseOrder-R-list.csv",
+      "sha256": "a17e6bf410676ca79b21cadeda6001125b18571200057be31f413c673efbfc8f",
+      "bytes": 464
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchaseOrder-R-document.csv",
+      "sha256": "71a7b6ef6770e9d945a2ad09ea1afaa71c8f0623552ee0075d19eaf168982eea",
+      "bytes": 399
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchaseOrder-R-document-download.png",
+      "sha256": "c285c9ef51d7bcee846432f68b5def897243c33445109c58586499ae6a950c50",
+      "bytes": 130538
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchase-RC.png",
+      "sha256": "d20e04d9d8d3610d51633716741a6ad2bcf6297a94d4ea7708ff0993d2942bd5",
+      "bytes": 132191
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchaseOrder-RC-revoked.png",
+      "sha256": "e3cdf4b2ee19bd5654d9d708d65e896a2b12626625c61d680e6ac4e0c5b6f67c",
+      "bytes": 48923
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchase-RA.png",
+      "sha256": "244edb9bf959f3be57325a6b176dc127b7cfbbf65bf55513c9fddbc3ca40e9dc",
+      "bytes": 132817
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchase-RV.png",
+      "sha256": "397ed0502283a978e89e49154bb4a088a5e9ed018256aaae4e2c0ba46025f814",
+      "bytes": 133561
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchase-RD.png",
+      "sha256": "eb1982ba0d949b26c1733c7576087e28bcd7c2f411657ab6d23d09c1c74d9635",
+      "bytes": 132925
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchase-EMPTY.png",
+      "sha256": "5007df504e875efe2e13c24c0a1214d0df6cfdeff34dc01446b306c87b42492e",
+      "bytes": 62553
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchase-ADMIN.png",
+      "sha256": "aa328cd0b233afdeea90d2c7b0f862ae7af892f8eb4a74136b8780a125a396ee",
+      "bytes": 132547
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchaseOrder-ADMIN-list.csv",
+      "sha256": "b10584eda1cd3158395e89eff312eaebed83c17500b787883c8c04e7fa40cbea",
+      "bytes": 464
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchaseOrder-ADMIN-document.csv",
+      "sha256": "c81c6b8d62b7a8728e11455ae84dbed24ebc288b79c003a6a3ecbbb4868a7bc4",
+      "bytes": 392
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/purchaseOrder-ADMIN-document-download.png",
+      "sha256": "6738c743470258c7690b588f0c0ef389b892b3ca17f34c290e634607a656841f",
+      "bytes": 130679
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/matrix-otherStockIn-RA.png",
+      "sha256": "002d2ca593e42bf8522fee062fa5ecdf1759e762ee306322695c70315308d4c8",
+      "bytes": 234445
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/inventory-R.png",
+      "sha256": "84b9db7cc6de92c75e0a8cb09bba0811fd6cdd703d6749878ad487e45a42d7cd",
+      "bytes": 99506
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/otherStockIn-R-list.csv",
+      "sha256": "007698d311f28a6bd63eea0c3f45a90bb2551569f1f1a87d3c17c2f18717d22a",
+      "bytes": 381
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/otherStockIn-R-document.csv",
+      "sha256": "d5a289d45809e54c8a868bcc0f20b446054450c751b719c394ea6c99d366de61",
+      "bytes": 385
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/otherStockIn-R-document-download.png",
+      "sha256": "d664f9991fb601747b629d346a8dbcaefc49f5e63dc7919babc0fa442074de1d",
+      "bytes": 97813
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/inventory-RC.png",
+      "sha256": "e5152fba164a75d36affdcb64f49b8bdd2a2feeba09066d1b38307500027cc3f",
+      "bytes": 99119
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/otherStockIn-RC-revoked.png",
+      "sha256": "895fa6336e61610f78cd602c128a9c1d84dc32d8eb0563221058c3dc195081fa",
+      "bytes": 49509
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/inventory-RA.png",
+      "sha256": "b22cada912d6d4cebec47ec9495de338e1c3fe82e96fa328c7d3c4b501d18a36",
+      "bytes": 99493
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/inventory-RV.png",
+      "sha256": "eeced6b375e86015f79deb4d58ec565a13ecbdad2e516904510cb8319dce324f",
+      "bytes": 99901
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/inventory-RD.png",
+      "sha256": "46ad0147545599221640dcd2e67c759cea96d37b34c6d0464d23c8c3f53a7133",
+      "bytes": 100414
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/inventory-EMPTY.png",
+      "sha256": "5007df504e875efe2e13c24c0a1214d0df6cfdeff34dc01446b306c87b42492e",
+      "bytes": 62553
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/inventory-ADMIN.png",
+      "sha256": "124b00c0adf2ae8471c0ab3baa98551db81b3df92d377f1cb0106f36e9a16bae",
+      "bytes": 99096
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/otherStockIn-ADMIN-list.csv",
+      "sha256": "abb5311be53f886d909e5b0917710e5c9d35bb8cb154108e446c4a9fe88562c0",
+      "bytes": 381
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/otherStockIn-ADMIN-document.csv",
+      "sha256": "f4cfc507c310f96b286ad2578dddbb8057c2422466e2ecb43ecbd410897a64f2",
+      "bytes": 378
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/otherStockIn-ADMIN-document-download.png",
+      "sha256": "e4f2ebe285073839fa6a5f015b3fab624150f9db274570e18b7450b7ef35a0eb",
+      "bytes": 97574
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/matrix-materialIssue-RA.png",
+      "sha256": "79f555b0ff91eaf39db3164cb2bf701bf1f87f71456b37d3b10d715b7b8e97f6",
+      "bytes": 234446
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-R.png",
+      "sha256": "d058845e491560796a86802c82b9da1f4d7279ab416f5d790215a468fb9485bd",
+      "bytes": 123370
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/materialIssue-R-list.csv",
+      "sha256": "f856ba5883271a7272ae3e1864abc92f8c2b00b31c46b12a15565e325a5ae30b",
+      "bytes": 236
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/materialIssue-R-document.csv",
+      "sha256": "221f73b23084c428c8dc43e265eb0663d5cd02a52b66d28fa5424f488b7ffefe",
+      "bytes": 399
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/materialIssue-R-document-download.png",
+      "sha256": "05e412d921e5ebcc3819e1969e0fb4cd0a229182ec1e8d1370f008c60d600a9e",
+      "bytes": 121549
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-RC.png",
+      "sha256": "4e850589978e5cdd5034b3193077fe423d0a8defc881ca78f5c8543ec4bcfb4c",
+      "bytes": 122670
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-RC-minimal-source-only.png",
+      "sha256": "97ed3a8a192d88081a62e9842c1d5af4b27d092082de5063ae9bab44d6cdb46a",
+      "bytes": 97982
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-RC-source-confirmed.png",
+      "sha256": "3263d88e190bcab554015a7f91b682c7ae55501d18d19383e6e51e9ffc9927db",
+      "bytes": 124824
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/materialIssue-RC-revoked.png",
+      "sha256": "c3370ff12fbf7dd8a236c4fda7beeddf2530309548696ce1bdcf2dbde7635740",
+      "bytes": 49467
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-RA.png",
+      "sha256": "23340ab277310299080443092126554f8b3ca7d754e4023752e6c1918e25e31d",
+      "bytes": 125218
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-RV.png",
+      "sha256": "e783fdade499a2094f0d3af7e82c292f47d3031f1d43581add3da9ff378f3464",
+      "bytes": 126817
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-RD.png",
+      "sha256": "20f3876244f4c833e9192957dd20ed584f61b7e45c86e0d95f8ee8441f476aee",
+      "bytes": 124035
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-EMPTY.png",
+      "sha256": "5007df504e875efe2e13c24c0a1214d0df6cfdeff34dc01446b306c87b42492e",
+      "bytes": 62553
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/production-ADMIN.png",
+      "sha256": "227d40aef42c627c7935bcb0762efad33d53a12bc6395a81773465f01d5f8c96",
+      "bytes": 122233
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/materialIssue-ADMIN-list.csv",
+      "sha256": "ed0e7e520ee4bf3d91ec9d8cbed8c5e71c766d8b85bdd460591be62cf7bf6ca9",
+      "bytes": 236
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/materialIssue-ADMIN-document.csv",
+      "sha256": "3fe28db915b7f281ec17a371c828abdd295c62fdc24f73c8a2e79a47fefd84f9",
+      "bytes": 392
+    },
+    {
+      "path": "verification/a220/roles/909a01c80c72f352/materialIssue-ADMIN-document-download.png",
+      "sha256": "678a065cbef42650808696ee9d313cb66572b669f4cb546149a0fb6a8494353d",
+      "bytes": 120853
+    }
+  ],
+  "independentVisualReviewPending": true,
+  "pdfFilesSaved": false
+}

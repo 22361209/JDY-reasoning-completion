@@ -2,7 +2,7 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
-taskState: in_progress
+taskState: completed
 taskId: A220-R20
 title: 岗位浏览器后台完整Chromium与普通菜单交互
 timeBudgetMinutes: unbounded
@@ -19,6 +19,12 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 ---
 
 # A220-R20 岗位浏览器后台完整Chromium与普通菜单交互
+
+## 实际验收终态
+
+28/28岗位、46PNG/DOM、16CSV、8PDF响应/blob事实和父/自有清理独立接受；137副本/1071引用归档通过，来源172/172。原launcher命名错误及原R18/四full FAIL保留；本次第2/10验收保存，full0。实际报告[本轮验收](../验收报告/验收报告-A220-R20-后台岗位28组合与46图验收-20261007.md)。保存后R18仅归档覆盖，主11/11/full4/4/12of18不变，主12尚无授权，A220后Goal暂停。
+
+以下为冻结实施合同。
 
 唯一活动包。激活UTC 2026-10-07T14:43:30.940245+00:00，基线7f7629bb100a930328e6aaa94050b0b4e2cb1316；R18失败检查点第4/10已保存，实际前9通过/岗位11组失败及安全闭合如实保留。R18等待本必要依赖，不双激活。用户要求后台不抢窗口，A220完成后Goal暂停，不启动A221/A210/A213-R1等后续任务。主11/11/full4/4、18包12/18不变，无第五full或主12授权，不push上线。
 

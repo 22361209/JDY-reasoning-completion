@@ -1,0 +1,178 @@
+- heading "销售订单" [level=2]
+- text: 草稿
+- button "新增" [disabled]
+- button "保存" [disabled]
+- button "审核"
+- button "反审核" [disabled]
+- button "关闭" [disabled]
+- button "反关闭" [disabled]
+- button "冻结" [disabled]
+- button "解冻" [disabled]
+- button "作废" [disabled]
+- button "选源单" [disabled]
+- button "删除" [disabled]
+- button "引出"
+- button "打印"
+- text: 只有草稿销售订单可以删除。 币种
+- combobox "币种" [disabled]:
+  - option "人民币 / CNY" [selected]
+  - option "美元 / USD"
+- text: 客户编码
+- textbox "客户编码 整列表选择" [disabled]: A220-909a01c80c72f352-CUS
+- button "整列表选择" [disabled]: ...
+- text: 客户名称
+- textbox "客户名称" [disabled]: A220-909a01c80c72f352客户
+- text: 业务日期
+- textbox "业务日期" [disabled]: 2026-10-06
+- text: 单据编号
+- textbox "单据编号" [disabled]: XSDD000003
+- text: 部门
+- textbox "部门" [disabled]: 岗位验收
+- text: 录入人
+- textbox "录入人" [disabled]: 隔离回归A220 909a01c80c72f352 RC a220_roles_rc
+- text: 单据备注
+- textbox "单据备注" [disabled]: A220-909a01c80c72f352-RC-saved
+- button "列设置"
+- button "更新"
+- table:
+  - rowgroup:
+    - row "序号 客户物料编码 客户物料编码过滤 客户订单号 客户订单号过滤 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库过滤 数量 数量过滤 已出库数量 已出库数量过滤 未出库数量 未出库数量过滤 即时库存 即时库存过滤 锁定库存 锁定库存过滤 可用库存 可用库存过滤 在途库存 在途库存过滤 单价 单价过滤 含税单价 含税单价过滤 税率% 税率%过滤 金额 金额过滤 税额 税额过滤 含税金额 含税金额过滤 预计交期 预计交期过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "客户物料编码 客户物料编码过滤":
+        - text: 客户物料编码
+        - button "客户物料编码过滤"
+      - columnheader "客户订单号 客户订单号过滤":
+        - text: 客户订单号
+        - button "客户订单号过滤"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库过滤":
+        - text: 仓库
+        - button "仓库过滤"
+      - columnheader "数量 数量过滤":
+        - text: 数量
+        - button "数量过滤"
+      - columnheader "已出库数量 已出库数量过滤":
+        - text: 已出库数量
+        - button "已出库数量过滤"
+      - columnheader "未出库数量 未出库数量过滤":
+        - text: 未出库数量
+        - button "未出库数量过滤"
+      - columnheader "即时库存 即时库存过滤":
+        - text: 即时库存
+        - button "即时库存过滤"
+      - columnheader "锁定库存 锁定库存过滤":
+        - text: 锁定库存
+        - button "锁定库存过滤"
+      - columnheader "可用库存 可用库存过滤":
+        - text: 可用库存
+        - button "可用库存过滤"
+      - columnheader "在途库存 在途库存过滤":
+        - text: 在途库存
+        - button "在途库存过滤"
+      - columnheader "单价 单价过滤":
+        - text: 单价
+        - button "单价过滤"
+      - columnheader "含税单价 含税单价过滤":
+        - text: 含税单价
+        - button "含税单价过滤"
+      - columnheader "税率% 税率%过滤":
+        - text: 税率%
+        - button "税率%过滤"
+      - columnheader "金额 金额过滤":
+        - text: 金额
+        - button "金额过滤"
+      - columnheader "税额 税额过滤":
+        - text: 税额
+        - button "税额过滤"
+      - columnheader "含税金额 含税金额过滤":
+        - text: 含税金额
+        - button "含税金额过滤"
+      - columnheader "预计交期 预计交期过滤":
+        - text: 预计交期
+        - button "预计交期过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "1 A220-909a01c80c72f352-MAT A220-909a01c80c72f352岗位物料 A220 PCS CK-001 1 0 1 100 0 100 0 1 1.00 0 1.00 0.00 1.00 2026-10-07 A220-909a01c80c72f352-sales-RC":
+      - cell "1"
+      - cell:
+        - textbox [disabled]
+      - cell:
+        - textbox [disabled]
+      - cell "A220-909a01c80c72f352-MAT":
+        - textbox [disabled]: A220-909a01c80c72f352-MAT
+      - cell "A220-909a01c80c72f352岗位物料"
+      - cell "A220"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell "CK-001":
+        - textbox [disabled]: CK-001
+      - cell "1":
+        - textbox [disabled]: "1"
+      - cell "0"
+      - cell "1"
+      - cell "100"
+      - cell "0"
+      - cell "100"
+      - cell "0"
+      - cell "1":
+        - textbox [disabled]: "1"
+      - cell "1.00"
+      - cell "0":
+        - textbox [disabled]: "0"
+      - cell "1.00"
+      - cell "0.00"
+      - cell "1.00"
+      - cell "2026-10-07":
+        - textbox "2026-05-01" [disabled]: 2026-10-07
+        - button "选择日期" [disabled]
+      - cell "A220-909a01c80c72f352-sales-RC":
+        - textbox [disabled]: A220-909a01c80c72f352-sales-RC
+- table:
+  - rowgroup:
+    - row "合计 1 1.00 0.00 1.00":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "1"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "1.00"
+      - cell "0.00"
+      - cell "1.00"
+      - cell
+      - cell

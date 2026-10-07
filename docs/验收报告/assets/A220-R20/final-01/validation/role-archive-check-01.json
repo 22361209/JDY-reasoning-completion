@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "taskId": "A220-R20",
+  "checkedAt": "2026-10-07T15:29:36.338888+00:00",
+  "runId": "0dfe0674eca745d3a8b398226fefd25d",
+  "indexSha256": "b1bb37341b29130c258069e8dbb428c038150b3fc1f1219804df765cf9ae08a8",
+  "copies": 137,
+  "references": 1071,
+  "pngFiles": 46,
+  "roleImages": 46,
+  "csvFiles": 16,
+  "genericAndAvailableRuntimeSecretScan": true,
+  "availableRuntimeSecretsChecked": 1,
+  "originalR18FailuresPreserved": true,
+  "targetedOnly": true,
+  "standardFullAdded": 0,
+  "mainA220Accepted": false
+}

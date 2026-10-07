@@ -1,0 +1,150 @@
+- heading "采购订单" [level=2]
+- text: 草稿
+- button "新增"
+- button "保存"
+- button "审核" [disabled]
+- button "反审核" [disabled]
+- button "关闭" [disabled]
+- button "反关闭" [disabled]
+- button "冻结" [disabled]
+- button "解冻" [disabled]
+- button "作废" [disabled]
+- button "选源单"
+- button "删除" [disabled]
+- button "引出"
+- button "打印"
+- text: 只有草稿采购订单可以删除。 币种
+- combobox "币种":
+  - option "人民币 / CNY" [selected]
+  - option "美元 / USD"
+- paragraph: 订单净已入库用于核对原订单履约；已生效退货会释放可继续入库数量。历史待复核退货暂不释放额度，实际净入库单独列示。
+- group: 查看累计入库、退货与历史待复核数量
+- text: 供应商编码
+- textbox "供应商编码 整列表选择": A220-909a01c80c72f352-SUP
+- button "整列表选择": ...
+- text: 供应商名称
+- textbox "供应商名称": A220-909a01c80c72f352供应商
+- text: 业务日期
+- textbox "业务日期": 2026-10-06
+- text: 单据编号
+- textbox "单据编号": CGDD000003
+- text: 部门
+- textbox "部门": 岗位验收
+- text: 录入人
+- textbox "录入人": A220-909a01c80c72f352
+- text: 单据备注
+- textbox "单据备注": A220-909a01c80c72f352-purchase-RC
+- button "列设置"
+- table:
+  - rowgroup:
+    - row "序号 供应商物料编码 供应商物料编码过滤 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库批量填充 仓库过滤 数量 数量批量填充 数量过滤 订单净已入库 订单净已入库过滤 可继续入库 可继续入库过滤 单价 单价过滤 含税单价 含税单价过滤 税率% 税率%过滤 金额 金额过滤 税额 税额过滤 含税金额 含税金额过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "供应商物料编码 供应商物料编码过滤":
+        - text: 供应商物料编码
+        - button "供应商物料编码过滤"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库批量填充 仓库过滤":
+        - text: 仓库
+        - button "仓库批量填充"
+        - button "仓库过滤"
+      - columnheader "数量 数量批量填充 数量过滤":
+        - text: 数量
+        - button "数量批量填充"
+        - button "数量过滤"
+      - columnheader "订单净已入库 订单净已入库过滤":
+        - text: 订单净已入库
+        - button "订单净已入库过滤"
+      - columnheader "可继续入库 可继续入库过滤":
+        - text: 可继续入库
+        - button "可继续入库过滤"
+      - columnheader "单价 单价过滤":
+        - text: 单价
+        - button "单价过滤"
+      - columnheader "含税单价 含税单价过滤":
+        - text: 含税单价
+        - button "含税单价过滤"
+      - columnheader "税率% 税率%过滤":
+        - text: 税率%
+        - button "税率%过滤"
+      - columnheader "金额 金额过滤":
+        - text: 金额
+        - button "金额过滤"
+      - columnheader "税额 税额过滤":
+        - text: 税额
+        - button "税额过滤"
+      - columnheader "含税金额 含税金额过滤":
+        - text: 含税金额
+        - button "含税金额过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "1 A220-909a01c80c72f352-MAT 整列表选择 A220-909a01c80c72f352岗位物料 A220 PCS CK-001 整列表选择 1 0 0 1 1.00 0 1.00 0.00 1.00 A220-909a01c80c72f352-purchase-RC":
+      - cell "1"
+      - cell:
+        - textbox
+      - cell "A220-909a01c80c72f352-MAT 整列表选择":
+        - textbox: A220-909a01c80c72f352-MAT
+        - button "整列表选择": ...
+      - cell "A220-909a01c80c72f352岗位物料"
+      - cell "A220"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell "CK-001 整列表选择":
+        - textbox: CK-001
+        - button "整列表选择": ...
+      - cell "1":
+        - textbox: "1"
+      - cell "0"
+      - cell "0"
+      - cell "1":
+        - textbox: "1"
+      - cell "1.00"
+      - cell "0":
+        - textbox: "0"
+      - cell "1.00"
+      - cell "0.00"
+      - cell "1.00"
+      - cell "A220-909a01c80c72f352-purchase-RC":
+        - textbox: A220-909a01c80c72f352-purchase-RC
+- table:
+  - rowgroup:
+    - row "合计 1 1.00 0.00 1.00":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "1"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "1.00"
+      - cell "0.00"
+      - cell "1.00"
+      - cell

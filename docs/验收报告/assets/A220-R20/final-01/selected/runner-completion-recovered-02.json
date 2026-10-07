@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "taskId": "A220-R20",
+  "parentPid": 44817,
+  "runId": "0dfe0674eca745d3a8b398226fefd25d",
+  "exitCode": 0,
+  "endedAt": "2026-10-07T15:10:37.863918+00:00",
+  "elapsedSeconds": 1052.273053,
+  "processMetadataComplete": true,
+  "inputPinsUnchanged": true,
+  "canonicalLockAbsent": true,
+  "parentPidAbsent": true,
+  "runtimeFreshOriginalIdentityVerified": true,
+  "originalLauncherFailurePreserved": true,
+  "originalLauncherCompletionMissing": true,
+  "actualResultTier": "full-only-a220-document-role-regression",
+  "actualLatestPath": "verification/regression-tier-full-only-a220-document-role-regression-latest.json",
+  "expectedResultTierInOriginalPlan": "full-selected-1-de8989e829a10147",
+  "latestAfter": {
+    "sha256": "5b88487f34877b80754f1ba1a913443bc86859f1ba184477fb4d0eca7b825a60",
+    "runId": "0dfe0674eca745d3a8b398226fefd25d",
+    "bytes": 30930
+  },
+  "diagnosticEvents": 1,
+  "logHashes": {
+    "stdout-private.log": "cebda9570ad1e4b35012bd0b33a81588b0fc045ce44f20af72664d8c61057f0f",
+    "stderr-private.log": "d678a8b9068bf36344649949773d6a0ae6729fcbe37e1e88f72f291a4a2fdbcd"
+  },
+  "targetedOnly": true,
+  "standardFullRunsUsed": 4,
+  "newStandardFull": false,
+  "readbackWrapperSha256": "48e797bc3be108af49f8e89316b1c1bdbf278693b195c26e2edfa971473d55f7",
+  "originalReadOnlyPrefixDefinitionsUsed": true
+}

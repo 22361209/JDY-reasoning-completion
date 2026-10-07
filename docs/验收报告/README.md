@@ -1,6 +1,6 @@
 ---
-reportCount: 305
-reportFileListSha256: 5bb3195683712427a69f4021e80a89eecc53cfae0ee0e6ceffd696887220b909
+reportCount: 306
+reportFileListSha256: 27686003436a812e84cab77e80a24c9851b56de36ab592faf34a85e7b1e27b54
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5bb3195683712427a69f4021e80a89eecc53cfae0ee0e6ceffd6968872
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R20 后台岗位28组合与46图](验收报告-A220-R20-后台岗位28组合与46图验收-20261007.md)：真实1/1、46图/16CSV/8打印事实、定义清理通过；错误包装器保留，172跨run覆盖，主尚待保存。
 
 - [A220-R18 余10失败与后台岗位依赖](验收报告-A220-R18-余10补验失败与岗位菜单检查点-20261007.md)：9PASS/A220FAIL、11岗位/19PNG、失败自有清理已接受；不重复171，A220完成后Goal暂停。
 

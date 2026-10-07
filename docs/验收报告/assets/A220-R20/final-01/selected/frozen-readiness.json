@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "independentConcreteReviewAccepted": true,
+  "taskId": "A220-R20",
+  "baseHead": "31a4d8acbecb98a95b8424450b21e857b6ed6e6f",
+  "planSha256": "be48e5a9928d00f53a5e84aa35631d570160369244f00fc8fdd95db701325801",
+  "runWrapperSha256": "65bfe941e8ebe80859ee557447d36cfd5165b3b7c0422098090d148df4fd8925",
+  "closeWrapperSha256": "a1bac1b29f691c24a18a64bab994cedb7b9bc7c6830248e78205471bce31f011",
+  "reviewPins": [
+    {
+      "path": "verification/a220-r20/selected-prep-01/source-review.md",
+      "sha256": "ef5f5cdceb5bdfe44db421a1ae0e5a515698c313f5e2d10ed0869811f6fee5f1"
+    },
+    {
+      "path": "verification/a220-r20/selected-prep-01/wrapper-plan-review.md",
+      "sha256": "5bbcbb9a4d89c1a0186cec8caa201b870873100c643687853e3ba9663bc4d166"
+    }
+  ]
+}
