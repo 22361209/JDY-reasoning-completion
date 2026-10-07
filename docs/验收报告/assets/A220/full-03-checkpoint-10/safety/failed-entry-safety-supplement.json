@@ -1,0 +1,70 @@
+{
+  "taskId": "A220",
+  "kind": "Separate failed-entry static business safety supplement; original closure preserved",
+  "recordedAt": "2026-10-07T00:02:12.149466+00:00",
+  "runId": "fc122319306d4a38a772893b066425ed",
+  "executionHead": "e0711b24219dd116cb8b74a8728318693906d6ad",
+  "script": "scripts/a115-metadata-definition-regression.mjs",
+  "originalParentSha256": "e19efb147f2273fdff3f2890f1cbc1c2eb277f0080c787c4186b928244c50db9",
+  "originalClosureSha256": "c14a67546322dba795d467505d7410328ace428fb1c05761e7d82a13a86f3505",
+  "sourcePins": {
+    "scripts/a115-metadata-definition-regression.mjs": "91c0ecdcf5b27875d1fb3fb2e94dcf54d667fd049f13987628f41f06493f7c4a",
+    "frontend/src/components/list/useDataListDefinition.ts": "0d263970572207059cd3d3561b6b1ab3e39460b1086f2508e1441cbb6e77e130",
+    "frontend/src/components/DataListPage.vue": "76c361841e90b996ce701a45f89e766abbba6508e72a310dc44807168da361da"
+  },
+  "independentDiagnosis": {
+    "path": "/tmp/a220-full03-a115-failure-diagnosis.md",
+    "sha256": "d87b95f31675fc7e4e63ae80cc91d63966195c455b1d356f8574876d50584bb6",
+    "marker": "A115_STATIC_NO_BUSINESS_WRITE_PROOF_BOUND_TO_FULL03"
+  },
+  "independentParentReview": {
+    "path": "/tmp/a220-full03-actual-parent-child-review.md",
+    "sha256": "ec847c4af2cfe2fb2557731f7894f2d4c722f78671bae6675c8578071e53ca03"
+  },
+  "sealedInvocationEvidence": {
+    "runId": "fc122319306d4a38a772893b066425ed",
+    "childScript": "scripts/a115-metadata-definition-regression.mjs",
+    "available": true,
+    "bytes": 1622,
+    "sha256": "18c07db7e5ffd6ecb9d93fecf22c6cee9c525989aa2d88a734382d57dcb0068a",
+    "sealed": true,
+    "partial": false,
+    "docker": {
+      "intent": 0,
+      "active": 0,
+      "completed": 0,
+      "aborted": 0,
+      "pending": 0,
+      "tools": {
+        "psql": 0,
+        "redis-cli": 0,
+        "pg_dump": 0,
+        "createdb": 0,
+        "dropdb": 0
+      }
+    },
+    "spawn": {
+      "intent": 1,
+      "spawned": 1,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "entryWindow": {
+    "startedAt": "2026-10-06T23:54:54.964Z",
+    "finishedAt": "2026-10-06T23:54:57.692Z",
+    "durationMs": 2728
+  },
+  "parentTenChecksAccepted": true,
+  "a58AndA112DedicatedClosureAccepted": true,
+  "failedEntryNoBusinessWritesProvenInStaticSourceScope": true,
+  "safeForNecessaryStaticDependencyWork": true,
+  "originalFailedEntryBusinessClosureProven": null,
+  "originalSafeToContinue": false,
+  "fullPassed": false,
+  "fullRunsUsed": 3,
+  "fullRunsAllowed": 3,
+  "fourthFullAuthorized": false,
+  "globalDatabaseZeroResidueClaim": false,
+  "boundary": "Only pinned A115 main static read/TS AST contract plus sealed invocation Docker/DB calls0; installed TypeScript/native loader retained as trusted existing boundary. Does not prove global business zero, rerun failed entry, mutate originals or authorize another full."
+}

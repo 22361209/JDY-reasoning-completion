@@ -1,0 +1,9 @@
+{
+  "diagnosticOnly": true,
+  "formalBindingPending": true,
+  "parentRunId": "fc122319306d4a38a772893b066425ed",
+  "script": "scripts/a115-metadata-definition-regression.mjs",
+  "childStatus": 1,
+  "stdoutTail": "",
+  "stderrTail": "Error: 采购订单列表必须显示数量/已入库/未入库，采购入库和采购退货列表必须显示数量/金额/含税金额\n    at assertContains (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1092:11)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1218:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:650:26\n    at async Socket.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-bootstrap.mjs:73:5)\n"
+}

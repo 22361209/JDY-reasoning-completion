@@ -1,0 +1,34 @@
+{
+  "kind": "Supplementary validation receipts after immutable 64-copy checkpoint inventory",
+  "originalIndexSha256": "b23bb51f4b928006dac3a1e618ee49da64d31011f828cecdc95d4ca4bb2b2f22",
+  "files": [
+    {
+      "path": "archive-check-failed-path-quoting.mjs",
+      "sha256": "92fb6cb782775fbf73bf3a6a21f95717e843edea3d4f7171e78a8fdeaef833a1",
+      "bytes": 2651
+    },
+    {
+      "path": "archive-check-first-failure.json",
+      "sha256": "3941ba3286d7a4cd1f5f846a116bd41e5cee461654f5a4712539a78409ed824a",
+      "bytes": 280
+    },
+    {
+      "path": "archive-check.mjs",
+      "sha256": "cfea601d356e8310fe3a011688942cd67d361fc89892e768dbaaa2a3f3e01fc0",
+      "bytes": 2649
+    },
+    {
+      "path": "docs-governance.json",
+      "sha256": "b296423d5d56b1e26eca12a6545d3f827d94f52b15294341806c236c7e1d00f2",
+      "bytes": 183
+    },
+    {
+      "path": "independent-review.md",
+      "sha256": "979aec06ecfdf3dc103933e60f4dcbcd42ee3acbebe47f13299db1f46aa02664",
+      "bytes": 6555
+    }
+  ],
+  "reviewSourceObjectPreserved": true,
+  "firstCheckerFailurePreserved": true,
+  "recordedAt": "2026-10-07T00:05:26.875230+00:00"
+}

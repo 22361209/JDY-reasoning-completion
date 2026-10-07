@@ -1,0 +1,874 @@
+{
+  "taskId": "A220",
+  "kind": "Actual authorized third full all original172",
+  "runId": "fc122319306d4a38a772893b066425ed",
+  "checkedAt": "2026-10-06T23:56:38.740941+00:00",
+  "baseHead": "e0711b24219dd116cb8b74a8728318693906d6ad",
+  "planSha256": "842e52a19d955c0ca76594272ea739becb4e033f0695482c0b892456d8d94c90",
+  "parentResultSha256": "e19efb147f2273fdff3f2890f1cbc1c2eb277f0080c787c4186b928244c50db9",
+  "parentResultPath": "verification/regression-tier-full-latest.json",
+  "exitCode": 1,
+  "elapsedSeconds": 2180.96375,
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "parentSafe": true,
+  "children": {
+    "A58": {
+      "state": "proven",
+      "runId": "ee091b6344704095822c46f4c3ee2214",
+      "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/result.json",
+      "sha256": "7af89567c788caa4142d9516e13297d2089edb838247e5b9ff09333087078adc",
+      "businessChecks": {
+        "businessResult": true,
+        "completeAssertionsAndScreenshots": true,
+        "cleanup": true,
+        "ordinaryIdentity": true,
+        "creator": true,
+        "knownWritesAndClients": true,
+        "originalOperations": true,
+        "adminAndRedis": true
+      },
+      "businessPassed": true,
+      "cleanupProven": true,
+      "screenshots": [
+        {
+          "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/created-user.png",
+          "sha256": "4dfb780af2c4c0144dbb1b5190f1cd443e6e545cba648b56d0eced48c12fa9ca",
+          "bytes": 152297,
+          "width": 1366,
+          "height": 768
+        },
+        {
+          "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/warehouse-management-denied.png",
+          "sha256": "8a6ab923977eb0e5973f54d8872c2208d3a9db3a901900034d57b60fa1990dbe",
+          "bytes": 75211,
+          "width": 1366,
+          "height": 768
+        },
+        {
+          "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/password-reset-confirmed.png",
+          "sha256": "066c90304e1eb96d08114486ba6bb1fde673f64a36bc9526e86a5832a8e8eb6b",
+          "bytes": 150370,
+          "width": 1366,
+          "height": 768
+        },
+        {
+          "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/reset-employee-login.png",
+          "sha256": "3916d095ea676e907161d54706e5d5d4049f1115eb4ad5f4bb5de85997e25759",
+          "bytes": 97137,
+          "width": 1366,
+          "height": 768
+        }
+      ],
+      "creatorActualForcedRedisSessionCount": 0
+    },
+    "A112": {
+      "state": "proven",
+      "runId": "69d0a053-7a8b-49ce-8d80-02a215079e3d",
+      "path": "verification/a112-69d0a053-7a8b-49ce-8d80-02a215079e3d-result.json",
+      "sha256": "0cca35e8d8a8bfadf1cd00fde83f9e068d1ed59d45fbea8d2918061034958842",
+      "businessChecks": {
+        "businessResult": true,
+        "originalOperations": true,
+        "finalOperations": true,
+        "requestFence": true,
+        "knownWrites": true,
+        "fixtureCleanup": true,
+        "originalRows": true,
+        "ownedActor": true,
+        "ownedNumberedGraph": true,
+        "quoteIdentity": true,
+        "completeScreenshots": true,
+        "exactAcknowledgedBrowserLocks": true,
+        "originalLockBaseline": true
+      },
+      "businessPassed": true,
+      "cleanupProven": true,
+      "screenshots": [
+        {
+          "path": "verification/playwright/a112-quote-tab-own-fixture-isolation-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "399da9e724be3d12250ce59a3711a1be0931ea44571abd38b4cfdc0aa830f1e6",
+          "bytes": 95857,
+          "width": 1366,
+          "height": 710
+        },
+        {
+          "path": "verification/playwright/a112-a112b-header-sparse-fill-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "dd6c69fbfb104b9a6ed7eada3abacc4077fa7ccbeada647727a79fd132d15c64",
+          "bytes": 97750,
+          "width": 1366,
+          "height": 710
+        },
+        {
+          "path": "verification/playwright/a112-a112b-header-deterministic-row-scroll-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "0e54672dfbebff1a6e4cdac92005e3187c12b43b134cbe1b1fdeb6e510cd4596",
+          "bytes": 211687,
+          "width": 1366,
+          "height": 710
+        },
+        {
+          "path": "verification/playwright/a112-a112b-header-independent-column-resize-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "04def5b0935277faca4c43d23fa7638461c6a827ce1f2289840534641f13ce0a",
+          "bytes": 208132,
+          "width": 1366,
+          "height": 710
+        },
+        {
+          "path": "verification/playwright/a112-a112b-tab-state-preserved-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "bee127d9789dacd7583c41b4e8e0c0bebc5532dc13730d74607c80dcedda9fdd",
+          "bytes": 109352,
+          "width": 1366,
+          "height": 710
+        },
+        {
+          "path": "verification/playwright/a112-a112b-new-line-blank-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "1108a890f0970e01b98e7e2bf564197f6c85942384f621cfec226b76a355f6c1",
+          "bytes": 93333,
+          "width": 1366,
+          "height": 710
+        },
+        {
+          "path": "verification/playwright/a112-list-filter-alignment-no-seq-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "2a8e3695c82f7cc7ac2ea7fd4013d5e208e9beb7fc877394e112ca5efd92c6d9",
+          "bytes": 188192,
+          "width": 1366,
+          "height": 710
+        },
+        {
+          "path": "verification/playwright/a112-entry-stock-columns-horizontal-scroll-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "336a522e6bfd6434bdc3b86e2eb3f78dffa6a991504f0a3ce14e0b2fdd337254",
+          "bytes": 115435,
+          "width": 1366,
+          "height": 710
+        },
+        {
+          "path": "verification/playwright/a112-entry-filter-alignment-seq-kept-20261006235232-69d0a053-7a8b-49ce-8d80-02a215079e3d.png",
+          "sha256": "3e5e429824c87802382f0cc67b3d3dd7196e6950ae0f794935041948fee41b0a",
+          "bytes": 111053,
+          "width": 1366,
+          "height": 710
+        }
+      ],
+      "runnerRunIdActuallyNull": true,
+      "originalLockBaseline": {
+        "count": 33,
+        "sha256": "e75b3731a6d45ec19b0a866261874cf7335609cb10b20f2d64ef222343db9b74"
+      },
+      "originalExpiredLocksActuallyRestored": 4,
+      "actorActualForcedRedisSessionCount": 1,
+      "knownNumberingAdvancementPreserved": true,
+      "balanceMetadataCompensatedNotRewound": true
+    }
+  },
+  "failedEntryBusinessClosureProven": null,
+  "safeToContinue": false,
+  "allPassed": false,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanEnabled": true,
+  "actualWorkingTreeCleanVerified": true,
+  "sourcePinsUnchanged": true,
+  "targetedOnly": false,
+  "standardFullRunsUsed": 3,
+  "fullAttempt": 3,
+  "expected": 172,
+  "passed": [
+    "scripts/a2-a7-multiline-regression.mjs",
+    "scripts/a9-partial-pushdown-regression.mjs",
+    "scripts/a10-entry-efficiency-regression.mjs",
+    "scripts/a11-push-confirm-regression.mjs",
+    "scripts/a12-execution-columns-regression.mjs",
+    "scripts/a13-entry-row-reorder-regression.mjs",
+    "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+    "scripts/a15-source-trace-regression.mjs",
+    "scripts/a16-source-line-trace-regression.mjs",
+    "scripts/a17-entry-excel-paste-regression.mjs",
+    "scripts/a18-push-confirm-selected-lines-regression.mjs",
+    "scripts/a19-source-line-focus-regression.mjs",
+    "scripts/a20-entry-name-spec-paste-regression.mjs",
+    "scripts/a21-push-confirm-bidirectional-regression.mjs",
+    "scripts/a22-source-line-downstream-regression.mjs",
+    "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+    "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+    "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+    "scripts/a26-selector-next-field-regression.mjs",
+    "scripts/a27-entry-enter-next-line-regression.mjs",
+    "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+    "scripts/a29-entry-save-validation-regression.mjs",
+    "scripts/a30-entry-zero-value-confirm-regression.mjs",
+    "scripts/a31-zero-value-reason-remark-regression.mjs",
+    "scripts/a32-line-remark-output-regression.mjs",
+    "scripts/a33-downstream-impact-chain-regression.mjs",
+    "scripts/a34-risky-action-confirm-regression.mjs",
+    "scripts/a35-red-reverse-backlink-regression.mjs",
+    "scripts/a36-red-source-backlink-regression.mjs",
+    "scripts/a37-operation-log-regression.mjs",
+    "scripts/a38-document-pdf-output-regression.mjs",
+    "scripts/a39-core-document-pdf-regression.mjs",
+    "scripts/a40-production-document-pdf-regression.mjs",
+    "scripts/a41-operation-log-composite-filter-regression.mjs",
+    "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+    "scripts/a43-operation-log-export-regression.mjs",
+    "scripts/a44-operation-log-filter-preset-regression.mjs",
+    "scripts/a45-operation-log-shared-preset-regression.mjs",
+    "scripts/a46-document-print-template-regression.mjs",
+    "scripts/a47-print-template-settings-regression.mjs",
+    "scripts/a48-print-template-copy-regression.mjs",
+    "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+    "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+    "scripts/a51-operation-log-user-preset-override-regression.mjs",
+    "scripts/a52-print-template-role-default-regression.mjs",
+    "scripts/a53-production-red-source-print-regression.mjs",
+    "scripts/a54-role-permission-matrix-regression.mjs",
+    "scripts/a55-permission-driven-ui-regression.mjs",
+    "scripts/a56-backend-permission-guard-regression.mjs",
+    "scripts/a57-session-user-switch-regression.mjs",
+    "scripts/a58-user-management-regression.mjs",
+    "scripts/a59-formal-login-regression.mjs",
+    "scripts/a60-password-session-regression.mjs",
+    "scripts/a61-login-lock-audit-regression.mjs",
+    "scripts/a62-user-unlock-regression.mjs",
+    "scripts/a63-print-page-settings-regression.mjs",
+    "scripts/a64-production-red-source-ui-regression.mjs",
+    "scripts/a65-password-reset-request-regression.mjs",
+    "scripts/a67-cross-tab-session-regression.mjs",
+    "scripts/a68-single-active-session-regression.mjs",
+    "scripts/a69-security-settings-policy-regression.mjs",
+    "scripts/a70-session-timeout-settings-regression.mjs",
+    "scripts/a71-password-policy-settings-regression.mjs",
+    "scripts/a72-security-settings-password-confirm-regression.mjs",
+    "scripts/a73-password-reset-notification-outbox-regression.mjs",
+    "scripts/a74-notification-retry-regression.mjs",
+    "scripts/a75-notification-auto-retry-regression.mjs",
+    "scripts/a76-notification-receipt-regression.mjs",
+    "scripts/a77-notification-provider-settings-regression.mjs",
+    "scripts/a85-finance-posting-regression.mjs",
+    "scripts/a86-other-stock-in-regression.mjs",
+    "scripts/a87-other-stock-out-regression.mjs",
+    "scripts/a87-stock-transfer-regression.mjs",
+    "scripts/a88-stock-count-gain-regression.mjs",
+    "scripts/a88-stock-count-loss-regression.mjs",
+    "scripts/a88-stock-count-regression.mjs",
+    "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+    "scripts/a90-numbering-regression.mjs",
+    "scripts/a91-frontend-ux-regression.mjs",
+    "scripts/a92-sales-document-fields-regression.mjs",
+    "scripts/a93-sales-out-source-selection-regression.mjs",
+    "scripts/a94-tax-amount-regression.mjs",
+    "scripts/a95-lifecycle-workbench-regression.mjs",
+    "scripts/a96-master-selector-dialog-regression.mjs",
+    "scripts/a97-entry-table-ux-regression.mjs",
+    "scripts/a98-line-level-source-regression.mjs",
+    "scripts/a99-density-regression.mjs",
+    "scripts/a100-purchase-direct-push-regression.mjs",
+    "scripts/a101-stock-alert-regression.mjs",
+    "scripts/a102-core-flow-ui-regression.mjs",
+    "scripts/a103-price-memory-regression.mjs",
+    "scripts/a104-document-lock-regression.mjs",
+    "scripts/a105-bill-lifecycle-regression.mjs",
+    "scripts/a106-detail-view-regression.mjs",
+    "scripts/a107-table-structure-regression.mjs",
+    "scripts/a108-delivery-notice-reservation-regression.mjs",
+    "scripts/a110-table-display-brand-regression.mjs",
+    "scripts/a112-table-core-scroll-regression.mjs",
+    "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+    "scripts/a114-production-plan-snapshot-regression.mjs"
+  ],
+  "failed": [
+    "scripts/a115-metadata-definition-regression.mjs"
+  ],
+  "unexecuted": [
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a118-outsourcing-chain-regression.mjs",
+    "scripts/a119-account-set-switch-ui-regression.mjs",
+    "scripts/a119-full-isolation-regression.mjs",
+    "scripts/a126-sales-daily-usability-regression.mjs",
+    "scripts/a128-list-query-unification-regression.mjs",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scripts/a134-security-boundary-regression.mjs",
+    "scripts/a135-public-security-boundary-regression.mjs",
+    "scripts/a136-operation-log-actor-regression.mjs",
+    "scripts/a137-tenant-schema-constraint-regression.mjs",
+    "scripts/a138-master-data-sparse-patch-regression.mjs",
+    "scripts/a160-master-data-publication-regression.mjs",
+    "scripts/a139-list-fail-closed-regression.mjs",
+    "scripts/a140-employee-financial-account-regression.mjs",
+    "scripts/a141-formal-settlement-regression.mjs",
+    "scripts/a141-settlement-migration-regression.mjs",
+    "scripts/a163-cash-transfer-regression.mjs",
+    "scripts/a142-sales-return-regression.mjs",
+    "scripts/a142-sales-return-migration-regression.mjs",
+    "scripts/a143-master-data-import-regression.mjs",
+    "scripts/a143-master-data-import-migration-regression.mjs",
+    "scripts/a145-report-query-foundation-regression.mjs",
+    "scripts/a146-numbering-rule-closure-regression.mjs",
+    "scripts/a146-numbering-rule-migration-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a147-inventory-source-trace-migration-regression.mjs",
+    "scripts/a148-inventory-movement-report-regression.mjs",
+    "scripts/a149-sales-report-regression.mjs",
+    "scripts/a150-finance-report-regression.mjs",
+    "scripts/a151-material-scrap-backend-regression.mjs",
+    "scripts/a151-material-scrap-migration-regression.mjs",
+    "scripts/a152-material-scrap-ui-regression.mjs",
+    "scripts/a153-6e-closure-regression.mjs",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scripts/a169-list-density-alignment-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a179-warehouse-selector-regression.mjs",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+    "scripts/a184-a166-usability-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a187-standard-document-header-remark-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a196-password-security-regression.mjs",
+    "scripts/a196-password-migration-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs",
+    "scripts/a199-backup-restore-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a202-backup-location-regression.mjs",
+    "scripts/a209-master-maintenance-regression.mjs",
+    "scripts/a210-material-capability-regression.mjs",
+    "scripts/a211-product-master-usability-regression.mjs",
+    "scripts/a212-product-attachments-regression.mjs",
+    "scripts/a213-master-batch-name-import-regression.mjs",
+    "scripts/a214-opening-activation-regression.mjs",
+    "scripts/a215-stock-count-baseline-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs",
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs",
+    "scripts/a219-purchase-return-replenishment-regression.mjs",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "diagnosticObservations": [
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    },
+    {
+      "rawChildStatus": 1,
+      "formalStatus": 1,
+      "outputPolicy": "redacted-tail"
+    }
+  ],
+  "authorization": "user_authorized_20261007_a220_third_full",
+  "noFourthFullWithoutNewAuthorization": true,
+  "originalTwoFullFailuresPreserved": true,
+  "boundary": "Parent ten checks do not prove unknown failed-entry business closure. A58/A112 evidence must be this exact full child; A112 expired-lock restoration uses its own count/hash, never old selected37. Actual third full quota3/3, no automatic fourth."
+}

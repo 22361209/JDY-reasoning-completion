@@ -1,0 +1,944 @@
+{
+  "ok": true,
+  "runId": "ee091b6344704095822c46f4c3ee2214",
+  "username": "a58_ee091b6344704095822c46f4c3ee2214",
+  "displayName": "A58 回归员工 ee091b63",
+  "startedAt": "2026-10-06T23:37:43.961Z",
+  "phase": "cleanup",
+  "loginFlow": "formal-login",
+  "assertions": [
+    "creator-login: actual exact login response",
+    "create: exact UI target, credential and complete HTTP 200 response",
+    "initial-employee-login: actual exact login response",
+    "WAREHOUSE cannot manage users (HTTP 403)",
+    "WAREHOUSE user management menu absent",
+    "initial-employee-logout: original ordinary Redis session released",
+    "creator-relogin: actual exact login response",
+    "selected reset target is the UI-created employee",
+    "reset: exact UI target, credential and complete HTTP 200 response",
+    "password reset commits the next credential generation",
+    "reset-employee-login: actual exact login response",
+    "reset credential logs in as exact WAREHOUSE identity and account",
+    "reset-employee-logout: original ordinary Redis session released"
+  ],
+  "responses": [
+    {
+      "kind": "login",
+      "phase": "creator-login",
+      "status": 200,
+      "usernameMatches": true,
+      "passwordMatches": true,
+      "settled": true,
+      "authenticated": true,
+      "roleMatches": true,
+      "identityMatches": true
+    },
+    {
+      "kind": "create",
+      "phase": "create-user",
+      "method": "POST",
+      "status": 200,
+      "settled": true,
+      "pathnameMatches": true,
+      "usernameMatches": true,
+      "passwordMatches": true,
+      "roleMatches": true,
+      "completion": "complete"
+    },
+    {
+      "kind": "login",
+      "phase": "initial-employee-login",
+      "status": 200,
+      "usernameMatches": true,
+      "passwordMatches": true,
+      "settled": true,
+      "authenticated": true,
+      "roleMatches": true,
+      "identityMatches": true
+    },
+    {
+      "kind": "login",
+      "phase": "creator-relogin",
+      "status": 200,
+      "usernameMatches": true,
+      "passwordMatches": true,
+      "settled": true,
+      "authenticated": true,
+      "roleMatches": true,
+      "identityMatches": true
+    },
+    {
+      "kind": "reset",
+      "phase": "reset-password",
+      "method": "PUT",
+      "status": 200,
+      "settled": true,
+      "pathnameMatches": true,
+      "usernameMatches": true,
+      "passwordMatches": true,
+      "roleMatches": true,
+      "completion": "complete"
+    },
+    {
+      "kind": "login",
+      "phase": "reset-employee-login",
+      "status": 200,
+      "usernameMatches": true,
+      "passwordMatches": true,
+      "settled": true,
+      "authenticated": true,
+      "roleMatches": true,
+      "identityMatches": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/created-user.png",
+      "sha256": "4dfb780af2c4c0144dbb1b5190f1cd443e6e545cba648b56d0eced48c12fa9ca",
+      "domPath": "verification/a58/ee091b6344704095822c46f4c3ee2214/created-user-dom.txt",
+      "domSHA": "d6cda0de94cb5f6089c62747a7106dfe65c9f81005478774e69b3326f3a65c9a"
+    },
+    {
+      "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/warehouse-management-denied.png",
+      "sha256": "8a6ab923977eb0e5973f54d8872c2208d3a9db3a901900034d57b60fa1990dbe",
+      "domPath": "verification/a58/ee091b6344704095822c46f4c3ee2214/warehouse-management-denied-dom.txt",
+      "domSHA": "1be3c793be339ac11fedbaea18602615adff137744a0895d881792cf2b77b6b5"
+    },
+    {
+      "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/password-reset-confirmed.png",
+      "sha256": "066c90304e1eb96d08114486ba6bb1fde673f64a36bc9526e86a5832a8e8eb6b",
+      "domPath": "verification/a58/ee091b6344704095822c46f4c3ee2214/password-reset-confirmed-dom.txt",
+      "domSHA": "8b5e5784fb16dfaa731e1eda83b90bc7d949b65f1fe3488ab20f5636c49df482"
+    },
+    {
+      "path": "verification/a58/ee091b6344704095822c46f4c3ee2214/reset-employee-login.png",
+      "sha256": "3916d095ea676e907161d54706e5d5d4049f1115eb4ad5f4bb5de85997e25759",
+      "domPath": "verification/a58/ee091b6344704095822c46f4c3ee2214/reset-employee-login-dom.txt",
+      "domSHA": "226c996fa7e5dce16b12798bfeb1613e9d96464f36b7a6abf721b39f66f4dbb9"
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "adminDrained": true,
+    "redisEmpty": true,
+    "identity": {
+      "identityRemoved": true,
+      "exactRoles": 1,
+      "exactGrants": 1,
+      "exactLogs": 4,
+      "negativeCASRefusedWithoutChanges": true,
+      "residue": 0
+    },
+    "creator": {
+      "mode": "run-unique-admin",
+      "cleaned": true,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": true,
+      "retainedDisabled": false,
+      "reusableTombstone": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0,
+      "diagnostics": []
+    },
+    "failures": [],
+    "unknownWrite": false,
+    "closureFailed": false,
+    "clientsClosed": true,
+    "originalOperations": {
+      "pending": 0,
+      "rejected": 0
+    }
+  },
+  "ordinaryUsesServerFence": false,
+  "preparation": {
+    "metadataSHA": "4b5ae2a275b7f36bea9bf0eaf0f4a15c9f7a4338beca58ebdc7be1d58fd15aa9",
+    "emptyBefore": true
+  },
+  "creation": {
+    "userId": "324afb30-4680-4f5d-a6b5-5da1a747a919",
+    "snapshotSHA": "f5889cd6308a1c9f3debb7fb0ed5aa5db065d87d1b750e042c7080531417053b",
+    "creationLogId": "ed2712fd-2317-4896-877a-cd7cdcc5c6f4"
+  },
+  "initialLogin": {
+    "snapshotSHA": "dec260bd1e1ac5d9ce32eb581a16ddbbc11c0b14b2b9cf72240afd70d39d3af6",
+    "version": 2,
+    "generation": 0,
+    "failedLoginCount": 0,
+    "scopes": 1,
+    "logs": 2
+  },
+  "warehouseManagedUsersStatus": 403,
+  "reset": {
+    "snapshotSHA": "3bca553b0fe641c2f16ea88a997e3992c62a77ef51c5aff95dc88c37c3a37da3",
+    "version": 4,
+    "generation": 1,
+    "failedLoginCount": 0,
+    "scopes": 0,
+    "logs": 3
+  },
+  "resetSession": {
+    "status": 200,
+    "authenticated": true,
+    "username": "a58_ee091b6344704095822c46f4c3ee2214",
+    "roleCode": "WAREHOUSE",
+    "accountSetCode": "BLD-TEST",
+    "schemaName": "public"
+  },
+  "businessComplete": true,
+  "requests": [
+    {
+      "method": "GET",
+      "phase": "initialization",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "initialization",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "POST",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "formal-login"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "POST",
+      "phase": "create-user",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "GET",
+      "phase": "create-user",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "GET",
+      "phase": "create-user",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "POST",
+      "phase": "creator-logout",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "formal-logout"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "POST",
+      "phase": "initial-employee-login",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "formal-login"
+    },
+    {
+      "method": "GET",
+      "phase": "initial-employee-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "initial-employee-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "initial-employee-login",
+      "settled": true,
+      "status": 403,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 403,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "POST",
+      "phase": "initial-employee-logout",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "formal-logout"
+    },
+    {
+      "method": "GET",
+      "phase": "initial-employee-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "initial-employee-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "POST",
+      "phase": "creator-relogin",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "formal-login"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-relogin",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-relogin",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-relogin",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-relogin",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-relogin",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "PUT",
+      "phase": "reset-password",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "owned-user-password"
+    },
+    {
+      "method": "GET",
+      "phase": "reset-password",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "GET",
+      "phase": "reset-password",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "reset-password",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "POST",
+      "phase": "creator-final-logout",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "formal-logout"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-final-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-final-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-final-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-final-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "POST",
+      "phase": "reset-employee-login",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "formal-login"
+    },
+    {
+      "method": "GET",
+      "phase": "reset-employee-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "reset-employee-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "reset-employee-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "POST",
+      "phase": "reset-employee-logout",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "formal-logout"
+    },
+    {
+      "method": "GET",
+      "phase": "reset-employee-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "reset-employee-logout",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "responseHeadersObserved": true,
+      "headerStatus": 200,
+      "requestFailureObserved": false,
+      "originMatches": true,
+      "route": "current-session"
+    }
+  ],
+  "recovery": {
+    "privateDirectory": "/tmp/jdy-a223-r1-a58-ee091b6344704095822c46f4c3ee2214",
+    "snapshots": [
+      {
+        "filename": "0000-intent.json",
+        "sha256": "7efd10aca9f2ac15b13b66f0112a4f5e5041da308bc7180573dafabe5a1c3379",
+        "bytes": 380
+      },
+      {
+        "filename": "0001-identity-intent.json",
+        "sha256": "91c01f3ea0d9722f93d2d91ac869cc327b060a70ed4139ef5e0bf40204fe772b",
+        "bytes": 35715
+      },
+      {
+        "filename": "0002-login-cookies-observed.json",
+        "sha256": "e8eaec28c5cc9ba3c8eb317acf1ff0b1264032433809d6fe4f7dd8fc5c768c56",
+        "bytes": 561
+      },
+      {
+        "filename": "0003-login-response-observed.json",
+        "sha256": "f031d21ce989221bcf3b12cfdbefe653466840da15740f34ffcaeb10b9a92c82",
+        "bytes": 526
+      },
+      {
+        "filename": "0004-create-headers-observed.json",
+        "sha256": "da9a0e59a22e940293a45a45e692ad4bbc5249d5848cbdbc21a11217c45e9f59",
+        "bytes": 374
+      },
+      {
+        "filename": "0005-create-http-observed.json",
+        "sha256": "f6b8c35afee321d865797fb39787d90f7d2a2d4027bc6bf56c211cff991dc1c6",
+        "bytes": 400
+      },
+      {
+        "filename": "0006-creation-observed.json",
+        "sha256": "a3e8f19f7ed3fa389765b47d8a04f6b4ee6d11e2a225a17c692fcd428c3139da",
+        "bytes": 38199
+      },
+      {
+        "filename": "0007-creation-source-confirmed.json",
+        "sha256": "543ff74adeba8b437490fd43bd64e5345b97b129fbf63571c4dc8a4025a83382",
+        "bytes": 38268
+      },
+      {
+        "filename": "0008-login-cookies-observed.json",
+        "sha256": "9a1bb9e36a1f7747480102ceabdbab0579c783a97b4091a01855d9d3339ea027",
+        "bytes": 570
+      },
+      {
+        "filename": "0009-login-response-observed.json",
+        "sha256": "be48a87e93f5f66a9b8f9f23c0dd682df7e5e5d35e24285fe60801c3fd43ad32",
+        "bytes": 855
+      },
+      {
+        "filename": "0010-initial-login-confirmed-observed.json",
+        "sha256": "1fd3a89e9a63d04f21e6dab802bc49b9f11496044dabb23673df07e92fd26dc1",
+        "bytes": 39507
+      },
+      {
+        "filename": "0011-initial-login-confirmed.json",
+        "sha256": "8fa4124b04395b4e9a60da718103969c48da72bdc73c79a83f687057e1b64957",
+        "bytes": 46017
+      },
+      {
+        "filename": "0012-initial-logout-confirmed-observed.json",
+        "sha256": "59a806d262f3b11743f58f5f03a07399a7522a3bb3319804c671e17c98d260dc",
+        "bytes": 39037
+      },
+      {
+        "filename": "0013-initial-logout-confirmed.json",
+        "sha256": "4d5ac1726398ffaf9e684ea1e73d8f27a2910f73a32df7f56a3752c1ab67e80e",
+        "bytes": 45546
+      },
+      {
+        "filename": "0014-login-cookies-observed.json",
+        "sha256": "58e610c359df46090d1d14dba1eab5bfbb41c41219aec46f7f27e925f5aaf9ad",
+        "bytes": 563
+      },
+      {
+        "filename": "0015-login-response-observed.json",
+        "sha256": "923a663a6caf19675e6a8bdf721d363f86dbf1cf90ee649949747453da9c3ba1",
+        "bytes": 847
+      },
+      {
+        "filename": "0016-reset-headers-observed.json",
+        "sha256": "297937bf752d422031caea4b53a904a1b80f2fb0d5b2b79c697baec0f1b2db7e",
+        "bytes": 374
+      },
+      {
+        "filename": "0017-reset-http-observed.json",
+        "sha256": "bdbfb550210c08369a12cf9d5bcff67a4c2c65112be790efeed73c3358f3cfd4",
+        "bytes": 400
+      },
+      {
+        "filename": "0018-reset-source-confirmed-observed.json",
+        "sha256": "3cd515638797f070a37afe66b2b7bbb676292703a00b909bd43fb31cb23d56eb",
+        "bytes": 40012
+      },
+      {
+        "filename": "0019-reset-source-confirmed.json",
+        "sha256": "003dc4e98249e7b2b0802bdee97090a3422c5f3fe907c1283996ba223556374d",
+        "bytes": 46521
+      },
+      {
+        "filename": "0020-login-cookies-observed.json",
+        "sha256": "3bfb76e37d081075180abca67fd0587cc93ff10134336916fb30968a382ff816",
+        "bytes": 568
+      },
+      {
+        "filename": "0021-login-response-observed.json",
+        "sha256": "f12f198600f8590ff6218a5014b1e4f4d101890a7dfb7d7f00f91910f0560c44",
+        "bytes": 1170
+      },
+      {
+        "filename": "0022-reset-login-confirmed-observed.json",
+        "sha256": "caeaafc09556cf0a57c0ba027b34c4a25e4c77c5df851dd1a7b863f29980a30b",
+        "bytes": 41245
+      },
+      {
+        "filename": "0023-reset-login-confirmed.json",
+        "sha256": "57e71e25e4150e6922febcbdedb6ea5c18cbef5919ce2558b1aace32fc039de6",
+        "bytes": 47755
+      },
+      {
+        "filename": "0024-final-logout-confirmed-observed.json",
+        "sha256": "adec38a9168d3678bb5823ad1dad0852da8a1e3485cede1fcde1d7938b80fc8d",
+        "bytes": 40772
+      },
+      {
+        "filename": "0025-final-logout-confirmed.json",
+        "sha256": "93c7278381ef1a471d12e3bd222ec9aa6d392d0353c3706c55205a00ffcd770d",
+        "bytes": 47281
+      },
+      {
+        "filename": "0026-caller-terminal-observation.json",
+        "sha256": "2aeeea814b29914e29468e5f7dbdb2804334fe513e65c87eee2f34caf05c431a",
+        "bytes": 14591
+      },
+      {
+        "filename": "0027-final-private-identity-observation.json",
+        "sha256": "6eb6a08165d696b39504476a6edffe56be27bf83afdb3179e6afa9579ed26b06",
+        "bytes": 56604
+      },
+      {
+        "filename": "0028-cleanup-final-state-observed.json",
+        "sha256": "926d7e9aa4048dbc591930f1d1d600038ae7245daa46aba47403e42e4775e055",
+        "bytes": 40769
+      },
+      {
+        "filename": "0029-cleanup-final-state.json",
+        "sha256": "69c97e12020247437644f50ad5e9ba7bdcbdab5c2caed2e4fbfc0fd456936037",
+        "bytes": 47278
+      },
+      {
+        "filename": "0030-before-exact-cleanup.json",
+        "sha256": "147ed796325b5c1f8d70aadd1c7ec33ed6ae9ca9b7d7892c9dbaada3ae012537",
+        "bytes": 47279
+      },
+      {
+        "filename": "0031-identity-removed.json",
+        "sha256": "295855d24af38e4bb5e496265004b9f46ec6fb352e471d99b8ccc76437bac13a",
+        "bytes": 35463
+      }
+    ]
+  },
+  "recoveryRequired": false,
+  "finishedAt": "2026-10-06T23:38:39.205Z"
+}

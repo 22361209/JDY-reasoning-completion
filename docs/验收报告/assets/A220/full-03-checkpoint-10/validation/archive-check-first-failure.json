@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "exitCode": 1,
+  "stage": "changed-file path decoding before secret scan",
+  "error": "non-doc change",
+  "diagnosis": "git --name-only quoted Chinese filenames; source files remained unchanged",
+  "secretScanExecuted": false,
+  "businessGateExecuted": false
+}
