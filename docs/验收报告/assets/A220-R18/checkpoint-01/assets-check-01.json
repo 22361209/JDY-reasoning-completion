@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "files": [
+    {
+      "path": "docs/\u9a8c\u6536\u62a5\u544a/assets/A220-R18/checkpoint-01/source-applicability-review.md",
+      "sha256": "cf191b12f2f3a657e5375ed342b9f1e27d03d54163cdcec4fd6a92529696f718",
+      "bytes": 12317
+    },
+    {
+      "path": "docs/\u9a8c\u6536\u62a5\u544a/assets/A220-R18/checkpoint-01/source-applicability-audit.json",
+      "sha256": "88fde0744f2de74b6a09f551a8ed0ffb25095bae83c4cf7aa14579dc8778f29f",
+      "bytes": 4450
+    }
+  ],
+  "actualStarted": false
+}

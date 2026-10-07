@@ -1,0 +1,35 @@
+{
+  "taskId": "A220-R18",
+  "phase": "source-applicable delta verification preparation",
+  "actual52Started": false,
+  "standardFullRunsUsed": 4,
+  "mainCommitsUsed": 11,
+  "main12Authorized": false,
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R18/checkpoint-01/docs-governance-01.json",
+      "sha256": "87742e905629ec1b637da4f14c5cbb465fccf89148509ab89b0aaf1a90c5cea0",
+      "bytes": 183
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/checkpoint-01/assets-check-01.json",
+      "sha256": "0b0f265f470c5a2ed270bb64864af8c8e50d2cfecc6b6ed380ba28138a90db44",
+      "bytes": 512
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/checkpoint-01/source-applicability-review.md",
+      "sha256": "cf191b12f2f3a657e5375ed342b9f1e27d03d54163cdcec4fd6a92529696f718",
+      "bytes": 12317
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/checkpoint-01/source-applicability-audit.json",
+      "sha256": "88fde0744f2de74b6a09f551a8ed0ffb25095bae83c4cf7aa14579dc8778f29f",
+      "bytes": 4450
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/checkpoint-01/checkpoint-review.md",
+      "sha256": "6633a47f998f180653334b2385868db65d0e34c22340b28c80493b3081ed3a74",
+      "bytes": 5685
+    }
+  ]
+}
