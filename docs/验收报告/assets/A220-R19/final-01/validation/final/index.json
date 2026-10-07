@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R19/final-01/validation/final/archive-check-01.json",
+      "source": "/tmp/a220-r19-final-archive-check-01.json",
+      "sha256": "004e0098457c8359fb6f36b583f10d5ac92cb70dcf4c89f49065fb6b528dff52",
+      "bytes": 365
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R19/final-01/validation/final/docs-governance-04-fail.json",
+      "source": "verification/a220-r19/docs-governance-04-final-index-fail.json",
+      "sha256": "74ce479c1f86166170935f34fbbc5ff0c7b6d9ae2b86624f3e58615801fcd148",
+      "bytes": 374
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R19/final-01/validation/final/docs-governance-05-pass.json",
+      "source": "verification/a220-r19/docs-governance-05-final-pass.json",
+      "sha256": "04d51ca0015acdb07a023438a28f2f6463a265bc68268d8a3419dee96b75f608",
+      "bytes": 445
+    }
+  ],
+  "existing76CopiesAnd1057ReferencesAlreadyChecked": true,
+  "onlyNewSafeJsonReceiptsAdded": true,
+  "noBusinessOrArchiveRerun": true
+}

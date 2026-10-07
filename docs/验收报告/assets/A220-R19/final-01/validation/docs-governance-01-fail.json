@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "command": [
+    "node",
+    "scripts/docs-governance-check.mjs"
+  ],
+  "exitCode": 1,
+  "recordedAt": "2026-10-07T13:00:17.455072+00:00",
+  "errors": [
+    "active task must use taskState: in_progress",
+    "an unbounded Goal token budget requires its authorization token in the task body",
+    "record-and-package requires the recorded ERP continuation authorization",
+    "active task must contain ## 验收",
+    "docs12 relative report link points outside docs"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "taskId": "A220-R19",
+  "actualViewedAt": "2026-10-07T13:11:14.653381+00:00",
+  "viewer": "root tools.view_image original run files",
+  "run": "A210-0405d91619853732",
+  "images": [
+    {
+      "path": "verification/a210/A210-0405d91619853732/other-in-form-lowercase-limit-preserved.png",
+      "sha256": "dd5a48d17a9374f618a759b0e422a6865f22a5efb440561958f4d87e14a65229",
+      "observation": "真实其他入库草稿：547>500拒绝全文可见，原规格419单行/qty0保留；仓库候选菜单仍开。"
+    },
+    {
+      "path": "verification/a210/A210-0405d91619853732/other-in-form-paste-complete.png",
+      "sha256": "8cedb8b439b22188b43881be4ef4cfb6e19c257c148a9a8fea3f418b6f0629ee",
+      "observation": "真实其他入库：已粘贴2行，规格420/419、qty2/3、price10/11、金额20/33与合计53可见。"
+    },
+    {
+      "path": "verification/a210/A210-0405d91619853732/stock-count-form-lowercase-limit-preserved.png",
+      "sha256": "75f0819e5c8d196ae174e43f15ab48ee15fa59d752f4c8536c227606f5bf73ff",
+      "observation": "真实盘点草稿：547>500全文可见，原单行规格419、实盘0、账面0、差异0保留；首次保存固定基准提示可见。"
+    },
+    {
+      "path": "verification/a210/A210-0405d91619853732/product-in-form-paste-complete.png",
+      "sha256": "ec34a22b3441505ad1694aaa50824a0baef7ec2dfa17ab99413d3a41b54a9bc0",
+      "observation": "真实产品入库：已粘贴2行，规格420/419、仓库、qty2/3、合计5可见；单价不显示，不能拿图声称可见价格。"
+    }
+  ],
+  "boundaries": [
+    "只为本轮真实入库/盘点/产品入库变化状态，不是应收应付交付证据",
+    "长fixture编码表格省略，完整身份与强值须native模型证明",
+    "拒绝提示使用既有绿色form-message，未在此测试包扩做severity样式",
+    "实际父与完整child/清理终态尚待确认"
+  ]
+}

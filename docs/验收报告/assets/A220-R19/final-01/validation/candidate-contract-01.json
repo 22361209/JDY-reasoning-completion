@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "command": [
+    "node",
+    "scripts/tests/a210-master-candidates.test.mjs"
+  ],
+  "exitCode": 0,
+  "tests": 23,
+  "pass": 23,
+  "fail": 0,
+  "elapsedToolSeconds": 0.123276959,
+  "testDurationMs": 34.242833,
+  "recordedAt": "2026-10-07T13:00:17.455072+00:00",
+  "sourceDigests": {
+    "scripts/tests/a210-master-candidates.test.mjs": "0ec3a2745330ef4ae8d968ef6d3f028c4072a05d18c0cc5a4eda63e94791b29d",
+    "frontend/src/services/masterCandidateApi.ts": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+    "frontend/src/app/entryPaste.ts": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9"
+  }
+}

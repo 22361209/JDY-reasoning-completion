@@ -1,0 +1,10 @@
+{
+  "taskId": "A220-R19",
+  "head": "0caea1c5b0d50de6985d53f091551d9c02c1b5c4",
+  "recordedAt": "2026-10-07T13:05:17.311425+00:00",
+  "commitsUsed": 1,
+  "maxCommits": 10,
+  "completeFullRunsAdded": 0,
+  "clean": true,
+  "actualGateStarted": false
+}

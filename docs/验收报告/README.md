@@ -1,6 +1,6 @@
 ---
-reportCount: 303
-reportFileListSha256: cc67d51940ac8d4015db6d25db573d03480fdeddac5c0bd1dc0a318e48a95382
+reportCount: 304
+reportFileListSha256: 915a1a254d0f84da9074ddd07237c2ddb8f0ecd1cccaae6d68750d3333a4ac1b
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: cc67d51940ac8d4015db6d25db573d03480fdeddac5c0bd1dc0a318e48
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R19 A210粘贴兼容阈值与真实单项验收](验收报告-A220-R19-A210粘贴兼容阈值与真实单项验收-20261007.md)：真实1/1、7小写成功/5超限拒绝后准确编码成功、独立终审0阻断；仅本包验收，主未验收。
 
 - [A220-R18 差集补验失败与A210阈值检查点](验收报告-A220-R18-差集补验失败与A210阈值检查点-20261007.md)：实际41PASS/1FAIL/10未执行，失败自有夹具闭合和原close null/false并存；下一仅失败+剩余11，主未验收。
 

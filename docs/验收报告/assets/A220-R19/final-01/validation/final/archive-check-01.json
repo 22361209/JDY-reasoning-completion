@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-07T13:18:30.165768+00:00",
+  "copies": 76,
+  "references": 1057,
+  "genericAndAvailableRuntimeSecretScan": true,
+  "availableRuntimeSecretsChecked": 1,
+  "nativeOriginalFooterBound": true,
+  "sourceCheckpointBound": true,
+  "images": 48,
+  "originalR18FailureUnchanged": true,
+  "fullAdded": 0,
+  "mainA220Accepted": false
+}

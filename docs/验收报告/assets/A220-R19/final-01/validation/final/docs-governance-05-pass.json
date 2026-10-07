@@ -1,0 +1,12 @@
+{
+  "chunk_id": "67de99",
+  "wall_time_seconds": 0.000007541,
+  "exit_code": 0,
+  "original_token_count": 46,
+  "output": "{\n  \"ok\": true,\n  \"currentDocCount\": 49,\n  \"taskState\": \"idle\",\n  \"reportCount\": 304,\n  \"reportFileListSha256\": \"915a1a254d0f84da9074ddd07237c2ddb8f0ecd1cccaae6d68750d3333a4ac1b\"\n}\n",
+  "recordedAt": "2026-10-07T13:19:45.621Z",
+  "command": [
+    "node",
+    "scripts/docs-governance-check.mjs"
+  ]
+}

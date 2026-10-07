@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "taskId": "A220-R19",
+  "createdAt": "2026-10-07T13:08:17.215502+00:00",
+  "baseHead": "0caea1c5b0d50de6985d53f091551d9c02c1b5c4",
+  "planSha256": "fd785360355582c755ecfd4ecaad2bd67b579497328c0799898963f162ff01eb",
+  "runWrapperSha256": "01293f0b4ce16ed68de5215837b72c387122112b3361b1f93863c02d6e3c3214",
+  "closeWrapperSha256": "fb4ad9a378db254c6a04a0bbaf54277e8508d4a3649f705ad9b2b4f0e3922aba",
+  "independentConcreteReviewAccepted": true,
+  "reviewPins": [
+    {
+      "path": "verification/a220-r19/prep-01/selected-readiness-review.md",
+      "sha256": "0e96df241da36875593a295e2773b213580e828f9aef21b9d6e1696d149cb7af"
+    }
+  ],
+  "targetedOnly": true,
+  "count": 1,
+  "newStandardFull": false,
+  "standardFullRunsUsed": 4,
+  "realExecutionStarted": false,
+  "runtimeMustBeFreshlyVerifiedByWrapperBeforePopen": true
+}

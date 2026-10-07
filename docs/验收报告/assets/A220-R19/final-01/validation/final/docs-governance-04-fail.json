@@ -1,0 +1,15 @@
+{
+  "status": "fulfilled",
+  "value": {
+    "chunk_id": "1f5f9c",
+    "wall_time_seconds": 0.000007041,
+    "exit_code": 1,
+    "original_token_count": 20,
+    "output": "Documentation governance check failed:\n- report index filename hash is stale\n"
+  },
+  "recordedAt": "2026-10-07T13:19:01.815Z",
+  "command": [
+    "node",
+    "scripts/docs-governance-check.mjs"
+  ]
+}

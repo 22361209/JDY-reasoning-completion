@@ -1,0 +1,30 @@
+{
+  "taskId": "A220-R19",
+  "kind": "Repaired A210 selected only, no additional standard full",
+  "baseHead": "0caea1c5b0d50de6985d53f091551d9c02c1b5c4",
+  "startedAt": "2026-10-07T13:08:26.657265+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "full",
+    "--only",
+    "scripts/a210-material-capability-regression.mjs"
+  ],
+  "scripts": [
+    "scripts/a210-material-capability-regression.mjs"
+  ],
+  "count": 1,
+  "targetedOnly": true,
+  "standardFullRunsUsed": 4,
+  "wrapperSha256": "01293f0b4ce16ed68de5215837b72c387122112b3361b1f93863c02d6e3c3214",
+  "planSha256": "fd785360355582c755ecfd4ecaad2bd67b579497328c0799898963f162ff01eb",
+  "readinessSha256": "0657dd059b17c03666ebe44f46723a61d455ac7f4539b6517c937660f38a2b14",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-full-only-a210-material-capability-regression-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-r19-selected-private-01",
+  "noAutomaticRetry": true,
+  "newStandardFull": false,
+  "authorization": "user_20261007_failed_and_unexecuted_delta_request"
+}
