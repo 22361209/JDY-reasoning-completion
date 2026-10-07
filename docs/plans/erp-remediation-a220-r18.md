@@ -2,7 +2,7 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
-taskState: waiting_dependency
+taskState: in_progress
 taskId: A220-R18
 title: 上轮未执行52项补验与来源覆盖闭包
 timeBudgetMinutes: unbounded
@@ -21,6 +21,16 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 # A220-R18 上轮未执行52项补验与来源覆盖闭包
 
 ## 当前状态
+
+## 当前恢复阶段：仅原余10
+
+唯一活动R18于2026-10-07T13:27:02.447059+00:00恢复；必要R19已4547997e2231bca9d255fa45b867f3b67838a8d9独立验收，实际A210修后1/1/166.433秒、17变化状态/48原图/160响应与自有闭合全部接受，2/10提交/full0。R18此前第2失败检查点b6901c5e保持，本次第3/10只准备恰好原余10，standard full新增0。162已过来源候选=第四119+R16 A1631+R18 41+R19 A2101，入口互斥且源码適用；不重复、原四full及R18 first52FAIL不改。原18包12/18、主11/11/full4/4与无主12授权保持，不push上线。
+
+本阶段精确scripts=原manifest.full[162:]，10项原顺序A211/A212/A213/A214/A215/A216/A217/A218/A219/A220；本轮仅一个标准父、每路径独立重复`--only`、无continue或retry。新selected-02/frozen-plan/readiness/runtime/intent/terminal和原native唯一来源全部保全；A220最后真实28岗位组合/46新PNG+DOM/8列表CSV+8整单CSV/8真实PDF响应及blobpopup事实、原source和角色/账套/actor/公共日志清理独立验收，不能只用父十项或旧role结果结单。各前9 entry按正式child输出及其定义的清理审查，不把mock/离线/截图上限改说真实完整过账。
+
+前述无限墙钟/Goal/累计子代理/压缩、root外并发3、root唯一共享写者、R18最多10提交/完整full0、record-and-package必要依赖继续；只读复用既有两代理，不spawn。预计20—45分钟、置信度中，岗位浏览器/实际PDF/身份清理最不确定。运行前第3检查点干净来源/source与evidence/runtime冻结、一次独立启动review；已过无变化候选23合同/R8模型不重跑。通过后一次新归档/当前治理、独立终审与本包验收保存；主最终终态仍须恰好一次主12的具体授权，不提前13/18。
+
+以下是原52阶段和失败检查点合同，实际执行记录保留，不把“本次52”当本恢复阶段指令。
 
 **A220-R18差集失败检查点已独立复核，本次第2/10本地保存，当前收束后无活动实现包。** 实际41PASS/A210FAIL/10未执行，47分03秒；父十项/来源/runtime保持，失败定义自有夹具已独立闭合，原close null/false保留。下一R19仅对齐500兼容边界测试，之后只补失败+余10，不重复已过161来源候选。主11/11/full4/4、18包12/18保持，无第五或主12、不push上线。
 
