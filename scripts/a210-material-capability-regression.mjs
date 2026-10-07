@@ -265,6 +265,218 @@ async function paste(testId, text) {
   }, text);
   assert(prevented, "structured product paste is handled by the real form");
 }
+
+// Read the existing component's complete rows; never install a product test hook
+// or mutate Vue state. Keep actual object references to prove rejection atomicity.
+async function documentRows(testId, prefix) {
+  const reference = await page.getByTestId(testId).evaluateHandle((input, wantedPrefix) => {
+    const matches = [], tables = [];
+    for (let component = input.__vueParentComponent; component; component = component.parent) {
+      if (component.props?.testPrefix !== wantedPrefix) continue;
+      if (Array.isArray(component.props?.form?.lines)) matches.push(component);
+      if (Array.isArray(component.props?.lines)) tables.push(component);
+    }
+    if (matches.length !== 1 || tables.length !== 1 || matches[0].props.form.lines !== tables[0].props.lines) {
+      throw new Error("Actual DocumentForm/EntryTable row relationship unavailable or ambiguous");
+    }
+    const document = matches[0], form = document.props.form, lines = form.lines;
+    const messages = [];
+    const observer = new MutationObserver(records => {
+      messages.push(document.props.message);
+      for (const record of records) {
+        if (record.type === "characterData" && record.target.parentElement?.closest('[data-testid="form-message"]')) messages.push(record.oldValue);
+        for (const node of [...record.addedNodes, ...record.removedNodes]) {
+          if (node.nodeType === Node.ELEMENT_NODE && node.matches('[data-testid="form-message"]')) messages.push(node.textContent);
+        }
+      }
+    });
+    observer.observe(input.closest(".document-page"), { subtree: true, childList: true, characterData: true, characterDataOldValue: true });
+    return { document, form, lines, rowReferences: [...lines], messages, observer };
+  }, prefix);
+  try {
+    // Stock-count selection has its own delayed book-quantity request. Its prior
+    // operation must finish before a paste baseline is captured.
+    await page.waitForFunction(holder => holder.form.lines.every(line => line.stockCountBookQuantityPending !== true), reference);
+    assert(await reference.evaluate(holder => holder.form.lines.every(line => !line.stockCountBookQuantityError)), "prior selected rows have no book-quantity error");
+    return reference;
+  } catch (error) { await reference.evaluate(holder => holder.observer.disconnect()); await reference.dispose(); throw error; }
+}
+async function readDocumentRows(reference) {
+  const observed = await reference.evaluate(holder => {
+    const visiting = new Set();
+    const encode = value => {
+      if (value === null) return ["null"];
+      if (typeof value === "undefined") return ["undefined"];
+      if (typeof value === "string" || typeof value === "boolean") return [typeof value, value];
+      if (typeof value === "number" && Number.isFinite(value)) return ["number", Object.is(value, -0) ? "-0" : String(value)];
+      if (typeof value !== "object" || visiting.has(value)) throw new Error("Unsupported or cyclic actual row data");
+      const array = Array.isArray(value), prototype = Object.getPrototypeOf(value);
+      if (!array && prototype !== Object.prototype && prototype !== null) throw new Error("Unsupported actual row prototype");
+      visiting.add(value);
+      const keys = Reflect.ownKeys(value);
+      if (keys.some(key => typeof key !== "string")) throw new Error("Unsupported actual row symbol key");
+      const entries = keys.sort().map(key => {
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new Error("Unsupported actual row accessor");
+        return [key, encode(value[key])];
+      });
+      visiting.delete(value);
+      return [array ? "array" : "object", entries];
+    };
+    const rows = holder.document.props.form.lines;
+    return { componentUid: holder.document.uid, formSame: holder.document.props.form === holder.form,
+      linesSame: rows === holder.lines, rowIdentitiesSame: rows.length === holder.rowReferences.length && rows.every((row, index) => row === holder.rowReferences[index]),
+      count: rows.length, encoded: JSON.stringify(encode(rows)), message: holder.document.props.message,
+      pasteSuccessObserved: holder.messages.some(message => /^已粘贴 \d+ 行分录$/.test(message)),
+      values: rows.map(row => ({ productId: row.productId, productCode: row.productCode, warehouseCode: row.warehouseCode, qty: row.qty, unitPrice: row.unitPrice })) };
+  });
+  return { ...observed, sha256: createHash("sha256").update(observed.encoded).digest("hex") };
+}
+function rowProof(observed) {
+  return { componentUid: observed.componentUid, count: observed.count, sha256: observed.sha256,
+    formSame: observed.formSame, linesSame: observed.linesSame, rowIdentitiesSame: observed.rowIdentitiesSame };
+}
+
+// Observe only requests actually started by this action. In particular, a
+// product-limit rejection never starts a warehouse lookup. Waiting for such a
+// response would leave a nonexistent operation pending during cleanup.
+function observePasteCandidates(actionId, selection) {
+  const entries = [], tasks = [], failures = [];
+  const deadline = Date.now() + 15000;
+  const origin = new URL(frontend).origin;
+  function onRequest(request) {
+    const url = new URL(request.url());
+    const listKey = url.pathname === "/api/lists/product-master-list" ? "product-master-list"
+      : url.pathname === "/api/lists/warehouse-master-selector" ? "warehouse-master-selector" : null;
+    if (!listKey) return;
+    const summary = { actionId, sequence: entries.length + 1, listKey, bodyComplete: false };
+    entries.push(summary);
+    const task = (async () => {
+      assert.equal(url.origin, origin); assert.equal(request.method(), "GET"); assert.equal(request.postData(), null);
+      const params = url.searchParams, keys = [...params.keys()];
+      assert.equal(new Set(keys).size, keys.length, "paste query parameters are unique");
+      assert.deepEqual([...keys].sort(), ["keyword", "page", "pageSize", "status", "sortField", "sortOrder", "columnFilters"].sort(), "paste candidate query cannot narrow the eligible domain elsewhere");
+      assert.equal(params.get("keyword"), ""); assert.equal(params.get("pageSize"), "100");
+      assert.equal(params.get("status"), "启用"); assert.equal(params.get("sortField"), "code"); assert.equal(params.get("sortOrder"), "asc");
+      const pageNo = Number(params.get("page")); assert(Number.isSafeInteger(pageNo) && pageNo > 0);
+      const applied = JSON.parse(params.get("columnFilters")), mandatory = filters(listKey === "product-master-list" ? selection : "all");
+      for (const [key, value] of Object.entries(mandatory)) assert.deepEqual(applied[key], value, `paste mandatory ${key}`);
+      const extra = Object.keys(applied).filter(key => !Object.hasOwn(mandatory, key));
+      assert(extra.length === 0 || (extra.length === 1 && ["code", "name"].includes(extra[0])), "paste lookup has only its exact identity filter");
+      const lookup = extra.length ? { field: extra[0], ...applied[extra[0]] } : null;
+      if (lookup) {
+        assert.equal(lookup.operator, "等于");
+        const canonical = listKey === "product-master-list" ? [late.code, lateSecond.code] : [owned.warehouse.code];
+        assert(canonical.flatMap(value => [value, value.toLowerCase()]).includes(lookup.value), "paste lookup belongs to these actual clipboard rows");
+      } else assert.deepEqual(applied, mandatory, "compatibility scan uses the complete eligible domain");
+      const response = await request.response();
+      assert(response && response.request() === request, "actual paste request receives its own response");
+      assert.equal(response.status(), 200, "actual paste candidate response is HTTP 200");
+      assert.equal(await response.finished(), null, "actual paste response finishes completely");
+      const body = await response.body(), data = JSON.parse(body.toString("utf8"));
+      assert.equal(data.page, pageNo); assert.equal(data.pageSize, 100);
+      assert(Number.isSafeInteger(data.total) && data.total >= 0 && Array.isArray(data.rows));
+      assert.equal(data.rows.length, Math.min(100, Math.max(0, data.total - (pageNo - 1) * 100)));
+      assert.equal(new Set(data.rows.map(row => row.id)).size, data.rows.length);
+      for (const row of data.rows) {
+        assert.equal(typeof row.id, "string"); assert(row.id.trim()); assert.equal(row.status, "启用"); assert.equal(row.auditStatus, "已审核");
+        if (listKey === "product-master-list") for (const field of required[selection]) assert.equal(row[field], "是");
+      }
+      Object.assign(summary, { status: 200, page: pageNo, pageSize: 100, total: data.total, rowCount: data.rows.length,
+        mandatory, casefoldScan: lookup === null, lookup, bodyComplete: true, bodySha256: createHash("sha256").update(body).digest("hex"),
+        rowIds: data.rows.map(row => row.id) });
+    })();
+    tasks.push(task); observeResponse(task);
+    void task.catch(error => failures.push(error));
+  }
+  page.on("request", onRequest);
+  return {
+    entries,
+    async drain() {
+      let timer;
+      try {
+        await Promise.race([
+          (async () => {
+            for (let length = -1; length !== tasks.length;) {
+              length = tasks.length; await Promise.allSettled([...tasks]);
+            }
+            if (failures.length) throw failures[0];
+            assert(entries.length > 0 && entries.every(entry => entry.bodyComplete), "paste has complete actual candidate responses");
+          })(),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Actual paste response/body completion exceeded the existing 15000ms deadline")), Math.max(0, deadline - Date.now())); })
+        ]);
+      } finally { clearTimeout(timer); }
+    },
+    remainingTimeout() { return Math.max(1, deadline - Date.now()); },
+    stop() { page.off("request", onRequest); }
+  };
+}
+async function verifyPastedRows(reference, prefix, testId) {
+  await waitInput(testId, late.code); await waitInput(`${testId}-2`, lateSecond.code);
+  for (const suffix of ["", "-2"]) assert.equal(await page.getByTestId(`${prefix}-line-warehouse${suffix}`).inputValue(), owned.warehouse.code);
+  assert.equal(await page.getByTestId(`${prefix}-line-qty`).inputValue(), "2");
+  assert.equal(await page.getByTestId(`${prefix}-line-qty-2`).inputValue(), "3");
+  const observed = await readDocumentRows(reference);
+  assert(observed.formSame && observed.linesSame); assert.equal(observed.count, 2);
+  assert.deepEqual(observed.values, [late, lateSecond].map((product, index) => ({ productId: product.id, productCode: product.code,
+    warehouseCode: owned.warehouse.code, qty: index ? 3 : 2, unitPrice: index ? 11 : 10 })));
+  assert.equal(observed.message, "已粘贴 2 行分录");
+  assert.equal(await page.getByTestId("form-message").innerText(), observed.message);
+  return { ...rowProof(observed), values: observed.values, message: observed.message };
+}
+async function verifyPasteContract(testId, prefix, selection, entryId) {
+  const reference = await documentRows(testId, prefix);
+  let lower, canonical;
+  try {
+    const before = await readDocumentRows(reference);
+    assert(before.formSame && before.linesSame && before.rowIdentitiesSame);
+    assert(!String(before.message).startsWith("已粘贴"), "baseline does not contain an old paste success");
+    lower = observePasteCandidates(`${entryId}-lowercase`, selection);
+    const evidence = { mode: null, before: rowProof(before), lowerAction: { requests: lower.entries } };
+    result.pasteAction = evidence;
+    await paste(testId, `${late.code.toLowerCase()}\t${owned.warehouse.code.toLowerCase()}\t2\t10\n${lateSecond.code.toLowerCase()}\t${owned.warehouse.code.toLowerCase()}\t3\t11`);
+    await page.waitForFunction(holder => holder.document.props.message === "已粘贴 2 行分录"
+      || /^候选资料共 \d+ 条，超过大小写兼容查询上限 500 条；请从列表选择，或输入准确大小写的唯一编码。$/.test(holder.document.props.message), reference, { timeout: lower.remainingTimeout() });
+    await lower.drain(); lower.stop();
+    const overLimit = lower.entries.filter(entry => entry.casefoldScan && entry.total > 500);
+    if (overLimit.length) {
+      assert.equal(overLimit.length, 1); const denied = overLimit[0]; assert.equal(denied.page, 1);
+      const message = `候选资料共 ${denied.total} 条，超过大小写兼容查询上限 500 条；请从列表选择，或输入准确大小写的唯一编码。`;
+      const after = await readDocumentRows(reference);
+      assert.equal(after.message, message); assert.equal(await page.getByTestId("form-message").innerText(), message);
+      assert.equal(after.encoded, before.encoded, "a proven limit rejection preserves every row field and type");
+      assert(after.formSame && after.linesSame && after.rowIdentitiesSame); assert.equal(after.componentUid, before.componentUid);
+      assert.equal(after.pasteSuccessObserved, false, "rejection never displays a paste success receipt");
+      Object.assign(evidence.lowerAction, { limit: { listKey: denied.listKey, total: denied.total }, message,
+        after: rowProof(after), completeRowsUnchanged: true, noSuccessReceipt: true });
+      evidence.mode = "lowercase-limit-refused-then-canonical-success";
+      await screenshot(`${entryId}-lowercase-limit-preserved`);
+      canonical = observePasteCandidates(`${entryId}-canonical`, selection);
+      evidence.canonicalAction = { requests: canonical.entries };
+      await paste(testId, `${late.code}\t${owned.warehouse.code}\t2\t10\n${lateSecond.code}\t${owned.warehouse.code}\t3\t11`);
+      await page.waitForFunction(holder => holder.document.props.message === "已粘贴 2 行分录", reference, { timeout: canonical.remainingTimeout() });
+      await canonical.drain(); canonical.stop();
+      assert(canonical.entries.every(entry => !entry.casefoldScan && entry.lookup?.field === "code" && entry.total === 1), "canonical paste uses unique exact identities even above the domain limit");
+      evidence.canonicalAction.success = await verifyPastedRows(reference, prefix, testId);
+    } else {
+      evidence.mode = "lowercase-success";
+      // Every actual compatibility scan must finish all pages before it can
+      // establish uniqueness; exact lookups are recorded separately.
+      for (const entry of lower.entries.filter(entry => entry.casefoldScan && entry.page === 1)) {
+        assert(entry.total <= 500);
+        const pages = lower.entries.filter(next => next.sequence >= entry.sequence && next.listKey === entry.listKey && next.casefoldScan)
+          .slice(0, Math.max(1, Math.ceil(entry.total / 100)));
+        assert.deepEqual(pages.map(item => item.page), Array.from({ length: Math.max(1, Math.ceil(entry.total / 100)) }, (_, index) => index + 1));
+        assert(pages.every(item => item.total === entry.total));
+        const ids = pages.flatMap(item => item.rowIds); assert.equal(ids.length, entry.total); assert.equal(new Set(ids).size, ids.length);
+      }
+      evidence.lowerAction.success = await verifyPastedRows(reference, prefix, testId);
+    }
+    await screenshot(`${entryId}-paste-complete`);
+    delete result.pasteAction;
+    return evidence;
+  } finally { lower?.stop(); canonical?.stop(); await reference.evaluate(holder => holder.observer.disconnect()); await reference.dispose(); }
+}
 const formCases = [
   ["销售管理", "sales-quote-form", "sales-quote", "sale"], ["销售管理", "sales-order-form", "sales", "sale"],
   ["销售管理", "sales-out-form", "sales-out", "sale-inventory"], ["销售管理", "delivery-notice-form", "delivery-notice", "sale-inventory"],
@@ -286,11 +498,7 @@ async function verifyDocumentForm([moduleName, entryId, prefix, selection]) {
   const menu = input.locator("..").locator(".master-selector__menu");
   await menu.getByRole("button").filter({ hasText: lateSecond.code }).waitFor();
   await input.press("Enter"); await waitInput(testId, lateSecond.code);
-  await paste(testId, `${late.code.toLowerCase()}\t${owned.warehouse.code.toLowerCase()}\t2\t10\n${lateSecond.code.toLowerCase()}\t${owned.warehouse.code.toLowerCase()}\t3\t11`);
-  await waitInput(testId, late.code); await waitInput(`${testId}-2`, lateSecond.code);
-  assert.equal(await page.getByTestId(`${prefix}-line-warehouse`).inputValue(), owned.warehouse.code);
-  assert.equal(await page.getByTestId(`${prefix}-line-warehouse-2`).inputValue(), owned.warehouse.code);
-  assert.equal(await page.getByTestId(`${prefix}-line-qty`).inputValue(), "2");
+  const pasteEvidence = await verifyPasteContract(testId, prefix, selection, entryId);
   const ineligible = products.find(p => p.enabled && p.audited && required[selection].some(field => !p[field]));
   const negative = [];
   for (const item of [ineligible, products[8], products[9]]) {
@@ -308,7 +516,7 @@ async function verifyDocumentForm([moduleName, entryId, prefix, selection]) {
   await screenshot(`${entryId}-missing-keyword`);
   result.browser.push({ caseId: `ui-${entryId}`, entryId, selection, inline: { total: broad.total, shown: broad.rows.length }, full,
     typedExact: { code: lateSecond.code, fixtureIndex: lateSecond.index, total: exact.total },
-    pasted: [late.code, lateSecond.code], pasteInputCase: "lowercase", pastedWarehouse: owned.warehouse.code, negatives: negative, missingKeyword: { keyword: missingCode, total: missing.total, candidates: 0 } });
+    pasted: [late.code, lateSecond.code], pasteEvidence, pastedWarehouse: owned.warehouse.code, negatives: negative, missingKeyword: { keyword: missingCode, total: missing.total, candidates: 0 } });
 }
 async function verifyProductionSelector({ entryId, testId, openButton, selection, caseId, menuSelector, inlinePageSize = 20 }) {
   await openEntry("生产管理", entryId, { list: true });
