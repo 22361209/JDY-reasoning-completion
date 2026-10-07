@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "elapsedSeconds": 0.061619,
+  "sourceSha256": {
+    "scripts/a163-cash-transfer-regression.mjs": "ad7ad2e1e1ebd72bcbef5afc68182feb48368bf5f86ef70326b4dc185e4dc44f",
+    "scripts/a210-r8-cleanup-contract.mjs": "9e4284e2be81ee3cfa64343ffc2e792cc4715663407176f655097a705fc4a330"
+  },
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -70,7 +70,8 @@ const names = [...source.matchAll(/^(?:async )?function ([A-Za-z0-9_]+)\(/gm)]
   .map(match => match[1]).filter(name => name !== "runBusiness");
 assert.equal(new Set(names).size, names.length, "actual top-level function names must be unique");
 for (const name of ["initializeFixtures", "run", "cleanup", "request", "trackOperation", "rememberActor",
-  "closeBrowserClients", "restoreOwnedBusiness", "captureTransferOnlyLogs", "verifyTransferOnlyLogs", "cleanupTransferRole"]) {
+  "closeBrowserClients", "restoreOwnedBusiness", "captureTransferOnlyLogs", "verifyTransferOnlyLogs", "cleanupTransferRole",
+  "captureGlobalActorOrphans", "actorOrphanDigest", "canonicalJson"]) {
   assert(names.includes(name), `required actual implementation function: ${name}`);
 }
 const stateAccess = `
@@ -157,7 +158,8 @@ function makeController(owner, harness) {
 
 function fixture(options = {}) {
   const events = [], actors = [], statements = [], requests = [], recovery = [];
-  const database = { roles: [], permissions: [], logs: [], public: { accounts: [], transfers: [], facts: [] },
+  const database = { roles: [], permissions: [], logs: [], orphanRows: clone(options.orphanRows ?? []),
+    public: { accounts: [], transfers: [], facts: [] },
     tenant: { accounts: [], transfers: [], facts: [] } };
   const account = { id: uuid(90), code: "A163-CONTRACT-OWNED", name: "modeled owned account",
     schemaName: "tenant_a163_contract", enabled: true };
@@ -205,6 +207,7 @@ function fixture(options = {}) {
         if (actor.cleanupCalls > 1) return { cleaned: true }; // No second closed receipt may be invented.
         if (key === "transferOnly" && !options.retainActorLogs) database.logs = [];
         if (key === "transferOnly" && options.logAfter) options.logAfter(database.logs, actor);
+        actor.principalRemoved = true;
         return { closed: true, requestFenceClosed: true, principalDeleted: true };
       }
     };
@@ -324,7 +327,17 @@ function jsonLiterals(sql) {
 
 function modelSql(h, sql) {
   const state = h.state(), db = h.database;
-  if (sql.includes("LEFT JOIN public.sys_user u ON u.id=l.operated_by")) return "0";
+  if (sql.includes("LEFT JOIN public.sys_user u ON u.id=l.operated_by")) {
+    assert(sql.includes("jsonb_agg(jsonb_build_object(") && sql.includes("'id', l.id, 'actorId', l.operated_by, 'rowText', to_jsonb(l)::text")
+      && sql.includes("ORDER BY l.id") && sql.includes("FROM public.sys_operation_log l LEFT JOIN public.sys_user u ON u.id=l.operated_by")
+      && sql.includes("WHERE l.operated_by IS NOT NULL AND u.id IS NULL"), "actual external snapshot SQL must preserve complete PG rows and reference classification");
+    const read = h.orphanReads = (h.orphanReads ?? 0) + 1;
+    h.event(`orphans:read:${read}`);
+    if (h.options.orphanRead) return h.options.orphanRead(read, db);
+    const ownedOrphans = db.logs.filter(log => h.actors.some(actor => actor.userId === log.operated_by && actor.principalRemoved))
+      .map(log => ({ id: log.id, actorId: log.operated_by, rowText: JSON.stringify(log) }));
+    return JSON.stringify([...db.orphanRows, ...ownedOrphans].sort((left, right) => left.id.localeCompare(right.id)));
+  }
   if (sql.includes("INSERT INTO public.sys_role")) {
     h.event("sql:role-create");
     const role = state.transferOnlyFixture;
@@ -755,7 +768,111 @@ await check("interrupted business preserves the actual captured set without fabr
   assert.equal(proof.exactIdsAbsent, true); assert.equal(proof.actorRowsAbsent, true);
 });
 
-console.log(JSON.stringify({ ok: true, contract: "A210-R8 actual-source cleanup", count: cases.length, cases,
+const externalSentinel = "EXTERNAL_AUDIT_PAYLOAD_MUST_STAY_PRIVATE_7d0953";
+function externalRow(index = 801) {
+  const id = uuid(index), actorId = uuid(901);
+  return { id, actorId, rowText: JSON.stringify({ id, operated_by: actorId, module_code: "SYSTEM",
+    action_code: "LOGIN", actor_type: "USER", actor_username: "old_external_actor",
+    before_state: { payload: externalSentinel, amounts: ["1", "2"] }, after_state: null }) };
+}
+function noExternalPayload(h) {
+  const publicOutput = JSON.stringify({ result: h.result, recovery: h.recovery,
+    console: h.events.filter(event => event.name.startsWith("console.")) });
+  assert(!publicOutput.includes(externalSentinel), "external payload must not enter result, recovery or console");
+  assert(!publicOutput.includes("old_external_actor"), "external rows must remain memory-only");
+}
+await check("nonzero external orphan baseline is preserved without declaring it valid or deleting it", async () => {
+  const before = [externalRow()]; const h = fixture({ orphanRows: before }); await runTop(h);
+  assert.equal(h.result.ok, true); identitiesOnce(h); assert.deepEqual(h.database.orphanRows, before);
+  const proof = h.result.cleanup.globalActorOrphans;
+  assert.equal(proof.baseline, 1); assert.equal(proof.final, 1); assert.equal(proof.originalRowsPreserved, true);
+  assert.equal(proof.baselineSha256, proof.finalSha256); assert.match(proof.baselineSha256, /^[0-9a-f]{64}$/);
+  assert(h.result.cleanup.transferOnlyOperationLogs.actorRowsAbsent); noExternalPayload(h);
+});
+await check("external envelope key order changes preserve the canonical digest and lossless row text", async () => {
+  const row = externalRow(); const h = fixture({ orphanRead: read => JSON.stringify(read === 1 ? [row]
+    : [{ rowText: row.rowText, actorId: row.actorId, id: row.id }]) }); await runTop(h);
+  assert.equal(h.result.ok, true); const proof = h.result.cleanup.globalActorOrphans;
+  assert.equal(proof.originalRowsPreserved, true); assert.equal(proof.baselineSha256, proof.finalSha256); noExternalPayload(h);
+});
+const externalMutations = [
+  ["same count different row ID", rows => { rows[0] = externalRow(802); }],
+  ["changed actor reference", rows => { rows[0].actorId = uuid(902); rows[0].rowText = rows[0].rowText.replaceAll(uuid(901), uuid(902)); }],
+  ["changed arbitrary complete row column", rows => { rows[0].rowText = rows[0].rowText.replace('"SYSTEM"', '"PURCHASE"'); }],
+  ["changed nested JSON content", rows => { rows[0].rowText = rows[0].rowText.replace(externalSentinel, externalSentinel + "_CHANGED"); }],
+  ["changed nested array order", rows => { rows[0].rowText = rows[0].rowText.replace('["1","2"]', '["2","1"]'); }],
+  ["new external orphan", rows => { rows.push(externalRow(802)); }],
+  ["old orphan removed or its user reference recreated", rows => { rows.length = 0; }]
+];
+for (const [name, mutate] of externalMutations) await check(`external complete-row proof rejects ${name}`, async () => {
+  let changed;
+  const h = fixture({ orphanRows: [externalRow()], business: async state => {
+    mutate(state.database.orphanRows); changed = clone(state.database.orphanRows);
+  } }); await runTop(h); failed(h); identitiesOnce(h);
+  const proof = h.result.cleanup.globalActorOrphans;
+  assert.equal(proof.originalRowsPreserved, false); assert.notEqual(proof.baselineSha256, proof.finalSha256);
+  assert(h.result.cleanup.phaseErrors.some(error => error.phase === "actor orphan verification"));
+  assert.deepEqual(h.database.orphanRows, changed, "cleanup must not repair or delete external rows"); noExternalPayload(h);
+});
+for (const [name, original, changed] of [
+  ["integer outside JS precision", "9007199254740992", "9007199254740993"],
+  ["high precision decimal", "1.00000000000000001", "1.00000000000000002"]
+]) await check(`lossless PG row text rejects ${name} even when JS Numbers are equal`, async () => {
+  assert.equal(Number(original), Number(changed));
+  const row = externalRow(); row.rowText = row.rowText.replace('"after_state":null', `"after_state":{"value":${original}}`);
+  const h = fixture({ orphanRows: [row], business: async state => {
+    state.database.orphanRows[0].rowText = state.database.orphanRows[0].rowText.replace(original, changed);
+  } }); await runTop(h); failed(h); assert.equal(h.result.cleanup.globalActorOrphans.originalRowsPreserved, false); noExternalPayload(h);
+});
+const malformedOrphanResponses = [
+  ["SQL error", () => { throw new Error(externalSentinel); }],
+  ["invalid JSON", () => "[" + externalSentinel],
+  ["null collection", () => "null"],
+  ["non-array collection", () => "{}"],
+  ["null row", () => "[null]"],
+  ["non-object row", () => '["' + externalSentinel + '"]'],
+  ["invalid ID", () => JSON.stringify([{ ...externalRow(), id: externalSentinel }])],
+  ["missing actor reference", () => JSON.stringify([{ ...externalRow(), actorId: null }])],
+  ["duplicate IDs", () => JSON.stringify([externalRow(), externalRow()])],
+  ["wrong row order", () => JSON.stringify([externalRow(802), externalRow(801)])],
+  ["missing complete row text", () => JSON.stringify([{ id: uuid(801), actorId: uuid(901) }])],
+  ["empty or partial row text", () => JSON.stringify([{ ...externalRow(), rowText: "{}" }])],
+  ["unexpected envelope payload", () => JSON.stringify([{ ...externalRow(), extra: externalSentinel }])]
+];
+for (const stage of [1, 2]) for (const [name, response] of malformedOrphanResponses) {
+  await check(`external snapshot ${stage === 1 ? "initial" : "final"} read safely rejects ${name}`, async () => {
+    let hit = false;
+    const h = fixture({ orphanRows: [externalRow()], orphanRead: read => {
+      if (read === stage) { hit = true; return response(); }
+      return JSON.stringify([externalRow()]);
+    } }); await runTop(h); assert(hit); failed(h); noExternalPayload(h);
+    if (stage === 1) {
+      assert.equal(h.actors.length, 0); assert.equal(h.requests.length, 0);
+      assert(!h.events.some(event => event.name === "business:start" || event.name === "controller.construct"));
+      assert(h.statements.every(sql => sql.includes("LEFT JOIN public.sys_user u ON u.id=l.operated_by")));
+      assert.equal(h.result.failure, "A163 external actor-log snapshot read failed");
+    } else {
+      identitiesOnce(h); assert.equal(h.result.cleanup.globalActorOrphans.originalRowsPreserved, null);
+      assert.equal(h.result.cleanup.globalActorOrphans.final, null);
+      assert(h.result.cleanup.phaseErrors.some(error => error.phase === "actor orphan verification"
+        && error.message === "A163 external actor-log snapshot read failed"));
+    }
+  });
+}
+await check("nonzero external baseline cannot hide newly orphaned own actor logs", async () => {
+  const before = [externalRow()]; const h = fixture({ orphanRows: before, retainActorLogs: true }); await runTop(h); failed(h);
+  assert.deepEqual(h.database.orphanRows, before); const proof = h.result.cleanup.globalActorOrphans;
+  assert.equal(proof.baseline, 1); assert.equal(proof.final, 8); assert.equal(proof.originalRowsPreserved, false);
+  assert.equal(h.result.cleanup.transferOnlyOperationLogs.actorRowsAbsent, false); noExternalPayload(h);
+});
+await check("nonzero external baseline cannot bypass the existing unknown-write boundary", async () => {
+  const h = fixture({ orphanRows: [externalRow()], business: async state => {
+    await state.methods.trackOperation(Promise.reject(new Error("unknown original write")), { businessWrite: true }).catch(() => {});
+  } }); await runTop(h); failed(h); noBusinessDeletion(h);
+  assert.equal(h.state().requestOutcomeUncertain, true); noExternalPayload(h);
+});
+
+console.log(JSON.stringify({ ok: true, contract: "A210-R8 actual-source cleanup with A220-R16 external baseline protection", count: cases.length, cases,
   sourceDigests: { "scripts/a163-cash-transfer-regression.mjs": sha256(source),
     "scripts/helpers/regression-owned-account-set-fixture.mjs": sha256(ownedSource) },
   actualFunctions: names, actualSharedFunctions: sharedFunctions,

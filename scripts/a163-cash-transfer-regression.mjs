@@ -201,9 +201,38 @@ function createTransferRole() {
   "A163 exact planned role and permission creation failed");
   persistRecovery("role-created");
 }
+function captureGlobalActorOrphans() {
+  try {
+    // Keep the complete PostgreSQL row text lossless, including JSONB numbers.
+    // Existing external anomalies are protected state, never cleanup targets.
+    const rows = jsonSql(`SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'id', l.id, 'actorId', l.operated_by, 'rowText', to_jsonb(l)::text
+    ) ORDER BY l.id), '[]'::jsonb)
+    FROM public.sys_operation_log l LEFT JOIN public.sys_user u ON u.id=l.operated_by
+    WHERE l.operated_by IS NOT NULL AND u.id IS NULL`);
+    const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+    assert(Array.isArray(rows), "Invalid external actor-log envelope");
+    assert(rows.every((row, index) => row && typeof row === "object" && !Array.isArray(row)
+      && Object.keys(row).sort().join(",") === "actorId,id,rowText"
+      && typeof row.id === "string" && uuid.test(row.id)
+      && typeof row.actorId === "string" && uuid.test(row.actorId)
+      && typeof row.rowText === "string" && row.rowText.startsWith("{") && row.rowText.endsWith("}")
+      && row.rowText.includes('"id":') && row.rowText.includes('"operated_by":')
+      && (index === 0 || rows[index - 1].id < row.id)), "Invalid external actor-log rows");
+    return rows;
+  } catch {
+    // Database/JSON errors may contain an external row or credential. Do not
+    // expose their message, cause or command output through public recovery.
+    throw new Error("A163 external actor-log snapshot read failed");
+  }
+}
+function actorOrphanDigest(rows) {
+  return createHash("sha256").update(JSON.stringify(canonicalJson(rows))).digest("hex");
+}
 async function initializeFixtures() {
-  globalActorOrphanBaseline = Number(scalar(`SELECT count(*) FROM public.sys_operation_log l LEFT JOIN public.sys_user u ON u.id=l.operated_by WHERE l.operated_by IS NOT NULL AND u.id IS NULL`));
-  assert(globalActorOrphanBaseline === 0, "A163 actor orphan baseline must be zero");
+  globalActorOrphanBaseline = captureGlobalActorOrphans();
+  cleanupEvidence.globalActorOrphans = { baseline: globalActorOrphanBaseline.length, final: null,
+    baselineSha256: actorOrphanDigest(globalActorOrphanBaseline), finalSha256: null, originalRowsPreserved: null };
   await mkdir(screenshotDir, { recursive: true });
   creator = rememberActor("creator", createIsolatedAdminSessionFixture(apiBase, { label: "a163_create", autoManageRequestFence: true, allowForcedRedisRelease: true }));
   ownedAccountSet = createOwnedAccountSetFixture({ rootDir, apiBase, runId: batch, label: "a163_main", sql: scalar, owner: creator });
@@ -555,10 +584,12 @@ evidence = { ok: true, batch, billNo, accounts: { ...accountCodes, snapshot: sna
 businessComplete = true;
 }
 
+function canonicalJson(value) {
+  return Array.isArray(value) ? value.map(canonicalJson) : value && typeof value === "object"
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonicalJson(value[key])])) : value;
+}
 function sameJson(left, right) {
-  const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === "object"
-    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
-  return JSON.stringify(canonical(left)) === JSON.stringify(canonical(right));
+  return JSON.stringify(canonicalJson(left)) === JSON.stringify(canonicalJson(right));
 }
 function idsSql(rows) {
   assert(rows.every(row => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(row.id)), "A163 invalid owned UUID");
@@ -836,9 +867,11 @@ async function cleanup() {
     cleanupEvidence.ownedAccountSet = ownedAccountSet.evidence();
   }
   if (globalActorOrphanBaseline !== null) try {
-    const final = Number(scalar(`SELECT count(*) FROM public.sys_operation_log l LEFT JOIN public.sys_user u ON u.id=l.operated_by WHERE l.operated_by IS NOT NULL AND u.id IS NULL`));
-    cleanupEvidence.globalActorOrphans = { baseline: globalActorOrphanBaseline, final };
-    assert(final === globalActorOrphanBaseline, "A163 actor orphan count changed");
+    const final = captureGlobalActorOrphans();
+    const originalRowsPreserved = sameJson(final, globalActorOrphanBaseline);
+    cleanupEvidence.globalActorOrphans = { baseline: globalActorOrphanBaseline.length, final: final.length,
+      baselineSha256: actorOrphanDigest(globalActorOrphanBaseline), finalSha256: actorOrphanDigest(final), originalRowsPreserved };
+    assert(originalRowsPreserved, "A163 external actor-log rows or reference state changed");
   } catch (error) { recordError("actor orphan verification", error); }
   try { persistRecovery("final"); } catch (error) { recordError("final recovery persistence", error); }
   if (errors.length) throw new Error(`A163 cleanup incomplete (${errors.length} phases); see structured evidence`);

@@ -1,0 +1,58 @@
+{
+  "taskId": "A220-R16",
+  "accepted": false,
+  "directContractExitCode": 1,
+  "originalCasesPassed": 0,
+  "newCasesPassed": 0,
+  "actualSelectedStarted": false,
+  "files": [
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a163-cash-transfer-regression.mjs",
+      "path": "docs/验收报告/assets/A220-R16/source-checkpoint-01/a163-cash-transfer-regression.mjs",
+      "sha256": "ad7ad2e1e1ebd72bcbef5afc68182feb48368bf5f86ef70326b4dc185e4dc44f",
+      "bytes": 72707
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a210-r8-cleanup-contract.mjs",
+      "path": "docs/验收报告/assets/A220-R16/source-checkpoint-01/a210-r8-cleanup-contract.mjs",
+      "sha256": "9e4284e2be81ee3cfa64343ffc2e792cc4715663407176f655097a705fc4a330",
+      "bytes": 52972
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r16/contract-01.json",
+      "path": "docs/验收报告/assets/A220-R16/source-checkpoint-01/contract-01.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r16/contract-01.stderr.txt",
+      "path": "docs/验收报告/assets/A220-R16/source-checkpoint-01/contract-01.stderr.txt",
+      "sha256": "e50c673541ff3e9b88f5efbdc2a583c08751f579fadadf6de32af83e0792880a",
+      "bytes": 711
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r16/contract-01-receipt.json",
+      "path": "docs/验收报告/assets/A220-R16/source-checkpoint-01/contract-01-receipt.json",
+      "sha256": "96e881f3c1ca81374a3f32aed387e20445fa2204a95a6d66640a3e0262b29855",
+      "bytes": 389
+    },
+    {
+      "source": "/private/tmp/a220-r16-source-checkpoint-review.md",
+      "path": "docs/验收报告/assets/A220-R16/source-checkpoint-01/a220-r16-source-checkpoint-review.md",
+      "sha256": "9a93b81936841b68916780aa07519820b97239510b5fe5d481a933c24919ffde",
+      "bytes": 7936
+    },
+    {
+      "source": "/private/tmp/a220-r16-owned-orphan-design-review.md",
+      "path": "docs/验收报告/assets/A220-R16/source-checkpoint-01/a220-r16-owned-orphan-design-review.md",
+      "sha256": "32ec33b0f68848de36231cefaa6986bbcf8e97f9f33e3a246dec20e6d8916c8a",
+      "bytes": 9438
+    },
+    {
+      "source": "/private/tmp/a220-r16-old-source-diagnostic/diagnostic.mjs",
+      "path": "docs/验收报告/assets/A220-R16/source-checkpoint-01/diagnostic.mjs",
+      "sha256": "892c8900d5d4fcbd91758fdf2e01c1a9274361f696013e7457e47b6d14ec6776",
+      "bytes": 44401
+    }
+  ]
+}
