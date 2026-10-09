@@ -32,7 +32,7 @@
             class="quick-entry"
             :data-testid="`home-search-entry-${entry.id}`"
             @click="openResult(entry)"
-          >{{ entry.label }}</button>
+          >{{ entry.label }}<small v-if="deliveryEntryLabel(entry.id)"> · {{ deliveryEntryLabel(entry.id) }}</small></button>
         </div>
       </section>
     </section>
@@ -41,6 +41,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { deliveryEntryLabel } from "../../app/deliveryEntryPolicy";
 import type { HomeNavigationEntry } from "./homeNavigation";
 
 const props = defineProps<{

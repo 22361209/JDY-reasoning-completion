@@ -46,6 +46,7 @@ export function buildDefaultEntryColumns(options: EntryColumnOptions): EntryColu
     { key: "targetWarehouse", title: "目标仓库", width: 130, visible: Boolean(options.showTargetWarehouseColumn) },
     { key: "sourceOrderNo", title: "源单号", width: 142, visible: options.showSourceLineColumn },
     { key: "sourceLineNo", title: "源单行号", width: 86, visible: options.showSourceLineColumn },
+    { key: "sourceDeliveryNoticeNo", title: "来源发货通知", width: 180, visible: Boolean(options.showDeliveryNoticeSource) },
     { key: "qty", title: options.qtyLabel || "数量", width: 104, visible: true, numeric: true, bulkFillable: true },
     { key: "executedQty", title: options.executionQtyLabel || "已执行", width: 104, visible: options.showExecutionColumns && options.showExecutedQtyColumn !== false, numeric: true },
     { key: "remainingQty", title: options.remainingQtyLabel || "剩余", width: 104, visible: options.showExecutionColumns, numeric: true },
@@ -96,6 +97,7 @@ export function isColumnAvailable(column: EntryColumn, options: EntryColumnOptio
   if (column.key === "taxInclusiveUnitPrice" || column.key === "taxRate" || column.key === "taxAmount" || column.key === "priceTaxTotal") {
     return Boolean(options.showTaxColumns && options.showPriceAmountColumns !== false);
   }
+  if (column.key === "sourceDeliveryNoticeNo") return Boolean(options.showDeliveryNoticeSource);
   if (column.key === "sourceLineNo" || column.key === "sourceOrderNo") {
     return options.showSourceLineColumn;
   }

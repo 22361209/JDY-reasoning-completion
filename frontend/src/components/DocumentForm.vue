@@ -162,6 +162,7 @@
         :show-supplier-material-code-column="showSupplierMaterialCodeColumn"
         :show-customer-order-no-column="showCustomerOrderNoColumn"
         :show-source-line-column="showSourceLineColumn"
+        :show-delivery-notice-source="showDeliveryNoticeSource"
         :show-execution-columns="showExecutionColumns"
         :show-target-warehouse-column="showTargetWarehouseColumn"
         :show-plan-delivery-date-column="showPlanDeliveryDateColumn"
@@ -200,6 +201,7 @@
         @select-target-warehouse-option="(option, lineIndex, selectorId) => emit('selectTargetWarehouseOption', option, lineIndex, selectorId)"
         @entry-paste="(event, lineIndex) => emit('entryPaste', event, lineIndex)"
         @trace-source-order="(sourceLineNo, sourceOrderNo) => emit('traceSourceOrder', sourceLineNo, sourceOrderNo)"
+        @trace-source-delivery-notice="(sourceLineNo, sourceNoticeNo) => emit('traceSourceDeliveryNotice', sourceLineNo, sourceNoticeNo)"
         @open-downstream-trace="(line, lineIndex) => emit('openDownstreamTrace', line, lineIndex)"
         @line-drag-start="(event, lineIndex) => emit('lineDragStart', event, lineIndex)"
         @line-drag-over="emit('lineDragOver', $event)"
@@ -315,6 +317,7 @@ const props = withDefaults(defineProps<{
   extraActionTestId?: string;
   canTraceSourceOrder: boolean;
   showSourceLineColumn: boolean;
+  showDeliveryNoticeSource?: boolean;
   showPartyCodeColumn?: boolean;
   partyReadonly?: boolean;
   departmentReadonly?: boolean;
@@ -392,6 +395,7 @@ const props = withDefaults(defineProps<{
   canPushDown: false,
   pushDownLabel: "下推",
   pushDownTestId: "push-down-document",
+  showDeliveryNoticeSource: false,
   showSourceSelect: false,
   canSourceSelect: false,
   sourceSelectLabel: "选源单",
@@ -466,6 +470,7 @@ const emit = defineEmits<{
   selectTargetWarehouseOption: [option: MasterOption, lineIndex: number, selectorId: string];
   entryPaste: [event: ClipboardEvent, lineIndex: number];
   traceSourceOrder: [sourceLineNo?: number, sourceOrderNo?: string];
+  traceSourceDeliveryNotice: [sourceLineNo?: number, sourceNoticeNo?: string];
   openDownstreamTrace: [line: EntryLine, lineIndex: number];
   lineDragStart: [event: DragEvent, lineIndex: number];
   lineDragOver: [event: DragEvent];

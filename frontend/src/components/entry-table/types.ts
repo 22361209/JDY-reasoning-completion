@@ -14,6 +14,8 @@ export interface EntryLine {
   targetWarehouseCode?: string;
   sourceOrderNo?: string;
   sourceLineNo?: number;
+  sourceDeliveryNoticeNo?: string;
+  sourceDeliveryLineNo?: number;
   qty: number;
   executedQty?: number;
   remainingQty?: number;
@@ -60,6 +62,7 @@ export type EntryColumnKey =
   | "grossWeight"
   | "warehouse"
   | "targetWarehouse"
+  | "sourceDeliveryNoticeNo"
   | "sourceOrderNo"
   | "sourceLineNo"
   | "qty"
@@ -112,6 +115,7 @@ export interface EntryColumnOptions {
   showSupplierMaterialCodeColumn?: boolean;
   showCustomerOrderNoColumn?: boolean;
   showSourceLineColumn: boolean;
+  showDeliveryNoticeSource?: boolean;
   showExecutionColumns: boolean;
   showTargetWarehouseColumn?: boolean;
   showPlanDeliveryDateColumn?: boolean;

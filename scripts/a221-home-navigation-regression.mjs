@@ -36,6 +36,7 @@ function loader(overrides = new Map()) {
 const load = loader();
 const catalog = load(frontend("modules/catalog.ts")).moduleCatalog;
 const navigation = load(frontend("modules/shell/homeNavigation.ts"));
+const deliveryPolicy = load(frontend("app/deliveryEntryPolicy.ts"));
 const pending = load(frontend("modules/shell/homePendingTodos.ts"));
 const allowed = (permissions) => (entry) => entry.permissions?.length
   ? entry.permissions.some((permission) => permissions.includes(permission))
@@ -162,7 +163,7 @@ function shellHarness(permissionCodes = ["purchase.order.read", "sales.order.rea
   const session = { masterDataSessionKey: vue.ref("actor-A"), accountSetId: vue.ref("tenant-A"), accountSetCode: vue.ref("A"), permissionCodes: vue.ref(permissionCodes),
     hasPermission: (permission) => !permission || session.permissionCodes.value.includes(permission) };
   const isAuthenticated = vue.ref(true), keyword = vue.ref(""), accountSetSwitching = vue.ref(false), states = vue.ref({});
-  const ctx = vm.createContext({ ...vue, ...navigation, homePendingTodoDefinitions: pending.homePendingTodoDefinitions,
+  const ctx = vm.createContext({ ...vue, ...navigation, ...deliveryPolicy, homePendingTodoDefinitions: pending.homePendingTodoDefinitions,
     typedModuleCatalog: catalog, tabs, session, isAuthenticated, keyword, accountSetSwitching, homePendingTodoStates: states,
     stockAlertListEntry: { id: "stock-alert-list" }, stockAlertProductContext: vue.ref(null), receiptTabId: "ar-receipt-form", paymentTabId: "ap-payment-form",
     materialScrapTabId: "material-scrap-form", activeModuleName: vue.ref(""), modulePanelOpen: vue.ref(false), suppressNavigationUntil: vue.ref(0),

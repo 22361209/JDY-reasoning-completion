@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-05T03:57:37.340435+00:00",
+  "updatedAt": "2026-10-08T16:41:00Z",
   "source": {
     "effectiveScope": "config/effective-feature-scope.json"
   },
@@ -8,37 +8,68 @@
     {
       "catalogEntryId": "delivery-notice-form",
       "disposition": "pending_scope_decision",
-      "reason": "发货通知已有实现但原审批表没有 scope ID；A130 不新增范围，待用户确认 addition 后再由正式 scope 认领。"
+      "reason": "发货通知已有实现但原审批表没有 scope ID；A130 不新增范围，待用户确认 addition 后再由正式 scope 认领。",
+      "runtime": {
+        "access": "legacy_trial",
+        "label": "范围待确认",
+        "notice": "保留已有发货通知链路试用；原审批没有独立功能项，不能据此认定新增范围或正式交付。读取和操作仍按销售出库相关权限控制。"
+      }
     },
     {
       "catalogEntryId": "opening-stock-settings",
       "disposition": "platform_support_entry",
-      "reason": "库存期初是多账套初始化和库存基线工具，原审批没有独立功能项；本次不把它并入库存查询或新增 scope。"
+      "reason": "库存期初是多账套初始化和库存基线工具，原审批没有独立功能项；本次不把它并入库存查询或新增 scope。",
+      "runtime": {
+        "access": "support",
+        "label": "支撑功能",
+        "notice": "库存期初用于账套初始化与库存基线维护；它是平台支撑入口，不代表新增独立业务范围。仍执行初始化锁定与原有权限。"
+      }
     },
     {
       "catalogEntryId": "outsourcing-scrap-list",
       "disposition": "unapproved_implementation_entry",
-      "reason": "原审批委外范围没有委外产品报废独立功能项；现有入口保守登记为未归属实现，后续需单独确认范围。"
+      "reason": "原审批委外范围没有委外产品报废独立功能项；现有入口保守登记为未归属实现，后续需单独确认范围。",
+      "runtime": {
+        "access": "legacy_trial",
+        "label": "范围待确认",
+        "notice": "保留已有委外产品报废入口试用；原审批没有独立功能项，不能据此认定新增范围或正式交付。操作仍受原有委外权限和来源规则限制。"
+      }
     },
     {
       "catalogEntryId": "account-set-settings",
       "disposition": "platform_support_entry",
-      "reason": "账套管理是多账套平台运维入口，原审批没有独立功能项，且不应借用系统参数 scope 认领。"
+      "reason": "账套管理是多账套平台运维入口，原审批没有独立功能项，且不应借用系统参数 scope 认领。",
+      "runtime": {
+        "access": "support",
+        "label": "支撑功能",
+        "notice": "账套管理与初始化是平台支撑入口，不代表系统参数能力整体交付。仅按原有管理权限操作。"
+      }
     },
     {
       "catalogEntryId": "notification-provider-settings",
       "disposition": "implementation_support_entry",
-      "reason": "通知供应商配置不等同 F102 消息预警设置，原审批没有独立功能项；保守登记而不改变范围。"
+      "reason": "通知供应商配置不等同 F102 消息预警设置，原审批没有独立功能项；保守登记而不改变范围。",
+      "runtime": {
+        "access": "support",
+        "label": "支撑功能",
+        "notice": "此页仅配置通知供应商，不等同业务消息预警规则已交付。仅按原有通知配置权限操作。"
+      }
     },
     {
       "catalogEntryId": "quick-sales-shell",
       "disposition": "workbench_shell_entry",
-      "reason": "销售快速发起是 F001 首页工作台的导航壳层派生，不作为独立批准功能或新增 scope。"
+      "reason": "销售快速发起是 F001 首页工作台的导航壳层派生，不作为独立批准功能或新增 scope。",
+      "runtime": {
+        "access": "hidden"
+      }
     },
     {
       "catalogEntryId": "quick-purchase-shell",
       "disposition": "workbench_shell_entry",
-      "reason": "采购快速发起是 F001 首页工作台的导航壳层派生，不作为独立批准功能或新增 scope。"
+      "reason": "采购快速发起是 F001 首页工作台的导航壳层派生，不作为独立批准功能或新增 scope。",
+      "runtime": {
+        "access": "hidden"
+      }
     }
   ],
   "semantics": {
@@ -50,7 +81,7 @@
     },
     "exposure": {
       "published": "已达到当前公开入口最低门槛。",
-      "hold": "入口可能已存在，但当前不得计作可发布；必须隐藏或补齐门禁。",
+      "hold": "不计作可发布；有效首版范围内已存在的入口，仅在runtime明确limited_trial并展示限制时保留本机有限试用。否则隐藏。",
       "hidden": "当前不应公开入口。",
       "deferred": "随有效范围后置。"
     }
@@ -67,7 +98,7 @@
         "docs/验收报告/验收报告-B0-页面外壳-20260623.md"
       ],
       "knownGaps": [
-        "当前只验证快捷入口壳层；待办、经营卡片和预警仍未形成真实业务聚合。"
+        "A221（docs/plans/a221-cloud-implementation.md）已完成真实授权功能搜索、采购待到货/销售待发货/生产未完工待办及Mac专项验收；经营卡片、业务预警和更广泛工作台能力未据此交付。既有A1等级暂不提升。"
       ],
       "capabilityChecks": {
         "entry": "verified",
@@ -313,6 +344,11 @@
         "auditLog": "unverified",
         "automation": "unverified",
         "browser": "verified"
+      },
+      "runtime": {
+        "access": "limited_trial",
+        "label": "有限试用",
+        "notice": "BOM维护支持现有版本、保存、审核及生产用料快照。仅已审核、启用的当前版本可用于新业务；被引用版本不能反审核或删除。独立BOM正向查询/反查尚未验收，本页不代表该能力或完整MRP已交付。"
       }
     },
     {
@@ -1249,7 +1285,7 @@
         "docs/验收报告/验收报告-A217-部分完工后退余料-20261005.md"
       ],
       "knownGaps": [
-        "A217部分完工退余料、后端46项、真实页面12项及必要production跨运行39项已验收；整体A210及历史full缺口仍待最终收口，保持hold，不宣称可发布。",
+        "A217部分完工退余料、后端46项、真实页面12项及必要production跨运行39项已验收；本功能专项不替代整体A210及历史full验收，保持hold有限试用，不宣称可发布。",
         "首版按冻结BOM和已审核净完工量保留理论用料，支持部分完工原仓退余料；不含实际耗用/全部完工节料、跨仓或成本核算，报废及红字来源互斥保持。"
       ],
       "capabilityChecks": {
@@ -1259,6 +1295,11 @@
         "auditLog": "verified",
         "automation": "verified",
         "browser": "verified"
+      },
+      "runtime": {
+        "access": "limited_trial",
+        "label": "有限试用",
+        "notice": "按冻结BOM和已审核净完工量保留理论用料，只能从已审核领料的可退余额中退回原仓；部分完工可退余料，已关闭任务须先反关闭。不支持实际耗用核算、全部完工节料、跨仓退料或成本核算；报废、红字关联及冻结限制仍适用。"
       }
     },
     {
@@ -1428,7 +1469,7 @@
         "docs/验收报告/验收报告-A218-任务净未领需求与缺料视图-20261005.md"
       ],
       "knownGaps": [
-        "A218任务净未领与旧计划估算已验收：44个后端方法、真实32断言/4图及必要production40项覆盖；整体A210和历史full缺口仍待最终收口，保持hold。",
+        "A218任务净未领与旧计划估算已验收：44个后端方法、真实32断言/4图及必要production40项覆盖；本功能专项不替代整体A210和历史full验收，保持hold有限试用。",
         "只读按冻结需求与材料净已领计算并比较当前同仓库存；不含MRP、在途、预留、来源库存分配或跨计划供料承诺。",
         "权限测试为真实持久FINANCE角色权限与HTTP参数绑定、session角色mock；不冒称低权限浏览器完整登录验收。"
       ],
@@ -1439,6 +1480,11 @@
         "auditLog": "not_applicable",
         "automation": "verified",
         "browser": "verified"
+      },
+      "runtime": {
+        "access": "limited_trial",
+        "label": "有限试用",
+        "notice": "只读缺料视图：任务净未领按冻结用料减材料净已领，按物料和原仓汇总，与当前可用库存比较；计划总需求用于投产前逐计划估算。不包含完整MRP、在途净额、库存预留/分配或跨计划供料承诺。"
       }
     },
     {
@@ -2160,6 +2206,11 @@
         "auditLog": "unverified",
         "automation": "unverified",
         "browser": "unverified"
+      },
+      "runtime": {
+        "access": "limited_trial",
+        "label": "部分设置",
+        "notice": "当前仅提供已有安全参数设置，不代表统一系统参数目录已交付。仅具备安全设置权限的账号可操作；整体交付仍待验收。"
       }
     },
     {

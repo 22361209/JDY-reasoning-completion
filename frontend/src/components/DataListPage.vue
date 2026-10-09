@@ -760,6 +760,7 @@ const readOnlyDocumentListTypes: Readonly<Record<string, string>> = {
   "task-track-report": "productionTask"
 };
 const canReadCurrentList = computed(() => {
+  if (props.listKey === "bom-list") return session.hasPermission("master.data.manage");
   const reportType = readOnlyDocumentListTypes[props.listKey];
   if (reportType) return hasDocumentPermission(session.hasPermission, reportType, "read");
   if (["ar-receipt-form-list", "ap-payment-form-list"].includes(props.listKey)) {
@@ -1351,7 +1352,7 @@ function masterListContext() {
 }
 
 watch(() => [props.listKey, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, JSON.stringify(session.permissionCodes.value)], () => {
-  if (!documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
+  if (props.listKey !== "bom-list" && !documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
   documentContextRevision += 1;
   reloadSerial += 1;
   exportSerial += 1;
@@ -2231,6 +2232,7 @@ function isOpenableMasterCodeColumn(columnKey: string) {
 }
 
 function openMasterRecord(row: Record<string, unknown>) {
+  if (!canReadCurrentList.value) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   if (isBomList.value) {
     emit("createListRecord", { listKey: props.listKey, row });

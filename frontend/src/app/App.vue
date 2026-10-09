@@ -44,7 +44,7 @@
                   :data-testid="`entry-${entry.id}`"
                   @click="openEntry(entry)"
                 >
-                  {{ entry.label }}
+                  {{ entry.label }}<small v-if="deliveryEntryLabel(entry.id)" class="delivery-entry-label"> · {{ deliveryEntryLabel(entry.id) }}</small>
                 </button>
                 <button
                   v-if="entry.queryable"
@@ -146,7 +146,7 @@
           </button>
         </div>
       </nav>
-      <section class="content-area" data-testid="content-area">
+      <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(deliveryPolicyForEntry(tabs.activeTab.value.id)?.notice) }" data-testid="content-area">
         <MasterDataImportPage
           v-if="hasMasterDataImportTab"
           v-show="tabs.activeTab.value.id === masterDataImportTabId"
@@ -165,7 +165,8 @@
           @dirty-change="markNumberingRuleSettingsDirty"
         />
         <template v-if="tabs.activeTab.value.id !== masterDataImportTabId && tabs.activeTab.value.id !== numberingRuleSettingsTabId">
-        <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前账号没有此单据的读取权限，请联系管理员。</p>
+        <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="tabs.activeTab.value.id" />
+        <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前入口尚未开放或当前账号没有读取权限，请联系管理员。</p>
         <div v-else-if="tabs.activeTab.value.kind === 'home'" class="home-board">
           <section class="home-head">
             <div>
@@ -205,7 +206,7 @@
                   class="quick-entry"
                   @click="openEntry(entry)"
                 >
-                  {{ entry.label }}
+                  {{ entry.label }}<small v-if="deliveryEntryLabel(entry.id)" class="delivery-entry-label"> · {{ deliveryEntryLabel(entry.id) }}</small>
                 </button>
               </div>
             </section>
@@ -938,6 +939,8 @@ import {
   printTemplateDocumentTypes,
   type PendingPushLine,
 } from "./documentModel";
+import CapabilityBoundaryNotice from "../components/CapabilityBoundaryNotice.vue";
+import { deliveryPolicyForEntry, deliveryCatalogEntryId, isDeliveryEntryAccessible, deliveryEntryLabel } from "./deliveryEntryPolicy";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
 import DataListPage from "../components/DataListPage.vue";
 import { masterDataBatchBusy } from "../modules/master-data/useMasterDataMaintenance";
@@ -1344,15 +1347,24 @@ function documentPermissionTypeByTabId(tabId: string): string {
   return special[tabId] || "";
 }
 const activeDocumentReadAllowed = computed(() => {
+  const id = tabs.activeTab.value.id;
+  if (["bom-form", "bom-list"].includes(id) && !session.hasPermission("master.data.manage")) return false;
+  const delivery = deliveryPolicyForEntry(id);
+  if (delivery && !delivery.accessible) return false;
   const reportTypes: Record<string, string> = {
     "purchase-summary-report": "purchaseOrder", "kit-analysis-list": "productionTask", "task-track-report": "productionTask"
   };
   const type = documentPermissionTypeByTabId(tabs.activeTab.value.id) || reportTypes[tabs.activeTab.value.id];
   return !type || hasDocumentPermission(session.hasPermission, type, "read");
 });
+function documentDeliveryPolicy(type: string) {
+  const entry = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries))
+    .find((candidate) => documentPermissionTypeByTabId(candidate.id) === type);
+  return entry ? deliveryPolicyForEntry(entry.id) : undefined;
+}
 function captureDocumentAccess(type: string, action: DocumentPermissionAction = "read", openKey?: string) {
   const revision = documentPermissionRevision;
-  const allowed = hasDocumentPermission(session.hasPermission, type, action);
+  const allowed = documentDeliveryPolicy(type)?.accessible !== false && hasDocumentPermission(session.hasPermission, type, action);
   const serial = openKey ? (documentOpenSerials.get(openKey) || 0) + 1 : 0;
   if (openKey) documentOpenSerials.set(openKey, serial);
   return () => allowed && !documentAppUnmounted && revision === documentPermissionRevision
@@ -1892,7 +1904,10 @@ async function openCreateDocumentFromList(payload: { type: OpenableDocumentType 
 
 async function openCreateListRecord(payload: { listKey: string; row?: Record<string, unknown>; mode?: "copy" }) {
   const type = documentPermissionTypeByTabId(payload.listKey);
-  const current = type ? captureDocumentAccess(type, payload.row && payload.mode !== "copy" ? "read" : "create", type) : () => true;
+  const revision = documentPermissionRevision;
+  const current = payload.listKey === "bom-list"
+    ? () => !documentAppUnmounted && revision === documentPermissionRevision && session.hasPermission("master.data.manage") && isDeliveryEntryAccessible("bom-list")
+    : type ? captureDocumentAccess(type, payload.row && payload.mode !== "copy" ? "read" : "create", type) : () => true;
   if (!current()) return;
   const target = createListRecordTarget(payload.listKey);
   if (!target) {
@@ -2389,10 +2404,12 @@ function documentTypeByFormTabId(tabId: string): OpenableDocumentType | "" {
   return formMap[tabId] ?? "";
 }
 function canOpenEntry(entry: ShellEntry) {
-  if (entry.permissions?.length) {
-    return entry.permissions.some((permission) => session.hasPermission(permission));
+  const canonical = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries)).find((candidate) => candidate.id === deliveryCatalogEntryId(entry.id));
+  if (!canonical || !isImplementedHomeEntry(entry) || !isDeliveryEntryAccessible(entry.id)) return false;
+  if (canonical.permissions?.length) {
+    return canonical.permissions.some((permission) => session.hasPermission(permission));
   }
-  return session.hasPermission(entry.permission);
+  return session.hasPermission(canonical.permission);
 }
 async function loadPrintTemplates() {
   const result = await fetchPrintTemplates();
@@ -2779,6 +2796,9 @@ function createdDraftTabOverflowMessage(title: string, billNo: string) {
 }
 
 function openSourceTraceWindow(type: OpenableDocumentType, detail: DocumentDetail, sourceLineNo: number | null) {
+  const policy = documentDeliveryPolicy(type);
+  if (policy?.accessible === false) return;
+  const boundary = policy?.notice ? `<p role="note">${escapeTraceHtml(policy.label)}：${escapeTraceHtml(policy.notice)}</p>` : "";
   const title = sourceTraceTitle(type);
   const document = detail.document;
   const source = detail.lines.map((line) => {
@@ -2786,7 +2806,7 @@ function openSourceTraceWindow(type: OpenableDocumentType, detail: DocumentDetai
     const active = sourceLineNo && lineNo === sourceLineNo;
     return `<tr${active ? " class=\"active\"" : ""}><td>${escapeTraceHtml(String(line.lineNo ?? ""))}</td><td>${escapeTraceHtml(String(line.productCode ?? ""))}</td><td>${escapeTraceHtml(String(line.productName ?? ""))}</td><td>${escapeTraceHtml(String(line.qty ?? ""))}</td><td>${escapeTraceHtml(String(line.remainingQty ?? ""))}</td><td>${escapeTraceHtml(String(line.lineRemark ?? ""))}</td></tr>`;
   }).join("");
-  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:24px;color:#1f2937}h1{font-size:20px;margin:0 0 12px}.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;margin-bottom:16px;color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #d8e0eb;padding:8px;text-align:left}th{background:#f3f7fb}.active{background:#fff7ed;outline:2px solid #f97316}</style></head><body><h1>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</h1><section class="meta"><div>日期：${escapeTraceHtml(document.billDate)}</div><div>状态：${escapeTraceHtml(document.status)}</div><div>部门：${escapeTraceHtml(document.department ?? "")}</div><div>往来：${escapeTraceHtml(document.customer ?? document.supplier ?? "")}</div></section><table><thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>数量</th><th>剩余</th><th>备注</th></tr></thead><tbody>${source}</tbody></table></body></html>`;
+  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:24px;color:#1f2937}h1{font-size:20px;margin:0 0 12px}.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;margin-bottom:16px;color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #d8e0eb;padding:8px;text-align:left}th{background:#f3f7fb}.active{background:#fff7ed;outline:2px solid #f97316}</style></head><body><h1>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</h1>${boundary}<section class="meta"><div>日期：${escapeTraceHtml(document.billDate)}</div><div>状态：${escapeTraceHtml(document.status)}</div><div>部门：${escapeTraceHtml(document.department ?? "")}</div><div>往来：${escapeTraceHtml(document.customer ?? document.supplier ?? "")}</div></section><table><thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>数量</th><th>剩余</th><th>备注</th></tr></thead><tbody>${source}</tbody></table></body></html>`;
   const opened = window.open("", "_blank");
   if (opened) {
     opened.document.open();
@@ -3900,3 +3920,12 @@ function markNumberingRuleSettingsDirty(dirty: boolean) {
   }
 }
 </script>
+
+<style scoped>
+.content-area--with-boundary { display: flex; flex-direction: column; }
+.content-area--with-boundary > :deep(.capability-boundary) { flex: 0 0 auto; }
+.content-area--with-boundary > :deep(.business-page),
+.content-area--with-boundary > :deep(.data-list-page),
+.content-area--with-boundary > :deep(.panel-page) { flex: 1 1 auto; height: auto; min-height: 0; }
+.delivery-entry-label { font-size: 11px; font-weight: 400; }
+</style>

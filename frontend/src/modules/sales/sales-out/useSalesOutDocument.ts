@@ -174,10 +174,10 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const canUnfreeze = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
   const showDelete = computed(() => true);
   const canDelete = computed(() => Boolean(hasAction("delete") && form.status === "DRAFT" && hasPersistedDraft.value && form.billNo));
-  const canTraceSourceOrder = computed(() => canRead.value && form.lines.some((line) => {
-    const billNo = line.sourceOrderNo?.trim();
-    return Boolean(billNo && hasDocumentPermission(options.hasPermission, billNo.startsWith("FHTZD") ? "deliveryNotice" : "salesOrder", "read"));
-  }));
+  const canTraceSourceOrder = computed(() => canRead.value
+    && hasDocumentPermission(options.hasPermission, "salesOrder", "read")
+    && form.lines.some((line) => Boolean(line.sourceOrderNo?.trim())));
+  const showDeliveryNoticeSource = computed(() => form.lines.some((line) => Boolean(line.sourceDeliveryNoticeNo?.trim())));
   const statusLabel = computed(() => documentLifecycleStatusLabel(form.status, form.closeStatus, form.frozenStatus));
   const totalAmount = computed(() => form.lines.reduce((sum, line) => sum + taxAmounts(line.qty, line.unitPrice, line.taxRate).priceTaxTotal, 0).toFixed(2));
   const masterSelectorDialogLabel = computed(() => masterSelectorLabel(masterSelectorDialogType.value));
@@ -761,21 +761,22 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function traceSourceOrder(sourceLineNo?: number, sourceOrderNo?: string) {
+    if (!canRead.value || !hasDocumentPermission(options.hasPermission, "salesOrder", "read")) return;
     const billNo = sourceOrderNo?.trim() || form.lines.find((line) => line.sourceOrderNo?.trim())?.sourceOrderNo?.trim();
-    if (!billNo) {
-      return;
-    }
+    if (!billNo) return;
     const sourceLine = form.lines.find((line) => line.sourceOrderNo?.trim() === billNo && (sourceLineNo == null || line.sourceLineNo === sourceLineNo));
-    const opensDeliveryNotice = billNo.startsWith("FHTZD");
-    const targetType = opensDeliveryNotice ? "deliveryNotice" : "salesOrder";
-    if (!canRead.value || !hasDocumentPermission(options.hasPermission, targetType, "read")) return;
-    options.requestOpenDocument({
-      type: targetType,
-      billNo,
-      sourceLineNo: opensDeliveryNotice
-        ? sourceLine?.sourceDeliveryLineNo ?? sourceLineNo ?? null
-        : sourceLineNo ?? sourceLine?.sourceLineNo ?? null
-    });
+    if (!sourceLine) return;
+    options.requestOpenDocument({ type: "salesOrder", billNo, sourceLineNo: sourceLine.sourceLineNo ?? null });
+  }
+
+  function traceSourceDeliveryNotice(sourceLineNo?: number, sourceNoticeNo?: string) {
+    if (!canRead.value || !hasDocumentPermission(options.hasPermission, "deliveryNotice", "read")) return;
+    const billNo = sourceNoticeNo?.trim();
+    if (!billNo) return;
+    const sourceLine = form.lines.find((line) => line.sourceDeliveryNoticeNo?.trim() === billNo
+      && (sourceLineNo == null || line.sourceDeliveryLineNo === sourceLineNo));
+    if (!sourceLine) return;
+    options.requestOpenDocument({ type: "deliveryNotice", billNo, sourceLineNo: sourceLineNo ?? null });
   }
 
   function openDownstreamTrace(line: OrderLineForm, index: number) {
@@ -1388,6 +1389,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     totalAmount,
     showTaxColumns: computed(() => true),
     showSourceLineColumn,
+    showDeliveryNoticeSource,
     entryTableColspan,
     entryTotalColspan,
     redReverseBillNo,
@@ -1419,6 +1421,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     openRedReverseBill,
     openRedSourceBill,
     traceSourceOrder,
+    traceSourceDeliveryNotice,
     openDownstreamTrace,
     openDownstreamDocument,
     addLine,

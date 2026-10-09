@@ -21,6 +21,8 @@ const catalogPaths = [
 
 await promisify(execFile)(process.execPath, [effectiveScopeContractPath], { cwd: rootDir });
 
+await promisify(execFile)(process.execPath, [path.join(rootDir, "scripts/generate-delivery-entry-policy.mjs"), "--check"], { cwd: rootDir });
+
 const [status, effectiveScope, remediationRoadmap, currentSnapshotSource, currentTaskSource, ...catalogSources] = await Promise.all([
   readJson(statusPath),
   readJson(effectiveScopePath),

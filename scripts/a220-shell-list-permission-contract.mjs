@@ -192,7 +192,7 @@ async function harness(kind, options = {}) {
       assert(request.startsWith('.'), `unexpected import ${request}`);
       const target = path.resolve(path.dirname(filename), request);
       if (target.endsWith('.vue')) { source(target); return inertVisual; }
-      return load(path.extname(target) ? target : target + '.ts');
+      return load(target.endsWith('.ts') ? target : target + '.ts');
     }, module, module.exports);
     return module.exports;
   }
@@ -474,8 +474,59 @@ test('matrix/revoked-management-direct-save', () => withHarness('matrix', {}, as
   const mark = h.mark(); await h.b.page.saveSelectedRolePermissions(); eq(h.since(mark), []);
 }));
 
+// A222 additions exercise the complete current setup and real service transport
+// adapters without changing any historical A220 scenario or its expectation.
+for (const [name, codes] of [['empty', []], ['production-only', ['production.task.read']]]) {
+  test(`a222/bom/denied/${name}`, () => withHarness('list', { listKey: 'bom-list', grants: codes, read: false }, async h => {
+    assert.equal(h.b.canReadCurrentList, false); assert.equal(h.b.canMaintainCurrentList, false);
+    const mark = h.mark(); await h.b.reload(); await h.b.exportCurrentList();
+    h.b.openCreateDialog(); h.b.openMasterRecord({ code: 'MEM-BOM' });
+    eq(h.since(mark), []); eq(h.emitted, []); eq(h.downloads, []);
+  }));
+}
+test('a222/bom/allowed-list-and-export', () => withHarness('list', {
+  listKey: 'bom-list', grants: ['master.data.manage'], initial: rows([{ code: 'MEM-BOM', status: 'DRAFT' }])
+}, async h => {
+  assert.equal(h.b.canReadCurrentList, true); assert.equal(h.b.canMaintainCurrentList, true);
+  assert.equal(h.b.rows[0].code, 'MEM-BOM'); h.b.openMasterRecord(h.b.rows[0]);
+  eq(h.emitted, [['createListRecord', { listKey: 'bom-list', row: { code: 'MEM-BOM', status: 'DRAFT' } }]]);
+  h.plan('GET', listPath('bom-list') + '/export.csv', 'code\nMEM-BOM\n', { csv: true }); await h.b.exportCurrentList();
+  assert.equal(h.downloads.length, 1); assert.equal(h.downloads[0].revoked, true); assert.equal(h.opened.length, 1);
+}));
+test('a222/bom/revoke-clears-current-data-and-handlers', () => withHarness('list', {
+  listKey: 'bom-list', grants: ['master.data.manage'], initial: rows([{ code: 'MEM-BOM', status: 'DRAFT' }])
+}, async h => {
+  h.b.selectedRows = [h.b.rows[0]]; const mark = h.mark(); h.session.permissionCodes.value = [];
+  eq(h.b.rows, []); eq(h.b.selectedRows, []); assert.equal(h.b.total, 0);
+  assert.equal(h.b.canReadCurrentList, false); h.b.openMasterRecord({ code: 'MEM-BOM' }); h.b.openCreateDialog();
+  await h.b.exportCurrentList(); await h.b.reload(); eq(h.since(mark), []); eq(h.emitted, []); eq(h.downloads, []);
+}));
+for (const operation of ['reload', 'export']) test(`a222/bom/inflight-${operation}/permission-ABA`, () => withHarness('list', {
+  listKey: 'bom-list', grants: ['master.data.manage'], initial: rows([{ code: 'MEM-BOM', status: 'DRAFT' }])
+}, async h => {
+  const late = h.defer(); h.plan('GET', listPath('bom-list') + (operation === 'export' ? '/export.csv' : ''), late.promise, operation === 'export' ? { csv: true } : {});
+  const pending = operation === 'reload' ? h.b.reload() : h.b.exportCurrentList();
+  h.session.permissionCodes.value = []; eq(h.b.rows, []); eq(h.b.selectedRows, []);
+  h.plan('GET', listPath('bom-list'), rows([{ code: 'MEM-NEW', status: 'DRAFT' }])); h.session.permissionCodes.value = ['master.data.manage'];
+  await flush(); assert.equal(h.b.rows[0].code, 'MEM-NEW');
+  late.resolve(operation === 'export' ? 'code\nMEM-OLD\n' : rows([{ code: 'MEM-OLD', status: 'DRAFT' }]));
+  await pending; await flush(); assert.equal(h.b.rows[0].code, 'MEM-NEW');
+  eq(h.downloads, [], 'revoked then restored grant cannot resurrect an old CSV'); eq(h.opened, []);
+}));
+test('a222/app/hidden-sales-quote-source-trace-no-transport', () => withHarness('app', {
+  grants: ['sales.order.read', 'sales.order.create', 'sales.order.audit']
+}, async h => {
+  const mark = h.mark(); assert.equal(h.b.documentDeliveryPolicy('salesQuote').accessible, false);
+  assert.equal(h.b.captureDocumentAccess('salesQuote')(), false);
+  await h.b.openDocumentFromList({ type: 'salesQuote', row: row('DRAFT', 'MEM-QUOTE') });
+  await h.b.openDocumentFromModule({ type: 'salesQuote', billNo: 'MEM-QUOTE', sourceLineNo: 1 });
+  h.b.openSourceTraceWindow('salesQuote', detail('MEM-QUOTE'), 1);
+  eq(h.since(mark), [], 'hidden trace sends no detail fetch or lock request'); assert.equal(h.tabs.tabs.value.length, 1);
+  eq(h.downloads, [], 'hidden trace creates no HTML object URL'); eq(h.opened, []);
+}));
+
 const expectedCount = tests.length;
-assert.equal(expectedCount, 136, 'frozen independent scenario count');
+assert.equal(expectedCount, 143, '136 unchanged A220 scenarios plus 7 A222 boundary scenarios');
 const testIds = new Set(tests.map(item => item.id));
 for (const id of requestedOnlyIds) assert(testIds.has(id), `unknown exact --only id: ${id}`);
 const runScope = requestedOnlyIds.length ? 'selected' : 'full';

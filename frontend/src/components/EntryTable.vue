@@ -217,6 +217,19 @@
               </button>
               <span v-else class="entry-cell-value">-</span>
             </template>
+            <template v-else-if="column.key === 'sourceDeliveryNoticeNo'">
+              <button
+                v-if="line.sourceDeliveryNoticeNo?.trim()"
+                class="entry-cell-value source-line-link"
+                type="button"
+                :data-testid="`${lineSourceOrderNoTestId(lineIndex)}-delivery-notice-open`"
+                :title="`来源发货通知 ${line.sourceDeliveryNoticeNo}${line.sourceDeliveryLineNo == null ? '' : ` / #${line.sourceDeliveryLineNo}`}`"
+                @click="emit('traceSourceDeliveryNotice', line.sourceDeliveryLineNo, line.sourceDeliveryNoticeNo)"
+              >
+                {{ line.sourceDeliveryNoticeNo }}<template v-if="line.sourceDeliveryLineNo != null"> / #{{ line.sourceDeliveryLineNo }}</template>
+              </button>
+              <span v-else class="entry-cell-value">-</span>
+            </template>
             <template v-else-if="column.key === 'sourceLineNo'">
               <button
                 v-if="line.sourceOrderNo && line.sourceLineNo"
@@ -533,6 +546,7 @@ const props = withDefaults(defineProps<{
   showSupplierMaterialCodeColumn?: boolean;
   showCustomerOrderNoColumn?: boolean;
   showSourceLineColumn: boolean;
+  showDeliveryNoticeSource?: boolean;
   showExecutionColumns: boolean;
   showTargetWarehouseColumn?: boolean;
   showPlanDeliveryDateColumn?: boolean;
@@ -555,6 +569,7 @@ const props = withDefaults(defineProps<{
   sourceLockedLines?: boolean;
   sourceFixedQuantities?: boolean;
 }>(), {
+  showDeliveryNoticeSource: false,
   showPriceAmountColumns: true,
   sourceLockedLines: false,
   sourceFixedQuantities: false
@@ -578,6 +593,7 @@ const emit = defineEmits<{
   selectTargetWarehouseOption: [option: MasterOption, lineIndex: number, selectorId: string];
   entryPaste: [event: ClipboardEvent, lineIndex: number];
   traceSourceOrder: [sourceLineNo?: number, sourceOrderNo?: string];
+  traceSourceDeliveryNotice: [sourceLineNo?: number, sourceNoticeNo?: string];
   openDownstreamTrace: [line: EntryLine, lineIndex: number];
   lineDragStart: [event: DragEvent, lineIndex: number];
   lineDragOver: [event: DragEvent];
@@ -729,6 +745,7 @@ const datePickerDays = computed(() => {
 watch(() => [
   props.testPrefix,
   props.showSourceLineColumn,
+  props.showDeliveryNoticeSource,
   props.showExecutionColumns,
   props.showTargetWarehouseColumn,
   props.partyCodeLabel,
@@ -848,6 +865,8 @@ function entryColumnValue(row: unknown, index: number, key: string) {
       return line.warehouseCode;
     case "targetWarehouse":
       return line.targetWarehouseCode ?? "";
+    case "sourceDeliveryNoticeNo":
+      return line.sourceDeliveryNoticeNo ? `${line.sourceDeliveryNoticeNo}${line.sourceDeliveryLineNo == null ? "" : ` / #${line.sourceDeliveryLineNo}`}` : "";
     case "sourceOrderNo":
       return line.sourceOrderNo ?? "";
     case "sourceLineNo":

@@ -547,6 +547,14 @@
     {
       "script": "scripts/a221-home-navigation-regression.mjs",
       "reason": "A221 focused offline home search and pending-navigation contract; run directly for A221, separate Mac visible UI verification required."
+    },
+    {
+      "script": "scripts/a222-delivery-boundary-regression.mjs",
+      "reason": "A222 focused offline delivery projection, catalog authorization and mounted notice contract; run directly, with separate Mac UI and server permission checks."
+    },
+    {
+      "script": "scripts/a222-sales-out-source-trace-regression.mjs",
+      "reason": "A222 required source-window verification correction: offline source-field mapping, permissions and mounted notice link; run directly, Mac visible acceptance separate."
     }
   ]
 }

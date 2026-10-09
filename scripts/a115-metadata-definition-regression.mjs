@@ -2006,10 +2006,12 @@ for (const catalogEntry of catalogEntries) {
   }
   assertTrue(ownerCounts.get(catalogEntry.id) === 1, `可查询 catalog 入口 ${catalogEntry.id} 必须有唯一 delivery-status owner`);
   assertTrue(
-    catalogEntry.permission || catalogEntry.permissions.length > 0 || catalogEntry.id === "bom-list",
+    catalogEntry.permission || catalogEntry.permissions.length > 0,
     `可查询 catalog 入口 ${catalogEntry.id} 必须显式声明权限或登记认证用户例外`
   );
 }
+
+assertTrue(catalogEntries.find((entry) => entry.id === "bom-list")?.permission === "master.data.manage", "BOM catalog必须与既有详情权限一致");
 
 for (const [entryId, permissions] of [
   ["employee-master-list", ["master.data.manage", "system.role_permission.manage"]],

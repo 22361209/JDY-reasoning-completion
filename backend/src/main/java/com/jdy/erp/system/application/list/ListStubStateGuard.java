@@ -61,6 +61,7 @@ public class ListStubStateGuard {
         Map.entry("purchase-summary-report", "purchase.order.read"),
         Map.entry("task-track-report", "production.task.read"),
         Map.entry("kit-analysis-list", "production.task.read"),
+        Map.entry("bom-list", "master.data.manage"),
         Map.entry("supplier-master-list", "master.data.manage")
     );
     private static final Map<String, List<String>> READ_PERMISSION_ALTERNATIVES = Map.of(
