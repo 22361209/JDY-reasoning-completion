@@ -1,0 +1,30 @@
+{
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "ports": {
+    "pg": 54244,
+    "redis": 63244,
+    "backend": 18244,
+    "frontend": 15244
+  },
+  "processes": {
+    "backend": {
+      "pid": 77384,
+      "pgid": 77384,
+      "cwd": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend",
+      "createdAt": "2026-10-09T17:23:32.679180+00:00",
+      "start": "Sat Oct 10 01:23:32 2026",
+      "fingerprint": "29367934f1c6af6a7c4a87271a087e14c2b8af6ea2350461b927edb9d11c9a5b"
+    },
+    "frontend": {
+      "pid": 77388,
+      "pgid": 77388,
+      "cwd": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend",
+      "createdAt": "2026-10-09T17:23:32.720949+00:00",
+      "start": "Sat Oct 10 01:23:32 2026",
+      "fingerprint": "fd9562b7a371e1fc346a01180847a2a801e24169f7bc2a6dfb1a159c3c6de797"
+    }
+  },
+  "devOpenApi": false,
+  "configuration": "Explicit newly generated replacement properties",
+  "readyAt": "2026-10-09T17:23:39.038342+00:00"
+}

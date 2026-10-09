@@ -1,6 +1,6 @@
 ---
-reportCount: 309
-reportFileListSha256: cef7984e1426a8781e74f5b578b0c26831fe6c2cfdd109a99f2d6a44fbc7c46b
+reportCount: 310
+reportFileListSha256: 4c4d4b8982a9d15bf0197055f2cbea9e2d0403d9c80aee9b97704b856d29f3dc
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: cef7984e1426a8781e74f5b578b0c26831fe6c2cfdd109a99f2d6a44fb
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224四链与职责权限定向验收](验收报告-A224-四链与职责权限定向验收-20261010.md)：定向通过、16图与资源清理；full未运行，原18包17/18保持。
 
 - [A210本机定向补验与累计接纳](验收报告-A210-本机定向补验与累计接纳-20261009.md)：风险定向正式接纳，17/18；原full失败及原入口未新验保留，A224未开始。
 

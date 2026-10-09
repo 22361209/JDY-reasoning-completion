@@ -1,0 +1,24 @@
+{
+  "task": "A224",
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "status": "DIRECTED_PASS_WITH_LIMITS",
+  "fullGateRuns": 0,
+  "productSourceChanges": 0,
+  "directedStagesCompleted": 7,
+  "stageAttempts": 11,
+  "preservedDriverFailures": 4,
+  "finalInvariantChecks": 56,
+  "screenshots": 16,
+  "inventory": {
+    "RAW": 3,
+    "FG": 4
+  },
+  "payableNet": 50,
+  "receivableNet": 20,
+  "isolatedResourceLifetimeSeconds": 1090.129524,
+  "createdAt": "2026-10-09T17:23:20.775127+00:00",
+  "cleanedAt": "2026-10-09T17:41:30.904651+00:00",
+  "cleanupOk": true,
+  "remainingOriginalGate": "A224 original final full not run or waived by this execution; original18 packages remain17/18",
+  "evidenceManifestSha256": "e0e3c31016efc9c9eb55c73ba438de00ba8fb393a61df9d58c5a44a933d3a076"
+}

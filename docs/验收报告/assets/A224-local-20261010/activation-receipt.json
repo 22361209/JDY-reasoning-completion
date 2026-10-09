@@ -1,0 +1,14 @@
+{
+  "docs/09-交接清单.md": {
+    "before": "c216c4294c51fcb9213614f9f0370c0b9ff3d8e0a3d652fc005a329303484e19",
+    "after": "f6722d2e0fe1e307ae902163e3997bae4becc26715dd111a1de0e8fbddf9f903"
+  },
+  "docs/12-当前批次验收清单.md": {
+    "before": "83a73252839209f290ade158e26d2bf0d395e2b6cd8fbd09a796cedeadfb800d",
+    "after": "497ee1400e3ad0d24d407be64d098b0423c64c552e8e3ab3e89137ba6b9edba5"
+  },
+  "docs/plans/erp-delivery-remediation.md": {
+    "before": "2f5dd3164301e78b74b654d7c1eb9454abda5284125e9021e6a4361152dc3436",
+    "after": "afb2bc812e98b949fa3ff6e61fd3c33476c4dce27b8c87ec05470d897408ffb8"
+  }
+}

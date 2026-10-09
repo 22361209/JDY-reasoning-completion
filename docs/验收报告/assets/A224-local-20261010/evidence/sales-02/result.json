@@ -1,0 +1,794 @@
+{
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "stage": "sales",
+  "attempt": "02",
+  "startedAt": "2026-10-09T17:31:44.135Z",
+  "ok": true,
+  "requests": [
+    {
+      "duty": "purchase",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "purchase",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "GET",
+      "pathname": "/api/sales-returns/XSTH000001",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "POST",
+      "pathname": "/api/sales-returns/XSTH000001/audit",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "GET",
+      "pathname": "/api/sales-orders/XSDD000001",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "GET",
+      "pathname": "/api/delivery-notices/FHTZD000001",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "GET",
+      "pathname": "/api/sales-outs/XSCKD000001",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "GET",
+      "pathname": "/api/sales-returns/XSTH000001",
+      "status": 200
+    },
+    {
+      "duty": "purchase",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    }
+  ],
+  "assertions": [
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account purchase",
+    "exact effective duty permissions purchase",
+    "no system security permissions purchase",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account sales",
+    "exact effective duty permissions sales",
+    "no system security permissions sales",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account warehouse",
+    "exact effective duty permissions warehouse",
+    "no system security permissions warehouse",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account production",
+    "exact effective duty permissions production",
+    "no system security permissions production",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account masterdata",
+    "exact effective duty permissions masterdata",
+    "no system security permissions masterdata",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account empty",
+    "exact effective duty permissions empty",
+    "no system security permissions empty",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account admin",
+    "exact effective duty permissions admin",
+    "no system security permissions admin",
+    "sales return draft raw on-hand 9",
+    "sales return draft raw available/reserved",
+    "sales return draft raw ledger sum equals balance",
+    "sales return draft fg on-hand 1",
+    "sales return draft fg available/reserved",
+    "sales return draft fg ledger sum equals balance",
+    "owned API origin",
+    "owned API origin",
+    "sales return posted raw on-hand 9",
+    "sales return posted raw available/reserved",
+    "sales return posted raw ledger sum equals balance",
+    "sales return posted fg on-hand 2",
+    "sales return posted fg available/reserved",
+    "sales return posted fg ledger sum equals balance",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "out retains exact order and delivery lineage",
+    "sales return exact out lineage",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin"
+  ],
+  "observations": [
+    {
+      "label": "sales return draft",
+      "data": {
+        "account": {
+          "id": "314ea788-efad-468a-9dc6-6fd5a4102f92",
+          "code": "A224-19AFF3122C",
+          "schemaName": "public",
+          "locked": true,
+          "lockReason": "FIRST_FORMAL_STOCK"
+        },
+        "counts": {
+          "purchase_order": 1,
+          "purchase_in": 2,
+          "purchase_return": 1,
+          "sales_order": 1,
+          "delivery_notice": 1,
+          "sales_out": 1,
+          "sales_return": 1,
+          "stock_count": 1,
+          "stock_count_gain": 0,
+          "stock_count_loss": 0,
+          "production_plan": 0,
+          "production_task": 0,
+          "production_material_issue": 0,
+          "production_completion": 0,
+          "production_material_return": 0,
+          "ar_receivable": 1,
+          "ap_payable": 3
+        },
+        "balances": [
+          {
+            "id": "aa3a2d2b-1aad-4e71-ba5e-f647958e22ac",
+            "productId": "78ff2614-50e9-46bc-87a5-81b674abb1e1",
+            "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+            "code": "A224FG19aff312",
+            "warehouse": "CK-001",
+            "onHand": 1,
+            "available": 1,
+            "reserved": 0,
+            "version": 3
+          },
+          {
+            "id": "1b286f55-5caa-433f-ac7e-90ed089f5f82",
+            "productId": "73763bef-8d00-4e6c-bc71-cacd308654f8",
+            "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+            "code": "A224RAW19aff312",
+            "warehouse": "CK-001",
+            "onHand": 9,
+            "available": 9,
+            "reserved": 0,
+            "version": 4
+          }
+        ],
+        "transactions": [
+          {
+            "id": "a76a8a1d-ed8a-41c9-8e5c-2d5a79fbc89f",
+            "code": "A224RAW19aff312",
+            "txn_type": "OPENING_STOCK",
+            "qty_delta": 4,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_line_id": "f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_no": "OPENING-f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_type": "OPENING_STOCK",
+            "trace_quality": "CONTROLLED",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:28:43.484217+00:00"
+          },
+          {
+            "id": "a27c59c8-80d5-4cb2-b043-b38ecd7a403e",
+            "code": "A224FG19aff312",
+            "txn_type": "OPENING_STOCK",
+            "qty_delta": 4,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_line_id": "e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_no": "OPENING-e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_type": "OPENING_STOCK",
+            "trace_quality": "CONTROLLED",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:28:43.486926+00:00"
+          },
+          {
+            "id": "e3a14d5c-94f9-493e-a8d1-ac67d9acc1b1",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_IN",
+            "qty_delta": 5,
+            "qty_on_hand_after": 9,
+            "source_bill_id": "13e18476-1c6c-434a-ae35-2fd16529fadb",
+            "source_bill_line_id": "30b43bab-cbe4-402c-a532-858729d3e8c5",
+            "source_bill_no": "CGRK000001",
+            "source_bill_type": "PURCHASE_IN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:08.644165+00:00"
+          },
+          {
+            "id": "9b3df0b2-0c3d-40f6-b7b6-23f3873da353",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_RETURN",
+            "qty_delta": -2,
+            "qty_on_hand_after": 7,
+            "source_bill_id": "a9d6b92b-117b-4faa-bf20-f26400c03d7c",
+            "source_bill_line_id": "b86340c0-d78a-4b83-b3b4-7b7c7c15ea14",
+            "source_bill_no": "CGTH000001",
+            "source_bill_type": "PURCHASE_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:09.198782+00:00"
+          },
+          {
+            "id": "acadd66d-a83c-4b9f-b276-f1528bcd58d7",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_IN",
+            "qty_delta": 2,
+            "qty_on_hand_after": 9,
+            "source_bill_id": "501fa7a6-bb9b-4243-8ac2-d28e70038f58",
+            "source_bill_line_id": "55959705-b8e6-46dd-a021-f0b882023e81",
+            "source_bill_no": "CGRK000002",
+            "source_bill_type": "PURCHASE_IN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:09.784896+00:00"
+          },
+          {
+            "id": "e9aa109e-f4e9-4653-874c-586d5842be6e",
+            "code": "A224FG19aff312",
+            "txn_type": "DELIVERY_NOTICE_RESERVE",
+            "qty_delta": 0,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "146d1740-1b46-409c-aa23-f6eca841aa6e",
+            "source_bill_line_id": "4fc20353-1f00-47d2-8497-6f8c9d8ebbef",
+            "source_bill_no": "FHTZD000001",
+            "source_bill_type": "DELIVERY_NOTICE",
+            "trace_quality": "EXACT",
+            "posting_action": "RESERVE",
+            "occurred_at": "2026-10-09T17:29:34.750301+00:00"
+          },
+          {
+            "id": "87cbd583-5598-481a-9793-41896f35149d",
+            "code": "A224FG19aff312",
+            "txn_type": "SALES_OUT",
+            "qty_delta": -3,
+            "qty_on_hand_after": 1,
+            "source_bill_id": "ef6a9e16-7e93-4756-a961-bee798c9e7d2",
+            "source_bill_line_id": "934e62da-29ea-406c-a9bd-b9de82b64e0e",
+            "source_bill_no": "XSCKD000001",
+            "source_bill_type": "SALES_OUT",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:35.308694+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "label": "sales return posted",
+      "data": {
+        "account": {
+          "id": "314ea788-efad-468a-9dc6-6fd5a4102f92",
+          "code": "A224-19AFF3122C",
+          "schemaName": "public",
+          "locked": true,
+          "lockReason": "FIRST_FORMAL_STOCK"
+        },
+        "counts": {
+          "purchase_order": 1,
+          "purchase_in": 2,
+          "purchase_return": 1,
+          "sales_order": 1,
+          "delivery_notice": 1,
+          "sales_out": 1,
+          "sales_return": 1,
+          "stock_count": 1,
+          "stock_count_gain": 0,
+          "stock_count_loss": 0,
+          "production_plan": 0,
+          "production_task": 0,
+          "production_material_issue": 0,
+          "production_completion": 0,
+          "production_material_return": 0,
+          "ar_receivable": 1,
+          "ap_payable": 3
+        },
+        "balances": [
+          {
+            "id": "aa3a2d2b-1aad-4e71-ba5e-f647958e22ac",
+            "productId": "78ff2614-50e9-46bc-87a5-81b674abb1e1",
+            "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+            "code": "A224FG19aff312",
+            "warehouse": "CK-001",
+            "onHand": 2,
+            "available": 2,
+            "reserved": 0,
+            "version": 4
+          },
+          {
+            "id": "1b286f55-5caa-433f-ac7e-90ed089f5f82",
+            "productId": "73763bef-8d00-4e6c-bc71-cacd308654f8",
+            "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+            "code": "A224RAW19aff312",
+            "warehouse": "CK-001",
+            "onHand": 9,
+            "available": 9,
+            "reserved": 0,
+            "version": 4
+          }
+        ],
+        "transactions": [
+          {
+            "id": "a76a8a1d-ed8a-41c9-8e5c-2d5a79fbc89f",
+            "code": "A224RAW19aff312",
+            "txn_type": "OPENING_STOCK",
+            "qty_delta": 4,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_line_id": "f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_no": "OPENING-f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_type": "OPENING_STOCK",
+            "trace_quality": "CONTROLLED",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:28:43.484217+00:00"
+          },
+          {
+            "id": "a27c59c8-80d5-4cb2-b043-b38ecd7a403e",
+            "code": "A224FG19aff312",
+            "txn_type": "OPENING_STOCK",
+            "qty_delta": 4,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_line_id": "e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_no": "OPENING-e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_type": "OPENING_STOCK",
+            "trace_quality": "CONTROLLED",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:28:43.486926+00:00"
+          },
+          {
+            "id": "e3a14d5c-94f9-493e-a8d1-ac67d9acc1b1",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_IN",
+            "qty_delta": 5,
+            "qty_on_hand_after": 9,
+            "source_bill_id": "13e18476-1c6c-434a-ae35-2fd16529fadb",
+            "source_bill_line_id": "30b43bab-cbe4-402c-a532-858729d3e8c5",
+            "source_bill_no": "CGRK000001",
+            "source_bill_type": "PURCHASE_IN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:08.644165+00:00"
+          },
+          {
+            "id": "9b3df0b2-0c3d-40f6-b7b6-23f3873da353",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_RETURN",
+            "qty_delta": -2,
+            "qty_on_hand_after": 7,
+            "source_bill_id": "a9d6b92b-117b-4faa-bf20-f26400c03d7c",
+            "source_bill_line_id": "b86340c0-d78a-4b83-b3b4-7b7c7c15ea14",
+            "source_bill_no": "CGTH000001",
+            "source_bill_type": "PURCHASE_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:09.198782+00:00"
+          },
+          {
+            "id": "acadd66d-a83c-4b9f-b276-f1528bcd58d7",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_IN",
+            "qty_delta": 2,
+            "qty_on_hand_after": 9,
+            "source_bill_id": "501fa7a6-bb9b-4243-8ac2-d28e70038f58",
+            "source_bill_line_id": "55959705-b8e6-46dd-a021-f0b882023e81",
+            "source_bill_no": "CGRK000002",
+            "source_bill_type": "PURCHASE_IN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:09.784896+00:00"
+          },
+          {
+            "id": "e9aa109e-f4e9-4653-874c-586d5842be6e",
+            "code": "A224FG19aff312",
+            "txn_type": "DELIVERY_NOTICE_RESERVE",
+            "qty_delta": 0,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "146d1740-1b46-409c-aa23-f6eca841aa6e",
+            "source_bill_line_id": "4fc20353-1f00-47d2-8497-6f8c9d8ebbef",
+            "source_bill_no": "FHTZD000001",
+            "source_bill_type": "DELIVERY_NOTICE",
+            "trace_quality": "EXACT",
+            "posting_action": "RESERVE",
+            "occurred_at": "2026-10-09T17:29:34.750301+00:00"
+          },
+          {
+            "id": "87cbd583-5598-481a-9793-41896f35149d",
+            "code": "A224FG19aff312",
+            "txn_type": "SALES_OUT",
+            "qty_delta": -3,
+            "qty_on_hand_after": 1,
+            "source_bill_id": "ef6a9e16-7e93-4756-a961-bee798c9e7d2",
+            "source_bill_line_id": "934e62da-29ea-406c-a9bd-b9de82b64e0e",
+            "source_bill_no": "XSCKD000001",
+            "source_bill_type": "SALES_OUT",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:35.308694+00:00"
+          },
+          {
+            "id": "7f022071-f685-40b8-9c6b-47b8185d6813",
+            "code": "A224FG19aff312",
+            "txn_type": "SALES_RETURN",
+            "qty_delta": 1,
+            "qty_on_hand_after": 2,
+            "source_bill_id": "b9a7e6c2-669a-4f40-b25e-7642fb4e5661",
+            "source_bill_line_id": "3e40e94e-aeaf-4edf-b919-1a378393532a",
+            "source_bill_no": "XSTH000001",
+            "source_bill_type": "SALES_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:31:45.039821+00:00"
+          }
+        ]
+      }
+    }
+  ],
+  "screenshots": [],
+  "scope": "Explicit A224 directed isolated proof; full0/formal writes0/password change-reset0",
+  "salesFinal": {
+    "order": {
+      "action": "DETAIL",
+      "lines": [
+        {
+          "sourceLineNo": null,
+          "lineRemark": "19aff3122c0e423f9c54d94957c7eef1",
+          "stockAvailable": 2,
+          "productName": "A224成品19aff312",
+          "spec": "A224 synthetic",
+          "warehouseCode": "CK-001",
+          "lineNo": 1,
+          "availableNoticeQty": 0,
+          "customerMaterialCode": "",
+          "priceTaxTotal": 30,
+          "stockOnHand": 2,
+          "lineFrozenStatus": "NORMAL",
+          "remainingQty": 0,
+          "shippedQty": 3,
+          "unitPrice": 10,
+          "amount": 30,
+          "stockReserved": 0,
+          "productId": "78ff2614-50e9-46bc-87a5-81b674abb1e1",
+          "taxInclusiveUnitPrice": 10,
+          "planDeliveryDate": null,
+          "lineCloseStatus": "OPEN",
+          "downstreamDocs": [
+            {
+              "redReverseImpact": "发货通知单不支持红冲；如已下推出库需先处理销售出库。",
+              "amount": 30,
+              "riskLevel": "HIGH",
+              "sourceLineNo": 1,
+              "reverseImpact": "反审核发货通知将释放预留库存，并恢复源销售订单第 1 行可通知数量 3.0000。",
+              "billDate": "2026-10-10",
+              "type": "deliveryNotice",
+              "qty": 3,
+              "priceTaxTotal": 30,
+              "typeLabel": "发货通知单",
+              "billNo": "FHTZD000001",
+              "downstreamLineNo": 1,
+              "status": "AUDITED"
+            }
+          ],
+          "taxRate": 0,
+          "unit": "件",
+          "netWeight": null,
+          "grossWeight": null,
+          "productCode": "A224FG19aff312",
+          "stockInTransit": 0,
+          "qty": 3,
+          "sourceOrderNo": null,
+          "taxAmount": 0,
+          "customerOrderNo": ""
+        }
+      ],
+      "order": {
+        "id": "8d971e49-40c2-4739-97c7-1679da48c97c",
+        "billNo": "XSDD000001",
+        "customerCode": "A224CUS19aff312",
+        "customer": "A224合成客户",
+        "billDate": "2026-10-10",
+        "department": "A224",
+        "status": "AUDITED",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "frozenStatus": "NORMAL",
+        "totalAmount": 30,
+        "currency": "CNY",
+        "ownerName": "A224 temporary sales",
+        "createdByName": "A224 temporary sales",
+        "remark": "19aff3122c0e423f9c54d94957c7eef1"
+      }
+    },
+    "delivery": {
+      "action": "DETAIL",
+      "lines": [
+        {
+          "sourceLineNo": 1,
+          "lineRemark": "19aff3122c0e423f9c54d94957c7eef1",
+          "sourceBillLineId": "4fc20353-1f00-47d2-8497-6f8c9d8ebbef",
+          "stockAvailable": 2,
+          "productName": "A224成品19aff312",
+          "spec": "A224 synthetic",
+          "warehouseCode": "CK-001",
+          "lineNo": 1,
+          "customerMaterialCode": "",
+          "priceTaxTotal": 30,
+          "stockOnHand": 2,
+          "lineFrozenStatus": "NORMAL",
+          "remainingQty": 0,
+          "shippedQty": 3,
+          "unitPrice": 10,
+          "amount": 30,
+          "stockReserved": 0,
+          "productId": "78ff2614-50e9-46bc-87a5-81b674abb1e1",
+          "taxInclusiveUnitPrice": 10,
+          "sourceBillDate": "2026-10-10",
+          "planDeliveryDate": null,
+          "lineCloseStatus": "OPEN",
+          "taxRate": 0,
+          "unit": "件",
+          "netWeight": null,
+          "grossWeight": null,
+          "productCode": "A224FG19aff312",
+          "stockInTransit": 0,
+          "qty": 3,
+          "sourceBillId": "146d1740-1b46-409c-aa23-f6eca841aa6e",
+          "sourceOrderNo": "XSDD000001",
+          "taxAmount": 0,
+          "customerOrderNo": ""
+        }
+      ],
+      "document": {
+        "id": "146d1740-1b46-409c-aa23-f6eca841aa6e",
+        "billNo": "FHTZD000001",
+        "customerCode": "A224CUS19aff312",
+        "customer": "A224合成客户",
+        "billDate": "2026-10-10",
+        "department": "A224",
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "totalAmount": 30,
+        "currency": "CNY",
+        "ownerName": "A224 temporary sales",
+        "createdByName": "A224 temporary sales",
+        "remark": "19aff3122c0e423f9c54d94957c7eef1"
+      }
+    },
+    "out": {
+      "action": "DETAIL",
+      "lines": [
+        {
+          "lineNo": 1,
+          "sourceOrderNo": "XSDD000001",
+          "sourceLineNo": 1,
+          "sourceDeliveryNoticeNo": "FHTZD000001",
+          "sourceDeliveryLineNo": 1,
+          "productId": "78ff2614-50e9-46bc-87a5-81b674abb1e1",
+          "productCode": "A224FG19aff312",
+          "productName": "A224成品19aff312",
+          "spec": "A224 synthetic",
+          "unit": "件",
+          "netWeight": null,
+          "grossWeight": null,
+          "warehouseCode": "CK-001",
+          "qty": 3,
+          "lineCloseStatus": "OPEN",
+          "lineFrozenStatus": "NORMAL",
+          "unitPrice": 10,
+          "taxInclusiveUnitPrice": 10,
+          "amount": 30,
+          "taxRate": 0,
+          "taxAmount": 0,
+          "priceTaxTotal": 30,
+          "customerMaterialCode": "",
+          "customerOrderNo": "",
+          "lineRemark": "19aff3122c0e423f9c54d94957c7eef1",
+          "planDeliveryDate": null
+        }
+      ],
+      "document": {
+        "id": "ef6a9e16-7e93-4756-a961-bee798c9e7d2",
+        "billNo": "XSCKD000001",
+        "sourceOrderNo": null,
+        "customerCode": "A224CUS19aff312",
+        "customer": "A224合成客户",
+        "billDate": "2026-10-10",
+        "department": "A224",
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "totalAmount": 30,
+        "currency": "CNY",
+        "ownerName": "A224 temporary sales",
+        "createdByName": "A224 temporary sales",
+        "remark": "19aff3122c0e423f9c54d94957c7eef1",
+        "redReverseBillNo": null,
+        "redSourceBillNo": null
+      }
+    },
+    "return": {
+      "action": "DETAIL",
+      "lines": [
+        {
+          "lineNo": 1,
+          "sourceOutNo": "XSCKD000001",
+          "sourceLineNo": 1,
+          "productId": "78ff2614-50e9-46bc-87a5-81b674abb1e1",
+          "productCode": "A224FG19aff312",
+          "productName": "A224成品19aff312",
+          "spec": "A224 synthetic",
+          "unit": "件",
+          "netWeight": null,
+          "grossWeight": null,
+          "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+          "warehouseCode": "CK-001",
+          "warehouse": "冲压区材料仓",
+          "qty": 1,
+          "sourceQty": 3,
+          "returnedQty": 1,
+          "remainingQty": 2,
+          "unitPrice": 10,
+          "taxInclusiveUnitPrice": 10,
+          "amount": 10,
+          "taxRate": 0,
+          "taxAmount": 0,
+          "priceTaxTotal": 10,
+          "lineRemark": "19aff3122c0e423f9c54d94957c7eef1"
+        }
+      ],
+      "document": {
+        "id": "b9a7e6c2-669a-4f40-b25e-7642fb4e5661",
+        "billNo": "XSTH000001",
+        "customerCode": "A224CUS19aff312",
+        "customer": "A224合成客户",
+        "billDate": "2026-10-10",
+        "status": "AUDITED",
+        "totalAmount": 10,
+        "currency": "CNY",
+        "ownerName": "A224 temporary sales",
+        "remark": "19aff3122c0e423f9c54d94957c7eef1",
+        "version": "1",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "receivableOffsetAmount": 10,
+        "pendingRefundAmount": 0
+      }
+    }
+  },
+  "completedAt": "2026-10-09T17:31:45.345Z"
+}

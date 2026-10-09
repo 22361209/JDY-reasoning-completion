@@ -1,0 +1,150 @@
+{
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "accountSetCode": "A224-19AFF3122C",
+  "schemaName": "public",
+  "isolation": "New entire database, one dedicated authorized logical account set; not a new tenant schema",
+  "users": {
+    "purchase": {
+      "username": "a224_19aff3122c_purchase",
+      "role": "A224_19aff3122c_PURCHASE",
+      "duty": "PURCHASE",
+      "permissions": [
+        "purchase.in.audit",
+        "purchase.in.create",
+        "purchase.in.read",
+        "purchase.in.reverse",
+        "purchase.order.audit",
+        "purchase.order.create",
+        "purchase.order.read",
+        "purchase.order.reverse",
+        "purchase.return.audit",
+        "purchase.return.create",
+        "purchase.return.read",
+        "purchase.return.reverse"
+      ]
+    },
+    "sales": {
+      "username": "a224_19aff3122c_sales",
+      "role": "A224_19aff3122c_SALES",
+      "duty": "SALES",
+      "permissions": [
+        "sales.order.audit",
+        "sales.order.create",
+        "sales.order.read",
+        "sales.order.reverse",
+        "sales.out.audit",
+        "sales.out.create",
+        "sales.out.read",
+        "sales.out.reverse"
+      ]
+    },
+    "warehouse": {
+      "username": "a224_19aff3122c_warehouse",
+      "role": "A224_19aff3122c_WAREHOUSE",
+      "duty": "WAREHOUSE",
+      "permissions": [
+        "inventory.opening_stock.manage",
+        "inventory.stock.view",
+        "inventory.stock_count.audit",
+        "inventory.stock_count.create",
+        "inventory.stock_count.read",
+        "inventory.stock_count.reverse",
+        "inventory.stock_count_gain.audit",
+        "inventory.stock_count_gain.create",
+        "inventory.stock_count_gain.read",
+        "inventory.stock_count_gain.reverse",
+        "inventory.stock_count_loss.audit",
+        "inventory.stock_count_loss.create",
+        "inventory.stock_count_loss.read",
+        "inventory.stock_count_loss.reverse"
+      ]
+    },
+    "production": {
+      "username": "a224_19aff3122c_production",
+      "role": "A224_19aff3122c_PRODUCTION",
+      "duty": "PRODUCTION",
+      "permissions": [
+        "production.document.audit",
+        "production.document.create",
+        "production.document.read",
+        "production.document.reverse",
+        "production.task.audit",
+        "production.task.create",
+        "production.task.read",
+        "production.task.reverse"
+      ]
+    },
+    "masterdata": {
+      "username": "a224_19aff3122c_masterdata",
+      "role": "A224_19aff3122c_MASTERDATA",
+      "duty": "MASTERDATA",
+      "permissions": [
+        "master.data.manage"
+      ]
+    },
+    "empty": {
+      "username": "a224_19aff3122c_empty",
+      "role": "A224_19aff3122c_EMPTY",
+      "duty": "EMPTY",
+      "permissions": []
+    },
+    "admin": {
+      "username": "a224_19aff3122c_admin",
+      "role": "A224_19aff3122c_ADMIN",
+      "duty": "ADMIN",
+      "permissions": [
+        "inventory.opening_stock.manage",
+        "inventory.stock.view",
+        "inventory.stock_count.audit",
+        "inventory.stock_count.create",
+        "inventory.stock_count.read",
+        "inventory.stock_count.reverse",
+        "inventory.stock_count_gain.audit",
+        "inventory.stock_count_gain.create",
+        "inventory.stock_count_gain.read",
+        "inventory.stock_count_gain.reverse",
+        "inventory.stock_count_loss.audit",
+        "inventory.stock_count_loss.create",
+        "inventory.stock_count_loss.read",
+        "inventory.stock_count_loss.reverse",
+        "master.data.manage",
+        "production.document.audit",
+        "production.document.create",
+        "production.document.read",
+        "production.document.reverse",
+        "production.task.audit",
+        "production.task.create",
+        "production.task.read",
+        "production.task.reverse",
+        "purchase.in.audit",
+        "purchase.in.create",
+        "purchase.in.read",
+        "purchase.in.reverse",
+        "purchase.order.audit",
+        "purchase.order.create",
+        "purchase.order.read",
+        "purchase.order.reverse",
+        "purchase.return.audit",
+        "purchase.return.create",
+        "purchase.return.read",
+        "purchase.return.reverse",
+        "sales.order.audit",
+        "sales.order.create",
+        "sales.order.read",
+        "sales.order.reverse",
+        "sales.out.audit",
+        "sales.out.create",
+        "sales.out.read",
+        "sales.out.reverse"
+      ]
+    }
+  },
+  "randomPasswords": true,
+  "bootstrap": {
+    "userCount": 7,
+    "roleCount": 7,
+    "grantCount": 7,
+    "accountSetCount": 1
+  },
+  "createdAt": "2026-10-09T17:24:24.868659+00:00"
+}

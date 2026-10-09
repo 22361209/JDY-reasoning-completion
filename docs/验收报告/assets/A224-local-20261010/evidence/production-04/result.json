@@ -1,0 +1,407 @@
+{
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "stage": "production",
+  "attempt": "04",
+  "startedAt": "2026-10-09T17:35:22.715Z",
+  "ok": true,
+  "requests": [
+    {
+      "duty": "purchase",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "purchase",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "GET",
+      "pathname": "/api/production/tasks/SCRW000001",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "GET",
+      "pathname": "/api/production/material-returns/SCTL000001",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "GET",
+      "pathname": "/api/lists/kit-analysis-list?analysisMode=TASK&view=header&keyword=A224RAW19aff312&page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "GET",
+      "pathname": "/api/lists/kit-analysis-list?analysisMode=TASK&view=detail&page=1&pageSize=100&columnFilters=%7B%22groupId%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22TASK%3A73763bef-8d00-4e6c-bc71-cacd308654f8%3Acd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa%22%7D%7D",
+      "status": 200
+    },
+    {
+      "duty": "purchase",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    }
+  ],
+  "assertions": [
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account purchase",
+    "exact effective duty permissions purchase",
+    "no system security permissions purchase",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account sales",
+    "exact effective duty permissions sales",
+    "no system security permissions sales",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account warehouse",
+    "exact effective duty permissions warehouse",
+    "no system security permissions warehouse",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account production",
+    "exact effective duty permissions production",
+    "no system security permissions production",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account masterdata",
+    "exact effective duty permissions masterdata",
+    "no system security permissions masterdata",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account empty",
+    "exact effective duty permissions empty",
+    "no system security permissions empty",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account admin",
+    "exact effective duty permissions admin",
+    "no system security permissions admin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned RAW kit header",
+    "net kit requiredQty=8",
+    "net kit netIssuedQty=4",
+    "net kit unissuedQty=4",
+    "net kit availableQty=3",
+    "net kit shortageQty=1",
+    "owned API origin",
+    "net demand exact root task and plan lineage",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin"
+  ],
+  "observations": [],
+  "screenshots": [],
+  "scope": "Explicit A224 directed isolated proof; full0/formal writes0/password change-reset0",
+  "productionFinal": {
+    "task": {
+      "document": {
+        "id": "1f113113-f629-4775-a003-d2d0d2498193",
+        "billNo": "SCRW000001",
+        "planId": "586200b5-b194-4d75-a8a5-b75bad28b295",
+        "planLineId": "3205368f-65a8-4fff-b448-7702f83f212d",
+        "planNo": "SCJH000001",
+        "planLineNo": 1,
+        "sourceKind": "PLAN_ROOT",
+        "sourceLevel": 0,
+        "bomPath": "ROOT",
+        "parentTaskNo": "",
+        "rootTaskNo": "SCRW000001",
+        "billDate": "2026-10-10",
+        "department": "CY",
+        "productLineRemark": "",
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "quantityChangeBlocked": false,
+        "quantityChangeBlockers": []
+      },
+      "productInfo": {
+        "productCode": "A224FG19aff312",
+        "productName": "A224成品19aff312",
+        "spec": "A224 synthetic",
+        "unit": "件",
+        "warehouseCode": "CK-001",
+        "taskQty": 4,
+        "remainingQty": 2,
+        "bomCode": "A224BOM19aff312",
+        "bomVersionNo": 1,
+        "productLineRemark": ""
+      },
+      "action": "DETAIL",
+      "lines": [
+        {
+          "lineNo": 1,
+          "sourceLineNo": 1,
+          "productId": "73763bef-8d00-4e6c-bc71-cacd308654f8",
+          "productCode": "A224RAW19aff312",
+          "productName": "A224原料19aff312",
+          "spec": "A224 synthetic",
+          "unit": "件",
+          "netWeight": null,
+          "grossWeight": null,
+          "warehouseCode": "CK-001",
+          "qty": 8,
+          "remainingQty": 4,
+          "issuedQty": 4,
+          "lineRemark": "",
+          "stockOnHand": 3,
+          "stockReserved": 0,
+          "stockAvailable": 3,
+          "stockInTransit": 0
+        }
+      ]
+    },
+    "return": {
+      "action": "DETAIL",
+      "lines": [
+        {
+          "sourceOrderNo": "SOUT000001",
+          "id": "0d725b33-dbca-42fa-90a7-b62e437e0aa2",
+          "lineNo": 1,
+          "sourceIssueLineId": "b55ecf7f-da90-4240-b480-be9d0f018357",
+          "sourceLineNo": 1,
+          "productId": "73763bef-8d00-4e6c-bc71-cacd308654f8",
+          "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+          "productCode": "A224RAW19aff312",
+          "productName": "A224原料19aff312",
+          "spec": "A224 synthetic",
+          "unit": "件",
+          "warehouseCode": "CK-001",
+          "issueQty": 6,
+          "taskQty": 4,
+          "completedQty": 2,
+          "taskNetIssuedQty": 4,
+          "minimumRetainedQty": 4,
+          "sourceRemainingQty": 4,
+          "taskReturnableQty": 0,
+          "remainingQty": 0,
+          "returnedQty": 2,
+          "qty": 2,
+          "unitPrice": 1,
+          "amount": 2,
+          "lineRemark": "19aff3122c0e423f9c54d94957c7eef1",
+          "currentProductCode": "A224RAW19aff312",
+          "currentWarehouseCode": "CK-001"
+        }
+      ],
+      "document": {
+        "id": "0bbaeb4b-4ef6-43c8-a818-4d24c28edc1f",
+        "billNo": "SCTL000001",
+        "version": 1,
+        "sourceIssueId": "a6b0e6e5-d527-49ec-9252-6a002688eae3",
+        "sourceOrderNo": "SOUT000001",
+        "taskNo": "SCRW000001",
+        "billDate": "2026-10-10",
+        "department": "CY",
+        "remark": "19aff3122c0e423f9c54d94957c7eef1",
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "customer": "生产车间",
+        "customerCode": "",
+        "ownerName": "本地管理员"
+      }
+    }
+  },
+  "kit": {
+    "page": 1,
+    "pageSize": 100,
+    "view": "header",
+    "sortField": "",
+    "sortOrder": "asc",
+    "scope": "current",
+    "total": 1,
+    "rows": [
+      {
+        "id": "TASK:73763bef-8d00-4e6c-bc71-cacd308654f8:cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+        "groupId": "TASK:73763bef-8d00-4e6c-bc71-cacd308654f8:cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+        "analysisMode": "TASK",
+        "materialId": "73763bef-8d00-4e6c-bc71-cacd308654f8",
+        "materialCode": "A224RAW19aff312",
+        "materialName": "A224原料19aff312",
+        "spec": "A224 synthetic",
+        "unit": "件",
+        "issueWarehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+        "issueWarehouseCode": "CK-001",
+        "issueWarehouse": "冲压区材料仓",
+        "taskNo": "SCRW000001",
+        "planNo": "SCJH000001",
+        "bomCode": "A224BOM19aff312",
+        "productCode": "A224FG19aff312",
+        "productName": "A224成品19aff312",
+        "taskCount": 1,
+        "sourceCount": 1,
+        "requiredQty": "8",
+        "netIssuedQty": "4",
+        "unissuedQty": "4",
+        "availableQty": "3",
+        "shortageQty": "1",
+        "status": "缺料"
+      }
+    ]
+  },
+  "kitSources": {
+    "page": 1,
+    "pageSize": 100,
+    "view": "detail",
+    "sortField": "",
+    "sortOrder": "asc",
+    "scope": "current",
+    "total": 1,
+    "rows": [
+      {
+        "id": "2c57b34b-6f6a-4d79-975e-b063be3262d1",
+        "groupId": "TASK:73763bef-8d00-4e6c-bc71-cacd308654f8:cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+        "analysisMode": "TASK",
+        "taskId": "1f113113-f629-4775-a003-d2d0d2498193",
+        "taskNo": "SCRW000001",
+        "planId": "586200b5-b194-4d75-a8a5-b75bad28b295",
+        "planNo": "SCJH000001",
+        "planLineNo": 1,
+        "sourceKind": "PLAN_ROOT",
+        "sourceLevel": 0,
+        "rootTaskNo": "SCRW000001",
+        "parentTaskNo": "",
+        "bomCode": "A224BOM19aff312",
+        "bomVersionNo": 1,
+        "sourceLineNo": 1,
+        "productCode": "A224FG19aff312",
+        "productName": "A224成品19aff312",
+        "materialId": "73763bef-8d00-4e6c-bc71-cacd308654f8",
+        "materialCode": "A224RAW19aff312",
+        "materialName": "A224原料19aff312",
+        "spec": "A224 synthetic",
+        "unit": "件",
+        "issueWarehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+        "issueWarehouseCode": "CK-001",
+        "issueWarehouse": "冲压区材料仓",
+        "requiredQty": "8",
+        "netIssuedQty": "4",
+        "unissuedQty": "4"
+      }
+    ]
+  },
+  "completedAt": "2026-10-09T17:35:23.443Z"
+}

@@ -1,0 +1,7 @@
+{
+  "change": "Refresh persisted order/delivery/out numbers after fresh sales path; resumed tested path already had them",
+  "beforeSha256": "7eb3aac5dcb28145bd6ed99c8d1207de3ce897273b18712cf658ba820fb6cf18",
+  "afterSha256": "b5153881d0a2471e6e0e344bbcbdfd5acab28c5623759dce04c771d618a39539",
+  "businessRunsAfterCleanup": 0,
+  "scope": "Historical execution adapter; not a standalone canonical ERP test entry"
+}

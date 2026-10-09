@@ -1,0 +1,16 @@
+{
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "reason": "Existing successful nested return detail response; driver top-level shape assertion failed after create",
+  "businessWritesInRecovery": 0,
+  "existingOwnedReturn": {
+    "id": "b9a7e6c2-669a-4f40-b25e-7642fb4e5661",
+    "bill_no": "XSTH000001",
+    "remark": "19aff3122c0e423f9c54d94957c7eef1",
+    "status": "DRAFT",
+    "owner_name": "A224 temporary sales",
+    "qty": 1.0,
+    "source_out": "XSCKD000001",
+    "product_code": "A224FG19aff312"
+  },
+  "resumeOnly": "Sales return audit and final lineage"
+}

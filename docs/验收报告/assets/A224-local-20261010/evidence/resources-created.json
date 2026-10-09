@@ -1,0 +1,40 @@
+{
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "ports": {
+    "pg": 54244,
+    "redis": 63244,
+    "backend": 18244,
+    "frontend": 15244
+  },
+  "docker": {
+    "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+    "socket": [
+      16777230,
+      141207881
+    ],
+    "executable": [
+      16777230,
+      101368895,
+      41043648,
+      "f3f8d9217542c530d26070b6a1f498452f717eb61d5839ef38f9a0f5d48c2b05"
+    ]
+  },
+  "containers": {
+    "pg": "3bd5676408cdc82408ef195f95efedac5b990eec2e7c678d03dfb2b4ce752b4b",
+    "redis": "74796a0bae3051283b5cafc4806144a00ccbbf1aae2c97f61cc64d260ba1eb29"
+  },
+  "volumes": {
+    "pg": "jdy-a224-19aff3122c0e423f9c54d94957c7eef1-pg-data",
+    "redis": "jdy-a224-19aff3122c0e423f9c54d94957c7eef1-redis-data"
+  },
+  "network": {
+    "name": "jdy-a224-19aff3122c0e423f9c54d94957c7eef1",
+    "id": "d21f2fdf2c380b5745bb0cea6b01bb03fdf8788b2d7af7248f1c89e7f4c3bf0b"
+  },
+  "pgIdentity": {
+    "systemIdentifier": "7694719954922926118",
+    "databaseOid": "16384"
+  },
+  "createdAt": "2026-10-09T17:23:20.775127+00:00",
+  "loopbackOnly": true
+}

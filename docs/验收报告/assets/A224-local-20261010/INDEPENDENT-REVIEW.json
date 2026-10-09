@@ -1,0 +1,54 @@
+{
+  "task": "A224",
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "status": "PASS_WITH_LIMITS",
+  "blockers": 0,
+  "reviewer": "/root/a223_package_runtime_review",
+  "deliveryManifestSha256": "574df959011cab02a76428bb3b9c4dc450bff7b8e5f7a91c9fb5aa384890adae",
+  "resultSha256": "223c17834a4e72bd5930eac47c9ebaa5bd6088d5fe475b8478cd2e2bc6556006",
+  "evidenceManifestSha256": "e0e3c31016efc9c9eb55c73ba438de00ba8fb393a61df9d58c5a44a933d3a076",
+  "verified": {
+    "evidenceFilesHashAndSize": 47,
+    "deliveryCandidatesHash": 55,
+    "screenshotsHash": 16,
+    "productSourceFilesMainClone": 447,
+    "reusedJarHash": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "mainDocumentsBeforeHash": 5,
+    "directedStages": 7,
+    "attempts": 11,
+    "preservedFailedAttempts": 4,
+    "finalInvariantChecks": 56,
+    "stockTraceRows": 12,
+    "finalBalances": {
+      "RAW": 3,
+      "FG": 4
+    },
+    "leastBusinessDutyRoles": 7,
+    "roleContainsSystemPermission": false,
+    "adminIsBusinessPermissionUnion": true,
+    "cleanupActions": 7,
+    "privateDirectoryAbsent": true,
+    "preexistingDockerObjectsPreserved": {
+      "containers": 8,
+      "volumes": 11,
+      "networks": 6
+    },
+    "sourceHeadIndexPreservedDuringRuntimeAndCleanup": true,
+    "visualSamples": [
+      "net-kit",
+      "production-source",
+      "material-return"
+    ],
+    "wordingCorrectionVerified": "Five candidate documents now limit HEAD/index preservation to runtime and cleanup; the later authorized local commit changes Git metadata while preserving all 447 product sources. All candidate hashes rechecked.",
+    "eofFormatCorrectionVerified": "The independent reviewer confirmed deletion of exactly one terminal newline byte from the new plan, its inverse SHA matching the previous candidate, and all55 final candidate hashes; no business retest."
+  },
+  "limits": [
+    "Original A224 final full was not run or waived; the original main packages remain 17/18.",
+    "This single-material run does not newly verify the separate two-material delete-line contract.",
+    "Early attempts lack individual driver SHA binding; four failed attempts are retained.",
+    "The final static sales-driver adjustment was not executed after cleanup and is not a reusable canonical regression entry.",
+    "A196 manual password acceptance and A223 recovery evidence were reused, not rerun.",
+    "No formal deployment, service restart, remote push or formal database mutation occurred."
+  ],
+  "provenance": "Root records the independent agent's completed substantive review and its subsequent final rebind to the corrected 55-file delivery manifest. The review itself performed only read-only checks."
+}

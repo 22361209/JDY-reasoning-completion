@@ -1,0 +1,753 @@
+{
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "stage": "browser",
+  "attempt": "01",
+  "startedAt": "2026-10-09T17:36:58.332Z",
+  "ok": true,
+  "requests": [
+    {
+      "duty": "purchase",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "purchase",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200
+    },
+    {
+      "duty": "purchase",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "sales",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "warehouse",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "production",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "masterdata",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "empty",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    },
+    {
+      "duty": "admin",
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200
+    }
+  ],
+  "assertions": [
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account purchase",
+    "exact effective duty permissions purchase",
+    "no system security permissions purchase",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account sales",
+    "exact effective duty permissions sales",
+    "no system security permissions sales",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account warehouse",
+    "exact effective duty permissions warehouse",
+    "no system security permissions warehouse",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account production",
+    "exact effective duty permissions production",
+    "no system security permissions production",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account masterdata",
+    "exact effective duty permissions masterdata",
+    "no system security permissions masterdata",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account empty",
+    "exact effective duty permissions empty",
+    "no system security permissions empty",
+    "owned API origin",
+    "owned API origin",
+    "authenticated duty and exact owned account admin",
+    "exact effective duty permissions admin",
+    "no system security permissions admin",
+    "before UI raw on-hand 3",
+    "before UI raw available/reserved",
+    "before UI raw ledger sum equals balance",
+    "before UI fg on-hand 4",
+    "before UI fg available/reserved",
+    "before UI fg ledger sum equals balance",
+    "browser exact bill list CGDD000001",
+    "visible list has own chain bill CGDD000001",
+    "explicit document prefix",
+    "reopened browser exact persisted quantity 5",
+    "reopened browser document exact bill CGDD000001",
+    "browser exact bill list CGRK000002",
+    "visible list has own chain bill CGRK000002",
+    "explicit document prefix",
+    "reopened browser exact persisted quantity 2",
+    "reopened browser document exact bill CGRK000002",
+    "browser exact bill list XSTH000001",
+    "visible list has own chain bill XSTH000001",
+    "explicit document prefix",
+    "reopened browser exact persisted quantity 1",
+    "reopened browser document exact bill XSTH000001",
+    "browser exact bill list PD000001",
+    "visible list has own chain bill PD000001",
+    "explicit document prefix",
+    "reopened browser exact persisted quantity 7",
+    "reopened browser document exact bill PD000001",
+    "browser exact bill list SOUT000001",
+    "visible list has own chain bill SOUT000001",
+    "explicit document prefix",
+    "reopened browser exact persisted quantity 6",
+    "reopened browser document exact bill SOUT000001",
+    "browser exact bill list SCRK000001",
+    "visible list has own chain bill SCRK000001",
+    "explicit document prefix",
+    "reopened browser exact persisted quantity 2",
+    "reopened browser document exact bill SCRK000001",
+    "browser exact bill list SCTL000001",
+    "visible list has own chain bill SCTL000001",
+    "explicit document prefix",
+    "reopened browser exact persisted quantity 2",
+    "reopened browser document exact bill SCTL000001",
+    "browser kit requiredQty=8",
+    "browser kit netIssuedQty=4",
+    "browser kit unissuedQty=4",
+    "browser kit availableQty=3",
+    "browser kit shortageQty=1",
+    "browser source dialog exact task",
+    "after UI raw on-hand 3",
+    "after UI raw available/reserved",
+    "after UI raw ledger sum equals balance",
+    "after UI fg on-hand 4",
+    "after UI fg available/reserved",
+    "after UI fg ledger sum equals balance",
+    "business UI reads preserve stock/ledger/business counts",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin",
+    "owned API origin"
+  ],
+  "observations": [
+    {
+      "label": "before UI",
+      "data": {
+        "account": {
+          "id": "314ea788-efad-468a-9dc6-6fd5a4102f92",
+          "code": "A224-19AFF3122C",
+          "schemaName": "public",
+          "locked": true,
+          "lockReason": "FIRST_FORMAL_STOCK"
+        },
+        "counts": {
+          "purchase_order": 1,
+          "purchase_in": 2,
+          "purchase_return": 1,
+          "sales_order": 1,
+          "delivery_notice": 1,
+          "sales_out": 1,
+          "sales_return": 1,
+          "stock_count": 1,
+          "stock_count_gain": 0,
+          "stock_count_loss": 1,
+          "production_plan": 1,
+          "production_task": 1,
+          "production_material_issue": 1,
+          "production_completion": 1,
+          "production_material_return": 1,
+          "ar_receivable": 1,
+          "ap_payable": 3
+        },
+        "balances": [
+          {
+            "id": "aa3a2d2b-1aad-4e71-ba5e-f647958e22ac",
+            "productId": "78ff2614-50e9-46bc-87a5-81b674abb1e1",
+            "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+            "code": "A224FG19aff312",
+            "warehouse": "CK-001",
+            "onHand": 4,
+            "available": 4,
+            "reserved": 0,
+            "version": 5
+          },
+          {
+            "id": "1b286f55-5caa-433f-ac7e-90ed089f5f82",
+            "productId": "73763bef-8d00-4e6c-bc71-cacd308654f8",
+            "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+            "code": "A224RAW19aff312",
+            "warehouse": "CK-001",
+            "onHand": 3,
+            "available": 3,
+            "reserved": 0,
+            "version": 7
+          }
+        ],
+        "transactions": [
+          {
+            "id": "a76a8a1d-ed8a-41c9-8e5c-2d5a79fbc89f",
+            "code": "A224RAW19aff312",
+            "txn_type": "OPENING_STOCK",
+            "qty_delta": 4,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_line_id": "f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_no": "OPENING-f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_type": "OPENING_STOCK",
+            "trace_quality": "CONTROLLED",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:28:43.484217+00:00"
+          },
+          {
+            "id": "a27c59c8-80d5-4cb2-b043-b38ecd7a403e",
+            "code": "A224FG19aff312",
+            "txn_type": "OPENING_STOCK",
+            "qty_delta": 4,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_line_id": "e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_no": "OPENING-e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_type": "OPENING_STOCK",
+            "trace_quality": "CONTROLLED",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:28:43.486926+00:00"
+          },
+          {
+            "id": "e3a14d5c-94f9-493e-a8d1-ac67d9acc1b1",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_IN",
+            "qty_delta": 5,
+            "qty_on_hand_after": 9,
+            "source_bill_id": "13e18476-1c6c-434a-ae35-2fd16529fadb",
+            "source_bill_line_id": "30b43bab-cbe4-402c-a532-858729d3e8c5",
+            "source_bill_no": "CGRK000001",
+            "source_bill_type": "PURCHASE_IN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:08.644165+00:00"
+          },
+          {
+            "id": "9b3df0b2-0c3d-40f6-b7b6-23f3873da353",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_RETURN",
+            "qty_delta": -2,
+            "qty_on_hand_after": 7,
+            "source_bill_id": "a9d6b92b-117b-4faa-bf20-f26400c03d7c",
+            "source_bill_line_id": "b86340c0-d78a-4b83-b3b4-7b7c7c15ea14",
+            "source_bill_no": "CGTH000001",
+            "source_bill_type": "PURCHASE_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:09.198782+00:00"
+          },
+          {
+            "id": "acadd66d-a83c-4b9f-b276-f1528bcd58d7",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_IN",
+            "qty_delta": 2,
+            "qty_on_hand_after": 9,
+            "source_bill_id": "501fa7a6-bb9b-4243-8ac2-d28e70038f58",
+            "source_bill_line_id": "55959705-b8e6-46dd-a021-f0b882023e81",
+            "source_bill_no": "CGRK000002",
+            "source_bill_type": "PURCHASE_IN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:09.784896+00:00"
+          },
+          {
+            "id": "e9aa109e-f4e9-4653-874c-586d5842be6e",
+            "code": "A224FG19aff312",
+            "txn_type": "DELIVERY_NOTICE_RESERVE",
+            "qty_delta": 0,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "146d1740-1b46-409c-aa23-f6eca841aa6e",
+            "source_bill_line_id": "4fc20353-1f00-47d2-8497-6f8c9d8ebbef",
+            "source_bill_no": "FHTZD000001",
+            "source_bill_type": "DELIVERY_NOTICE",
+            "trace_quality": "EXACT",
+            "posting_action": "RESERVE",
+            "occurred_at": "2026-10-09T17:29:34.750301+00:00"
+          },
+          {
+            "id": "87cbd583-5598-481a-9793-41896f35149d",
+            "code": "A224FG19aff312",
+            "txn_type": "SALES_OUT",
+            "qty_delta": -3,
+            "qty_on_hand_after": 1,
+            "source_bill_id": "ef6a9e16-7e93-4756-a961-bee798c9e7d2",
+            "source_bill_line_id": "934e62da-29ea-406c-a9bd-b9de82b64e0e",
+            "source_bill_no": "XSCKD000001",
+            "source_bill_type": "SALES_OUT",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:35.308694+00:00"
+          },
+          {
+            "id": "7f022071-f685-40b8-9c6b-47b8185d6813",
+            "code": "A224FG19aff312",
+            "txn_type": "SALES_RETURN",
+            "qty_delta": 1,
+            "qty_on_hand_after": 2,
+            "source_bill_id": "b9a7e6c2-669a-4f40-b25e-7642fb4e5661",
+            "source_bill_line_id": "3e40e94e-aeaf-4edf-b919-1a378393532a",
+            "source_bill_no": "XSTH000001",
+            "source_bill_type": "SALES_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:31:45.039821+00:00"
+          },
+          {
+            "id": "83d39027-fef5-42cb-a8c1-7cf8d70d5549",
+            "code": "A224RAW19aff312",
+            "txn_type": "STOCK_COUNT_LOSS",
+            "qty_delta": -2,
+            "qty_on_hand_after": 7,
+            "source_bill_id": "7f93442a-7516-423a-9571-c8685249b7ad",
+            "source_bill_line_id": "f5ec8fbb-5561-45c6-a511-920bb5f0e791",
+            "source_bill_no": "PK-PD000001",
+            "source_bill_type": "STOCK_COUNT_LOSS",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:31:57.22904+00:00"
+          },
+          {
+            "id": "d1629e84-7417-491b-9e74-4401ab079dc9",
+            "code": "A224RAW19aff312",
+            "txn_type": "PRODUCTION_ISSUE",
+            "qty_delta": -6,
+            "qty_on_hand_after": 1,
+            "source_bill_id": "a6b0e6e5-d527-49ec-9252-6a002688eae3",
+            "source_bill_line_id": "b55ecf7f-da90-4240-b480-be9d0f018357",
+            "source_bill_no": "SOUT000001",
+            "source_bill_type": "PRODUCTION_MATERIAL_ISSUE",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:32:37.222132+00:00"
+          },
+          {
+            "id": "15ae7d03-e66c-4e46-b89c-26462dd791da",
+            "code": "A224FG19aff312",
+            "txn_type": "PRODUCTION_COMPLETE",
+            "qty_delta": 2,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "cdfe06ff-62b1-4cf2-96e7-1e6f1b9eb8f5",
+            "source_bill_line_id": "ee502680-0f32-41a4-92d8-c3023dc5214c",
+            "source_bill_no": "SCRK000001",
+            "source_bill_type": "PRODUCTION_COMPLETION",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:32:37.765795+00:00"
+          },
+          {
+            "id": "a7322b3e-3713-485f-af63-c0e0799ca57e",
+            "code": "A224RAW19aff312",
+            "txn_type": "PRODUCTION_RETURN",
+            "qty_delta": 2,
+            "qty_on_hand_after": 3,
+            "source_bill_id": "0bbaeb4b-4ef6-43c8-a818-4d24c28edc1f",
+            "source_bill_line_id": "0d725b33-dbca-42fa-90a7-b62e437e0aa2",
+            "source_bill_no": "SCTL000001",
+            "source_bill_type": "PRODUCTION_MATERIAL_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:33:56.912397+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "label": "after UI",
+      "data": {
+        "account": {
+          "id": "314ea788-efad-468a-9dc6-6fd5a4102f92",
+          "code": "A224-19AFF3122C",
+          "schemaName": "public",
+          "locked": true,
+          "lockReason": "FIRST_FORMAL_STOCK"
+        },
+        "counts": {
+          "purchase_order": 1,
+          "purchase_in": 2,
+          "purchase_return": 1,
+          "sales_order": 1,
+          "delivery_notice": 1,
+          "sales_out": 1,
+          "sales_return": 1,
+          "stock_count": 1,
+          "stock_count_gain": 0,
+          "stock_count_loss": 1,
+          "production_plan": 1,
+          "production_task": 1,
+          "production_material_issue": 1,
+          "production_completion": 1,
+          "production_material_return": 1,
+          "ar_receivable": 1,
+          "ap_payable": 3
+        },
+        "balances": [
+          {
+            "id": "aa3a2d2b-1aad-4e71-ba5e-f647958e22ac",
+            "productId": "78ff2614-50e9-46bc-87a5-81b674abb1e1",
+            "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+            "code": "A224FG19aff312",
+            "warehouse": "CK-001",
+            "onHand": 4,
+            "available": 4,
+            "reserved": 0,
+            "version": 5
+          },
+          {
+            "id": "1b286f55-5caa-433f-ac7e-90ed089f5f82",
+            "productId": "73763bef-8d00-4e6c-bc71-cacd308654f8",
+            "warehouseId": "cd8ebcc5-4fe2-4f55-a4df-9b0e5a2fbefa",
+            "code": "A224RAW19aff312",
+            "warehouse": "CK-001",
+            "onHand": 3,
+            "available": 3,
+            "reserved": 0,
+            "version": 7
+          }
+        ],
+        "transactions": [
+          {
+            "id": "a76a8a1d-ed8a-41c9-8e5c-2d5a79fbc89f",
+            "code": "A224RAW19aff312",
+            "txn_type": "OPENING_STOCK",
+            "qty_delta": 4,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_line_id": "f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_no": "OPENING-f03fe6f6-1302-415b-ad45-1131a0f35e61",
+            "source_bill_type": "OPENING_STOCK",
+            "trace_quality": "CONTROLLED",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:28:43.484217+00:00"
+          },
+          {
+            "id": "a27c59c8-80d5-4cb2-b043-b38ecd7a403e",
+            "code": "A224FG19aff312",
+            "txn_type": "OPENING_STOCK",
+            "qty_delta": 4,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_line_id": "e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_no": "OPENING-e64b7e92-1e90-4d15-83a2-318cf5b18ba7",
+            "source_bill_type": "OPENING_STOCK",
+            "trace_quality": "CONTROLLED",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:28:43.486926+00:00"
+          },
+          {
+            "id": "e3a14d5c-94f9-493e-a8d1-ac67d9acc1b1",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_IN",
+            "qty_delta": 5,
+            "qty_on_hand_after": 9,
+            "source_bill_id": "13e18476-1c6c-434a-ae35-2fd16529fadb",
+            "source_bill_line_id": "30b43bab-cbe4-402c-a532-858729d3e8c5",
+            "source_bill_no": "CGRK000001",
+            "source_bill_type": "PURCHASE_IN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:08.644165+00:00"
+          },
+          {
+            "id": "9b3df0b2-0c3d-40f6-b7b6-23f3873da353",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_RETURN",
+            "qty_delta": -2,
+            "qty_on_hand_after": 7,
+            "source_bill_id": "a9d6b92b-117b-4faa-bf20-f26400c03d7c",
+            "source_bill_line_id": "b86340c0-d78a-4b83-b3b4-7b7c7c15ea14",
+            "source_bill_no": "CGTH000001",
+            "source_bill_type": "PURCHASE_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:09.198782+00:00"
+          },
+          {
+            "id": "acadd66d-a83c-4b9f-b276-f1528bcd58d7",
+            "code": "A224RAW19aff312",
+            "txn_type": "PURCHASE_IN",
+            "qty_delta": 2,
+            "qty_on_hand_after": 9,
+            "source_bill_id": "501fa7a6-bb9b-4243-8ac2-d28e70038f58",
+            "source_bill_line_id": "55959705-b8e6-46dd-a021-f0b882023e81",
+            "source_bill_no": "CGRK000002",
+            "source_bill_type": "PURCHASE_IN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:09.784896+00:00"
+          },
+          {
+            "id": "e9aa109e-f4e9-4653-874c-586d5842be6e",
+            "code": "A224FG19aff312",
+            "txn_type": "DELIVERY_NOTICE_RESERVE",
+            "qty_delta": 0,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "146d1740-1b46-409c-aa23-f6eca841aa6e",
+            "source_bill_line_id": "4fc20353-1f00-47d2-8497-6f8c9d8ebbef",
+            "source_bill_no": "FHTZD000001",
+            "source_bill_type": "DELIVERY_NOTICE",
+            "trace_quality": "EXACT",
+            "posting_action": "RESERVE",
+            "occurred_at": "2026-10-09T17:29:34.750301+00:00"
+          },
+          {
+            "id": "87cbd583-5598-481a-9793-41896f35149d",
+            "code": "A224FG19aff312",
+            "txn_type": "SALES_OUT",
+            "qty_delta": -3,
+            "qty_on_hand_after": 1,
+            "source_bill_id": "ef6a9e16-7e93-4756-a961-bee798c9e7d2",
+            "source_bill_line_id": "934e62da-29ea-406c-a9bd-b9de82b64e0e",
+            "source_bill_no": "XSCKD000001",
+            "source_bill_type": "SALES_OUT",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:29:35.308694+00:00"
+          },
+          {
+            "id": "7f022071-f685-40b8-9c6b-47b8185d6813",
+            "code": "A224FG19aff312",
+            "txn_type": "SALES_RETURN",
+            "qty_delta": 1,
+            "qty_on_hand_after": 2,
+            "source_bill_id": "b9a7e6c2-669a-4f40-b25e-7642fb4e5661",
+            "source_bill_line_id": "3e40e94e-aeaf-4edf-b919-1a378393532a",
+            "source_bill_no": "XSTH000001",
+            "source_bill_type": "SALES_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:31:45.039821+00:00"
+          },
+          {
+            "id": "83d39027-fef5-42cb-a8c1-7cf8d70d5549",
+            "code": "A224RAW19aff312",
+            "txn_type": "STOCK_COUNT_LOSS",
+            "qty_delta": -2,
+            "qty_on_hand_after": 7,
+            "source_bill_id": "7f93442a-7516-423a-9571-c8685249b7ad",
+            "source_bill_line_id": "f5ec8fbb-5561-45c6-a511-920bb5f0e791",
+            "source_bill_no": "PK-PD000001",
+            "source_bill_type": "STOCK_COUNT_LOSS",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:31:57.22904+00:00"
+          },
+          {
+            "id": "d1629e84-7417-491b-9e74-4401ab079dc9",
+            "code": "A224RAW19aff312",
+            "txn_type": "PRODUCTION_ISSUE",
+            "qty_delta": -6,
+            "qty_on_hand_after": 1,
+            "source_bill_id": "a6b0e6e5-d527-49ec-9252-6a002688eae3",
+            "source_bill_line_id": "b55ecf7f-da90-4240-b480-be9d0f018357",
+            "source_bill_no": "SOUT000001",
+            "source_bill_type": "PRODUCTION_MATERIAL_ISSUE",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:32:37.222132+00:00"
+          },
+          {
+            "id": "15ae7d03-e66c-4e46-b89c-26462dd791da",
+            "code": "A224FG19aff312",
+            "txn_type": "PRODUCTION_COMPLETE",
+            "qty_delta": 2,
+            "qty_on_hand_after": 4,
+            "source_bill_id": "cdfe06ff-62b1-4cf2-96e7-1e6f1b9eb8f5",
+            "source_bill_line_id": "ee502680-0f32-41a4-92d8-c3023dc5214c",
+            "source_bill_no": "SCRK000001",
+            "source_bill_type": "PRODUCTION_COMPLETION",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:32:37.765795+00:00"
+          },
+          {
+            "id": "a7322b3e-3713-485f-af63-c0e0799ca57e",
+            "code": "A224RAW19aff312",
+            "txn_type": "PRODUCTION_RETURN",
+            "qty_delta": 2,
+            "qty_on_hand_after": 3,
+            "source_bill_id": "0bbaeb4b-4ef6-43c8-a818-4d24c28edc1f",
+            "source_bill_line_id": "0d725b33-dbca-42fa-90a7-b62e437e0aa2",
+            "source_bill_no": "SCTL000001",
+            "source_bill_type": "PRODUCTION_MATERIAL_RETURN",
+            "trace_quality": "EXACT",
+            "posting_action": "AUDIT",
+            "occurred_at": "2026-10-09T17:33:56.912397+00:00"
+          }
+        ]
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "purchase-list.png",
+      "sha256": "a4f4c1d69bdd1939993b190241219432209435cbe4a92561056a249de16deab4"
+    },
+    {
+      "name": "purchase-document.png",
+      "sha256": "c0b935dd283f623d3f517ac5e87c58fcd9b0d068865cb240a8782338a6d523a4"
+    },
+    {
+      "name": "replenishment-list.png",
+      "sha256": "a7683eebd463bf30b4d3bdd79a299941e75f6261d551d9e7bbd23f55bfd71b3a"
+    },
+    {
+      "name": "replenishment-document.png",
+      "sha256": "24efbe89e04fb84feedc346c8c9cba6fcd5af5cbc6c3d97644bcfe6348fc6691"
+    },
+    {
+      "name": "sales-return-list.png",
+      "sha256": "6f5b397788f9646ffd19e30faf29c6debb34fc8215cd9bfc6a09d1fff1750737"
+    },
+    {
+      "name": "sales-return-document.png",
+      "sha256": "df6ef9dccdd2b505341617f39dfd7b5d2e77ccefae257813c8205f7e5d5282ff"
+    },
+    {
+      "name": "count-list.png",
+      "sha256": "470340f50f50bbf4fbc3c1721968cd0c9d2c9bedc465092237073514daee9446"
+    },
+    {
+      "name": "count-document.png",
+      "sha256": "fc36998a4901ee1392fae8651e7434be16fa72e9f5022ea10531341e6c649c37"
+    },
+    {
+      "name": "partial-issue-list.png",
+      "sha256": "cb0d1f1593555ef6b3c794dea8c8311d0296314f26d75e3dd2541650499f2295"
+    },
+    {
+      "name": "partial-issue-document.png",
+      "sha256": "db827bb1f57d0372811b19226f52c909ca8d58b46e019bea8745191be5c5343f"
+    },
+    {
+      "name": "partial-completion-list.png",
+      "sha256": "87f26b8378b6d5b5c8c77e9c1a9ac3b24a5d14df04c1189479415258e8e0d542"
+    },
+    {
+      "name": "partial-completion-document.png",
+      "sha256": "c75ef8f3084b70546af193285d1f259b9cf74bdb7a0ce4f317f9ec1d2a6232a6"
+    },
+    {
+      "name": "material-return-list.png",
+      "sha256": "8cf623ff6603a3f51db2047247efd093155f6bde78ba8cf7ac17322ed3189bc5"
+    },
+    {
+      "name": "material-return-document.png",
+      "sha256": "7749a8afe70d2e2ff76c4b40ea928e66ab3dcfe5cf7ee8f57c0fb2981ef67b49"
+    },
+    {
+      "name": "net-kit.png",
+      "sha256": "fd684b0c494175c779e997f63967e0c235911c4c5bd2d5afa3937bef81b2c676"
+    },
+    {
+      "name": "net-kit-source.png",
+      "sha256": "c3f504a633d8d125addeb75a17aa61083d0445e08f54b84799bd43b15c8789de"
+    }
+  ],
+  "scope": "Explicit A224 directed isolated proof; full0/formal writes0/password change-reset0",
+  "completedAt": "2026-10-09T17:37:10.726Z"
+}

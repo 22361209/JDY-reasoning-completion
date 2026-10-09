@@ -1,0 +1,31 @@
+{
+  "docker": {
+    "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+    "socket": [
+      16777230,
+      141207881
+    ],
+    "executable": [
+      16777230,
+      101368895,
+      41043648,
+      "f3f8d9217542c530d26070b6a1f498452f717eb61d5839ef38f9a0f5d48c2b05"
+    ]
+  },
+  "counts": {
+    "container": 8,
+    "volume": 11,
+    "network": 6
+  },
+  "a224Leftovers": {
+    "container": [],
+    "volume": [],
+    "network": []
+  },
+  "portsInUse": {
+    "54244": false,
+    "63244": false,
+    "18244": false,
+    "15244": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "taskId": "A224",
+  "taskState": "in_progress",
+  "title": "Mac独立四业务链与职责权限定向验收",
+  "authorization": "Sentinel_96ec3650e5a88191a47f53b6d36ad559批准并授权；Sentinel_7bd7c3c7072881919afa84df3df6c82e恢复联机了你继续",
+  "baselineHead": "22431cc0639605e5fc41c17b350b048e4c173fb4",
+  "timeBudgetMinutes": "unbounded",
+  "goalTokenBudget": 15000000,
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "outOfScopePolicy": "record-and-stop",
+  "writer": "root",
+  "resources": {"postgresContainers": 1, "redisContainers": 1, "volumes": 2, "networks": 1, "backendProcesses": 1, "frontendProcesses": 1, "accountSets": 1, "temporaryUsers": 7},
+  "roles": ["ADMIN", "PURCHASE", "SALES", "WAREHOUSE", "PRODUCTION", "MASTERDATA", "EMPTY"],
+  "ports": {"pg": 54244, "redis": 63244, "backend": 18244, "frontend": 15244},
+  "allowedPaths": ["task/a224-directed-20261010-01/**", "docs/09-交接清单.md", "docs/12-当前批次验收清单.md", "docs/plans/a224-directed-acceptance.md", "docs/plans/erp-delivery-remediation.md", "docs/验收报告/验收报告-A224-四链与职责权限定向验收-20261010.md", "docs/验收报告/assets/A224-local-20261010/**", "docs/验收报告/README.md", "四链或岗位权限中实际确认的必要修复路径，先登记后改"],
+  "scope": ["采购订单入库退货原单补齐", "销售订单发货通知出库退货", "期初锁定盘点失效重盘调整", "BOM计划任务部分领料部分完工原仓退余料净缺料", "七职责最小权限及在用物料维护", "独立复核安全证据归档本地提交自有资源清理"],
+  "excluded": ["full或全量回归", "push或远程上传", "正式系统数据库Redis写入", "正式部署或重启", "系统安全设置变更", "自动改密或重置", "追加环境或第八测试身份", "扩大F058/F066或MRP范围"],
+  "passwordPolicy": "只在本轮0700目录的0600文件中生成随机口令；正常测试登录可自动提交，改密重置不执行；不输出密码会话原值或token",
+  "closure": "定向验收、自有资源清理、独立复核与本地commit；原A224最终full未获本轮许可，不把定向结果写成全量或正式可发布"
+}

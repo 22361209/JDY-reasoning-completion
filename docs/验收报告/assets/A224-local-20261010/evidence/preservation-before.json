@@ -1,0 +1,1378 @@
+{
+  "runId": "19aff3122c0e423f9c54d94957c7eef1",
+  "dockerObjects": {
+    "containers": [
+      {
+        "id": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+        "name": "jdy-erp-redis",
+        "state": {
+          "Dead": false,
+          "Error": "",
+          "ExitCode": 0,
+          "FinishedAt": "0001-01-01T00:00:00Z",
+          "Health": {
+            "FailingStreak": 0,
+            "Log": [
+              {
+                "End": "2026-10-09T17:23:08.913774085Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-10-09T17:23:08.868518877Z"
+              },
+              {
+                "End": "2026-10-09T17:23:10.953838753Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-10-09T17:23:10.919374169Z"
+              },
+              {
+                "End": "2026-10-09T17:23:13.000169879Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-10-09T17:23:12.959439045Z"
+              },
+              {
+                "End": "2026-10-09T17:23:15.049907046Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-10-09T17:23:15.003599296Z"
+              },
+              {
+                "End": "2026-10-09T17:23:17.093590672Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-10-09T17:23:17.051644006Z"
+              }
+            ],
+            "Status": "healthy"
+          },
+          "OOMKilled": false,
+          "Paused": false,
+          "Pid": 839,
+          "Restarting": false,
+          "Running": true,
+          "StartedAt": "2026-10-02T18:02:36.855574002Z",
+          "Status": "running"
+        },
+        "mounts": [
+          {
+            "Destination": "/data",
+            "Driver": "local",
+            "Mode": "z",
+            "Name": "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-redis",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-redis/_data",
+            "Type": "volume"
+          }
+        ],
+        "labels": {
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "infra",
+          "com.docker.compose.service": "redis",
+          "jdy.erp.isolated.owner": "A207",
+          "jdy.erp.isolated.run": "7463523f02fc4b7dbffcb2f2c59a71a4"
+        },
+        "image": "redis:7",
+        "imageId": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+        "privileged": false,
+        "pidMode": "",
+        "ports": {
+          "6379/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "6379"
+            }
+          ]
+        },
+        "networks": {
+          "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4": {
+            "Aliases": null,
+            "DNSNames": [
+              "jdy-erp-redis",
+              "27264ef79529"
+            ],
+            "DriverOpts": null,
+            "EndpointID": "fc35d09c7d87c0211de72caae10d7b0ea38232d700ddbb9280c8ac3fb8fee0bd",
+            "Gateway": "172.20.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "GwPriority": 0,
+            "IPAMConfig": null,
+            "IPAddress": "172.20.0.3",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "Links": null,
+            "MacAddress": "82:94:e8:74:95:f4",
+            "NetworkID": "e5b17179f2bd96be8b9aee318537fe66f0c5c9c240265a0fa25e9230f1594a97"
+          }
+        },
+        "networkMode": "e5b17179f2bd96be8b9aee318537fe66f0c5c9c240265a0fa25e9230f1594a97"
+      },
+      {
+        "id": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+        "name": "jdy-erp-postgres",
+        "state": {
+          "Dead": false,
+          "Error": "",
+          "ExitCode": 0,
+          "FinishedAt": "0001-01-01T00:00:00Z",
+          "Health": {
+            "FailingStreak": 0,
+            "Log": [
+              {
+                "End": "2026-10-09T17:23:08.92871821Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-10-09T17:23:08.883534543Z"
+              },
+              {
+                "End": "2026-10-09T17:23:10.965484336Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-10-09T17:23:10.929592836Z"
+              },
+              {
+                "End": "2026-10-09T17:23:13.016465587Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-10-09T17:23:12.966512254Z"
+              },
+              {
+                "End": "2026-10-09T17:23:15.066667088Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-10-09T17:23:15.017347963Z"
+              },
+              {
+                "End": "2026-10-09T17:23:17.110874214Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-10-09T17:23:17.068429964Z"
+              }
+            ],
+            "Status": "healthy"
+          },
+          "OOMKilled": false,
+          "Paused": false,
+          "Pid": 680,
+          "Restarting": false,
+          "Running": true,
+          "StartedAt": "2026-10-02T18:02:34.040313792Z",
+          "Status": "running"
+        },
+        "mounts": [
+          {
+            "Destination": "/var/lib/postgresql/data",
+            "Driver": "local",
+            "Mode": "z",
+            "Name": "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres/_data",
+            "Type": "volume"
+          }
+        ],
+        "labels": {
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "infra",
+          "com.docker.compose.service": "postgres",
+          "jdy.erp.isolated.owner": "A207",
+          "jdy.erp.isolated.run": "7463523f02fc4b7dbffcb2f2c59a71a4"
+        },
+        "image": "postgres:16",
+        "imageId": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+        "privileged": false,
+        "pidMode": "",
+        "ports": {
+          "5432/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "5432"
+            }
+          ]
+        },
+        "networks": {
+          "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4": {
+            "Aliases": null,
+            "DNSNames": [
+              "jdy-erp-postgres",
+              "fe4913866713"
+            ],
+            "DriverOpts": null,
+            "EndpointID": "c6a2e32773c81eb3212d69c3cdd6aa577adcdd2ea9bdbbd78e88b4216b446468",
+            "Gateway": "172.20.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "GwPriority": 0,
+            "IPAMConfig": null,
+            "IPAddress": "172.20.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "Links": null,
+            "MacAddress": "4a:a7:d6:8f:c4:fb",
+            "NetworkID": "e5b17179f2bd96be8b9aee318537fe66f0c5c9c240265a0fa25e9230f1594a97"
+          }
+        },
+        "networkMode": "e5b17179f2bd96be8b9aee318537fe66f0c5c9c240265a0fa25e9230f1594a97"
+      },
+      {
+        "id": "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+        "name": "jdy-a196-canonical-redis-20260914",
+        "state": {
+          "Dead": false,
+          "Error": "",
+          "ExitCode": 0,
+          "FinishedAt": "2026-09-14T14:36:16.384508753Z",
+          "OOMKilled": false,
+          "Paused": false,
+          "Pid": 0,
+          "Restarting": false,
+          "Running": false,
+          "StartedAt": "2026-09-14T14:33:00.025994634Z",
+          "Status": "exited"
+        },
+        "mounts": [
+          {
+            "Destination": "/data",
+            "Driver": "local",
+            "Mode": "",
+            "Name": "a3ef716bca7935f4615f60584e9a8315668496b35e680af092d80c1aa32fb66f",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/a3ef716bca7935f4615f60584e9a8315668496b35e680af092d80c1aa32fb66f/_data",
+            "Type": "volume"
+          }
+        ],
+        "labels": {
+          "jdy.purpose": "canonical-regression",
+          "jdy.task": "A196"
+        },
+        "image": "redis:7",
+        "imageId": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+        "privileged": false,
+        "pidMode": "",
+        "ports": {
+          "6379/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "6379"
+            }
+          ]
+        },
+        "networks": {
+          "bridge": {
+            "Aliases": null,
+            "DNSNames": null,
+            "DriverOpts": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "GwPriority": 0,
+            "IPAMConfig": null,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "Links": null,
+            "MacAddress": "",
+            "NetworkID": "3fce7c119c566cd213614a04cfd4f71e3832cce71ac2e5138cfc498365f07ce9"
+          }
+        },
+        "networkMode": "bridge"
+      },
+      {
+        "id": "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+        "name": "jdy-a196-canonical-postgres-20260914",
+        "state": {
+          "Dead": false,
+          "Error": "",
+          "ExitCode": 0,
+          "FinishedAt": "2026-09-14T14:36:16.140500253Z",
+          "OOMKilled": false,
+          "Paused": false,
+          "Pid": 0,
+          "Restarting": false,
+          "Running": false,
+          "StartedAt": "2026-09-14T14:32:59.925181801Z",
+          "Status": "exited"
+        },
+        "mounts": [
+          {
+            "Destination": "/var/lib/postgresql/data",
+            "Driver": "local",
+            "Mode": "z",
+            "Name": "jdy_a196_canonical_postgres",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/jdy_a196_canonical_postgres/_data",
+            "Type": "volume"
+          }
+        ],
+        "labels": {
+          "jdy.purpose": "canonical-regression",
+          "jdy.task": "A196"
+        },
+        "image": "postgres:16",
+        "imageId": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+        "privileged": false,
+        "pidMode": "",
+        "ports": {
+          "5432/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "5432"
+            }
+          ]
+        },
+        "networks": {
+          "bridge": {
+            "Aliases": null,
+            "DNSNames": null,
+            "DriverOpts": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "GwPriority": 0,
+            "IPAMConfig": null,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "Links": null,
+            "MacAddress": "",
+            "NetworkID": "3fce7c119c566cd213614a04cfd4f71e3832cce71ac2e5138cfc498365f07ce9"
+          }
+        },
+        "networkMode": "bridge"
+      },
+      {
+        "id": "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d",
+        "name": "jdy-a196-postgres-20260914",
+        "state": {
+          "Dead": false,
+          "Error": "",
+          "ExitCode": 255,
+          "FinishedAt": "2026-10-02T17:48:57.402508959Z",
+          "OOMKilled": false,
+          "Paused": false,
+          "Pid": 0,
+          "Restarting": false,
+          "Running": false,
+          "StartedAt": "2026-09-14T14:07:05.083586887Z",
+          "Status": "exited"
+        },
+        "mounts": [
+          {
+            "Destination": "/var/lib/postgresql/data",
+            "Driver": "local",
+            "Mode": "rw",
+            "Name": "jdy_a196_postgres_20260914",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/jdy_a196_postgres_20260914/_data",
+            "Type": "volume"
+          }
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "a8dd2ae8c5369363e891809cd752c7bff681266e3bf7f52f5305179906a29a07",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "jdy-a196",
+          "com.docker.compose.project.config_files": "/Users/linzhenyue/.codex/worktrees/c882/JDY 推理补完/verification/a196/compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/linzhenyue/.codex/worktrees/c882/JDY 推理补完/verification/a196",
+          "com.docker.compose.service": "postgres",
+          "com.docker.compose.version": "5.1.4",
+          "jdy.task": "A196"
+        },
+        "image": "postgres:16",
+        "imageId": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+        "privileged": false,
+        "pidMode": "",
+        "ports": {
+          "5432/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "25432"
+            }
+          ]
+        },
+        "networks": {
+          "jdy-a196_default": {
+            "Aliases": [
+              "jdy-a196-postgres-20260914",
+              "postgres"
+            ],
+            "DNSNames": [
+              "jdy-a196-postgres-20260914",
+              "postgres",
+              "c912248f93c0"
+            ],
+            "DriverOpts": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "GwPriority": 0,
+            "IPAMConfig": null,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "Links": null,
+            "MacAddress": "",
+            "NetworkID": "4ff9dfd2dbf1a91286a639c3e568d2254eeff27c7cdc86b734c464808113f45b"
+          }
+        },
+        "networkMode": "jdy-a196_default"
+      },
+      {
+        "id": "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+        "name": "jdy-a196-redis-20260914",
+        "state": {
+          "Dead": false,
+          "Error": "",
+          "ExitCode": 255,
+          "FinishedAt": "2026-10-02T17:48:57.402650084Z",
+          "OOMKilled": false,
+          "Paused": false,
+          "Pid": 0,
+          "Restarting": false,
+          "Running": false,
+          "StartedAt": "2026-09-14T14:07:05.083992845Z",
+          "Status": "exited"
+        },
+        "mounts": [
+          {
+            "Destination": "/data",
+            "Driver": "local",
+            "Mode": "",
+            "Name": "b9d81182153aacededf22380961a907d2cca8060eef597e0fbd5a7096f477da2",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/b9d81182153aacededf22380961a907d2cca8060eef597e0fbd5a7096f477da2/_data",
+            "Type": "volume"
+          }
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "f600cd9b9902c76955d44855114c04c172102f738fdad7b09b161f6f4464568b",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "jdy-a196",
+          "com.docker.compose.project.config_files": "/Users/linzhenyue/.codex/worktrees/c882/JDY 推理补完/verification/a196/compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/linzhenyue/.codex/worktrees/c882/JDY 推理补完/verification/a196",
+          "com.docker.compose.service": "redis",
+          "com.docker.compose.version": "5.1.4",
+          "jdy.task": "A196"
+        },
+        "image": "redis:7",
+        "imageId": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+        "privileged": false,
+        "pidMode": "",
+        "ports": {
+          "6379/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "26379"
+            }
+          ]
+        },
+        "networks": {
+          "jdy-a196_default": {
+            "Aliases": [
+              "jdy-a196-redis-20260914",
+              "redis"
+            ],
+            "DNSNames": [
+              "jdy-a196-redis-20260914",
+              "redis",
+              "a065b517a452"
+            ],
+            "DriverOpts": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "GwPriority": 0,
+            "IPAMConfig": null,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "Links": null,
+            "MacAddress": "",
+            "NetworkID": "4ff9dfd2dbf1a91286a639c3e568d2254eeff27c7cdc86b734c464808113f45b"
+          }
+        },
+        "networkMode": "jdy-a196_default"
+      },
+      {
+        "id": "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+        "name": "jdy-erp-postgres-a207-preserved-7463523f02fc4b7dbffcb2f2c59a71a4",
+        "state": {
+          "Dead": false,
+          "Error": "",
+          "ExitCode": 0,
+          "FinishedAt": "2026-08-28T09:44:10.089213844Z",
+          "Health": {
+            "FailingStreak": 0,
+            "Log": [
+              {
+                "End": "2026-08-28T09:43:29.245603797Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-08-28T09:43:29.185475339Z"
+              },
+              {
+                "End": "2026-08-28T09:43:39.301711635Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-08-28T09:43:39.246969677Z"
+              },
+              {
+                "End": "2026-08-28T09:43:49.341195709Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-08-28T09:43:49.303214751Z"
+              },
+              {
+                "End": "2026-08-28T09:43:59.380003631Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-08-28T09:43:59.342269714Z"
+              },
+              {
+                "End": "2026-08-28T09:44:09.409491552Z",
+                "ExitCode": 0,
+                "Output": "/var/run/postgresql:5432 - accepting connections\n",
+                "Start": "2026-08-28T09:44:09.38061201Z"
+              }
+            ],
+            "Status": "unhealthy"
+          },
+          "OOMKilled": false,
+          "Paused": false,
+          "Pid": 0,
+          "Restarting": false,
+          "Running": false,
+          "StartedAt": "2026-08-17T16:59:58.364636679Z",
+          "Status": "exited"
+        },
+        "mounts": [
+          {
+            "Destination": "/var/lib/postgresql/data",
+            "Driver": "local",
+            "Mode": "rw",
+            "Name": "infra_jdy_postgres_data",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/infra_jdy_postgres_data/_data",
+            "Type": "volume"
+          }
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "75756c356f95feb4ca11b03e32176174347991638dbc413a23fe332e25c95496",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "infra",
+          "com.docker.compose.project.config_files": "/Users/linzhenyue/Projects/JDY 推理补完/infra/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/linzhenyue/Projects/JDY 推理补完/infra",
+          "com.docker.compose.service": "postgres",
+          "com.docker.compose.version": "5.1.4"
+        },
+        "image": "postgres:16",
+        "imageId": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+        "privileged": false,
+        "pidMode": "",
+        "ports": {
+          "5432/tcp": [
+            {
+              "HostIp": "",
+              "HostPort": "5432"
+            }
+          ]
+        },
+        "networks": {
+          "infra_default": {
+            "Aliases": [
+              "jdy-erp-postgres",
+              "postgres"
+            ],
+            "DNSNames": [
+              "jdy-erp-postgres",
+              "postgres",
+              "a050ea9d4f18"
+            ],
+            "DriverOpts": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "GwPriority": 0,
+            "IPAMConfig": null,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "Links": null,
+            "MacAddress": "",
+            "NetworkID": "a19c30f2a619de5f67f65c6e71ab3438ac6daa5d468257a612e01a9593590aca"
+          }
+        },
+        "networkMode": "infra_default"
+      },
+      {
+        "id": "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56",
+        "name": "jdy-erp-redis-a207-preserved-7463523f02fc4b7dbffcb2f2c59a71a4",
+        "state": {
+          "Dead": false,
+          "Error": "",
+          "ExitCode": 0,
+          "FinishedAt": "2026-08-28T09:44:10.082448552Z",
+          "Health": {
+            "FailingStreak": 0,
+            "Log": [
+              {
+                "End": "2026-08-28T09:43:29.230038547Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-08-28T09:43:29.171501381Z"
+              },
+              {
+                "End": "2026-08-28T09:43:39.286197385Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-08-28T09:43:39.236189802Z"
+              },
+              {
+                "End": "2026-08-28T09:43:49.325943001Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-08-28T09:43:49.290284126Z"
+              },
+              {
+                "End": "2026-08-28T09:43:59.364608381Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-08-28T09:43:59.328019631Z"
+              },
+              {
+                "End": "2026-08-28T09:44:09.399387344Z",
+                "ExitCode": 0,
+                "Output": "PONG\n",
+                "Start": "2026-08-28T09:44:09.366702427Z"
+              }
+            ],
+            "Status": "unhealthy"
+          },
+          "OOMKilled": false,
+          "Paused": false,
+          "Pid": 0,
+          "Restarting": false,
+          "Running": false,
+          "StartedAt": "2026-08-17T16:59:58.364958804Z",
+          "Status": "exited"
+        },
+        "mounts": [
+          {
+            "Destination": "/data",
+            "Driver": "local",
+            "Mode": "",
+            "Name": "7c33b0f66d245ff52d3b28116a6a0ca6fbe5c08ea761be03e2b2afc1c664bd16",
+            "Propagation": "",
+            "RW": true,
+            "Source": "/var/lib/docker/volumes/7c33b0f66d245ff52d3b28116a6a0ca6fbe5c08ea761be03e2b2afc1c664bd16/_data",
+            "Type": "volume"
+          }
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "fa39c3fec7cf54338feb7d4aec76c75f9fc86f89af387a6fbc042a6b90d192a2",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "infra",
+          "com.docker.compose.project.config_files": "/Users/linzhenyue/Projects/JDY 推理补完/infra/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/linzhenyue/Projects/JDY 推理补完/infra",
+          "com.docker.compose.service": "redis",
+          "com.docker.compose.version": "5.1.4"
+        },
+        "image": "redis:7",
+        "imageId": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+        "privileged": false,
+        "pidMode": "",
+        "ports": {
+          "6379/tcp": [
+            {
+              "HostIp": "",
+              "HostPort": "6379"
+            }
+          ]
+        },
+        "networks": {
+          "infra_default": {
+            "Aliases": [
+              "jdy-erp-redis",
+              "redis"
+            ],
+            "DNSNames": [
+              "jdy-erp-redis",
+              "redis",
+              "388f27974945"
+            ],
+            "DriverOpts": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "GwPriority": 0,
+            "IPAMConfig": null,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "Links": null,
+            "MacAddress": "",
+            "NetworkID": "a19c30f2a619de5f67f65c6e71ab3438ac6daa5d468257a612e01a9593590aca"
+          }
+        },
+        "networkMode": "infra_default"
+      }
+    ],
+    "volumes": [
+      {
+        "name": "7c33b0f66d245ff52d3b28116a6a0ca6fbe5c08ea761be03e2b2afc1c664bd16",
+        "createdAt": "2026-06-23T10:52:01Z",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/7c33b0f66d245ff52d3b28116a6a0ca6fbe5c08ea761be03e2b2afc1c664bd16/_data"
+      },
+      {
+        "name": "a3ef716bca7935f4615f60584e9a8315668496b35e680af092d80c1aa32fb66f",
+        "createdAt": "2026-09-14T14:33:00Z",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/a3ef716bca7935f4615f60584e9a8315668496b35e680af092d80c1aa32fb66f/_data"
+      },
+      {
+        "name": "b9d81182153aacededf22380961a907d2cca8060eef597e0fbd5a7096f477da2",
+        "createdAt": "2026-09-14T14:07:05Z",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/b9d81182153aacededf22380961a907d2cca8060eef597e0fbd5a7096f477da2/_data"
+      },
+      {
+        "name": "b237f7e6d1dd6d04c8ff6192c45d7c599ada34161210ed70cd214f27e49c0ab5",
+        "createdAt": "2026-07-14T03:48:35Z",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/b237f7e6d1dd6d04c8ff6192c45d7c599ada34161210ed70cd214f27e49c0ab5/_data"
+      },
+      {
+        "name": "c1adac187362e5250dabac32d7817b3f926dac3b23860fb732be70064cc2f99b",
+        "createdAt": "2026-07-14T03:43:47Z",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/c1adac187362e5250dabac32d7817b3f926dac3b23860fb732be70064cc2f99b/_data"
+      },
+      {
+        "name": "f3fa760c53cfabb01a18f48145b6139d6ae9b9decc93d33e29ab2aaa17635b63",
+        "createdAt": "2026-07-14T03:18:50Z",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/f3fa760c53cfabb01a18f48145b6139d6ae9b9decc93d33e29ab2aaa17635b63/_data"
+      },
+      {
+        "name": "infra_jdy_postgres_data",
+        "createdAt": "2026-06-23T10:52:00Z",
+        "labels": {
+          "com.docker.compose.config-hash": "cc1d7b67214d11c0514f871b772d0c4e8957c0a273f14941e400cd1466b105ed",
+          "com.docker.compose.project": "infra",
+          "com.docker.compose.version": "5.1.4",
+          "com.docker.compose.volume": "jdy_postgres_data"
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/infra_jdy_postgres_data/_data"
+      },
+      {
+        "name": "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres",
+        "createdAt": "2026-10-02T18:02:33Z",
+        "labels": {
+          "jdy.erp.isolated.owner": "A207",
+          "jdy.erp.isolated.run": "7463523f02fc4b7dbffcb2f2c59a71a4"
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres/_data"
+      },
+      {
+        "name": "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-redis",
+        "createdAt": "2026-10-02T18:02:33Z",
+        "labels": {
+          "jdy.erp.isolated.owner": "A207",
+          "jdy.erp.isolated.run": "7463523f02fc4b7dbffcb2f2c59a71a4"
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-redis/_data"
+      },
+      {
+        "name": "jdy_a196_canonical_postgres",
+        "createdAt": "2026-09-14T14:32:59Z",
+        "labels": {},
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/jdy_a196_canonical_postgres/_data"
+      },
+      {
+        "name": "jdy_a196_postgres_20260914",
+        "createdAt": "2026-09-14T14:07:04Z",
+        "labels": {
+          "com.docker.compose.config-hash": "f56b4743c2bae38a9fe1465e45b2cfb416d89fa7cf4c54052dc549fa449f6a9d",
+          "com.docker.compose.project": "jdy-a196",
+          "com.docker.compose.version": "5.1.4",
+          "com.docker.compose.volume": "a196_postgres",
+          "jdy.task": "A196"
+        },
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/jdy_a196_postgres_20260914/_data"
+      }
+    ],
+    "networks": [
+      {
+        "id": "56065968a26cc5faf2d08fa0d5f61b6d50981b4aea92f852c8f2ba64a856b93f",
+        "name": "bridge",
+        "labels": {},
+        "driver": "bridge",
+        "containers": {}
+      },
+      {
+        "id": "232fc8dcaace090dbe64fdc12c2c898baa955b71ccee98f77619f67ea16b773c",
+        "name": "host",
+        "labels": {},
+        "driver": "host",
+        "containers": {}
+      },
+      {
+        "id": "a19c30f2a619de5f67f65c6e71ab3438ac6daa5d468257a612e01a9593590aca",
+        "name": "infra_default",
+        "labels": {
+          "com.docker.compose.config-hash": "89819b36e0d005e423a84190ddf8d7d2140f80b8d5a718baa3a776a1acbee02e",
+          "com.docker.compose.network": "default",
+          "com.docker.compose.project": "infra",
+          "com.docker.compose.version": "5.1.4"
+        },
+        "driver": "bridge",
+        "containers": {}
+      },
+      {
+        "id": "4ff9dfd2dbf1a91286a639c3e568d2254eeff27c7cdc86b734c464808113f45b",
+        "name": "jdy-a196_default",
+        "labels": {
+          "com.docker.compose.config-hash": "f0e6dbf9e9642599192d39a3421c9877387cc889e6a4cfb203815fb60e65c4bd",
+          "com.docker.compose.network": "default",
+          "com.docker.compose.project": "jdy-a196",
+          "com.docker.compose.version": "5.1.4"
+        },
+        "driver": "bridge",
+        "containers": {}
+      },
+      {
+        "id": "e5b17179f2bd96be8b9aee318537fe66f0c5c9c240265a0fa25e9230f1594a97",
+        "name": "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4",
+        "labels": {
+          "jdy.erp.isolated.owner": "A207",
+          "jdy.erp.isolated.run": "7463523f02fc4b7dbffcb2f2c59a71a4"
+        },
+        "driver": "bridge",
+        "containers": {
+          "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189": {
+            "EndpointID": "fc35d09c7d87c0211de72caae10d7b0ea38232d700ddbb9280c8ac3fb8fee0bd",
+            "IPv4Address": "172.20.0.3/16",
+            "IPv6Address": "",
+            "MacAddress": "82:94:e8:74:95:f4",
+            "Name": "jdy-erp-redis"
+          },
+          "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805": {
+            "EndpointID": "c6a2e32773c81eb3212d69c3cdd6aa577adcdd2ea9bdbbd78e88b4216b446468",
+            "IPv4Address": "172.20.0.2/16",
+            "IPv6Address": "",
+            "MacAddress": "4a:a7:d6:8f:c4:fb",
+            "Name": "jdy-erp-postgres"
+          }
+        }
+      },
+      {
+        "id": "41d4d32111c724926909ba42221b4d6ba9358706f2d8b1a4fc8c8c802dbecaa8",
+        "name": "none",
+        "labels": {},
+        "driver": "null",
+        "containers": {}
+      }
+    ]
+  },
+  "formal": {
+    "sourceHashes": {
+      "backend/src/main/java/db/migration/V124__secure_user_passwords.java": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+      "backend/src/main/java/com/jdy/erp/JdyErpApplication.java": "627c5e6fd5ce01c02067e5b5e68dca965327d3fa393026377c1c1df9785a91d9",
+      "backend/src/main/java/com/jdy/erp/sales/package-info.java": "040a41f6284d282e57bcef499e68086088dc310343c3d89226fd174dd9ac98d5",
+      "backend/src/main/java/com/jdy/erp/sales/repository/package-info.java": "a3a27b7ffabddca08282795b00f0a104d3f9b7b4080446534047b1e1baffb293",
+      "backend/src/main/java/com/jdy/erp/sales/controller/package-info.java": "908df04358690b090190dfe891d1c29c567bcd63165d4a073e1fdcb8d254a1e4",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesPriceController.java": "94ee13ca32b7d81c29ae972dc5f26b52b585933a4e2ab9ee8ee26a2346b201b0",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesOrderController.java": "8049d6edbe9d46de00c8e783877f024c2f051eb3267873cbf54de86c0428cb51",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesQuoteController.java": "6137e77c49168b9b545a74cf36cdb9afe2d6dc80004321be06c0d96538198153",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesOutController.java": "368c4c1ceed5010696d3f915f3a428cd6fe50783b7bd8b5bd794f984ba3a588d",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesReturnController.java": "7d463bdfd88e25d491026c5a1911e10140bc592804278322cb7a6f4dd4772fb6",
+      "backend/src/main/java/com/jdy/erp/sales/api/package-info.java": "3322c9849d90a0b63694f61a7bb670d0e2cda8622d9b9844b30cd3ea5e6fa254",
+      "backend/src/main/java/com/jdy/erp/sales/api/DeliveryNoticeController.java": "cba5f4b1a8742e8d212a35233c306d344e794e0677207b9314d0a36b5f760a67",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesPriceMemoryService.java": "5f66be927a8979433d288bce4bf23f867e0bdd85b96536733ec76746cb35c765",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java": "36ff856496d7463834532279cbe686dffe22ff5f93e357902ad32edb67ac6900",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesReturnAppService.java": "aae2ff1deced95bef3e0a75806753fd09486ef815088251516a840897ed65a4b",
+      "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java": "0e8116e18da0a2b1ef4bcc1a741ee604b845443ae4b5f198c2e00e8d8635fd5e",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesReportQuerySpec.java": "0814db0889b433594da8d2c3f77f47405d0602848f12506dd7a9ff75cbd2891d",
+      "backend/src/main/java/com/jdy/erp/sales/application/package-info.java": "149cb654c9bf550d6581fca3fd857048fa2cb9f29784f521cd5b4e0703bc63ea",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+      "backend/src/main/java/com/jdy/erp/sales/infrastructure/package-info.java": "202fc69b9ebd086c8d57d8d6b6dbe6d79019b18b567957afac3a3428946c74f0",
+      "backend/src/main/java/com/jdy/erp/sales/domain/package-info.java": "7d71f0e98c69b646a5fced1d3d2779fba1bcdd3552eedfa08d064edc229a045f",
+      "backend/src/main/java/com/jdy/erp/config/SecurityConfig.java": "64e1987ca3d90a71db711c102b8a430a24f0662f4bfbaff70c45ae0965ce3f36",
+      "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockGuardInterceptor.java": "51cf9c6f099a24854741a58e5ed9ba4b3d80e57ed738dc55fd166ffc4e725c6b",
+      "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java": "5a10d502fdd0473861afc831c8c2434d9c81daf6d614d43f809eaf467132cdff",
+      "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java": "644dc0d03b694e493539d2baeb924bb0181e77e63486f5534e5f7b639a175e0d",
+      "backend/src/main/java/com/jdy/erp/shared/api/NumberingController.java": "91a2a91740f5f395ac28b3552085cf553590e5321c3c190d7ddb623bccc105d6",
+      "backend/src/main/java/com/jdy/erp/shared/api/ResponseStatusExceptionHandler.java": "f87745a8f5940774d145414d6c8444cef462334650921e849fb0ef15372398d4",
+      "backend/src/main/java/com/jdy/erp/shared/api/package-info.java": "e6acfca7cbd8d58e6f6aa4161d643cb6d71418c04711702e960656bc58f7ebea",
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentSourceProjection.java": "282d6e7e31908ec6369408c218d261c1ada4b56c95649939e02186459d55aaf3",
+      "backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java": "b40f6a21b61f41d4842d7d905c033c236d7630ecfd7dcd4868195910b6f4f69f",
+      "backend/src/main/java/com/jdy/erp/shared/application/PostingPipeline.java": "9897becc22fef867f19a638e00723b0b120b5d0971c20b0368b44716208ec355",
+      "backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "backend/src/main/java/com/jdy/erp/shared/application/RedReverseGuardService.java": "a23b35a8ff193e59fa337bdf36c2597deec33a51f44571b0bece15d94f3a5000",
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java": "55f090b30284501daa1bb26063d52450371de2653d1f827e5a0f983c3f3089c8",
+      "backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2",
+      "backend/src/main/java/com/jdy/erp/shared/application/OperationActorProvider.java": "49b41d33dfbe3fcb5634419d366f6b42391b02f9879b74b1e1bd185f91dc9e3a",
+      "backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+      "backend/src/main/java/com/jdy/erp/shared/application/PostingHook.java": "f328d33a6325c5326dc59e8eab417beb49f188d96aeeaa3a6e5072422f94b454",
+      "backend/src/main/java/com/jdy/erp/shared/application/LookupService.java": "a45e594986ee890c0d40cbfd8776d6310949d2f8573912443d58e33db9da09b8",
+      "backend/src/main/java/com/jdy/erp/shared/application/OperationLogFailureService.java": "fdb1aaa7a6e577c1bc2e56dc10177be865d179695b55dada59a7083351888e1e",
+      "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+      "backend/src/main/java/com/jdy/erp/shared/application/FinancePosting.java": "d17535d8c2980b865823707248e7cb0da515b42e567b4d1e92c63d6f0bfb8167",
+      "backend/src/main/java/com/jdy/erp/shared/application/OperationActor.java": "160abe58efb6291627f8ae6f35fad50f60329988b4c9095bf5c91840ce2b965e",
+      "backend/src/main/java/com/jdy/erp/shared/application/PostingContext.java": "6f4dab44c5f4eec121b6a9113ae662d4973f34eee937ad3274095ad30e4cf1b3",
+      "backend/src/main/java/com/jdy/erp/shared/application/TaxAmountCalculator.java": "f0fdf2e4eba7bda95770d4865afe4a332d0842533a66f8c0e1f618fd974ec61b",
+      "backend/src/main/java/com/jdy/erp/shared/application/InventoryPostingHook.java": "f71809a7fe9c0a2fdeff218c22ab45e0850dfdc0cf7a7e498177e6321be6d004",
+      "backend/src/main/java/com/jdy/erp/shared/application/OperationLogCommand.java": "0df658e1d53d0cf775c04f6b7a20225e0abe6cca6ca25c6346969182556f8c6a",
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentAction.java": "3524274546ef07fb7a31311543f2300096d1f0c271916714c1842920fa25386f",
+      "backend/src/main/java/com/jdy/erp/shared/application/ConversionService.java": "672d504a301a8b262bfb969d66ca4a613c5db3f4e68efa39f6cffa830dc1b639",
+      "backend/src/main/java/com/jdy/erp/shared/application/package-info.java": "5246bf6a08ae1ef09b0b6d9c479b136e4a3f20a6b13806d2274b88ec26fd9c22",
+      "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java": "b65c62b8505ac04197f27557b07254f719a534427d7bc013a3b4a670295a2ea0",
+      "backend/src/main/java/com/jdy/erp/shared/domain/BillStatus.java": "8a61a5e7b869bdd325d86ed64716da5e41c0f6fb74ec0fcff41096260e12d653",
+      "backend/src/main/java/com/jdy/erp/shared/domain/BusinessException.java": "ad38d90d3664575e0733adbbd81835e3d909197955ef44d52f77c78f06258a65",
+      "backend/src/main/java/com/jdy/erp/shared/domain/package-info.java": "9b627f3eae6dbee41ead759e426d93a42bbe1f96fe7d072b7114404f8de6bbf1",
+      "backend/src/main/java/com/jdy/erp/system/package-info.java": "f311eddd566746904a6427515e9cc40f8e94103228c04e38913fbfe0cedad505",
+      "backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+      "backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java": "2f2389c2a78c69cd4e9d0a38476ee39e61aef93148c4f27d8c140cfa4b42589a",
+      "backend/src/main/java/com/jdy/erp/system/tenant/TenantRoutingDataSource.java": "de7865e15a4759f12b69a38c7e267632b0e457d60805292efe33340ace86518e",
+      "backend/src/main/java/com/jdy/erp/system/tenant/TenantContext.java": "1e60cb2e50ddea2ae84d10e0a93181f12d9cf89dc445724cf2e4122546fdf275",
+      "backend/src/main/java/com/jdy/erp/system/tenant/TenantResourceLocator.java": "709923ae1b3365081d91345483105b9c182972572272c73d61019d91a123762a",
+      "backend/src/main/java/com/jdy/erp/system/tenant/TenantDataScopeService.java": "9196bddb4f00b22cb2a758fb15eca735b880260f6b4c614fc50b5036f9b3daa6",
+      "backend/src/main/java/com/jdy/erp/system/tenant/TenantSchemaProvisioner.java": "6fe4e1bc74977102a9f5301d49e574fb243ac9e9f1e13b767191d1f3d5e4e476",
+      "backend/src/main/java/com/jdy/erp/system/tenant/TenantContextInterceptor.java": "c209eed32bf274413887e8dce6b074fdd580398378cce43e5764545ed5128e96",
+      "backend/src/main/java/com/jdy/erp/system/repository/package-info.java": "7921705052c652b8d968a6a4aa539280c46f134d9279af5d596bb41b27eda03c",
+      "backend/src/main/java/com/jdy/erp/system/security/SessionAuthenticationAuthorizationManager.java": "4adc80f86eb339725759990eac0aacb17291128627e1d8234308a8ab17c33d27",
+      "backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java": "688448be293961cccbe933af954638f292c1791b100022f8e7ec727bfadbc852",
+      "backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+      "backend/src/main/java/com/jdy/erp/system/security/RequirePermission.java": "ae4f6231b18ad61da156bf91aea715a55d6327ccb114d3f442f9bfed7368fc82",
+      "backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+      "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+      "backend/src/main/java/com/jdy/erp/system/security/RequireDocumentPermission.java": "ddec693e4498bbf9f4d02c47eac25f33699c8ee0564507c148afb45ac6ae78e8",
+      "backend/src/main/java/com/jdy/erp/system/security/PermissionGuardInterceptor.java": "d5250653612d0cc08a2a776301b20b6bbcff07544ace7b2cc480b383450c2faa",
+      "backend/src/main/java/com/jdy/erp/system/security/WriteAccessPolicyContract.java": "2149e11f44c26906736d4ff9a3ae303d104ca5f77fe364e1b813bb4f592d7edb",
+      "backend/src/main/java/com/jdy/erp/system/security/PasswordPolicy.java": "175539a898d8168ee99be836a14cf91fc6183b11dfb4af26c47ee057310ffd3c",
+      "backend/src/main/java/com/jdy/erp/system/security/WriteAccess.java": "1ab52447d9ed65f935358548b3c87e140e78af77b61eb67ffaac39914abc5df4",
+      "backend/src/main/java/com/jdy/erp/system/security/PermissionWebConfig.java": "2b547b4331cbb557698301d1b7ac6bf21a36d9c44362f65db45ccff7969598cd",
+      "backend/src/main/java/com/jdy/erp/system/security/RegressionRequestCompletionFilter.java": "93a2dd95f7a4ec356a39e7d828c5d359d4272030c7c42748de11433705ce94f1",
+      "backend/src/main/java/com/jdy/erp/system/security/RegressionActiveRequestTracker.java": "9552a3af2d67a21d5374f5c6f4dc220094de4fddee7d8a1150a9c2c7300f6a7c",
+      "backend/src/main/java/com/jdy/erp/system/security/PasswordHashService.java": "a0ae67198ece44a24cc97641d0723fa9e44bc424158dd0a965bdf38d0dba4597",
+      "backend/src/main/java/com/jdy/erp/system/security/SessionAuthInterceptor.java": "acfaa981d85b675d3302cc1905b3370ede70100eeac7146536849fb46e6aa33a",
+      "backend/src/main/java/com/jdy/erp/system/security/CurrentPermissionService.java": "16e7eaa58c3cda3563a0874fe5982b7bc24273968d73736aa23d49c4085fafb5",
+      "backend/src/main/java/com/jdy/erp/system/security/PublicSessionEndpointPolicy.java": "e0f74f3af062c8b372dec47d8b8f9760674cb90c1299e9e349f23bc89aca693c",
+      "backend/src/main/java/com/jdy/erp/system/controller/package-info.java": "0314a77528b174109d7dd097e6bd8545ec454e3a2d65ab5f71f50924f03ce710",
+      "backend/src/main/java/com/jdy/erp/system/api/BackupLocationController.java": "bc2a7dfd092b8bdd317168c55c0c125fcae14d7af6e4b99fd466c328748ae94b",
+      "backend/src/main/java/com/jdy/erp/system/api/ListFilterPresetController.java": "89177e58f6637a0f6db90b5879f82ff5a4c64ba562f49392374948d36fac40ef",
+      "backend/src/main/java/com/jdy/erp/system/api/SystemHealthController.java": "5f1bfb2a9f5a76325dd66b3168ee2ca0cac210c3584944dca1d283b06f6813bb",
+      "backend/src/main/java/com/jdy/erp/system/api/SystemShellController.java": "f0a2c0abd842f6c8f70a1efa9efa872011e5978a8ad0b2116ba09fcb9788c377",
+      "backend/src/main/java/com/jdy/erp/system/api/UserManagementController.java": "aa07baba9a35bf51438562d9c60e7c0c3eb79177dd57cf52282e412cb81df43d",
+      "backend/src/main/java/com/jdy/erp/system/api/NotificationProviderSettingsController.java": "3de3ada55510557f1b62c382d4abb798433720b940b52120c93e92da78115d32",
+      "backend/src/main/java/com/jdy/erp/system/api/AccountSetController.java": "8a127fe2e1a46e0bb54cc5a1490547c995efdc90453aa73cbad07996b21969bd",
+      "backend/src/main/java/com/jdy/erp/system/api/RolePermissionController.java": "5dbe826b2b2f7cab009f3f4d88326c9de44dbad6ebf77632d413a0905f7b471c",
+      "backend/src/main/java/com/jdy/erp/system/api/RegressionFixtureController.java": "1ff4a19a0784f591ca3b8405e192519bf3c3739b0e62d612b13f69a2a382e732",
+      "backend/src/main/java/com/jdy/erp/system/api/ListStubController.java": "3ad0fe70bb0de4b01e5fc61af5f35d653227b03bb894028911b61b7d80f5afd3",
+      "backend/src/main/java/com/jdy/erp/system/api/SecuritySettingsController.java": "e9ecb11e1a7ffdedfca5ed0e507e09e9a163710a0cde6008df274a5d6d159fee",
+      "backend/src/main/java/com/jdy/erp/system/application/EmployeeAccountLinkService.java": "7688b0e88553d06819c977aa193f787fe4ff22f2ba350b3d4d95b8b8dead459d",
+      "backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+      "backend/src/main/java/com/jdy/erp/system/application/NotificationRetryService.java": "bab1ad48efe5af463f698748825c4143b1a2182311469e8c9900edbd12eabbea",
+      "backend/src/main/java/com/jdy/erp/system/application/AccountSetInitializationService.java": "c1f36a7fd7e48987949132ca67a643c600747505f882a763a5cfea3759b8809e",
+      "backend/src/main/java/com/jdy/erp/system/application/AccountSetInventoryActivationService.java": "afec23e62f7bdf988afe817febf25d5a910fa30c46ff9ee09fc80d22993a973e",
+      "backend/src/main/java/com/jdy/erp/system/application/BackupLocationService.java": "d8a8876698ff4825cc58f8503981e7cb4b089a9598c968b46d096a208dc4d871",
+      "backend/src/main/java/com/jdy/erp/system/application/PasswordResetRequestService.java": "e0a2a0c44cbe940289c0c47664624c6211adbf159940b883b9c24340baa6b3b8",
+      "backend/src/main/java/com/jdy/erp/system/application/AccountSetMaintenanceService.java": "c1c92fea5bc7b855157e321c38e92938cd63661e47a80a0d8a5539326d80fc63",
+      "backend/src/main/java/com/jdy/erp/system/application/ListFilterPresetAccessPolicy.java": "528a5be31459f4599d6b00a1145513fffe6958d3dfb40deac8d1181e77c063ad",
+      "backend/src/main/java/com/jdy/erp/system/application/NotificationProviderService.java": "7ad63f7dbc12711c43536a88080df529007751404641f4b8528cebed89c22eb3",
+      "backend/src/main/java/com/jdy/erp/system/application/package-info.java": "605102b693de4c2ac4a6612f3ba6bf2bce11557bd57801968c10305f1bfbd0d0",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListQuerySupport.java": "4ea8c8583148af1ac1f46f8b7db9aa6da395f3e48174bff84fd29969c467c275",
+      "backend/src/main/java/com/jdy/erp/system/application/list/OperationLogListQueryAdapter.java": "f4feba9e5ce1486d8985d2ed8ae122eea6804ed5ff7fa4dcf9d74b772e706972",
+      "backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java": "190ee64b91882982a71c2ae61113e5a1a19fcc90367ef259ae3395d567e31f43",
+      "backend/src/main/java/com/jdy/erp/system/application/list/MaterialScrapListQueryAdapter.java": "7db122a5ad1a45ededc066738b991cbaeba59dbdb87148ec52955ec8b4e64466",
+      "backend/src/main/java/com/jdy/erp/system/application/list/SnapshotPagingListQueryAdapter.java": "84a8db9165a9b10856bd9373288998680002f1d00c2be16ed6b6a4ba5a4f2bdf",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryResult.java": "67e289d6c8310f0c1193657cadf8a81dd5195b4817fba762bb1a36bdbf6aeff5",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListExportColumnProvider.java": "2ef0f473dcff59284e6f2bc59847972669fae4fbda877ce5ade9992b6b9743f1",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListExportColumn.java": "c88bcd8e7d2ec7e7148facbfdd4b5a49aa6ba4131b90b379b476e278477f6674",
+      "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java": "00d49ac3bb84fefcb25c437625f74c857adde498dc11e54d242da092f6713fe4",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListSqlQuery.java": "f462b79113fbb32f6d9d3a5d099f4ef00f068af0b58d71a5edefb87146cdee13",
+      "backend/src/main/java/com/jdy/erp/system/application/list/SalesOrderListQueryAdapter.java": "017c5fa33259cd8c827c4f2975e271bf40e940d394525ddd6eabef693221ee94",
+      "backend/src/main/java/com/jdy/erp/system/application/list/MaterialReturnListQueryAdapter.java": "cf081a63622beb4bc9028f3c43f5480d91e868d7748063793ac60de43e3b8580",
+      "backend/src/main/java/com/jdy/erp/system/application/list/PendingTodoQuery.java": "fd23b534fd093d2f5108c8729535e99bf32986ed80fd9c45d832ac8bece766ad",
+      "backend/src/main/java/com/jdy/erp/system/application/list/OperationLogRow.java": "26964cd32dde90ba822b9da22cbc35907c49b4cea76f9dd71d1eae03a1651c8f",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java": "5555aee5c007f73ff4461781f84984adb8e40c42f0019aa0ce0c63f8b06edcfd",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryRequest.java": "89b5a7810a8b43506063b8c0003dbfef2ce8f0a61dda0a1eb42cc55ba263f248",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListStubStateGuard.java": "318f1366ee4c3c8965d6a8d7ed68d377eadbf3eafe54ac7dcea88665cb7682c5",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContract.java": "f54cef9df0371512168adae47ef50f6425d002f9bfb9f5929525729dd6dc8a1e",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryAdapter.java": "95437cd3caef98aa8ad6a6d44c230dd342b4276ad5085cdd20ed81d00728911b",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryService.java": "7e766f638c4ac1806a81cac32ef25a19d217b0561828a2cd66e8a52bd53bc362",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListSeedRowsProvider.java": "e17fdecbf66963a819df53dd7a7f95e56ef8eedb5b76bb9d60d7da90cc1b73dc",
+      "backend/src/main/java/com/jdy/erp/system/application/list/DefaultStubListQueryAdapter.java": "5bf2bdb8d97990949725e113b20a6a631b0969a074616e51d22ca3f4ae18681a",
+      "backend/src/main/java/com/jdy/erp/system/application/list/KitAnalysisListQueryAdapter.java": "10e1aa553e6967bca7b631432e48b6316609c5e80bda3dda095696af41a0deb6",
+      "backend/src/main/java/com/jdy/erp/system/infrastructure/package-info.java": "7bd3bb6c4440e308664df6c14fd7361cb735f66373075f768848a0a80bf3f3c2",
+      "backend/src/main/java/com/jdy/erp/system/domain/package-info.java": "732a56b9db92de019442fa211dcf5d50418cc6fc6a5416220adee557fd2601dc",
+      "backend/src/main/java/com/jdy/erp/inventory/package-info.java": "9a09c82fe383989ca30a07c2ac7ab99f20f7daf1da541cca92c93ad08771cf93",
+      "backend/src/main/java/com/jdy/erp/inventory/repository/package-info.java": "5cb6f5bb31b5ef9a265c26c1464de192b6c79e42ff2b863c78ae903ddae05835",
+      "backend/src/main/java/com/jdy/erp/inventory/config/InventoryTestAdjustmentProperties.java": "d90a2a271615a2d097b9d498e49fac420bdfda19b0843fd15ee4cb4128acc4ff",
+      "backend/src/main/java/com/jdy/erp/inventory/controller/package-info.java": "3f5867d0b0bc9d260421af18851308da5f302126634a0fd5621c1f154ead86c3",
+      "backend/src/main/java/com/jdy/erp/inventory/api/OpeningStockController.java": "6294dbbe4f2319aefce1d6cdbd14fbcee27a4886c922ea4517c983cbeb0a172e",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockTransferController.java": "1f966fa600d754f8d24284aee009aca63abf8663ea9e7bdfea612d59babb01b1",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java": "e4a8703a50268a957870f27b517acdcd75a630943c0850202ff123b21d6b8e8a",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java": "0245f3014b8d6bff97bbeb2c715b6af39939d1b0c96aebfbc877fe7c35969939",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockAlertSettingController.java": "178508b3752778f93f103253446b3a7343beee60ecb07a79090c7444d973bee8",
+      "backend/src/main/java/com/jdy/erp/inventory/api/OtherStockInController.java": "331c52f4140a905567a9cd36252199efe4e6218806d431931cfe27ce811fd8b4",
+      "backend/src/main/java/com/jdy/erp/inventory/api/OtherStockOutController.java": "dde411f66a21a9508e89d969083a9b0c42a0045b8e30dde9451c52ebd4b99ea8",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java": "64b7d0b7beb1bf57c286bb06ce2a4fd6a727ed0cf29714f39dd7bc7b6aacaf96",
+      "backend/src/main/java/com/jdy/erp/inventory/api/InventoryAdjustmentController.java": "143ba8e7c9eb5d32ec773cf413fe7e44f0e8863a5dec40339507e8c625db6eaa",
+      "backend/src/main/java/com/jdy/erp/inventory/api/package-info.java": "7f659664b3d6035ac120ef2cfd0da570cb5467f73b511ef31615abfaab43cd72",
+      "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockOutAppService.java": "1b78bb162aa7245676a7207dcf81f5488bab7b645f62d7ddfd1b115bdfb69923",
+      "backend/src/main/java/com/jdy/erp/inventory/application/InventoryTraceLifecycleService.java": "28baa8993166bda04f98287c1c4acef11d903705ac83e12cb2e3655b826bad8a",
+      "backend/src/main/java/com/jdy/erp/inventory/application/InventoryMovementReportQuerySpec.java": "982b91196610f8156a879e1063caa5cb10069cbe1cf6786b53a20e171608f3c5",
+      "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+      "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438",
+      "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+      "backend/src/main/java/com/jdy/erp/inventory/application/StockTransferAppService.java": "8d5b40b56a7e0107b24969b75fe4d980d98c34fab443812da58e2708a3490d1c",
+      "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+      "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+      "backend/src/main/java/com/jdy/erp/inventory/application/InventoryTestAdjustmentAccessPolicy.java": "7cc661e787378f385fe751f5eaa77e1bbc1e2a1db537f4419b8ed42d893cc986",
+      "backend/src/main/java/com/jdy/erp/inventory/application/OpeningStockService.java": "bebd480b8042f69eaae68f4daf0b85fe6bdb5232b9eda86e7d3d5b46acdb010c",
+      "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingCommand.java": "1239d19f53c5d7662f2149ddc6cc403ec5d8aec85dcce8e2085f1f0075147079",
+      "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockInAppService.java": "c2a7aecb5cf1d209f5e676425155e1ecfa4a25c0516058edd160bd8101c88145",
+      "backend/src/main/java/com/jdy/erp/inventory/application/package-info.java": "00b1bd9c4c5d9cd04fd208f5542b05c72310fb7601da46bf689055aa3cfab71c",
+      "backend/src/main/java/com/jdy/erp/inventory/infrastructure/package-info.java": "787637a86c83f13b4aedace8efa5e58f290432f11d2b916de8c8cda52c4a450f",
+      "backend/src/main/java/com/jdy/erp/inventory/domain/package-info.java": "1f483084d19163304f14df00cd6e9be1ae5f1572ee57fc43d83713ee8cad3b78",
+      "backend/src/main/java/com/jdy/erp/production/package-info.java": "bdca63a3fbbbf75db2893986f863da4a05f692dd2c02adadafc6345015645b0c",
+      "backend/src/main/java/com/jdy/erp/production/repository/package-info.java": "4c3f6e2e668441ffac028f8877217f43f3726e3ebf4ce9e6c71c5900fb697bd8",
+      "backend/src/main/java/com/jdy/erp/production/controller/package-info.java": "f0066bac8708d7b2f562424e9b53d4a56473f11328b21a058e98acbe63d665cb",
+      "backend/src/main/java/com/jdy/erp/production/api/ProductionController.java": "f3f01fe4236be1c1812fb159d75f86885e16bb8d65c805a501c19e095de92062",
+      "backend/src/main/java/com/jdy/erp/production/api/MaterialScrapController.java": "50e687481710a8b93bd564a98f0f85119f3f99ffb0e6440c3f10e5ca5ba2897c",
+      "backend/src/main/java/com/jdy/erp/production/api/MaterialReturnController.java": "ce051af5bbf62e9273804f79eff87c2cf6f5be9559e4ab25ca66f5dcf7d13688",
+      "backend/src/main/java/com/jdy/erp/production/api/package-info.java": "5337e4d3df50c7c54ff19bab3834fb8bec66ecf3c5c4ec91b4573c4388a6120b",
+      "backend/src/main/java/com/jdy/erp/production/application/ProductionMaterialQuantityService.java": "6945b48a001c8235127e2dacf5be50a8fa230c0d63faf05809f3d152e5e40f02",
+      "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapAppService.java": "8398def26a29c17748731d29417f38cc3ca05fc44c5d153920042540b9d53cf0",
+      "backend/src/main/java/com/jdy/erp/production/application/ProductInAppService.java": "75698e7db80c0988273c59c9f8216c6798318bb66698d2741e80a22c3bef3165",
+      "backend/src/main/java/com/jdy/erp/production/application/MaterialReturnAppService.java": "4417ecc7ff6d37c3d72933c5c3485dac29b49c044f45cfe889c89102db43da73",
+      "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java": "d7d00e304ec3d8d34c3a570ef80c410137a0cedef3dfcdabd93626b488bb7eea",
+      "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java": "102688f19cd6fafd203073058b5401fd2edd6dc0528345c29471c01ccd19999e",
+      "backend/src/main/java/com/jdy/erp/production/application/ProductionKitQuery.java": "27ecd75aee59fefd4c433abbd642db2e24d9d85ba78157cdb3524bb0cc895367",
+      "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapReportQuerySpec.java": "ab9f6a5781f1509f13f8f6dee401f102898ba926d987c31eb9612f1de2a2de35",
+      "backend/src/main/java/com/jdy/erp/production/application/package-info.java": "e4a380853742c79c00719c4d9523bac226e72e90f88224292ea7a14856a2ec09",
+      "backend/src/main/java/com/jdy/erp/production/infrastructure/package-info.java": "4ac78bc0d39e7b3959043154a5b1c54bf93aff24248924676c7a89cf9bef1edd",
+      "backend/src/main/java/com/jdy/erp/production/domain/package-info.java": "ca63cd760b54a005bed1e04fb96bb4cd40228cc905f200b5359b4ac7fb7044f1",
+      "backend/src/main/java/com/jdy/erp/purchase/package-info.java": "5fe277693e044c947c8cb259ee2033b8f2aad0d0babab5db10b6fe2314a689fe",
+      "backend/src/main/java/com/jdy/erp/purchase/repository/package-info.java": "1c7c000474940653886a87b1613a4f9bc01bef250508de106a17f7bc6ad11dbc",
+      "backend/src/main/java/com/jdy/erp/purchase/controller/package-info.java": "c79a0f9fcb60ac73cd23d38ee586f77ff47522c98a79a7f5b82b20ee1d9bc871",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchasePlanController.java": "b8568954e5e5f10587055ecfe85b88cf040fea9aa19895e7f389b32e1e5b6bd5",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java": "7d2bece07f799cd2ddd165f22ec271f966d3afb21810cc8c83201759611320cc",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseOrderController.java": "fb5e9f0411846f5413d0c36f7ad084adbe9a31f882154c7d10fd103cfc86e8a1",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseRequisitionController.java": "5f8a6c1c95ac799879892ffac203708ba8580abb3639f30357b0fc85fe94c232",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java": "b431ff2910366377fae5cfa0c2c9c39dcfe314159631fd608530516c795257bf",
+      "backend/src/main/java/com/jdy/erp/purchase/api/package-info.java": "51b67d9002a1e312ecc2e2d2156fa2abdf6e90e20b4e853ed196a7266ffbd33c",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java": "5a7b2bc443f6ff5807d8f02942aeeca99f096c92f2c0cf0cf4a48f42e9f5be25",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityQuery.java": "06ec5abd2198066d940e68f510beb44c34c6ba604b44e7d734a6494a0d2a47e2",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java": "daee6a7dab8afbe8bcbc12bd5547f8106e27ad1242ce85a1f488045321a945b4",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java": "c938af23f802b73b3679cbea7b4079b6d79af2b49a8f0f09c8067315dea59295",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java": "e4276ccd3e68058aa520ed6187f0dac3bfce422e472d0f23350bfe75410f3931",
+      "backend/src/main/java/com/jdy/erp/purchase/application/package-info.java": "26ac2c246cccb48dda647c8e328047d099020e6c1634bb9d5a83c7c8bbbba0e1",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java": "5e08358eaded389b84d5a9dfa3f1a9bc8ba2faefa721be2ed2d1d8254e1b618d",
+      "backend/src/main/java/com/jdy/erp/purchase/infrastructure/package-info.java": "2b90cbd2e623ec91d1b6d84ce744b693bed95c4aa6dae0cc6ab923a4af35914e",
+      "backend/src/main/java/com/jdy/erp/purchase/domain/package-info.java": "0e6ab6edcced9534e56774091837b14171300a37759f9579f2a125c7086a9103",
+      "backend/src/main/java/com/jdy/erp/outsourcing/package-info.java": "9cf1166b5f636ff83431a3723e7ece813009b3589fbc26e4776b713ba5f186a4",
+      "backend/src/main/java/com/jdy/erp/outsourcing/repository/package-info.java": "9065f92b8eb52e6137f358c6ff22a50449352e490d334cd28328f562099b3b01",
+      "backend/src/main/java/com/jdy/erp/outsourcing/controller/package-info.java": "4e96a001fc0ad17cff57e897cf3c491a8d74fd64710827edf3138066a25fe049",
+      "backend/src/main/java/com/jdy/erp/outsourcing/api/OutsourcingController.java": "a5024bde20664056e9f2549df638aa4739834d5b033e6a59ecc89b8526aebeb7",
+      "backend/src/main/java/com/jdy/erp/outsourcing/api/package-info.java": "f540e2ff8c3f68e09bd5a0690390b1da5faaad693d38dd790c5f193295319fca",
+      "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingSurfaceAppService.java": "1412ef07c3debd5b6fa89b10ecef5cacc99601283d3114368046c7d201f65612",
+      "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java": "4c9e33749d032fca567f15708174c50aa730b4a3f5ddcf5190b084b13025261f",
+      "backend/src/main/java/com/jdy/erp/outsourcing/application/package-info.java": "9e379355b670450d9742a3300398b82b5a779bcc4ec9b53a7747c137e394e0fa",
+      "backend/src/main/java/com/jdy/erp/outsourcing/infrastructure/package-info.java": "f384ea67c11e37c7af50d75d84b43dfd4781f37101348d0301d7ebe34c7a962c",
+      "backend/src/main/java/com/jdy/erp/outsourcing/domain/package-info.java": "c612c3388959b993c3570f7cc655a89782ab9d970b778f18f6349a31dcf73e56",
+      "backend/src/main/java/com/jdy/erp/finance/package-info.java": "e9151eac4d85b637dcce4e2b7d4fd17016831b74abbd753a6165179c9508574e",
+      "backend/src/main/java/com/jdy/erp/finance/repository/package-info.java": "de3d0ae9ae32df5c24eadbe7e9b30eb70205c38fe602ba3bb829f9bb9a9beedc",
+      "backend/src/main/java/com/jdy/erp/finance/controller/package-info.java": "33ed70e3fb229858198292b888028338eaac4a356bd299609f3b8760fef0541f",
+      "backend/src/main/java/com/jdy/erp/finance/api/FinanceSettlementController.java": "771d1d043d053b504f8f9f95582d71909d2c4be9cd3e45853b83fb760638f6fd",
+      "backend/src/main/java/com/jdy/erp/finance/api/CashTransferController.java": "07a146571b50e27d65f0e723f6f41085110934c79cbbd502184c421daba84291",
+      "backend/src/main/java/com/jdy/erp/finance/api/package-info.java": "aa49305d1e30a3dd2e290efaaf97323a3f09f2ab67f81a87ca6bef512a48c179",
+      "backend/src/main/java/com/jdy/erp/finance/application/SalesReturnFinanceAppService.java": "2e8731245f60b7256bea401e2555538fc684e8e66fd0fae49505aa5f1f8313aa",
+      "backend/src/main/java/com/jdy/erp/finance/application/CashTransferAppService.java": "198318de42bceb749ab7cb7f29309ec5ad3448753a41e6af3156a71777a59142",
+      "backend/src/main/java/com/jdy/erp/finance/application/FinancePostingService.java": "d5980359c6940af9b37808480f9dfadebb738205ee7c8e0ecf3dc9f797c9a6c6",
+      "backend/src/main/java/com/jdy/erp/finance/application/FinanceSettlementAppService.java": "ea2b60bd591b66f047c8dd40c9b8c481c1ef6d299c24d78dbeb14ab7013805ea",
+      "backend/src/main/java/com/jdy/erp/finance/application/FinanceReportQuerySpec.java": "20a32cd7153f07fef4461f328c14a83c72db45eaa2fce0213b0b27b41122d23f",
+      "backend/src/main/java/com/jdy/erp/finance/application/package-info.java": "b1033a561a5d1a4aa1f86797d538f376a155f7f5322fbd2921ebb2128c8320a0",
+      "backend/src/main/java/com/jdy/erp/finance/infrastructure/package-info.java": "fe5159590e77f02598412ecc9ba908293add3bd3cf4ff93a0455e6f57da7c8c8",
+      "backend/src/main/java/com/jdy/erp/finance/domain/package-info.java": "0a470d5ddbac3417509c44a648f75946daf13006f47a0929e27334a89c911919",
+      "backend/src/main/java/com/jdy/erp/masterdata/package-info.java": "5c258dcd2d39beb13e962e4e37169aac025172ebcf49f2849447ec69a5367038",
+      "backend/src/main/java/com/jdy/erp/masterdata/repository/package-info.java": "a4b53114e64ba69d9afc778d8685e0c2015fb5b320034d0f697e4a4dbcee6a1f",
+      "backend/src/main/java/com/jdy/erp/masterdata/controller/package-info.java": "4c39082c83978ba54bd50e485336c5a8b520bb2e8247dadabc22ff43136ef32b",
+      "backend/src/main/java/com/jdy/erp/masterdata/api/ProductAttachmentController.java": "608951824c1e689b77be906db76bda929035e7f1d622a791d4eaa9c72e8d3277",
+      "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java": "adc5cbc4b5bf945024919c5d10cb8820116405efa7108bd93dde3df13f62f9b2",
+      "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportController.java": "525f75f273bac0c990b5a80e21600eb951be62e788cf562c18d4ad64384f2b74",
+      "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportExceptionHandler.java": "7ed0d20381c22487259cfa3a8733b4135b7bc10d2e640e0ed35deca90105de7c",
+      "backend/src/main/java/com/jdy/erp/masterdata/api/package-info.java": "720aaedef650320a3f8e88d29f20c17c2a0c2268369e02410d581ec5dab455ae",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java": "4eebab3c0c1eff8903be1892cd307275574aca499a65009670d51ef3a64e6529",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java": "9725c356dd2092b0c3096e932780b82c697d56aac0f18a2dba56e815fea5679f",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java": "cef0a89256987aa66caf299a67130c1b03029a3bbb7b67e217e2a37d2d3a0f54",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportWorkbookService.java": "926ea26b00d74f2ec3ffab5c72ce6af1e2104773f7fb4c9d2febbec670c657db",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentValidator.java": "efc84523779f169f47d764f2478d2f8be29050eeb96230971a66924ce66c5e48",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentService.java": "9e1ba5cacbff69d1302c114e5b3a96609dfba22cff168e96d4514413bb82a2c7",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java": "6b9658de797eb8974bf9ac50ee8f3a61ff8da384131af762a20b89432f94c09f",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/package-info.java": "18fb93c60fdf5910a22be5442775f8e322923256d978df336e69869ea51d5e28",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/ProductReferencePrice.java": "5f78236b09b562c2c10094ad6c9db21f68e1f7a56abf340da2c6b6723ef58a19",
+      "backend/src/main/java/com/jdy/erp/masterdata/infrastructure/package-info.java": "7c2c8e667389840f680808500c51a6390935832decef626c7d403f9b20fa1162",
+      "backend/src/main/java/com/jdy/erp/masterdata/domain/package-info.java": "d31cd1735f6a0971bd0ba5df65653a54a98002439ab552601c9c8f8ae082d8eb",
+      "backend/src/main/java/com/jdy/erp/reports/package-info.java": "1252b39dfbc9bf7f3b09152fff892f0e2499faaa81793132a87ba3015af205dd",
+      "backend/src/main/java/com/jdy/erp/reports/repository/package-info.java": "bd4f4b649cdc4feef140d6e9a274b33474bf0a5f5cfd1cab638eec7102bb4baf",
+      "backend/src/main/java/com/jdy/erp/reports/controller/package-info.java": "5e6e2d15e5a297f1928f6db7aabbf813a8d1f85f2da10693b3aa0edaeeb36f7f",
+      "backend/src/main/java/com/jdy/erp/reports/api/ReportQueryController.java": "7e43c4249d70e11e4ff6f956166e896e6051d779be7c74a9501c5660049768b8",
+      "backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java": "f3c03004c212b572eeda156724e17df43acd7e253d0bae13be5bc54ad1f43025",
+      "backend/src/main/java/com/jdy/erp/reports/api/package-info.java": "d7da8010005251259e4cb3c83cf47e85be4ee2e4b7fda0519450d226e0a032a4",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportQuerySpecRegistry.java": "14fc88abd5cf90d39e57832fbceee62b8c9dc4b100563e7b48f1983da326fb55",
+      "backend/src/main/java/com/jdy/erp/reports/application/NormalizedReportQuery.java": "a5440c48cd916f80fdc33bc044ff6215df9d7bb584ddf5253c5b2cba59f7d4d1",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportCsvWriter.java": "6f65837dc211174c6a38b86136f6a7a9a6e4dad6cdad55ae82ca9a9c7d16a802",
+      "backend/src/main/java/com/jdy/erp/reports/application/SqlReportQueryExecutor.java": "bbcfffcb16081a4218c6d581dd33ba8d368ee6acaa7b7556cc40e527a7386e84",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryService.java": "bf889db438179e2c2f70a8d7d77095ac22a86f23ff4d716cc26c4b594f6fd764",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryResponse.java": "f7b7d6d2cbe94b6c620e5edf1ed440444f8fa385fc0f84d1aaccc777b4d9a323",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportExportCleanupManager.java": "27035d7d6a6e9695b59a90e97e08eff524cc5bc83adbe435ee0047042f049a07",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryPlan.java": "00754a8b660f04a3bb28125e4ed827529553909efcf4c2ac16ef2ad711050438",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportQuerySpec.java": "83b72c0298ff325c8f05ca90247d859faa7bb7364ae4cd065266c775929737fa",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryPlanner.java": "2e8f04655ddc6569eb8da5c1767eabda6b04af44e3519070a93395f8ef7ee8f0",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportExportArtifact.java": "87d4aa07bde3477a5537ca73229b545ea40ec7850ab66c08b82f385be18c209c",
+      "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryParser.java": "ce3bcea449579721dfae37034cce405d1b3031ab39cd9e7f25d77c6d59c6c827",
+      "backend/src/main/java/com/jdy/erp/reports/application/package-info.java": "50e5f76ea049fbe5f7a59fff383a2309c00e5d057d4d83c7bdb6f9657233643d",
+      "backend/src/main/java/com/jdy/erp/reports/infrastructure/package-info.java": "95c06730e2e0be5dc73692eade646daaa2901e320f19225eecc7c6eac56f63e2",
+      "backend/src/main/java/com/jdy/erp/reports/domain/package-info.java": "d18a7a5fe56c084d5b26daffb639cb5f3824cdb419958316b54d68ae681baf40",
+      "frontend/src/main.ts": "bdaee134a07009710b5720c61efc3439e648dd78853472d2edc4a26c08f1d4f2",
+      "frontend/src/env.d.ts": "51ee5d64fdd74d38b0bdf6b09404576aa807e23a498ab540baf0c6b7ceb627fb",
+      "frontend/src/app/App.vue": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+      "frontend/src/app/sourceSelectorLifecycle.ts": "171ebf5c89a8cc6f58b0beaf77eeb1c24230f24d29fda3c233c873897a20013b",
+      "frontend/src/app/deliveryEntryPolicy.generated.ts": "d3c32572e8430efc58d1ce849a36e92da1142d45ed996c4236bd09f4c5a7f4ad",
+      "frontend/src/app/documentModel.ts": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a",
+      "frontend/src/app/featureScope.ts": "b77dfcb9cab34d732ffb8f1aeacc6c701a852c14cb0e81b857d529c590d6de5e",
+      "frontend/src/app/entryPaste.ts": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9",
+      "frontend/src/app/documentLifecyclePolicy.ts": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793",
+      "frontend/src/app/documentPermissions.ts": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414",
+      "frontend/src/app/taxAmounts.ts": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5",
+      "frontend/src/app/deliveryEntryPolicy.ts": "24c95cbde147551cacdca86d2ccf4e6a66e193542f79a7da71984a869c8f4520",
+      "frontend/src/stores/preferences.ts": "58813c830e02688853b27477598059789441788a6a86bb89dbd06b3e108be43a",
+      "frontend/src/stores/session.ts": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac",
+      "frontend/src/stores/tabs.ts": "c54779cf56b4fe3afe05e77ac531c54cefdaf4a3bb4139f834ad55ccdee1339f",
+      "frontend/src/styles/base.css": "fed21676481b40df8fecbc905c02b4551e9e7a0184c06ecf156363274fee0b59",
+      "frontend/src/components/DataListPage.vue": "4ca9db36bc9fe3049b062c74301668d48d20ad906deee3ebf9a8082961b5af82",
+      "frontend/src/components/DocumentCommandHeader.vue": "12d4f8dc3d6b0ad940594be5acf28882f34721c3b65cff51476fd4f6f312af4a",
+      "frontend/src/components/ProductCategorySidebar.vue": "c18f3217e08f793f10d225ee6d0320a27753839aaf622802cf0ad97e62f1b7c7",
+      "frontend/src/components/SourceSelectorDialog.vue": "ff414193853df12d91435f59471e327d97ab9c7469bf4e1c91ab3169a6a7e535",
+      "frontend/src/components/EntryTable.vue": "d96028ce87beaf86ff70c3fd722a59e0d177786a3ec3407f5d98136c1770c5af",
+      "frontend/src/components/DocumentForm.vue": "800a24913bf147482dceaca8ef94d28d94060eaab6cf3f7769183667ce457b8e",
+      "frontend/src/components/StandardDocument.vue": "d8db06d52eed95b5acbdfaccbdfd00902a2f11a998f7f11ac7c9251717102b23",
+      "frontend/src/components/BomEntryTable.vue": "12cbd067fd7c05960d67d0989c9066c83a30c5a79926582b3995960b475869e2",
+      "frontend/src/components/MaterialScrapEntryTable.vue": "be1a5bc5448d2ae176204908576a4cf622ed4cc0e3e5eb94bdfd8cd4aaa7241e",
+      "frontend/src/components/ActionBar.vue": "9cceeca4e400883614dd2729778f416edc0f6bec454d5da1fa5ffd25da2c20cb",
+      "frontend/src/components/useProductCategoryFacet.ts": "334ab5d35dd7e79e53dcbe219131af7e5c20647dc4e45e98fe25d0df71acc9be",
+      "frontend/src/components/README.md": "427973615d41e0253a308c76f328cc6af8517a66eca7206927ae4485b532bdb9",
+      "frontend/src/components/CapabilityBoundaryNotice.vue": "c2eca1231b862b443605d12248f1baa932c5c033a6613be250687c1f6935ad0e",
+      "frontend/src/components/DocumentDialogs.vue": "e6842032ebb20723cecfe36355f79718ada8bc6c5b492c85a529c3f599f29662",
+      "frontend/src/components/MasterSelectorDialog.vue": "e5eeb282fbc5c75eeb2d19fc782b978f9df5976786172aa38024180e1cdb6bd0",
+      "frontend/src/components/ProductionPlanEntryTable.vue": "f24e2867add71d0d96e7d8f128f10efc03e810534c6cba14b0f9e78691362393",
+      "frontend/src/components/table/useColumnReorder.ts": "23f37ad909dd62e703b3a24c26f96fd92cf7ae926653d2babe42f8515eafda49",
+      "frontend/src/components/table/ColumnSettingsDialog.vue": "d9508293884137bee0f57c0be2137f29ce46eeaef52291a876ce629d60f8459b",
+      "frontend/src/components/table/TableCoreHeaderCell.vue": "af0cc4ff85df2e421b048c16dc2516281cf4dfd0c219291fa0d4ae6e55ec18a5",
+      "frontend/src/components/table/useColumnFilters.ts": "d2c4642a3074e7bcf3dabb70db9166e6a5a7ddeb86b497fa1c8f1ad66ec570f7",
+      "frontend/src/components/table/TableCore.vue": "2460ebab2a1da57b25971494f7ace12d0dc9693917b77fb925ec216d3d85cf48",
+      "frontend/src/components/table/TableCoreFrame.vue": "80aec635bfbe4135f6c8ccf31c23972f86bd04f1942a145faf703b8de35fc960",
+      "frontend/src/components/table/ColumnFilterPopover.vue": "133ef00b8ecea47cea7c89324afae40e2413240d6b2fbf3e201f3e5fd20c8786",
+      "frontend/src/components/table/useListColumnFilters.ts": "e1a0c3366dd756e9d8b1cc787a0818c8064d7f0f93a7d760b4b1be938e360fa4",
+      "frontend/src/components/entry-table/useEntryTableColumns.ts": "5e8a1be2419cb5dfd357da667941cca50ad589bee65de2dd3a115652518475d2",
+      "frontend/src/components/entry-table/useEntryTableTestIds.ts": "5c05a40b6b6a2e126ab3a527171a26b0bb6dd858ccfeac72732e57d758e43a6d",
+      "frontend/src/components/entry-table/useEntryTableCalculations.ts": "b084c1330829837cc0bff7cd5c768aa3c3980a5e2d45ab978b60988a328e649c",
+      "frontend/src/components/entry-table/types.ts": "9fd395e11da9b3f437ac1a960520fa4bbd33157bc92ba5e5f207a250cfb1a4e4",
+      "frontend/src/components/list/useDataListSummary.ts": "acd2b638bd36802fd1af1c4f518edf33a7f2ec4cfd6f62ebd48b6305c83625aa",
+      "frontend/src/components/list/useDataListDefinition.ts": "be762870f8f3ab6605ff673306586a2081e6c2f2039543d1b729d672e0dd03d4",
+      "frontend/src/components/list/ListQueryBar.vue": "ae75e6cee1790ba62ab7cee52afb32ab245479d1da80c407aa9eb3daee8d52a9",
+      "frontend/src/components/list/useDataListSelection.ts": "4fc09a8adde6404d770fe08a6a7ab327a530845ff0be35131d5516061773cd0b",
+      "frontend/src/components/list/useDataListColumnPreferences.ts": "9fc1e11a63d5739ff539cc52e5d47a237cb833453289c3cacf98daf4acd5924c",
+      "frontend/src/components/actions/actionRegistry.ts": "7491133ea10f91ad6681f8cd9c26bdd8dbdd5ce8206c20a4cd7ef4bf1fbfebbc",
+      "frontend/src/components/actions/documentActionRules.ts": "e81654a29cd22d18de6e8524f2de82d6fb6ebd52f17a3dd88271cc36f483a366",
+      "frontend/src/components/fields/fieldOptions.ts": "e0e3e586cb3d6b69cfc5304627b6e21966d39a0dd86031902d0ccfabf3e4470e",
+      "frontend/src/components/fields/types.ts": "b3e2e84611251e54b05972c9aa8fbd7a3ce13e4d3a901ccb70e8e694896b420b",
+      "frontend/src/components/fields/FieldRenderer.vue": "e7df41c01e82d99f7a1d93ec14d668da179ad567beeca2f9cef9afdb62b14ce2",
+      "frontend/src/components/report/ReportQueryPage.vue": "bd3b9ad414ad429f8aa40f0c57188e6bcab544626a7528f4ba9dcaae02b8efe7",
+      "frontend/src/components/report/useReportQuery.ts": "765b46edb62acd76ecec02003e27a18c2fc834825f7ab1ef74ca90de7941078a",
+      "frontend/src/modules/README.md": "d01e354d338d006e48393b1833de7325650422d8bfd1d7a3a9b1330af7e5263b",
+      "frontend/src/modules/catalog.ts": "de3dc93ac09f139076a640a6929165aa8eac4d9ec39fe034641d595bba4213c2",
+      "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue": "9b9aeee2e6ce20020392c6d1b784fbfa9decb3d1f84a054f21d2c3e4268b167e",
+      "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts": "530073e2b09cb1a12fb49dfdd690a7e9ac59989783a4864cd5f37a7bbf2a8634",
+      "frontend/src/modules/sales/sales-return/SalesReturnForm.vue": "fcc8c21c76d959aa4e5645439ae053b786fb19983c34a1d6ef620a7f06a4920f",
+      "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts": "c38092cecc32c3ec6ca01ab26aaa55c0a86746782980f4a17ce211c3f0e903a3",
+      "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts": "7fa1303f9f299890e469cae45f1c44a40d66c805b29b11e1b6429d79cec44428",
+      "frontend/src/modules/sales/sales-out/SalesOutForm.vue": "4b92c20d94c9255408c914508689aef0a8fb223cf1dae0266d48dd08c7c33654",
+      "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+      "frontend/src/modules/sales/sales-order/SalesOrderForm.vue": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298",
+      "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue": "9e43807cf4e372c7173c24acb9e36ac675502013bba771351a1b24320250ae22",
+      "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+      "frontend/src/modules/shell/useShellSession.ts": "291297ec0e3aa40cf7fecc260dfb1e677ff9647fd39fecdf81051823620660f0",
+      "frontend/src/modules/shell/HomeFeatureSearch.vue": "3478c675fb6ec042cb7eddc05f2e1d4d297c17437f041f955b7260321e485f2d",
+      "frontend/src/modules/shell/homePendingTodos.ts": "3d077afb79de05915f0de841d78cac514c7a2a0f57fb5e629a412f50eba7e158",
+      "frontend/src/modules/shell/useHomePendingTodos.ts": "be6163ec9820995859c8a5d31dffdf4ee42cd178beaf7c91dfb9f18f2b195abf",
+      "frontend/src/modules/shell/homeNavigation.ts": "a307ad56eec70a03d91866fbc11e30954d4d8f081ad6672cbcfbddae924b02eb",
+      "frontend/src/modules/shell/formatters.ts": "8cbae1504590eb76af600e66a73c66ea2fc2768231c7df242a7ac364bc2690ad",
+      "frontend/src/modules/master-data/useMasterDataMaintenance.ts": "f0b0a2963ef7ee24297155ac2a6cd36809a43763581bd4e2cf5d62f3b752a2f7",
+      "frontend/src/modules/master-data/auditedMaintenance.ts": "de53fa287e4a1ffe03348addabc3b5ad7809ff3def82a0ccbf97462edd4b037e",
+      "frontend/src/modules/master-data/MasterDataBatchResult.vue": "e0f90a66eefd44cc90d30f4c685c21807380815cc7f4ccc9e898d248852467bf",
+      "frontend/src/modules/master-data/types.ts": "1cbf94add021a3158a9fc5a5f4db9da69d58c3a527224f075b93b620aed0a938",
+      "frontend/src/modules/master-data/MasterDataFormDialog.vue": "13f3e7e80cb3cd06c7693ddb45d0464114ae2491de981a8e1a45df84d4d241d2",
+      "frontend/src/modules/master-data/registry.ts": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+      "frontend/src/modules/master-data/MasterDataRecordPage.vue": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+      "frontend/src/modules/master-data/unit/fields.ts": "48a0756877722705ab5f64a891b6f3193bb041a7e13b80cab9ef28a7c138fa65",
+      "frontend/src/modules/master-data/production-department/fields.ts": "7eeebe9bb80dfd1d5fbc49ada1d405fcece02ee7c5b7965f56c6eefb89403ab6",
+      "frontend/src/modules/master-data/product-category/fields.ts": "beeb48423d808ec8633c48b433faae385ae7742dd107dd1808369a5533dcb168",
+      "frontend/src/modules/master-data/product/attachments.ts": "cf0576cf2d32cbb7a8bf0f494917cd2eab8b48681befc0183868363871f49a60",
+      "frontend/src/modules/master-data/product/ProductMasterForm.vue": "b93c094bbd73db0a6cafb278015272e2ef5d66aa72097ea30a3ac50748ad06a3",
+      "frontend/src/modules/master-data/product/ProductPdfPreview.vue": "56077257faa45c93247841e4ae4fa420162c10b4d3dbc3a2592e8c2f29d195f0",
+      "frontend/src/modules/master-data/product/fields.ts": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+      "frontend/src/modules/master-data/product/referencePrice.ts": "6be12e7411ed8ff4238fff543bcf180e8b20e658b737fe928ed9d85771256d93",
+      "frontend/src/modules/master-data/product-name/fields.ts": "852e0a4e7e1e06fec8ef9d3909b397d6e4137f28b079681a82ed7bfc16de802e",
+      "frontend/src/modules/master-data/financial-account/fields.ts": "856e924686dda1bdbcab7a74baf8ada8490049e10bdbb47e96be32b50c7f789b",
+      "frontend/src/modules/master-data/supplier/fields.ts": "c852d26cb50a769b5c5a777e33c80e3d0d67f0e6b0496c4f254d6f65a603aec4",
+      "frontend/src/modules/master-data/supplier/SupplierMasterForm.vue": "93955ed8c0d2ae3a05d3a597e79b1d231522240e5e47efdb0056372606c07317",
+      "frontend/src/modules/master-data/warehouse/WarehouseMasterForm.vue": "66534143fd3cfd225a7eac9c1dc34ff8e7b2108a71ea1122c4d6e607f2116b93",
+      "frontend/src/modules/master-data/warehouse/fields.ts": "ccd7d0aa5f3f2e687fd7a37133014358250d7a4d3354cdc508cc215ffd0d6a1e",
+      "frontend/src/modules/master-data/employee/fields.ts": "bad90db1f201557fe3c53f77cbd28d6b691d1d5a5fcf7fde4121f710b757d209",
+      "frontend/src/modules/master-data/import/useMasterDataImport.ts": "f18f4a4f5e55629e2199be37757cfdb8a1a58a9b3461e65420b9d136b4465eb0",
+      "frontend/src/modules/master-data/import/importRegistry.ts": "0598b1e072bf48edc2ed1dca8bc5b6ca64ee7abb9ddec1fb88498677465b33e0",
+      "frontend/src/modules/master-data/import/MasterDataImportPage.vue": "19f95b569408d49f38715d0fb1984df45da1d862864197ec3ae5524709901f8c",
+      "frontend/src/modules/master-data/customer/fields.ts": "cf8cf1197dce867a85c713290bbb1d93c853c18a9058a786278b4e137b75a392",
+      "frontend/src/modules/master-data/customer/CustomerMasterForm.vue": "70e146d285b88c1563ec5fee0ad7160056c4b2c98cbe0fe27ac726a78a271df6",
+      "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue": "652915239c52141868bff12568b8e90da21550629bd494499ea21bd24ad876aa",
+      "frontend/src/modules/system/security/SecuritySettingsPage.vue": "b67141dd45020709766ac27ed4b56230379cb8a8908516881ff429d09077934c",
+      "frontend/src/modules/system/security/useSecuritySettingsPage.ts": "63c65184f3efe5170d9abe5c076436a157c0e4604d4463a38f5568d1c5e0c0d8",
+      "frontend/src/modules/system/auth/LoginPage.vue": "f176681f7db4dee86f7a09ddd6a33aaf60864c0575fbd577f6bc62e45b80796b",
+      "frontend/src/modules/system/auth/useAuthForms.ts": "39c7cfd5721618818700f5c9ff0cfce593a2028ced47c3f996b94e41332b0776",
+      "frontend/src/modules/system/auth/PasswordChangeDialog.vue": "be097442aef007dc068298e13ca61385564d8cc4b104dbf5ee960ee1db0b28b8",
+      "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue": "74c351e48ffd8dfd1ba9887a1e425e9e5c0acfa31bcf6d6451aa2c6227934211",
+      "frontend/src/modules/system/notification/useNotificationProviderSettingsPage.ts": "2e6945e3538e76722decb46e9c79a3357cd7278159919bbd1506dc17bde2f9e1",
+      "frontend/src/modules/system/notification/useNotificationOutbox.ts": "10b2d37c2d926a7a0f96e1d76931b1482b3999b9b1d6a7f28394b300a0955342",
+      "frontend/src/modules/system/notification/NotificationOutboxPanel.vue": "b79daaa5109566e4547622b7c1e58c0ea787dc94f0fd15363fe116bc01815675",
+      "frontend/src/modules/system/user/useUserManagementPage.ts": "9ff004b880d347d808d31e6b019fc89345fd9d4cdfc8843249331115a882a126",
+      "frontend/src/modules/system/user/UserManagementPage.vue": "f9f76be8b069f65fdd12636504862b36f351fc3cf0b1bd9cb06eeef0823cfaa8",
+      "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue": "cacd2ccd08f1a8217812531b7179c05f8f42306e06a34ffb470c5c07897d9936",
+      "frontend/src/modules/system/permission/PermissionMatrixPage.vue": "c62ba39ca041979daaf37d9d8cc9d53075bd1e8390f6d3b487faf44492133a4f",
+      "frontend/src/modules/system/permission/usePermissionMatrixPage.ts": "88ca8719ce3926f021e4d111fcd597d5aa45bfac318eee37e62e19478aeaa769",
+      "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue": "0117c31189600daba9b6c9077c5d9270b90b38633a5bb01404c3c289aacbd0bf",
+      "frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts": "73869d720927be8c3485b58b9af0dac94660f12bc08daeedf860a11d77107148",
+      "frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue": "60db54775dbee6a42d9dfe57804ea457d7bbcea500b08bde8775b0028a29150c",
+      "frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts": "73d29847cb530bf3ca9cc26794a877becfad2020263e03e403cf850ceacac48e",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue": "4a4ff2613a2f7c78303841141c072c927bfbc65b1122d3a4a4a0ea116633be34",
+      "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts": "0a247bcd2338578fb2ecec7441db5c78f3726fdbf383fdc26625d72f433562e6",
+      "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4",
+      "frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts": "0f9788cbb297d5204903f29919398d4db3a27657dfae44a907c6478954df654c",
+      "frontend/src/modules/inventory/stock-count/StockCountForm.vue": "65559a353da889c36a26cb8eca14440c21bbb17225717ec6fa725b8b451987a7",
+      "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+      "frontend/src/modules/inventory/stock-alert/definition.ts": "dd485124179a47d6b7e41e7dff60f07a56dbadc3f0c45847e27fb9587764ed55",
+      "frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts": "244b825477244b8b7a2f0e29b276d1c48927ed7df28d9001689c9ae0133f935e",
+      "frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue": "06019340ecea9fc8621fcd49db9957cfb9d20b5b2214ec45f59f7ac7fa25b388",
+      "frontend/src/modules/production/bom/BomForm.vue": "83113eb956866fdf9903d3f6fc52337b049ba09b1ddcf4d35fcd1581a5bdf770",
+      "frontend/src/modules/production/material-issue/MaterialIssueForm.vue": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca",
+      "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts": "3cc54b4007011cd4796de6b0f9bddbb319b2f91f6d2afcaf80f7ffce27f84f6d",
+      "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue": "f152ff16e3f4f1fe34ea80bbdcc27bc81804f7840608be351cb81041a97400af",
+      "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts": "15966c8fe2831d87e61886800e7efbf89e41f33399743aa3c4ec1c5ca451ca63",
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue": "45da110124f1f383ccf74bc24b400b5781862d13f3cd3f3beebd1e4f0fe8b52c",
+      "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue": "a60335249d0180f9943e0e84f5639c0078f9f8b20dd0fefe3a68fb9a1b9bbfe3",
+      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue": "554c7b1fd53e0488d20d51169587a25c45c44465ccff34d92ff07e094ad1023b",
+      "frontend/src/modules/production/product-in/useProductInDocument.ts": "de918cd21e89141b17ec806d0c7e903df37ea3c558fbbe92a6a4a000cc8f408d",
+      "frontend/src/modules/production/product-in/ProductInForm.vue": "b3836b5722c97e1144e1de7af946bdbaeb04fa9230085a6442cb728b02752d3e",
+      "frontend/src/modules/production/material-return/MaterialReturnForm.vue": "a556d9794ace07755dea109e1fe856b33d4d7cc070359fa10e2c22872d7b7c21",
+      "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts": "bbb5243b54b44e14146e7f2d5bfae3071ede29a32d7d360db764839080922b4b",
+      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue": "8cb4a3a57dfeeb41eb1e21014cf35bd34d3737ff1759fef3ac8a8e5fac38c223",
+      "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3",
+      "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts": "853e77eb63dfe5ec469ed83e9c6ad168ee27671f32ed11b25b9fc9cdb6e31cd6",
+      "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue": "01455f03f7fc65246cba6b81cf3cacb32f9e611c39dd489f2f8350405d560d09",
+      "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue": "bcffe9897103e800fa9dd5af9ebda6e452f4d4ef4d80a43c7c0babdd465287f8",
+      "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+      "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue": "2fa30779a960c1c6dbb3d7a26a28779ec11273cb578cc7ca9977058049361ea0",
+      "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue": "216116574ab7b0d2a1bd1bb3ea3986836654a0f66389c3183d2cc8d4d41293c6",
+      "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue": "7432be76d7e5df6a639151bb32b6d3a5c708125657d92b72a6781e94dcce8b4c",
+      "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts": "ddfcf5c60d3c10c49395d1ecda68c7d9232feb1815f8654bf050a59c7188ed85",
+      "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue": "4779a067a80eed0c8387b760570048760a65693c636c56f03f503da22cc71f8f",
+      "frontend/src/modules/finance/SettlementDocumentForm.vue": "1b5438fd41367524765d5eaf8451dca88738a0d1f807cf537eab1f14439d38f0",
+      "frontend/src/modules/finance/CashTransferForm.vue": "28424be31644d33fc6af3f05b2830847c6b40dff7c58dc0e7d1da83a273d56b4",
+      "frontend/src/modules/documents/useDocumentModule.ts": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2",
+      "frontend/src/modules/metadata/fragments.ts": "3849882908fe641847bacd44fc60328f11a8b79b52803544e37a2c35e87a3750",
+      "frontend/src/modules/metadata/types.ts": "79d785335dfe32b10f0cd72a12940895a8b83e68c9a9a082443cc12ce26747eb",
+      "frontend/src/modules/metadata/registry.ts": "8015ce6b500cca8404752f9c45025865ec5191ea548007774f4dc3f4aea1ddfa",
+      "frontend/src/modules/metadata/bills/sales.ts": "b6658dbe86707bf3604b4a89aa243cdd95f934e1c027bcc88c5acde665d65f63",
+      "frontend/src/modules/reports/reportRegistry.ts": "802e459ab5ca583e1e2318c4fae1dc8243c602f2c991c0a0606648d67a428da5",
+      "frontend/src/modules/reports/salesReports.ts": "c66610b36004981445e182bc6307def59b9e1e663fff02f088d39cb2cc8a1278",
+      "frontend/src/modules/reports/financeReports.ts": "9573867979387a0a35f94dadc9d1fa1c36fe7a50da18116c4434aeaec6541e30",
+      "frontend/src/modules/reports/materialScrapReport.ts": "f18323949221e02878d8372c620f02599aa20b4fcbe48a26a5628eeb9be8b635",
+      "frontend/src/modules/reports/reportTypes.ts": "0a33b8077bcde0010b933207574baee46c18a750449b68687af28e576fbac4dd",
+      "frontend/src/modules/reports/inventoryMovementReport.ts": "79aaf3d95c34ea614c67b0d3bcbc3a6aae2d454ebf4b790a3eb422ccede5f0d6",
+      "frontend/src/services/outsourcingApi.ts": "a0d609ece8ef725ac803e1a32be83355f582b2ee9e0eaa97d29c703345765a4e",
+      "frontend/src/services/masterCandidateApi.ts": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+      "frontend/src/services/sourceSelectorListApi.ts": "3ff120ca445c5111648f0204ff114c0288fa415009cd1f780fc27b0d64a2f23f",
+      "frontend/src/services/salesOrderApi.ts": "a5f66c492bfe0ab64d92771dc325b1d2606653cfce3645ed4bb44be4449e8425",
+      "frontend/src/services/reportApi.ts": "8b982ad1ce3edc4a955d20f5dfbf047a951d0efdde6fe9bd28cf5f82b19ae679",
+      "frontend/src/services/purchaseOrderApi.ts": "d675ff5f04a9fa359458f2d887bbcc2e929e1fb3a247b9312a5db28b91f901b6",
+      "frontend/src/services/salesQuoteApi.ts": "e96b8f584671310289943a688d719bcad16c0c6527978599d27ccf76eeec0103",
+      "frontend/src/services/financeApi.ts": "8a21d0b4e05ef077f1a64e321029e2b638accb8a203deef6944e413347f6f91c",
+      "frontend/src/services/numberingApi.ts": "fe4cb42f5b6e505d35eb5e31f8370c783fab959bbded000d6c5c287beb47c865",
+      "frontend/src/services/purchaseInApi.ts": "de6e740bb68041c07ddaa01f45ea4d055bbd143abc4411b433c5fe20bf87f599",
+      "frontend/src/services/systemApi.ts": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e",
+      "frontend/src/services/listApi.ts": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b",
+      "frontend/src/services/purchaseReturnReplenishmentApi.ts": "f6a85824036d1be7dbc6431aa778dbb7b482e582cd45cd94542bae80a40e5f09",
+      "frontend/src/services/documentApi.ts": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b",
+      "frontend/src/services/salesReturnApi.ts": "d0084f945416e8d9e32bdfbc582ff89c25e0f2ba1262a811a14e390405ba43a4",
+      "frontend/src/services/purchasePlanningApi.ts": "21821a43d43b95220a809f14e6cafd791a3bbaa35674e806414e854ed20f6d38",
+      "frontend/src/services/openingStockApi.ts": "2679d981370b683a83935dec7b9d285b4fb106077abca9bdfc719ada8cb69dbc",
+      "frontend/src/services/productionApi.ts": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+      "frontend/src/services/masterDataImportApi.ts": "e28c60ceafd9db9c0f7f243c47bd616acf47ac990ac027258f40c5449e85f917"
+    },
+    "head": "22431cc0639605e5fc41c17b350b048e4c173fb4",
+    "indexSha256": "52c4465b6be01814ff8208c62c2106fe32f86e61ba03bce615618db196d6fe34"
+  }
+}
