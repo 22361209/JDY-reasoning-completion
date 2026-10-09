@@ -12,6 +12,7 @@ import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogFailureService;
 import com.jdy.erp.shared.application.OperationLogService;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -348,26 +349,30 @@ public class CurrentSessionService {
         }
         var passwordHash = String.valueOf(user.get("passwordHash"));
         if (!passwordHashService.matches(password, passwordHash)) {
-            var failedCount = Number.class.cast(user.get("failedLoginCount")).intValue() + 1;
-            if (failedCount >= MAX_FAILED_LOGIN) {
-                jdbcTemplate.update("""
+            // Increment under PostgreSQL's row lock, not the earlier credential snapshot.
+            // Already-locked requests do not extend the lock or lose concurrent increments.
+            final Boolean locked;
+            try {
+                locked = jdbcTemplate.queryForObject("""
                     UPDATE sys_user
-                    SET failed_login_count = ?,
-                        locked_until = now() + interval '15 minutes',
+                    SET failed_login_count = CASE WHEN locked_until > now() THEN failed_login_count
+                                                  ELSE failed_login_count + 1 END,
+                        locked_until = CASE WHEN locked_until > now() THEN locked_until
+                                            WHEN failed_login_count + 1 >= ? THEN now() + interval '15 minutes'
+                                            ELSE NULL END,
                         updated_at = now(),
                         version = version + 1
-                    WHERE id = ?::uuid
-                    """, failedCount, userId);
+                    WHERE id = ?::uuid AND enabled = TRUE
+                      AND session_generation = ? AND password_hash = ?
+                    RETURNING COALESCE(locked_until > now(), FALSE)
+                    """, Boolean.class, MAX_FAILED_LOGIN, userId, user.get("sessionGeneration"), passwordHash);
+            } catch (EmptyResultDataAccessException staleCredentials) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "登录身份已变化，请重试");
+            }
+            if (Boolean.TRUE.equals(locked)) {
                 logAnonymousLogin("LOGIN_LOCKED", userId, "连续登录失败，账号锁定 15 分钟");
                 throw new ResponseStatusException(HttpStatus.LOCKED, "连续登录失败，账号已锁定 15 分钟");
             }
-            jdbcTemplate.update("""
-                UPDATE sys_user
-                SET failed_login_count = ?,
-                    updated_at = now(),
-                    version = version + 1
-                WHERE id = ?::uuid
-                """, failedCount, userId);
             logAnonymousLogin("LOGIN", userId, "用户名或密码错误");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
         }
@@ -399,6 +404,7 @@ public class CurrentSessionService {
                     WHERE id = ?::uuid
                       AND enabled = TRUE
                       AND session_generation = ?
+                      AND (locked_until IS NULL OR locked_until <= now())
                     """, newSessionToken, newSessionToken, userId, sessionGeneration);
                 if (updated != 1) {
                     throw new ResponseStatusException(HttpStatus.LOCKED, "用户已停用或会话代际已失效");
@@ -417,6 +423,7 @@ public class CurrentSessionService {
                     WHERE id = ?::uuid
                       AND enabled = TRUE
                       AND session_generation = ?
+                      AND (locked_until IS NULL OR locked_until <= now())
                     """, newSessionToken, userId, sessionGeneration);
                 if (updated != 1) {
                     throw new ResponseStatusException(HttpStatus.LOCKED, "用户已停用或会话代际已失效");

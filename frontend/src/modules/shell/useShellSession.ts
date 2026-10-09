@@ -24,6 +24,11 @@ type PasswordChangeDialogHandle = {
 const SESSION_EXPIRED_EVENT = "jdy:session-expired";
 const SESSION_INVALIDATION_STORAGE_KEY = "jdy:session-invalidation";
 type SessionInvalidationReason = "logout" | "password-changed" | "session-expired";
+type SessionRuntimeWindow = Window & {
+  __jdyFetchWrapped?: boolean;
+  __jdyOriginalFetch?: typeof window.fetch;
+  __jdySessionRequestContext?: object;
+};
 const publicSessionRequests = new Set([
   "GET /api/system/health",
   "GET /api/system/session",
@@ -50,30 +55,55 @@ export function useShellSession(handles: {
   const accountSets = ref<SystemAccountSet[]>([]);
   const isAuthenticated = ref(false);
   const loginPageMessage = ref("");
+  let sessionRequestContext = {};
+  let sessionVerificationRequest = 0;
+  let sessionTransitionPending = false;
+  let disposed = false;
 
   onMounted(async () => {
+    const context = advanceSessionRequestContext();
     installSessionExpiryInterceptor();
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     window.addEventListener("storage", handleSessionStorageEvent);
     window.addEventListener("focus", verifyActiveSession);
     const remoteSession = await fetchSystemSession();
+    if (!isCurrentSessionRequest(context)) return;
     if (remoteSession?.authenticated) {
-      await refreshAuthorizedAccountSets();
+      await refreshAuthorizedAccountSets(context);
+      if (!isCurrentSessionRequest(context)) return;
       applySystemSession(remoteSession);
       return;
     }
-    await refreshPublicAccountSets();
+    await refreshPublicAccountSets(context);
   });
 
   onBeforeUnmount(() => {
+    disposed = true;
+    const runtimeWindow = window as SessionRuntimeWindow;
+    if (runtimeWindow.__jdySessionRequestContext === sessionRequestContext) {
+      delete runtimeWindow.__jdySessionRequestContext;
+    }
     window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     window.removeEventListener("storage", handleSessionStorageEvent);
     window.removeEventListener("focus", verifyActiveSession);
   });
 
+  function advanceSessionRequestContext() {
+    sessionRequestContext = {};
+    (window as SessionRuntimeWindow).__jdySessionRequestContext = sessionRequestContext;
+    return sessionRequestContext;
+  }
+
+  function isCurrentSessionRequest(context: object) {
+    return !disposed && context === sessionRequestContext;
+  }
+
   function applySystemSession(remoteSession: AuthenticatedSystemSession, newLogin = false) {
     const username = remoteSession.user.username || "";
-    if (newLogin || username !== session.authenticatedUsername.value) session.loginEpoch.value += 1;
+    if (newLogin || username !== session.authenticatedUsername.value) {
+      advanceSessionRequestContext();
+      session.loginEpoch.value += 1;
+    }
     session.authenticatedUsername.value = username;
     session.userName.value = remoteSession.user.name;
     session.userRole.value = remoteSession.user.role;
@@ -92,33 +122,48 @@ export function useShellSession(handles: {
     handles.loginPageRef.value?.setUsername(remoteSession.user.username || "");
     isAuthenticated.value = true;
     loginPageMessage.value = "";
+    sessionTransitionPending = false;
   }
 
   async function handleLoginSuccess(remoteSession: AuthenticatedSystemSession) {
-    await refreshAuthorizedAccountSets();
+    if (disposed) return;
+    const context = advanceSessionRequestContext();
+    sessionTransitionPending = true;
+    await refreshAuthorizedAccountSets(context);
+    if (!isCurrentSessionRequest(context)) return;
     applySystemSession(remoteSession, true);
   }
 
-  async function refreshAuthorizedAccountSets() {
-    accountSets.value = (await fetchAccountSets()).accountSets;
+  async function refreshAuthorizedAccountSets(context: object) {
+    const result = await fetchAccountSets();
+    if (isCurrentSessionRequest(context)) accountSets.value = result.accountSets;
   }
 
-  async function refreshPublicAccountSets() {
-    loginAccountSets.value = await fetchPublicAccountSetChoices();
+  async function refreshPublicAccountSets(context: object) {
+    const choices = await fetchPublicAccountSetChoices();
+    if (isCurrentSessionRequest(context)) loginAccountSets.value = choices;
   }
 
   async function logoutCurrentUser() {
+    if (disposed) return;
+    const context = advanceSessionRequestContext();
+    sessionTransitionPending = true;
     // Stop any old master-data queue before the server changes this session.
     session.loginEpoch.value += 1;
     session.authenticatedUsername.value = "";
     await logoutSystemUser();
+    if (!isCurrentSessionRequest(context)) return;
     clearLocalSession("已退出登录。", "logout");
   }
 
   async function handlePasswordChanged() {
+    if (disposed) return;
+    const context = advanceSessionRequestContext();
+    sessionTransitionPending = true;
     session.loginEpoch.value += 1;
     session.authenticatedUsername.value = "";
     await logoutSystemUser();
+    if (!isCurrentSessionRequest(context)) return;
     clearLocalSession("密码已修改，请使用新密码重新登录。", "password-changed");
   }
 
@@ -127,6 +172,9 @@ export function useShellSession(handles: {
   }
 
   function clearLocalSession(message: string, reason: SessionInvalidationReason = "session-expired", broadcast = true) {
+    if (disposed) return;
+    const context = advanceSessionRequestContext();
+    sessionTransitionPending = false;
     isAuthenticated.value = false;
     session.loginEpoch.value += 1;
     session.authenticatedUsername.value = "";
@@ -142,7 +190,7 @@ export function useShellSession(handles: {
     handles.loginPageRef.value?.clearPassword(message);
     handles.passwordChangeDialogRef.value?.resetPasswordForm();
     tabs.activeTabId.value = "home";
-    void refreshPublicAccountSets();
+    void refreshPublicAccountSets(context);
     if (broadcast) {
       broadcastSessionInvalidation(reason, message);
     }
@@ -174,10 +222,13 @@ export function useShellSession(handles: {
   }
 
   async function verifyActiveSession() {
-    if (!isAuthenticated.value) {
+    if (disposed || !isAuthenticated.value || sessionTransitionPending) {
       return;
     }
+    const context = sessionRequestContext;
+    const request = ++sessionVerificationRequest;
     const remoteSession = await fetchSystemSession();
+    if (!isCurrentSessionRequest(context) || request !== sessionVerificationRequest) return;
     if (!remoteSession?.authenticated) {
       clearLocalSession("登录状态已失效，请重新登录。", "session-expired", false);
       return;
@@ -196,18 +247,21 @@ export function useShellSession(handles: {
   }
 
   function installSessionExpiryInterceptor() {
-    const runtimeWindow = window as Window & { __jdyFetchWrapped?: boolean; __jdyOriginalFetch?: typeof window.fetch };
+    const runtimeWindow = window as SessionRuntimeWindow;
     if (runtimeWindow.__jdyFetchWrapped) {
       return;
     }
     runtimeWindow.__jdyFetchWrapped = true;
     runtimeWindow.__jdyOriginalFetch = window.fetch.bind(window);
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      // The wrapper survives shell remounts; compare the request's owner, not a captured component.
+      const context = runtimeWindow.__jdySessionRequestContext;
       const response = await runtimeWindow.__jdyOriginalFetch!(input, init);
       const rawUrl = typeof input === "string" || input instanceof URL ? String(input) : input.url;
       const url = new URL(rawUrl, window.location.origin);
       const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-      if (response.status === 401 && url.pathname.startsWith("/api/") && !publicSessionRequests.has(`${method} ${url.pathname}`)) {
+      if (context && context === runtimeWindow.__jdySessionRequestContext && response.status === 401
+        && url.pathname.startsWith("/api/") && !publicSessionRequests.has(`${method} ${url.pathname}`)) {
         window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
       }
       return response;

@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import selectors
 import shutil
@@ -18,7 +18,16 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-FORMAT = 'jdy-erp-database-v1'
+LEGACY_FORMAT = 'jdy-erp-database-v1'
+FORMAT = 'jdy-erp-database-v2'
+APPLICATION_DIRECTORIES = ('backend/src/main', 'frontend/src')
+APPLICATION_FILES = (
+    'backend/pom.xml', 'backend/mvnw', 'backend/mvnw.cmd',
+    'backend/.mvn/wrapper/maven-wrapper.properties',
+    'frontend/package.json', 'frontend/package-lock.json', 'frontend/index.html',
+    'frontend/tsconfig.json', 'frontend/tsconfig.node.json', 'frontend/vite.config.ts',
+    'scripts/erp-backup.py',
+)
 
 
 class BackupError(Exception):
@@ -52,13 +61,127 @@ def file_sha(path):
         return hashlib.file_digest(source, 'sha256').hexdigest()
 
 
-def application_fingerprint():
+def application_source_fingerprint(root, names):
+    # Preserve the original Path-component ordering, including sibling names
+    # such as foo/bar.ts, foo.ts and foo-bar/main.ts, for legacy fingerprints.
+    names = tuple(names)
     digest = hashlib.sha256()
-    for directory in ('backend/src/main', 'frontend/src'):
-        for path in sorted((ROOT / directory).rglob('*')):
-            if path.is_file():
-                digest.update(str(path.relative_to(ROOT)).encode() + b'\0' + path.read_bytes() + b'\0')
+    for prefix in APPLICATION_DIRECTORIES:
+        for name in sorted((name for name in names if name.startswith(prefix + '/')),
+                           key=lambda name: PurePosixPath(name).parts):
+            digest.update(name.encode('utf-8') + b'\0' + (root / name).read_bytes() + b'\0')
     return digest.hexdigest()
+
+
+def application_fingerprint():
+    names = (path.relative_to(ROOT).as_posix() for directory in APPLICATION_DIRECTORIES
+             for path in (ROOT / directory).rglob('*') if path.is_file())
+    return application_source_fingerprint(ROOT, names)
+
+
+def application_path_allowed(name):
+    # A fixed source/build-input allowlist, never .env, caches, private runtime or backups.
+    path = Path(name)
+    return (isinstance(name, str) and not path.is_absolute() and str(path) == name
+            and all(part not in ('.', '..', '', '.env') and not part.startswith('.env.') for part in path.parts)
+            and (name in APPLICATION_FILES or any(name.startswith(prefix + '/') for prefix in APPLICATION_DIRECTORIES)))
+
+
+def application_files():
+    files = set(APPLICATION_FILES)
+    for directory in APPLICATION_DIRECTORIES:
+        require((ROOT / directory).is_dir(), 'Application source directory missing')
+        for path in (ROOT / directory).rglob('*'):
+            require(not path.is_symlink(), 'Symlink in application sources')
+            if path.is_file():
+                files.add(str(path.relative_to(ROOT)))
+            else:
+                require(path.is_dir(), 'Special file in application sources')
+    result = {}
+    for name in sorted(files):
+        path = ROOT / name
+        require(application_path_allowed(name), 'Invalid application source path')
+        require(path.is_file() and not path.is_symlink(), 'Application build input missing or symlinked')
+        for parent in path.parents:
+            if parent == ROOT:
+                break
+            require(not parent.is_symlink(), 'Symlink in application source path')
+        result[name] = {'size': path.stat().st_size, 'sha256': file_sha(path)}
+    return result
+
+
+def private_parents(path, root):
+    # pathlib parents=True applies mode only to the leaf; create each directory privately.
+    relative = path.relative_to(root)
+    current = root
+    for component in relative.parts:
+        current = current / component
+        if not current.exists():
+            current.mkdir(mode=0o700)
+        private_directory(current)
+
+
+def preserve_application(staging):
+    before = application_files()
+    for name, expected in before.items():
+        destination = staging / 'application' / name
+        private_parents(destination.parent, staging)
+        write_private(destination, (ROOT / name).read_bytes())
+        require(destination.stat().st_size == expected['size'] and file_sha(destination) == expected['sha256'],
+                'Application files changed during preservation')
+    require(application_files() == before, 'Application files changed during preservation')
+    return {'kind': 'exact-source-and-build-inputs', 'files': before,
+            'runtimeRequirements': ['Java 21', 'Node.js compatible with package-lock.json',
+                                    'Maven/npm dependency access or prepopulated caches', 'PostgreSQL 16', 'empty Redis'],
+            'readyToRunOffline': False}
+
+
+def validate_preserved_application(directory, manifest, require_current):
+    application = manifest.get('application')
+    require(isinstance(application, dict) and application.get('kind') == 'exact-source-and-build-inputs',
+            'Matching application sources are missing')
+    files = application.get('files')
+    require(isinstance(files, dict) and set(APPLICATION_FILES) <= set(files), 'Application build inputs missing')
+    require(all(application_path_allowed(name) for name in files), 'Invalid application source path')
+    actual = {name.removeprefix('application/'): item for name, item in manifest['files'].items()
+              if name.startswith('application/')}
+    require(actual == files, 'Application inventory differs from backup files')
+    require(application_source_fingerprint(directory / 'application', files) == manifest['applicationFingerprint'],
+            'Preserved application fingerprint mismatch')
+    if require_current:
+        require(application_files() == files, 'Application build inputs do not match this backup')
+
+
+def materialize_application(directory, destination):
+    # Source recovery is useful when the original checkout is unavailable. It does not run code.
+    manifest = verify(directory, require_current=False)
+    require(manifest['format'] == FORMAT, 'Legacy backup has no preserved application; locate its matching release')
+    require(destination.is_absolute() and not destination.exists() and not destination.is_symlink(),
+            'Application target must be a new absolute directory')
+    private_directory(destination.parent)
+    require(not destination.resolve().is_relative_to(directory.resolve()),
+            'Application target must be outside the backup set')
+    staging = destination.parent / ('.application-' + uuid.uuid4().hex)
+    staging.mkdir(mode=0o700)
+    try:
+        for name in manifest['application']['files']:
+            target = staging / name
+            private_parents(target.parent, staging)
+            write_private(target, (directory / 'application' / name).read_bytes())
+            require(file_sha(target) == manifest['application']['files'][name]['sha256'],
+                    'Application source changed during materialization')
+        # mkdir reserves the final name: a concurrent existing directory is never overwritten.
+        destination.mkdir(mode=0o700)
+        try:
+            for child in staging.iterdir():
+                os.rename(child, destination / child.name)
+        except BaseException:
+            # Keep any partial destination for inspection, never overwrite/reuse it on retry.
+            raise
+        return {'ok': True, 'directory': str(destination), 'applicationFingerprint': manifest['applicationFingerprint'],
+                'readyToRunOffline': False, 'buildRequired': True}
+    finally:
+        shutil.rmtree(staging)
 
 
 def write_private(path, data):
@@ -213,8 +336,10 @@ def backup(pg, destination):
     staging.mkdir(mode=0o700)
     try:
         (staging / 'attachments').mkdir(mode=0o700)
+        application = preserve_application(staging)
         with pg.snapshot() as (token, query):
-            snapshot_time = query("SELECT clock_timestamp()::text;")
+            # BEGIN timestamp is a conservative recovery point, never later than snapshot acquisition.
+            snapshot_time = query("SELECT transaction_timestamp()::text;")
             catalog = inventory(query)
             require(all(not account['database'] or account['database'] == pg.database for account in catalog['accountSets']),
                     'Backup does not support account sets routed to other databases')
@@ -233,13 +358,14 @@ def backup(pg, destination):
                 os.fsync(output.fileno())
         write_private(staging / 'attachments.json', canonical(attachments))
         manifest = {'format': FORMAT, 'source': identity, 'snapshotAt': snapshot_time,
-                    'applicationFingerprint': fingerprint, 'inventory': catalog,
+                    'applicationFingerprint': fingerprint, 'application': application, 'inventory': catalog,
                     'scope': 'entire ERP database; embedded attachments; platform identities and grants; no Redis or cluster roles',
                     'backupSeconds': round(time.monotonic() - start, 3), 'files': {}}
         for path in sorted(staging.rglob('*')):
             if path.is_file():
                 manifest['files'][str(path.relative_to(staging))] = {'size': path.stat().st_size, 'sha256': file_sha(path)}
-        require(application_fingerprint() == fingerprint, 'Application files changed during backup')
+        require(application_fingerprint() == fingerprint and application_files() == application['files'],
+                'Application files changed during backup')
         write_private(staging / 'manifest.json', canonical(manifest))
         # Completion record is last. SHA256 detects corruption, not a hostile replacement of the whole set.
         write_private(staging / 'COMPLETE', (file_sha(staging / 'manifest.json') + '\n').encode())
@@ -251,7 +377,7 @@ def backup(pg, destination):
         raise
 
 
-def verify(directory):
+def verify(directory, require_current=True):
     private_directory(directory)
     actual = set()
     for path in directory.rglob('*'):
@@ -267,16 +393,26 @@ def verify(directory):
     require({'manifest.json', 'COMPLETE', 'database.dump', 'attachments.json'} <= actual, 'Incomplete backup set')
     require((directory / 'COMPLETE').read_text().strip() == file_sha(directory / 'manifest.json'), 'Manifest checksum mismatch')
     manifest = json.loads((directory / 'manifest.json').read_bytes())
-    require(manifest.get('format') == FORMAT, 'Unsupported backup format')
-    require(manifest.get('applicationFingerprint') == application_fingerprint(), 'Incompatible application version')
+    require(isinstance(manifest, dict), 'Invalid backup manifest')
+    require(manifest.get('format') in (LEGACY_FORMAT, FORMAT), 'Unsupported backup format')
+    if require_current:
+        require(manifest.get('applicationFingerprint') == application_fingerprint(), 'Incompatible application version')
+    else:
+        require(manifest.get('format') == FORMAT, 'Legacy backup has no preserved application; locate its matching release')
     require(manifest['source']['serverVersion'] // 10000 == 16, 'Incompatible PostgreSQL version')
-    check_migrations(manifest['inventory']['migrations'])
+    require(timestamp(manifest['snapshotAt']) <= datetime.now(timezone.utc), 'Future backup timestamp')
+    if require_current:
+        check_migrations(manifest['inventory']['migrations'])
     require(set(manifest['files']) == actual - {'manifest.json', 'COMPLETE'}, 'Missing or unexpected backup files')
     for name, item in manifest['files'].items():
-        require(name in ('database.dump', 'attachments.json') or re.fullmatch('attachments/[0-9a-f]{64}', name),
+        require(name in ('database.dump', 'attachments.json') or re.fullmatch('attachments/[0-9a-f]{64}', name)
+                or (manifest['format'] == FORMAT and name.startswith('application/')
+                    and application_path_allowed(name.removeprefix('application/'))),
                 'Invalid archive file path')
         path = directory / name
         require(path.stat().st_size == item['size'] and file_sha(path) == item['sha256'], 'Backup file checksum mismatch')
+    if manifest['format'] == FORMAT:
+        validate_preserved_application(directory, manifest, require_current)
     attachments = json.loads((directory / 'attachments.json').read_bytes())
     for item in attachments:
         require(bool(re.fullmatch('[0-9a-f]{64}', item['sha256'])), 'Invalid attachment digest')
@@ -314,11 +450,62 @@ def restore(pg, directory, database):
         pg.sql('ALTER DATABASE ' + identifier(staging) + ' RENAME TO ' + identifier(database) + ';')
         created = False
         return {'ok': True, 'database': database, 'restoreSeconds': round(time.monotonic() - start, 3),
-                'tables': len(actual['tables']), 'attachments': len(attachments), 'snapshotAt': manifest['snapshotAt']}
+                'tables': len(actual['tables']), 'attachments': len(attachments), 'snapshotAt': manifest['snapshotAt'],
+                'databaseRestoredAt': datetime.now(timezone.utc).isoformat(),
+                'recoveryPointAgeSeconds': round((datetime.now(timezone.utc) - timestamp(manifest['snapshotAt'])).total_seconds(), 3),
+                'applicationStarted': False, 'endToEndRtoMeasured': False}
     finally:
         if created:
             # Only this invocation's unpredictable name is eligible; existing databases are never dropped.
             pg.sql('DROP DATABASE ' + identifier(staging) + ' WITH (FORCE);')
+
+
+def timestamp(value):
+    require(isinstance(value, str), 'Invalid backup timestamp')
+    parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    require(parsed.tzinfo is not None, 'Backup timestamp needs an explicit timezone')
+    return parsed.astimezone(timezone.utc)
+
+
+def policy_status(directory, now=None):
+    """Read-only 24h/30d check. Never chooses a restore target or deletes a backup."""
+    private_directory(directory)
+    now = now or datetime.now(timezone.utc)
+    completed = []
+    invalid = 0
+    partial = 0
+    for child in sorted(directory.iterdir()):
+        if child.name.startswith('.partial-jdy-'):
+            partial += 1
+            continue
+        if not child.name.startswith('jdy-'):
+            continue
+        try:
+            private_directory(child)
+            for filename in ('manifest.json', 'COMPLETE'):
+                file = child / filename
+                require(file.is_file() and not file.is_symlink() and file.stat().st_nlink == 1,
+                        'Unsafe backup metadata')
+                require(file.stat().st_uid == os.getuid() and stat.S_IMODE(file.stat().st_mode) & 0o077 == 0,
+                        'Backup metadata is not private')
+            require((child / 'COMPLETE').read_text().strip() == file_sha(child / 'manifest.json'), 'Manifest checksum mismatch')
+            manifest = json.loads((child / 'manifest.json').read_bytes())
+            require(isinstance(manifest, dict), 'Invalid backup manifest')
+            require(manifest.get('format') in (LEGACY_FORMAT, FORMAT), 'Unsupported backup format')
+            age = (now - timestamp(manifest['snapshotAt'])).total_seconds()
+            require(age >= 0, 'Future backup timestamp')
+            completed.append({'directory': str(child), 'snapshotAt': manifest['snapshotAt'],
+                              'ageSeconds': round(age, 3), 'pastRetention': age > 30 * 86400,
+                              'applicationPreserved': manifest['format'] == FORMAT})
+        except (BackupError, OSError, ValueError, KeyError, TypeError):
+            invalid += 1
+    newest = min((item['ageSeconds'] for item in completed), default=None)
+    return {'ok': bool(completed) and newest <= 86400 and invalid == 0 and partial == 0,
+            'policy': {'intervalHours': 24, 'retentionDays': 30, 'automaticDeletion': False},
+            'metadataOnly': True, 'contentVerificationRequired': True,
+            'checkedAt': now.isoformat(), 'latestSnapshotAgeSeconds': newest,
+            'overdue': newest is None or newest > 86400, 'invalidMetadataSets': invalid,
+            'incompleteSets': partial, 'sets': completed}
 
 
 def backup_destination(pg, explicit_directory):
@@ -332,18 +519,24 @@ def backup_destination(pg, explicit_directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['backup', 'verify', 'restore'])
+    parser.add_argument('action', choices=['backup', 'verify', 'restore', 'materialize-application', 'policy-status'])
     parser.add_argument('--directory', type=Path, help='Backup destination (overrides configured default); required completed set for verify/restore')
     parser.add_argument('--container', help='Explicit PostgreSQL 16 Docker container; no implicit production default')
     parser.add_argument('--database', help='Source DB for backup; maintenance DB for restore')
     parser.add_argument('--user', help='PostgreSQL operator account (Docker-local connection)')
     parser.add_argument('--target-database', help='New database on a different instance (restore only)')
+    parser.add_argument('--application-directory', type=Path, help='New private source directory (materialize-application only)')
     args = parser.parse_args()
     os.umask(0o077)
     try:
         if args.action != 'backup':
             require(args.directory is not None, 'Explicit completed backup directory required for verify/restore')
-        if args.action == 'verify':
+        if args.action == 'policy-status':
+            result = policy_status(args.directory)
+        elif args.action == 'materialize-application':
+            require(args.application_directory is not None, 'Explicit application target required')
+            result = materialize_application(args.directory, args.application_directory)
+        elif args.action == 'verify':
             manifest = verify(args.directory)
             result = {'ok': True, 'format': manifest['format'], 'snapshotAt': manifest['snapshotAt']}
         else:
@@ -355,6 +548,8 @@ def main():
                 require(bool(args.target_database), 'Explicit new target database required')
                 result = restore(pg, args.directory, args.target_database)
         print(json.dumps(result, ensure_ascii=False))
+        if args.action == 'policy-status' and not result['ok']:
+            return 1
     except BackupError as error:
         # These controlled messages contain no SQL values, credentials or file payloads.
         print(json.dumps({'ok': False, 'error': str(error)}), file=sys.stderr)

@@ -1,0 +1,14 @@
+# A223 inert example. Review every placeholder before copying/installing.
+# No password, role creation, access expansion or retention deletion is performed.
+[Unit]
+Description=ERP private complete backup (manual enablement required)
+
+[Service]
+Type=oneshot
+# Existing authorized OS operator with access to Docker and the private directory.
+User=REPLACE_EXISTING_OPERATOR
+WorkingDirectory=/REPLACE/MATCHING_ERP_SOURCE
+UMask=0077
+ExecStart=/usr/bin/python3 /REPLACE/MATCHING_ERP_SOURCE/scripts/erp-backup.py backup --container REPLACE_SOURCE_PG --database REPLACE_SOURCE_DB --user REPLACE_EXISTING_PG_OPERATOR --directory /REPLACE/PRIVATE_BACKUPS
+StandardOutput=journal
+StandardError=journal

@@ -51,7 +51,7 @@ jdy:
   dev:
     build-fingerprint: ${JDY_DEV_BUILD_FINGERPRINT:}
   security:
-    dev-open-api: ${JDY_DEV_OPEN_API:true}
+    dev-open-api: ${JDY_DEV_OPEN_API:false}
     password-reset:
       redis-key-prefix: ${JDY_PASSWORD_RESET_REDIS_KEY_PREFIX:jdy:security:{password-reset}}
       redis-host: ${JDY_REDIS_HOST:localhost}

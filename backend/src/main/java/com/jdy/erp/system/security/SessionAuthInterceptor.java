@@ -17,11 +17,6 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
     private static final String FENCE_PATH = "/api/system/regression-request-fence";
     private static final Set<String> TRACKING_EXCLUDED_PUBLIC_WRITE_PATHS = Set.of(FENCE_PATH);
     private static final Set<String> WRITE_METHODS = Set.of("POST", "PUT", "PATCH", "DELETE");
-    private static final Set<PublicReadEndpoint> PUBLIC_READ_ENDPOINTS = Set.of(
-        new PublicReadEndpoint("GET", "/api/system/health"),
-        new PublicReadEndpoint("GET", "/api/system/session"),
-        new PublicReadEndpoint("GET", "/api/system/account-sets")
-    );
 
     private final CurrentSessionService currentSessionService;
     private final OperationActorProvider operationActorProvider;
@@ -42,7 +37,7 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
         if (!(handler instanceof HandlerMethod handlerMethod)) {
             return true;
         }
-        var publicRead = isPublicRead(request);
+        var publicRead = PublicSessionEndpointPolicy.isPublicRead(request);
         var publicWrite = isPublicWrite(request, handlerMethod);
         if (publicWrite && TRACKING_EXCLUDED_PUBLIC_WRITE_PATHS.contains(requestPath(request))) {
             return true;
@@ -94,10 +89,6 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请先登录");
     }
 
-    private boolean isPublicRead(HttpServletRequest request) {
-        return PUBLIC_READ_ENDPOINTS.contains(new PublicReadEndpoint(request.getMethod(), requestPath(request)));
-    }
-
     private boolean isPublicWrite(HttpServletRequest request, HandlerMethod handler) {
         var declaration = WriteAccessPolicyContract.find(handler);
         if (declaration == null || declaration.value().mode() != WriteAccess.Mode.PUBLIC) {
@@ -112,6 +103,4 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
         return contextPath.isEmpty() ? requestUri : requestUri.substring(contextPath.length());
     }
 
-    private record PublicReadEndpoint(String method, String path) {
-    }
 }
