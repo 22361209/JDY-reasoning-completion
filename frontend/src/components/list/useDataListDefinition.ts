@@ -1006,6 +1006,10 @@ function defaultLifecycleColumns(fields: string[]) {
   return ["status", "auditStatus", "closeStatusLabel", "frozenStatusLabel", "voidStatus"].filter((field) => fields.includes(field));
 }
 
+export function hasDataListDefinition(listKey: string): boolean {
+  return Boolean(definitions[listKey] || getBillDefinitionByListKey(listKey));
+}
+
 export function useDataListDefinition(listKey: () => string, kitAnalysisMode: () => KitAnalysisMode = () => "PLAN") {
   const billDefinition = computed(() => getBillDefinitionByListKey(listKey()));
   const definition = computed(() => {

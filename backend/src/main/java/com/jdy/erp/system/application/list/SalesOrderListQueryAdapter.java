@@ -57,6 +57,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         var sql = new StringBuilder("""
             SELECT so.id::text AS id,
                    so.bill_no AS "billNo",
+                   %s AS "pendingTodo",
                    c.code AS "customerCode",
                    c.name AS customer,
                    to_char(so.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -89,6 +90,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                    COALESCE(so.remark, '') AS remark,
                    COALESCE(so.owner_name, '') AS owner
             """.formatted(
+                PendingTodoQuery.asText(PendingTodoQuery.SALES_HEADER),
                 HEADER_QTY_TEXT,
                 HEADER_SHIPPED_QTY_TEXT,
                 HEADER_REMAINING_QTY_TEXT,
@@ -118,6 +120,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         var sql = new StringBuilder("""
             SELECT concat(so.id::text, '-', l.line_no) AS id,
                    so.bill_no AS "billNo",
+                   %s AS "pendingTodo",
                    c.code AS "customerCode",
                    COALESCE(l.customer_material_code, '') AS "customerMaterialCode",
                    COALESCE(l.customer_order_no, '') AS "customerOrderNo",
@@ -158,6 +161,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
                    '' AS "sourceBillNo",
                    '' AS "sourceLineNo"
             """.formatted(
+                PendingTodoQuery.asText(PendingTodoQuery.SALES_DETAIL),
                 DETAIL_QTY_TEXT,
                 DETAIL_SHIPPED_QTY_TEXT,
                 DETAIL_REMAINING_QTY_TEXT,
@@ -292,6 +296,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
 
     private Map<String, String> headerFilterExpressions() {
         var expressions = new LinkedHashMap<String, String>();
+        expressions.put(PendingTodoQuery.FILTER, PendingTodoQuery.asText(PendingTodoQuery.SALES_HEADER));
         expressions.put("billNo", "so.bill_no");
         expressions.put("customerCode", "c.code");
         expressions.put("customer", "c.name");
@@ -319,6 +324,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
 
     private Map<String, String> detailFilterExpressions() {
         var expressions = new LinkedHashMap<>(headerFilterExpressions());
+        expressions.put(PendingTodoQuery.FILTER, PendingTodoQuery.asText(PendingTodoQuery.SALES_DETAIL));
         expressions.put("partner", "c.name");
         expressions.put("lineNo", "l.line_no::text");
         expressions.put("productCode", "COALESCE(l.product_code_snapshot, p.code, '')");

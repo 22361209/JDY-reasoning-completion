@@ -539,6 +539,14 @@
     {
       "script": "scripts/run-a2-a110-regression.mjs",
       "reason": "Historical aggregate runner; superseded by run-regression-tier.mjs and must not be nested inside a tier."
+    },
+    {
+      "script": "scripts/a221-list-summary-regression.mjs",
+      "reason": "A221 focused offline summary/pending-list wiring/category CSS contract; run directly for A221, no browser or business writes."
+    },
+    {
+      "script": "scripts/a221-home-navigation-regression.mjs",
+      "reason": "A221 focused offline home search and pending-navigation contract; run directly for A221, separate Mac visible UI verification required."
     }
   ]
 }

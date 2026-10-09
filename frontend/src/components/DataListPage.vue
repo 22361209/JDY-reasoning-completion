@@ -27,6 +27,10 @@
       当前物料：{{ activeStockAlertProduct.productCode }} · {{ activeStockAlertProduct.productName }}。预警按仓库分别设置；无预警记录不代表未设置阈值，可打开安全库存设置查看。
     </p>
 
+    <p v-if="activePendingTodo" class="form-message" data-testid="list-pending-todo-context">
+      {{ activePendingTodo.label }}：仅已审核、未关闭、未冻结且有有效剩余的单据；按整单计数。重置保留此待办范围，查看全部请从功能导航打开列表。
+    </p>
+
     <ListQueryBar
       v-model:keyword="query.keyword"
       :keyword-placeholder="definition.keywordPlaceholder"
@@ -122,7 +126,7 @@
       <span v-if="exportMessage" class="list-export-message" data-testid="list-export-message">{{ exportMessage }}</span>
       <span v-if="batchMessage" class="list-export-message" data-testid="list-batch-message">{{ batchMessage }}</span>
       <div class="list-toolbar-utilities">
-        <button v-if="supportsDetailView" type="button" class="view-switch-button" data-testid="list-detail-view-toggle" @click="toggleDetailView">
+        <button v-if="supportsDetailView && !activePendingTodo" type="button" class="view-switch-button" data-testid="list-detail-view-toggle" @click="toggleDetailView">
           {{ isDetailView ? "整单视图" : "明细视图" }}
         </button>
         <button type="button" data-testid="column-settings" @click="openColumnSettings">列设置</button>
@@ -312,7 +316,8 @@
 
         <footer class="list-pagination">
           <span v-if="loading" data-testid="list-total-loading">正在加载列表…</span>
-          <span v-else>共 {{ total }} 条</span>
+          <span v-else data-testid="list-result-count">筛选结果共 {{ total }} 条，本页 {{ displayedRows.length }} 条</span>
+          <span v-if="!loading && hasListSummary" data-testid="list-summary-scope">本页合计仅统计当前页</span>
           <select v-model.number="query.pageSize" @change="reload">
             <option :value="200">200条/页</option>
             <option :value="500">500条/页</option>
@@ -511,6 +516,7 @@ import { useDataListSelection } from "./list/useDataListSelection";
 import { useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
+import { pendingTodoColumnFilters, type PendingTodoContext } from "../modules/shell/homePendingTodos";
 import MasterDataBatchResult from "../modules/master-data/MasterDataBatchResult.vue";
 import type { StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import { useProductCategoryFacet } from "./useProductCategoryFacet";
@@ -522,6 +528,7 @@ const props = defineProps<{
   locked?: boolean;
   lockedObjectId?: string;
   stockAlertProduct?: StockAlertProductContext | null;
+  pendingTodo?: PendingTodoContext | null;
   masterContextSwitching?: boolean;
 }>();
 const emit = defineEmits<{
@@ -536,6 +543,8 @@ const emit = defineEmits<{
   copyMasterData: [payload: { listKey: string; row: Record<string, unknown> }];
   openMasterDataImport: [payload: { listKey: string }];
 }>();
+
+const activePendingTodo = computed(() => ["purchase-order-form-list", "sales-order-form-list", "production-task-list", "production-task-form-list"].includes(props.listKey) ? props.pendingTodo ?? null : null);
 
 const tableVersion = ref(0);
 const loading = ref(true);
@@ -1173,7 +1182,7 @@ const deleteSupportedDocumentTypes = new Set<DocumentType>([
   "payment"
 ]);
 
-watch(() => [props.listKey, props.stockAlertProduct?.productCode, props.stockAlertProduct?.productName], () => {
+watch(() => [props.listKey, props.stockAlertProduct?.productCode, props.stockAlertProduct?.productName, activePendingTodo.value?.revision], () => {
   closeKitDemandSources();
   if (isKitAnalysisList.value) kitAnalysisMode.value = "TASK";
   batchMessage.value = "";
@@ -1338,7 +1347,7 @@ async function reload() {
 }
 
 function masterListContext() {
-  return JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, props.listKey, documentContextRevision]);
+  return JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, props.listKey, activePendingTodo.value?.revision, documentContextRevision]);
 }
 
 watch(() => [props.listKey, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, JSON.stringify(session.permissionCodes.value)], () => {
@@ -1394,6 +1403,9 @@ function toggleAllDisplayedRows(checked: boolean) {
 }
 
 function productCategoryColumnFilters(filters: Record<string, TableColumnFilter>) {
+  if (activePendingTodo.value) {
+    return { ...filters, ...pendingTodoColumnFilters() };
+  }
   if (activeStockAlertProduct.value) {
     return { ...filters, productCode: { operator: "等于", value: activeStockAlertProduct.value.productCode } };
   }
@@ -1840,6 +1852,7 @@ function applyQueryBarDateRange(range: { from: string; to: string }) {
 }
 
 function toggleDetailView() {
+  if (activePendingTodo.value) return;
   persistCurrentColumnFilters();
   isDetailView.value = !isDetailView.value;
   saveDetailViewPreference();
@@ -1855,7 +1868,7 @@ function detailViewPreferenceKey() {
 }
 
 function loadDetailViewPreference() {
-  isDetailView.value = supportsDetailView.value && localStorage.getItem(detailViewPreferenceKey()) === "detail";
+  isDetailView.value = !activePendingTodo.value && supportsDetailView.value && localStorage.getItem(detailViewPreferenceKey()) === "detail";
 }
 
 function saveDetailViewPreference() {

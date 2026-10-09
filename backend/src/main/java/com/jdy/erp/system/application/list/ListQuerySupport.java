@@ -34,6 +34,7 @@ public class ListQuerySupport {
         if (request.legacyStatus() != null && !request.legacyStatus().isBlank() && !filters.containsKey("status")) {
             filters.put("status", Map.of("operator", "等于", "value", request.legacyStatus()));
         }
+        PendingTodoQuery.validate(request.listKey(), filters);
         return filters;
     }
 

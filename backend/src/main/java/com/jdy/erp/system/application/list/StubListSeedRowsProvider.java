@@ -342,6 +342,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "purchase-order-form-list" -> queryDetailRows("""
                 SELECT concat(po.id::text, '-', l.line_no) AS id,
                        po.bill_no AS "billNo",
+                       %s AS "pendingTodo",
                        s.code AS "supplierCode",
                        to_char(po.bill_date, 'YYYY-MM-DD') AS "billDate",
                        to_char(l.plan_delivery_date, 'YYYY-MM-DD') AS "planDeliveryDate",
@@ -377,7 +378,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
                 JOIN (%s) q ON q.order_line_id = l.id
                 ORDER BY po.updated_at DESC, l.line_no
-                """.formatted(PurchaseReceiptQuantityQuery.sql()));
+                """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PURCHASE_LINE), PurchaseReceiptQuantityQuery.sql()));
             case "sales-out-list", "sales-out-form-list" -> queryDetailRows("""
                 SELECT concat(so.id::text, '-', l.line_no) AS id,
                        so.bill_no AS "billNo",
@@ -1142,6 +1143,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT po.id::text AS id,
                    po.bill_no AS "billNo",
+                   %s AS "pendingTodo",
                    s.code AS "supplierCode",
                    s.name AS supplier,
                    to_char(po.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1169,6 +1171,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN (
                 SELECT pol.order_id,
                        SUM(pol.qty) AS qty,
+                       BOOL_OR(%s) AS pending_receipt,
                        SUM(q.effective_received_qty) AS received_qty,
                        SUM(q.remaining_qty) AS remaining_qty,
                        SUM(q.gross_received_qty) AS gross_received_qty,
@@ -1181,7 +1184,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 GROUP BY pol.order_id
             ) extra ON extra.order_id = po.id
             ORDER BY po.updated_at DESC
-            """.formatted(PurchaseReceiptQuantityQuery.sql()));
+            """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PURCHASE_HEADER),
+                PendingTodoQuery.PURCHASE_LINE, PurchaseReceiptQuantityQuery.sql()));
     }
 
     private ListSqlQuery.Source salesQuoteRows() {
@@ -1700,6 +1704,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT t.id::text AS id,
                    t.bill_no AS "billNo",
+                   %s AS "pendingTodo",
                    COALESCE(pl.bill_no, '') AS "planNo",
                    t.source_kind AS "sourceKind",
                    CASE t.source_kind WHEN 'BOM_CHILD' THEN '多层子任务' WHEN 'PLAN_ROOT' THEN '计划根任务' ELSE '手工任务' END AS "sourceKindLabel",
@@ -1753,7 +1758,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 WHERE s.task_id = t.id
             ) issue_progress ON TRUE
             ORDER BY t.updated_at DESC
-            """);
+            """.formatted(PendingTodoQuery.asText(PendingTodoQuery.PRODUCTION_TASK)));
     }
 
     private ListSqlQuery.Source productionPlanRows() {

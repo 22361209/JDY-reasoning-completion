@@ -95,10 +95,7 @@
             <button v-if="isAdminUser" type="button" data-testid="tenant-menu-open-account-set" @click="openAccountSetSettings">账套管理/初始化</button>
           </div>
         </details>
-        <label class="global-search">
-          <span>搜索</span>
-          <input v-model="keyword" placeholder="功能、单据、客户、商品" />
-        </label>
+        <HomeFeatureSearch v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" />
         <div class="global-actions">
           <details class="user-menu">
             <summary class="user-chip" data-testid="session-account-menu">
@@ -176,6 +173,24 @@
               <p data-testid="home-account-set-summary">当前账套：{{ session.tenantName.value }}（{{ session.accountSetCode.value }} / {{ currentAccountSetStatus }}）</p>
             </div>
           </section>
+          <div v-if="authorizedHomePendingTodos.length" class="quick-grid" aria-label="业务待办" data-testid="home-pending-todos">
+            <section v-for="todo in authorizedHomePendingTodos" :key="todo.listKey" class="quick-card" :data-testid="`home-todo-${todo.listKey}`">
+              <div class="quick-card__head">
+                <strong>{{ todo.label }}</strong>
+                <span :data-testid="`home-todo-count-${todo.listKey}`" :aria-label="`${todo.label}单据数量`">{{ homePendingTodoStates[todo.listKey]?.loading ? "…" : homePendingTodoStates[todo.listKey]?.total ?? "—" }}</span>
+              </div>
+              <div class="quick-card__body">
+                <button
+                  type="button"
+                  class="quick-entry"
+                  :disabled="accountSetSwitching || homePendingTodoStates[todo.listKey]?.forbidden"
+                  :data-testid="`home-todo-open-${todo.listKey}`"
+                  @click="openHomePendingTodo(todo)"
+                >查看{{ todo.label }}单据</button>
+                <p v-if="homePendingTodoStates[todo.listKey]?.message" class="form-message">{{ homePendingTodoStates[todo.listKey]?.message }}</p>
+              </div>
+            </section>
+          </div>
           <div class="quick-grid">
             <section v-for="group in homeQuickGroups" :key="group.module" class="quick-card">
               <div class="quick-card__head">
@@ -201,7 +216,7 @@
           <p>模块功能面板在统一工作容器内打开，左侧和顶部全局区保持稳定。</p>
           <div class="empty-shell">请选择功能名称、查询小按钮或直达新增入口继续。</div>
         </div>
-        <div v-else-if="tabs.activeTab.value.kind === 'shell' && !['master-data-import', 'account-set-settings', 'opening-stock-settings', 'numbering-rule-settings', 'print-template-settings', 'role-permission-settings', 'user-role-list', 'security-settings', 'notification-provider-settings'].includes(tabs.activeTab.value.id)" class="panel-page">
+        <div v-else-if="tabs.activeTab.value.kind === 'shell' && !implementedShellEntryIds.has(tabs.activeTab.value.id)" class="panel-page">
           <h2>{{ tabs.activeTab.value.title }}</h2>
           <div class="empty-shell">首版范围裁剪：该入口仅保留壳层，不进入深层业务页。</div>
         </div>
@@ -369,6 +384,7 @@
         <DataListPage
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
+          :pending-todo="activePendingTodo"
           :stock-alert-product="stockAlertProductContext"
           :master-context-switching="accountSetSwitching"
           :locked="false"
@@ -975,6 +991,10 @@ import LoginPage from "../modules/system/auth/LoginPage.vue";
 import PasswordChangeDialog from "../modules/system/auth/PasswordChangeDialog.vue";
 import { backendStatusLabel, formatAmount, formatQty } from "../modules/shell/formatters";
 import { useShellSession } from "../modules/shell/useShellSession";
+import HomeFeatureSearch from "../modules/shell/HomeFeatureSearch.vue";
+import { implementedShellEntryIds, isImplementedHomeEntry, searchHomeNavigation } from "../modules/shell/homeNavigation";
+import { homePendingTodoDefinitions, type HomePendingTodoDefinition, type PendingTodoContext } from "../modules/shell/homePendingTodos";
+import { useHomePendingTodos } from "../modules/shell/useHomePendingTodos";
 import NotificationProviderSettingsPage from "../modules/system/notification/NotificationProviderSettingsPage.vue";
 import AccountSetSettingsPage from "../modules/system/account-set/AccountSetSettingsPage.vue";
 import NumberingRuleSettingsPage from "../modules/system/numbering/NumberingRuleSettingsPage.vue";
@@ -1194,6 +1214,9 @@ const handleLoginSuccess = shellSession.handleLoginSuccess;
 const logoutCurrentUser = shellSession.logoutCurrentUser;
 const handlePasswordChanged = shellSession.handlePasswordChanged;
 const keyword = ref("");
+const pendingTodosByList = reactive<Record<string, PendingTodoContext>>({});
+let pendingTodoRevision = 0;
+const activePendingTodo = computed(() => pendingTodosByList[tabs.activeTabId.value] ?? null);
 const selectedAccountSetCode = ref(session.accountSetCode.value);
 const accountSetSwitching = ref(false);
 const accountSetSwitchMessage = ref("");
@@ -1221,6 +1244,30 @@ const activeEntryGroups = computed(() => activeModule.value.groups
   .map((group) => ({ ...group, entries: group.entries.filter((entry) => canOpenEntry(entry)) }))
   .filter((group) => group.entries.length > 0));
 const approvedCount = computed(() => featureScope.filter((feature) => feature.decision === "build" || feature.decision === "simple").length);
+const homeSearchGroups = computed(() => isAuthenticated.value && session.masterDataSessionKey.value && !accountSetSwitching.value
+  ? searchHomeNavigation(typedModuleCatalog, keyword.value, canOpenEntry) : []);
+const authorizedHomePendingTodos = computed(() => {
+  if (!isAuthenticated.value || !session.masterDataSessionKey.value) return [];
+  const entries = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries));
+  return homePendingTodoDefinitions.flatMap((todo) => {
+    const entry = entries.find((candidate) => candidate.id === todo.entryId);
+    return entry && isImplementedHomeEntry(entry) && canOpenEntry(entry) ? [{ ...todo, entry }] : [];
+  });
+});
+const homeSessionContext = computed(() => JSON.stringify([
+  isAuthenticated.value, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
+  session.permissionCodes.value, accountSetSwitching.value
+]));
+const { states: homePendingTodoStates } = useHomePendingTodos({
+  isActive: () => isAuthenticated.value && Boolean(session.masterDataSessionKey.value) && !accountSetSwitching.value && tabs.activeTabId.value === "home",
+  contextKey: () => homeSessionContext.value,
+  definitions: () => authorizedHomePendingTodos.value
+});
+watch(homeSessionContext, () => {
+  keyword.value = "";
+  for (const listKey of Object.keys(pendingTodosByList)) delete pendingTodosByList[listKey];
+}, { flush: "sync" });
+tabs.onBeforeClose((tab) => { delete pendingTodosByList[tab.id]; });
 const homeQuickGroups = computed(() => typedModuleCatalog
   .map((module) => ({
     module: module.name,
@@ -1381,7 +1428,23 @@ function selectModule(name: string) {
   activeModuleName.value = name;
   modulePanelOpen.value = true;
 }
-async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProductContext | null = null) {
+function openHomeSearchEntry(entry: ShellEntry) {
+  if (!isAuthenticated.value || !session.masterDataSessionKey.value || accountSetSwitching.value || !isImplementedHomeEntry(entry) || !canOpenEntry(entry)) return;
+  keyword.value = "";
+  void openEntry(entry);
+}
+
+function openHomePendingTodo(todo: HomePendingTodoDefinition) {
+  if (accountSetSwitching.value) return;
+  const authorized = authorizedHomePendingTodos.value.find((item) => item.listKey === todo.listKey);
+  if (!authorized || homePendingTodoStates.value[todo.listKey]?.forbidden) return;
+  void openEntry({ ...authorized.entry, id: authorized.listKey, mode: "list", dirty: false }, null, {
+    label: authorized.label,
+    revision: ++pendingTodoRevision
+  });
+}
+
+async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProductContext | null = null, pendingTodo: PendingTodoContext | null = null) {
   if (!canOpenEntry(entry)) {
     return;
   }
@@ -1414,6 +1477,11 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   ) {
     return;
   }
+  const previousPendingTodo = pendingTodosByList[id];
+  if (effectiveEntry.mode === "list") {
+    if (pendingTodo) pendingTodosByList[id] = pendingTodo;
+    else delete pendingTodosByList[id];
+  }
   const opened = tabs.openTab({
     id,
     title: isQuery && !effectiveEntry.label.includes("表") && !effectiveEntry.label.includes("查询") ? `${effectiveEntry.label}列表` : effectiveEntry.label,
@@ -1421,6 +1489,10 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     kind: effectiveEntry.mode,
     dirty: effectiveEntry.mode === "form" ? effectiveEntry.dirty : false
   });
+  if (!opened && effectiveEntry.mode === "list") {
+    if (previousPendingTodo) pendingTodosByList[id] = previousPendingTodo;
+    else delete pendingTodosByList[id];
+  }
   if (opened && effectiveEntry.mode === "form") {
     void nextTick().then(() => startNewModuleDocument(effectiveEntry.id));
   }

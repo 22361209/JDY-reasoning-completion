@@ -41,7 +41,7 @@ export function useDataListSummary(
       return "";
     }
     if (columnKey === summaryLabelField.value) {
-      return "合计";
+      return "本页合计";
     }
     if (listSummaryFields.has(columnKey)) {
       return listSummaryTotals.value[columnKey] ?? "";
