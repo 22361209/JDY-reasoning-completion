@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "scope": "direct detached ledger contract",
+  "errorKind": "Error",
+  "errorMessage": "regression Docker watchdog acknowledgement frame is invalid",
+  "ownedWatchdogProofs": [],
+  "lastChildDiagnostic": {
+    "pid": 75406,
+    "actualExit": 1,
+    "expectedExit": 0,
+    "stderrSha256": "9687ba4ee71727cf2afbb0e6d11b1af2fb189c3e27a076ef3a1bb2c1231de75c",
+    "errorLine": "Error: regression execution source is not tracked in the baseline: scripts/a221-home-navigation-regression.mjs"
+  },
+  "secretDirRetained": true
+}

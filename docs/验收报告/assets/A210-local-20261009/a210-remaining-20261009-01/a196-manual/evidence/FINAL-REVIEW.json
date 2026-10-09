@@ -1,0 +1,59 @@
+{
+  "status": "ACCEPTED_WITH_DECLARED_SCOPE_LIMITS",
+  "reviewer": "Independent read-only a223_mac_drill",
+  "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+  "manualResultSha256": "4fcef71d4a649c04dc8713fc480520f68619c51ce6b460fea75cc4e4f7d4cad0",
+  "cleanupSha256": "926e86c686e9bc6a2f4c911ce39c3ab77447836281101c063ae24d1c0f287586",
+  "manualCheckpoints": 6,
+  "generationSequence": [
+    0,
+    1,
+    2
+  ],
+  "passwordsAutomaticallyFilledReadOrSubmitted": false,
+  "twoPasswordChangesAndSessionScopeClearAndGrantsPreserved": true,
+  "browserAndContextsClosed": true,
+  "preciseOwnedCleanup": {
+    "containers": 2,
+    "volumes": 2,
+    "network": 1,
+    "applicationProcessGroups": 2
+  },
+  "privateDirectoryAbsent": true,
+  "preexistingObjectsPreserved": {
+    "containers": 8,
+    "volumes": 11,
+    "networks": 6,
+    "sourceFiles": 447,
+    "HEAD": true,
+    "index": true
+  },
+  "initialBrowserGroupMemberAtRefusalNotIdentified": true,
+  "historicalFailuresAndInterruptionRetained": true,
+  "originalEntireA196RunOrTierClaimed": false,
+  "historicalSourceReuse": {
+    "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a196/eb86ca39ea2bef9f/result.json",
+    "unchangedRelevantComponents": [
+      "PasswordHashService",
+      "UserManagementController",
+      "PasswordChangeDialog",
+      "useAuthForms",
+      "systemApi"
+    ],
+    "applicableFacts": [
+      "weak-password rejection",
+      "Unicode and edge-space byte integrity"
+    ],
+    "changedLifecycleCoveredThisRun": [
+      "CurrentSessionService",
+      "useShellSession"
+    ]
+  },
+  "notNewlyExecuted": [
+    "weak-password or old-password planned negative attempts",
+    "original seven exact operation logs",
+    "original cleanup-refusal contract",
+    "migration or whole-area gate",
+    "pre-change old-cookie replay"
+  ]
+}

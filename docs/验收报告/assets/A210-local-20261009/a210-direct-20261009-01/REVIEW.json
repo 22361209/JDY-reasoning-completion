@@ -1,0 +1,15 @@
+{
+  "runId": "c6947031a8144c4ab72cd1714585d815",
+  "businessReviewer": "/root/a223_package_runtime_review",
+  "runtimeReviewer": "/root/a223_mac_drill",
+  "businessEvidenceAccepted": true,
+  "cleanupEvidenceAccepted": true,
+  "newBlockingFindings": 0,
+  "limits": [
+    "New direct targeted evidence, not original fixed formal-script or suite/full PASS",
+    "390x844 screenshots demonstrate loaded target rows; horizontal overflow remains",
+    "Candidate coverage is exact product-code lookup",
+    "Preservation proof covers 447 Java/frontend source hashes, HEAD/index and Docker safe metadata; not all formal files or host process identity"
+  ],
+  "generatedAt": "2026-10-09T12:55:05.024208+00:00"
+}

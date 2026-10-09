@@ -1,0 +1,375 @@
+{
+  "recordedAt": "2026-10-09T15:42:49.583191+00:00",
+  "mainProject": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "acceptedIsolatedSource": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project",
+  "mainHead": "8347116243c1e6a3a061eee4d45a8ec875aa9a37",
+  "mainIndexSha256": "c929c77fe12af23d90b476a03aa6d63fca15f5d19badc8b905c48469b8f1c3ac",
+  "testedProductionSourceFiles": 447,
+  "testedSourceRosterSha256": "58e686b79953ec9c155541354c9f6b06d69cb9d01a67b9596a349d61d1ec975f",
+  "reusedAcceptedJarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+  "actualDrivers": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/runtime.py",
+      "sha256": "8c7e64bc019f8f13fcbcbc4adbb94af4a5dc752570bac64a9020aef61a95cf90"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/acceptance.mjs",
+      "sha256": "0d3e9c1486034cb673af65f3983a3f9c0d9cee667142e848182c228e04efd031"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-fixture-contract.mjs",
+      "sha256": "a72b1ad2d8bcc666d2d12d5bfc7e9b6ddf51d03bad2022e12af684037f99c80a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/runtime.py",
+      "sha256": "43b0dd0b8abe9ffb6b639b07669ae6c62957aaed10e720648c5285291053d348"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/observer.mjs",
+      "sha256": "1784e718c6eba0dad75e43eebba69a3ce3179da3f46d0b6ee4c4582bdb1b8cb9"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/persistent-browser.py",
+      "sha256": "afbd06fd7c2b0a3bbccf461316835ed603a6b15ba22284d5358d525bf665a970"
+    }
+  ],
+  "finalReceipts": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/RESULT.json",
+      "sha256": "9eeb4098baa13a2ae9e20dc0ecdb01ea8a95a9c4e002a5b188a77038c0c8e3d3"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/REVIEW.json",
+      "sha256": "db7791b73e68ed8ac7e4df50ee57f641b5168607aa54786ee1b05703e5764bdf"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-fixture-result.json",
+      "sha256": "db3745dd8099cfdce8a355e18a65a44eb3bccd9b8a2f451b9531e53057c13879"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-fixture-binding.json",
+      "sha256": "07cd704cd0a26e94647a5278a72d1a62abc5d109e409e74727366f41563e63df"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-fixture-provenance.json",
+      "sha256": "c319778d1211c2216b5df5738ee60de0f4e68013a944e3686af79791b205699e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-startup-failure-closure.json",
+      "sha256": "feeeda7a9c8a2f1a93bf613254314cb53aae8c8d9b2e06581788c10601b1dd59"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/manual-result.json",
+      "sha256": "4fcef71d4a649c04dc8713fc480520f68619c51ce6b460fea75cc4e4f7d4cad0"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/FINAL-REVIEW.json",
+      "sha256": "bac0b273a9851498b8ccb2bf61f54fa99db7315066c86b26edfd3921080b0978"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/cleanup.json",
+      "sha256": "926e86c686e9bc6a2f4c911ce39c3ab77447836281101c063ae24d1c0f287586"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/browser-closure-recovery.json",
+      "sha256": "c5713d3220d0988bc6c75717776462fd1e5bc7e4db4edad85b86d00ad0cdfafe"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/browser-lifetime-retained-before-recovery.json",
+      "sha256": "545e548ad79d0ae5d91c795129a9b4df68e9a5dac352f663128346a14ee79e86"
+    }
+  ],
+  "A162A168ApiArtifactBinding": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-api-01/result.json",
+      "sha256": "689e336f54f9205b283d6d16aa68177ef12d2d7c02b552d6e546194863392ade"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-business-01/result.json",
+      "sha256": "3c93233f208180f8b09333eccf0cab5de1142d70b75fa2d3011c03581438ae71"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-business.json",
+      "sha256": "c986f371851fe94c08613038a7ddfebb4525adddca871654c50965fbebcdbb35"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-in-form.png",
+      "sha256": "fc0a5eaa50982a3e0249e5d311bbc999a4fedd1923e7b93b618c3dbfa3d6f6f5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-order-form.png",
+      "sha256": "39e1ec8f2df50d1b726da84d7ed7a57d3ffe948feea043732c0a6aa925d24060"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-return-form.png",
+      "sha256": "2a5f3265cc1bf456d099ef1353f2ece86604aea650a06e64fdafc540602246a5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/result.json",
+      "sha256": "4ead9c0f8d1e4060d25d257ef99d8858c5ae7d7e041aff27fd15412f36250c3d"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-in-form.png",
+      "sha256": "c5a2e96db890847215ddbf51c1e43a5cab67c3a84477754099500ba979c6844f"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-order-form.png",
+      "sha256": "97ef1405d19eb209c789ffae9311721921aca9185ed906d202d5ba604fa9a52f"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-return-form.png",
+      "sha256": "908cb2005b1db1d006dcf2b9a4523539afe8976a1236381cd7580a68a28084d8"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/result.json",
+      "sha256": "a670fb8aff6747f508516902370f0f3bb09200d60d7a6d6f204e422f786e4638"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-fixtures-01/result.json",
+      "sha256": "b7cc280bf400776d0850ae0732e47e2030658105de29d5943eb45d08424ea422"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-fixtures.json",
+      "sha256": "0c76df873c66c5c16e63da358697ab1e9c685380fae1297cbba562d6516d458d"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-lookup-c6947031a814.png",
+      "sha256": "3f0d46e33b1bd1d0e120f8845ad53d9f46579a1e572e73c9fe3eb5d61d481181"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-saved-list-c6947031a814.png",
+      "sha256": "49abc8dac351a0e80194fccde4acbf19074d6473bdaa5de96234600c2a8bb1e5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-two-models-c6947031a814.png",
+      "sha256": "f1923a5c07db2cd39d9c2d25bfeb9eb1c9056dbbb8ff06d0a8060603286a6338"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/result.json",
+      "sha256": "3de6add636fcb14351442bbe2b768dd1e6473c905519bf32ab520cae74694e99"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/application-ready.json",
+      "sha256": "1bd1c6bf45a486353feb4bf5c3592a60b6e1914f1ff97aa457a0872b149629a0"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/cleanup.json",
+      "sha256": "904c17ea23949b94664b49a9064c1b4f0c3afdaae05322b77471d3eaf5325419"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/identities-created.json",
+      "sha256": "73c7872f24d9b76f137c675fe44940fec4843ed13e011d6556a51211aab4eada"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/preservation-after.json",
+      "sha256": "7989137871d840a4955c82ff5ce2da44eeb7deb6593162d70b4f670ce8ac5cea"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/preservation-before.json",
+      "sha256": "2992e1410ec1d9f280634e554f641ae4ef33ae36f9f759c11218cbf91c44e162"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/resources-created.json",
+      "sha256": "63baaa3c1778bdb118ab93b700f7c0adb442d8ef3662722fe7a67c06a544dadb"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/reuse-basis.json",
+      "sha256": "3399bf49cd2d8d60958faa4af33a4a1bf0d191d6a4d67f5bf021897b843c74be"
+    }
+  ],
+  "imagesNine": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-in-form.png",
+      "sha256": "fc0a5eaa50982a3e0249e5d311bbc999a4fedd1923e7b93b618c3dbfa3d6f6f5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-order-form.png",
+      "sha256": "39e1ec8f2df50d1b726da84d7ed7a57d3ffe948feea043732c0a6aa925d24060"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-return-form.png",
+      "sha256": "2a5f3265cc1bf456d099ef1353f2ece86604aea650a06e64fdafc540602246a5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-in-form.png",
+      "sha256": "c5a2e96db890847215ddbf51c1e43a5cab67c3a84477754099500ba979c6844f"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-order-form.png",
+      "sha256": "97ef1405d19eb209c789ffae9311721921aca9185ed906d202d5ba604fa9a52f"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-return-form.png",
+      "sha256": "908cb2005b1db1d006dcf2b9a4523539afe8976a1236381cd7580a68a28084d8"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-lookup-c6947031a814.png",
+      "sha256": "3f0d46e33b1bd1d0e120f8845ad53d9f46579a1e572e73c9fe3eb5d61d481181"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-saved-list-c6947031a814.png",
+      "sha256": "49abc8dac351a0e80194fccde4acbf19074d6473bdaa5de96234600c2a8bb1e5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-two-models-c6947031a814.png",
+      "sha256": "f1923a5c07db2cd39d9c2d25bfeb9eb1c9056dbbb8ff06d0a8060603286a6338"
+    }
+  ],
+  "A162SameBills": {
+    "orderNo": "CGDD000001",
+    "inNo": "CGRK000001",
+    "returnNo": "CGTH000001"
+  },
+  "A168SameBill": "SCJH000001",
+  "A196ManualCheckpoints": [
+    {
+      "phase": "WAREHOUSE_INITIAL_LOGIN",
+      "completedAt": "2026-10-09T15:05:37.752Z"
+    },
+    {
+      "phase": "OWN_PASSWORD_CHANGE",
+      "completedAt": "2026-10-09T15:06:07.006Z"
+    },
+    {
+      "phase": "CHANGED_PASSWORD_LOGIN",
+      "completedAt": "2026-10-09T15:06:25.631Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "completedAt": "2026-10-09T15:06:44.846Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "completedAt": "2026-10-09T15:22:02.124Z"
+    },
+    {
+      "phase": "RESET_PASSWORD_LOGIN",
+      "completedAt": "2026-10-09T15:22:09.667Z"
+    }
+  ],
+  "A196PasswordsAutomaticallyReadFilledOrSubmitted": false,
+  "oldCandidateScripts": [
+    {
+      "script": "scripts/a162-purchase-publication-regression.mjs",
+      "mainSha256": "e6b7dda42b3dbd9dfa9421260cb34cb054ba24400742b8a9b1b95bfe85ae8808",
+      "earlierCandidateSha256": "ea402fcdf824d659ebcdcef61fa1951585b46152c13076e1b9189553a932f501",
+      "candidateRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project",
+      "syncedThisRound": false,
+      "newRuntimePassForThisEntry": false,
+      "state": "PENDING_SEPARATE_SCRIPT_SYNC_AND_APPLICABILITY_DECISION"
+    },
+    {
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "mainSha256": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316",
+      "earlierCandidateSha256": "67e8a8811b71e0a65156983bc786f5345a11a92f40057a3ac5d1afa7c6b623a5",
+      "candidateRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project",
+      "syncedThisRound": false,
+      "newRuntimePassForThisEntry": false,
+      "state": "PENDING_SEPARATE_SCRIPT_SYNC_AND_APPLICABILITY_DECISION"
+    },
+    {
+      "script": "scripts/regression-detached-spawn-ledger-contract.mjs",
+      "mainSha256": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a",
+      "earlierCandidateSha256": "e159cecd54479702696f218b54d8cb3f51fc4c7c90277a16f5d8278d0030dcf7",
+      "candidateRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project",
+      "syncedThisRound": false,
+      "newRuntimePassForThisEntry": false,
+      "state": "PENDING_SEPARATE_SCRIPT_SYNC_AND_APPLICABILITY_DECISION"
+    }
+  ],
+  "commits": 0,
+  "stagingChanges": 0,
+  "newFullRuns": 0,
+  "formalWrites": false,
+  "servicesRestarted": false,
+  "A224RuntimeStarted": false,
+  "A196ImagesFive": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/initial-login-ready.png",
+      "sha256": "1504c62beb89c45fd1399ae3574650d31f834a6a2f7efb7592cd8a909ce41ebd",
+      "passwordFieldsMasked": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/change-ready.png",
+      "sha256": "d3a69bd0f6f69ce89e9b6d4a29c059457e6ecdc9e728b4357df1a6d63876c33b",
+      "passwordFieldsMasked": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/changed-password-login.png",
+      "sha256": "a358c496e528734ee0041ccb56fd275cecb0644c0a5ecd661b07b69cb2a11d06",
+      "passwordFieldsMasked": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/reset-ready.png",
+      "sha256": "6cad032dece26a1e8ffd170aa656f5ff5b8e6af8c604377b17a6d74e94f368c0",
+      "passwordFieldsMasked": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/reset-password-login.png",
+      "sha256": "a358c496e528734ee0041ccb56fd275cecb0644c0a5ecd661b07b69cb2a11d06",
+      "passwordFieldsMasked": true
+    }
+  ],
+  "guardHistoricalDirect": {
+    "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/assets/A220-R20/final-01/source/direct-contracts-result-01.json",
+    "sha256": "132266f2c0f4b18c548808c8c95f0c935804bd3954a46cf7b73b062d8fe30c37",
+    "fiveCurrentSourcePinsMatch": true,
+    "runtimeIsHistorical": true,
+    "mainStandaloneLedgerPassClaimed": false
+  },
+  "historicalReusePins": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a196/eb86ca39ea2bef9f/result.json",
+      "sha256": "15d37ed04874f9d529446c1069d78e33153064770b65495e2aae4d0d69484e94"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/assets/A220-R18/failed-02/selected/frozen-plan.json",
+      "sha256": "f9bc23af429caea3e1172c086665e02febb958b66873b89c11e92554692fac24"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/assets/A220-R18/final-03/review/final-coverage-adoption-review.md",
+      "sha256": "945a512c4ebdae058cf244fee0e5adbb5ad32b4f29606f1e08a38758d70b8ca9"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/assets/A220-R20/final-01/review/role-business-visual.md",
+      "sha256": "044e2a70c3a3fe023b7b4c9b48646e32d5b28e6a5dafbccf1924057305e521d9"
+    }
+  ],
+  "historicalFailuresPreserved": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-direct-result-failed-01.json",
+      "sha256": "f631017c44e7655b55348abad820dd163977eed86adff707c2d25df9dda72631"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-direct-result-diagnostic-02.json",
+      "sha256": "78389e1678ac64844501149dbdcabc0ad7eb30d720c4da8a2550d8a5513176a1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-api-01/result.json",
+      "sha256": "689e336f54f9205b283d6d16aa68177ef12d2d7c02b552d6e546194863392ade"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/manual-result-attempt-01-interrupted.json",
+      "sha256": "5dcba1c2b92fc4b3988da8976662eb61c0a35428f9a02ab9257b4527229a6b2b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/browser-lifetime-retained-before-recovery.json",
+      "sha256": "545e548ad79d0ae5d91c795129a9b4df68e9a5dac352f663128346a14ee79e86"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/reset-login-diagnostic.json",
+      "sha256": "594583800d50318f845d8a3f782d0a3bd8ba6f8f9acf9eba047eb7d8c92ec1d3"
+    }
+  ],
+  "livingReceiptChange": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/REMAINING-RESULT.json",
+    "beforeBackup": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-reconciliation-20261009-01/REMAINING-RESULT.before.json",
+    "beforeSha256": "8e7e1318628ce6b2f2f4da3da7a6813fd97311f2c208e186196912accd5ea373",
+    "afterSha256": "577d267d58090150ab1fb43dd1031e893e048a0d52caa6d9ece5edb7fb6ab895",
+    "changes": [
+      "changedLifecycle old pending wording",
+      "self-reset suspected only",
+      "formal closure remains pending and evidence references"
+    ]
+  }
+}

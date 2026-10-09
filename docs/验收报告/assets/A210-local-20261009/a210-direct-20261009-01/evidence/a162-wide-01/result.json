@@ -1,0 +1,221 @@
+{
+  "runId": "c6947031a8144c4ab72cd1714585d815",
+  "mode": "a162-wide",
+  "attempt": "01",
+  "startedAt": "2026-10-09T12:50:49.806Z",
+  "apiBase": "http://127.0.0.1:18241",
+  "frontendUrl": "http://127.0.0.1:15241",
+  "headed": true,
+  "ok": true,
+  "requests": [],
+  "assertions": [
+    "A162 browser uses current-run fixture",
+    "real browser ADMIN session bound",
+    "purchase-order-form-list exact query must return 200",
+    "purchase-order-form-list exact query body must complete",
+    "purchase-order-form-list response must include this run's bill",
+    "loaded bill visible at screenshot",
+    "purchase-in-form-list exact query must return 200",
+    "purchase-in-form-list exact query body must complete",
+    "purchase-in-form-list response must include this run's bill",
+    "loaded bill visible at screenshot",
+    "purchase-return-form-list exact query must return 200",
+    "purchase-return-form-list exact query body must complete",
+    "purchase-return-form-list response must include this run's bill",
+    "loaded bill visible at screenshot",
+    "owned browser logout"
+  ],
+  "screenshots": [
+    {
+      "name": "purchase-order-form.png",
+      "sha256": "97ef1405d19eb209c789ffae9311721921aca9185ed906d202d5ba604fa9a52f",
+      "capturedAt": "2026-10-09T12:50:53.132Z"
+    },
+    {
+      "name": "purchase-in-form.png",
+      "sha256": "c5a2e96db890847215ddbf51c1e43a5cab67c3a84477754099500ba979c6844f",
+      "capturedAt": "2026-10-09T12:50:54.185Z"
+    },
+    {
+      "name": "purchase-return-form.png",
+      "sha256": "908cb2005b1db1d006dcf2b9a4523539afe8976a1236381cd7580a68a28084d8",
+      "capturedAt": "2026-10-09T12:50:55.212Z"
+    }
+  ],
+  "scope": "New direct targeted proof only; original formal entry, suite/full, A196 and ledger not run",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "cases": [
+    {
+      "id": "purchase-order-form",
+      "billNo": "CGDD000001",
+      "session": {
+        "username": "a210_c6947031a8_admin",
+        "roleCode": "ADMIN",
+        "accountSetCode": "BLD-TEST",
+        "schemaName": "public"
+      },
+      "listQuery": {
+        "method": "GET",
+        "pathname": "/api/lists/purchase-order-form-list",
+        "keyword": "CGDD000001",
+        "status": 200,
+        "body": {
+          "page": 1,
+          "pageSize": 200,
+          "view": "header",
+          "sortField": "",
+          "sortOrder": "asc",
+          "scope": "current",
+          "total": 1,
+          "rows": [
+            {
+              "id": "9b80fef4-0891-4892-98a5-4f4b2260e2e0",
+              "billNo": "CGDD000001",
+              "pendingTodo": "false",
+              "supplierCode": "GYS-001",
+              "supplier": "广州钢材供应商",
+              "billDate": "2026-06-30",
+              "currency": "CNY",
+              "status": "已审核",
+              "inStatus": "全部入库",
+              "closeStatus": "OPEN",
+              "frozenStatus": "NORMAL",
+              "qty": "2",
+              "receivedQty": "2",
+              "remainingQty": "0",
+              "grossReceivedQty": "2",
+              "returnedQty": "0",
+              "netReceivedQty": "2",
+              "pendingReviewQty": "0",
+              "amount": "14.00",
+              "priceTaxTotal": "15.82",
+              "owner": "A162采购闭环",
+              "auditStatus": "已审核",
+              "closeStatusLabel": "未关闭",
+              "frozenStatusLabel": "未冻结",
+              "voidStatus": "未作废"
+            }
+          ]
+        }
+      },
+      "screenshot": {
+        "name": "purchase-order-form.png",
+        "sha256": "97ef1405d19eb209c789ffae9311721921aca9185ed906d202d5ba604fa9a52f",
+        "capturedAt": "2026-10-09T12:50:53.132Z"
+      },
+      "visibleRow": true,
+      "loadingHidden": true
+    },
+    {
+      "id": "purchase-in-form",
+      "billNo": "CGRK000001",
+      "session": {
+        "username": "a210_c6947031a8_admin",
+        "roleCode": "ADMIN",
+        "accountSetCode": "BLD-TEST",
+        "schemaName": "public"
+      },
+      "listQuery": {
+        "method": "GET",
+        "pathname": "/api/lists/purchase-in-form-list",
+        "keyword": "CGRK000001",
+        "status": 200,
+        "body": {
+          "page": 1,
+          "pageSize": 200,
+          "view": "header",
+          "sortField": "",
+          "sortOrder": "asc",
+          "scope": "current",
+          "total": 1,
+          "rows": [
+            {
+              "id": "495916df-b4e4-4ce0-a094-3391dfdcd6fd",
+              "billNo": "CGRK000001",
+              "supplierCode": "GYS-001",
+              "supplier": "广州钢材供应商",
+              "billDate": "2026-06-30",
+              "currency": "CNY",
+              "status": "已审核",
+              "qty": "2",
+              "amount": "14.00",
+              "priceTaxTotal": "15.82",
+              "sourceBillNo": "CGDD000001",
+              "warehouse": "冲压区材料仓",
+              "auditStatus": "已审核",
+              "closeStatusLabel": "未关闭",
+              "frozenStatusLabel": "未冻结",
+              "voidStatus": "未作废"
+            }
+          ]
+        }
+      },
+      "screenshot": {
+        "name": "purchase-in-form.png",
+        "sha256": "c5a2e96db890847215ddbf51c1e43a5cab67c3a84477754099500ba979c6844f",
+        "capturedAt": "2026-10-09T12:50:54.185Z"
+      },
+      "visibleRow": true,
+      "loadingHidden": true
+    },
+    {
+      "id": "purchase-return-form",
+      "billNo": "CGTH000001",
+      "session": {
+        "username": "a210_c6947031a8_admin",
+        "roleCode": "ADMIN",
+        "accountSetCode": "BLD-TEST",
+        "schemaName": "public"
+      },
+      "listQuery": {
+        "method": "GET",
+        "pathname": "/api/lists/purchase-return-form-list",
+        "keyword": "CGTH000001",
+        "status": 200,
+        "body": {
+          "page": 1,
+          "pageSize": 200,
+          "view": "header",
+          "sortField": "",
+          "sortOrder": "asc",
+          "scope": "current",
+          "total": 1,
+          "rows": [
+            {
+              "id": "1535be5e-caef-4b21-afca-93a4bcb878a7",
+              "billNo": "CGTH000001",
+              "supplierCode": "GYS-001",
+              "supplier": "广州钢材供应商",
+              "billDate": "2026-06-30",
+              "status": "草稿",
+              "closeStatus": "OPEN",
+              "frozenStatus": "NORMAL",
+              "qty": "1",
+              "amount": "7.00",
+              "priceTaxTotal": "7.91",
+              "sourceBillNo": "CGRK000001",
+              "warehouse": "冲压区材料仓",
+              "remark": "A162-c6947031a814",
+              "owner": "A162采购闭环",
+              "auditStatus": "未审核",
+              "closeStatusLabel": "未关闭",
+              "frozenStatusLabel": "未冻结",
+              "voidStatus": "未作废"
+            }
+          ]
+        }
+      },
+      "screenshot": {
+        "name": "purchase-return-form.png",
+        "sha256": "908cb2005b1db1d006dcf2b9a4523539afe8976a1236381cd7580a68a28084d8",
+        "capturedAt": "2026-10-09T12:50:55.212Z"
+      },
+      "visibleRow": true,
+      "loadingHidden": true
+    }
+  ],
+  "finishedAt": "2026-10-09T12:50:55.390Z"
+}

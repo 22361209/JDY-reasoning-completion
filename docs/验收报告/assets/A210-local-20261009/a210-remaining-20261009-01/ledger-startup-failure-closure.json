@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "status": "EMPTY_FAILED_LEDGER_DIRECTORIES_REMOVED_AFTER_VERIFIED_CLOSURE",
+  "proofs": [
+    {
+      "directory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-direct-owned-W3i5gY",
+      "sealed": true,
+      "partial": false,
+      "members": [],
+      "safeSummary": {
+        "available": true,
+        "bytes": 715,
+        "sha256": "1e417729f27519093a5317aca2f7d673d11d7f78c8870f1dcb71aafc1e60aeab",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 0,
+          "spawned": 0,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "childNeverStartedWatchdog": true,
+      "removedAfterSafeClosure": true
+    },
+    {
+      "directory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-direct-owned-rd8rmQ",
+      "sealed": true,
+      "partial": false,
+      "members": [],
+      "safeSummary": {
+        "available": true,
+        "bytes": 715,
+        "sha256": "f9b6ed4703a8f56b2143153e3877437f07324482ce5f49083ed09e3df32b81c5",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 0,
+          "spawned": 0,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "childNeverStartedWatchdog": true,
+      "removedAfterSafeClosure": true
+    }
+  ],
+  "historicalFailureReportsPreserved": true
+}

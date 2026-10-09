@@ -1,0 +1,51 @@
+{
+  "recordedAt": "2026-10-09T15:18:33.283127+00:00",
+  "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+  "status": "RESET_NOT_COMPLETED_MANUAL_TARGET_CORRECTION_REQUIRED",
+  "confirmedFacts": {
+    "successfulResetEvents": 0,
+    "resetRequestsObserved": [
+      {
+        "phase": "ADMIN_PASSWORD_RESET",
+        "pathname": "/api/system/managed-users/a196_bdfa5ffa9b_admin/password",
+        "method": "PUT",
+        "status": 400,
+        "at": "2026-10-09T15:08:23.054Z"
+      },
+      {
+        "phase": "ADMIN_PASSWORD_RESET",
+        "pathname": "/api/system/managed-users/a196_bdfa5ffa9b_admin/password",
+        "method": "PUT",
+        "status": 401,
+        "at": "2026-10-09T15:08:31.847Z"
+      },
+      {
+        "phase": "ADMIN_PASSWORD_RESET",
+        "pathname": "/api/system/managed-users/a196_bdfa5ffa9b_admin/password",
+        "method": "PUT",
+        "status": 401,
+        "at": "2026-10-09T15:11:21.895Z"
+      }
+    ],
+    "twoUserStateReceipt": "reset-login-diagnostic-users.json",
+    "adminGeneration": 0,
+    "warehouseGeneration": 1,
+    "bothUsersEnabledAndNotLocked": true
+  },
+  "conclusion": "No successful password reset is recorded; login with an uncommitted reset password cannot be expected to succeed. Expected target is warehouse; all recorded reset attempts target admin. Do not infer actual password text or blame input.",
+  "sourceFinding": {
+    "status": "CONFIRMED_REACHABLE_EXISTING_SELF_RESET_DEFECT_NOT_RUNTIME_ATTRIBUTED",
+    "controller": "backend/src/main/java/com/jdy/erp/system/api/UserManagementController.java:360",
+    "session": "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java:69",
+    "path": "Reset updates target credential/generation and clears token, then calls currentUsername in same transaction. For same current ADMIN, generation check can invalidate session and throw401; DB rolls back while session invalidation is outside DB transaction.",
+    "first400Cause": "Not established; may be password policy rejection",
+    "actual401Cause": "Not definitively established from status-only trace/audit; no backend exception stack marker available",
+    "independentReadOnlySourceReview": "Accepted with runtime attribution limitation"
+  },
+  "safeRecovery": "User manually logs in ADMIN using its prior initial credential, opens user management and selects a196_bdfa5ffa9b_warehouse, manually resets it, then manually logs in warehouse with the accepted reset password",
+  "passwordsOrHashesRead": false,
+  "newCredentialsOrEnvironmentCreated": false,
+  "formalWrites": false,
+  "A210Closed": false,
+  "A224Started": false
+}

@@ -1,0 +1,729 @@
+{
+  "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+  "observerPid": 67249,
+  "startedAt": "2026-10-09T15:04:47.829Z",
+  "ok": true,
+  "manualOnly": true,
+  "passwordInputRead": false,
+  "passwordSubmissionAutomated": false,
+  "traceHarVideo": false,
+  "checkpoints": [
+    {
+      "phase": "WAREHOUSE_INITIAL_LOGIN",
+      "instruction": "请在这个测试窗口手工输入本机初始口令并点击登录。",
+      "openedAt": "2026-10-09T15:04:49.497Z",
+      "completedAt": "2026-10-09T15:05:37.752Z",
+      "session": {
+        "username": "a196_bdfa5ffa9b_warehouse",
+        "roleCode": "WAREHOUSE",
+        "accountSetCode": "BLD-TEST",
+        "schemaName": "public"
+      }
+    },
+    {
+      "phase": "OWN_PASSWORD_CHANGE",
+      "instruction": "已停在修改密码页。请您填写当前密码、新密码和确认密码，再手工点击保存。不要把密码发到聊天。",
+      "openedAt": "2026-10-09T15:05:38.546Z",
+      "completedAt": "2026-10-09T15:06:07.006Z"
+    },
+    {
+      "phase": "CHANGED_PASSWORD_LOGIN",
+      "instruction": "改密已成功。请您手工输入刚设置的新密码并点击登录。",
+      "openedAt": "2026-10-09T15:06:07.699Z",
+      "completedAt": "2026-10-09T15:06:25.631Z",
+      "session": {
+        "username": "a196_bdfa5ffa9b_warehouse",
+        "roleCode": "WAREHOUSE",
+        "accountSetCode": "BLD-TEST",
+        "schemaName": "public"
+      }
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "instruction": "请在新开的管理员测试窗口手工输入本机 ADMIN 初始口令并点击登录。",
+      "openedAt": "2026-10-09T15:06:26.474Z",
+      "completedAt": "2026-10-09T15:06:44.846Z",
+      "session": {
+        "username": "a196_bdfa5ffa9b_admin",
+        "roleCode": "ADMIN",
+        "accountSetCode": "BLD-TEST",
+        "schemaName": "public"
+      }
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "instruction": "已选中本轮普通测试用户，停在管理员重置页。请您填写新的重置密码并手工点击“重置密码”。",
+      "openedAt": "2026-10-09T15:06:45.721Z",
+      "completedAt": "2026-10-09T15:22:02.124Z"
+    },
+    {
+      "phase": "RESET_PASSWORD_LOGIN",
+      "instruction": "管理员重置已成功。请回到普通用户测试窗口，手工输入重置后的新密码并点击登录。",
+      "openedAt": "2026-10-09T15:22:02.841Z",
+      "completedAt": "2026-10-09T15:22:09.667Z",
+      "session": {
+        "username": "a196_bdfa5ffa9b_warehouse",
+        "roleCode": "WAREHOUSE",
+        "accountSetCode": "BLD-TEST",
+        "schemaName": "public"
+      }
+    },
+    {
+      "phase": "COMPLETE",
+      "instruction": "本轮人工改密、重置与两次新密码登录均已观察完成。测试窗口将关闭，随后清理本轮资源。",
+      "openedAt": "2026-10-09T15:22:09.942Z"
+    }
+  ],
+  "requests": [
+    {
+      "pathname": "/api/system/session",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:04:48.907Z"
+    },
+    {
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:04:48.916Z"
+    },
+    {
+      "phase": "WAREHOUSE_INITIAL_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:05:12.218Z"
+    },
+    {
+      "phase": "WAREHOUSE_INITIAL_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:05:13.543Z"
+    },
+    {
+      "phase": "WAREHOUSE_INITIAL_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:05:19.770Z"
+    },
+    {
+      "phase": "WAREHOUSE_INITIAL_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 200,
+      "at": "2026-10-09T15:05:37.702Z"
+    },
+    {
+      "phase": "WAREHOUSE_INITIAL_LOGIN",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:05:37.717Z"
+    },
+    {
+      "phase": "OWN_PASSWORD_CHANGE",
+      "pathname": "/api/system/password",
+      "method": "PUT",
+      "status": 200,
+      "at": "2026-10-09T15:06:06.573Z"
+    },
+    {
+      "phase": "OWN_PASSWORD_CHANGE",
+      "pathname": "/api/system/logout",
+      "method": "POST",
+      "status": 200,
+      "at": "2026-10-09T15:06:06.584Z"
+    },
+    {
+      "phase": "OWN_PASSWORD_CHANGE",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:06.592Z"
+    },
+    {
+      "phase": "OWN_PASSWORD_CHANGE",
+      "pathname": "/api/system/session",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:07.155Z"
+    },
+    {
+      "phase": "OWN_PASSWORD_CHANGE",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:07.160Z"
+    },
+    {
+      "phase": "CHANGED_PASSWORD_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:06:18.228Z"
+    },
+    {
+      "phase": "CHANGED_PASSWORD_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 200,
+      "at": "2026-10-09T15:06:25.589Z"
+    },
+    {
+      "phase": "CHANGED_PASSWORD_LOGIN",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:25.605Z"
+    },
+    {
+      "phase": "CHANGED_PASSWORD_LOGIN",
+      "pathname": "/api/system/session",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:25.911Z"
+    },
+    {
+      "phase": "CHANGED_PASSWORD_LOGIN",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:25.924Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:06:34.553Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:06:36.270Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 200,
+      "at": "2026-10-09T15:06:44.787Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:44.804Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/lists/production-task-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:44.845Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/lists/sales-order-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:44.846Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/lists/purchase-order-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:44.850Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/system/notification-outbox",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:44.908Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/system/managed-users",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:44.913Z"
+    },
+    {
+      "phase": "ADMIN_INITIAL_LOGIN",
+      "pathname": "/api/system/current-account-employee-links",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:06:44.914Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/sales-order-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:07:23.672Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/production-task-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:07:23.678Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/purchase-order-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:07:23.679Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/notification-outbox",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:07:24.686Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:07:24.689Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/current-account-employee-links",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:07:24.694Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users/a196_bdfa5ffa9b_admin/password",
+      "method": "PUT",
+      "status": 400,
+      "at": "2026-10-09T15:08:23.054Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users/a196_bdfa5ffa9b_admin/password",
+      "method": "PUT",
+      "status": 401,
+      "at": "2026-10-09T15:08:31.847Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:08:31.858Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:08:41.958Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:08:46.630Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:08:52.042Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:08:59.283Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:09:05.663Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 200,
+      "at": "2026-10-09T15:09:13.058Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:09:13.071Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/sales-order-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:09:13.101Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/production-task-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:09:13.101Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/purchase-order-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:09:13.106Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/security-settings",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:09:18.843Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/documents/print-templates",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:10:36.522Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/notification-outbox",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:10:44.303Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:10:44.311Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/current-account-employee-links",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:10:44.315Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/backup-location",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:10:47.752Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/account-sets/current/backups",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:10:47.756Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/account-sets/current/inventory-activation",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:10:47.768Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/account-sets/manage",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:10:47.779Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/security-settings",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:11:05.103Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/notification-outbox",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:11:06.709Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:11:06.711Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/current-account-employee-links",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:11:06.722Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users/a196_bdfa5ffa9b_admin/password",
+      "method": "PUT",
+      "status": 401,
+      "at": "2026-10-09T15:11:21.895Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:11:21.907Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:11:27.730Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 401,
+      "at": "2026-10-09T15:11:29.376Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 200,
+      "at": "2026-10-09T15:21:42.836Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:21:42.851Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/purchase-order-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:21:42.902Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/production-task-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:21:42.905Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/lists/sales-order-form-list",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:21:42.907Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/notification-outbox",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:21:46.527Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:21:46.528Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/current-account-employee-links",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:21:46.534Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users/a196_bdfa5ffa9b_warehouse/password",
+      "method": "PUT",
+      "status": 200,
+      "at": "2026-10-09T15:22:01.388Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/managed-users",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:22:02.165Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/current-account-employee-links",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:22:02.167Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/notification-outbox",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:22:02.189Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/session",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:22:02.296Z"
+    },
+    {
+      "phase": "ADMIN_PASSWORD_RESET",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:22:02.302Z"
+    },
+    {
+      "phase": "RESET_PASSWORD_LOGIN",
+      "pathname": "/api/system/login",
+      "method": "POST",
+      "status": 200,
+      "at": "2026-10-09T15:22:09.626Z"
+    },
+    {
+      "phase": "RESET_PASSWORD_LOGIN",
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T15:22:09.643Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "initial-login-ready.png",
+      "sha256": "1504c62beb89c45fd1399ae3574650d31f834a6a2f7efb7592cd8a909ce41ebd",
+      "at": "2026-10-09T15:04:49.558Z"
+    },
+    {
+      "name": "change-ready.png",
+      "sha256": "d3a69bd0f6f69ce89e9b6d4a29c059457e6ecdc9e728b4357df1a6d63876c33b",
+      "at": "2026-10-09T15:05:38.546Z"
+    },
+    {
+      "name": "changed-password-login.png",
+      "sha256": "a358c496e528734ee0041ccb56fd275cecb0644c0a5ecd661b07b69cb2a11d06",
+      "at": "2026-10-09T15:06:25.675Z"
+    },
+    {
+      "name": "reset-ready.png",
+      "sha256": "6cad032dece26a1e8ffd170aa656f5ff5b8e6af8c604377b17a6d74e94f368c0",
+      "at": "2026-10-09T15:06:45.721Z"
+    },
+    {
+      "name": "reset-password-login.png",
+      "sha256": "a358c496e528734ee0041ccb56fd275cecb0644c0a5ecd661b07b69cb2a11d06",
+      "at": "2026-10-09T15:22:09.702Z"
+    }
+  ],
+  "phase": "COMPLETE",
+  "assertions": [
+    "Manual login bound to expected identity/role/account set",
+    "Manual change response complete",
+    "Protected request rejected after own change and automatic logout",
+    "Manual login bound to expected identity/role/account set",
+    "Manual login bound to expected identity/role/account set",
+    "Manual ADMIN reset response complete",
+    "Existing ordinary browser protected request rejected after ADMIN reset",
+    "Manual login bound to expected identity/role/account set"
+  ],
+  "baseline": {
+    "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+    "phase": "baseline",
+    "secureHashFormat": true,
+    "enabled": true,
+    "generation": 0,
+    "observedAt": "2026-10-09T15:05:38.472965+00:00",
+    "plaintextNewPasswordRead": false
+  },
+  "changed": {
+    "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+    "phase": "changed",
+    "secureHashFormat": true,
+    "enabled": true,
+    "generation": 1,
+    "observedAt": "2026-10-09T15:06:06.996062+00:00",
+    "plaintextNewPasswordRead": false,
+    "rolesAndGrantsPreserved": true,
+    "hashChanged": true,
+    "generationAdvancedExactlyOne": true,
+    "activeTokenCleared": true,
+    "accountScopesCleared": true
+  },
+  "beforeReset": {
+    "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+    "phase": "before-reset",
+    "secureHashFormat": true,
+    "enabled": true,
+    "generation": 1,
+    "observedAt": "2026-10-09T15:06:45.660786+00:00",
+    "plaintextNewPasswordRead": false,
+    "rolesAndGrantsPreserved": true
+  },
+  "reset": {
+    "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+    "phase": "reset",
+    "secureHashFormat": true,
+    "enabled": true,
+    "generation": 2,
+    "observedAt": "2026-10-09T15:22:02.100123+00:00",
+    "plaintextNewPasswordRead": false,
+    "rolesAndGrantsPreserved": true,
+    "hashChanged": true,
+    "generationAdvancedExactlyOne": true,
+    "activeTokenCleared": true,
+    "accountScopesCleared": true
+  },
+  "final": {
+    "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+    "phase": "final",
+    "secureHashFormat": true,
+    "enabled": true,
+    "generation": 2,
+    "observedAt": "2026-10-09T15:22:09.934556+00:00",
+    "plaintextNewPasswordRead": false,
+    "rolesAndGrantsPreserved": true
+  },
+  "contextsClosed": true,
+  "browserPhysicalClosed": true,
+  "aborted": false,
+  "finishedAt": "2026-10-09T15:22:10.126Z"
+}

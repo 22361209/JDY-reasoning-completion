@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "scope": "direct detached ledger contract",
+  "errorKind": "Error",
+  "errorMessage": "regression Docker watchdog acknowledgement frame is invalid",
+  "ownedWatchdogProofs": [],
+  "secretDirRetained": true
+}

@@ -1,0 +1,361 @@
+{
+  "status": "ACCEPTED_PUBLIC_ARCHIVE",
+  "authorization": "Original user approved four per-package local commits and listed evidence archive",
+  "archiveOnlyNotRunnableDrivers": true,
+  "currentProductOrRuntimeChanged": false,
+  "historicalReceiptStatusFieldsPreserved": true,
+  "privateFilesIncluded": false,
+  "files": [
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-reconciliation-20261009-01/CUMULATIVE-MAPPING.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-reconciliation-20261009-01/CUMULATIVE-MAPPING.json",
+      "sha256": "14b47c29be89e73e55c7f98ea7006945915170d35f422d69807b22a9806b4b9f"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-reconciliation-20261009-01/EVIDENCE-MANIFEST.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-reconciliation-20261009-01/EVIDENCE-MANIFEST.json",
+      "sha256": "a985a87933f087deac5e9ee13716754a0f9dd22198fcbfb3ff7f34b55b23134e"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-reconciliation-20261009-01/TESTED-SOURCE-ROSTER.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-reconciliation-20261009-01/TESTED-SOURCE-ROSTER.json",
+      "sha256": "58e686b79953ec9c155541354c9f6b06d69cb9d01a67b9596a349d61d1ec975f"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-reconciliation-20261009-01/FINAL-REVIEW.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-reconciliation-20261009-01/FINAL-REVIEW.json",
+      "sha256": "835d59ac4332a646e4b85bdd2fd030558a05ce63c9542388a71f56d89febd91b"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/runtime.py",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/runtime.py",
+      "sha256": "8c7e64bc019f8f13fcbcbc4adbb94af4a5dc752570bac64a9020aef61a95cf90"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/acceptance.mjs",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/acceptance.mjs",
+      "sha256": "0d3e9c1486034cb673af65f3983a3f9c0d9cee667142e848182c228e04efd031"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-fixture-contract.mjs",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/ledger-fixture-contract.mjs",
+      "sha256": "a72b1ad2d8bcc666d2d12d5bfc7e9b6ddf51d03bad2022e12af684037f99c80a"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/runtime.py",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/runtime.py",
+      "sha256": "43b0dd0b8abe9ffb6b639b07669ae6c62957aaed10e720648c5285291053d348"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/observer.mjs",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/observer.mjs",
+      "sha256": "1784e718c6eba0dad75e43eebba69a3ce3179da3f46d0b6ee4c4582bdb1b8cb9"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/persistent-browser.py",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/persistent-browser.py",
+      "sha256": "afbd06fd7c2b0a3bbccf461316835ed603a6b15ba22284d5358d525bf665a970"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/RESULT.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/RESULT.json",
+      "sha256": "9eeb4098baa13a2ae9e20dc0ecdb01ea8a95a9c4e002a5b188a77038c0c8e3d3"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/REVIEW.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/REVIEW.json",
+      "sha256": "db7791b73e68ed8ac7e4df50ee57f641b5168607aa54786ee1b05703e5764bdf"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-api-01/result.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-api-01/result.json",
+      "sha256": "689e336f54f9205b283d6d16aa68177ef12d2d7c02b552d6e546194863392ade"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-business-01/result.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-business-01/result.json",
+      "sha256": "3c93233f208180f8b09333eccf0cab5de1142d70b75fa2d3011c03581438ae71"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/result.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-narrow-01/result.json",
+      "sha256": "4ead9c0f8d1e4060d25d257ef99d8858c5ae7d7e041aff27fd15412f36250c3d"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/result.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-wide-01/result.json",
+      "sha256": "a670fb8aff6747f508516902370f0f3bb09200d60d7a6d6f204e422f786e4638"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/result.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a168-ui-01/result.json",
+      "sha256": "3de6add636fcb14351442bbe2b768dd1e6473c905519bf32ab520cae74694e99"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/cleanup.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/cleanup.json",
+      "sha256": "904c17ea23949b94664b49a9064c1b4f0c3afdaae05322b77471d3eaf5325419"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-in-form.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-in-form.png",
+      "sha256": "fc0a5eaa50982a3e0249e5d311bbc999a4fedd1923e7b93b618c3dbfa3d6f6f5"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-order-form.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-order-form.png",
+      "sha256": "39e1ec8f2df50d1b726da84d7ed7a57d3ffe948feea043732c0a6aa925d24060"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-return-form.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-narrow-01/purchase-return-form.png",
+      "sha256": "2a5f3265cc1bf456d099ef1353f2ece86604aea650a06e64fdafc540602246a5"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-in-form.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-wide-01/purchase-in-form.png",
+      "sha256": "c5a2e96db890847215ddbf51c1e43a5cab67c3a84477754099500ba979c6844f"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-order-form.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-wide-01/purchase-order-form.png",
+      "sha256": "97ef1405d19eb209c789ffae9311721921aca9185ed906d202d5ba604fa9a52f"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a162-wide-01/purchase-return-form.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a162-wide-01/purchase-return-form.png",
+      "sha256": "908cb2005b1db1d006dcf2b9a4523539afe8976a1236381cd7580a68a28084d8"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-lookup-c6947031a814.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-lookup-c6947031a814.png",
+      "sha256": "3f0d46e33b1bd1d0e120f8845ad53d9f46579a1e572e73c9fe3eb5d61d481181"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-saved-list-c6947031a814.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-saved-list-c6947031a814.png",
+      "sha256": "49abc8dac351a0e80194fccde4acbf19074d6473bdaa5de96234600c2a8bb1e5"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-two-models-c6947031a814.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-direct-20261009-01/evidence/a168-ui-01/a168-production-plan-two-models-c6947031a814.png",
+      "sha256": "f1923a5c07db2cd39d9c2d25bfeb9eb1c9056dbbb8ff06d0a8060603286a6338"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-offline-result.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/ledger-offline-result.json",
+      "sha256": "c86bf2376af6893bf29b25cba7ca01ae216fc775c0b641b8fd53c9760220307f"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-fixture-result.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/ledger-fixture-result.json",
+      "sha256": "db3745dd8099cfdce8a355e18a65a44eb3bccd9b8a2f451b9531e53057c13879"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-fixture-binding.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/ledger-fixture-binding.json",
+      "sha256": "07cd704cd0a26e94647a5278a72d1a62abc5d109e409e74727366f41563e63df"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-fixture-provenance.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/ledger-fixture-provenance.json",
+      "sha256": "c319778d1211c2216b5df5738ee60de0f4e68013a944e3686af79791b205699e"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-startup-failure-closure.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/ledger-startup-failure-closure.json",
+      "sha256": "feeeda7a9c8a2f1a93bf613254314cb53aae8c8d9b2e06581788c10601b1dd59"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-direct-result-failed-01.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/ledger-direct-result-failed-01.json",
+      "sha256": "f631017c44e7655b55348abad820dd163977eed86adff707c2d25df9dda72631"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-direct-result-diagnostic-02.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/ledger-direct-result-diagnostic-02.json",
+      "sha256": "78389e1678ac64844501149dbdcabc0ad7eb30d720c4da8a2550d8a5513176a1"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/manual-result.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/manual-result.json",
+      "sha256": "4fcef71d4a649c04dc8713fc480520f68619c51ce6b460fea75cc4e4f7d4cad0"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/FINAL-REVIEW.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/FINAL-REVIEW.json",
+      "sha256": "bac0b273a9851498b8ccb2bf61f54fa99db7315066c86b26edfd3921080b0978"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/cleanup.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/cleanup.json",
+      "sha256": "926e86c686e9bc6a2f4c911ce39c3ab77447836281101c063ae24d1c0f287586"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/browser-closure-recovery.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/browser-closure-recovery.json",
+      "sha256": "c5713d3220d0988bc6c75717776462fd1e5bc7e4db4edad85b86d00ad0cdfafe"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/browser-lifetime-retained-before-recovery.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/browser-lifetime-retained-before-recovery.json",
+      "sha256": "545e548ad79d0ae5d91c795129a9b4df68e9a5dac352f663128346a14ee79e86"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/manual-result-attempt-01-interrupted.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/manual-result-attempt-01-interrupted.json",
+      "sha256": "5dcba1c2b92fc4b3988da8976662eb61c0a35428f9a02ab9257b4527229a6b2b"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/reset-login-diagnostic.json",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/reset-login-diagnostic.json",
+      "sha256": "594583800d50318f845d8a3f782d0a3bd8ba6f8f9acf9eba047eb7d8c92ec1d3"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/initial-login-ready.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/initial-login-ready.png",
+      "sha256": "1504c62beb89c45fd1399ae3574650d31f834a6a2f7efb7592cd8a909ce41ebd"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/change-ready.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/change-ready.png",
+      "sha256": "d3a69bd0f6f69ce89e9b6d4a29c059457e6ecdc9e728b4357df1a6d63876c33b"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/changed-password-login.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/changed-password-login.png",
+      "sha256": "a358c496e528734ee0041ccb56fd275cecb0644c0a5ecd661b07b69cb2a11d06"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/reset-ready.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/reset-ready.png",
+      "sha256": "6cad032dece26a1e8ffd170aa656f5ff5b8e6af8c604377b17a6d74e94f368c0"
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/a196-manual/evidence/reset-password-login.png",
+      "destination": "docs/验收报告/assets/A210-local-20261009/a210-remaining-20261009-01/a196-manual/evidence/reset-password-login.png",
+      "sha256": "a358c496e528734ee0041ccb56fd275cecb0644c0a5ecd661b07b69cb2a11d06"
+    }
+  ],
+  "acceptedPackageCommits": [
+    {
+      "task": "A221",
+      "commit": "d471a0fac8d106285ba68fceb4a7d817e7842a01",
+      "pathCount": 23,
+      "paths": [
+        "backend/src/main/java/com/jdy/erp/system/application/list/ListQuerySupport.java",
+        "backend/src/main/java/com/jdy/erp/system/application/list/PendingTodoQuery.java",
+        "backend/src/main/java/com/jdy/erp/system/application/list/SalesOrderListQueryAdapter.java",
+        "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+        "backend/src/test/java/com/jdy/erp/system/application/list/A221PendingTodoIntegrationTest.java",
+        "backend/src/test/java/com/jdy/erp/system/application/list/PendingTodoListQueryTest.java",
+        "config/regression-manifest.json",
+        "docs/09-交接清单.md",
+        "docs/12-当前批次验收清单.md",
+        "docs/13-列表API契约.md",
+        "docs/plans/a221-cloud-implementation.md",
+        "docs/plans/erp-delivery-remediation.md",
+        "frontend/src/app/App.vue",
+        "frontend/src/components/DataListPage.vue",
+        "frontend/src/components/list/useDataListDefinition.ts",
+        "frontend/src/components/list/useDataListSummary.ts",
+        "frontend/src/modules/shell/HomeFeatureSearch.vue",
+        "frontend/src/modules/shell/homeNavigation.ts",
+        "frontend/src/modules/shell/homePendingTodos.ts",
+        "frontend/src/modules/shell/useHomePendingTodos.ts",
+        "frontend/src/styles/base.css",
+        "scripts/a221-home-navigation-regression.mjs",
+        "scripts/a221-list-summary-regression.mjs"
+      ],
+      "perPackageBeforeAfterPinsMatched": true,
+      "stagedScopeExact": true,
+      "commitScopeExact": true,
+      "worktreeBytesPreserved": true
+    },
+    {
+      "task": "A222",
+      "commit": "a3223d3a870951a29e12be9722cefdd51b6ad454",
+      "pathCount": 32,
+      "paths": [
+        "backend/src/main/java/com/jdy/erp/system/application/list/ListStubStateGuard.java",
+        "backend/src/test/java/com/jdy/erp/system/api/BomListPermissionTest.java",
+        "config/feature-delivery-status.json",
+        "config/regression-manifest.json",
+        "docs/09-交接清单.md",
+        "docs/12-当前批次验收清单.md",
+        "docs/guides/delivery-entry-boundaries.md",
+        "docs/plans/a221-cloud-implementation.md",
+        "docs/plans/a222-cloud-implementation.md",
+        "docs/plans/a222-source-trace-correction.md",
+        "docs/plans/erp-delivery-remediation.md",
+        "frontend/src/app/App.vue",
+        "frontend/src/app/deliveryEntryPolicy.generated.ts",
+        "frontend/src/app/deliveryEntryPolicy.ts",
+        "frontend/src/components/CapabilityBoundaryNotice.vue",
+        "frontend/src/components/DataListPage.vue",
+        "frontend/src/components/DocumentForm.vue",
+        "frontend/src/components/EntryTable.vue",
+        "frontend/src/components/entry-table/types.ts",
+        "frontend/src/components/entry-table/useEntryTableColumns.ts",
+        "frontend/src/modules/catalog.ts",
+        "frontend/src/modules/sales/sales-out/SalesOutForm.vue",
+        "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+        "frontend/src/modules/shell/HomeFeatureSearch.vue",
+        "scripts/a115-metadata-definition-regression.mjs",
+        "scripts/a220-shell-list-permission-contract.mjs",
+        "scripts/a221-home-navigation-regression.mjs",
+        "scripts/a222-delivery-boundary-regression.mjs",
+        "scripts/a222-sales-out-source-trace-regression.mjs",
+        "scripts/feature-delivery-status-scan.mjs",
+        "scripts/generate-delivery-entry-policy.mjs",
+        "scripts/helpers/delivery-entry-policy.mjs"
+      ],
+      "perPackageBeforeAfterPinsMatched": true,
+      "stagedScopeExact": true,
+      "commitScopeExact": true,
+      "worktreeBytesPreserved": true
+    },
+    {
+      "task": "A223",
+      "commit": "25ca7005e7e2c41150132095f3822a8ca74668e8",
+      "pathCount": 25,
+      "paths": [
+        "backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+        "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+        "backend/src/main/java/com/jdy/erp/system/security/PublicSessionEndpointPolicy.java",
+        "backend/src/main/java/com/jdy/erp/system/security/SessionAuthInterceptor.java",
+        "backend/src/main/java/com/jdy/erp/system/security/SessionAuthenticationAuthorizationManager.java",
+        "backend/src/main/resources/application.yml",
+        "backend/src/test/java/com/jdy/erp/system/security/A223SecurityFilterChainTest.java",
+        "backend/src/test/java/com/jdy/erp/system/security/CurrentSessionServiceLoginFailureTest.java",
+        "backend/src/test/java/com/jdy/erp/system/security/PublicSessionEndpointPolicyTest.java",
+        "backend/src/test/java/com/jdy/erp/system/security/SessionAuthenticationAuthorizationManagerTest.java",
+        "docs/09-交接清单.md",
+        "docs/12-当前批次验收清单.md",
+        "docs/guides/a223-authentication-deployment.md",
+        "docs/guides/backup-restore.md",
+        "docs/plans/a222-cloud-implementation.md",
+        "docs/plans/a222-source-trace-correction.md",
+        "docs/plans/a223-cloud-implementation.md",
+        "docs/plans/erp-delivery-remediation.md",
+        "frontend/src/modules/shell/useShellSession.ts",
+        "frontend/tests/a223-session-races.test.mjs",
+        "infra/com.jdy.erp-backup.plist.example",
+        "infra/erp-backup.service.example",
+        "infra/erp-backup.timer.example",
+        "scripts/erp-backup.py",
+        "scripts/tests/test_a223_backup_application.py"
+      ],
+      "perPackageBeforeAfterPinsMatched": true,
+      "stagedScopeExact": true,
+      "commitScopeExact": true,
+      "worktreeBytesPreserved": true
+    }
+  ],
+  "scopeSha256": "c40a52cfb1a94d7f76aba6303ce1df91b9d98effecfcc13f9d16a926e3174fe9",
+  "limits": [
+    "Old receipts saying 0 commits or formal not closed are historical checkpoints; current closure is the new report and local commit.",
+    "Drivers record actual prior execution sources; private credentials and temporary resources no longer exist, and these are not reusable approved original script entrypoints.",
+    "All 14 PNG reuse accepted original byte hashes and prior independent visual review; no new browser or business tests."
+  ]
+}

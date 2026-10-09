@@ -1,0 +1,55 @@
+{
+  "runId": "c6947031a8144c4ab72cd1714585d815",
+  "ok": true,
+  "actions": [
+    {
+      "kind": "process-group",
+      "role": "backend",
+      "pgid": 23806,
+      "stopped": true
+    },
+    {
+      "kind": "process-group",
+      "role": "frontend",
+      "pgid": 23810,
+      "stopped": true
+    },
+    {
+      "kind": "container",
+      "id": "f7dfcbf90d225469ffb85690a79df0462afe78e8a4261b9ce9c7a4b1c6f3f558",
+      "removed": true
+    },
+    {
+      "kind": "container",
+      "id": "a24f3d237a8af3686a04e8a2409dd2af8126b587b7ee2aab457689a901b7f937",
+      "removed": true
+    },
+    {
+      "kind": "volume",
+      "name": "jdy-a210-c6947031a8144c4ab72cd1714585d815-pg-data",
+      "removed": true
+    },
+    {
+      "kind": "volume",
+      "name": "jdy-a210-c6947031a8144c4ab72cd1714585d815-redis-data",
+      "removed": true
+    },
+    {
+      "kind": "network",
+      "id": "d094011accf841b9fe44df2df3eb23b8dbe943669fad0e3be7995077cca48418",
+      "removed": true
+    }
+  ],
+  "preexistingContainersPreserved": 8,
+  "preexistingVolumesPreserved": 11,
+  "preexistingNetworksPreserved": 6,
+  "formalSourceHeadIndexPreserved": true,
+  "ownedPortsClosed": {
+    "pg": 54241,
+    "redis": 63241,
+    "backend": 18241,
+    "frontend": 15241
+  },
+  "credentialsAndRuntimeLogsRemoved": true,
+  "completedAt": "2026-10-09T12:52:30.054705+00:00"
+}

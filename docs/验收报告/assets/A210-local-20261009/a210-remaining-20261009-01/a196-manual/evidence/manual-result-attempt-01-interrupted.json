@@ -1,0 +1,32 @@
+{
+  "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+  "startedAt": "2026-10-09T13:50:43.168Z",
+  "ok": false,
+  "manualOnly": true,
+  "passwordInputRead": false,
+  "passwordSubmissionAutomated": false,
+  "traceHarVideo": false,
+  "checkpoints": [
+    {
+      "phase": "WAREHOUSE_INITIAL_LOGIN",
+      "instruction": "请在这个测试窗口手工输入本机初始口令并点击登录。",
+      "openedAt": "2026-10-09T13:50:44.817Z"
+    }
+  ],
+  "requests": [
+    {
+      "pathname": "/api/system/session",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T13:50:44.240Z"
+    },
+    {
+      "pathname": "/api/system/account-sets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-10-09T13:50:44.259Z"
+    }
+  ],
+  "screenshots": [],
+  "phase": "WAREHOUSE_INITIAL_LOGIN"
+}

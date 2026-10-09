@@ -1,0 +1,13 @@
+{
+  "runId": "bdfa5ffa9bcb47e8b084b63695f91601",
+  "ok": true,
+  "manualComplete": true,
+  "browserAndContextsClosed": true,
+  "originalObserverAndSupervisorAbsent": true,
+  "ownedProcessGroupEmpty": true,
+  "sourceHashesMatchOwnedControl": true,
+  "signalsSent": false,
+  "cleanupPreviouslyRefused": true,
+  "originalRetentionReceiptPreserved": true,
+  "unexpectedMemberAtInitialFailureNotIdentified": true
+}

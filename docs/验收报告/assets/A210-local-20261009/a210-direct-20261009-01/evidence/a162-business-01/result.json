@@ -1,0 +1,330 @@
+{
+  "runId": "c6947031a8144c4ab72cd1714585d815",
+  "mode": "a162-business",
+  "attempt": "01",
+  "startedAt": "2026-10-09T12:50:35.549Z",
+  "apiBase": "http://127.0.0.1:18241",
+  "frontendUrl": "http://127.0.0.1:15241",
+  "headed": true,
+  "ok": true,
+  "requests": [
+    {
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.644Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.658Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/lists/product-master-list?keyword=CP-001&page=1&pageSize=20",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.675Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/master-data/productName",
+      "status": 201,
+      "capturedAt": "2026-10-09T12:50:35.699Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/master-data/productName/A162%E9%87%87%E8%B4%AD%E5%A4%B9%E5%85%B7-c6947031a814/audit",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.715Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/lists/product-name-list?keyword=A162%E9%87%87%E8%B4%AD%E5%A4%B9%E5%85%B7-c6947031a814&page=1&pageSize=200",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.729Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/master-data/product",
+      "status": 201,
+      "capturedAt": "2026-10-09T12:50:35.749Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/master-data/product/A162-PURCHASE-c6947031a814/audit",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.767Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/lists/product-master-list?keyword=A162-PURCHASE-c6947031a814&page=1&pageSize=200",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.780Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-orders/draft",
+      "status": 201,
+      "capturedAt": "2026-10-09T12:50:35.810Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-orders/CGDD000001/audit",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.835Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-ins/draft",
+      "status": 201,
+      "capturedAt": "2026-10-09T12:50:35.863Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/purchase-orders/CGDD000001",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.882Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-ins/CGRK000001/audit",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.933Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/purchase-orders/CGDD000001",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:35.952Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-returns/draft",
+      "status": 201,
+      "capturedAt": "2026-10-09T12:50:35.982Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-returns/CGTH000001/audit",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:36.021Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-returns/CGTH000001/reverse",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:36.056Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/purchase-returns/selectable-lines?supplierCode=GYS-001",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:36.071Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-ins/CGRK000001/reverse",
+      "status": 409,
+      "capturedAt": "2026-10-09T12:50:36.096Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/lists/operation-log-list?keyword=CGDD000001&page=1&pageSize=100",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:36.109Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/lists/operation-log-list?keyword=CGRK000001&page=1&pageSize=100",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:36.122Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/lists/operation-log-list?keyword=CGTH000001&page=1&pageSize=100",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:36.135Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:50:36.140Z"
+    }
+  ],
+  "assertions": [
+    "request restricted to fresh API origin",
+    "fresh ADMIN API login",
+    "request restricted to fresh API origin",
+    "authenticated session response",
+    "fresh ADMIN identity/role/account-set/schema bound",
+    "reuse completed current-run FINANCE and static guard proofs",
+    "request restricted to fresh API origin",
+    "GET /api/lists/product-master-list?keyword=CP-001&page=1&pageSize=20 success (200)",
+    "new-database CP-001 seed is not purchasable",
+    "request restricted to fresh API origin",
+    "POST /api/master-data/productName success (201)",
+    "request restricted to fresh API origin",
+    "POST /api/master-data/productName/A162%E9%87%87%E8%B4%AD%E5%A4%B9%E5%85%B7-c6947031a814/audit success (200)",
+    "request restricted to fresh API origin",
+    "GET /api/lists/product-name-list?keyword=A162%E9%87%87%E8%B4%AD%E5%A4%B9%E5%85%B7-c6947031a814&page=1&pageSize=200 success (200)",
+    "fresh fixture exact stable id A162采购夹具-c6947031a814",
+    "request restricted to fresh API origin",
+    "POST /api/master-data/product success (201)",
+    "request restricted to fresh API origin",
+    "POST /api/master-data/product/A162-PURCHASE-c6947031a814/audit success (200)",
+    "request restricted to fresh API origin",
+    "GET /api/lists/product-master-list?keyword=A162-PURCHASE-c6947031a814&page=1&pageSize=200 success (200)",
+    "fresh fixture exact stable id A162-PURCHASE-c6947031a814",
+    "owned purchase fixture audited and purchasable",
+    "request restricted to fresh API origin",
+    "POST /api/purchase-orders/draft success (201)",
+    "A162 purchase order returns system bill number",
+    "request restricted to fresh API origin",
+    "POST /api/purchase-orders/CGDD000001/audit success (200)",
+    "request restricted to fresh API origin",
+    "POST /api/purchase-ins/draft success (201)",
+    "A162 purchase in returns system bill number",
+    "request restricted to fresh API origin",
+    "GET /api/purchase-orders/CGDD000001 success (200)",
+    "purchase-in draft must not occupy purchase-order received quantity",
+    "request restricted to fresh API origin",
+    "POST /api/purchase-ins/CGRK000001/audit success (200)",
+    "request restricted to fresh API origin",
+    "GET /api/purchase-orders/CGDD000001 success (200)",
+    "audited purchase-in must occupy exactly its source quantity",
+    "request restricted to fresh API origin",
+    "POST /api/purchase-returns/draft success (201)",
+    "A162 purchase return returns system bill number",
+    "request restricted to fresh API origin",
+    "POST /api/purchase-returns/CGTH000001/audit success (200)",
+    "request restricted to fresh API origin",
+    "POST /api/purchase-returns/CGTH000001/reverse success (200)",
+    "request restricted to fresh API origin",
+    "GET /api/purchase-returns/selectable-lines?supplierCode=GYS-001 success (200)",
+    "purchase-return reverse must restore its source available quantity exactly once",
+    "request restricted to fresh API origin",
+    "audited-history purchase return must block purchase-in reverse even after return reverse",
+    "request restricted to fresh API origin",
+    "GET /api/lists/operation-log-list?keyword=CGDD000001&page=1&pageSize=100 success (200)",
+    "purchase order operation log missing AUDIT for CGDD000001: [{\"id\":\"54399802-aea6-4e0a-9b06-b45cc53e68b2\",\"operatedAt\":\"2026-10-09 20:50:35\",\"module\":\"PURCHASE\",\"action\":\"AUDIT\",\"actorType\":\"USER\",\"actorUsername\":\"a210_c6947031a8_admin\",\"actorDisplayName\":\"A210 temporary administrator\",\"operator\":\"A210 temporary administrator（a210_c6947031a8_admin）\",\"accountSetId\":\"00000000-0000-0000-0000-000000000001\",\"accountSetCode\":\"BLD-TEST\",\"accountSetName\":\"博莱德机械测试账套\",\"targetType\":\"purchase_order\",\"targetId\":\"9b80fef4-0891-4892-98a5-4f4b2260e2e0\",\"targetNo\":\"CGDD000001\",\"success\":true,\"status\":\"成功\",\"reason\":\"\",\"beforeState\":{\"status\":\"DRAFT\"},\"afterState\":{\"status\":\"AUDITED\"}}]",
+    "request restricted to fresh API origin",
+    "GET /api/lists/operation-log-list?keyword=CGRK000001&page=1&pageSize=100 success (200)",
+    "purchase in operation log missing AUDIT for CGRK000001: [{\"id\":\"f87b1b20-f5bf-4091-8272-e769b8e27fc2\",\"operatedAt\":\"2026-10-09 20:50:35\",\"module\":\"PURCHASE\",\"action\":\"AUDIT\",\"actorType\":\"USER\",\"actorUsername\":\"a210_c6947031a8_admin\",\"actorDisplayName\":\"A210 temporary administrator\",\"operator\":\"A210 temporary administrator（a210_c6947031a8_admin）\",\"accountSetId\":\"00000000-0000-0000-0000-000000000001\",\"accountSetCode\":\"BLD-TEST\",\"accountSetName\":\"博莱德机械测试账套\",\"targetType\":\"purchase_in\",\"targetId\":\"495916df-b4e4-4ce0-a094-3391dfdcd6fd\",\"targetNo\":\"CGRK000001\",\"success\":true,\"status\":\"成功\",\"reason\":\"\",\"beforeState\":{\"status\":\"DRAFT\"},\"afterState\":{\"status\":\"AUDITED\"}}]",
+    "request restricted to fresh API origin",
+    "GET /api/lists/operation-log-list?keyword=CGTH000001&page=1&pageSize=100 success (200)",
+    "purchase return operation log missing AUDIT for CGTH000001: [{\"id\":\"66ca55f6-a794-44d5-a763-78b2841ddb03\",\"operatedAt\":\"2026-10-09 20:50:36\",\"module\":\"PURCHASE\",\"action\":\"REVERSE\",\"actorType\":\"USER\",\"actorUsername\":\"a210_c6947031a8_admin\",\"actorDisplayName\":\"A210 temporary administrator\",\"operator\":\"A210 temporary administrator（a210_c6947031a8_admin）\",\"accountSetId\":\"00000000-0000-0000-0000-000000000001\",\"accountSetCode\":\"BLD-TEST\",\"accountSetName\":\"博莱德机械测试账套\",\"targetType\":\"purchase_return\",\"targetId\":\"1535be5e-caef-4b21-afca-93a4bcb878a7\",\"targetNo\":\"CGTH000001\",\"success\":true,\"status\":\"成功\",\"reason\":\"\",\"beforeState\":{\"status\":\"AUDITED\"},\"afterState\":{\"status\":\"DRAFT\"}},{\"id\":\"f1a1a1aa-c269-4c82-a6c1-1f1e9ca0b568\",\"operatedAt\":\"2026-10-09 20:50:35\",\"module\":\"PURCHASE\",\"action\":\"AUDIT\",\"actorType\":\"USER\",\"actorUsername\":\"a210_c6947031a8_admin\",\"actorDisplayName\":\"A210 temporary administrator\",\"operator\":\"A210 temporary administrator（a210_c6947031a8_admin）\",\"accountSetId\":\"00000000-0000-0000-0000-000000000001\",\"accountSetCode\":\"BLD-TEST\",\"accountSetName\":\"博莱德机械测试账套\",\"targetType\":\"purchase_return\",\"targetId\":\"1535be5e-caef-4b21-afca-93a4bcb878a7\",\"targetNo\":\"CGTH000001\",\"success\":true,\"status\":\"成功\",\"reason\":\"\",\"beforeState\":{\"status\":\"DRAFT\"},\"afterState\":{\"status\":\"AUDITED\"}}]",
+    "purchase return operation log missing REVERSE for CGTH000001: [{\"id\":\"66ca55f6-a794-44d5-a763-78b2841ddb03\",\"operatedAt\":\"2026-10-09 20:50:36\",\"module\":\"PURCHASE\",\"action\":\"REVERSE\",\"actorType\":\"USER\",\"actorUsername\":\"a210_c6947031a8_admin\",\"actorDisplayName\":\"A210 temporary administrator\",\"operator\":\"A210 temporary administrator（a210_c6947031a8_admin）\",\"accountSetId\":\"00000000-0000-0000-0000-000000000001\",\"accountSetCode\":\"BLD-TEST\",\"accountSetName\":\"博莱德机械测试账套\",\"targetType\":\"purchase_return\",\"targetId\":\"1535be5e-caef-4b21-afca-93a4bcb878a7\",\"targetNo\":\"CGTH000001\",\"success\":true,\"status\":\"成功\",\"reason\":\"\",\"beforeState\":{\"status\":\"AUDITED\"},\"afterState\":{\"status\":\"DRAFT\"}},{\"id\":\"f1a1a1aa-c269-4c82-a6c1-1f1e9ca0b568\",\"operatedAt\":\"2026-10-09 20:50:35\",\"module\":\"PURCHASE\",\"action\":\"AUDIT\",\"actorType\":\"USER\",\"actorUsername\":\"a210_c6947031a8_admin\",\"actorDisplayName\":\"A210 temporary administrator\",\"operator\":\"A210 temporary administrator（a210_c6947031a8_admin）\",\"accountSetId\":\"00000000-0000-0000-0000-000000000001\",\"accountSetCode\":\"BLD-TEST\",\"accountSetName\":\"博莱德机械测试账套\",\"targetType\":\"purchase_return\",\"targetId\":\"1535be5e-caef-4b21-afca-93a4bcb878a7\",\"targetNo\":\"CGTH000001\",\"success\":true,\"status\":\"成功\",\"reason\":\"\",\"beforeState\":{\"status\":\"DRAFT\"},\"afterState\":{\"status\":\"AUDITED\"}}]",
+    "request restricted to fresh API origin",
+    "owned API logout"
+  ],
+  "screenshots": [],
+  "scope": "New direct targeted proof only; original formal entry, suite/full, A196 and ledger not run",
+  "evidence": {
+    "batch": "c6947031a814",
+    "staticGuards": [
+      {
+        "id": "purchase-order-form",
+        "type": "purchaseOrder",
+        "readPermission": "purchase.order.read",
+        "actions": {
+          "saveDraft": "CREATE",
+          "audit": "AUDIT"
+        }
+      },
+      {
+        "id": "purchase-in-form",
+        "type": "purchaseIn",
+        "readPermission": "purchase.in.read",
+        "actions": {
+          "saveDraft": "CREATE",
+          "audit": "AUDIT",
+          "reverse": "REVERSE",
+          "delete": "DELETE",
+          "voidBill": "DELETE",
+          "redReverse": "REVERSE"
+        }
+      },
+      {
+        "id": "purchase-return-form",
+        "type": "purchaseReturn",
+        "readPermission": "purchase.return.read",
+        "actions": {
+          "saveDraft": "CREATE",
+          "audit": "AUDIT",
+          "reverse": "REVERSE",
+          "delete": "DELETE",
+          "voidBill": "DELETE"
+        }
+      }
+    ],
+    "deniedWrites": [
+      {
+        "id": "purchase-order-form",
+        "draftStatus": 403,
+        "auditStatus": 403
+      },
+      {
+        "id": "purchase-in-form",
+        "draftStatus": 403,
+        "auditStatus": 403
+      },
+      {
+        "id": "purchase-return-form",
+        "draftStatus": 403,
+        "auditStatus": 403
+      }
+    ],
+    "businessChain": {
+      "orderNo": "CGDD000001",
+      "inNo": "CGRK000001",
+      "returnNo": "CGTH000001",
+      "sourceQuantities": {
+        "beforeInAudit": 0,
+        "afterInAudit": 2,
+        "returnRemainingAfterReverse": 2
+      },
+      "blockedInReverseStatus": 409,
+      "operationLogs": {
+        "purchaseOrder": [
+          "AUDIT"
+        ],
+        "purchaseIn": [
+          "AUDIT"
+        ],
+        "purchaseReturn": [
+          "REVERSE",
+          "AUDIT"
+        ]
+      }
+    },
+    "browser": [],
+    "deniedRolePreconditions": {
+      "roleCode": "FINANCE",
+      "accountSetCode": "BLD-TEST",
+      "schemaName": "public",
+      "absentReadPermissions": [
+        "purchase.order.read",
+        "purchase.in.read",
+        "purchase.return.read"
+      ]
+    },
+    "reusedProof": "evidence/a162-api-01/result.json",
+    "fixturePreparation": {
+      "originalSeed": {
+        "code": "CP-001",
+        "isPurchase": "否",
+        "auditStatus": "已审核"
+      },
+      "replacementProduct": {
+        "id": "dca18b3e-cc3a-499d-b31d-92ddedb1499b",
+        "code": "A162-PURCHASE-c6947031a814",
+        "isPurchase": "是",
+        "auditStatus": "已审核"
+      },
+      "reason": "Fresh current migrations seed CP-001 as a self-produced non-purchase item. Explicit run-owned purchasable product preserves all purchase business assertions without changing the seed or product code."
+    }
+  },
+  "finishedAt": "2026-10-09T12:50:36.141Z"
+}

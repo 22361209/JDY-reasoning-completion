@@ -1,0 +1,155 @@
+{
+  "task": "A210 A162/A168 authorized direct targeted acceptance",
+  "runId": "c6947031a8144c4ab72cd1714585d815",
+  "status": "PASS_DIRECT_TARGETED_WITH_RECORDED_INITIAL_FIXTURE_FAILURE",
+  "a210Overall": "NOT_CLOSED",
+  "mainProject": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "isolatedSource": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project",
+  "completedAt": "2026-10-09T12:52:30.054705+00:00",
+  "isolatedResourceLifetimeSeconds": 361.187,
+  "A162": {
+    "financeDeniedWrites": 6,
+    "financeAndGuardSource": "evidence/a162-api-01/result.json",
+    "businessPassed": true,
+    "businessSource": "evidence/a162-business-01/result.json",
+    "bills": {
+      "orderNo": "CGDD000001",
+      "inNo": "CGRK000001",
+      "returnNo": "CGTH000001"
+    },
+    "quantities": {
+      "beforeInAudit": 0,
+      "afterInAudit": 2,
+      "returnRemainingAfterReverse": 2
+    },
+    "downstreamReverseBlocked": 409,
+    "operationLogs": {
+      "purchaseOrder": [
+        "AUDIT"
+      ],
+      "purchaseIn": [
+        "AUDIT"
+      ],
+      "purchaseReturn": [
+        "REVERSE",
+        "AUDIT"
+      ]
+    },
+    "listScreenshots": 6,
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "initialFailurePreserved": {
+      "source": "evidence/a162-api-01/result.json",
+      "overallOk": false,
+      "purchaseDraftStatus": 400,
+      "reasonEvidence": {
+        "originalSeed": {
+          "code": "CP-001",
+          "isPurchase": "否",
+          "auditStatus": "已审核"
+        },
+        "replacementProduct": {
+          "id": "dca18b3e-cc3a-499d-b31d-92ddedb1499b",
+          "code": "A162-PURCHASE-c6947031a814",
+          "isPurchase": "是",
+          "auditStatus": "已审核"
+        },
+        "reason": "Fresh current migrations seed CP-001 as a self-produced non-purchase item. Explicit run-owned purchasable product preserves all purchase business assertions without changing the seed or product code."
+      },
+      "successfulPartsReused": true,
+      "originalSeedUnchanged": true
+    }
+  },
+  "A168": {
+    "passed": true,
+    "source": "evidence/a168-ui-01/result.json",
+    "billNo": "SCJH000001",
+    "createStatus": 201,
+    "savedStatus": "DRAFT",
+    "savedLines": [
+      {
+        "productId": "128c3280-7865-4569-a0c6-3420039bf67f",
+        "productCode": "A168-FG-A-c6947031a814",
+        "warehouseCode": "CK-002",
+        "departmentCode": "CY",
+        "qty": 1
+      },
+      {
+        "productId": "4c1581f8-9913-4412-80b5-a475369b441d",
+        "productCode": "A168-FG-B-c6947031a814",
+        "warehouseCode": "CK-003",
+        "departmentCode": "HJ",
+        "qty": 1
+      }
+    ],
+    "screenshots": 3,
+    "sameBillSavedFormDetailAndList": true,
+    "R11ListQueryEvidenceGapClosedByThisRun": true
+  },
+  "cleanup": {
+    "source": "evidence/cleanup.json",
+    "passed": true,
+    "ownedContainersRemoved": 2,
+    "ownedVolumesRemoved": 2,
+    "ownedNetworkRemoved": 1,
+    "ownedProcessGroupsStopped": 2,
+    "privateCredentialsLogsStateRemoved": true,
+    "portsClosed": {
+      "pg": 54241,
+      "redis": 63241,
+      "backend": 18241,
+      "frontend": 15241
+    },
+    "preexistingContainersPreserved": 8,
+    "preexistingVolumesPreserved": 11,
+    "preexistingNetworksPreserved": 6,
+    "mainJavaAndFrontendSourceFilesPreserved": 447,
+    "mainHeadPreserved": "8347116243c1e6a3a061eee4d45a8ec875aa9a37",
+    "mainIndexSha256Preserved": "c929c77fe12af23d90b476a03aa6d63fca15f5d19badc8b905c48469b8f1c3ac",
+    "sourceHeadIndexBeforeAfterExact": true
+  },
+  "independentReview": "REVIEW.json",
+  "remaining": [
+    "A196 password change and reset remain pending; no manual takeover was performed",
+    "Ledger runtime/failure-cleanup verification remains pending and was not run",
+    "A210 overall closure needs its remaining evidence reconciliation",
+    "Narrow layout horizontal overflow recorded; not modified in this authorized test-only run"
+  ],
+  "newFullRuns": 0,
+  "commits": 0,
+  "formalServiceRestarted": false,
+  "formalWritesPerformed": false,
+  "migrationApplicability": "Reused accepted clone JAR in a fresh empty database; no formal migration validation claim",
+  "artifactSha256": {
+    "evidence/a162-api-01/result.json": "689e336f54f9205b283d6d16aa68177ef12d2d7c02b552d6e546194863392ade",
+    "evidence/a162-business-01/result.json": "3c93233f208180f8b09333eccf0cab5de1142d70b75fa2d3011c03581438ae71",
+    "evidence/a162-business.json": "c986f371851fe94c08613038a7ddfebb4525adddca871654c50965fbebcdbb35",
+    "evidence/a162-narrow-01/purchase-in-form.png": "fc0a5eaa50982a3e0249e5d311bbc999a4fedd1923e7b93b618c3dbfa3d6f6f5",
+    "evidence/a162-narrow-01/purchase-order-form.png": "39e1ec8f2df50d1b726da84d7ed7a57d3ffe948feea043732c0a6aa925d24060",
+    "evidence/a162-narrow-01/purchase-return-form.png": "2a5f3265cc1bf456d099ef1353f2ece86604aea650a06e64fdafc540602246a5",
+    "evidence/a162-narrow-01/result.json": "4ead9c0f8d1e4060d25d257ef99d8858c5ae7d7e041aff27fd15412f36250c3d",
+    "evidence/a162-wide-01/purchase-in-form.png": "c5a2e96db890847215ddbf51c1e43a5cab67c3a84477754099500ba979c6844f",
+    "evidence/a162-wide-01/purchase-order-form.png": "97ef1405d19eb209c789ffae9311721921aca9185ed906d202d5ba604fa9a52f",
+    "evidence/a162-wide-01/purchase-return-form.png": "908cb2005b1db1d006dcf2b9a4523539afe8976a1236381cd7580a68a28084d8",
+    "evidence/a162-wide-01/result.json": "a670fb8aff6747f508516902370f0f3bb09200d60d7a6d6f204e422f786e4638",
+    "evidence/a168-fixtures-01/result.json": "b7cc280bf400776d0850ae0732e47e2030658105de29d5943eb45d08424ea422",
+    "evidence/a168-fixtures.json": "0c76df873c66c5c16e63da358697ab1e9c685380fae1297cbba562d6516d458d",
+    "evidence/a168-ui-01/a168-production-plan-lookup-c6947031a814.png": "3f0d46e33b1bd1d0e120f8845ad53d9f46579a1e572e73c9fe3eb5d61d481181",
+    "evidence/a168-ui-01/a168-production-plan-saved-list-c6947031a814.png": "49abc8dac351a0e80194fccde4acbf19074d6473bdaa5de96234600c2a8bb1e5",
+    "evidence/a168-ui-01/a168-production-plan-two-models-c6947031a814.png": "f1923a5c07db2cd39d9c2d25bfeb9eb1c9056dbbb8ff06d0a8060603286a6338",
+    "evidence/a168-ui-01/result.json": "3de6add636fcb14351442bbe2b768dd1e6473c905519bf32ab520cae74694e99",
+    "evidence/application-ready.json": "1bd1c6bf45a486353feb4bf5c3592a60b6e1914f1ff97aa457a0872b149629a0",
+    "evidence/cleanup.json": "904c17ea23949b94664b49a9064c1b4f0c3afdaae05322b77471d3eaf5325419",
+    "evidence/identities-created.json": "73c7872f24d9b76f137c675fe44940fec4843ed13e011d6556a51211aab4eada",
+    "evidence/preservation-after.json": "7989137871d840a4955c82ff5ce2da44eeb7deb6593162d70b4f670ce8ac5cea",
+    "evidence/preservation-before.json": "2992e1410ec1d9f280634e554f641ae4ef33ae36f9f759c11218cbf91c44e162",
+    "evidence/resources-created.json": "63baaa3c1778bdb118ab93b700f7c0adb442d8ef3662722fe7a67c06a544dadb",
+    "evidence/reuse-basis.json": "3399bf49cd2d8d60958faa4af33a4a1bf0d191d6a4d67f5bf021897b843c74be"
+  },
+  "driverSha256": {
+    "runtime.py": "8c7e64bc019f8f13fcbcbc4adbb94af4a5dc752570bac64a9020aef61a95cf90",
+    "acceptance.mjs": "0d3e9c1486034cb673af65f3983a3f9c0d9cee667142e848182c228e04efd031"
+  }
+}

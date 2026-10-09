@@ -1,0 +1,237 @@
+{
+  "runId": "c6947031a8144c4ab72cd1714585d815",
+  "mode": "a162-api",
+  "attempt": "01",
+  "startedAt": "2026-10-09T12:47:52.276Z",
+  "apiBase": "http://127.0.0.1:18241",
+  "frontendUrl": "http://127.0.0.1:15241",
+  "headed": true,
+  "ok": false,
+  "requests": [
+    {
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:47:52.370Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:47:52.393Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:47:52.460Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:47:52.474Z"
+    },
+    {
+      "method": "GET",
+      "pathname": "/api/system/session",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:47:52.487Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-orders/draft",
+      "status": 403,
+      "capturedAt": "2026-10-09T12:47:52.519Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-orders/A162-NOT-FOUND-c6947031a814/audit",
+      "status": 403,
+      "capturedAt": "2026-10-09T12:47:52.535Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-ins/draft",
+      "status": 403,
+      "capturedAt": "2026-10-09T12:47:52.550Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-ins/A162-NOT-FOUND-c6947031a814/audit",
+      "status": 403,
+      "capturedAt": "2026-10-09T12:47:52.567Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-returns/draft",
+      "status": 403,
+      "capturedAt": "2026-10-09T12:47:52.581Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-returns/A162-NOT-FOUND-c6947031a814/audit",
+      "status": 403,
+      "capturedAt": "2026-10-09T12:47:52.595Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/purchase-orders/draft",
+      "status": 400,
+      "capturedAt": "2026-10-09T12:47:52.628Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:47:52.635Z"
+    },
+    {
+      "method": "POST",
+      "pathname": "/api/system/logout",
+      "status": 200,
+      "capturedAt": "2026-10-09T12:47:52.640Z"
+    }
+  ],
+  "assertions": [
+    "request restricted to fresh API origin",
+    "fresh ADMIN API login",
+    "request restricted to fresh API origin",
+    "authenticated session response",
+    "fresh ADMIN identity/role/account-set/schema bound",
+    "request restricted to fresh API origin",
+    "fresh FINANCE API login",
+    "request restricted to fresh API origin",
+    "authenticated session response",
+    "fresh FINANCE identity/role/account-set/schema bound",
+    "request restricted to fresh API origin",
+    "FINANCE preconditions",
+    "FINANCE lacks purchase.order.read",
+    "FINANCE lacks purchase.in.read",
+    "FINANCE lacks purchase.return.read",
+    "purchase-order-form must not restore a legacy audit-only gate",
+    "purchase-order-form must map saveDraft exactly once",
+    "purchase-order-form saveDraft must require its explicit CREATE action",
+    "purchase-order-form must map audit exactly once",
+    "purchase-order-form audit must require its explicit AUDIT action",
+    "request restricted to fresh API origin",
+    "request restricted to fresh API origin",
+    "purchase-order-form unauthorized draft must return 403, got 403: {\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"当前角色无权执行该操作：purchase.order.read\",\"reason\":\"当前角色无权执行该操作：purchase.order.read\"}",
+    "purchase-order-form denied draft must identify purchase.order.read",
+    "purchase-order-form unauthorized audit must return 403, got 403: {\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"当前角色无权执行该操作：purchase.order.read\",\"reason\":\"当前角色无权执行该操作：purchase.order.read\"}",
+    "purchase-order-form denied audit must identify purchase.order.read",
+    "purchase-in-form must not restore a legacy audit-only gate",
+    "purchase-in-form must map saveDraft exactly once",
+    "purchase-in-form saveDraft must require its explicit CREATE action",
+    "purchase-in-form must map audit exactly once",
+    "purchase-in-form audit must require its explicit AUDIT action",
+    "purchase-in-form must map reverse exactly once",
+    "purchase-in-form reverse must require its explicit REVERSE action",
+    "purchase-in-form must map delete exactly once",
+    "purchase-in-form delete must require its explicit DELETE action",
+    "purchase-in-form must map voidBill exactly once",
+    "purchase-in-form voidBill must require its explicit DELETE action",
+    "purchase-in-form must map redReverse exactly once",
+    "purchase-in-form redReverse must require its explicit REVERSE action",
+    "request restricted to fresh API origin",
+    "request restricted to fresh API origin",
+    "purchase-in-form unauthorized draft must return 403, got 403: {\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"当前角色无权执行该操作：purchase.in.read\",\"reason\":\"当前角色无权执行该操作：purchase.in.read\"}",
+    "purchase-in-form denied draft must identify purchase.in.read",
+    "purchase-in-form unauthorized audit must return 403, got 403: {\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"当前角色无权执行该操作：purchase.in.read\",\"reason\":\"当前角色无权执行该操作：purchase.in.read\"}",
+    "purchase-in-form denied audit must identify purchase.in.read",
+    "purchase-return-form must not restore a legacy audit-only gate",
+    "purchase-return-form must map saveDraft exactly once",
+    "purchase-return-form saveDraft must require its explicit CREATE action",
+    "purchase-return-form must map audit exactly once",
+    "purchase-return-form audit must require its explicit AUDIT action",
+    "purchase-return-form must map reverse exactly once",
+    "purchase-return-form reverse must require its explicit REVERSE action",
+    "purchase-return-form must map delete exactly once",
+    "purchase-return-form delete must require its explicit DELETE action",
+    "purchase-return-form must map voidBill exactly once",
+    "purchase-return-form voidBill must require its explicit DELETE action",
+    "request restricted to fresh API origin",
+    "request restricted to fresh API origin",
+    "purchase-return-form unauthorized draft must return 403, got 403: {\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"当前角色无权执行该操作：purchase.return.read\",\"reason\":\"当前角色无权执行该操作：purchase.return.read\"}",
+    "purchase-return-form denied draft must identify purchase.return.read",
+    "purchase-return-form unauthorized audit must return 403, got 403: {\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"当前角色无权执行该操作：purchase.return.read\",\"reason\":\"当前角色无权执行该操作：purchase.return.read\"}",
+    "purchase-return-form denied audit must identify purchase.return.read",
+    "request restricted to fresh API origin",
+    "request restricted to fresh API origin",
+    "owned API logout",
+    "request restricted to fresh API origin",
+    "owned API logout"
+  ],
+  "screenshots": [],
+  "scope": "New direct targeted proof only; original formal entry, suite/full, A196 and ledger not run",
+  "evidence": {
+    "batch": "c6947031a814",
+    "staticGuards": [
+      {
+        "id": "purchase-order-form",
+        "type": "purchaseOrder",
+        "readPermission": "purchase.order.read",
+        "actions": {
+          "saveDraft": "CREATE",
+          "audit": "AUDIT"
+        }
+      },
+      {
+        "id": "purchase-in-form",
+        "type": "purchaseIn",
+        "readPermission": "purchase.in.read",
+        "actions": {
+          "saveDraft": "CREATE",
+          "audit": "AUDIT",
+          "reverse": "REVERSE",
+          "delete": "DELETE",
+          "voidBill": "DELETE",
+          "redReverse": "REVERSE"
+        }
+      },
+      {
+        "id": "purchase-return-form",
+        "type": "purchaseReturn",
+        "readPermission": "purchase.return.read",
+        "actions": {
+          "saveDraft": "CREATE",
+          "audit": "AUDIT",
+          "reverse": "REVERSE",
+          "delete": "DELETE",
+          "voidBill": "DELETE"
+        }
+      }
+    ],
+    "deniedWrites": [
+      {
+        "id": "purchase-order-form",
+        "draftStatus": 403,
+        "auditStatus": 403
+      },
+      {
+        "id": "purchase-in-form",
+        "draftStatus": 403,
+        "auditStatus": 403
+      },
+      {
+        "id": "purchase-return-form",
+        "draftStatus": 403,
+        "auditStatus": 403
+      }
+    ],
+    "businessChain": {},
+    "browser": [],
+    "deniedRolePreconditions": {
+      "roleCode": "FINANCE",
+      "accountSetCode": "BLD-TEST",
+      "schemaName": "public",
+      "absentReadPermissions": [
+        "purchase.order.read",
+        "purchase.in.read",
+        "purchase.return.read"
+      ]
+    }
+  },
+  "error": "POST /api/purchase-orders/draft success (400)",
+  "finishedAt": "2026-10-09T12:47:52.640Z"
+}

@@ -1,0 +1,130 @@
+{
+  "ok": true,
+  "scope": "Current-helper-byte-bound direct contract in a real temporary Git source fixture",
+  "originalMainEntryPassClaimed": false,
+  "formalWrites": false,
+  "actualDockerExecIntents": 0,
+  "noERPIdentitiesOrPasswords": true,
+  "ownedWatchdogProofs": [
+    {
+      "childPid": 93951,
+      "childExitCode": 0,
+      "dockerIntents": 0,
+      "members": [
+        {
+          "pid": 93982,
+          "parentPidAtProof": 93951,
+          "pgidAtProof": 93982,
+          "lstart": "Fri Oct 9 21:51:04 2026",
+          "commandFingerprint": "6c248072c60d75ee406c578081a5c3769e3da8880eaf9a9ad0fd6477c8c2c59f"
+        }
+      ],
+      "safeSummary": {
+        "available": true,
+        "bytes": 1728,
+        "sha256": "44ea5400360931f4f4c49958e06d5b12e01a4f0d0cc4fc56c99ba58116b9e1bc",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "terminal": {
+        "absent": true
+      },
+      "ack": {
+        "trigger": "OWNER_EOF",
+        "sealed": true,
+        "partialLedgerRecord": false,
+        "ok": true,
+        "intentIds": [],
+        "completedIds": [],
+        "cleanedIds": [],
+        "errors": []
+      }
+    },
+    {
+      "childPid": 93996,
+      "childExitCode": 1,
+      "dockerIntents": 0,
+      "members": [
+        {
+          "pid": 94028,
+          "parentPidAtProof": 93996,
+          "pgidAtProof": 94028,
+          "lstart": "Fri Oct 9 21:51:05 2026",
+          "commandFingerprint": "6c248072c60d75ee406c578081a5c3769e3da8880eaf9a9ad0fd6477c8c2c59f"
+        }
+      ],
+      "safeSummary": {
+        "available": true,
+        "bytes": 1728,
+        "sha256": "5432cb6a14f4970e027066d7fa9e495d842d1c6e0efadc2407bd87609698cd2b",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "terminal": {
+        "absent": true
+      },
+      "ack": {
+        "trigger": "OWNER_EOF",
+        "sealed": true,
+        "partialLedgerRecord": false,
+        "ok": true,
+        "intentIds": [],
+        "completedIds": [],
+        "cleanedIds": [],
+        "errors": []
+      }
+    }
+  ],
+  "nonzeroChildFailureCleanupVerified": true,
+  "failureProbe": "Guard-installed child throws; actual exit1 auto-seal and OWNER_EOF acknowledgement plus watchdog terminal verified; not an unsealed/SIGKILL probe",
+  "signedSealVerified": true,
+  "tailTruncationRejected": true,
+  "forgedSealRejected": true,
+  "postSealAppendRejected": true,
+  "partialTailRejected": true,
+  "inodeSafetyVerified": true,
+  "unpublishedHeaderRecovered": true,
+  "headerOnlySafeTerminalVerified": true,
+  "provisionalCapabilityRecovered": true,
+  "ownedTemporaryDirectoryRemoved": true
+}

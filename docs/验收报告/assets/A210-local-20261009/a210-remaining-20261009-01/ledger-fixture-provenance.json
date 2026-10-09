@@ -1,0 +1,100 @@
+{
+  "status": "PREPARED_NOT_RUN",
+  "fixtureRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a210-remaining-20261009-01/ledger-source-fixture",
+  "fixtureOwnership": {
+    "uid": 501,
+    "device": 16777230,
+    "inode": 149117379
+  },
+  "fixtureOnlyCommit": "21670e9d7c9f36ff78058fd694cfcf5e84564279",
+  "fixtureIndexSha256": "29815eba3b4be47ec893bf859e064e215d9584564f331b7377642afaf4e2fae8",
+  "sources": {
+    "scripts/helpers/password-hash.mjs": {
+      "mainSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+      "acceptedSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+      "fixtureSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+      "size": 553
+    },
+    "scripts/helpers/regression-auth.mjs": {
+      "mainSha256": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+      "acceptedSha256": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+      "fixtureSha256": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+      "size": 114362
+    },
+    "scripts/helpers/regression-child-process-guard.mjs": {
+      "mainSha256": "31e149ef85bd32f1a93245509b8c66055e201ae29e5bd56ee9c0e46b83e7d364",
+      "acceptedSha256": "31e149ef85bd32f1a93245509b8c66055e201ae29e5bd56ee9c0e46b83e7d364",
+      "fixtureSha256": "31e149ef85bd32f1a93245509b8c66055e201ae29e5bd56ee9c0e46b83e7d364",
+      "size": 108339
+    },
+    "scripts/helpers/regression-detached-spawn-ledger.mjs": {
+      "mainSha256": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77",
+      "acceptedSha256": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77",
+      "fixtureSha256": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77",
+      "size": 24266
+    },
+    "scripts/helpers/regression-docker-lease-watchdog.mjs": {
+      "mainSha256": "fcb4ee5276b2be5b0423dc3e455499705711b884ae7f5bb3f25ebc0bf52334e6",
+      "acceptedSha256": "fcb4ee5276b2be5b0423dc3e455499705711b884ae7f5bb3f25ebc0bf52334e6",
+      "fixtureSha256": "fcb4ee5276b2be5b0423dc3e455499705711b884ae7f5bb3f25ebc0bf52334e6",
+      "size": 6233
+    },
+    "scripts/helpers/regression-docker-lease.mjs": {
+      "mainSha256": "a1ac5d027031a9541f55de67405f8fb46199e1cd719086d0febb643b61ad872e",
+      "acceptedSha256": "a1ac5d027031a9541f55de67405f8fb46199e1cd719086d0febb643b61ad872e",
+      "fixtureSha256": "a1ac5d027031a9541f55de67405f8fb46199e1cd719086d0febb643b61ad872e",
+      "size": 34206
+    },
+    "scripts/helpers/regression-execution-integrity.mjs": {
+      "mainSha256": "2a3fd0925c73f3adecca9beccd7e791ad237b6bda7b3dbcf7fab9b5763c1d791",
+      "acceptedSha256": "2a3fd0925c73f3adecca9beccd7e791ad237b6bda7b3dbcf7fab9b5763c1d791",
+      "fixtureSha256": "2a3fd0925c73f3adecca9beccd7e791ad237b6bda7b3dbcf7fab9b5763c1d791",
+      "size": 25259
+    },
+    "scripts/helpers/regression-fixture-ledger.mjs": {
+      "mainSha256": "f54a4c4ac7e5a978920ff03a7b9346ee464aac88e890b221ff399ee33e6b5a26",
+      "acceptedSha256": "f54a4c4ac7e5a978920ff03a7b9346ee464aac88e890b221ff399ee33e6b5a26",
+      "fixtureSha256": "f54a4c4ac7e5a978920ff03a7b9346ee464aac88e890b221ff399ee33e6b5a26",
+      "size": 23041
+    },
+    "scripts/helpers/regression-redis-lua.mjs": {
+      "mainSha256": "f71e1cecc3ae54a4c548757baeb18227266f0fdb3f48ab09178bcfb39a24ebd3",
+      "acceptedSha256": "f71e1cecc3ae54a4c548757baeb18227266f0fdb3f48ab09178bcfb39a24ebd3",
+      "fixtureSha256": "f71e1cecc3ae54a4c548757baeb18227266f0fdb3f48ab09178bcfb39a24ebd3",
+      "size": 2324
+    },
+    "scripts/helpers/regression-secret-channel.mjs": {
+      "mainSha256": "c44accc4655435c36c2341ba96bf87a79400397aecca96d1115a1338b6652c42",
+      "acceptedSha256": "c44accc4655435c36c2341ba96bf87a79400397aecca96d1115a1338b6652c42",
+      "fixtureSha256": "c44accc4655435c36c2341ba96bf87a79400397aecca96d1115a1338b6652c42",
+      "size": 3095
+    },
+    "scripts/regression-detached-spawn-ledger-contract.mjs": {
+      "mainSha256": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a",
+      "acceptedSha256": "e159cecd54479702696f218b54d8cb3f51fc4c7c90277a16f5d8278d0030dcf7",
+      "fixtureSha256": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a",
+      "size": 12524
+    },
+    "scripts/a10-entry-efficiency-regression.mjs": {
+      "mainSha256": "c156ca586bee5e1e4e405223cdad6a746d8c6332cac9ac5f091ab512e905dd5a",
+      "acceptedSha256": "c156ca586bee5e1e4e405223cdad6a746d8c6332cac9ac5f091ab512e905dd5a",
+      "fixtureSha256": "c156ca586bee5e1e4e405223cdad6a746d8c6332cac9ac5f091ab512e905dd5a",
+      "size": 3727
+    }
+  },
+  "externalPublicRegistrySha256": {
+    "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/node_modules/playwright-core/package.json": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f",
+    "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/node_modules/playwright-core/browsers.json": "f306eed529599b1eaf2f8a85db9de2b23e1a3fe36c2b66434b7c9434fb627a99"
+  },
+  "directAdapterSha256": "4303391df028fa73a6ec736a279fbbc77e0f7fd2f5d6c931b803b0989f07a9e1",
+  "fixtureAdapterSha256": "a72b1ad2d8bcc666d2d12d5bfc7e9b6ddf51d03bad2022e12af684037f99c80a",
+  "originalContractSha256": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a",
+  "acceptedContractSha256": "e159cecd54479702696f218b54d8cb3f51fc4c7c90277a16f5d8278d0030dcf7",
+  "entryDifference": "Accepted clone entry patches auth import/FD3 marker restoration before guard; direct adapter includes that bootstrap and safe bounded closure/reporting; main original entry untouched",
+  "mainGitMutation": false,
+  "privateConfigurationCopied": false,
+  "nodeModulesCopied": false,
+  "businessChildExecuted": false,
+  "scopeLimit": "Fixture PASS will not imply main baseline or original main entry PASS",
+  "fixtureRemovedAfterVerifiedClosure": true
+}

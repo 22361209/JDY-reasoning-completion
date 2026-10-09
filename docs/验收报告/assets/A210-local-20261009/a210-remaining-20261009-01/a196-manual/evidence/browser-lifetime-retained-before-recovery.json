@@ -1,0 +1,6 @@
+{
+  "status": "RETAINED_FOR_OWNERSHIP_REVIEW",
+  "errorKind": "RuntimeError",
+  "safeReason": "Browser group not empty; retain resources for ownership review",
+  "at": "2026-10-09T15:22:15.241343+00:00"
+}

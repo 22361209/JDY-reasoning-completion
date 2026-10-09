@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "scope": "detached ledger offline subset",
+  "signedSyntheticIntentCounters": true,
+  "partialByteHash": true,
+  "unpublishedHeaderRecovered": true,
+  "explicitHeaderOnlyRemoval": true,
+  "provisionalFileRecovered": true,
+  "noERPIdentity": true,
+  "noDockerCalls": true,
+  "noProcessSpawn": true,
+  "originalRuntimeGateClosed": false,
+  "sourceEntry": "a223-mac-drill-20261009/project/scripts/regression-detached-spawn-ledger-contract.mjs",
+  "sourceRanges": [
+    "202-235",
+    "258-290"
+  ],
+  "exitCode": 0
+}

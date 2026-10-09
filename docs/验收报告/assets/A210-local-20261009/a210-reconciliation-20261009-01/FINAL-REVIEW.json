@@ -1,0 +1,23 @@
+{
+  "status": "ACCEPTED_ZERO_BLOCKERS_DOCUMENTS_ONLY",
+  "reviewers": [
+    "/root/a223_mac_drill",
+    "/root/a223_package_runtime_review"
+  ],
+  "scope": [
+    "four selected local evidence scope and historical FAIL preservation",
+    "62 exact original failed/notExecuted mapping",
+    "driver/API/nine-image binding",
+    "A196 manual chain and owned cleanup limits",
+    "A224 read-only scope and hold boundaries",
+    "three state docs guarded writeback"
+  ],
+  "nonBlockingWordingCorrectionApplied": "New synthetic purchasable product explicitly recorded; original seed and product source unchanged",
+  "postWriteReview": "/root/a223_package_runtime_review independently accepted main/stage/PLAN/receipt SHA and modes, before backups, source447/oldScripts3/HEAD/index preservation",
+  "deliverablesIndexSha256": "1912c53d7655ba271bc206ae24816713e309842fcee57110b6920c79ad057dd0",
+  "docWritebackReceiptSha256": "e2d5498eb0492ae4eb966569950d9698541576359cedd7ac87dc7a3378bd73cb",
+  "A210FormalMainPackageClosed": false,
+  "A224RuntimeStarted": false,
+  "newCommits": 0,
+  "newFullRuns": 0
+}
