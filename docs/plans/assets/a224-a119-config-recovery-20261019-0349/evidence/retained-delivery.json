@@ -1,0 +1,129 @@
+{
+  "status": "OFFLINE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+  "runId": "f6495bc38a034a308e77a39373bbd214",
+  "sourceRunId": "02a626b321de4470bc8be14029a14be3",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs",
+      "sha256": "abf15fc2e3c06e16f708e26239d919d582557261ab6aac3c7bd9b6cd23589ab2",
+      "bytes": 28723
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs",
+      "sha256": "5abc92f93948ace117980eab0d5319a85f08994259ba66c361c898558cece4d7",
+      "bytes": 21785
+    }
+  ],
+  "runtimeDiffFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/retained-runtime-scope.diff",
+  "interfaces": {
+    "prepareRetainedSubstrate": "({plan,external,io:{command,fixedPortEmpty},signal,fsIO}) -> frozen opaque adoption; plan.outcome must already exist and remain shared",
+    "assertRetainedAdoption": "(adoption,{runId,resourceOwner}) -> initializer-only private view; no consume",
+    "retainedPublicProof": "(adoption) -> cloned finite public receipt, no dbPassword",
+    "runtime.adoptVerifiedSubstrate": "(adoption) -> one capability consumption; resource/DB/Redis/private-pin revalidation; persist fresh TAKEOVER_TIME_SNAPSHOT provenance",
+    "archiveAndRemoveRetainedBackend": "(adoption,{plan,io,signal,fsIO}) -> private wx0600 full exited backend inspect/log archive and durable intent BEFORE exact old backend rm once, verified absence and fixed public receipt",
+    "projectRetainedFailure": "(error) -> WeakMap-only fixed {code,phase} or null; no getters/message/stack/raw SQL"
+  },
+  "outcome": {
+    "uniqueContracts": 13,
+    "allUniqueContractsHavePassingEvidence": true,
+    "firstRunPreserved": true,
+    "firstFailureClassification": "fake fixture record24 exceeded fixed public 55-byte pin before production helper entry",
+    "subsequentFixtureCorrections": [
+      "synthetic credential padded to exact43",
+      "VM object assertions compare structural JSON, not cross-realm prototypes"
+    ],
+    "productionSafetyAdditionsAfterFirstGate": [
+      "fixed failure phase/code WeakMap projection",
+      "active run/claim/owner/daemon scope guard before each IO"
+    ],
+    "negativeAuth": {
+      "category": "PASSWORD_AUTHENTICATION_REJECTED",
+      "expectedExitCode": 2,
+      "sqlstateObserved": false,
+      "positiveCount": 1,
+      "negativeCount": 1
+    },
+    "oldSecrets": "retained; no all-secrets-erased claim",
+    "originalFailurePreserved": true,
+    "originalCreationContinuityClaimed": false
+  },
+  "testRuns": [
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/retained-active-scope-affected.result.json",
+      "result": {
+        "exitCode": 0,
+        "wallSeconds": 0.11701383301988244,
+        "scope": "one positive affected + one new archive scope contract",
+        "fakeOnly": true
+      }
+    },
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/retained-error-map-affected.result.json",
+      "result": {
+        "exitCode": 0,
+        "wallSeconds": 0.10093966708518565,
+        "scope": "one affected error WeakMap privacy contract",
+        "fakeOnly": true
+      }
+    },
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/retained-failure-projection-new.result.json",
+      "result": {
+        "exitCode": 0,
+        "wallSeconds": 0.10220979107543826,
+        "scope": "one new failure projection contract only",
+        "fakeOnly": true
+      }
+    },
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/retained-first.result.json",
+      "result": {
+        "exitCode": 1,
+        "wallSeconds": 0.10953437513671815,
+        "fakeOnly": true,
+        "actualResources": 0,
+        "actualPrivateReads": 0
+      }
+    },
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/retained-fixture-affected.result.json",
+      "result": {
+        "exitCode": 1,
+        "wallSeconds": 0.14310945780016482,
+        "scope": "ten affected synthetic fixtures only",
+        "fakeOnly": true
+      }
+    },
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/retained-fixture-positive-only.result.json",
+      "result": {
+        "exitCode": 1,
+        "wallSeconds": 0.09214954101480544,
+        "scope": "one affected fixture positive path only",
+        "fakeOnly": true
+      }
+    },
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/retained-fixture-realm-affected.result.json",
+      "result": {
+        "exitCode": 0,
+        "wallSeconds": 0.17501804092898965,
+        "scope": "nine affected credential/VM fixtures only",
+        "fakeOnly": true
+      }
+    }
+  ],
+  "selectionNote": "The first affected-run negative regex also selected the already-passing static test (actual11 rather than intended10); all later affected executions used explicit positive name selections. No old package tests were run.",
+  "actualPrivateReads": 0,
+  "actualResources": 0,
+  "actualApiCalls": 0,
+  "actualAuth": 0,
+  "oldPackageEdits": 0,
+  "commits": 0,
+  "frozenForReview": true
+}

@@ -1,0 +1,25 @@
+{
+  "status": "FAILED_OR_RETAINED",
+  "code": "A119_ENTRY_OPERATION_FAILED",
+  "phase": "VERIFY_RETAINED_SUBSTRATE",
+  "retainedFailure": {
+    "code": "RETAINED_SQL_UNKNOWN",
+    "phase": "DB_CONTRACT"
+  },
+  "runId": "f6495bc38a034a308e77a39373bbd214",
+  "nativeEntered": false,
+  "initializationReturned": false,
+  "cancelled": false,
+  "sharedOutcome": {
+    "sqlUnknown": true,
+    "sqlPending": true,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": false,
+    "receiptUnknown": false,
+    "retainRequired": true
+  },
+  "oldFailurePreserved": true,
+  "oldPrivateFilesRetained": true,
+  "originalWholeAccepted": false
+}

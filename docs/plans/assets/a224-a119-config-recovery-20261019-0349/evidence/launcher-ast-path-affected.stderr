@@ -1,0 +1,6 @@
+test_handlers_cover_three_signals_restore_and_final_receipt_follows_wait (__main__.Contracts) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK

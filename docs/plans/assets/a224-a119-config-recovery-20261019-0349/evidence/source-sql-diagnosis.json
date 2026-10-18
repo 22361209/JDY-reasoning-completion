@@ -1,0 +1,22 @@
+{
+  "createdAt": "2026-10-18T20:19:02.914615+00:00",
+  "kind": "STATIC_SOURCE_SQL_DEFECT_NOT_RAW_RUNTIME_DIAGNOSIS",
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-db-contract.mjs",
+    "sha256": "d9e163b740c87e4a43fc45980f99db6b8de8e154a83746cc0ca9c102f177bd0c",
+    "bytes": 72797
+  },
+  "reviewer": "/root/a119_retained_db_contract",
+  "location": "metadataCtes unsafeTables expression at line113; reused by first/final metadata and complete probe",
+  "defect": "Four right parentheses close only three open constructs after i.inhparent=c.oid; the metadata template ends with unbalanced depth -1.",
+  "staticMethod": "Quote-aware parentheses scan of frozen public source only; no live SQL executed.",
+  "hypotheticalCorrection": "Removing exactly one closing parenthesis restores metadata template balance to0 with no negative depth.",
+  "actualCauseConfirmed": false,
+  "actualStatementIndexKnown": false,
+  "actualSqlStateKnown": false,
+  "publicFailureInference": "RETAINED_SQL_UNKNOWN with sqlPending=true is produced before JSON.parse, at the command closed/code/timeout/stderr guard. The public receipt does not distinguish these conditions.",
+  "privateContentRead": false,
+  "resourcesAccessed": false,
+  "frozenSourceModified": false,
+  "nextRequired": "Separate dependency package; correct SQL, validate all generated statement syntax structure, add fixed probe id/SQL hash and safe command-result/error category projection, then one new reviewed run. No prior result reclassification."
+}

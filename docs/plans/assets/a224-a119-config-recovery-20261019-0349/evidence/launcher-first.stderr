@@ -1,0 +1,18 @@
+test_early_signal_is_recorded_and_no_child_spawned (__main__.Contracts) ... ok
+test_handlers_cover_three_signals_restore_and_final_receipt_follows_wait (__main__.Contracts) ... ERROR
+test_minimal_environment_drops_all_inherited_preloads (__main__.Contracts) ... ok
+test_signal_during_spawn_is_forwarded_to_exact_direct_child_and_waited (__main__.Contracts) ... ok
+test_signal_record_failure_still_forwards_and_start_record_failure_still_waits (__main__.Contracts) ... ok
+
+======================================================================
+ERROR: test_handlers_cover_three_signals_restore_and_final_receipt_follows_wait (__main__.Contracts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/launcher-cancellation.py", line 47, in test_handlers_cover_three_signals_restore_and_final_receipt_follows_wait
+    text=ast.unparse(main);self.assertLess(text.index('run_node_once('),text.index("write_once(O / 'evidence' / 'actual-execution.json'"))
+ValueError: substring not found
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (errors=1)

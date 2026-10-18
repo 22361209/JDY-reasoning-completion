@@ -1,0 +1,14 @@
+test_handlers_cover_three_signals_restore_and_final_receipt_follows_wait (__main__.Contracts) ... ERROR
+
+======================================================================
+ERROR: test_handlers_cover_three_signals_restore_and_final_receipt_follows_wait (__main__.Contracts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/launcher-cancellation.py", line 47, in test_handlers_cover_three_signals_restore_and_final_receipt_follows_wait
+    calls_in_main=[n for n in ast.walk(main) if isinstance(n,ast.Call) and isinstance(n.func,ast.Name)];run_call=next(n for n in calls_in_main if n.func.id=='run_node_once');receipt=next(n for n in calls_in_main if n.func.id=='write_once' and any(isinstance(c,ast.Constant) and c.value=='actual-execution.json' for c in ast.walk(n)));self.assertLess(run_call.lineno,receipt.lineno)
+StopIteration
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

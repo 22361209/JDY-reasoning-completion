@@ -1,0 +1,14 @@
+{
+  "task": "A119_UI_REQUIRED_CONFIG_AND_VERIFIED_SUBSTRATE_CONTINUATION",
+  "ordinal": 105,
+  "startedAt": "2026-10-18T19:50:09.831628+00:00",
+  "baseCommit": "bba24ec5718a3b872e1f2b7bdb0da2439ce04fb5",
+  "runId": "f6495bc38a034a308e77a39373bbd214",
+  "resourceOwnerRunId": "02a626b321de4470bc8be14029a14be3",
+  "goalTokens": 15000000,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "goalCumulativeAtActivation": 6288875
+}

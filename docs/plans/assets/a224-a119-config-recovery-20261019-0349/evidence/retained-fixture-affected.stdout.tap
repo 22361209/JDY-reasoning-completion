@@ -1,0 +1,198 @@
+TAP version 13
+# (node:6670) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: one verified adoption exposes only fixed public evidence, carries private credential internally, and never allocates
+not ok 1 - one verified adoption exposes only fixed public evidence, carries private credential internally, and never allocates
+  ---
+  duration_ms: 6.177209
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:59:1'
+  failureType: 'testCodeFailure'
+  error: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  code: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  stack: |-
+    safeFailure (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:178:143)
+    Module.prepareRetainedSubstrate (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:254:18)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:59:161)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: plain adoption object cannot bypass capability and initializer cannot consume it
+not ok 2 - plain adoption object cannot bypass capability and initializer cannot consume it
+  ---
+  duration_ms: 3.964
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:60:1'
+  failureType: 'testCodeFailure'
+  error: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  code: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  stack: |-
+    safeFailure (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:178:143)
+    Module.prepareRetainedSubstrate (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:254:18)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:60:252)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: fixed journal SHA and single-link/private-file admission reject drift before resources or auth
+ok 3 - fixed journal SHA and single-link/private-file admission reject drift before resources or auth
+  ---
+  duration_ms: 7.174042
+  type: 'test'
+  ...
+# Subtest: resource image/start, network internal, volume creation and PG env drift refuse without a credential submission
+ok 4 - resource image/start, network internal, volume creation and PG env drift refuse without a credential submission
+  ---
+  duration_ms: 16.824458
+  type: 'test'
+  ...
+# Subtest: connection failure cannot masquerade as negative authentication; no retry
+not ok 5 - connection failure cannot masquerade as negative authentication; no retry
+  ---
+  duration_ms: 4.006958
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      Comparison {
+    +   code: 'RETAINED_PRIVATE_CONFIG_BINDING'
+    -   code: 'RETAINED_NEGATIVE_AUTH_NOT_CONFIRMED'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    code: 'RETAINED_NEGATIVE_AUTH_NOT_CONFIRMED'
+  actual:
+  error: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  stack: |-
+    safeFailure (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:178:143)
+    Module.prepareRetainedSubstrate (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:254:18)
+    async waitForActual (node:assert:615:5)
+    async strict.rejects (node:assert:738:25)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:63:148)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:63:148)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: unknown command closure sticks retain and no rm/create follows
+not ok 6 - unknown command closure sticks retain and no rm/create follows
+  ---
+  duration_ms: 5.351709
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:64:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      Comparison {
+    +   code: 'RETAINED_PRIVATE_CONFIG_BINDING'
+    -   code: 'RETAINED_COMMAND_UNCLOSED'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    code: 'RETAINED_COMMAND_UNCLOSED'
+  actual:
+  error: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  stack: |-
+    safeFailure (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:178:143)
+    Module.prepareRetainedSubstrate (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:254:18)
+    async waitForActual (node:assert:615:5)
+    async strict.rejects (node:assert:738:25)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:64:200)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:64:200)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adoption revalidates bridge identity and rejects changed plan or persistence without clearing old outcome
+not ok 7 - adoption revalidates bridge identity and rejects changed plan or persistence without clearing old outcome
+  ---
+  duration_ms: 2.999208
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:65:1'
+  failureType: 'testCodeFailure'
+  error: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  code: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  stack: |-
+    safeFailure (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:178:143)
+    Module.prepareRetainedSubstrate (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:254:18)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:65:197)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: old backend full archive and durable intent precede exact one-ID removal, public receipt excludes private log/env
+not ok 8 - old backend full archive and durable intent precede exact one-ID removal, public receipt excludes private log/env
+  ---
+  duration_ms: 5.077208
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:66:1'
+  failureType: 'testCodeFailure'
+  error: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  code: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  stack: |-
+    safeFailure (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:178:143)
+    Module.prepareRetainedSubstrate (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:254:18)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:66:158)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: archive persistence failure blocks exact removal and sticks receiptUnknown
+not ok 9 - archive persistence failure blocks exact removal and sticks receiptUnknown
+  ---
+  duration_ms: 3.138333
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:67:1'
+  failureType: 'testCodeFailure'
+  error: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  code: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  stack: |-
+    safeFailure (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:178:143)
+    Module.prepareRetainedSubstrate (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:254:18)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:67:119)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: pending/unknown outcome blocks takeover and archive before destructive calls
+not ok 10 - pending/unknown outcome blocks takeover and archive before destructive calls
+  ---
+  duration_ms: 4.945583
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:68:1'
+  failureType: 'testCodeFailure'
+  error: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  code: 'RETAINED_PRIVATE_CONFIG_BINDING'
+  stack: |-
+    safeFailure (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:178:143)
+    Module.prepareRetainedSubstrate (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs:254:18)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs:68:191)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: retained verification SQL routes only fixed contract statements, no business bootstrap or allocation
+ok 11 - retained verification SQL routes only fixed contract statements, no business bootstrap or allocation
+  ---
+  duration_ms: 0.119708
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 3
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.6945

@@ -1,0 +1,15 @@
+✔ twelve added values exactly match accepted A151 and the same frozen JAR (7.50675ms)
+✔ all seventeen required fields and their types, ranges, namespaces and duplicates are guarded (2.527791ms)
+✔ pure pre-private gate rejects wrong JAR without adoption, filesystem access or random generation (1.57875ms)
+✔ proposal and approval bind exact retained resources and forbid new substrate or DB passwords (2.650541ms)
+✔ initializer refuses unbranded or altered adoption before any private acquisition (1.955417ms)
+✔ private initialization adopts old DB credential and spec while using new actor, files and outcome identities (191.054875ms)
+✔ original actor SQL and password-generation algorithm remain byte-identical (0.117625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 256.752834

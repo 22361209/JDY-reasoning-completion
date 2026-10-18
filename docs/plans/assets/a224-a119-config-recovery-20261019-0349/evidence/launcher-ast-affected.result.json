@@ -1,0 +1,7 @@
+{
+  "exitCode": 1,
+  "wallSeconds": 0.06594041688367724,
+  "scope": "one affected AST-only fixture selector",
+  "fakePopenOnly": true,
+  "actualLauncherRuns": 0
+}

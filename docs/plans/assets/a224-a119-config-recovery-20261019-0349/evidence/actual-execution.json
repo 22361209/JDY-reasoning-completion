@@ -1,0 +1,55 @@
+{
+  "startedAt": "2026-10-18T20:15:37.782984+00:00",
+  "finishedAt": "2026-10-18T20:15:40.969121+00:00",
+  "elapsedSeconds": 3.1860696661751717,
+  "exitCode": 1,
+  "runId": "f6495bc38a034a308e77a39373bbd214",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/SOURCE-FREEZE.json",
+    "sha256": "9f378f2f0e666344728ac0eb05951d84b03aa720acfe580eafc908145cbed772",
+    "bytes": 563165
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/PROPOSAL.json",
+    "sha256": "4eb780436738feb85a70b96a3ddaadc6c3b022195ab40d2618c9857df7316bb8",
+    "bytes": 3542
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/APPROVAL.json",
+    "sha256": "b8ce6276c1b252b111e322c4d5a488ff97a7234716d15ef4b6a369099bb6a293",
+    "bytes": 3687
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/CODE-REVIEW.json",
+    "sha256": "7f3f6cc4fb4fcc996e5de581842dcfbdacfdb99a096f3c176bf4e8759e834c25",
+    "bytes": 3485
+  },
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/execute-once.py",
+    "sha256": "2bd13fc6e25fcdbbd1392a7b5bd3d14992e9cf8322719a4c58d8d6e3bd7ce05d",
+    "bytes": 6580
+  },
+  "stdioMetadataOnly": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/.private-actual-stdio/stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/.private-actual-stdio/stderr",
+      "sha256": "a563a0ddf12cc76620fbf40f05cac75d065d19f12b796880759867d37dac4ea9",
+      "bytes": 119
+    }
+  ],
+  "stdioContentReadByModel": false,
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "automaticRetry": false,
+  "childWaitCompleted": true,
+  "startReceiptComplete": true,
+  "cleanupAttempted": false,
+  "cancelled": false,
+  "signals": [],
+  "signalReceiptsComplete": true,
+  "signalForwardingComplete": true
+}

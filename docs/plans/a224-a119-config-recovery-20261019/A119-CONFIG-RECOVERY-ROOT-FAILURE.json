@@ -1,0 +1,96 @@
+{
+  "schema": "A224_REAL_RUNTIME_FAILED_RETAINED_V1",
+  "ordinal": 105,
+  "task": "A119_UI",
+  "reviewer": "root",
+  "accepted": false,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "outcome": "RETAINED_SUBSTRATE_DB_CONTRACT_FAILED",
+  "businessAccepted": false,
+  "originalBusinessExecuted": false,
+  "actualAgentLogins": 0,
+  "actualHumanLogins": 0,
+  "newPrivateCredentialFilesCreated": 0,
+  "newBaseResourcesCreated": 0,
+  "newBackendCreated": false,
+  "oldBackendRemoved": false,
+  "nativeCleanupAttempted": false,
+  "resourceCleanupAccepted": false,
+  "runId": "f6495bc38a034a308e77a39373bbd214",
+  "sourceRunId": "02a626b321de4470bc8be14029a14be3",
+  "completedAt": "2026-10-18T20:19:02.914615+00:00",
+  "baseCommit": "bba24ec5718a3b872e1f2b7bdb0da2439ce04fb5",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/SOURCE-FREEZE.json",
+    "sha256": "9f378f2f0e666344728ac0eb05951d84b03aa720acfe580eafc908145cbed772",
+    "bytes": 563165
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/PROPOSAL.json",
+    "sha256": "4eb780436738feb85a70b96a3ddaadc6c3b022195ab40d2618c9857df7316bb8",
+    "bytes": 3542
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/APPROVAL.json",
+    "sha256": "b8ce6276c1b252b111e322c4d5a488ff97a7234716d15ef4b6a369099bb6a293",
+    "bytes": 3687
+  },
+  "actualExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/actual-execution.json",
+    "sha256": "97b2fbef360c1d6aa36161adecf82a80038a8069f3c50166d29dd04af9c01303",
+    "bytes": 2267
+  },
+  "rawFailure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/actual/a119-ui-f6495bc38a034a308e77a39373bbd214/failure.json",
+    "sha256": "b4b61e33b8a049d7c2e1a52ace01fd5aef393d26770fcc86528ee788437fc176",
+    "bytes": 645
+  },
+  "staticSqlDiagnosis": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/source-sql-diagnosis.json",
+    "sha256": "d80b70d30c1b3e8347663f5060e666f5f76f4c8b6ea8e23de8eff8be4e0643cb",
+    "bytes": 1596
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/postflight-protection.json",
+    "sha256": "d2b9aa1350b511d79d231de27ec8e51e01cd0a6fc851c17f832165ac0f721702",
+    "bytes": 3887
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/CODE-REVIEW.json",
+    "sha256": "7f3f6cc4fb4fcc996e5de581842dcfbdacfdb99a096f3c176bf4e8759e834c25",
+    "bytes": 3485
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/ACTUAL-REVIEW.json",
+    "sha256": "4385f8ffdabcc5a472a5b700e0f5a66442f724a75db5b998107d1f901a859108",
+    "bytes": 2103
+  },
+  "distinctOfflineContracts": 42,
+  "actualRunCount": 1,
+  "automaticRetry": false,
+  "fullRuns": 0,
+  "originalBusinessSourcesModified": false,
+  "retainedPriorUiResources": {
+    "containers": 3,
+    "volumes": 2,
+    "nonInternalNetworks": 1
+  },
+  "otherJavaRetainedResources": {
+    "containers": 2,
+    "volumes": 2,
+    "internalNetworks": 1
+  },
+  "newRunDirectoryAbsent": true,
+  "newClaimRetained": true,
+  "oldPrivateFilesRetained": true,
+  "rawPrivateContentExported": false,
+  "a153EligibleReceipt": false,
+  "a224Closed": false,
+  "limits": [
+    "42 offline contracts do not validate SQL on a real PostgreSQL engine or accept original business.",
+    "The required properties fix is implemented, but backend was not replaced or started in this attempt.",
+    "The retained DB contract failed before private initialization and takeover snapshot. Original failure and new SQL unknown/pending are preserved.",
+    "Static extra-parenthesis defect is confirmed in source, but no actual SQLSTATE or exact failing statement was published."
+  ]
+}

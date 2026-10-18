@@ -1,0 +1,89 @@
+{
+  "kind": "PURE_RETAINED_DB_CONTRACT",
+  "realDatabaseAccess": false,
+  "privateInputRead": false,
+  "jarExecuted": false,
+  "javaOrMavenRun": false,
+  "realAuthentication": false,
+  "fullGateRuns": 0,
+  "sourceJarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+  "sourceMigrationCount": 128,
+  "sourceVersionRange": [
+    1,
+    131
+  ],
+  "absentSourceVersions": [
+    90,
+    91,
+    124
+  ],
+  "expectedManifestSha256": "a31e11418ce29949d9758e0adb0721fb032d3a31727d2a0ffeda5d5beecbc45b",
+  "expectedSeedSha256": "82b5c0f4180f4ab81227c0e34646421cc06a498313c049061e684691f88dfb64",
+  "expectedTableCount": 105,
+  "expectedBusinessTableCount": 83,
+  "expectedSequenceCount": 7,
+  "expectedSeedCounts": {
+    "sys_user": 3,
+    "sys_role": 3,
+    "sys_user_account_set": 3,
+    "sys_account_set": 1,
+    "md_product": 3,
+    "md_customer": 3,
+    "md_supplier": 2,
+    "md_warehouse": 8,
+    "md_product_category": 15,
+    "md_unit": 10,
+    "md_production_department": 5,
+    "md_product_name": 3,
+    "inv_stock_balance": 3,
+    "inv_safety_stock_setting": 2,
+    "sys_setting": 12,
+    "sys_list_filter_preset": 1,
+    "sys_print_template": 6,
+    "sys_permission_catalog": 80,
+    "sys_tenant_managed_table": 92,
+    "sys_user_role": 3,
+    "sys_permission": 132
+  },
+  "allowedStates": [
+    "EMPTY_PRE_FLYWAY",
+    "COMPLETE_SEED_ONLY"
+  ],
+  "seedCorrection": {
+    "retractedInference": "V92 deletes all V2 inventory seeds",
+    "sourceConfirmed": "V92 keeps CK-001 and CK-002; V2 inventory balances 3 and V44 safety settings 2 survive and must exactly match frozen seed values",
+    "notZeroInventory": true
+  },
+  "checks": {
+    "fullFlywayRecords": true,
+    "onlyThreeOriginalIdentities": true,
+    "onlyDefaultAccountSet": true,
+    "allOtherTablesEmpty": true,
+    "seedStableRowsExact": true,
+    "seedCredentialComparisonOnly": true,
+    "oldAndNewFixturesAbsent": true,
+    "allSalesOrdersAndLinesAbsent": true,
+    "allSessionScopesAndDocumentLocksAbsent": true,
+    "foreignClientsAbsent": true,
+    "preparedTransactionsAbsent": true,
+    "metadataRepeatedInsideCompleteTransaction": true,
+    "readonlyTransaction": true,
+    "noMigrationOrRepair": true,
+    "publicOutputCountsStatesFingerprintsOnly": true
+  },
+  "gate": {
+    "path": "out/evidence/retained-db-contract-gate-01.tap",
+    "tests": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "pins": {
+    "stage/scripts/retained-db-contract.mjs": "d9e163b740c87e4a43fc45980f99db6b8de8e154a83746cc0ca9c102f177bd0c",
+    "tests/retained-db-contract.test.mjs": "8c26fdf3784fed38832bcc17144acad5c6a1ab09b6e690e974cb252ae260b958",
+    "out/evidence/retained-db-contract-gate-01.tap": "99b5b010ed378c684cd26aaac49f4764a5f515fa3383887dd5c5fe5063ad7cff"
+  },
+  "limitations": [
+    "Pure generated-SQL and fake-evidence contracts only; no live DB, PostgreSQL server or migration execution is performed by this module delivery.",
+    "Generated SQL intentionally rejects unsupported or contaminated state; the native owner must retain resources on any rejection."
+  ]
+}

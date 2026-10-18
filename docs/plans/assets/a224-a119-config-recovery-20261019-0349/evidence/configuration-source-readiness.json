@@ -1,0 +1,66 @@
+{
+  "createdAt": "2026-10-18T20:06:12.707425+00:00",
+  "inheritedDiagnostic": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/configuration-gap.json",
+    "sha256": "140b2541de7b33591e1865d78da754fea6810db2cc8fe44034d86bcd272ee064",
+    "bytes": 3066
+  },
+  "facts": {
+    "createdAt": "2026-10-18T19:43:31.716726+00:00",
+    "status": "INHERITED_CONFIGURATION_GAP_WITH_MATCHING_REAL_FAILURE_MARKER",
+    "missingRequiredProperties": {
+      "jdy.security.password-reset.redis-connect-timeout": "200ms",
+      "jdy.security.password-reset.redis-read-timeout": "200ms",
+      "jdy.security.password-reset.global-window": "1m",
+      "jdy.security.password-reset.global-max-attempts": 100,
+      "jdy.security.password-reset.source-window": "10m",
+      "jdy.security.password-reset.source-max-attempts": 10,
+      "jdy.security.password-reset.account-cooldown": "15m",
+      "jdy.security.password-reset.account-max-attempts": 1,
+      "jdy.security.password-reset.max-pending": 50,
+      "jdy.security.password-reset.pending-expiry": "72h",
+      "jdy.security.password-reset.history-retention": "90d",
+      "jdy.security.password-reset.cleanup-batch-size": 500
+    },
+    "missingCount": 12,
+    "sourcePins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/future-initializer.mjs",
+        "sha256": "e36eb4ecfeb946d69c90b0b1a649410cadf48ff23f5b89513987f4cea1fc3a4a"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/runtime-template.json",
+        "sha256": "1910501ccea42dd400951162c6ae56747e75f5cf45e6919552432b8c2449ebe2"
+      }
+    ],
+    "sourceFacts": [
+      "Original and new A119 renderAssemblyProperties bodies are identical; new authentication adapters did not introduce this missing-config gap.",
+      "--spring.config.location=/app/backend.properties uses isolated generated properties. Record constructor has no defaults and requires twelve omitted duration/int fields.",
+      "redisConnectTimeout is the first omitted positive check after valid host/port/hash-tag prefix.",
+      "Accepted A151 explicit properties supply all twelve conservative values above."
+    ],
+    "actualMarker": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-property-diagnostic.json",
+      "sha256": "472dbbaec6c8672e74bf579e4f00a80920e6107e663f47c07504ad9e7a63358b",
+      "samePriorLogBytesVerified": true,
+      "PASSWORD_RESET_PROPERTIES": 3,
+      "REDIS_CONNECT_TIMEOUT_NONPOSITIVE": 1
+    },
+    "limits": [
+      "Fixed marker confirms the constructor refusal seen in this stopped backend log; it does not prove correcting this first failure will satisfy all startup or business requirements.",
+      "No original business ran, no login occurred, and no retained resource is deleted by this diagnosis."
+    ],
+    "nextAction": "Separate dependency package: add exact missing properties and static completeness gate; inspect retained environment and choose proven continuation or scoped replacement before one reviewed actual run."
+  },
+  "currentConfigurationSource": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/required-properties.mjs",
+    "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+    "bytes": 3898
+  },
+  "newActualRunPerformed": false,
+  "limits": "Static configuration readiness does not establish future startup or business acceptance."
+}

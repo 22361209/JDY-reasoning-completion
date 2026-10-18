@@ -1,0 +1,12 @@
+✔ retained proof failure blocks initialization and publishes only fixed phase and code (4.976916ms)
+✔ adoption consume failure never removes old backend or creates new one (1.844584ms)
+✔ old backend archival or exact removal failure blocks new backend and all substrate deletion (1.694875ms)
+✔ public evidence failure is sticky and private text never appears in the public result (1.559042ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.689375

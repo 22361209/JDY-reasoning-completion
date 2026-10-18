@@ -1,0 +1,24 @@
+TAP version 13
+# (node:7064) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: one verified adoption exposes only fixed public evidence, carries private credential internally, and never allocates
+ok 1 - one verified adoption exposes only fixed public evidence, carries private credential internally, and never allocates
+  ---
+  duration_ms: 10.427375
+  type: 'test'
+  ...
+# Subtest: scope drift after adoption cannot redirect the private archive or remove any resource
+ok 2 - scope drift after adoption cannot redirect the private archive or remove any resource
+  ---
+  duration_ms: 22.764292
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.967083

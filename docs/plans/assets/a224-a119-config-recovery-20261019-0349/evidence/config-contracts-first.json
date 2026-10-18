@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-18T19:56:32.993358+00:00",
+  "finishedAt": "2026-10-18T19:56:33.291155+00:00",
+  "exitCode": 0,
+  "mode": "OFFLINE_MEMORY_FS_AND_OPAQUE_ADOPTION_FAKE",
+  "realPrivateFilesRead": false,
+  "realResourcesCreated": 0,
+  "realAuthenticationCalls": 0,
+  "fullRuns": 0,
+  "commits": 0,
+  "fakeJarByteHash": "Only one fixed fake artifact byte string is mapped to the frozen JAR digest for initialization testing; production digest logic is unchanged and pure gate tests use the real fixed digest.",
+  "tap": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/config-contracts-first.tap"
+}

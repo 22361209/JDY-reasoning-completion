@@ -1,0 +1,66 @@
+TAP version 13
+# (node:6773) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: one verified adoption exposes only fixed public evidence, carries private credential internally, and never allocates
+ok 1 - one verified adoption exposes only fixed public evidence, carries private credential internally, and never allocates
+  ---
+  duration_ms: 10.223834
+  type: 'test'
+  ...
+# Subtest: plain adoption object cannot bypass capability and initializer cannot consume it
+ok 2 - plain adoption object cannot bypass capability and initializer cannot consume it
+  ---
+  duration_ms: 7.212084
+  type: 'test'
+  ...
+# Subtest: resource image/start, network internal, volume creation and PG env drift refuse without a credential submission
+ok 3 - resource image/start, network internal, volume creation and PG env drift refuse without a credential submission
+  ---
+  duration_ms: 19.420542
+  type: 'test'
+  ...
+# Subtest: connection failure cannot masquerade as negative authentication; no retry
+ok 4 - connection failure cannot masquerade as negative authentication; no retry
+  ---
+  duration_ms: 3.291667
+  type: 'test'
+  ...
+# Subtest: unknown command closure sticks retain and no rm/create follows
+ok 5 - unknown command closure sticks retain and no rm/create follows
+  ---
+  duration_ms: 5.5265
+  type: 'test'
+  ...
+# Subtest: adoption revalidates bridge identity and rejects changed plan or persistence without clearing old outcome
+ok 6 - adoption revalidates bridge identity and rejects changed plan or persistence without clearing old outcome
+  ---
+  duration_ms: 19.230916
+  type: 'test'
+  ...
+# Subtest: old backend full archive and durable intent precede exact one-ID removal, public receipt excludes private log/env
+ok 7 - old backend full archive and durable intent precede exact one-ID removal, public receipt excludes private log/env
+  ---
+  duration_ms: 7.360083
+  type: 'test'
+  ...
+# Subtest: archive persistence failure blocks exact removal and sticks receiptUnknown
+ok 8 - archive persistence failure blocks exact removal and sticks receiptUnknown
+  ---
+  duration_ms: 8.994916
+  type: 'test'
+  ...
+# Subtest: pending/unknown outcome blocks takeover and archive before destructive calls
+ok 9 - pending/unknown outcome blocks takeover and archive before destructive calls
+  ---
+  duration_ms: 7.348667
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.597125

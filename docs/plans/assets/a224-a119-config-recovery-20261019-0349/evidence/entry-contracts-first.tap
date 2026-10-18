@@ -1,0 +1,16 @@
+✔ required configuration rejects before claim, private access or resource adoption (2.835042ms)
+✔ recovery adopts exact substrate and archives old backend before new backend and original business (3.636291ms)
+✔ retained proof failure blocks initialization and publishes only fixed phase and code (1.61325ms)
+✔ adoption consume failure never removes old backend or creates new one (1.522ms)
+✔ old backend archival or exact removal failure blocks new backend and all substrate deletion (1.422583ms)
+✔ new shared unknown survives through closure and prevents substrate and credential deletion (1.283792ms)
+✔ late cancellation remains bound through independent close and blocks destructive cleanup (1.451042ms)
+✔ public evidence failure is sticky and private text never appears in the public result (1.160834ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.385584

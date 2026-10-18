@@ -1,0 +1,30 @@
+{
+  "createdAt": "2026-10-18T20:09:39.546442+00:00",
+  "contractsUnique": 8,
+  "affectedRepeated": 4,
+  "pass": true,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/assembled-entry.mjs",
+      "sha256": "e7278fe3b7ae861472eac386c92af0fa94418cd91f13fd0d23454bb441594de1",
+      "bytes": 19828
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/entry-recovery-contracts.mjs",
+      "sha256": "4671fd09353733d9f8fc97bf7db194ea4408ded6b877b972ad36ffa1eedc2ba2",
+      "bytes": 10819
+    }
+  ],
+  "firstPassEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/entry-contracts-first.tap",
+    "sha256": "0a42de992b3eb7a54b611539afd67119c20614beb0e4cb26600c604bbf01a5a8",
+    "bytes": 938
+  },
+  "affectedEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/evidence/entry-contracts-affected-diagnostic.tap",
+    "sha256": "7e0280502add266240d4909652a59308425bb91853deee8f0942e48f1509931d",
+    "bytes": 515
+  },
+  "reason": "Add safe WeakMap-backed retained failure subphase to outer and candidate error receipt; unchanged successful path is not repeated.",
+  "realOperations": 0
+}

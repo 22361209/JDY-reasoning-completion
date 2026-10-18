@@ -1,0 +1,17 @@
+✔ frozen public JAR bytes, 128 exact names and Flyway signed line CRC32 (60.7875ms)
+✔ strictly empty schema is the only pre-Flyway allowance (0.674625ms)
+✔ complete manifest, identities and default account are seed-only, including inventory seeds (0.239667ms)
+✔ failed, missing, unexpected, changed-checksum and changed-credential records reject (0.423125ms)
+✔ foreign client, prepared transaction, schema/object uncertainty and partial migration reject (0.784083ms)
+✔ every seeded table rejects alteration and every runtime-state counter must be zero (1.62025ms)
+✔ second transaction must match the entire catalog and recheck clients (0.171625ms)
+✔ unknown keys, unsafe counts, forged schema and extra data never enter SQL or errors (0.253708ms)
+✔ all generated SQL is fixed read-only, no secrets/rows in public projections (1.068459ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.135292

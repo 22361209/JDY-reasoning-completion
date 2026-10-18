@@ -1,0 +1,51 @@
+{
+  "recordedAt": "2026-10-18T19:56:51.224860+00:00",
+  "files": [
+    {
+      "path": "tools/a224-a119-config-recovery/stage/scripts/future-initializer.mjs",
+      "sha256": "72f121a4da7f31fac9d16a65199dfcfc67f8155cd25f0fac2b5694ec591f3727",
+      "bytes": 25170
+    },
+    {
+      "path": "tools/a224-a119-config-recovery/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    },
+    {
+      "path": "tools/a224-a119-config-recovery/tests/config-recovery-contracts.mjs",
+      "sha256": "2fb05b4f3f6ae27f8722ccc5cec4873fa9409cb1b7cf918a1926ac19fd84b973",
+      "bytes": 19611
+    }
+  ],
+  "contracts": {
+    "firstRun": true,
+    "total": 7,
+    "pass": 7,
+    "fail": 0
+  },
+  "realPrivateReads": false,
+  "realResourceOrAuthOperations": 0,
+  "fullRuns": 0,
+  "commits": 0,
+  "actorBootstrapSqlByteIdentical": true,
+  "actorPasswordAlgorithmByteIdentical": true,
+  "interfaces": {
+    "assertAssemblyConfiguration": "(plan,external), pure synchronous gate. Accepts proposal/admitted plan; requires package run/resourceOwner and exact frozen JAR SHA; validates all 17 required password-reset fields using generated public placeholder config before claim/private/native allocation. Returns fixed public receipt.",
+    "initializeAssemblyPrivate": "(plan,external,manifest,{signal,adoption,fsIO}); first gate, then retained-substrate.assertRetainedAdoption(adoption,{runId,resourceOwner}), exact specs and claim. Copies retained specs/readiness, old DB password; owner retains source resourceOwner, actor/private/run IDs use new run. Does not consume adoption.",
+    "adoptionShape": "Opaque native WeakMap object. Verified view resourceOwner/sourceRunId/runId/dbPassword/network{name,id}/volumes[{role,name}]/containers[original spec with optional id]/pgReadiness{cid,startedAt,...}.",
+    "approvalExtraFields": [
+      "initialProvisioning:false",
+      "retainedSubstrateReuseApproved:true",
+      "newBackendCreation:true",
+      "replaceExitedBackend:true",
+      "sourceRunId",
+      "resourceOwner",
+      "resourceMode",
+      "retainedSubstrate",
+      "oldPrivateFiles:RETAIN",
+      "configurationJarSha256"
+    ],
+    "requiredProperties": "12 exact accepted A151 conservative values + original 5; 17-field completeness, no duplicate/unknown reset keys, positive integer/duration syntax/ranges, exact endpoint namespace and conservative values; same frozen JAR binding."
+  },
+  "scope": "Only three authorized config initializer files and config evidence; old failure tool unchanged. Actual native adoption integration remains root/reviewer responsibility."
+}

@@ -1,0 +1,44 @@
+{
+  "status": "FROZEN_PENDING_REVIEW",
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-config-recovery-20261019-0349/execute-once.py",
+      "sha256": "2bd13fc6e25fcdbbd1392a7b5bd3d14992e9cf8322719a4c58d8d6e3bd7ce05d",
+      "bytes": 6580
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/launcher-cancellation.py",
+      "sha256": "a252e19bee0c9fd21d251f5f7e2e120cd47f2d48bb8b91c92b6ebbb35e721a41",
+      "bytes": 4853
+    }
+  ],
+  "contracts": {
+    "uniqueCount": 5,
+    "firstPassed": 4,
+    "firstFailed": 1,
+    "failure": "AST fixture expected split path; launcher correctly uses evidence/actual-execution.json as one literal. Both unsuccessful selector attempts preserved. Final exact AST selector passed.",
+    "affectedRetestPassed": true,
+    "passingEvidence": [
+      "launcher-first (four behavior contracts)",
+      "launcher-ast-path-affected (one structural contract)"
+    ]
+  },
+  "environment": [
+    "PATH from frozen external.toolPath",
+    "HOME=/Users/linzhenyue",
+    "LANG=C.UTF-8",
+    "TMPDIR=/private/tmp"
+  ],
+  "cancellation": [
+    "SIGINT/SIGTERM/SIGHUP durably recorded before forwarding",
+    "before-spawn cancellation prevents child creation",
+    "signal during Popen/attach gap forwarded upon exact direct Popen attachment",
+    "only still-live direct Popen child receives send_signal; no group or discovered PID",
+    "wait completes before final execution receipt",
+    "start receipt failure sends direct child SIGTERM and waits; no cleanup or retry"
+  ],
+  "actualLauncherRuns": 0,
+  "actualPrivateReads": 0,
+  "actualResources": 0,
+  "frozenNativeChanged": false
+}
