@@ -1,0 +1,448 @@
+{
+  "schemaVersion": 1,
+  "task": "A143",
+  "ordinal": 124,
+  "runId": "a14310190022",
+  "reviewer": "independent a141_operator_review",
+  "reviewedAt": "2026-10-18T16:33:16.521747+00:00",
+  "decision": "CURRENT_NATIVE_INITIALIZE_RESTORE_LOGOUT_AND_CLEANUP_ACCEPTED",
+  "wholeOrdinalAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "parentRecommendation": "支持接纳 ordinal124 当前原生双租户初始化/备份/恢复、六状态批次及恢复留痕；A224可由2/14增为3/14。本报告不修改总表，不扩大为A143全域/full。",
+  "scope": {
+    "readOnlyReview": true,
+    "testsRun": 0,
+    "interfacesCalled": 0,
+    "resourcesCreated": 0,
+    "secretsRead": false,
+    "repositoryFilesModified": false,
+    "rawEvidenceModified": false
+  },
+  "binding": {
+    "baseCommit": "1bbcbdb238d7a986dbe2b238fed90a817a434a29",
+    "planSha256": "c359898c1dcd99c43ee7b9ed0fc91df830a6633e3aa5765cb0502fda2cd874e3",
+    "sourceFreezeFilesReverified": 12,
+    "a143LeafSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+    "proposalInputPins": 904,
+    "postflightInputPinDrift": []
+  },
+  "business": {
+    "originalPositions": 21,
+    "retainedBusinessLocations": 20,
+    "ownedRedisReplacement": 1,
+    "actualAssertInvocations": 85,
+    "countBoundary": "85包含重复SQL/身份guards及循环调用；不是85个独立原位置。",
+    "sourcePositionMapping": [
+      {
+        "id": "A143-NATIVE-01",
+        "sourceLine": 968,
+        "actualInvocations1Based": [
+          9
+        ]
+      },
+      {
+        "id": "A143-NATIVE-02",
+        "sourceLine": 969,
+        "actualInvocations1Based": [
+          10
+        ]
+      },
+      {
+        "id": "A143-NATIVE-03",
+        "sourceLine": 970,
+        "actualInvocations1Based": [
+          11
+        ]
+      },
+      {
+        "id": "A143-NATIVE-04",
+        "sourceLine": 971,
+        "actualInvocations1Based": [
+          1
+        ]
+      },
+      {
+        "id": "A143-NATIVE-05",
+        "sourceLine": 978,
+        "actualInvocations1Based": [
+          24
+        ]
+      },
+      {
+        "id": "A143-NATIVE-06",
+        "sourceLine": 985,
+        "actualInvocations1Based": [
+          30
+        ]
+      },
+      {
+        "id": "A143-NATIVE-07",
+        "sourceLine": 987,
+        "actualInvocations1Based": [
+          34
+        ]
+      },
+      {
+        "id": "A143-NATIVE-08",
+        "sourceLine": 998,
+        "actualInvocations1Based": [
+          41
+        ]
+      },
+      {
+        "id": "A143-NATIVE-09",
+        "sourceLine": 1000,
+        "actualInvocations1Based": [
+          42
+        ]
+      },
+      {
+        "id": "A143-NATIVE-10",
+        "sourceLine": 1001,
+        "actualInvocations1Based": [
+          43
+        ]
+      },
+      {
+        "id": "A143-NATIVE-11",
+        "sourceLine": 1004,
+        "actualInvocations1Based": [
+          48
+        ]
+      },
+      {
+        "id": "A143-NATIVE-12",
+        "sourceLine": 1013,
+        "actualInvocations1Based": [
+          50
+        ]
+      },
+      {
+        "id": "A143-NATIVE-13",
+        "sourceLine": 1016,
+        "actualInvocations1Based": [
+          55
+        ]
+      },
+      {
+        "id": "A143-NATIVE-14",
+        "sourceLine": 1023,
+        "actualInvocations1Based": [
+          59
+        ]
+      },
+      {
+        "id": "A143-NATIVE-15",
+        "sourceLine": 1025,
+        "actualInvocations1Based": [
+          61
+        ]
+      },
+      {
+        "id": "A143-NATIVE-16",
+        "sourceLine": 1028,
+        "actualInvocations1Based": [
+          62,
+          63,
+          64,
+          65
+        ]
+      },
+      {
+        "id": "A143-NATIVE-17",
+        "sourceLine": 1040,
+        "actualInvocations1Based": [
+          66
+        ]
+      },
+      {
+        "id": "A143-NATIVE-18",
+        "sourceLine": 1051,
+        "actualInvocations1Based": [
+          67
+        ]
+      },
+      {
+        "id": "A143-NATIVE-19",
+        "sourceLine": 1062,
+        "actualInvocations1Based": [
+          74
+        ]
+      },
+      {
+        "id": "A143-NATIVE-20",
+        "sourceLine": 1063,
+        "actualInvocations1Based": [
+          75
+        ]
+      },
+      {
+        "id": "A143-NATIVE-21",
+        "sourceLine": 1076,
+        "actualInvocations1Based": [
+          77
+        ]
+      }
+    ],
+    "initializationPreservedData": true,
+    "initializeRequest": "冻结provider发送精确{clearBusinessData:false}；本次初始化完整200并通过精确accountSet响应核验，随后A/B/public全列不变断言成功。",
+    "initializedAccountSet": {
+      "id": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+      "code": "A143-MIG-A14310190022",
+      "databaseName": "jdy_a143_current_a14310190022",
+      "schemaName": "tenant_a143_mig_a14310190022",
+      "enabled": true,
+      "initialized": true
+    },
+    "backupStatus": 200,
+    "restoreStatus": 200,
+    "backupShape": {
+      "schema": "bk_a143_mig_a14310190022_20261018163035",
+      "baseTables": 92,
+      "importRows": 6,
+      "constraints": 0,
+      "importColumns": 23,
+      "managedTables": 92
+    },
+    "rowCount": 29,
+    "digests": {
+      "before": "7b2fe2aef256ff6e27f47e20f4c9eb1f99ddfb3fb6c1f9a05ef68f4a57660f29",
+      "backup": "7b2fe2aef256ff6e27f47e20f4c9eb1f99ddfb3fb6c1f9a05ef68f4a57660f29",
+      "restored": "51a5d0f5d863b3c1228bfacb0fef73978339c48c3d3cb0925750a834c9e42c5b",
+      "beforeAndRestoredIndependentlyRecomputed": true,
+      "interpretation": "备份摘要等于before；restored摘要按4批过期转换应不同，公开6行已按原ID逐列核对精确期望delta。"
+    },
+    "sixStateTransitions": [
+      {
+        "beforeStatus": "STALE",
+        "afterStatus": "EXPIRED",
+        "versionBefore": 0,
+        "versionAfter": 1,
+        "publicSummaryExactExpectedDelta": true
+      },
+      {
+        "beforeStatus": "COMMITTED",
+        "afterStatus": "COMMITTED",
+        "versionBefore": 0,
+        "versionAfter": 0,
+        "publicSummaryExactExpectedDelta": true
+      },
+      {
+        "beforeStatus": "VALIDATED",
+        "afterStatus": "EXPIRED",
+        "versionBefore": 0,
+        "versionAfter": 1,
+        "publicSummaryExactExpectedDelta": true
+      },
+      {
+        "beforeStatus": "FAILED",
+        "afterStatus": "EXPIRED",
+        "versionBefore": 0,
+        "versionAfter": 1,
+        "publicSummaryExactExpectedDelta": true
+      },
+      {
+        "beforeStatus": "EXPIRED",
+        "afterStatus": "EXPIRED",
+        "versionBefore": 0,
+        "versionAfter": 0,
+        "publicSummaryExactExpectedDelta": true
+      },
+      {
+        "beforeStatus": "INVALID",
+        "afterStatus": "EXPIRED",
+        "versionBefore": 0,
+        "versionAfter": 1,
+        "publicSummaryExactExpectedDelta": true
+      }
+    ],
+    "completeRows": "冻结fullImportRows/to_jsonb与assertImportDelta实际执行链核对完整23列、允许过期字段及时间约束；初始化A/B/public全列、备份6完整行、恢复B/public完整行成功记录均存在。",
+    "tenantIsolation": {
+      "BPublicSummariesIndependentlyCompared": true,
+      "tenantBBeforeEqualsAfter": true,
+      "tenantBRows": 1,
+      "tenantBState": "VALIDATED",
+      "publicBeforeAfterRows": 0
+    },
+    "metadata": {
+      "rowCount": 29,
+      "serverNow": "2026-10-18T16:30:44.757159+00:00",
+      "backupName": "BK-A143-MIG-A14310190022-20261018163035",
+      "restoredAt": "2026-10-18T16:30:39.999557+00:00",
+      "restoredBy": "0e2bb2ec-bca2-468d-a8b4-1538e969e463",
+      "tableCount": 92,
+      "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+      "backupSchema": "bk_a143_mig_a14310190022_20261018163035",
+      "expectedActor": "0e2bb2ec-bca2-468d-a8b4-1538e969e463",
+      "restoredAtSet": true,
+      "restoredBySet": true
+    },
+    "actorTime": "restoredBy=expectedActor=login OWNER_SQL_PIN，tenant/backup精确匹配。公开restoredAt<=serverNow已比较；完整数据库观测区间依赖本次冻结assertRestoreTrace成功记录。"
+  },
+  "authentication": {
+    "codexNormalUiLogins": 1,
+    "humanLogins": 0,
+    "loginStatus": 200,
+    "loginBodyFinished": true,
+    "sessionIdentity": {
+      "username": "admin",
+      "roleCode": "ADMIN",
+      "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+      "accountSetCode": "A143-MIG-A14310190022"
+    },
+    "actorUserId": "0e2bb2ec-bca2-468d-a8b4-1538e969e463",
+    "actorUserIdSource": "OWNER_SQL_PIN",
+    "userIdVerifiedBySession": false,
+    "normalLogoutCount": 1,
+    "normalLogoutReceipt": {
+      "kind": "NORMAL_LOGOUT",
+      "task": "A143",
+      "runId": "a14310190022",
+      "operator": "codex",
+      "receiptId": "a143-normal-logout-a14310190022",
+      "method": "POST",
+      "path": "/api/system/logout",
+      "status": 200,
+      "bodyFinished": true,
+      "authenticated": false,
+      "sessionStatus": 200
+    },
+    "logoutProvenance": "冻结runtime完整200响应/正文处置、匿名session HTTP200/authenticatedfalse与exact context关闭全部完成后，provider才记录NORMAL_LOGOUT；不是由BROWSER_CLEANUP推断。"
+  },
+  "closeAndWriteOutcome": {
+    "manualClosed": true,
+    "manualCloseReceipt": {
+      "started": true,
+      "settled": true,
+      "clientsClosed": true,
+      "frontendClosed": true,
+      "drained": true,
+      "cancelled": false,
+      "errors": [],
+      "normalLogoutVerified": true,
+      "logoutAttempted": true,
+      "logoutPending": false,
+      "logoutFailureCode": null,
+      "pending": 0,
+      "httpOutcome": {
+        "unknown": false,
+        "pending": false,
+        "reserved": false,
+        "initializeAttempts": 1,
+        "backupAttempts": 1,
+        "restoreAttempts": 1
+      }
+    },
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "initializeAttempts": 1,
+      "backupAttempts": 1,
+      "restoreAttempts": 1
+    },
+    "sqlOutcomeUnknown": false,
+    "httpOutcomeUnknown": false,
+    "writeReceiptSequence": "initialize PENDING/COMPLETED200 → backup-create PENDING/COMPLETED200 → restore PENDING/COMPLETED200；均bodyFinished/known。",
+    "cleanup": {
+      "clientsClosed": true,
+      "retainData": false,
+      "cleanupComplete": true,
+      "errors": []
+    }
+  },
+  "runtimeAndProtection": {
+    "nativeCleanup": {
+      "runId": "a14310190022",
+      "exactIds": {
+        "containers": [
+          "ac3995dc70d42970a3dba9c733ddfc3c2814593fbdc28f33e15c2f5e9d1277df",
+          "bc03a3d17b0bc7b73ed30bb2ccf1fa7f1c7381c464cfe7357f612705bfb1602a"
+        ],
+        "volumes": [
+          "a143-a14310190022-pg",
+          "a143-a14310190022-redis"
+        ],
+        "network": "644c6e09dcbacfbbe4c2c4433f3129d4f3405aac0a20ffb84daa87902375c0fb"
+      },
+      "postAbsent": true,
+      "baselinePreserved": true,
+      "privateFilesDeleted": true
+    },
+    "preflightPinsJdkImagesVerified": true,
+    "pgReady": true,
+    "pgProbeAttempts": 1,
+    "claimRunIdPlanMatched": true,
+    "processExitCode": 0,
+    "processExitProvenance": "root观察exit0，reviewer核对已持久化结果与清理证据",
+    "rootPostflightPass": true,
+    "rootBaselineCounts": {
+      "containers": 8,
+      "volumes": 11,
+      "networks": 6
+    },
+    "rootInputPinsChecked": 904,
+    "rootOriginalFilesChecked": 6343,
+    "rootHeadStatusUnchanged": true,
+    "rootPortsFree": [
+      54280,
+      63280,
+      18280,
+      15280
+    ],
+    "privateRunDirectoryAbsentIndependentlyChecked": true
+  },
+  "historyBoundary": "ordinal123及历史569静态证据保持，不重跑、不改写、不当作本次新增实际通过；本结论依据ordinal124新真实运行。",
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/result.json",
+      "sha256": "6828670fba2a407526c86104b1a56255542530fbf245b20da00abd390a7df9c9"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/native-cleanup.json",
+      "sha256": "2c31c0251ed1949b23753fbb9d37c45054537109c439e9e9850ccf9f21aaa6f3"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/native-preflight.json",
+      "sha256": "37c9b8e54f6027fff0e3e769c41675b5f06110fa0b5db75b79e0b10a78e49c19"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/pg-readiness.json",
+      "sha256": "d9d36d7b416edae02d704b6590fc72e0c099f6d1ab17e85b4fd9fc774f348da3"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/one-use-claim.json",
+      "sha256": "ac2aa772392e361f5ca819cd2b2ea89113fc7e4a02c1f716b4a11a4979e2b019"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/SOURCE-FREEZE.json",
+      "sha256": "27aa03c3fa9763267700253245ddd05c0f101b7842b380fc45c15fef69192316"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/proposal/A143-PROPOSAL.json",
+      "sha256": "603d6b9cac6825fc3ccde8709ffd567aa0e21a1627d853fb6d4ca2bee4e193d2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/CODE-REVIEW.json",
+      "sha256": "4060a24eedd273701ef334916fb376b3fe9ec38dc8a2372fb75e8eb467b88c69"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/postflight-protection.json",
+      "sha256": "4d43dab60e70b1f28df98cd4e42ce50f5847ef75be1e0fdd3a1f79d96ff674a0"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/ASSERTION-MAP.json",
+      "sha256": "df6775fb38e25a029ee1359a27ae152666b80576b69901b49f2e82d8e2e7588c"
+    }
+  ],
+  "limits": [
+    "完整原始23列行快照没有全部公共归档；全列结论依据冻结执行链和成功断言，reviewer独立重算公开摘要并逐ID核对6行期望变化。",
+    "restoreStartedAt下界未公共归档；完整范围由已执行源断言支撑，上界和actor/tenant/backup公共元数据另行核对。",
+    "actor UUID来源OWNER_SQL_PIN；session独立验证admin/ADMIN与tenant，未声称session返回UUID。",
+    "公开native-cleanup只单列PG/Redis两个CID，backend CID未单列；backend关闭由native清理及root全量8/11/6一致/端口free支持。",
+    "reviewer未重复执行Docker/lsof或业务接口；采用native cleanup与root postflight证据，并直接核对runDir不存在及12源码冻结摘要。",
+    "单次请求/峰值依据冻结控制与回执，未做独立网络抓包；31离线合同不作为本次业务PASS替代。"
+  ]
+}

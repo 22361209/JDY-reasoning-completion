@@ -1,0 +1,501 @@
+{
+  "status": "READ_ONLY_FUTURE_READINESS_NOT_ACTIVATED",
+  "createdAt": "2026-10-18T16:32:15.097415+00:00",
+  "activeTaskOnly": "A143",
+  "scope": {
+    "futureTasks": [
+      "A147 ordinal 129",
+      "A151 ordinal 134"
+    ],
+    "repo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+    "oldRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151",
+    "onlyWrittenFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/next-a147-a151-readiness.json",
+    "testsRun": 0,
+    "runtimeModuleExecution": 0,
+    "apiCalls": 0,
+    "realResources": 0,
+    "secretReads": 0,
+    "newSubagents": 0,
+    "commits": 0
+  },
+  "conclusion": [
+    "两项各自独立单包，串行占用固定端口。保留旧 ownstage 两个 native case、caseScope 身份算法及全部业务断言；改动仅限计划/准入/入口/provider/正常 UI helper 的运行绑定。此报告不激活后续任务。",
+    "A147 可借用 A142 r2 的创建备份后授权动态恢复链；A151 没有创建备份 API，必须保留 plan 预先冻结的 BK-A151-${UPPER_RUN_ID} 路径与 V107 同库来源证明。不能直接复制 A142 的 caseIdentity/current-tenant 入口。",
+    "旧九模块与当前已接纳 A141 的静态比较为七个字节一致；provider 与 manual-browser-runtime 不同。旧 A151 compatibility helper 的专属来源登记必须保留，不能替换成 A141 版本。"
+  ],
+  "minimalRebinding": [
+    {
+      "component": "new task-specific plan/admission/build-proposal",
+      "basis": [
+        "oldPlanAndRun lines 20-52",
+        "acceptedA142R2Plan"
+      ],
+      "required": "仅激活该 task；mode=restore_only；按旧 caseScope 生成 tenantId/backupId；runDir=/private/tmp/a147-${runId} 或 /private/tmp/a151-${runId}；DB=jdy_a147_mig_${runId} 或 jdy_a151_mig_${runId}。保留 upgrade-current/restore 两 phase、各自历史目标与 API 预算；替换旧 humanLoginCount/manualLogin 为 agentLogins:1 与明确 operatorScope/authorization；重绑定 source/evidence/claim/frontend 路径和完整 pins，不复用旧 plan SHA。"
+    },
+    {
+      "component": "normal UI login helper",
+      "basis": [
+        "acceptedA141Login"
+      ],
+      "required": "每包仅改 A141 的四行范围限定/注释：task、runDir、DB 前缀、tenantCode 改为本任务；mode 保持 restore_only。createOwnedAgentLogin({plan,nativeOwner,signal,beforeLogin}) 接口不变；beforeLogin 由 provider 执行 await ownBackend();active()。安全主体不变。",
+      "unchangedBody": {
+        "start": "export function createOwnedAgentLogin",
+        "bytes": 9904,
+        "sha256": "7b19646f20371a08fe439f3f9f8424d37ef82f558d0558296d8770c95550c39e"
+      }
+    },
+    {
+      "component": "provider",
+      "basis": [
+        "acceptedA142R2Provider",
+        "oldCaseSupport",
+        "old a141-manual-provider.mjs"
+      ],
+      "required": "导入旧 caseScope 而非 A142 caseIdentity；精确 task/runDir/DB/tenant/backup/allowlist 验证。复用 r2 单次写预算、reserved/pending/unknown、响应完成后再核后端身份、单次注销 promise、错误聚合、closeOutcome/httpOutcome。A147 允许 create + 已完成本轮响应授权的唯一 restore；A151 禁止 create/initialize/动态 grant，只允许预先冻结的唯一 restore。所有写 body 必须缺省。"
+    },
+    {
+      "component": "entry and cleanup",
+      "basis": [
+        "oldPlanAndRun lines 54-108",
+        "acceptedA142R2Entry"
+      ],
+      "required": "保留旧 runA147NativeRestore(owner)/runA151NativeRestore(owner) 调度和两 phase 私有配置/A151 离线 Maven；在任何随机秘密、私有分配和 native.provision 前接入 accepted nativePreflight + 冻结前端/浏览器/输入验证。保留 durable one-use claim。注册 manual client owner；从旧 owner.sqlOutcomeUnknown 读取 SQL 状态，不能机械改成 plan.sqlOutcomeUnknown 而漏标。HTTP unknown/pending 或注销/客户端闭环未证明时 retainData=true；最终 ok 必须包含 result.ok、normalLogoutVerified、零 close errors 与独立清理证据。"
+    },
+    {
+      "component": "layout and unmodified dependencies",
+      "basis": [
+        "oldCaseSupport",
+        "oldA151Compatibility",
+        "sharedModuleComparison"
+      ],
+      "required": "最低风险保留 ownstage 的 scripts/backend 相对布局与叶子字节。support 的 current migration 路径相对 ../backend；A151 compat 相对 workspaceRoot 读取 scripts/a151-native-case.mjs 和 backend migration 源。可直接引用已接纳 A141 的七个相同 native/frontend/browser/seed/session 模块，并采用其新 manual-browser-runtime；不要修改已接纳源。若布局改变必须显式重绑定和重新 pin，不改变叶子业务断言。"
+    }
+  ],
+  "operatorAndCredentials": {
+    "authorization": {
+      "ready": true,
+      "operator": "codex",
+      "normalUiPassword": true,
+      "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+    },
+    "operatorScope": {
+      "operator": "codex",
+      "normalUiPassword": true,
+      "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+    },
+    "perTaskCounts": {
+      "agentLogins": 1,
+      "humanLogins": 0,
+      "passwordSubmissionsMaximum": 1,
+      "adminCredentialInitializations": 1,
+      "seedUsers": 3,
+      "newUsersOutsideMigration": 0,
+      "extraOwnedTenantAdminGrants": 1
+    },
+    "credentialInitialization": "沿用 initializeOwnedSeedAdmin：仅本轮新 DB 已有 admin，三 seed 用户、唯一 ADMIN role、无 active session；一次 Aa9!+32 随机字节 base64url 密码和独立盐，PBKDF2-SHA256；0600 manual-admin.txt 位于本轮 0700 runDir。不是三次密码初始化。helper 保持当前 uid、regular/no symlink、exact realpath、O_NOFOLLOW、lstat/fstat 身份、<=256 bytes、finally 清空及一次 DOM submit；密码不进入输出/异常/receipt。",
+    "resourceSecrets": "每包独立随机 POSTGRES_PASSWORD 32 bytes hex 与 privateOwnerCapability 32 bytes hex；只写本轮私有配置，A151 必要历史 POM 也仅本轮 0600；不复用旧凭据或原数据库。seed 初始化安排在第一次 current backend 已关闭并验证完整历史之后。",
+    "authenticationEvidence": "helper 只回 submitted receipt；采用已接纳 A141 runtime，真实登录响应监听先于 submit，HTTP 200 + 完整响应 + 实际 session/tenant 断言后才能产生 AGENT_UI_LOGIN。SQL userId/role/grant pin 由叶子在登录前、登录后、恢复后复核。"
+  },
+  "perTask": {
+    "A147": {
+      "identity": {
+        "mode": "restore_only",
+        "runDir": "/private/tmp/a147-${runId}",
+        "database": "jdy_a147_mig_${runId}",
+        "tenantCode": "A147-MIG-${UPPER_RUN_ID}",
+        "backupName": "null until completed owned create response",
+        "identityAlgorithm": "caseScope: sha256(A147:runId:label), tenant label tenantId; do not substitute A142 tenantA derivation"
+      },
+      "sequence": [
+        "provision PG/Redis and create exact owned DB",
+        "start current -> upgrade-current; stop exact backend; assert complete SQL+Java history/head and published V105-V113 checksums",
+        "initialize existing seed admin once; exact owned Redis DBSIZE=0 once before restore backend",
+        "create owned tenant/ADMIN grant and nonempty 3-posting fixture; pin complete rows and actor",
+        "start restore backend; one normal UI login; exact authenticated session",
+        "POST create backup once; verify tenant/id/name/schema/92 tables; grant exact resulting restore path",
+        "compare all backup trace/header/line/balance rows; delete only owned fixture and prove all four relations absent",
+        "POST resulting backup restore once; verify full rows, indexes, unchanged actor and exact DB-clock restored_at",
+        "normal logout once, complete response + anonymous session + closed owned context; strict manual drain; exact backend/native cleanup"
+      ],
+      "historicalMigrationCalls": 0,
+      "historicalReferenceOnly": "Original V104 backfill/Shanghai-date/repeat/fresh suites remain historical acceptance and are not rerun.",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/system/login",
+          "via": "normal UI only",
+          "maximum": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/system/account-sets/current/backups",
+          "body": "absent",
+          "maximum": 1,
+          "timeoutMs": 120000
+        },
+        {
+          "method": "POST",
+          "path": "/api/system/account-sets/current/backups/${completedOwnedBackupName}/restore",
+          "body": "absent",
+          "maximum": 1,
+          "timeoutMs": 120000
+        },
+        {
+          "method": "POST",
+          "path": "/api/system/logout",
+          "body": "absent",
+          "maximum": 1
+        }
+      ],
+      "initializeApiCalls": 0,
+      "preserve": "Three AUDIT/REVERSE/AUDIT EXACT identities, reversal link/quantity/date, independent 11-field trace, complete four-relation rows, column/index checks, exact tenant/account/admin role and restore actor/time."
+    },
+    "A151": {
+      "identity": {
+        "mode": "restore_only",
+        "runDir": "/private/tmp/a151-${runId}",
+        "database": "jdy_a151_mig_${runId}",
+        "tenantCode": "A151-MIG-${UPPER_RUN_ID}",
+        "backupName": "BK-A151-${UPPER_RUN_ID}",
+        "backupSchema": "bk_a151_mig_${runId}",
+        "identityAlgorithm": "unchanged caseScope(A151,runId), exact deterministic tenantId and backupId"
+      },
+      "sequence": [
+        "provision and create exact owned DB",
+        "one offline historicalMigrate(db,107); seed tenant/grant/customer and SQL-copy full 82-table backup metadata82",
+        "capture independent pre-V125 source proof at actual V107 before current upgrade: exact DB name/OID/system identifier/schema OID, backup IDs, source script SHA",
+        "start current -> upgrade-current; stop exact backend; verify complete current SQL+Java history",
+        "initialize existing seed admin once; exact owned Redis DBSIZE=0; prove all owned processes closed",
+        "inspect current upgraded backup90; exact allowlist from fresh sourceProof; add only two empty material-return data-only tables to92; preserve metadata82",
+        "apply compatibility once changed=true then receipt replay changed=false with identical post-state; preserve source proof file SHA",
+        "verify backup scrap shape/empty shells and customer/related full rows; delete owned customer and prove absent; pin actor",
+        "start restore backend; one normal UI login/session; POST fixed frozen backup restore once",
+        "verify restored historical customer and related full rows; scrap shape/empty shells, catalog92/metadata82, actor/time, unchanged source proof; normal logout/drain/exact cleanup"
+      ],
+      "historicalMigrationCalls": 1,
+      "historicalTarget": 107,
+      "nativeBackupCreateCalls": 0,
+      "initializeApiCalls": 0,
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/system/login",
+          "via": "normal UI only",
+          "maximum": 1
+        },
+        {
+          "method": "POST",
+          "path": "/api/system/account-sets/current/backups/BK-A151-${UPPER_RUN_ID}/restore",
+          "body": "absent",
+          "maximum": 1,
+          "timeoutMs": 120000
+        },
+        {
+          "method": "POST",
+          "path": "/api/system/logout",
+          "body": "absent",
+          "maximum": 1
+        }
+      ],
+      "compatibilitySourceContract": "Keep scripts/a151-native-case.mjs registration {version:107,tableCount:82,prefix:jdy_a151_mig_}. Old helper differs from accepted A141 helper at that one registry row; other lines compare equal. A141 helper instead registers scripts/a141-restore-only.mjs and cannot replace it.",
+      "evidenceFiles": [
+        "a151-legacy-backup-proof.json",
+        "a151-material-return-pending.json",
+        "a151-material-return-receipt.json"
+      ],
+      "preserve": "All original scrap columns/constraints/indexes and soft source_issue_line_id UUID without FK; full customer, stock and source rows; exact sourceproof/allowlist/receipt identity; F061 only, F058 stays limited_trial. No TEMP/history/repeat Flyway/fresh suite rerun."
+    }
+  },
+  "sharedResourceBudget": {
+    "perTask": {
+      "databaseCount": 1,
+      "containerAllocations": 4,
+      "backendStarts": 2,
+      "backendPhases": [
+        "upgrade-current",
+        "restore"
+      ],
+      "peakContainers": 3,
+      "peakBackendMain": 1,
+      "volumeCount": 2,
+      "networkCount": 1,
+      "browserCount": 1,
+      "contextCount": 1,
+      "frontendListenerCount": 1
+    },
+    "ports": {
+      "pg": 54280,
+      "redis": 63280,
+      "backend": 18280,
+      "frontend": 15280
+    },
+    "execution": "Two tasks must run serially. GET /api/system/session occurs in runtime authentication/adoption, leaf check and anonymous logout verification; do not incorrectly claim only one total GET or add password attempts."
+  },
+  "unknownAndCleanupGaps": [
+    {
+      "gap": "HTTP write outcome not sticky in old provider",
+      "evidence": "old provider request only checks bodyFinished; transport/body/status/JSON/business-ok/backend-postcheck failures do not mark unknown. Old entry retainData only sees client closure + owner.sqlOutcomeUnknown.",
+      "needed": "r2 mutation reservation, one attempt at transport boundary, pending/unknown receipts; any unconfirmed write (including complete rejection under accepted policy) retains exact owned data and blocks later writes."
+    },
+    {
+      "gap": "old close can accept logout failure",
+      "evidence": "manual-api-sessions.closeAll accumulates errors but can still return clientsClosed=true. Old provider/entry ignores errors and has no explicit normalLogoutVerified; close promise is assigned after abort.",
+      "needed": "r2 single promise shared by public/cleanup logout, latch close before abort, complete200+anonymous-session+context-close receipt; receipt sink failure is sticky/no replay; aggregate session/runtime/frontend errors and require zero errors before success."
+    },
+    {
+      "gap": "old production entry does not call nativePreflight",
+      "evidence": "migration-run only verifyInputPins/verifyFrozenFrontend; native.provision rechecks pins/baseline/fixed ports but does not call exported nativePreflight.",
+      "needed": "explicit approved preflight for daemon/socket/JDK/cached images before secrets/allocation, with nonsecret receipt. Preserve PG readiness and identity journals."
+    },
+    {
+      "gap": "SQL owner state and result placement differ from A142",
+      "evidence": "unchanged frozenSql sets owner.sqlOutcomeUnknown, old driver retains from owner; A142 entry reads plan. Old receipt embeds full result and does not require result.ok.",
+      "needed": "preserve owner flag or explicitly propagate it before cleanup; final receipt must retain unchanged leaf result, SQL+HTTP status, close receipt and result.ok=true."
+    },
+    {
+      "gap": "future real proof absent by design",
+      "evidence": "Old proposals actualReady=false; this inspection invokes no runtime/tests/resources. Static pins do not establish current external JAR/JDK/browser/cache/image/port availability.",
+      "needed": "future separately activated package obtains fresh exact proposal/admission, actual HTTP/session/actor/sourceProof and independent absence evidence. Keep original reports untouched."
+    }
+  ],
+  "cleanupEvidenceContract": "First prove normal logout and browser/context/HTTP/frontend drain; then stop exact backend/CLI with no pending phase, drop only owned DB after OID/system/CID checks, remove exact containers/volumes/network, independently inspect each absent, fixed ports empty and preexisting inventory/8080/5173 preserved. SQL/HTTP/identity/close uncertainty retains data and private evidence and fails acceptance. On success native-cleanup.json proves exact IDs/absence/baseline/privateFilesDeleted; durable one-use claim survives runDir deletion.",
+  "futureOfflineValidationOnlyAfterActivation": "Target only changed task/operator admission, A147 dynamic vs A151 fixed restore allowance, two-phase entry wiring, HTTP unknown retention and normal logout/close propagation. Preserve leaf source hashes and reuse accepted unchanged safety body evidence; no blind rerun of old 66 or 23 helper contracts or historical/full suites.",
+  "historicalProposals": {
+    "A147": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/evidence/A147-PROPOSED-PLAN.json",
+      "sha256": "f66dec59b7754229e2dbcfcdcbb3594bcf31b77b83611e3f37504b012f61c3f6",
+      "bytes": 595169,
+      "recordedPlanSha256": "f96687d3ad99a1e3b7e8cc3205382004f5dde27b812a45facefe1c362a48ec5f",
+      "oldRunId": "a14720261014",
+      "recordedInputPinCount": 532,
+      "actualReady": false,
+      "status": "historical proposal only; fresh package/run/evidence/claim/operator/input pins require a newly frozen proposal"
+    },
+    "A151": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/evidence/A151-PROPOSED-PLAN.json",
+      "sha256": "c461a922b40c72b652c1829616add82525e0c5d7103fcd474853a51701fca82d",
+      "bytes": 638431,
+      "recordedPlanSha256": "3c57661396a0361391c543c5bcd2211ea071dc18bb81d5032f33819b35c27444",
+      "oldRunId": "a15120261014",
+      "recordedInputPinCount": 665,
+      "actualReady": false,
+      "status": "historical proposal only; fresh package/run/evidence/claim/operator/input pins require a newly frozen proposal"
+    }
+  },
+  "sourcePins": {
+    "oldTaskScope": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/TASK-SCOPE.json",
+      "sha256": "dc490db0ad6cdf4a1477805706e05ff0c0bf76301066f07735e6ebefc6034e80",
+      "bytes": 834
+    },
+    "oldApprovalScope": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/APPROVAL-RESOURCE-SCOPE.json",
+      "sha256": "01ebd7ac05623b06e91a46f477312893499b7d896857ae78a2cc61097c164c18",
+      "bytes": 7087
+    },
+    "oldAssertionMap": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/ORIGINAL-ASSERTION-MAP.json",
+      "sha256": "69374bc7b5414826a7bbd8c8851c3ad5a4dfd9c230b43ab9a7fe927a9154e88e",
+      "bytes": 40682
+    },
+    "oldPlanAndRun": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-run.mjs",
+      "sha256": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9",
+      "bytes": 14802
+    },
+    "oldCaseSupport": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-case-support.mjs",
+      "sha256": "2092861123acc36c1cca9181ffc9bbce0ada0570fc63b4dff9a355f2c253611f",
+      "bytes": 6238
+    },
+    "oldA147Leaf": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a147-native-case.mjs",
+      "sha256": "720c5c48a11eef1ecb5b678f2f99319209617ca4c4814b9b62291345a85163ed",
+      "bytes": 16079
+    },
+    "oldA151Leaf": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a151-native-case.mjs",
+      "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+      "bytes": 16690
+    },
+    "oldA151Compatibility": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "f84cf97a80a13517539cc6962f65f49584c13025a8c8b634529153e56d2ec36f",
+      "bytes": 33421
+    },
+    "oldCurrentHistory": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/helpers/current-migration-head.mjs",
+      "sha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+      "bytes": 5940
+    },
+    "oldRuntimeTemplate": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/runtime-template.json",
+      "sha256": "1910501ccea42dd400951162c6ae56747e75f5cf45e6919552432b8c2449ebe2",
+      "bytes": 5103
+    },
+    "oldFrontendPins": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/frontend-assets.json",
+      "sha256": "ff2b63aa5844ed0a1626609816667674a966ffca0fc1d496727dc86d81af0f7f",
+      "bytes": 63016
+    },
+    "oldBrowserPins": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/browser-pins.json",
+      "sha256": "fd2246669e672263529aee5e446403ab71f51cc4882645028b4c3935c0c4d5ba",
+      "bytes": 261731
+    },
+    "oldHistoricalCachePins": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/historical-cache-pins.json",
+      "sha256": "223155a1ddb2035a57b1932701ea8361dd1128e7c9a101aade980c2ba54ce58d",
+      "bytes": 41877
+    },
+    "acceptedA141Login": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "2414f0859df535578e0401fabcb74654e313443e6ab58dc6c247dce3bcbcb97e",
+      "bytes": 12500
+    },
+    "acceptedA142R2Provider": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/agent-provider.mjs",
+      "sha256": "7bdafa9b6647ef7b264b1b63e72004e20b19b2ee973b7267c2df3a300225564d",
+      "bytes": 17444
+    },
+    "acceptedA142R2Entry": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-run.mjs",
+      "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+      "bytes": 8873
+    },
+    "acceptedA142R2Plan": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-plan.mjs",
+      "sha256": "1e46f88393b125c9f0d91288950e03c638826a58fd7017ea6d0bebc2f34422b5",
+      "bytes": 7187
+    }
+  },
+  "sharedModuleComparison": [
+    {
+      "relative": "a141-native.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a141-native.mjs",
+        "sha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+        "bytes": 20171
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-native.mjs",
+        "sha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+        "bytes": 20171
+      },
+      "byteEqual": true
+    },
+    {
+      "relative": "local-runtime.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/local-runtime.mjs",
+        "sha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+        "bytes": 40323
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/local-runtime.mjs",
+        "sha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+        "bytes": 40323
+      },
+      "byteEqual": true
+    },
+    {
+      "relative": "migration-native-profiles.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-native-profiles.mjs",
+        "sha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+        "bytes": 2087
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/migration-native-profiles.mjs",
+        "sha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+        "bytes": 2087
+      },
+      "byteEqual": true
+    },
+    {
+      "relative": "a141-manual-provider.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a141-manual-provider.mjs",
+        "sha256": "41734a54200197562805574c3ad2aa7bbb9b49a9456d29dfc0167d308c45824f",
+        "bytes": 9722
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-manual-provider.mjs",
+        "sha256": "abc895b7044fd664f8bcd97236cd89a91ee826d7a09c4eae37956278c2683ea1",
+        "bytes": 10068
+      },
+      "byteEqual": false
+    },
+    {
+      "relative": "a141-frontend.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a141-frontend.mjs",
+        "sha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+        "bytes": 8362
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-frontend.mjs",
+        "sha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+        "bytes": 8362
+      },
+      "byteEqual": true
+    },
+    {
+      "relative": "a141-pinned-browser.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a141-pinned-browser.mjs",
+        "sha256": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+        "bytes": 1531
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-pinned-browser.mjs",
+        "sha256": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+        "bytes": 1531
+      },
+      "byteEqual": true
+    },
+    {
+      "relative": "a141-seed-admin.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a141-seed-admin.mjs",
+        "sha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+        "bytes": 3945
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+        "sha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+        "bytes": 3945
+      },
+      "byteEqual": true
+    },
+    {
+      "relative": "helpers/manual-browser-runtime.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "2f26f786b3423dc44ae705fbdf0d7dab3f93d0854b6349329d45008f06bf29f5",
+        "bytes": 17839
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+        "bytes": 18779
+      },
+      "byteEqual": false
+    },
+    {
+      "relative": "helpers/manual-api-sessions.mjs",
+      "old": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "bytes": 5597
+      },
+      "acceptedA141": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "bytes": 5597
+      },
+      "byteEqual": true
+    }
+  ],
+  "stopState": "Report written; no further writes or execution. A143 remains sole active task."
+}

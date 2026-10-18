@@ -1,0 +1,30 @@
+{
+  "unchangedFiles": [
+    {
+      "name": "a142-case.mjs",
+      "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "sameAsFrozenR2": true
+    },
+    {
+      "name": "a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "sameAsFrozenR2": true
+    },
+    {
+      "name": "case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "sameAsFrozenR2": true
+    },
+    {
+      "name": "BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "sameAsFrozenR2": true
+    },
+    {
+      "name": "migration-run.mjs",
+      "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+      "sameAsFrozenR2": true
+    }
+  ],
+  "frozenPackageDiffEmpty": true
+}

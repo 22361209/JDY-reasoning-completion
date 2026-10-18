@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: only four A143 scope lines differ; complete private-file and UI safety body is frozen
+ok 1 - only four A143 scope lines differ; complete private-file and UI safety body is frozen
+  ---
+  duration_ms: 2.671958
+  type: 'test'
+  ...
+# Subtest: authorized A143 current-tenant plan is admitted without accessing resources
+ok 2 - authorized A143 current-tenant plan is admitted without accessing resources
+  ---
+  duration_ms: 0.254375
+  type: 'test'
+  ...
+# Subtest: complete prior A142 plan and non-current mode are refused
+ok 3 - complete prior A142 plan and non-current mode are refused
+  ---
+  duration_ms: 0.202083
+  type: 'test'
+  ...
+# Subtest: A143 run directory is exact and cannot alias A142 or a different run
+ok 4 - A143 run directory is exact and cannot alias A142 or a different run
+  ---
+  duration_ms: 0.094542
+  type: 'test'
+  ...
+# Subtest: A143 owns exactly its current database
+ok 5 - A143 owns exactly its current database
+  ---
+  duration_ms: 0.069792
+  type: 'test'
+  ...
+# Subtest: A143 manual scope and tenant code stay bound to the selected run
+ok 6 - A143 manual scope and tenant code stay bound to the selected run
+  ---
+  duration_ms: 0.142458
+  type: 'test'
+  ...
+# Subtest: the original explicit Codex user grant and readiness remain required
+ok 7 - the original explicit Codex user grant and readiness remain required
+  ---
+  duration_ms: 0.095
+  type: 'test'
+  ...
+# Subtest: one login budget and exact seed-admin credential binding remain required
+ok 8 - one login budget and exact seed-admin credential binding remain required
+  ---
+  duration_ms: 0.087583
+  type: 'test'
+  ...
+# Subtest: A143 identity reaches inherited private directory guard without reading any credential
+ok 9 - A143 identity reaches inherited private directory guard without reading any credential
+  ---
+  duration_ms: 1.018791
+  type: 'test'
+  ...
+# Subtest: A143 identity reaches inherited private file guard without reading any credential
+ok 10 - A143 identity reaches inherited private file guard without reading any credential
+  ---
+  duration_ms: 0.304583
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55.434625

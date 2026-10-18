@@ -1,0 +1,40 @@
+{
+  "kind": "OFFLINE_A143_INITIALIZE_CONTRACT",
+  "attempt": 1,
+  "command": [
+    "/opt/homebrew/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-timeout=15000",
+    "tools/a224-real-a143/tests/initialize-contract.test.mjs"
+  ],
+  "cwd": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "startedAt": "2026-10-18T16:26:54.535232+00:00",
+  "finishedAt": "2026-10-18T16:26:54.691844+00:00",
+  "durationSeconds": 0.156,
+  "exitCode": 0,
+  "actualModules": [
+    "A143 provider (unchanged VM source)",
+    "frozen manual-api-sessions (real import)",
+    "frozen manual-browser-runtime (real import)"
+  ],
+  "syntheticBoundaries": [
+    "browser objects",
+    "HTTP response objects",
+    "frontend binding",
+    "agent private login input"
+  ],
+  "realResourcesUsed": false,
+  "unchangedR2AfterIdentityRebinding": {
+    "const logoutOnce=": true,
+    "close(){": true
+  },
+  "sha256": {
+    "tools/a224-real-a143/scripts/agent-provider.mjs": "dca1431738fad8caee35c0d2905052c0fc33ff72bbf0715966cbecf012a9ffd3",
+    "tools/a224-real-a143/tests/initialize-contract.test.mjs": "d878c250c74220c6900259770b7ad621c569b960c026f580c72d36c68e50bb0c",
+    "tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+    "tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a"
+  },
+  "stdout": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/initialize-contract-attempt1.stdout.txt",
+  "stderr": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/initialize-contract-attempt1.stderr.txt"
+}

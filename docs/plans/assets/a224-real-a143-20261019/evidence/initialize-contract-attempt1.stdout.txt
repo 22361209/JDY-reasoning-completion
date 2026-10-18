@@ -1,0 +1,25 @@
+(node:37828) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A143 exact task mode run directory database and tenant bindings reject drift (11.001125ms)
+✔ initialize requires exactly one own clearBusinessData false property (3.16625ms)
+✔ getters setters headers and symbol options are rejected without invocation or send (2.389791ms)
+✔ request body is a fixed false snapshot before the asynchronous owner guard (1.8185ms)
+✔ backup is locked until successful initialization and initialization cannot replay (1.720042ms)
+✔ initialization to backup restore and verified A143 logout uses the real frozen modules (2.113542ms)
+✔ initialize backup and restore share one write reservation (1.74825ms)
+✔ backup stays locked while the post-initialize owner verification is pending (2.212542ms)
+✔ before-send owner failure consumes no initialize attempt and permits recovery (1.541166ms)
+✔ initialize transport failure sticks unknown across subsequent writes and close (2.091208ms)
+✔ incomplete initialize body and failed disposal retain pending unknown (3.366708ms)
+✔ complete rejection or unverified success cannot unlock backup (5.420208ms)
+✔ initialize backend identity failure after response is unknown (1.62175ms)
+✔ initialize response must name the exact enabled initialized tenant database and schema (11.36725ms)
+✔ preexisting unknown state blocks initialize before transport (1.45175ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.673084

@@ -1,0 +1,49 @@
+{
+  "runId": "a14310190022",
+  "planSha256": "c359898c1dcd99c43ee7b9ed0fc91df830a6633e3aa5765cb0502fda2cd874e3",
+  "mode": "current_tenant_only",
+  "budget": {
+    "databaseCount": 1,
+    "userCount": 3,
+    "extraAdminGrants": 1,
+    "containerAllocations": 3,
+    "backendStarts": 1,
+    "peakContainers": 3,
+    "peakBackendMain": 1,
+    "volumeCount": 2,
+    "networkCount": 1,
+    "agentLogins": 1,
+    "generatedDatabaseCredentials": 1,
+    "newApplicationCredentials": 1,
+    "adminCredentialInitializations": 1
+  },
+  "operatorScope": {
+    "operator": "codex",
+    "normalUiPassword": true,
+    "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+  },
+  "source": "A143",
+  "approved": true,
+  "ready": true,
+  "initializeSeedAdmin": true,
+  "futureApprovalId": "user_authorized_20261018_complete_a224_codex_operator",
+  "humanReadyClaim": false,
+  "recordedAt": "2026-10-18T16:29:59.285454+00:00",
+  "authorizationContext": {
+    "userInstructions": [
+      "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+      "按刚才说的把a224完成掉"
+    ],
+    "scopeDocument": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a143-20261019/TASK.md",
+    "previousConcreteResourceTable": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-takeover-20261018-1424/REAL-EXECUTION-REQUIREMENTS.md",
+    "newTaskScopedRun": true,
+    "businessLimits": {
+      "tenants": 2,
+      "importRows": 7,
+      "initializeFalse": 1,
+      "backupCreate": 1,
+      "restore": 1,
+      "normalLogout": 1
+    }
+  }
+}

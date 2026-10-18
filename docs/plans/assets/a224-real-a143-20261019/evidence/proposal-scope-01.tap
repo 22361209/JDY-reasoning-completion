@@ -1,0 +1,14 @@
+✔ A143 proposal is isolated from accepted A142 and admits only its native profile (1.59825ms)
+✔ the prior consumed A142 approval cannot authorize A143 (8.06325ms)
+✔ human or disabled-password operator substitutions cannot authorize A143 (15.670375ms)
+✔ A143 business receiver and semantic comparison code remain byte-identical (3.649917ms)
+✔ removing the other statically imported receiver refuses admission before effects (3.338125ms)
+✔ all new runtime modules are pinned and pure admission is single-use (15.384333ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1046.024667

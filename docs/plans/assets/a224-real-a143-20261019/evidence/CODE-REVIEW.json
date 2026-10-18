@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "task": "A143",
+  "ordinal": 124,
+  "runId": "a14310190022",
+  "reviewer": "independent a141_operator_review",
+  "reviewedAt": "2026-10-18T16:29:21.709850+00:00",
+  "decision": "CODE_REVIEW_ACCEPTED_FOR_ONE_FROZEN_RUN",
+  "codeReviewPassed": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "realBusinessPassClaimed": false,
+  "wholeOrdinalAccepted": false,
+  "A224AcceptedCountUnchanged": "2/14",
+  "scope": {
+    "readOnly": true,
+    "reviewerTestsRun": 0,
+    "realResourcesUsed": false,
+    "secretsRead": false,
+    "repositoryFilesModified": false,
+    "newSubagents": 0
+  },
+  "binding": {
+    "baseCommit": "1bbcbdb238d7a986dbe2b238fed90a817a434a29",
+    "planSha256": "c359898c1dcd99c43ee7b9ed0fc91df830a6633e3aa5765cb0502fda2cd874e3",
+    "proposalSha256": "603d6b9cac6825fc3ccde8709ffd567aa0e21a1627d853fb6d4ca2bee4e193d2",
+    "sourceFreezeSha256": "27aa03c3fa9763267700253245ddd05c0f101b7842b380fc45c15fef69192316",
+    "sourceFreezeFilesIndependentlyVerified": 12,
+    "sourcePinsIndependentlyMatched": 11,
+    "totalInputPins": 904,
+    "allInputPinsVerification": "root已逐一核对904；reviewer重验12冻结文件并匹配9运行源+2共享runtime模块提案pins",
+    "evidenceRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022",
+    "runDir": "/private/tmp/a143-a14310190022",
+    "a143LeafSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531"
+  },
+  "reviewChecks": [
+    "A143-only proposal/admission/operator/helper/provider/native-profile一致绑定新run、唯一新库和精确tenant；旧A142 approval不能重用。",
+    "initialize只接受一个自有clearBusinessData=false数据属性，拒绝getter/setter、额外/符号字段及headers；发送前同步建立独立冻结false快照。其他请求不能带body。",
+    "initialize必须完整200/ok并确认accountSet id/code/databaseName/schemaName/enabled/initialized精确匹配，再开放backup；原leaf本身按initialize→backup→受控变更→restore执行。",
+    "initialize/backup/restore共享写排他、各1次尝试和sticky unknown/pending；发送后传输/正文/处置/身份或响应不确定拒绝后续写，未改entry继续保留数据。",
+    "NORMAL_LOGOUT singleflight与close取消/错误传播仅按A143身份重绑，逻辑保持已真实接纳r2；正常注销不能被物理关闭替代。",
+    "entry与两leaf/common/template字节保持；nativePreflight仍先于资源和秘密分配，closeOutcome/normalLogoutVerified严格gate保持。",
+    "helper完整私有文件与正常UI单次提交实现保持，只变A143范围；不导出token、不伪填human。provider另验证完整manualScope精确tenant UUID。",
+    "required-pin闭包已显式含两个静态导入leaf、builder、共享runtime/JDK/browser等；本轮新增删a142 pin拒绝合同通过。"
+  ],
+  "actualInterfaceCheck": {
+    "request": "POST /api/system/account-sets/current/initialize; JSON {clearBusinessData:false}",
+    "responseRequired": "ok=true; accountSet exact id/code/databaseName/schemaName, enabled=true, initialized=true",
+    "sourceVerification": "Controller与Service同实际JAR所在a223项目源逐字一致；false分支不清业务表，返回字段与provider严格校验兼容。",
+    "controllerSha256": "8a127fe2e1a46e0bb54cc5a1490547c995efdc90453aa73cbad07996b21969bd",
+    "serviceSha256": "c1f36a7fd7e48987949132ca67a643c600747505f882a763a5cfea3759b8809e"
+  },
+  "businessPreserved": {
+    "originalSourceSha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+    "originalPositions": 21,
+    "retainedBusinessCalls": 20,
+    "ownedRedisReplacement": 1,
+    "retainedCallsIndependentlyMatched": 20,
+    "plannedFixtures": "A租户6种导入状态+B租户1条VALIDATED/public0；A/B/public完整列比较，4种未提交恢复EXPIRED清payload且version+1，COMMITTED与原EXPIRED保持。",
+    "historical569": "历史静态证据保持，不重跑、不改写，也不计本包新增实际PASS。",
+    "oldA141A142R2TrackedDiffEmpty": true
+  },
+  "resourceScope": {
+    "containers": 3,
+    "volumes": 2,
+    "networks": 1,
+    "database": "jdy_a143_current_a14310190022",
+    "newTenants": 2,
+    "importRows": 7,
+    "seedUsers": 3,
+    "adminInitializations": 1,
+    "adminGrants": 1,
+    "browserContexts": 1,
+    "agentLogins": 1,
+    "initializePosts": 1,
+    "backupPosts": 1,
+    "restorePosts": 1,
+    "normalLogoutPosts": 1,
+    "ports": [
+      54280,
+      63280,
+      18280,
+      15280
+    ]
+  },
+  "resolvedFindings": [
+    {
+      "severity": "P2",
+      "code": "STATIC_A142_IMPORT_PIN_REQUIRED_AFTER_TASK_SWITCH",
+      "status": "RESOLVED_BEFORE_FIRST_PROPOSAL_GATE",
+      "resolution": "required列表显式列出a142/a143两个leaf；新增删除a142 pin拒绝合同随6项首次通过。"
+    }
+  ],
+  "offlineEvidence": {
+    "distinctContractTests": 31,
+    "initialize": {
+      "passed": 15,
+      "attempts": 1,
+      "actualModules": [
+        "provider VM unchanged source",
+        "frozen manual-api-sessions",
+        "frozen manual-browser-runtime"
+      ],
+      "synthetic": [
+        "browser/HTTP",
+        "frontend",
+        "private login helper"
+      ]
+    },
+    "operatorScope": {
+      "passed": 10,
+      "attempts": 1
+    },
+    "proposalScope": {
+      "passed": 6,
+      "attempts": 1
+    },
+    "failed": 0,
+    "oldUnaffectedGatesRerun": false,
+    "businessPassEquivalent": false
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/SOURCE-FREEZE.json",
+      "sha256": "27aa03c3fa9763267700253245ddd05c0f101b7842b380fc45c15fef69192316"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/proposal/A143-PROPOSAL.json",
+      "sha256": "603d6b9cac6825fc3ccde8709ffd567aa0e21a1627d853fb6d4ca2bee4e193d2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/evidence/A143-PROPOSAL.json",
+      "sha256": "33aafdf6debd39661ed3259df282e9edb9255ac8759e96b96c52f355896b05be"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/ASSERTION-MAP.json",
+      "sha256": "df6775fb38e25a029ee1359a27ae152666b80576b69901b49f2e82d8e2e7588c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/initialize-contract-attempt1.json",
+      "sha256": "7bd233fd554e1af5926c86a4d14a15fc0c73b414c88e9c6cb83fe045306adbfd"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/initialize-contract-attempt1.stdout.txt",
+      "sha256": "5a0a363583f1eb1d80d6268228c6dbf34d2ba703f7d8bfc15ee323c62ed08f71"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/operator-scope.tap",
+      "sha256": "ef295b63ba1077387ebda4391ed1586874276d5c9beab04b7f4dc98c4a6dd7c2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/proposal-scope-01.tap",
+      "sha256": "7ed182fd59bab068af52f55fcfd1d91509c9ef735b15028b9be0d8196905c257"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/unchanged-business-and-entry.json",
+      "sha256": "99a627130763f20a8a7a8ac47af635ced1b56df3cb5692ff1dfc8ad5fbf97e04"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a143-20261019/TASK.md",
+      "sha256": "cb6523916d2c2ce42bec01ea7fd2901085f8e19b4f3615b01b5bcf65381bd414"
+    }
+  ],
+  "limitsAndNext": [
+    "仅完成代码审查及离线证据复核，未进行真实登录/初始化/备份/恢复/注销。",
+    "本报告只满足已限定的一次新run的代码review前置；实际批准需绑定本提案，并由新真实结果与必要清理共同验收。",
+    "旧RESOURCE-SCOPE摘要不一致按任务历史说明保留；本提案实际读取的旧A143-PROPOSAL SHA已固定核对，未改写历史文件。",
+    "真实验收需单独区分21原位置与实际assert调用次数，并保留OWNER_SQL_PIN身份、时间下界和公开cleanup证据的既有限制。"
+  ]
+}

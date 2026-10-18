@@ -1,0 +1,11 @@
+{
+  "task": "A143_OPERATOR_ADAPTATION_AND_REAL_ACCEPTANCE",
+  "startedAt": "2026-10-18T16:22:20.148756+00:00",
+  "baseCommit": "1bbcbdb238d7a986dbe2b238fed90a817a434a29",
+  "goalTokens": 15000000,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "runId": "a14310190022"
+}

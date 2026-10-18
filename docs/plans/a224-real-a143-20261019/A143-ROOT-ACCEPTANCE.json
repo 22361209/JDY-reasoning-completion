@@ -1,0 +1,86 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 124,
+  "task": "A143",
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+  "completedAt": "2026-10-18T16:35:03.178629+00:00",
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/result.json",
+    "sha256": "6828670fba2a407526c86104b1a56255542530fbf245b20da00abd390a7df9c9",
+    "size": 33567
+  },
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "normalLogoutAccepted": true,
+  "resourceCleanupAccepted": true,
+  "runId": "a14310190022",
+  "planSha256": "c359898c1dcd99c43ee7b9ed0fc91df830a6633e3aa5765cb0502fda2cd874e3",
+  "baseCommit": "1bbcbdb238d7a986dbe2b238fed90a817a434a29",
+  "implementationVersion": "Exact SOURCE-FREEZE and proposal pins; resulting local commit in DELIVERY-RECEIPT.json",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/SOURCE-FREEZE.json",
+    "sha256": "27aa03c3fa9763267700253245ddd05c0f101b7842b380fc45c15fef69192316",
+    "size": 3899
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/CODE-REVIEW.json",
+    "sha256": "4060a24eedd273701ef334916fb376b3fe9ec38dc8a2372fb75e8eb467b88c69",
+    "size": 8449
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/ACTUAL-REVIEW.json",
+    "sha256": "ea94990b2313efe012dbc7895916f3f87a9115188d49f450201eb9e8ecdd2464",
+    "size": 14878
+  },
+  "repositoryAndBaselineProtection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/postflight-protection.json",
+    "sha256": "4d43dab60e70b1f28df98cd4e42ce50f5847ef75be1e0fdd3a1f79d96ff674a0",
+    "size": 589
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/proposal/A143-PROPOSAL.json",
+    "sha256": "603d6b9cac6825fc3ccde8709ffd567aa0e21a1627d853fb6d4ca2bee4e193d2",
+    "size": 759573
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/A143-APPROVAL.json",
+    "sha256": "84d41ec5d17184f5fc99cf95b09e7c06afc63981cacf49b33bd41e4a36e4e5cb",
+    "size": 1585
+  },
+  "nativeCleanup": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/native-cleanup.json",
+    "sha256": "2c31c0251ed1949b23753fbb9d37c45054537109c439e9e9850ccf9f21aaa6f3",
+    "size": 395
+  },
+  "assertionInvocations": 85,
+  "originalLocations": 21,
+  "retainedBusinessLocations": 20,
+  "ownedRedisPreconditionLocations": 1,
+  "actualAgentLogins": 1,
+  "actualHumanLogins": 0,
+  "normalLogoutReceipts": 1,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "initializeAttempts": 1,
+    "backupAttempts": 1,
+    "restoreAttempts": 1
+  },
+  "acceptanceScope": "ordinal124 current native dual-tenant initialize(false), backup/restore, six import states and actor/time trace",
+  "historyBoundary": "ordinal123及历史569静态证据保持，不重跑、不改写、不当作本次新增实际通过；本结论依据ordinal124新真实运行。",
+  "evidenceLimits": [
+    "完整原始23列行快照没有全部公共归档；全列结论依据冻结执行链和成功断言，reviewer独立重算公开摘要并逐ID核对6行期望变化。",
+    "restoreStartedAt下界未公共归档；完整范围由已执行源断言支撑，上界和actor/tenant/backup公共元数据另行核对。",
+    "actor UUID来源OWNER_SQL_PIN；session独立验证admin/ADMIN与tenant，未声称session返回UUID。",
+    "公开native-cleanup只单列PG/Redis两个CID，backend CID未单列；backend关闭由native清理及root全量8/11/6一致/端口free支持。",
+    "reviewer未重复执行Docker/lsof或业务接口；采用native cleanup与root postflight证据，并直接核对runDir不存在及12源码冻结摘要。",
+    "单次请求/峰值依据冻结控制与回执，未做独立网络抓包；31离线合同不作为本次业务PASS替代。"
+  ],
+  "a224Closed": false,
+  "a153MayRun": false
+}

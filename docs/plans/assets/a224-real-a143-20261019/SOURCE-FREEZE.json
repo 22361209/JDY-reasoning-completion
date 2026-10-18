@@ -1,0 +1,79 @@
+{
+  "schema": "A224_SOURCE_FREEZE_V1",
+  "createdAt": "2026-10-18T16:28:01.867839+00:00",
+  "baseCommit": "1bbcbdb238d7a986dbe2b238fed90a817a434a29",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/build-proposal.mjs",
+      "relative": "tools/a224-real-a143/build-proposal.mjs",
+      "sha256": "2181b1860770f26bea3b4d0e60009df0adeb654b279a7a22ee170c2bbc705b6e",
+      "size": 3128
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/BACKEND-TEMPLATE.properties",
+      "relative": "tools/a224-real-a143/scripts/BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "size": 1814
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/a142-case.mjs",
+      "relative": "tools/a224-real-a143/scripts/a142-case.mjs",
+      "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "size": 36968
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/a143-case.mjs",
+      "relative": "tools/a224-real-a143/scripts/a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "size": 21031
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/agent-provider.mjs",
+      "relative": "tools/a224-real-a143/scripts/agent-provider.mjs",
+      "sha256": "dca1431738fad8caee35c0d2905052c0fc33ff72bbf0715966cbecf012a9ffd3",
+      "size": 19275
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/case-common.mjs",
+      "relative": "tools/a224-real-a143/scripts/case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "size": 3234
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/helpers/agent-ui-login.mjs",
+      "relative": "tools/a224-real-a143/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "b2bc5471f009d29c8188cfd8a07e09970874b7a6961cc25d9b9e72067f6d741c",
+      "size": 12511
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/migration-plan.mjs",
+      "relative": "tools/a224-real-a143/scripts/migration-plan.mjs",
+      "sha256": "674dc4943ffe3270211bbb19d71169b4fe65e33103e263dcc8ba04bd6cfd1f1e",
+      "size": 7222
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/migration-run.mjs",
+      "relative": "tools/a224-real-a143/scripts/migration-run.mjs",
+      "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+      "size": 8873
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/tests/initialize-contract.test.mjs",
+      "relative": "tools/a224-real-a143/tests/initialize-contract.test.mjs",
+      "sha256": "d878c250c74220c6900259770b7ad621c569b960c026f580c72d36c68e50bb0c",
+      "size": 21474
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/tests/operator-scope.test.mjs",
+      "relative": "tools/a224-real-a143/tests/operator-scope.test.mjs",
+      "sha256": "7ed7ba6f277eb92e90ae188fb462f86d38707d8f641153f413f2fe3014f459ff",
+      "size": 7809
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/tests/proposal-scope.test.mjs",
+      "relative": "tools/a224-real-a143/tests/proposal-scope.test.mjs",
+      "sha256": "b26370399cb6246850e47957afc0ce9267faa8b048a312e5a4ccca8e7c93c3da",
+      "size": 3441
+    }
+  ]
+}

@@ -1,0 +1,1050 @@
+{
+  "task": "A143",
+  "ordinal": 124,
+  "runId": "a14310190022",
+  "planSha256": "c359898c1dcd99c43ee7b9ed0fc91df830a6633e3aa5765cb0502fda2cd874e3",
+  "execution": "ACTUAL_NATIVE_CODEX_NORMAL_UI",
+  "ok": true,
+  "businessPass": true,
+  "assertions": [
+    {
+      "message": "owned Redis DBSIZE must be zero before backend startup"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "current V131 / 92 tables / exact owned admin grant / initially empty imports"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "tenant A must contain six restore-state fixtures",
+      "details": [
+        {
+          "id": "05575aa2-a0af-44cb-8bd2-b07fcd820c91",
+          "status": "STALE",
+          "payload": [
+            {
+              "rowNo": 3,
+              "errors": [
+                {
+                  "code": "A143_TEST",
+                  "field": "code",
+                  "rowNo": 3,
+                  "value": "A143-STALE-A14310190022",
+                  "message": "fixture"
+                }
+              ],
+              "payload": {
+                "code": "A143-STALE-A14310190022",
+                "name": "A143-STALE-A14310190022-NAME"
+              }
+            }
+          ],
+          "version": 0,
+          "errorRows": 1,
+          "totalRows": 1,
+          "validRows": 0,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": false
+        },
+        {
+          "id": "36f36ba7-a45d-47a5-a7c8-86cac38dff53",
+          "status": "COMMITTED",
+          "payload": [],
+          "version": 0,
+          "errorRows": 0,
+          "totalRows": 1,
+          "validRows": 1,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 1,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": true,
+          "payloadCleared": true
+        },
+        {
+          "id": "633c4ee7-5bd6-421a-855a-3250ee13fe98",
+          "status": "VALIDATED",
+          "payload": [
+            {
+              "rowNo": 3,
+              "errors": [],
+              "payload": {
+                "code": "A143-VALIDATED-A14310190022",
+                "name": "A143-VALIDATED-A14310190022-NAME"
+              }
+            }
+          ],
+          "version": 0,
+          "errorRows": 0,
+          "totalRows": 1,
+          "validRows": 1,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": false
+        },
+        {
+          "id": "6bf4f75c-60d3-46f8-a222-f13001a4085f",
+          "status": "FAILED",
+          "payload": [
+            {
+              "rowNo": 3,
+              "errors": [
+                {
+                  "code": "A143_TEST",
+                  "field": "code",
+                  "rowNo": 3,
+                  "value": "A143-FAILED-A14310190022",
+                  "message": "fixture"
+                }
+              ],
+              "payload": {
+                "code": "A143-FAILED-A14310190022",
+                "name": "A143-FAILED-A14310190022-NAME"
+              }
+            }
+          ],
+          "version": 0,
+          "errorRows": 1,
+          "totalRows": 1,
+          "validRows": 0,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": "A143 fixture failure",
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": false
+        },
+        {
+          "id": "c4073946-3cfe-4378-9d11-8db479c51155",
+          "status": "EXPIRED",
+          "payload": [],
+          "version": 0,
+          "errorRows": 0,
+          "totalRows": 1,
+          "validRows": 1,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": true
+        },
+        {
+          "id": "d9a6cc9e-6bce-49ee-8d4f-4e7576ef186a",
+          "status": "INVALID",
+          "payload": [
+            {
+              "rowNo": 3,
+              "errors": [
+                {
+                  "code": "A143_TEST",
+                  "field": "code",
+                  "rowNo": 3,
+                  "value": "A143-INVALID-A14310190022",
+                  "message": "fixture"
+                }
+              ],
+              "payload": {
+                "code": "A143-INVALID-A14310190022",
+                "name": "A143-INVALID-A14310190022-NAME"
+              }
+            }
+          ],
+          "version": 0,
+          "errorRows": 1,
+          "totalRows": 1,
+          "validRows": 0,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": false
+        }
+      ]
+    },
+    {
+      "message": "tenant B isolation fixture missing",
+      "details": [
+        {
+          "id": "bb1e27ed-ffcd-4e11-9fbe-2fd625f1fba4",
+          "status": "VALIDATED",
+          "payload": [
+            {
+              "rowNo": 3,
+              "errors": [],
+              "payload": {
+                "code": "A143-OTHER-A14310190022",
+                "name": "A143-OTHER-A14310190022-NAME"
+              }
+            }
+          ],
+          "version": 0,
+          "errorRows": 0,
+          "totalRows": 1,
+          "validRows": 1,
+          "accountSetId": "044376d9-2ad5-425d-a857-3fba2497de05",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-OTHER-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": false
+        }
+      ]
+    },
+    {
+      "message": "public must not receive tenant import fixtures",
+      "details": []
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "one owned enabled admin and exact role/tenant grant required"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "native SQL confirms exact tenant/database and enabled account-set manage permission"
+    },
+    {
+      "message": "exact owned backend required"
+    },
+    {
+      "message": "native response body must finish before fixture mutation"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "one owned enabled admin and exact role/tenant grant required"
+    },
+    {
+      "message": "manual actor/role/grant must remain identical to pre-login native identity"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "native SQL confirms exact tenant/database and enabled account-set manage permission"
+    },
+    {
+      "message": "manual session must match exact owned tenant/admin public identity"
+    },
+    {
+      "message": "isolated backend session must route tenant A",
+      "details": {
+        "authenticated": true,
+        "user": {
+          "username": "admin",
+          "roleCode": "ADMIN"
+        },
+        "tenant": {
+          "id": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "code": "A143-MIG-A14310190022"
+        }
+      }
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "exact owned backend required"
+    },
+    {
+      "message": "native response body must finish before fixture mutation"
+    },
+    {
+      "message": "upgraded existing tenant must initialize without clearing business data",
+      "details": {
+        "accountSet": {
+          "id": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "code": "A143-MIG-A14310190022",
+          "name": "A143 current native tenant",
+          "environment": "A143 regression",
+          "databaseName": "jdy_a143_current_a14310190022",
+          "schemaName": "tenant_a143_mig_a14310190022",
+          "attachmentPrefix": "account-sets/A143-MIG-A14310190022",
+          "redisKeyPrefix": "A143-MIG-A14310190022",
+          "accountingPeriod": "2026-07",
+          "businessPeriod": "2026-07",
+          "enabled": true,
+          "initialized": true
+        },
+        "message": "本账套已初始化。",
+        "ok": true
+      }
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "existing tenant initialization must preserve import batches in all three schemas"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "A143 initialize(false) must preserve every column in A/B/public"
+    },
+    {
+      "message": "exact owned backend required"
+    },
+    {
+      "message": "native response body must finish before fixture mutation"
+    },
+    {
+      "message": "formal backup API failed: {\"message\":\"当前账套已备份。\",\"backups\":[{\"id\":\"70577882-f06c-46a0-839f-bd2f19dd3b25\",\"backupName\":\"BK-A143-MIG-A14310190022-20261018163035\",\"backupSchemaName\":\"bk_a143_mig_a14310190022_20261018163035\",\"accountSetCode\":\"A143-MIG-A14310190022\",\"accountSetName\":\"A143 current native tenant\",\"attachmentPrefix\":\"account-sets/A143-MIG-A14310190022\",\"tableCount\":92,\"rowCount\":29,\"createdAt\":\"2026-10-18 16:30:35\",\"restoredAt\":null}],\"backup\":{\"id\":\"70577882-f06c-46a0-839f-bd2f19dd3b25\",\"backupName\":\"BK-A143-MIG-A14310190022-20261018163035\",\"backupSchemaName\":\"bk_a143_mig_a14310190022_20261018163035\",\"accountSetCode\":\"A143-MIG-A14310190022\",\"accountSetName\":\"A143 current native tenant\",\"attachmentPrefix\":\"account-sets/A143-MIG-A14310190022\",\"tableCount\":92,\"rowCount\":29,\"createdAt\":\"2026-10-18 16:30:35\",\"restoredAt\":\"\"},\"ok\":true}"
+    },
+    {
+      "message": "formal backup response incomplete",
+      "details": {
+        "id": "70577882-f06c-46a0-839f-bd2f19dd3b25",
+        "backupName": "BK-A143-MIG-A14310190022-20261018163035",
+        "backupSchemaName": "bk_a143_mig_a14310190022_20261018163035",
+        "accountSetCode": "A143-MIG-A14310190022",
+        "accountSetName": "A143 current native tenant",
+        "attachmentPrefix": "account-sets/A143-MIG-A14310190022",
+        "tableCount": 92,
+        "rowCount": 29,
+        "createdAt": "2026-10-18 16:30:35",
+        "restoredAt": ""
+      }
+    },
+    {
+      "message": "formal backup must copy all current managed tables",
+      "details": {
+        "id": "70577882-f06c-46a0-839f-bd2f19dd3b25",
+        "backupName": "BK-A143-MIG-A14310190022-20261018163035",
+        "backupSchemaName": "bk_a143_mig_a14310190022_20261018163035",
+        "accountSetCode": "A143-MIG-A14310190022",
+        "accountSetName": "A143 current native tenant",
+        "attachmentPrefix": "account-sets/A143-MIG-A14310190022",
+        "tableCount": 92,
+        "rowCount": 29,
+        "createdAt": "2026-10-18 16:30:35",
+        "restoredAt": ""
+      }
+    },
+    {
+      "message": "native backup identity format"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "native backup must belong to exact owned tenant"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "formal backup must be a complete data-only snapshot of the frozen latest managed catalog",
+      "details": {
+        "schema": "bk_a143_mig_a14310190022_20261018163035",
+        "baseTables": 92,
+        "importRows": 6,
+        "constraints": 0,
+        "importColumns": 23,
+        "managedTables": 92
+      }
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "formal backup must preserve pre-restore import batch facts"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "A143 backup must copy six complete import rows"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "tenant mutation must remove all import batches before restore"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "exact owned backend required"
+    },
+    {
+      "message": "native response body must finish before fixture mutation"
+    },
+    {
+      "message": "formal restore API failed: {\"message\":\"当前账套已从备份恢复。\",\"backups\":[{\"id\":\"70577882-f06c-46a0-839f-bd2f19dd3b25\",\"backupName\":\"BK-A143-MIG-A14310190022-20261018163035\",\"backupSchemaName\":\"bk_a143_mig_a14310190022_20261018163035\",\"accountSetCode\":\"A143-MIG-A14310190022\",\"accountSetName\":\"A143 current native tenant\",\"attachmentPrefix\":\"account-sets/A143-MIG-A14310190022\",\"tableCount\":92,\"rowCount\":29,\"createdAt\":\"2026-10-18 16:30:35\",\"restoredAt\":\"2026-10-18 16:30:39\"}],\"backup\":{\"id\":\"70577882-f06c-46a0-839f-bd2f19dd3b25\",\"backupName\":\"BK-A143-MIG-A14310190022-20261018163035\",\"backupSchemaName\":\"bk_a143_mig_a14310190022_20261018163035\",\"accountSetCode\":\"A143-MIG-A14310190022\",\"accountSetName\":\"A143 current native tenant\",\"attachmentPrefix\":\"account-sets/A143-MIG-A14310190022\",\"tableCount\":92,\"rowCount\":29,\"createdAt\":\"2026-10-18 16:30:35\",\"restoredAt\":\"2026-10-18 16:30:39\"},\"ok\":true}"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "formal restore must restore all six batch summaries",
+      "details": [
+        {
+          "id": "05575aa2-a0af-44cb-8bd2-b07fcd820c91",
+          "status": "EXPIRED",
+          "payload": [],
+          "version": 1,
+          "errorRows": 1,
+          "totalRows": 1,
+          "validRows": 0,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": true
+        },
+        {
+          "id": "36f36ba7-a45d-47a5-a7c8-86cac38dff53",
+          "status": "COMMITTED",
+          "payload": [],
+          "version": 0,
+          "errorRows": 0,
+          "totalRows": 1,
+          "validRows": 1,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 1,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": true,
+          "payloadCleared": true
+        },
+        {
+          "id": "633c4ee7-5bd6-421a-855a-3250ee13fe98",
+          "status": "EXPIRED",
+          "payload": [],
+          "version": 1,
+          "errorRows": 0,
+          "totalRows": 1,
+          "validRows": 1,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": true
+        },
+        {
+          "id": "6bf4f75c-60d3-46f8-a222-f13001a4085f",
+          "status": "EXPIRED",
+          "payload": [],
+          "version": 1,
+          "errorRows": 1,
+          "totalRows": 1,
+          "validRows": 0,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": "A143 fixture failure",
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": true
+        },
+        {
+          "id": "c4073946-3cfe-4378-9d11-8db479c51155",
+          "status": "EXPIRED",
+          "payload": [],
+          "version": 0,
+          "errorRows": 0,
+          "totalRows": 1,
+          "validRows": 1,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": true
+        },
+        {
+          "id": "d9a6cc9e-6bce-49ee-8d4f-4e7576ef186a",
+          "status": "EXPIRED",
+          "payload": [],
+          "version": 1,
+          "errorRows": 1,
+          "totalRows": 1,
+          "validRows": 0,
+          "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+          "committedRows": 0,
+          "failureReason": null,
+          "accountSetCode": "A143-MIG-A14310190022",
+          "committedAtSet": false,
+          "payloadCleared": true
+        }
+      ]
+    },
+    {
+      "message": "restore must expire and clear VALIDATED batch",
+      "details": {
+        "id": "633c4ee7-5bd6-421a-855a-3250ee13fe98",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "errorRows": 0,
+        "totalRows": 1,
+        "validRows": 1,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      }
+    },
+    {
+      "message": "restore must expire and clear INVALID batch",
+      "details": {
+        "id": "d9a6cc9e-6bce-49ee-8d4f-4e7576ef186a",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "errorRows": 1,
+        "totalRows": 1,
+        "validRows": 0,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      }
+    },
+    {
+      "message": "restore must expire and clear STALE batch",
+      "details": {
+        "id": "05575aa2-a0af-44cb-8bd2-b07fcd820c91",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "errorRows": 1,
+        "totalRows": 1,
+        "validRows": 0,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      }
+    },
+    {
+      "message": "restore must expire and clear FAILED batch",
+      "details": {
+        "id": "6bf4f75c-60d3-46f8-a222-f13001a4085f",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "errorRows": 1,
+        "totalRows": 1,
+        "validRows": 0,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": "A143 fixture failure",
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      }
+    },
+    {
+      "message": "restore must preserve COMMITTED result",
+      "details": {
+        "id": "36f36ba7-a45d-47a5-a7c8-86cac38dff53",
+        "status": "COMMITTED",
+        "payload": [],
+        "version": 0,
+        "errorRows": 0,
+        "totalRows": 1,
+        "validRows": 1,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 1,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": true,
+        "payloadCleared": true
+      }
+    },
+    {
+      "message": "restore must preserve already EXPIRED result without replay mutation",
+      "details": {
+        "id": "c4073946-3cfe-4378-9d11-8db479c51155",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 0,
+        "errorRows": 0,
+        "totalRows": 1,
+        "validRows": 1,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      }
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "A143 restore must preserve complete B/public rows"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "tenant A backup/restore must not mutate tenant B batches"
+    },
+    {
+      "message": "tenant A backup/restore must not write public batches"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "restore metadata must record actor and time",
+      "details": {
+        "rowCount": 29,
+        "serverNow": "2026-10-18T16:30:44.757159+00:00",
+        "backupName": "BK-A143-MIG-A14310190022-20261018163035",
+        "restoredAt": "2026-10-18T16:30:39.999557+00:00",
+        "restoredBy": "0e2bb2ec-bca2-468d-a8b4-1538e969e463",
+        "tableCount": 92,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "backupSchema": "bk_a143_mig_a14310190022_20261018163035",
+        "expectedActor": "0e2bb2ec-bca2-468d-a8b4-1538e969e463",
+        "restoredAtSet": true,
+        "restoredBySet": true
+      }
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "one owned enabled admin and exact role/tenant grant required"
+    },
+    {
+      "message": "manual actor/role/grant must remain identical to pre-login native identity"
+    },
+    {
+      "message": "case SQL database must be its sole run-bound database"
+    },
+    {
+      "message": "native SQL confirms exact tenant/database and enabled account-set manage permission"
+    },
+    {
+      "message": "restore actor must be exact manually authenticated admin in owned tenant"
+    },
+    {
+      "message": "restore metadata exact backup identity"
+    },
+    {
+      "message": "restore time must fall in database-observed request interval"
+    }
+  ],
+  "restoreApi": {
+    "initializationPreservedData": true,
+    "backupStatus": 200,
+    "restoreStatus": 200,
+    "backupId": "70577882-f06c-46a0-839f-bd2f19dd3b25",
+    "backupName": "BK-A143-MIG-A14310190022-20261018163035",
+    "backupSchema": "bk_a143_mig_a14310190022_20261018163035",
+    "tableCount": 92,
+    "rowCount": 29,
+    "shape": {
+      "schema": "bk_a143_mig_a14310190022_20261018163035",
+      "baseTables": 92,
+      "importRows": 6,
+      "constraints": 0,
+      "importColumns": 23,
+      "managedTables": 92
+    },
+    "beforeDigest": "7b2fe2aef256ff6e27f47e20f4c9eb1f99ddfb3fb6c1f9a05ef68f4a57660f29",
+    "backupDigest": "7b2fe2aef256ff6e27f47e20f4c9eb1f99ddfb3fb6c1f9a05ef68f4a57660f29",
+    "restoredDigest": "51a5d0f5d863b3c1228bfacb0fef73978339c48c3d3cb0925750a834c9e42c5b",
+    "unsubmittedExpired": [
+      "VALIDATED",
+      "INVALID",
+      "STALE",
+      "FAILED"
+    ],
+    "committedPreserved": true,
+    "expiredPreserved": true,
+    "batchesAfterRestore": [
+      {
+        "id": "05575aa2-a0af-44cb-8bd2-b07fcd820c91",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "errorRows": 1,
+        "totalRows": 1,
+        "validRows": 0,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      },
+      {
+        "id": "36f36ba7-a45d-47a5-a7c8-86cac38dff53",
+        "status": "COMMITTED",
+        "payload": [],
+        "version": 0,
+        "errorRows": 0,
+        "totalRows": 1,
+        "validRows": 1,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 1,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": true,
+        "payloadCleared": true
+      },
+      {
+        "id": "633c4ee7-5bd6-421a-855a-3250ee13fe98",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "errorRows": 0,
+        "totalRows": 1,
+        "validRows": 1,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      },
+      {
+        "id": "6bf4f75c-60d3-46f8-a222-f13001a4085f",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "errorRows": 1,
+        "totalRows": 1,
+        "validRows": 0,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": "A143 fixture failure",
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      },
+      {
+        "id": "c4073946-3cfe-4378-9d11-8db479c51155",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 0,
+        "errorRows": 0,
+        "totalRows": 1,
+        "validRows": 1,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      },
+      {
+        "id": "d9a6cc9e-6bce-49ee-8d4f-4e7576ef186a",
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "errorRows": 1,
+        "totalRows": 1,
+        "validRows": 0,
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-MIG-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": true
+      }
+    ],
+    "metadata": {
+      "rowCount": 29,
+      "serverNow": "2026-10-18T16:30:44.757159+00:00",
+      "backupName": "BK-A143-MIG-A14310190022-20261018163035",
+      "restoredAt": "2026-10-18T16:30:39.999557+00:00",
+      "restoredBy": "0e2bb2ec-bca2-468d-a8b4-1538e969e463",
+      "tableCount": 92,
+      "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+      "backupSchema": "bk_a143_mig_a14310190022_20261018163035",
+      "expectedActor": "0e2bb2ec-bca2-468d-a8b4-1538e969e463",
+      "restoredAtSet": true,
+      "restoredBySet": true
+    }
+  },
+  "tenantIsolation": {
+    "otherTenantBefore": [
+      {
+        "id": "bb1e27ed-ffcd-4e11-9fbe-2fd625f1fba4",
+        "status": "VALIDATED",
+        "payload": [
+          {
+            "rowNo": 3,
+            "errors": [],
+            "payload": {
+              "code": "A143-OTHER-A14310190022",
+              "name": "A143-OTHER-A14310190022-NAME"
+            }
+          }
+        ],
+        "version": 0,
+        "errorRows": 0,
+        "totalRows": 1,
+        "validRows": 1,
+        "accountSetId": "044376d9-2ad5-425d-a857-3fba2497de05",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-OTHER-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": false
+      }
+    ],
+    "otherTenantAfter": [
+      {
+        "id": "bb1e27ed-ffcd-4e11-9fbe-2fd625f1fba4",
+        "status": "VALIDATED",
+        "payload": [
+          {
+            "rowNo": 3,
+            "errors": [],
+            "payload": {
+              "code": "A143-OTHER-A14310190022",
+              "name": "A143-OTHER-A14310190022-NAME"
+            }
+          }
+        ],
+        "version": 0,
+        "errorRows": 0,
+        "totalRows": 1,
+        "validRows": 1,
+        "accountSetId": "044376d9-2ad5-425d-a857-3fba2497de05",
+        "committedRows": 0,
+        "failureReason": null,
+        "accountSetCode": "A143-OTHER-A14310190022",
+        "committedAtSet": false,
+        "payloadCleared": false
+      }
+    ],
+    "publicBefore": [],
+    "publicAfter": [],
+    "isolated": true
+  },
+  "manualReceipts": [
+    {
+      "kind": "BROWSER_STARTED",
+      "headless": false
+    },
+    {
+      "kind": "CONTEXT_STARTED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "AGENT_UI_LOGIN",
+      "operator": "codex",
+      "authenticationMethod": "normal-ui-password",
+      "receiptId": "codex-login-1",
+      "contextTrack": "context-1",
+      "contextKind": "API",
+      "loginKind": "initial-login",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionIdentity": {
+        "username": "admin",
+        "roleCode": "ADMIN",
+        "accountSetId": "c628db98-88c9-4818-aa7e-a2cbb988c813",
+        "accountSetCode": "A143-MIG-A14310190022"
+      },
+      "actorUserId": "0e2bb2ec-bca2-468d-a8b4-1538e969e463",
+      "actorUserIdSource": "OWNER_SQL_PIN",
+      "userIdVerifiedBySession": false
+    },
+    {
+      "kind": "A143_HTTP_WRITE_OUTCOME",
+      "state": "PENDING",
+      "operation": "initialize",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/initialize",
+      "bodyFinished": false,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A143_HTTP_WRITE_OUTCOME",
+      "state": "COMPLETED",
+      "operation": "initialize",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/initialize",
+      "status": 200,
+      "bodyFinished": true,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A143_HTTP_WRITE_OUTCOME",
+      "state": "PENDING",
+      "operation": "backup-create",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups",
+      "bodyFinished": false,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A143_HTTP_WRITE_OUTCOME",
+      "state": "COMPLETED",
+      "operation": "backup-create",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups",
+      "status": 200,
+      "bodyFinished": true,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A143_HTTP_WRITE_OUTCOME",
+      "state": "PENDING",
+      "operation": "restore",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/BK-A143-MIG-A14310190022-20261018163035/restore",
+      "bodyFinished": false,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A143_HTTP_WRITE_OUTCOME",
+      "state": "COMPLETED",
+      "operation": "restore",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/BK-A143-MIG-A14310190022-20261018163035/restore",
+      "status": 200,
+      "bodyFinished": true,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "NORMAL_LOGOUT",
+      "task": "A143",
+      "runId": "a14310190022",
+      "operator": "codex",
+      "receiptId": "a143-normal-logout-a14310190022",
+      "method": "POST",
+      "path": "/api/system/logout",
+      "status": 200,
+      "bodyFinished": true,
+      "authenticated": false,
+      "sessionStatus": 200
+    },
+    {
+      "kind": "BROWSER_CLEANUP",
+      "resourcesRemaining": 0,
+      "errors": [],
+      "contextsStarted": 1,
+      "peakContexts": 1,
+      "manualLoginCount": 0,
+      "agentLoginCount": 1,
+      "agentLoginAttempts": 1,
+      "passwordAutomation": 1
+    }
+  ],
+  "manualClosed": true,
+  "manualCloseReceipt": {
+    "started": true,
+    "settled": true,
+    "clientsClosed": true,
+    "frontendClosed": true,
+    "drained": true,
+    "cancelled": false,
+    "errors": [],
+    "normalLogoutVerified": true,
+    "logoutAttempted": true,
+    "logoutPending": false,
+    "logoutFailureCode": null,
+    "pending": 0,
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "initializeAttempts": 1,
+      "backupAttempts": 1,
+      "restoreAttempts": 1
+    }
+  },
+  "normalLogoutVerified": true,
+  "sqlOutcomeUnknown": false,
+  "httpOutcomeUnknown": false,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "initializeAttempts": 1,
+    "backupAttempts": 1,
+    "restoreAttempts": 1
+  },
+  "cleanup": {
+    "clientsClosed": true,
+    "retainData": false,
+    "cleanupComplete": true,
+    "errors": []
+  },
+  "error": null
+}
