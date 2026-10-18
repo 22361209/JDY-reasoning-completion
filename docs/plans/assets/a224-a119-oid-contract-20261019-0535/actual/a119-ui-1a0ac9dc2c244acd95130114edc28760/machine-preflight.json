@@ -1,0 +1,20 @@
+{
+  "runId": "1a0ac9dc2c244acd95130114edc28760",
+  "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+  "inputPinsVerified": true,
+  "jdk21Verified": true,
+  "imagesVerified": true,
+  "kind": "CODEX_MACHINE_PREFLIGHT",
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "observedAt": "2026-10-18T22:00:13.836Z",
+  "fixedPortsFree": [
+    18276,
+    15276
+  ],
+  "retainedPortsRequireIdentityProof": [
+    54276,
+    63276
+  ],
+  "privateAllocationStarted": false
+}

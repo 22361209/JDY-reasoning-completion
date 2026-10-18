@@ -1,0 +1,48 @@
+{
+  "reviewer": "/root/a141_operator_review",
+  "recordedBy": "root",
+  "createdAt": "2026-10-18T22:06:07.856609+00:00",
+  "checkpointAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "openP1": 0,
+  "openP2": 1,
+  "findings": [
+    "One actual run24.100520417seconds exit1,childwaitcompleted,no cancellation/retry.",
+    "PREPARE/CONSUME six SQL closed/exit0/stderr0/JSONsuccess.129migrations,3realPBKDF2,zero business,Redisempty,two-roundproofs match.",
+    "Initialization/adopt returned;complete takeover not accepted.",
+    "ARCHIVE_DRIFT at same(before.rawBackend,after.rawBackend) precedes archive write/removalintent/rm;none reached.",
+    "No newbackend/actors/UI/business;backendClosed/proxyClosed do not mean oldbackend cleanup.",
+    "clientUnknown/retainRequired kept;no nativecleanup;postflight13/15/8 exactinventory unchanged;newprivate/claim remain."
+  ],
+  "bindings": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/actual/a119-ui-1a0ac9dc2c244acd95130114edc28760/result.json",
+      "sha256": "001591b37179879b312871caa2cb122831ba679eca27c8a764b133e6b38d7540",
+      "bytes": 5496
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/actual-execution.json",
+      "sha256": "dc2e85fd0df9e7f138235a98bf2859601802d5cb49477a45afc71b70085e31da",
+      "bytes": 2245
+    },
+    "adoptedProof": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/actual/a119-ui-1a0ac9dc2c244acd95130114edc28760/retained-substrate-adopted.json",
+      "sha256": "bcd59fba28907b848f71307fce2cbb4d1028a85038475481760a31527313004f",
+      "bytes": 4578
+    },
+    "postflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/postflight-protection.json",
+      "sha256": "2351ec3823e7708b1ae926c93dd40bfa0e9d185d47ce56f695b8dafb954a9ee2",
+      "bytes": 3888
+    }
+  },
+  "limits": [
+    "Actual rawBackend difference field is not publicly identified.",
+    "No prior failure/unknown reclassification;D1 remainsfailed.",
+    "No private SQL results/archive/journal/credentials read byreviewer."
+  ],
+  "reviewerActualOperations": 0,
+  "reviewerPrivateContentRead": false
+}

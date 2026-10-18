@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-18T21:44:09.218838+00:00",
+  "change": "Comment-only correction: an external reviewed launcher verifies exact source/tool pins before Node loads the module. The static import chain does not itself verify the source file before import.",
+  "sourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-sql.mjs",
+  "previousSourceSha256": "7c02004349467008cf5540cd50970a0ee751cf74a8266953766fedc740c3a6aa",
+  "finalSourceSha256": "61c2515f7eb95b0193977d2f34147a6bae63d2c4290607690f3a46acd89762c0",
+  "sourceBytes": 11234,
+  "onlyOneCommentChanged": true,
+  "sqlSha256Unchanged": "f448ea12bfa14b84d5c5cdc708d70c8486f2c9ba073ae270c142e8c716c1d4c1",
+  "schemaCanonicalSha256Unchanged": "d719dca5876df9872d896fdfa2340537536cd483ce58f1c38bcdd20a08b7f66f",
+  "sqlAstOrTestsRerun": false,
+  "retainedContractChanged": false,
+  "supersedes": "The prior handoff runner-before-import wording is corrected by this supplement; prior handoff and gate evidence remain preserved.",
+  "allWritesStopped": true
+}

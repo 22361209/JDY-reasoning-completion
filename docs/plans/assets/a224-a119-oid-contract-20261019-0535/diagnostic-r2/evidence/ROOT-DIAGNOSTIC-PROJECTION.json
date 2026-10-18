@@ -1,0 +1,131 @@
+{
+  "candidate": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/catalog-diagnostic-result.json",
+    "sha256": "1cc28e62f3ac30ce6fa8f0c7c2093c35821d09b0f616118f10100b25e31dd165",
+    "bytes": 27119
+  },
+  "execution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/catalog-diagnostic-execution.json",
+    "sha256": "138913e8e607620b8bd07c8ab5d2b2304e3fedf73c65fdb0787695b0b923b7d5",
+    "bytes": 1982
+  },
+  "outerLauncherExitCode": 0,
+  "durationSeconds": 0.5194930410943925,
+  "serverVersionNumber": 160014,
+  "types": {
+    "oidScalar": {
+      "rawJsonType": "string",
+      "rawElementJsonType": "missing",
+      "normalizedJsonType": "number",
+      "normalizedElementJsonType": "missing",
+      "normalizedValueMatches": true
+    },
+    "oidArray": {
+      "rawJsonType": "array",
+      "rawElementJsonType": "string",
+      "normalizedJsonType": "array",
+      "normalizedElementJsonType": "number",
+      "normalizedValueMatches": true
+    },
+    "oidEmptyArray": {
+      "rawJsonType": "array",
+      "rawElementJsonType": "missing",
+      "normalizedJsonType": "array",
+      "normalizedElementJsonType": "missing",
+      "normalizedValueMatches": true
+    },
+    "oidNullArray": {
+      "rawJsonType": "sql-null",
+      "rawElementJsonType": "missing",
+      "normalizedJsonType": "sql-null",
+      "normalizedElementJsonType": "missing",
+      "normalizedValueMatches": true
+    },
+    "regprocScalar": {
+      "rawJsonType": "string",
+      "rawElementJsonType": "missing",
+      "normalizedJsonType": "number",
+      "normalizedElementJsonType": "missing",
+      "normalizedValueMatches": true
+    },
+    "maximumOid": {
+      "rawJsonType": "string",
+      "rawElementJsonType": "missing",
+      "normalizedJsonType": "number",
+      "normalizedElementJsonType": "missing",
+      "normalizedValueMatches": true
+    }
+  },
+  "functions": {
+    "productSnapshot": {
+      "candidateCount": 1,
+      "rawExactMatchCount": 0,
+      "normalizedExactMatchCount": 1,
+      "rawMismatches": [
+        "returnTypeOid",
+        "support"
+      ],
+      "normalizedMismatches": [],
+      "fieldCount": 22
+    },
+    "tenantSync": {
+      "candidateCount": 1,
+      "rawExactMatchCount": 0,
+      "normalizedExactMatchCount": 1,
+      "rawMismatches": [
+        "argumentTypeOids",
+        "returnTypeOid",
+        "support"
+      ],
+      "normalizedMismatches": [],
+      "fieldCount": 22
+    },
+    "tenantSyncV98": {
+      "candidateCount": 1,
+      "rawExactMatchCount": 0,
+      "normalizedExactMatchCount": 1,
+      "rawMismatches": [
+        "argumentTypeOids",
+        "returnTypeOid",
+        "support"
+      ],
+      "normalizedMismatches": [],
+      "fieldCount": 22
+    },
+    "passwordGuard": {
+      "candidateCount": 1,
+      "rawExactMatchCount": 0,
+      "normalizedExactMatchCount": 1,
+      "rawMismatches": [
+        "returnTypeOid",
+        "support"
+      ],
+      "normalizedMismatches": [],
+      "fieldCount": 22
+    }
+  },
+  "security": {
+    "function": {
+      "candidateCount": 1,
+      "rawExactMatchCount": 0,
+      "normalizedExactMatchCount": 1
+    },
+    "column": {
+      "candidateCount": 1,
+      "rawExactMatchCount": 1,
+      "normalizedExactMatchCount": 1
+    },
+    "trigger": {
+      "candidateCount": 1,
+      "rawExactMatchCount": 1,
+      "normalizedExactMatchCount": 1
+    },
+    "check": {
+      "candidateCount": 1,
+      "rawExactMatchCount": 1,
+      "normalizedExactMatchCount": 1
+    }
+  },
+  "all7CommandsClosedZeroNoStderr": true,
+  "businessAccepted": false
+}

@@ -1,0 +1,12 @@
+(node:19018) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R2 only rebinds diagnostic identity and explicit impossible passfile path while inherited guarded read succeeds (15.760667ms)
+✔ R2 still refuses a closed exit-zero SQL command with the exact 55-byte libpq warning (6.520417ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.698292

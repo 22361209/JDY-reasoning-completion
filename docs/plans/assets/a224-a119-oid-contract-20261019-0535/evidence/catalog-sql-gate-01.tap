@@ -1,0 +1,11 @@
+✔ diagnostic reuses pinned immutable CTEs and independently binds V124 trigger while exposing only fixed projection keys (0.793792ms)
+✔ projector accepts negative diagnostic facts but rejects extra keys, unsafe types, getters and non-PG16 versions without disclosure (5.035417ms)
+✔ pinned PostgreSQL16 parser accepts exactly one read-only catalog SELECT without nested writes, row locks or application-table reads (8.588042ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.014583

@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "relative": "stage/scripts/retained-substrate.mjs",
+      "identical": false,
+      "onlyRunOrOutputPath": true,
+      "currentSha256": "156a2f3bb9720bb0c9be91cd5ae92f0983561670c32081073428cbe2cbbb3d27",
+      "previousSha256": "2b883e6a5615c385a3b1efb219ef9792d464be9a9de80d4f1499551268174bec"
+    },
+    {
+      "relative": "stage/scripts/seed-credential-verifier.mjs",
+      "identical": true,
+      "onlyRunOrOutputPath": false,
+      "currentSha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "previousSha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495"
+    },
+    {
+      "relative": "stage/scripts/required-properties.mjs",
+      "identical": true,
+      "onlyRunOrOutputPath": false,
+      "currentSha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "previousSha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1"
+    },
+    {
+      "relative": "stage/scripts/assembled-entry.mjs",
+      "identical": false,
+      "onlyRunOrOutputPath": true,
+      "currentSha256": "de42b88493fa1c4af97c1c2ca68ad1524aaa205aee7b35db1161ce47ededaac6",
+      "previousSha256": "7b718a6d8c8bdf7e1c6cfeaa357035723df0da0aacc56d7d354b1d47e788a971"
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "identical": false,
+      "onlyRunOrOutputPath": true,
+      "currentSha256": "bc5d6bc36b9143d9d047ee3f2c49de734b949c6f27af2c3c93718c5bdec97044",
+      "previousSha256": "1178dd5a943e4bcbcea08ed87331574ef5197957a49bfab2edee5a93dbbaa3d0"
+    }
+  ],
+  "inheritedTestsRerun": 0
+}

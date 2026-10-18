@@ -1,0 +1,42 @@
+{
+  "status": "PUBLICATION_CANCELLATION_FIXED_STOPPED",
+  "runId": "1a0ac9dc2c244acd95130114edc28760",
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-runner.mjs",
+      "sha256": "2d67cc3f43c15014419fbf9345901c31efada7adcc55e7b0b09458f100810227",
+      "bytes": 18314
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/tests/catalog-diagnostic-runner.test.mjs",
+      "sha256": "4a20869d6c34de4340a527f4810132cddc46b2548cccd629eeb9c896ad561907",
+      "bytes": 15771
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-sql.mjs",
+      "sha256": "61c2515f7eb95b0193977d2f34147a6bae63d2c4290607690f3a46acd89762c0",
+      "bytes": 11234
+    }
+  ],
+  "firstGatePreserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-runner-first.result.json",
+  "affectedGate": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-runner-publication-affected.result.json",
+  "tests": {
+    "affectedExisting": 3,
+    "new": 2,
+    "passed": 5,
+    "failed": 0,
+    "fullSuiteRepeated": false,
+    "actualDockerSql": 0
+  },
+  "behavior": {
+    "cancellationCheckedBeforeAndAfterResultPersistence": true,
+    "cancellationCheckedBeforeCliSummary": true,
+    "cancellationSticky": true,
+    "persistenceFailurePriorityPreserved": true,
+    "immutableDiskCandidateRewritten": false,
+    "resultFieldAcceptanceRequires": "CLOSED_ROOT_LAUNCHER_EXIT_ZERO",
+    "resultAndCliCancelField": "cancelled",
+    "acceptanceRequiresBoth": "candidate record plus root launcher exit0 and complete closure; candidate ok=true alone never suffices"
+  },
+  "stopWriting": true
+}

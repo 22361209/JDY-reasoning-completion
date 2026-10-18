@@ -1,0 +1,88 @@
+{
+  "contractVersion": 1,
+  "kind": "CATALOG_DIAGNOSTIC_R2_DELIVERY",
+  "recordedAtUtc": "2026-10-18T21:52:41.399256+00:00",
+  "diagnosticRunId": "d33d27e25254431297e9b69feead5a1d",
+  "businessRunId": "1a0ac9dc2c244acd95130114edc28760",
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/catalog-diagnostic-r2/catalog-diagnostic-runner.mjs",
+      "sha256": "e2de359fe70f9c9624448e080c825fc97f6742e84fe39d6c571a6567c241da29",
+      "bytes": 18373
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/tests/catalog-diagnostic-r2.test.mjs",
+      "sha256": "7896bfe99dfb211b6d7f2090b8fb5136f39e15f8e4707fc1ad8fe6290f3f2abf",
+      "bytes": 11340
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-runner.mjs",
+      "sha256": "2d67cc3f43c15014419fbf9345901c31efada7adcc55e7b0b09458f100810227",
+      "bytes": 18314
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-sql.mjs",
+      "sha256": "61c2515f7eb95b0193977d2f34147a6bae63d2c4290607690f3a46acd89762c0",
+      "bytes": 11234
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/stage/scripts/retained-db-contract.mjs",
+      "sha256": "c54b2da1e5d841773898ee9fe72bace2cdaaca33f04d1899e9274b85f2243a5d",
+      "bytes": 87903
+    }
+  ],
+  "allowedChangedLines": [
+    {
+      "oldStartLine": 7,
+      "oldLineCount": 1,
+      "newStartLine": 7,
+      "newLineCount": 1
+    },
+    {
+      "oldStartLine": 10,
+      "oldLineCount": 2,
+      "newStartLine": 10,
+      "newLineCount": 2
+    },
+    {
+      "oldStartLine": 48,
+      "oldLineCount": 1,
+      "newStartLine": 48,
+      "newLineCount": 1
+    },
+    {
+      "oldStartLine": 97,
+      "oldLineCount": 1,
+      "newStartLine": 97,
+      "newLineCount": 1
+    }
+  ],
+  "changes": [
+    "SQL_IMPORT_RELATIVE_PATH",
+    "OUTPUT_DIRECTORY",
+    "DIAGNOSTIC_RUN_ID",
+    "SELF_SOURCE_PIN_PATH",
+    "EXPLICIT_NONEXISTENT_PGPASSFILE"
+  ],
+  "allOtherProductionBytesEqual": true,
+  "publicSourceReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/native-source-readiness.json",
+    "sha256": "1d3a6123c97336e2c88f4e5acdd8bdda614cded99fe357d16965d0d2b0336a5e"
+  },
+  "test": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/native-r2-first.result.json",
+    "sha256": "aca9a20bca509978435b99dfd9d2191daee29c2f0819fa29fa8c7068a689c5b7",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "firstAttempt": true,
+    "oldSuiteRerun": false
+  },
+  "actualResourceExecution": false,
+  "actualPrivateRead": false,
+  "strictStderrRejectionPreserved": true,
+  "candidateRequiresClosedRootLauncherExitZero": true,
+  "actualWarningCauseConfirmed": false,
+  "status": "STOPPED_FOR_INDEPENDENT_REVIEW",
+  "evidenceAssemblyNote": "An initial report-only assertion counted 5 edits as 5 contiguous diff hunks; adjacent OUT/RUN lines form one hunk. Corrected to 5 changed lines across 4 hunks. No tests or production code rerun/changed."
+}

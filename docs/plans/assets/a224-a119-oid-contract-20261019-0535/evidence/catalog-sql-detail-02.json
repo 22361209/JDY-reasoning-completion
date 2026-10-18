@@ -1,0 +1,17 @@
+{
+  "scope": "Public source pins, synthetic projection shape and one offline PostgreSQL16 grammar/AST parse only; no SQL execution or resource/private access",
+  "claims": [
+    "frozen CTE bytes and source/SQL pins; numeric casts, max OID, independent trigger lookup and fixed safe schema"
+  ],
+  "pins": {
+    "sourceSha256": "7c02004349467008cf5540cd50970a0ee751cf74a8266953766fedc740c3a6aa",
+    "testSha256": "8d44b82bd9c21d36ef73508e435c95e0bdae39c4d6bb32a25e171d64de4fc723",
+    "sqlSha256": "f448ea12bfa14b84d5c5cdc708d70c8486f2c9ba073ae270c142e8c716c1d4c1",
+    "schemaSha256": "d719dca5876df9872d896fdfa2340537536cd483ce58f1c38bcdd20a08b7f66f",
+    "frozenSourcePins": {
+      "module": "tools/a224-a119-java-baseline/stage/scripts/retained-db-contract.mjs",
+      "moduleSha256": "c54b2da1e5d841773898ee9fe72bace2cdaaca33f04d1899e9274b85f2243a5d",
+      "metadataSqlSha256": "feb27a3fc2598f8b6ca7f87f75e6f18dd4ffa3c53432cd503030cd18d581f5a5"
+    }
+  }
+}

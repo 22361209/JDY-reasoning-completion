@@ -1,0 +1,41 @@
+{
+  "checkpointAccepted": true,
+  "diagnosticAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reviewer": "/root/a141_operator_review",
+  "recordedBy": "root",
+  "createdAt": "2026-10-18T21:49:05.225132+00:00",
+  "openP1": 0,
+  "openP2": 1,
+  "outerLauncherExitCode": 1,
+  "bindings": {
+    "candidate": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-diagnostic-result.json",
+      "sha256": "ffed89b50f660737cd3ca00200bc5ba63c54cda83d2833703220957092ef0091",
+      "bytes": 2582
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-diagnostic-execution.json",
+      "sha256": "ffa82db4306a4bd188452b332bbcaeb30977c82e311abfe7a57a1ab45ac4bc5e",
+      "bytes": 1899
+    },
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/DIAGNOSTIC-FREEZE.json",
+      "sha256": "2280258cf7993384b66cbdafb564836f5cbeb46a3a2d382c252ea8b3939eb888",
+      "bytes": 1440
+    }
+  },
+  "facts": [
+    "One actual diagnostic,0.8344434578903019seconds,exit1,childWaitCompleted,no cancel/retry.",
+    "Before3 identity commands successful and closed. SQL successful/closed stdout15329 stderr55.",
+    "DIAGNOSTIC_STDERR_NONEMPTY refuses; after identity not executed, projection null.",
+    "Claim consumed durable; no new resources, cleanup or business."
+  ],
+  "limits": [
+    "55 stderr bytes do not prove exact warning content or cause.",
+    "SQL exit0 is not catalog contract acceptance.",
+    "Resource postcondition not established by this diagnostic.",
+    "Preserve failed freeze and claim; any corrected diagnostic requires distinct freeze/review/claim."
+  ]
+}

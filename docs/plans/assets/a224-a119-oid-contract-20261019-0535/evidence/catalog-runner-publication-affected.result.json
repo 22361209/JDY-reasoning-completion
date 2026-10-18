@@ -1,0 +1,15 @@
+{
+  "exitCode": 0,
+  "seconds": 0.192,
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=^import performs|^early cancellation|^result fsync|^cancellation during result|^publication cancellation",
+    "tools/a224-a119-oid-contract/tests/catalog-diagnostic-runner.test.mjs"
+  ],
+  "scope": "3 affected plus 2 new publication-cancellation contracts",
+  "legacySuitesRun": 0,
+  "actualDockerSql": 0
+}

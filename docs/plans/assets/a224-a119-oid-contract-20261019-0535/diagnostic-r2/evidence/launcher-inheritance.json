@@ -1,0 +1,34 @@
+{
+  "inherited": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/execute-catalog-once.py",
+    "sha256": "2eeb5bc87fbf56a05d96ca74147a9624cc2dd0d66b3d0afccae42a536dedc469",
+    "bytes": 7136
+  },
+  "current": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/execute-catalog-once.py",
+    "sha256": "f1ce9688cc827ebfb5f8a15ac9f2f6a8223f3c5cd41b0c48e8aa44cb2f01c188",
+    "bytes": 7158
+  },
+  "permittedReplacements": [
+    [
+      "O = pathlib.Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535')",
+      "O = pathlib.Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2')"
+    ],
+    [
+      "RUN = '1a0ac9dc2c244acd95130114edc28760'",
+      "RUN = 'd33d27e25254431297e9b69feead5a1d'"
+    ],
+    [
+      "str(P/'stage/scripts/catalog-diagnostic-runner.mjs')",
+      "str(P/'catalog-diagnostic-r2/catalog-diagnostic-runner.mjs')"
+    ]
+  ],
+  "reverseReplacementByteIdentical": true,
+  "logicChanged": false,
+  "inheritedTests": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-launcher-test-01.json",
+    "sha256": "ea205aa408bf903af6f6e80cf3a96d68227a03b41cd7524d2108ffc9c055e865",
+    "bytes": 853
+  },
+  "oldTestsRerun": false
+}

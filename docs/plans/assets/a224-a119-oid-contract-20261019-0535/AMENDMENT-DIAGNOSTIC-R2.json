@@ -1,0 +1,16 @@
+{
+  "task": "A119_PG16_OID_CATALOG_CONTRACT",
+  "createdAt": "2026-10-18T21:50:58.759112+00:00",
+  "authorization": "user_authorized_20261019_unbounded_completion",
+  "plannedReadOnlyCatalogDiagnostics": 2,
+  "originalAttemptPreserved": true,
+  "firstAttemptAccepted": false,
+  "secondRunId": "d33d27e25254431297e9b69feead5a1d",
+  "secondOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2",
+  "businessRunIdUnchanged": "1a0ac9dc2c244acd95130114edc28760",
+  "businessClaimConsumed": false,
+  "scope": "Only pgpass path and distinct diagnostic bindings; same SQL/role/guards/stderr rejection.",
+  "reason": "First diagnostic refused nonempty stderr. Public PG16 libpq source provides a static /dev/null nonregular-file warning candidate matching55bytes; actual stderr contents were not read and cause is not retrospectively asserted.",
+  "newClaimAndFreezeRequired": true,
+  "fullRuns": 0
+}

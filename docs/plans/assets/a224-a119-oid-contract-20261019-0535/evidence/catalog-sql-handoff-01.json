@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-18T21:40:57.573849+00:00",
+  "phase": "A119_PG16_OID_CATALOG_CONTRACT phase1 diagnostic only",
+  "productionAndTestsStopped": true,
+  "finalPins": {
+    "sourceSha256": "7c02004349467008cf5540cd50970a0ee751cf74a8266953766fedc740c3a6aa",
+    "testSha256": "8d44b82bd9c21d36ef73508e435c95e0bdae39c4d6bb32a25e171d64de4fc723",
+    "sqlSha256": "f448ea12bfa14b84d5c5cdc708d70c8486f2c9ba073ae270c142e8c716c1d4c1",
+    "schemaSha256": "d719dca5876df9872d896fdfa2340537536cd483ce58f1c38bcdd20a08b7f66f",
+    "frozenSourcePins": {
+      "module": "tools/a224-a119-java-baseline/stage/scripts/retained-db-contract.mjs",
+      "moduleSha256": "c54b2da1e5d841773898ee9fe72bace2cdaaca33f04d1899e9274b85f2243a5d",
+      "metadataSqlSha256": "feb27a3fc2598f8b6ca7f87f75e6f18dd4ffa3c53432cd503030cd18d581f5a5"
+    }
+  },
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-sql.mjs",
+      "bytes": 11205,
+      "sha256": "7c02004349467008cf5540cd50970a0ee751cf74a8266953766fedc740c3a6aa"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/tests/catalog-diagnostic-sql.test.mjs",
+      "bytes": 10642,
+      "sha256": "8d44b82bd9c21d36ef73508e435c95e0bdae39c4d6bb32a25e171d64de4fc723"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-sql-gate-01.tap",
+      "bytes": 547,
+      "sha256": "a8e67e05bfb3ca013a39fdd136be78dc58f9a568968c0c38a01599342ddc7651"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-sql-detail-01.json",
+      "bytes": 2487,
+      "sha256": "37f257adbe3fc711738f18cfa0a38ce0df5071de990e207250cd3541d6279370"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-sql-gate-02.tap",
+      "bytes": 250,
+      "sha256": "8052f073ecdcb6682725e92362194dc3babc7e9b5a164d8d84741abff474d13c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-sql-detail-02.json",
+      "bytes": 965,
+      "sha256": "10434162bb8197ea141f07b871e436b81309b946ddcf2c857beb016afdf6c136"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-sql-expanded-01.sql",
+      "bytes": 26268,
+      "sha256": "f448ea12bfa14b84d5c5cdc708d70c8486f2c9ba073ae270c142e8c716c1d4c1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-sql-schema-01.json",
+      "bytes": 169484,
+      "sha256": "612b947ce5989c38f6a27113d38b016c7a42cefca4bacc293b593188321eef53"
+    }
+  ],
+  "gates": {
+    "first": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "durationMs": 76.014583,
+      "claims": [
+        "frozen CTE bytes and source/SQL pins; numeric casts, max OID, independent trigger lookup and fixed safe schema",
+        "detached descriptor-only projection, fixed fields/types/counts and PG16 version boundary",
+        "one real offline PG16 AST parse; only catalog relations, built-in read functions and read-only transaction"
+      ]
+    },
+    "followup": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "durationMs": 57.005958,
+      "reason": "Only module-import source-pin handling changed: removed top-level node:fs IO; runner admits immutable source file pin externally. Affected pin/pure-import contract rerun only.",
+      "sqlBytesChanged": false,
+      "schemaChanged": false,
+      "parserRerun": false
+    },
+    "offlineParser": {
+      "binary": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+      "binarySha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+      "inputSha256": "f448ea12bfa14b84d5c5cdc708d70c8486f2c9ba073ae270c142e8c716c1d4c1",
+      "exitCode": 0,
+      "postgresVersion": 160001,
+      "accepted": true,
+      "statementKinds": [
+        "TransactionStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "SelectStmt",
+        "TransactionStmt"
+      ],
+      "readOnly": true,
+      "repeatableRead": true,
+      "singleResultColumn": true,
+      "selectNodes": 74,
+      "cteNodes": 17,
+      "functionNames": [
+        "count",
+        "current_database",
+        "current_setting",
+        "jsonb_agg",
+        "jsonb_build_array",
+        "jsonb_build_object",
+        "jsonb_object_agg",
+        "jsonb_typeof",
+        "md5",
+        "min",
+        "pg_catalog.pg_backend_pid",
+        "pg_catalog.pg_get_constraintdef",
+        "pg_catalog.pg_get_expr",
+        "to_jsonb"
+      ],
+      "applicationTableReads": false,
+      "nestedWrites": false
+    }
+  },
+  "exports": [
+    "catalogDiagnosticSql",
+    "catalogDiagnosticSqlSha256",
+    "catalogDiagnosticSchema",
+    "projectCatalogDiagnostic",
+    "catalogDiagnosticSourcePins",
+    "catalogFunctionSlots",
+    "catalogDescriptorFields",
+    "catalogTypeProbes",
+    "catalogSecurityComponents",
+    "catalogJsonTypes"
+  ],
+  "projection": {
+    "topLevel": [
+      "contractVersion",
+      "serverVersionNumber",
+      "types",
+      "functions",
+      "security"
+    ],
+    "serverVersionNumberRange": [
+      160000,
+      169999
+    ],
+    "typeProbeSlots": [
+      "oidScalar",
+      "oidArray",
+      "oidEmptyArray",
+      "oidNullArray",
+      "regprocScalar",
+      "maximumOid"
+    ],
+    "functionSlots": [
+      "productSnapshot",
+      "tenantSync",
+      "tenantSyncV98",
+      "passwordGuard"
+    ],
+    "functionFieldCount": 22,
+    "fieldFacts": [
+      "rawMatches",
+      "actualJsonType",
+      "expectedJsonType",
+      "normalizedMatches",
+      "normalizedJsonType"
+    ],
+    "securityComponents": [
+      "function",
+      "column",
+      "trigger",
+      "check"
+    ],
+    "countFacts": [
+      "candidateCount",
+      "rawExactMatchCount",
+      "normalizedExactMatchCount"
+    ],
+    "rawValuesNamesDefinitionsCredentialsReturned": false
+  },
+  "frozenDependency": {
+    "module": "tools/a224-a119-java-baseline/stage/scripts/retained-db-contract.mjs",
+    "moduleSha256": "c54b2da1e5d841773898ee9fe72bace2cdaaca33f04d1899e9274b85f2243a5d",
+    "metadataSqlSha256": "feb27a3fc2598f8b6ca7f87f75e6f18dd4ffa3c53432cd503030cd18d581f5a5",
+    "runnerRequirement": "Resolve module relative to repository root and verify its immutable file pin before execution/import; SQL module itself verifies old SQL digest and wrapper shape in memory.",
+    "futureContractImported": false
+  },
+  "safety": [
+    "Exact old CTE bytes are reused, followed by fixed diagnostic CTEs and one fixed JSON SELECT.",
+    "OID normalization is diagnostic only; the new retained-db-contract remains untouched in this phase.",
+    "Trigger topology compares against the named zero-argument function directly, so old raw descriptor failure does not force trigger failure.",
+    "Read-only repeatable-read transaction uses pg_catalog search_path,15s statement timeout and5s lock timeout.",
+    "Projector checks own data descriptors, exact fixed keys/types/count bounds and PG16 range, then builds detached output. Unknown raw names/values and error text are never projected.",
+    "False match results and missing/mixed types are valid diagnostic facts, not converted into acceptance."
+  ],
+  "boundaries": {
+    "actualSqlExecuted": false,
+    "databaseDockerAuthenticationAccessed": false,
+    "privateFilesRead": false,
+    "retainedContractModified": false,
+    "old8or13TestSuitesRerun": false,
+    "actualObjectCorrectnessProven": false,
+    "nextStep": "Root independently reviews and freezes SQL/runner/dependencies before one bounded real read-only diagnostic; phase2 changes require that evidence and separate delegation."
+  }
+}

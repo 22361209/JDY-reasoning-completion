@@ -1,0 +1,78 @@
+TAP version 13
+# (node:17785) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: import performs no filesystem or subprocess IO and diagnostic uses durable distinct claim plus seven exact guarded commands
+ok 1 - import performs no filesystem or subprocess IO and diagnostic uses durable distinct claim plus seven exact guarded commands
+  ---
+  duration_ms: 16.508792
+  type: 'test'
+  ...
+# Subtest: review denial, pin drift and preexisting claim reject before any Docker invocation
+ok 2 - review denial, pin drift and preexisting claim reject before any Docker invocation
+  ---
+  duration_ms: 16.406541
+  type: 'test'
+  ...
+# Subtest: second execute call cannot spawn or replace the first claim/result
+ok 3 - second execute call cannot spawn or replace the first claim/result
+  ---
+  duration_ms: 7.234292
+  type: 'test'
+  ...
+# Subtest: post-query IP identity drift fails while keeping the original fixed projection absent
+ok 4 - post-query IP identity drift fails while keeping the original fixed projection absent
+  ---
+  duration_ms: 6.548625
+  type: 'test'
+  ...
+# Subtest: SQL nonzero and private stderr preserve only fixed SQLSTATE and byte count
+ok 5 - SQL nonzero and private stderr preserve only fixed SQLSTATE and byte count
+  ---
+  duration_ms: 6.049333
+  type: 'test'
+  ...
+# Subtest: malformed or extra sensitive catalog keys never pass the real strict projector
+ok 6 - malformed or extra sensitive catalog keys never pass the real strict projector
+  ---
+  duration_ms: 18.818459
+  type: 'test'
+  ...
+# Subtest: early cancellation does no file IO; mid-SQL cancellation targets only the exact child and records terminal close
+ok 7 - early cancellation does no file IO; mid-SQL cancellation targets only the exact child and records terminal close
+  ---
+  duration_ms: 11.350125
+  type: 'test'
+  ...
+# Subtest: exit without close times out, stays unclosed, and a late close cannot rewrite the receipt
+ok 8 - exit without close times out, stays unclosed, and a late close cannot rewrite the receipt
+  ---
+  duration_ms: 9.832541
+  type: 'test'
+  ...
+# Subtest: unresponsive exact child gets bounded termination and is never reported closed
+ok 9 - unresponsive exact child gets bounded termination and is never reported closed
+  ---
+  duration_ms: 10.158625
+  type: 'test'
+  ...
+# Subtest: arbitrary exception getters and Docker identity getters are not read
+ok 10 - arbitrary exception getters and Docker identity getters are not read
+  ---
+  duration_ms: 4.587209
+  type: 'test'
+  ...
+# Subtest: result fsync failure cannot claim successful or durable completion
+ok 11 - result fsync failure cannot claim successful or durable completion
+  ---
+  duration_ms: 6.505333
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 161.952208

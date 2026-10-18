@@ -1,0 +1,11 @@
+✔ accepted real R2 evidence binds PG16.14 and exactly ten raw OID discrepancies across all 88 fields (1.450417ms)
+✔ source and both SQL probes differ only by the four casts plus the already authorized new run, preserving every acceptance standard (1.394417ms)
+✔ fixed PostgreSQL16 parser accepts the two changed probes once as read-only catalog/seed SELECTs (15.143042ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.560375

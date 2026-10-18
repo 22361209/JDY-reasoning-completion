@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-10-18T22:04:33.597356+00:00",
+  "command": [
+    "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+    "--host",
+    "unix:///Users/linzhenyue/.docker/run/docker.sock",
+    "version",
+    "--format",
+    "fixed Server Version/GitCommit/APIVersion/Os/Arch fields only"
+  ],
+  "exitCode": 0,
+  "server": {
+    "version": "29.5.3",
+    "gitCommit": "285b471",
+    "apiVersion": "1.54",
+    "os": "linux",
+    "arch": "arm64"
+  },
+  "rawInspectOrEnvRead": false,
+  "privateContentRead": false,
+  "resourceMutation": false
+}

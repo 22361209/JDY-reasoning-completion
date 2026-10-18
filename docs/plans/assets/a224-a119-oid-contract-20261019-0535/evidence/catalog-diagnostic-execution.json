@@ -1,0 +1,49 @@
+{
+  "contractVersion": 1,
+  "runId": "1a0ac9dc2c244acd95130114edc28760",
+  "kind": "A119_CATALOG_DIAGNOSTIC_EXECUTION",
+  "startedAt": "2026-10-18T21:47:29.263142+00:00",
+  "finishedAt": "2026-10-18T21:47:30.097686+00:00",
+  "elapsedSeconds": 0.8344434578903019,
+  "binding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/DIAGNOSTIC-FREEZE.json",
+      "sha256": "2280258cf7993384b66cbdafb564836f5cbeb46a3a2d382c252ea8b3939eb888",
+      "bytes": 1440
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+      "sha256": "76f9a5182211c8e8c289270ec67e82395692dc045d5ca308d0e762fa37f65bb3",
+      "bytes": 169
+    },
+    "reviewDetail": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/DIAGNOSTIC-REVIEW-DETAIL.json",
+      "sha256": "78bd43119d9dea17bce4f4a2105c9c74f84922a3c793c2cd974684b3114579de",
+      "bytes": 1997
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/execute-catalog-once.py",
+      "sha256": "2eeb5bc87fbf56a05d96ca74147a9624cc2dd0d66b3d0afccae42a536dedc469",
+      "bytes": 7136
+    }
+  },
+  "exitCode": 1,
+  "childWaitCompleted": true,
+  "cancelled": false,
+  "signals": [],
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "automaticRetry": false,
+  "cleanupAttempted": false,
+  "rawStdioRead": false,
+  "stdioMetadataOnly": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/.private-catalog-stdio/stdout",
+      "bytes": 124
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/.private-catalog-stdio/stderr",
+      "bytes": 0
+    }
+  ]
+}

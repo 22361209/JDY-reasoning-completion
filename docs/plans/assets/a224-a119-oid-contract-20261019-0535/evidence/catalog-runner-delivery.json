@@ -1,0 +1,111 @@
+{
+  "task": "A119_PG16_OID_CATALOG_CONTRACT",
+  "runId": "1a0ac9dc2c244acd95130114edc28760",
+  "status": "OFFLINE_RUNNER_DELIVERED_WAITING_INDEPENDENT_REVIEW",
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-runner.mjs",
+      "sha256": "ac8d970a97a4f829fce3ae1eb8eecff3d7904570f1d4be800affbdbe926a93e3",
+      "bytes": 17587
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/tests/catalog-diagnostic-runner.test.mjs",
+      "sha256": "d445950c802f7892e4209cdb9206e0caf729ec29709f8f8fff2858f84951847d",
+      "bytes": 14100
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-sql.mjs",
+      "sha256": "7c02004349467008cf5540cd50970a0ee751cf74a8266953766fedc740c3a6aa",
+      "bytes": 11205
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/stage/scripts/retained-db-contract.mjs",
+      "sha256": "c54b2da1e5d841773898ee9fe72bace2cdaaca33f04d1899e9274b85f2243a5d",
+      "bytes": 87903
+    }
+  ],
+  "statementSha256": "f448ea12bfa14b84d5c5cdc708d70c8486f2c9ba073ae270c142e8c716c1d4c1",
+  "tests": {
+    "passed": 11,
+    "failed": 0,
+    "attempts": 1,
+    "result": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-runner-first.result.json",
+    "oldSuitesRun": 0,
+    "actualDockerSql": 0
+  },
+  "dependencies": {
+    "sourcePaths": [
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-runner.mjs",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/catalog-diagnostic-sql.mjs",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/stage/scripts/retained-db-contract.mjs"
+    ],
+    "tools": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "/opt/homebrew/Cellar/docker/29.6.0/bin/docker"
+    ],
+    "nodeBuiltinModulesOnly": true,
+    "nativeRuntimeImported": false,
+    "importHasFileOrResourceIO": false
+  },
+  "freezeProtocol": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/DIAGNOSTIC-FREEZE.json",
+    "keys": [
+      "contractVersion",
+      "task",
+      "runId",
+      "mode",
+      "statementSha256",
+      "sources",
+      "tools"
+    ],
+    "contractVersion": 1,
+    "mode": "READ_ONLY_CATALOG_DIAGNOSTIC",
+    "pinKeys": [
+      "path",
+      "sha256",
+      "bytes"
+    ],
+    "reviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+    "reviewKeys": [
+      "contractVersion",
+      "decision",
+      "freezeSha256",
+      "openP1",
+      "openP2"
+    ],
+    "reviewDecision": "APPROVED",
+    "openP1": 0,
+    "openP2": 0
+  },
+  "execution": {
+    "argument": "--execute-once",
+    "claim": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-diagnostic-claim.json",
+    "result": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/catalog-diagnostic-result.json",
+    "claimAndResult": "wx/O_NOFOLLOW/0600, file and parent fsync, no replacement",
+    "commands": 7,
+    "sqlCommands": 1,
+    "guardTimeoutMs": 10000,
+    "sqlCommandTimeoutMs": 20000,
+    "localCloseGraceMs": 2000,
+    "childOutputLimitBytes": 131072,
+    "childDetach": false,
+    "cancelSignals": [
+      "SIGINT",
+      "SIGTERM",
+      "SIGHUP"
+    ],
+    "cleanupAttempted": false,
+    "resourcesCreated": 0,
+    "diagnosticSuccessIsNotBusinessAcceptance": true
+  },
+  "privacy": {
+    "dockerEnvSelected": false,
+    "fullDockerLabelsSelected": false,
+    "networkIpPublished": false,
+    "rawStdoutStderrPublished": false,
+    "privateCredentialsRead": false,
+    "unknownExceptionPropertiesRead": false,
+    "publicProjection": "real DB-agent strict fixed schema; timing, closed/exit/status/byte counts and allowlisted SQLSTATE only"
+  },
+  "stoppedWriting": true
+}

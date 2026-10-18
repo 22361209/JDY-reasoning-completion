@@ -1,0 +1,42 @@
+TAP version 13
+# (node:18096) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: import performs no filesystem or subprocess IO and diagnostic uses durable distinct claim plus seven exact guarded commands
+ok 1 - import performs no filesystem or subprocess IO and diagnostic uses durable distinct claim plus seven exact guarded commands
+  ---
+  duration_ms: 16.068708
+  type: 'test'
+  ...
+# Subtest: early cancellation does no file IO; mid-SQL cancellation targets only the exact child and records terminal close
+ok 2 - early cancellation does no file IO; mid-SQL cancellation targets only the exact child and records terminal close
+  ---
+  duration_ms: 11.879292
+  type: 'test'
+  ...
+# Subtest: result fsync failure cannot claim successful or durable completion
+ok 3 - result fsync failure cannot claim successful or durable completion
+  ---
+  duration_ms: 7.078292
+  type: 'test'
+  ...
+# Subtest: cancellation during result write, file fsync or directory fsync rejects final acceptance without rewriting the disk candidate
+ok 4 - cancellation during result write, file fsync or directory fsync rejects final acceptance without rewriting the disk candidate
+  ---
+  duration_ms: 21.385792
+  type: 'test'
+  ...
+# Subtest: publication cancellation stays sticky alongside fsync failure and does not hide persistence rejection
+ok 5 - publication cancellation stays sticky alongside fsync failure and does not hide persistence rejection
+  ---
+  duration_ms: 6.948834
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115.299041

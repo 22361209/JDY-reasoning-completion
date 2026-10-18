@@ -1,0 +1,15 @@
+{
+  "kind": "A119_CATALOG_DIAGNOSTIC_R2_OFFLINE_GATE",
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/tests/catalog-diagnostic-r2.test.mjs"
+  ],
+  "startedAtUtc": "2026-10-18T21:52:06.651330+00:00",
+  "finishedAtUtc": "2026-10-18T21:52:06.793478+00:00",
+  "exitCode": 0,
+  "scope": "TWO_AFFECTED_FAKE_PROCESS_CONTRACTS",
+  "oldThirteenContractsRerun": false,
+  "actualDockerSqlPrivateReads": false
+}

@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-18T21:58:05.101594+00:00",
+  "phase": "A119_PG16_OID_CATALOG_CONTRACT phase2",
+  "businessRunId": "1a0ac9dc2c244acd95130114edc28760",
+  "productionAndTestsStopped": true,
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/retained-db-contract.mjs",
+      "bytes": 87939,
+      "sha256": "4186ce663ffd2de04f9c8fa7eba74dd2f9f3ad3a9dbe13d49e2891a0fa6dffae"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/tests/catalog-oid-contract.test.mjs",
+      "bytes": 14568,
+      "sha256": "6fc52e59ee03e023fcf77dc9c44e595decba7456758400448c918e306bc12de6"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/db-oid-gate-01.tap",
+      "bytes": 1971,
+      "sha256": "891aae03ce9d89b351b416878e5f5bcec05b45bccd3070a728b84a385e8e9567"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/db-oid-gate-02.tap",
+      "bytes": 492,
+      "sha256": "712f54742222f61f5c1a8967751cf928d597d1c5322f1d55760c2763eb8920ff"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/db-oid-detail-02.json",
+      "bytes": 5186,
+      "sha256": "5e47de5969d8dbd0537fe31957da26d0633c56be7a2ae37170e06dc32ba2bb60"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/db-oid-metadata-02.sql",
+      "bytes": 14515,
+      "sha256": "2f1d640b3577d9980997a2dd0c9668473a8da2935dcf95b015ecbfc5b9240ac5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/db-oid-complete-02.sql",
+      "bytes": 101479,
+      "sha256": "3ab0566f2ea86ffd58c6ac643fb4549c21f26ef86488011a2a75e2fcf2ade51d"
+    }
+  ],
+  "contractPins": {
+    "sourceSha256": "4186ce663ffd2de04f9c8fa7eba74dd2f9f3ad3a9dbe13d49e2891a0fa6dffae",
+    "testSha256": "6fc52e59ee03e023fcf77dc9c44e595decba7456758400448c918e306bc12de6",
+    "metadataSqlSha256": "2f1d640b3577d9980997a2dd0c9668473a8da2935dcf95b015ecbfc5b9240ac5",
+    "completeSqlSha256": "3ab0566f2ea86ffd58c6ac643fb4549c21f26ef86488011a2a75e2fcf2ade51d",
+    "manifestSha256": "f11622368b7d5f0c7bc8835020885843dbf3fa3b0ffa04f2ed2aa0494b063e4e",
+    "seedSha256": "17c0c618c3b0ca19ccac195371c2e2fa558f9b2889bf6adf3268a5125733e4ae"
+  },
+  "acceptedDiagnosticEvidence": {
+    "actualReviewSha256": "dd0206f0e07d7108404702bd01e99951b0b453f098bd46449029e0d3220ee172",
+    "diagnosticOnlyAcceptance": true,
+    "candidateSha256": "1cc28e62f3ac30ce6fa8f0c7c2093c35821d09b0f616118f10100b25e31dd165",
+    "executionSha256": "138913e8e607620b8bd07c8ab5d2b2304e3fedf73c65fdb0787695b0b923b7d5",
+    "rootProjectionSha256": "0363201f8b07174a685a2ca34e0cc5ef6103d8f1543e73287c327ede3091855a",
+    "diagnosticRunId": "d33d27e25254431297e9b69feead5a1d",
+    "serverVersionNumber": 160014,
+    "closedZeroNoStderrCommands": 7,
+    "normalizedFieldMatches": 88,
+    "rawMismatchCount": 10,
+    "mismatches": {
+      "productSnapshot": [
+        "returnTypeOid",
+        "support"
+      ],
+      "tenantSync": [
+        "argumentTypeOids",
+        "returnTypeOid",
+        "support"
+      ],
+      "tenantSyncV98": [
+        "argumentTypeOids",
+        "returnTypeOid",
+        "support"
+      ],
+      "passwordGuard": [
+        "returnTypeOid",
+        "support"
+      ]
+    },
+    "security": {
+      "function": {
+        "candidateCount": 1,
+        "rawExactMatchCount": 0,
+        "normalizedExactMatchCount": 1
+      },
+      "column": {
+        "candidateCount": 1,
+        "rawExactMatchCount": 1,
+        "normalizedExactMatchCount": 1
+      },
+      "trigger": {
+        "candidateCount": 1,
+        "rawExactMatchCount": 1,
+        "normalizedExactMatchCount": 1
+      },
+      "check": {
+        "candidateCount": 1,
+        "rawExactMatchCount": 1,
+        "normalizedExactMatchCount": 1
+      }
+    }
+  },
+  "exactProductionDifference": {
+    "expressionCount": 4,
+    "changes": [
+      [
+        "to_jsonb(p.proargtypes::oid[])",
+        "to_jsonb(p.proargtypes::oid[]::bigint[])"
+      ],
+      [
+        "'returnTypeOid',p.prorettype,",
+        "'returnTypeOid',p.prorettype::bigint,"
+      ],
+      [
+        "'allArgumentTypes',p.proallargtypes,",
+        "'allArgumentTypes',p.proallargtypes::bigint[],"
+      ],
+      [
+        "'support',p.prosupport::oid) AS value",
+        "'support',p.prosupport::oid::bigint) AS value"
+      ]
+    ],
+    "newRun": "1a0ac9dc2c244acd95130114edc28760",
+    "expectedObjectsAndSeedsUnchanged": true,
+    "metadataOnlyFourCasts": true,
+    "completeOnlyFourCastsAndRun": true
+  },
+  "gates": {
+    "firstAttempt": {
+      "file": "db-oid-gate-01.tap",
+      "exitCode": 1,
+      "status": "Test module load failed: one missing closing array bracket in the test changes table.",
+      "contractsExecuted": 0,
+      "sqlParserInvocations": 0,
+      "productionChangedByRepair": false,
+      "failurePreserved": true
+    },
+    "secondAttempt": {
+      "file": "db-oid-gate-02.tap",
+      "exitCode": 0,
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "durationMs": 83.560375,
+      "note": "Only the test syntax and evidence output suffix were corrected. All three contracts were previously unexecuted; each of the two new SQL probes was parsed exactly once."
+    },
+    "claims": [
+      "actual accepted R2, not fabricated descriptor fixtures, proves exactly the authorized OID type differences",
+      "four exact SQL casts; no weakened V124 body/check/trigger, manifest, seed, credential or business criteria",
+      "new metadata and complete SQL each parsed once by pinned PG16 parser; no actual SQL execution"
+    ],
+    "parser": [
+      {
+        "label": "metadata",
+        "inputSha256": "2f1d640b3577d9980997a2dd0c9668473a8da2935dcf95b015ecbfc5b9240ac5",
+        "inputBytes": 14515,
+        "exitCode": 0,
+        "postgresVersion": 160001,
+        "accepted": true,
+        "statementKinds": [
+          "TransactionStmt",
+          "VariableSetStmt",
+          "VariableSetStmt",
+          "VariableSetStmt",
+          "SelectStmt",
+          "TransactionStmt"
+        ],
+        "readOnly": true,
+        "repeatableRead": true,
+        "selectNodes": 61,
+        "cteNodes": 11,
+        "functionNames": [
+          "count",
+          "current_database",
+          "current_setting",
+          "jsonb_agg",
+          "jsonb_build_array",
+          "jsonb_build_object",
+          "md5",
+          "pg_catalog.pg_backend_pid",
+          "pg_catalog.pg_get_constraintdef",
+          "pg_catalog.pg_get_expr",
+          "to_jsonb"
+        ],
+        "nestedWrites": false
+      },
+      {
+        "label": "complete",
+        "inputSha256": "3ab0566f2ea86ffd58c6ac643fb4549c21f26ef86488011a2a75e2fcf2ade51d",
+        "inputBytes": 101479,
+        "exitCode": 0,
+        "postgresVersion": 160001,
+        "accepted": true,
+        "statementKinds": [
+          "TransactionStmt",
+          "VariableSetStmt",
+          "VariableSetStmt",
+          "VariableSetStmt",
+          "SelectStmt",
+          "TransactionStmt"
+        ],
+        "readOnly": true,
+        "repeatableRead": true,
+        "selectNodes": 194,
+        "cteNodes": 78,
+        "functionNames": [
+          "count",
+          "current_database",
+          "current_setting",
+          "jsonb_agg",
+          "jsonb_array_elements",
+          "jsonb_build_array",
+          "jsonb_build_object",
+          "md5",
+          "pg_catalog.pg_backend_pid",
+          "pg_catalog.pg_get_constraintdef",
+          "pg_catalog.pg_get_expr",
+          "sum",
+          "to_jsonb"
+        ],
+        "nestedWrites": false
+      }
+    ],
+    "old8or13SuitesRerun": false
+  },
+  "preservedStandards": {
+    "manifestCount": 129,
+    "tableCount": 105,
+    "seedTableCount": 21,
+    "zeroBusinessTableCount": 83,
+    "sequenceCount": 7,
+    "inventoryMigrationSeedRows": 3,
+    "safetyStockMigrationSeedRows": 2,
+    "seedUserVersion": 1,
+    "v124FullBodyCheckTriggerOwnerSignatureConfiguration": true,
+    "privatePbkdf2VerificationAndPrepareConsumeBinding": true,
+    "sessionsAndForeignClientsAndPreparedTransactionsAndUnknownHistoryRejections": true,
+    "fixedExpectedOidValuesAndNumericEquality": true
+  },
+  "rejectionSemantics": "Unchanged. Explicit bigint/bigint[] conversion aligns actual OID representation with the existing exact numeric descriptor; no string/number coercive equality, dual-form acceptance, count-only acceptance or skipped security condition was introduced.",
+  "limits": [
+    "R2 is independently accepted diagnostic evidence on PostgreSQL160014, with all88 normalized field matches and exactly10 raw OID differences; it does not establish database takeover, business, cleanup or ordinal acceptance.",
+    "The phase2 gate performs no actual SQL, Docker, authentication, private file or V20 reads. It consumes only the four explicitly authorized public R2 evidence files.",
+    "New SQL grammar/AST was checked with the pinned PostgreSQL16.1 parser; this is separate from the actual R2 PG16.14 type/cast evidence.",
+    "D1 and the prior business attempt remain failed. The first phase2 test-loader failure remains in evidence.",
+    "Catalog diagnostic module/tests and native files were not changed by this phase. Root must independently review/freeze and perform the next authorized business attempt."
+  ]
+}

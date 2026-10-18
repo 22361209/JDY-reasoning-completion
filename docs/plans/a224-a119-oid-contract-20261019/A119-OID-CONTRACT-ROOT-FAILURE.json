@@ -1,0 +1,110 @@
+{
+  "schema": "A224_REAL_RUNTIME_FAILED_RETAINED_V1",
+  "ordinal": 105,
+  "task": "A119_UI",
+  "accepted": false,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "outcome": "COMPLETE_SEED_VERIFIED_BACKEND_ARCHIVE_COMPARISON_REFUSED",
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "originalBusinessExecuted": false,
+  "actualAgentLogins": 0,
+  "actualHumanLogins": 0,
+  "nativeCleanupAttempted": false,
+  "resourceCleanupAccepted": false,
+  "runId": "1a0ac9dc2c244acd95130114edc28760",
+  "completedAt": "2026-10-18T22:06:07.856609+00:00",
+  "baseCommit": "69da0c1a3a4dc31956e1e498309df1db28d5430e",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/SOURCE-FREEZE.json",
+    "sha256": "901f5d4ecd65d66c87cb717460079b5c906f12951cbce357734d34fba0915b16",
+    "bytes": 564250
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/PROPOSAL.json",
+    "sha256": "a4f80bbd7686f0bb18bbe6c7f0a9af5b09b6fe8d0fe28dfb8b6f78fbaac1a557",
+    "bytes": 3542
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/APPROVAL.json",
+    "sha256": "6f05082a01264cb9c0a5502dceff33b0c926d2dab563f9f1c63a7bcc2ae4209b",
+    "bytes": 3684
+  },
+  "actualExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/actual-execution.json",
+    "sha256": "dc2e85fd0df9e7f138235a98bf2859601802d5cb49477a45afc71b70085e31da",
+    "bytes": 2245
+  },
+  "actualResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/actual/a119-ui-1a0ac9dc2c244acd95130114edc28760/result.json",
+    "sha256": "001591b37179879b312871caa2cb122831ba679eca27c8a764b133e6b38d7540",
+    "bytes": 5496
+  },
+  "adoptedProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/actual/a119-ui-1a0ac9dc2c244acd95130114edc28760/retained-substrate-adopted.json",
+    "sha256": "bcd59fba28907b848f71307fce2cbb4d1028a85038475481760a31527313004f",
+    "bytes": 4578
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/postflight-protection.json",
+    "sha256": "2351ec3823e7708b1ae926c93dd40bfa0e9d185d47ce56f695b8dafb954a9ee2",
+    "bytes": 3888
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/CODE-REVIEW.json",
+    "sha256": "d0dce00e9c926f2d7b68c893de05d1ae4aa56f7d84277e42dd06266ca3bca8d2",
+    "bytes": 3039
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/ACTUAL-REVIEW.json",
+    "sha256": "966cfa4f4f34bf4870d5f8221e75458e37fdc82dece0ce1f1ce077822bc59fc1",
+    "bytes": 2405
+  },
+  "actualBusinessAttemptCount": 1,
+  "readOnlyCatalogDiagnosticAttempts": 2,
+  "readOnlyCatalogDiagnosticAccepted": 1,
+  "automaticRetry": false,
+  "fullRuns": 0,
+  "originalBusinessSourcesModified": false,
+  "retainedResources": {
+    "containers": 3,
+    "volumes": 2,
+    "nonInternalNetworks": 1
+  },
+  "newBaseResourcesCreated": 0,
+  "newPrivateRunCreated": true,
+  "newClaimConsumed": true,
+  "oldFailurePreserved": true,
+  "privateFailureArtifactsRetained": true,
+  "privateCredentialFilesRemoved": false,
+  "rawPrivateContentExported": false,
+  "a153EligibleReceipt": false,
+  "a224Closed": false,
+  "distinctTargetedContracts": 25,
+  "affectedContractRechecks": 4,
+  "dbTestFirstLoadFailurePreserved": true,
+  "databaseBaselineVerifiedThisRun": true,
+  "completeTakeoverAccepted": false,
+  "nextSourceReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/next-backend-archive-readiness.json",
+    "sha256": "22d8e28f6ec7cd99ee85f5ea28ed08156d68a692bbdd383071147709d48e1593",
+    "bytes": 12010
+  },
+  "diagnosticR1Review": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+    "sha256": "ea763d47f755b711d9f3b8e174df213cc41787eab84365ac3c754513dec29d7e",
+    "bytes": 1816
+  },
+  "diagnosticR2Review": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+    "sha256": "dd0206f0e07d7108404702bd01e99951b0b453f098bd46449029e0d3220ee172",
+    "bytes": 2245
+  },
+  "limits": [
+    "Database proof is not business acceptance.",
+    "Raw backend archive comparison failed;actual differing field unknown.",
+    "No archivewrite/rm/newbackend/login/business/cleanup reached.",
+    "All new/old private materials andhistoricalunknown retained."
+  ]
+}

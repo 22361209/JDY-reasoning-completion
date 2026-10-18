@@ -1,0 +1,51 @@
+{
+  "diagnosticAccepted": true,
+  "businessAccepted": false,
+  "dbTakeoverAccepted": false,
+  "resourceCleanupAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewer": "/root/a141_operator_review",
+  "recordedBy": "root",
+  "createdAt": "2026-10-18T21:55:34.304154+00:00",
+  "outerLauncherExitCode": 0,
+  "bindings": {
+    "candidate": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/catalog-diagnostic-result.json",
+      "sha256": "1cc28e62f3ac30ce6fa8f0c7c2093c35821d09b0f616118f10100b25e31dd165",
+      "bytes": 27119
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/catalog-diagnostic-execution.json",
+      "sha256": "138913e8e607620b8bd07c8ab5d2b2304e3fedf73c65fdb0787695b0b923b7d5",
+      "bytes": 1982
+    },
+    "rootProjection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/ROOT-DIAGNOSTIC-PROJECTION.json",
+      "sha256": "0363201f8b07174a685a2ca34e0cc5ef6103d8f1543e73287c327ede3091855a",
+      "bytes": 3676
+    }
+  },
+  "checks": [
+    "PG160014;7commands closed/exit0/stderr0, identity before/after and same IP verified.",
+    "4 unique functions with22fields each,88normalized matches.",
+    "Exactly10raw OID mismatches:4returnTypeOid+4support+2argumentTypeOids.",
+    "6type probes allmatch including maximumOID4294967295, empty/NULL array andregproc.",
+    "V124function normalized exactmatch;column/independenttrigger/check unique exactmatches.",
+    "Nodeexit0/waitcompleted/no cancellation; outerlauncherexit0 root tool record."
+  ],
+  "authorizedProductionDelta": [
+    "p.proargtypes::oid[]::bigint[]",
+    "p.prorettype::bigint",
+    "p.proallargtypes::bigint[]",
+    "p.prosupport::oid::bigint"
+  ],
+  "limits": [
+    "Production correction requires own code review.",
+    "All other descriptor/body/security/migration/seed/PBKDF2/drift/cleanup predicates unchanged.",
+    "D1 remains failed;R2 does not establish D1 raw stderr contents."
+  ],
+  "reviewerActualOperations": 0,
+  "reviewerPrivateContentRead": false
+}

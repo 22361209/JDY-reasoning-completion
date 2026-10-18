@@ -1,0 +1,804 @@
+{
+  "kind": "COMPLETE_STAGE_INHERITANCE_PROOF",
+  "observedAt": "2026-10-18T21:48:33.978707+00:00",
+  "baseCommit": "69da0c1a3a4dc31956e1e498309df1db28d5430e",
+  "baseStage": "tools/a224-a119-java-baseline/stage",
+  "currentStage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage",
+  "sourceReadScope": "git baseline blobs and current stage regular files only; V20/default passwords/private artifacts never read",
+  "allowedSubstitutions": [
+    {
+      "kind": "runId",
+      "old": "869ed1a2aa8e460c806f87f20d931f91",
+      "new": "1a0ac9dc2c244acd95130114edc28760"
+    },
+    {
+      "kind": "outputDirectory",
+      "old": "a224-a119-java-baseline-20261019-0518",
+      "new": "a224-a119-oid-contract-20261019-0535"
+    },
+    {
+      "kind": "toolPath",
+      "old": "tools/a224-a119-java-baseline",
+      "new": "tools/a224-a119-oid-contract"
+    }
+  ],
+  "exclusions": {
+    "scripts/retained-db-contract.mjs": "DB-agent authorized active contract changes; observed SHA is a point-in-time pin, not future freeze",
+    "scripts/catalog-diagnostic-runner.mjs": "new diagnostic runner separately reviewed",
+    "scripts/catalog-diagnostic-sql.mjs": "new diagnostic SQL separately reviewed"
+  },
+  "byteDifferenceMethod": "line sequence alignment, then byte sequence alignment within changed line blocks; offsets zero-based end-exclusive; no raw content included",
+  "stats": {
+    "baseFiles": 21,
+    "currentFiles": 23,
+    "includedInheritedFiles": 20,
+    "identicalFiles": 17,
+    "allowedRebindingFiles": 3,
+    "excludedActiveDbFiles": 1,
+    "excludedNewDiagnosticFiles": 2,
+    "unexpectedFiles": 0,
+    "nonregularFiles": 0,
+    "includedBaseBytes": 277196,
+    "includedCurrentBytes": 277195,
+    "removedDifferenceBytes": 64,
+    "addedDifferenceBytes": 63
+  },
+  "allIncludedFilesWithinAllowedRebindings": true,
+  "unexpectedDifferences": [],
+  "nonregularPaths": [],
+  "files": [
+    {
+      "relativePath": "control/classes/FenceControl.class",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "2786238821eb78218f72bf81e813cbff0a30f70a",
+        "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+        "bytes": 7111
+      },
+      "current": {
+        "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+        "bytes": 7111,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "44099cb4da51630f1354f08a00875393ebec2b8e",
+        "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+        "bytes": 22448
+      },
+      "current": {
+        "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+        "bytes": 22448,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "project/scripts/helpers/a119-late-read.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "587105b616a1fa789be36c5d0c6eae99c0698d3a",
+        "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+        "bytes": 5224
+      },
+      "current": {
+        "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+        "bytes": 5224,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "62e2ea5656f4f15d96d84bdaf109d499111df88b",
+        "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+        "bytes": 10070
+      },
+      "current": {
+        "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+        "bytes": 10070,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "project/scripts/helpers/manual-api-sessions.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "6a675ba8dbcbe45585fcc99e954720eadd3cde92",
+        "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+        "bytes": 7145
+      },
+      "current": {
+        "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+        "bytes": 7145,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/a119-native-owner.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "16c2f2a7071c3391b6fc72fc1781e4c06d033d80",
+        "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+        "bytes": 23531
+      },
+      "current": {
+        "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+        "bytes": 23531,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/a119-owned-old-order.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "36b142085d51697bc0b4c3b4d6bad26e9686d437",
+        "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+        "bytes": 7930
+      },
+      "current": {
+        "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+        "bytes": 7930,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/a119-private-redis-proof.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "9afa76ddba237217391fbce44eb17c5b93dde22e",
+        "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+        "bytes": 1778
+      },
+      "current": {
+        "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+        "bytes": 1778,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/a136-native-http.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "a5eb46e66848b023b4b4215860896a7683da7679",
+        "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+        "bytes": 3853
+      },
+      "current": {
+        "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+        "bytes": 3853,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/assembled-entry.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "19c02fc537248e65aa88f0097b9fe994101ed1d7",
+        "sha256": "7b718a6d8c8bdf7e1c6cfeaa357035723df0da0aacc56d7d354b1d47e788a971",
+        "bytes": 19901
+      },
+      "current": {
+        "sha256": "de42b88493fa1c4af97c1c2ca68ad1524aaa205aee7b35db1161ce47ededaac6",
+        "bytes": 19900,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": false,
+      "allowedRebindingOnly": true,
+      "normalizedExpectedSha256": "de42b88493fa1c4af97c1c2ca68ad1524aaa205aee7b35db1161ce47ededaac6",
+      "executableModeMatches": true,
+      "appliedRebindings": [
+        {
+          "kind": "outputDirectory",
+          "occurrences": 1,
+          "old": "a224-a119-java-baseline-20261019-0518",
+          "new": "a224-a119-oid-contract-20261019-0535"
+        }
+      ],
+      "byteDifference": {
+        "removedBytes": 14,
+        "addedBytes": 13,
+        "hunks": [
+          {
+            "operation": "replace",
+            "baseByteStart": 1070,
+            "baseByteEnd": 1071,
+            "currentByteStart": 1070,
+            "currentByteEnd": 1079,
+            "removedBytes": 1,
+            "addedBytes": 9,
+            "baseChunkSha256": "189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7",
+            "currentChunkSha256": "3fda777b1d739bc98496f5080624391b17e0492925265934c65df3b7a0c5ac35"
+          },
+          {
+            "operation": "replace",
+            "baseByteStart": 1072,
+            "baseByteEnd": 1083,
+            "currentByteStart": 1080,
+            "currentByteEnd": 1082,
+            "removedBytes": 11,
+            "addedBytes": 2,
+            "baseChunkSha256": "948215dd91d1c7c157e32401ebf16970d45c576446508c35e837c3cbe780d3a9",
+            "currentChunkSha256": "f8dcb34308e5c69f46a33cafa62bd922476b18c78a114eb144e34a5e374f7d60"
+          },
+          {
+            "operation": "replace",
+            "baseByteStart": 1095,
+            "baseByteEnd": 1097,
+            "currentByteStart": 1094,
+            "currentByteEnd": 1096,
+            "removedBytes": 2,
+            "addedBytes": 2,
+            "baseChunkSha256": "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",
+            "currentChunkSha256": "9f14025af0065b30e47e23ebb3b491d39ae8ed17d33739e5ff3827ffb3634953"
+          }
+        ]
+      },
+      "status": "ALLOWED_REBINDING_ONLY"
+    },
+    {
+      "relativePath": "scripts/assembly-substrate-ready.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "f25bdb69b721812b2adfeaa743ade75264a884f7",
+        "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+        "bytes": 5849
+      },
+      "current": {
+        "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+        "bytes": 5849,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/catalog-diagnostic-runner.mjs",
+      "exclusion": "new diagnostic runner separately reviewed",
+      "base": null,
+      "current": {
+        "sha256": "2d67cc3f43c15014419fbf9345901c31efada7adcc55e7b0b09458f100810227",
+        "bytes": 18314,
+        "mode": "0o644"
+      },
+      "status": "EXCLUDED_NEW_FILE",
+      "byteDifference": null
+    },
+    {
+      "relativePath": "scripts/catalog-diagnostic-sql.mjs",
+      "exclusion": "new diagnostic SQL separately reviewed",
+      "base": null,
+      "current": {
+        "sha256": "61c2515f7eb95b0193977d2f34147a6bae63d2c4290607690f3a46acd89762c0",
+        "bytes": 11234,
+        "mode": "0o644"
+      },
+      "status": "EXCLUDED_NEW_FILE",
+      "byteDifference": null
+    },
+    {
+      "relativePath": "scripts/future-initializer.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "8ab0115f65aeba72c6397a45caa74cf3a1634c0a",
+        "sha256": "1178dd5a943e4bcbcea08ed87331574ef5197957a49bfab2edee5a93dbbaa3d0",
+        "bytes": 25170
+      },
+      "current": {
+        "sha256": "bc5d6bc36b9143d9d047ee3f2c49de734b949c6f27af2c3c93718c5bdec97044",
+        "bytes": 25170,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": false,
+      "allowedRebindingOnly": true,
+      "normalizedExpectedSha256": "bc5d6bc36b9143d9d047ee3f2c49de734b949c6f27af2c3c93718c5bdec97044",
+      "executableModeMatches": true,
+      "appliedRebindings": [
+        {
+          "kind": "runId",
+          "occurrences": 1,
+          "old": "869ed1a2aa8e460c806f87f20d931f91",
+          "new": "1a0ac9dc2c244acd95130114edc28760"
+        }
+      ],
+      "byteDifference": {
+        "removedBytes": 25,
+        "addedBytes": 25,
+        "hunks": [
+          {
+            "operation": "replace",
+            "baseByteStart": 968,
+            "baseByteEnd": 970,
+            "currentByteStart": 968,
+            "currentByteEnd": 973,
+            "removedBytes": 2,
+            "addedBytes": 5,
+            "baseChunkSha256": "434c9b5ae514646bbd91b50032ca579efec8f22bf0b4aac12e65997c418e0dd6",
+            "currentChunkSha256": "c76c135bf01776158b9cf378efb25462a203eb736c7ea104546a603db65090fc"
+          },
+          {
+            "operation": "insert",
+            "baseByteStart": 971,
+            "baseByteEnd": 971,
+            "currentByteStart": 974,
+            "currentByteEnd": 992,
+            "removedBytes": 0,
+            "addedBytes": 18,
+            "baseChunkSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "currentChunkSha256": "4d3597f1cb1cce669e3ccbda62c8024583c21078c0779f4fbe165d9fcd0503b1"
+          },
+          {
+            "operation": "replace",
+            "baseByteStart": 973,
+            "baseByteEnd": 975,
+            "currentByteStart": 994,
+            "currentByteEnd": 995,
+            "removedBytes": 2,
+            "addedBytes": 1,
+            "baseChunkSha256": "a73fcf339640929207281fb8e038884806e2eb0840f2245694dbba1d5cc89e65",
+            "currentChunkSha256": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6"
+          },
+          {
+            "operation": "delete",
+            "baseByteStart": 976,
+            "baseByteEnd": 978,
+            "currentByteStart": 996,
+            "currentByteEnd": 996,
+            "removedBytes": 2,
+            "addedBytes": 0,
+            "baseChunkSha256": "961b6dd3ede3cb8ecbaacbd68de040cd78eb2ed5889130cceb4c49268ea4d506",
+            "currentChunkSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "operation": "replace",
+            "baseByteStart": 979,
+            "baseByteEnd": 981,
+            "currentByteStart": 997,
+            "currentByteEnd": 998,
+            "removedBytes": 2,
+            "addedBytes": 1,
+            "baseChunkSha256": "449777124b1466a8ed667d0dd4c0620993f59e20fb27b3fa8894e957f8762353",
+            "currentChunkSha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+          },
+          {
+            "operation": "delete",
+            "baseByteStart": 983,
+            "baseByteEnd": 1000,
+            "currentByteStart": 1000,
+            "currentByteEnd": 1000,
+            "removedBytes": 17,
+            "addedBytes": 0,
+            "baseChunkSha256": "83cd59d484753de880be506fbc7f1e0b6695f3118df54f5284351e93f6ca3fdc",
+            "currentChunkSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      "status": "ALLOWED_REBINDING_ONLY"
+    },
+    {
+      "relativePath": "scripts/helpers/agent-ui-login.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "2ad3f3fb5b6e45b022e1ace47d7c9b3dde076fe9",
+        "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+        "bytes": 16233
+      },
+      "current": {
+        "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+        "bytes": 16233,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/helpers/login-dom-contract.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "3153de5eb64276afbd8697dccec5e423906ce9c6",
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+        "bytes": 5122
+      },
+      "current": {
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+        "bytes": 5122,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/helpers/manual-browser-runtime.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "1a5e99fc36ce722fb68bccabf8516b6517089a4d",
+        "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+        "bytes": 18779
+      },
+      "current": {
+        "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+        "bytes": 18779,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/helpers/owned-frontend.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "875ec2e3767cd5b65e46ae8950dc885e64ee1d3d",
+        "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+        "bytes": 5109
+      },
+      "current": {
+        "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+        "bytes": 5109,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/local-runtime.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "8d079c6c9cb7e3103116b04bfaefbd87bd9f61e3",
+        "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+        "bytes": 45856
+      },
+      "current": {
+        "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+        "bytes": 45856,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/required-properties.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "0905be136e70d3daa862d215bf21ab292c3caf27",
+        "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+        "bytes": 3898
+      },
+      "current": {
+        "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+        "bytes": 3898,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    },
+    {
+      "relativePath": "scripts/retained-db-contract.mjs",
+      "exclusion": "DB-agent authorized active contract changes; observed SHA is a point-in-time pin, not future freeze",
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "148a9df55c80c173ca2231027e5985d180dec9b3",
+        "sha256": "c54b2da1e5d841773898ee9fe72bace2cdaaca33f04d1899e9274b85f2243a5d",
+        "bytes": 87903
+      },
+      "current": {
+        "sha256": "366aa73e94ca5d52aa127f5ea8c876e729c45dcb4b1d8c93046e27a41e92af3c",
+        "bytes": 87903,
+        "mode": "0o644"
+      },
+      "status": "EXCLUDED_ACTIVE_DB_CONTRACT",
+      "byteDifference": null
+    },
+    {
+      "relativePath": "scripts/retained-substrate.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "9bb4816e072b22700c76b765a5f01c9422b9f1e1",
+        "sha256": "2b883e6a5615c385a3b1efb219ef9792d464be9a9de80d4f1499551268174bec",
+        "bytes": 35847
+      },
+      "current": {
+        "sha256": "156a2f3bb9720bb0c9be91cd5ae92f0983561670c32081073428cbe2cbbb3d27",
+        "bytes": 35847,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": false,
+      "allowedRebindingOnly": true,
+      "normalizedExpectedSha256": "156a2f3bb9720bb0c9be91cd5ae92f0983561670c32081073428cbe2cbbb3d27",
+      "executableModeMatches": true,
+      "appliedRebindings": [
+        {
+          "kind": "runId",
+          "occurrences": 1,
+          "old": "869ed1a2aa8e460c806f87f20d931f91",
+          "new": "1a0ac9dc2c244acd95130114edc28760"
+        }
+      ],
+      "byteDifference": {
+        "removedBytes": 25,
+        "addedBytes": 25,
+        "hunks": [
+          {
+            "operation": "replace",
+            "baseByteStart": 782,
+            "baseByteEnd": 784,
+            "currentByteStart": 782,
+            "currentByteEnd": 787,
+            "removedBytes": 2,
+            "addedBytes": 5,
+            "baseChunkSha256": "434c9b5ae514646bbd91b50032ca579efec8f22bf0b4aac12e65997c418e0dd6",
+            "currentChunkSha256": "c76c135bf01776158b9cf378efb25462a203eb736c7ea104546a603db65090fc"
+          },
+          {
+            "operation": "insert",
+            "baseByteStart": 785,
+            "baseByteEnd": 785,
+            "currentByteStart": 788,
+            "currentByteEnd": 806,
+            "removedBytes": 0,
+            "addedBytes": 18,
+            "baseChunkSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "currentChunkSha256": "4d3597f1cb1cce669e3ccbda62c8024583c21078c0779f4fbe165d9fcd0503b1"
+          },
+          {
+            "operation": "replace",
+            "baseByteStart": 787,
+            "baseByteEnd": 789,
+            "currentByteStart": 808,
+            "currentByteEnd": 809,
+            "removedBytes": 2,
+            "addedBytes": 1,
+            "baseChunkSha256": "a73fcf339640929207281fb8e038884806e2eb0840f2245694dbba1d5cc89e65",
+            "currentChunkSha256": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6"
+          },
+          {
+            "operation": "delete",
+            "baseByteStart": 790,
+            "baseByteEnd": 792,
+            "currentByteStart": 810,
+            "currentByteEnd": 810,
+            "removedBytes": 2,
+            "addedBytes": 0,
+            "baseChunkSha256": "961b6dd3ede3cb8ecbaacbd68de040cd78eb2ed5889130cceb4c49268ea4d506",
+            "currentChunkSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "operation": "replace",
+            "baseByteStart": 793,
+            "baseByteEnd": 795,
+            "currentByteStart": 811,
+            "currentByteEnd": 812,
+            "removedBytes": 2,
+            "addedBytes": 1,
+            "baseChunkSha256": "449777124b1466a8ed667d0dd4c0620993f59e20fb27b3fa8894e957f8762353",
+            "currentChunkSha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+          },
+          {
+            "operation": "delete",
+            "baseByteStart": 797,
+            "baseByteEnd": 814,
+            "currentByteStart": 814,
+            "currentByteEnd": 814,
+            "removedBytes": 17,
+            "addedBytes": 0,
+            "baseChunkSha256": "83cd59d484753de880be506fbc7f1e0b6695f3118df54f5284351e93f6ca3fdc",
+            "currentChunkSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ]
+      },
+      "status": "ALLOWED_REBINDING_ONLY"
+    },
+    {
+      "relativePath": "scripts/seed-credential-verifier.mjs",
+      "exclusion": null,
+      "base": {
+        "gitMode": "100644",
+        "gitBlob": "7eaab7ac157cdebc314325f0570a74481e0ca08d",
+        "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+        "bytes": 6342
+      },
+      "current": {
+        "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+        "bytes": 6342,
+        "mode": "0o644"
+      },
+      "exactByteIdentical": true,
+      "allowedRebindingOnly": false,
+      "normalizedExpectedSha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "executableModeMatches": true,
+      "appliedRebindings": [],
+      "byteDifference": {
+        "removedBytes": 0,
+        "addedBytes": 0,
+        "hunks": []
+      },
+      "status": "IDENTICAL"
+    }
+  ],
+  "testsRun": 0,
+  "realResourcesRun": 0,
+  "existingFiveFileProofUnmodified": true
+}

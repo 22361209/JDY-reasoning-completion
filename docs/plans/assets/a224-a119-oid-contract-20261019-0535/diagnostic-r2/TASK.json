@@ -1,0 +1,15 @@
+{
+  "task": "A119_PG16_OID_CATALOG_CONTRACT",
+  "mode": "READ_ONLY_CATALOG_DIAGNOSTIC_R2",
+  "runId": "d33d27e25254431297e9b69feead5a1d",
+  "businessRunId": "1a0ac9dc2c244acd95130114edc28760",
+  "priorFailedDiagnostic": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+    "sha256": "ea763d47f755b711d9f3b8e174df213cc41787eab84365ac3c754513dec29d7e",
+    "bytes": 1816
+  },
+  "authorization": "user_authorized_20261019_unbounded_completion",
+  "plannedRuns": 1,
+  "fullRuns": 0,
+  "productionContractChanged": false
+}

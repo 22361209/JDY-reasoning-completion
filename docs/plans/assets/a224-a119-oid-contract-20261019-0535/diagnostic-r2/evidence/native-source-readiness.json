@@ -1,0 +1,79 @@
+{
+  "contractVersion": 1,
+  "kind": "PG16_PUBLIC_SOURCE_READINESS",
+  "sources": [
+    {
+      "ref": "REL_16_STABLE",
+      "dynamicRef": true,
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/src/interfaces/libpq/fe-connect.c",
+      "responseSha256": "ccc43473f7a01820f1ef625a8704548db03499bdee02ef943adbd1329f17f9e7",
+      "responseBytes": 201285,
+      "checkedAtUtc": "2026-10-18T21:51:01.700850+00:00",
+      "evidence": {
+        "explicitPassfileSkipsDefault": {
+          "line": 1253,
+          "excerptStartLine": 1253,
+          "excerpt": "\t\tif (conn->pgpassfile == NULL || conn->pgpassfile[0] == '\\0')\n\t\t{\n\t\t\tchar\t\thomedir[MAXPGPATH];\n"
+        },
+        "statFailureReturnsNull": {
+          "line": 7553,
+          "excerptStartLine": 7552,
+          "excerpt": "\t/* If password file cannot be opened, ignore it. */\n\tif (stat(pgpassfile, &stat_buf) != 0)\n\t\treturn NULL;\n\n#ifndef WIN32"
+        },
+        "nonRegularWarning": {
+          "line": 7560,
+          "excerptStartLine": 7559,
+          "excerpt": "\t\tfprintf(stderr,\n\t\t\t\tlibpq_gettext(\"WARNING: password file \\\"%s\\\" is not a plain file\\n\"),\n\t\t\t\tpgpassfile);\n\t\treturn NULL;\n\t}"
+        },
+        "fopenAfterStat": {
+          "line": 7581,
+          "excerptStartLine": 7580,
+          "excerpt": "\n\tfp = fopen(pgpassfile, \"r\");\n\tif (fp == NULL)\n\t\treturn NULL;\n"
+        }
+      }
+    },
+    {
+      "ref": "REL_16_1",
+      "dynamicRef": false,
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_16_1/src/interfaces/libpq/fe-connect.c",
+      "responseSha256": "00ffbe55a0efa8d94987b18474453a56ff7b8b649b3ef1a24b4c9f932c7f1383",
+      "responseBytes": 201474,
+      "checkedAtUtc": "2026-10-18T21:51:02.257910+00:00",
+      "evidence": {
+        "explicitPassfileSkipsDefault": {
+          "line": 1252,
+          "excerptStartLine": 1252,
+          "excerpt": "\t\tif (conn->pgpassfile == NULL || conn->pgpassfile[0] == '\\0')\n\t\t{\n\t\t\tchar\t\thomedir[MAXPGPATH];\n"
+        },
+        "statFailureReturnsNull": {
+          "line": 7540,
+          "excerptStartLine": 7539,
+          "excerpt": "\t/* If password file cannot be opened, ignore it. */\n\tif (stat(pgpassfile, &stat_buf) != 0)\n\t\treturn NULL;\n\n#ifndef WIN32"
+        },
+        "nonRegularWarning": {
+          "line": 7547,
+          "excerptStartLine": 7546,
+          "excerpt": "\t\tfprintf(stderr,\n\t\t\t\tlibpq_gettext(\"WARNING: password file \\\"%s\\\" is not a plain file\\n\"),\n\t\t\t\tpgpassfile);\n\t\treturn NULL;\n\t}"
+        },
+        "fopenAfterStat": {
+          "line": 7568,
+          "excerptStartLine": 7567,
+          "excerpt": "\n\tfp = fopen(pgpassfile, \"r\");\n\tif (fp == NULL)\n\t\treturn NULL;\n"
+        }
+      }
+    }
+  ],
+  "knownWarningBytesWithNewline": 55,
+  "locale": "C",
+  "actualStderrRead": false,
+  "conclusion": "STATIC_CANDIDATE_CONSISTENT_WITH_PUBLIC_55_BYTE_RECEIPT",
+  "recommendedPassfile": "/dev/null/a224-no-password-file",
+  "semantics": [
+    "EXPLICIT_NONEMPTY_PASSFILE_SKIPS_DEFAULT",
+    "NON_DIRECTORY_PARENT_STAT_FAILURE_RETURNS_NULL",
+    "NO_WARNING_ON_STAT_FAILURE",
+    "NO_PASSWORD_FILE_OPEN_ON_STAT_FAILURE"
+  ],
+  "runtimeVerification": "PENDING_INDEPENDENT_R2_CLAIM",
+  "strictStderrGuardPreserved": true
+}

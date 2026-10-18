@@ -1,0 +1,55 @@
+{
+  "startedAt": "2026-10-18T22:00:11.248062+00:00",
+  "finishedAt": "2026-10-18T22:00:35.348856+00:00",
+  "elapsedSeconds": 24.10052041709423,
+  "exitCode": 1,
+  "runId": "1a0ac9dc2c244acd95130114edc28760",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/SOURCE-FREEZE.json",
+    "sha256": "901f5d4ecd65d66c87cb717460079b5c906f12951cbce357734d34fba0915b16",
+    "bytes": 564250
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/PROPOSAL.json",
+    "sha256": "a4f80bbd7686f0bb18bbe6c7f0a9af5b09b6fe8d0fe28dfb8b6f78fbaac1a557",
+    "bytes": 3542
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/APPROVAL.json",
+    "sha256": "6f05082a01264cb9c0a5502dceff33b0c926d2dab563f9f1c63a7bcc2ae4209b",
+    "bytes": 3684
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/CODE-REVIEW.json",
+    "sha256": "d0dce00e9c926f2d7b68c893de05d1ae4aa56f7d84277e42dd06266ca3bca8d2",
+    "bytes": 3039
+  },
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/execute-once.py",
+    "sha256": "821bb01e7d5d5a6118bcdeefb64d6865a5739653161157adf0933fe8e69a6aa3",
+    "bytes": 6574
+  },
+  "stdioMetadataOnly": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/.private-actual-stdio/stdout",
+      "sha256": "a3ee3fdb27f775cb6717fb08093587c40d887496b9e55ac96902badbea4116ba",
+      "bytes": 224
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/.private-actual-stdio/stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "stdioContentReadByModel": false,
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "automaticRetry": false,
+  "childWaitCompleted": true,
+  "startReceiptComplete": true,
+  "cleanupAttempted": false,
+  "cancelled": false,
+  "signals": [],
+  "signalReceiptsComplete": true,
+  "signalForwardingComplete": true
+}

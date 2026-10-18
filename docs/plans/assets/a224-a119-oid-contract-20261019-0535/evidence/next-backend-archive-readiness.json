@@ -1,0 +1,307 @@
+{
+  "contractVersion": 1,
+  "kind": "NEXT_BACKEND_ARCHIVE_READINESS",
+  "readOnly": true,
+  "createdAtUtc": "2026-10-18T22:05:29.591364+00:00",
+  "scope": {
+    "repositoryChanged": false,
+    "testsRun": 0,
+    "resourceCommandsRun": 0,
+    "actualPrivateReads": false,
+    "actualBackendLogsRead": false,
+    "actualRawInspectRead": false
+  },
+  "localSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/retained-substrate.mjs",
+      "sha256": "156a2f3bb9720bb0c9be91cd5ae92f0983561670c32081073428cbe2cbbb3d27",
+      "bytes": 35847,
+      "relevantLines": [
+        {
+          "start": 173,
+          "end": 181
+        },
+        {
+          "start": 199,
+          "end": 211
+        },
+        {
+          "start": 331,
+          "end": 340
+        }
+      ]
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856,
+      "relevantLines": [
+        {
+          "start": 51,
+          "end": 51
+        },
+        {
+          "start": 65,
+          "end": 66
+        },
+        {
+          "start": 142,
+          "end": 142
+        },
+        {
+          "start": 155,
+          "end": 155
+        }
+      ]
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/assembled-entry.mjs",
+      "sha256": "de42b88493fa1c4af97c1c2ca68ad1524aaa205aee7b35db1161ce47ededaac6",
+      "bytes": 19900,
+      "relevantLines": [
+        {
+          "start": 79,
+          "end": 87
+        },
+        {
+          "start": 120,
+          "end": 124
+        }
+      ]
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/stage/scripts/future-initializer.mjs",
+      "sha256": "bc5d6bc36b9143d9d047ee3f2c49de734b949c6f27af2c3c93718c5bdec97044",
+      "bytes": 25170,
+      "relevantLines": [
+        {
+          "start": 125,
+          "end": 142
+        }
+      ]
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs",
+      "sha256": "5abc92f93948ace117980eab0d5319a85f08994259ba66c361c898558cece4d7",
+      "bytes": 21785,
+      "relevantLines": [
+        {
+          "start": 42,
+          "end": 43
+        },
+        {
+          "start": 53,
+          "end": 53
+        },
+        {
+          "start": 66,
+          "end": 68
+        }
+      ]
+    }
+  ],
+  "publicReceiptPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/actual/a119-ui-1a0ac9dc2c244acd95130114edc28760/result.json",
+      "sha256": "001591b37179879b312871caa2cb122831ba679eca27c8a764b133e6b38d7540",
+      "bytes": 5496
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/actual/a119-ui-1a0ac9dc2c244acd95130114edc28760/retained-substrate-proof.json",
+      "sha256": "872e80fbfecb4a2a951065b0543bd29d3c21cf55a7e77885f6dd0986063c3993",
+      "bytes": 3023
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/actual/a119-ui-1a0ac9dc2c244acd95130114edc28760/retained-substrate-adopted.json",
+      "sha256": "bcd59fba28907b848f71307fce2cbb4d1028a85038475481760a31527313004f",
+      "bytes": 4578
+    }
+  ],
+  "officialSourcePins": [
+    {
+      "id": "mobyInspect",
+      "url": "https://raw.githubusercontent.com/moby/moby/285b47192d4b2f183aba5dd360a92cd52d723004/daemon/inspect.go",
+      "sha256": "84412d4ebb5a95c9cbb4f9d9b32132955787af0f22385817341b19000157f370",
+      "bytes": 8051,
+      "checkedAtUtc": "2026-10-18T22:05:27.457376+00:00",
+      "relevantLines": [
+        {
+          "start": 154,
+          "end": 155
+        }
+      ]
+    },
+    {
+      "id": "mobyContainerMap",
+      "url": "https://raw.githubusercontent.com/moby/moby/285b47192d4b2f183aba5dd360a92cd52d723004/daemon/container/container.go",
+      "sha256": "25df88b6363d5c1b88774fa81c16dad6386ec28cd6da9d93a400f12e1c75159d",
+      "bytes": 29540,
+      "checkedAtUtc": "2026-10-18T22:05:27.994073+00:00",
+      "relevantLines": [
+        {
+          "start": 99,
+          "end": 99
+        }
+      ]
+    },
+    {
+      "id": "mobyMountArray",
+      "url": "https://raw.githubusercontent.com/moby/moby/285b47192d4b2f183aba5dd360a92cd52d723004/daemon/container/container_unix.go",
+      "sha256": "78dc59c63913500a0f7ea94a82a003da2df30c62aab5dd8ce85ccab22fbc48c0",
+      "bytes": 13792,
+      "checkedAtUtc": "2026-10-18T22:05:28.502097+00:00",
+      "relevantLines": [
+        {
+          "start": 393,
+          "end": 408
+        }
+      ]
+    },
+    {
+      "id": "cliContainerInspect",
+      "url": "https://raw.githubusercontent.com/docker/cli/v29.6.0/cli/command/container/inspect.go",
+      "sha256": "eed1429d0f140e61392cb32b233ecc2e3bbbfdf7636c519c22a370d36431a1ce",
+      "bytes": 1731,
+      "checkedAtUtc": "2026-10-18T22:05:29.030331+00:00",
+      "relevantLines": [
+        {
+          "start": 43,
+          "end": 50
+        }
+      ]
+    },
+    {
+      "id": "cliRawFormatter",
+      "url": "https://raw.githubusercontent.com/docker/cli/v29.6.0/cli/command/inspect/inspector.go",
+      "sha256": "2432037d7b44cccd931c0e365225fd2f4dbcd680aaa428a944da673bb0a78f90",
+      "bytes": 6094,
+      "checkedAtUtc": "2026-10-18T22:05:29.589492+00:00",
+      "relevantLines": [
+        {
+          "start": 48,
+          "end": 50
+        },
+        {
+          "start": 149,
+          "end": 160
+        },
+        {
+          "start": 183,
+          "end": 208
+        }
+      ]
+    }
+  ],
+  "serverBinding": {
+    "source": "ROOT_READONLY_FIXED_METADATA_RECEIPT",
+    "version": "29.5.3",
+    "gitCommitShort": "285b471",
+    "gitCommitResolved": "285b47192d4b2f183aba5dd360a92cd52d723004",
+    "apiVersion": "1.54",
+    "os": "linux",
+    "architecture": "arm64",
+    "receipt": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/evidence/docker-server-version-readiness.json",
+      "sha256": "b9dfd7db87420459348d9b735453287f9f26a6694dca9ce12ca774fb07b17f84",
+      "bytes": 543
+    },
+    "clientVersion": "29.6.0",
+    "clientVersionIsNotServerVersion": true
+  },
+  "confirmedControlFlow": {
+    "uniqueTrustedCode": "RETAINED_BACKEND_ARCHIVE_DRIFT",
+    "uniqueThrowLine": 337,
+    "predicate": "JSON.stringify(before.rawBackend) === JSON.stringify(after.rawBackend)",
+    "orderedSteps": [
+      "consume complete and public adopted proof persisted",
+      "archive active/private identity checks",
+      "resources BEFORE including terminal and normalized backend identity",
+      "closed docker logs --timestamps of fixed old backend",
+      "resources AFTER including terminal and normalized backend identity",
+      "whole raw object comparison FAILED",
+      "private archive NOT REACHED",
+      "durable removal intent NOT REACHED",
+      "exact rm NOT REACHED"
+    ],
+    "phaseExplanation": "The AFTER resources call sets phase RESOURCE_IDENTITIES before the comparison. CONSUME is inherited from the already successful adoption context, not a failed SQL round.",
+    "safeFailure": "retainRequired becomes sticky; no SQL unknown flag is introduced by the raw comparison refusal.",
+    "passedBackendChecks": [
+      "fixed ID",
+      "exit1/oomfalse/runningfalse/pausedfalse/restartingfalse/deadfalse",
+      "fixed startedAt and finishedAt",
+      "old normalized name/image/labels/mounts/network mode/ports/security",
+      "exact host UID and limits/readOnly/capDrop/no-new-privileges/fixed java command"
+    ],
+    "passedPublicFacts": {
+      "sqlProbeCount": 6,
+      "sqlClosedExitZeroJsonSucceeded": true,
+      "seedCredentialsVerified": 3,
+      "flywayCount": 129,
+      "businessRows": 0,
+      "redisAllDatabasesEmpty": true
+    },
+    "initializationIsNotBetweenComparedSnapshots": true,
+    "rawInspectHasNoNativeTypeCoercion": true
+  },
+  "sourceConfirmedCandidate": {
+    "category": "RAW_MOUNTS_ARRAY_ORDER",
+    "mechanismConfirmed": true,
+    "actualFailureFieldObserved": false,
+    "chain": [
+      "Moby commit-bound inspect assigns Mounts from GetMountPoints",
+      "MountPoints is a Go map",
+      "Unix GetMountPoints ranges that map and appends without sorting",
+      "CLI default formatter preserves raw response arrays via json.Indent",
+      "local parseDockerInspect sorts normalized mounts by target before old identity check",
+      "whole raw JSON comparison still compares original Mounts order"
+    ],
+    "goSpecification": "https://go.dev/ref/spec#For_range",
+    "goRule": "Map iteration order is unspecified and may differ between iterations.",
+    "otherPossibleDifferences": "Raw object property order or values in any full-inspect field can also fail the predicate; actual changed fields remain unknown.",
+    "notEstablished": [
+      "actual Mounts permutation",
+      "Config.Env change",
+      "type drift",
+      "initialization causing a daemon mutation"
+    ]
+  },
+  "testCoverageGap": {
+    "source": "tools/a224-a119-config-recovery/tests/retained-substrate.test.mjs",
+    "backendMountsFixture": "empty array",
+    "inspectFixture": "reuses one stable raw object",
+    "implication": "The passing archive contract did not cover equivalent mounts in differing daemon array order."
+  },
+  "minimumNextPackage": {
+    "first": "One separately frozen, reviewed, once-claimed bounded batch of fixed old-backend inspect reads; no business run or SQL/auth rerun merely to locate the difference.",
+    "suggestedBatchSize": 4,
+    "noAutomaticRetry": true,
+    "guards": [
+      "fixed daemon before and after",
+      "fixed full backend ID/image/name/owner/start/terminal/security/mount/network identities for every sample",
+      "closed/code0/timeout/cancellation/output bounds",
+      "fail closed on any real identity drift",
+      "never delete or restart"
+    ],
+    "privateHandling": "Complete inspect JSON may only be compared inside the reviewed helper. Do not publish Env values, labels/unknown key names, raw JSON, raw logs, value hashes, or exception text.",
+    "publicProjection": [
+      "fixed sample index and command closure fields",
+      "rawEqual bool",
+      "objectKeyOrderOnlyEqual bool",
+      "allFieldsEqualAfterMountsPermutationOnly bool",
+      "uniqueMountDestinations bool",
+      "fixed section equality bools for MOUNTS/STATE/CONFIG/CONFIG_ENV/HOST_CONFIG/NETWORK_SETTINGS/OTHER",
+      "unknownDifferenceCount bounded integer"
+    ],
+    "acceptanceCaution": "No reproduced difference in the finite batch is inconclusive; do not call the original failure repaired solely on that outcome.",
+    "conditionalMinimalFix": "Only after evidence identifies an order-only difference: use one local comparator at the archive guard that preserves all raw fields and primitive types, ignores object property ordering, and normalizes ONLY the Mounts array by unique Destination with exact full element comparison. All other arrays, especially Config.Env/Cmd/Entrypoint, retain order and exact values. Reject missing/duplicate destinations and unknown value changes. Keep raw archive contents unchanged.",
+    "diagnosticStageFix": "Set a fixed ARCHIVE_COMPARE phase immediately before this comparison and expose only fixed comparison booleans/counts on failure.",
+    "newTestsOnly": [
+      "multi-mount permutation accepted by the new comparator",
+      "any mount field change/duplicate destination rejected",
+      "Env or other array permutation/value change remains rejected",
+      "private getters/unknown values never appear in public diagnostic",
+      "archive persistence and intent still precede exactly one rm"
+    ]
+  },
+  "status": "SOURCE_AUDIT_ONLY_NO_ACTUAL_DIFFERENCE_CLAIMED"
+}

@@ -1,0 +1,9 @@
+test_admission_failure_cannot_launch (__main__.LauncherContract.test_admission_failure_cannot_launch) ... ok
+test_cancel_during_receipt_publication_refuses_exit_zero (__main__.LauncherContract.test_cancel_during_receipt_publication_refuses_exit_zero) ... ok
+test_cancel_in_attach_gap_is_forwarded_and_refused (__main__.LauncherContract.test_cancel_in_attach_gap_is_forwarded_and_refused) ... ok
+test_exact_child_and_minimal_environment (__main__.LauncherContract.test_exact_child_and_minimal_environment) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK

@@ -1,0 +1,14 @@
+{
+  "exitCode": 0,
+  "seconds": 0.25,
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-oid-contract/tests/catalog-diagnostic-runner.test.mjs"
+  ],
+  "fakeProcessesOnly": true,
+  "actualDockerSql": 0,
+  "legacySuitesRun": 0
+}
