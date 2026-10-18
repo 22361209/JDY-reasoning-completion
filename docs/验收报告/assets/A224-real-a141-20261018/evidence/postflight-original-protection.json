@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-18T15:39:02.371989+00:00",
+  "originalFilesChecked": 6343,
+  "drift": [],
+  "originalHeadUnchanged": true,
+  "originalStatusUnchanged": true,
+  "privateRunDirectoryAbsent": true,
+  "docker": {
+    "containersBefore": {
+      "count": 8,
+      "sameAsPreA224": true
+    },
+    "volumesBefore": {
+      "count": 11,
+      "sameAsPreA224": true
+    },
+    "networksBefore": {
+      "count": 6,
+      "sameAsPreA224": true
+    }
+  },
+  "pass": true
+}

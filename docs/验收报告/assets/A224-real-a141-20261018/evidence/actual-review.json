@@ -1,0 +1,313 @@
+{
+  "kind": "A224_A141_ACTUAL_INDEPENDENT_REVIEW",
+  "reviewedAt": "2026-10-18T15:40:35.365467+00:00",
+  "reviewer": "a141_operator_review",
+  "decision": "A141_CUMULATIVE_ACCEPTANCE_SUPPORTED_WITH_PRESERVED_LIMITS",
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "runId": "a14110181520",
+  "planSha256": "2d45020e596983d8ac76b5cbd1b059c143960cb6c5f46017aab371ab3eec82bc",
+  "scope": "Actual public evidence plus live read-only exact Docker object, owner-name, fixed-port and run-directory absence review. No tests rerun or secrets read.",
+  "authentication": {
+    "accepted": true,
+    "operator": "codex",
+    "normalUiLoginCount": 1,
+    "manualHumanLoginCount": 0,
+    "httpStatus": 200,
+    "bodyFinished": true,
+    "sessionIdentity": {
+      "username": "admin",
+      "roleCode": "ADMIN",
+      "accountSetId": "f9dcee91-1801-4c5c-a131-05f234290a63",
+      "accountSetCode": "A141-MIG-A14110181520"
+    },
+    "ownerSqlUserId": "8a223c17-62b0-400a-9749-4ce6cd3c6033",
+    "userIdVerifiedBySession": false,
+    "logoutStatus": 200,
+    "browserCleanup": {
+      "kind": "BROWSER_CLEANUP",
+      "resourcesRemaining": 0,
+      "errors": [],
+      "contextsStarted": 1,
+      "peakContexts": 1,
+      "manualLoginCount": 0,
+      "agentLoginCount": 1,
+      "agentLoginAttempts": 1,
+      "passwordAutomation": 1
+    }
+  },
+  "restore": {
+    "accepted": true,
+    "originalAssertionLines": [
+      1324,
+      1325,
+      1332,
+      1339,
+      1341,
+      1352,
+      1363
+    ],
+    "passedInvocations": 7,
+    "sourceClassifications": [
+      "AUTH_RESTORE"
+    ],
+    "businessAssertionsUnchanged": true,
+    "httpStatus": 200,
+    "bodyCompletionEvidence": "Pinned provider requires bodyFinished, and pinned runtime awaits response.text before returning; actual result contains parsed successful response and restored semantic digest.",
+    "restoredDigest": "3859f9541d9c7074da941c5c270a1d635519988b2a60dd781a361c485e3b7b4a",
+    "backupDigest": "3859f9541d9c7074da941c5c270a1d635519988b2a60dd781a361c485e3b7b4a",
+    "metadata": {
+      "backupName": "BK-A141-MIG-A14110181520-A14110181520",
+      "backupSchema": "bk_a141_mig_a14110181520",
+      "restoredAtSet": true,
+      "restoredBySet": true
+    },
+    "importBatch": {
+      "status": "EXPIRED",
+      "payload": [],
+      "version": 1,
+      "payloadCleared": true
+    }
+  },
+  "nativeReadiness": {
+    "preflight": {
+      "runId": "a14110181520",
+      "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+      "inputPinsVerified": true,
+      "jdk21Verified": true,
+      "imagesVerified": true,
+      "operator": "codex"
+    },
+    "postgres": {
+      "runId": "a14110181520",
+      "state": "READY",
+      "deadlineMs": 60000,
+      "probeTimeoutMs": 2000,
+      "intervalMs": 250,
+      "attempts": 1,
+      "failureCode": null
+    }
+  },
+  "cleanup": {
+    "accepted": true,
+    "continuationResult": {
+      "clientsClosed": true,
+      "retainData": false,
+      "cleanupComplete": true,
+      "errors": []
+    },
+    "nativeReceipt": {
+      "runId": "a14110181520",
+      "exactIds": {
+        "containers": [
+          "8ba26b6fb9a6d84768ea53db66cced9bcc77fdaf6dd2629026295e37a4bc208e",
+          "174c3d42c3611b53ee4c9791dd351c5a5d23f0e205169381dbf9fcef1a0cc892"
+        ],
+        "volumes": [
+          "a141-a14110181520-pg",
+          "a141-a14110181520-redis"
+        ],
+        "network": "b45d759e969afdbba3a29a1e4309ae1b45d73ba0e21986afc9e212debd35a0bc"
+      },
+      "postAbsent": true,
+      "baselinePreserved": true,
+      "privateFilesDeleted": true
+    },
+    "liveReadOnlyRecheck": {
+      "observedAt": "2026-10-18T15:39:18.047064+00:00",
+      "dockerSocket": "unix:///Users/linzhenyue/.docker/run/docker.sock",
+      "exactSubstrateContainerIdsAbsent": [
+        "8ba26b6fb9a6d84768ea53db66cced9bcc77fdaf6dd2629026295e37a4bc208e",
+        "174c3d42c3611b53ee4c9791dd351c5a5d23f0e205169381dbf9fcef1a0cc892"
+      ],
+      "exactVolumeIdsAbsent": [
+        "a141-a14110181520-pg",
+        "a141-a14110181520-redis"
+      ],
+      "exactNetworkIdAbsent": "b45d759e969afdbba3a29a1e4309ae1b45d73ba0e21986afc9e212debd35a0bc",
+      "eachExactObjectProbeReturnedNotFound": true,
+      "ownerNameQueriesSucceeded": true,
+      "ownerNameMatches": {
+        "containers": [],
+        "volumes": [],
+        "networks": []
+      },
+      "fixedPortsWithoutListener": [
+        54280,
+        63280,
+        18280,
+        15280
+      ],
+      "eachLsofExitCode": 1,
+      "eachLsofStdoutAndStderrEmpty": true,
+      "privateRunDirectoryAbsent": true
+    }
+  },
+  "cumulativeAssessment": {
+    "parentMayAcceptWholeA141": true,
+    "basis": "Previously accepted 157 invocations plus this run 7 original AUTH_RESTORE invocations, unchanged source applicability, genuine normal UI authentication and accepted cleanup.",
+    "priorAcceptedInvocations": 157,
+    "newAuthRestoreInvocations": 7,
+    "combinedInvocations": 164,
+    "invocationCountIsNotDistinctSourceSelectorCount": true,
+    "dataReexecuted": false,
+    "leafFactsPreserved": {
+      "priorWholeA141Accepted": false,
+      "currentWholeA141Accepted": false,
+      "currentOk": false,
+      "currentStatus": "PASS_AUTH_RESTORE_CONTINUATION_ONLY"
+    },
+    "parentFinalizationRequired": [
+      "Complete independently assigned original repository 6343-file and preexisting 8/11/6 resource inventory preservation check.",
+      "Write a separate parent cumulative acceptance record; do not rewrite either frozen leaf conclusion."
+    ],
+    "notA224Closure": true,
+    "notSameRunFullPass": true
+  },
+  "legacyLimitsPreserved": {
+    "priorStatus": "PASS_APPROVED_DATA_ONLY_WITH_DECLARED_EVENT_AUDIT_LIMIT",
+    "eventAudit": {
+      "originalPostflightStatus": "POSTFLIGHT_NOT_ACCEPTED",
+      "failureCode": "ACTUAL_CONTAINER_COUNT_MISMATCH",
+      "diagnosticStatus": "EVENT_HISTORY_INCOMPLETE",
+      "independentHistoricalContainerCount": null,
+      "independentHistoricalPeak": null,
+      "cause": "UNDETERMINED",
+      "reopenedAttempt": false
+    },
+    "publicIdentityReceiptLimits": "Upgrade public compatibility guard preserves database name/OID/owner OID/system identifier. Fresh database exact identity and original CREATE/DROP receipts are not retained in these public JSONs. The pinned native source enforces name/OID/role owner/system identifier/CID matches and per-database post-drop absence before successful cleanup; reviewer did not independently query the removed databases or read the deleted private journal. native-cleanup.json preserves exact IDs for two substrate containers, two volumes and one network. Three backend exact CID closure receipts were in the deleted private journal; their sequential phases and successful closure are supported by pinned execution source and final cleanup result, with all five expected names independently absent."
+  },
+  "evidenceLimits": [
+    "Reviewer inspected public execution receipts and pinned implementation; did not independently observe browser pixels during the run.",
+    "Login receipt explicitly reports HTTP body completion. Logout status 200 and anonymous-session verification are supported by the pinned runtime and successful leaf; no separate post-logout raw session payload is archived.",
+    "New native cleanup preserves exact two substrate container IDs, two volume IDs and one network ID. Backend closure identity was enforced by pinned source and final inventory cleanup; a separate public archive of each backend CID closure is not present.",
+    "No private/deleted database journal was read and removed database identity was not re-queried.",
+    "Current run does not repair the older EVENT_HISTORY_INCOMPLETE, original POSTFLIGHT_NOT_ACCEPTED or historical container-count/peak proof limit.",
+    "Root separately owns original repository and full preexisting resource inventory preservation; this reviewer did not independently repeat that full comparison.",
+    "No full regression, same-run whole-suite interference/resource peak proof or release readiness is asserted."
+  ],
+  "evidenceFiles": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-PROPOSAL.json",
+      "sha256": "d9d151ff569a7f5109d8c80cedb5350cea5d14917a9ba98e1a3401c1c106801c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/evidence/operator-review.json",
+      "sha256": "f4436e9f1b5a94aa38e6199b86176f3eb69d1117f2882112fe5b6a794c37100b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/evidence/runtime-preflight.json",
+      "sha256": "37f6e8cc35a4baedfef9a4bb9a499048913e1c4d285931f0bcdd27853eede2aa"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/evidence/native-preflight-a14110181520.json",
+      "sha256": "4c3368da411a9d61b6313ec9aa9a5f1b8945a486294082809b7fd276e2ae5db0"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/actual-a14110181520/project/a141-restore-a14110181520-result.json",
+      "sha256": "2810eb3392108fe4fb9989b7c3f51c314403674ddbad7e8cdfd980472efd4cf7"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/actual-a14110181520/project/authentication-receipts.json",
+      "sha256": "8949107226e5ff38b9188a12cd17aad7eae0079d432fe21e80d0fa8a4d055afd"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/actual-a14110181520/project/native-cleanup.json",
+      "sha256": "e4dcf07f78d5eaef1e74b3666426fa78cc5bdda4373610036eb4c74adf11b885"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/actual-a14110181520/project/pg-readiness.json",
+      "sha256": "69b267a8dbab992ce90baf9ef919ec61061d0c78dad0b4b0860812703fed26d6"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a141-puredata-actual-20261013-01/RESULT.json",
+      "sha256": "db0360ae6763083c59f2e0ec177596ce070460c8cc6d42f75882f49ef2e22788"
+    }
+  ],
+  "reviewedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/build-proposal.mjs",
+      "sha256": "d1a1d5fef865fc47f9b6e34c1c698a483fc10c050dae4accbcc2e68e7116b8ad",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-run.mjs",
+      "sha256": "5745e2b67bd11ad81290e59706c2d93a176a7795240d960d4b6a1e169aebc8e6",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-driver.mjs",
+      "sha256": "39b33b150dc47890eacb45caabe187cf52811a9c30bdd7f8d4b6cbab5d065e68",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "abc895b7044fd664f8bcd97236cd89a91ee826d7a09c4eae37956278c2683ea1",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "2414f0859df535578e0401fabcb74654e313443e6ab58dc6c247dce3bcbcb97e",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-frontend.mjs",
+      "sha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+      "sha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-restore-only.mjs",
+      "sha256": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-prepared.mjs",
+      "sha256": "d9b1dbba02401228a51daed30a538c75d3b638b957914d6b6736199350493cb3",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-native.mjs",
+      "sha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/local-runtime.mjs",
+      "sha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/agent-ui-login.test.mjs",
+      "sha256": "3cdcc3b655bcf2553adb704e28c3c6a89ccc4a58c006ed9a865f0ce0508b5a3d",
+      "matchesPreRunReview": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs",
+      "sha256": "730c0e4316787e11c31a0f8a27fadf08139a5d866c59ee0dc207ee71eded7195",
+      "matchesPreRunReview": true
+    }
+  ],
+  "reviewerActions": {
+    "secretsRead": 0,
+    "testRuns": 0,
+    "serviceStartsStops": 0,
+    "databaseCalls": 0,
+    "apiCalls": 0,
+    "mutations": "Only this actual-review.json file."
+  }
+}

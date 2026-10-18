@@ -1,6 +1,6 @@
 ---
-reportCount: 311
-reportFileListSha256: bfe36404643d6f0a91e27d81406e10575be0d46f4b500118d35a856178c555ac
+reportCount: 312
+reportFileListSha256: a7ed13b788b96aac887bcf2b0d549caaa02c3a125b299ea3573c7cf9aaea88e1
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: bfe36404643d6f0a91e27d81406e10575be0d46f4b500118d35a856178
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A141恢复真实验收与累计接纳](验收报告-A224-A141恢复真实验收与累计接纳-20261018.md)：7个原恢复断言真实通过，累计接纳A141，A224完成1/14；历史限制保留。
 
 - [A224 ADMIN会话复用与14项准入核对](验收报告-A224-ADMIN会话复用与14项准入核对-20261018.md)：工具离线94项与独立review通过，真实14项仍待准入；原工作树和旧证据保持，无full。
 

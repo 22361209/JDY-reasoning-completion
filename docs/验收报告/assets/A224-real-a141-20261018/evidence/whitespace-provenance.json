@@ -1,0 +1,60 @@
+{
+  "newEditedCodeWhitespacePassed": true,
+  "preservedByteExactFindings": [
+    {
+      "file": "docs/验收报告/assets/A224-real-a141-20261018/evidence/operator-contract-01.tap",
+      "frozenInheritedSource": false,
+      "verbatimRawEvidence": true
+    },
+    {
+      "file": "tools/a224-real-a141/stage/frontend/dist/pdfjs/cmaps/LICENSE",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/frontend/dist/pdfjs/cmaps/LICENSE 2",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION 2",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG 2",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/scripts/a141-restore-only.mjs",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    },
+    {
+      "file": "tools/a224-real-a141/stage/scripts/a141-settlement-migration-regression.mjs",
+      "frozenInheritedSource": true,
+      "verbatimRawEvidence": false
+    }
+  ]
+}

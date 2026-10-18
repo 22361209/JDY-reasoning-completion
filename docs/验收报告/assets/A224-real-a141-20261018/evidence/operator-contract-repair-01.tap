@@ -1,0 +1,12 @@
+✔ actual runtime observes agent callback then HTTP and session, records no human login (1.642083ms)
+✔ agent callback cannot fake success on HTTP refusal (0.519834ms)
+✔ agent callback cannot fake success on session drift (0.23ms)
+✔ agent callback cannot fake success on no UI submission (0.151583ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 421.052542

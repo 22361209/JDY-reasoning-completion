@@ -1,0 +1,95 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 119,
+  "task": "A141",
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+  "completedAt": "2026-10-18T15:43:29.509294+00:00",
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/actual-a14110181520/project/a141-restore-a14110181520-result.json",
+    "sha256": "2810eb3392108fe4fb9989b7c3f51c314403674ddbad7e8cdfd980472efd4cf7",
+    "size": 6402
+  },
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "acceptanceBasis": "Cumulative original accepted DATA/OWNER coverage plus the seven remaining original AUTH_RESTORE assertions and accepted cleanup; not a same-run full pass.",
+  "priorAcceptedData": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a141-puredata-actual-20261013-01/RESULT.json",
+    "sha256": "db0360ae6763083c59f2e0ec177596ce070460c8cc6d42f75882f49ef2e22788",
+    "size": 4254
+  },
+  "priorInvocations": 157,
+  "newAuthRestoreInvocations": 7,
+  "distinctSelectorCountClaimed": false,
+  "dataReexecuted": false,
+  "leafConclusionsPreserved": {
+    "priorWholeA141Accepted": false,
+    "currentWholeA141Accepted": false,
+    "currentOk": false,
+    "currentStatus": "PASS_AUTH_RESTORE_CONTINUATION_ONLY"
+  },
+  "legacyLimitsPreserved": {
+    "priorStatus": "PASS_APPROVED_DATA_ONLY_WITH_DECLARED_EVENT_AUDIT_LIMIT",
+    "eventAudit": {
+      "originalPostflightStatus": "POSTFLIGHT_NOT_ACCEPTED",
+      "failureCode": "ACTUAL_CONTAINER_COUNT_MISMATCH",
+      "diagnosticStatus": "EVENT_HISTORY_INCOMPLETE",
+      "independentHistoricalContainerCount": null,
+      "independentHistoricalPeak": null,
+      "cause": "UNDETERMINED",
+      "reopenedAttempt": false
+    },
+    "publicIdentityReceiptLimits": "Upgrade public compatibility guard preserves database name/OID/owner OID/system identifier. Fresh database exact identity and original CREATE/DROP receipts are not retained in these public JSONs. The pinned native source enforces name/OID/role owner/system identifier/CID matches and per-database post-drop absence before successful cleanup; reviewer did not independently query the removed databases or read the deleted private journal. native-cleanup.json preserves exact IDs for two substrate containers, two volumes and one network. Three backend exact CID closure receipts were in the deleted private journal; their sequential phases and successful closure are supported by pinned execution source and final cleanup result, with all five expected names independently absent."
+  },
+  "evidenceLimits": [
+    "Reviewer inspected public execution receipts and pinned implementation; did not independently observe browser pixels during the run.",
+    "Login receipt explicitly reports HTTP body completion. Logout status 200 and anonymous-session verification are supported by the pinned runtime and successful leaf; no separate post-logout raw session payload is archived.",
+    "New native cleanup preserves exact two substrate container IDs, two volume IDs and one network ID. Backend closure identity was enforced by pinned source and final inventory cleanup; a separate public archive of each backend CID closure is not present.",
+    "No private/deleted database journal was read and removed database identity was not re-queried.",
+    "Current run does not repair the older EVENT_HISTORY_INCOMPLETE, original POSTFLIGHT_NOT_ACCEPTED or historical container-count/peak proof limit.",
+    "Root separately owns original repository and full preexisting resource inventory preservation; this reviewer did not independently repeat that full comparison.",
+    "No full regression, same-run whole-suite interference/resource peak proof or release readiness is asserted."
+  ],
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/evidence/actual-review.json",
+    "sha256": "75e7946c550e09f9870bf086f12066e92c7b6e47363f3786acd532178050b988",
+    "size": 14313
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/evidence/operator-review.json",
+    "sha256": "f4436e9f1b5a94aa38e6199b86176f3eb69d1117f2882112fe5b6a794c37100b",
+    "size": 11215
+  },
+  "repositoryAndBaselineProtection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/evidence/postflight-original-protection.json",
+    "sha256": "a93279c2f5daf56a4d12ec5fbd563dd1245da6ce22b32e79ff6d77020b9a1b26",
+    "size": 466
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-PROPOSAL.json",
+    "sha256": "d9d151ff569a7f5109d8c80cedb5350cea5d14917a9ba98e1a3401c1c106801c",
+    "size": 867796
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-APPROVAL.json",
+    "sha256": "85a218e19d0f5639577acf9a68ee026ab716a000007bd296f83da69b31302036",
+    "size": 1104
+  },
+  "authenticationReceipts": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/actual-a14110181520/project/authentication-receipts.json",
+    "sha256": "8949107226e5ff38b9188a12cd17aad7eae0079d432fe21e80d0fa8a4d055afd",
+    "size": 1286
+  },
+  "nativeCleanup": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/actual-a14110181520/project/native-cleanup.json",
+    "sha256": "e4dcf07f78d5eaef1e74b3666426fa78cc5bdda4373610036eb4c74adf11b885",
+    "size": 395
+  },
+  "baseCommit": "3d7cb9131a4d018ae3961c2d485d8d1ef7ec83b3",
+  "implementationVersion": "Exact source hashes in reviewedSourcePins and proposal; local commit recorded by delivery receipt.",
+  "a224Closed": false,
+  "a153MayRun": false
+}

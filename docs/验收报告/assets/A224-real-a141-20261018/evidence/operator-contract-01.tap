@@ -1,0 +1,147 @@
+✔ operator admission preserves exact budget, new source and seven-only continuation (34.039917ms)
+✔ rejects unapproved (17.03475ms)
+✔ rejects missing seed initialization (17.982542ms)
+✔ rejects old human proof (15.336958ms)
+✔ rejects wrong operator (14.896834ms)
+✔ rejects different budget (14.999792ms)
+✔ rejects not ready (15.691875ms)
+✔ rejects wrong plan (18.583083ms)
+✔ source path and operator scope cannot be generalized (1.945958ms)
+✖ actual runtime observes agent callback then HTTP and session, records no human login (2.615ms)
+✖ agent callback cannot fake success on HTTP refusal (0.599167ms)
+✖ agent callback cannot fake success on session drift (0.220333ms)
+✖ agent callback cannot fake success on no UI submission (0.144ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 9
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 837.370625
+
+✖ failing tests:
+
+test at tools/a224-real-a141/tests/operator-contract.test.mjs:39:1
+✖ actual runtime observes agent callback then HTTP and session, records no human login (2.615ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'normal-ui-hook'
+  - 'wait-registered'
+  
+      at onLoginWaitReady (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:36:379)
+      at login (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs:132:92)
+      at Object.boundPage (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs:149:35)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:41:17)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'normal-ui-hook',
+    expected: 'wait-registered',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a141/tests/operator-contract.test.mjs:45:229
+✖ agent callback cannot fake success on HTTP refusal (0.599167ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /MANUAL_LOGIN_RESPONSE_INCOMPLETE/. Input:
+  
+  'AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n' +
+    '+ actual - expected\n' +
+    '\n' +
+    "+ 'normal-ui-hook'\n" +
+    "- 'wait-registered'\n"
+  
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:46:52)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'normal-ui-hook'
+    - 'wait-registered'
+    
+        at onLoginWaitReady (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:36:379)
+        at login (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs:132:92)
+        at Object.boundPage (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs:149:35)
+        at async waitForActual (node:assert:615:5)
+        at async strict.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:46:52)
+        at async Test.run (node:internal/test_runner/test:1389:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7),
+    expected: /MANUAL_LOGIN_RESPONSE_INCOMPLETE/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a141/tests/operator-contract.test.mjs:45:229
+✖ agent callback cannot fake success on session drift (0.220333ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /MANUAL_IDENTITY_MISMATCH/. Input:
+  
+  'AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n' +
+    '+ actual - expected\n' +
+    '\n' +
+    "+ 'normal-ui-hook'\n" +
+    "- 'wait-registered'\n"
+  
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:46:52)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'normal-ui-hook'
+    - 'wait-registered'
+    
+        at onLoginWaitReady (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:36:379)
+        at login (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs:132:92)
+        at Object.boundPage (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs:149:35)
+        at async waitForActual (node:assert:615:5)
+        at async strict.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:46:52)
+        at async Test.run (node:internal/test_runner/test:1389:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7),
+    expected: /MANUAL_IDENTITY_MISMATCH/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a141/tests/operator-contract.test.mjs:45:229
+✖ agent callback cannot fake success on no UI submission (0.144ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /AGENT_UI_SUBMISSION_REQUIRED/. Input:
+  
+  'AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n' +
+    '+ actual - expected\n' +
+    '\n' +
+    "+ 'normal-ui-hook'\n" +
+    "- 'wait-registered'\n"
+  
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:46:52)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'normal-ui-hook'
+    - 'wait-registered'
+    
+        at onLoginWaitReady (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:36:379)
+        at login (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs:132:92)
+        at Object.boundPage (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs:149:35)
+        at async waitForActual (node:assert:615:5)
+        at async strict.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/tests/operator-contract.test.mjs:46:52)
+        at async Test.run (node:internal/test_runner/test:1389:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7),
+    expected: /AGENT_UI_SUBMISSION_REQUIRED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

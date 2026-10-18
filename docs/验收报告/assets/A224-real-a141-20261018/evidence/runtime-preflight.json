@@ -1,0 +1,180 @@
+{
+  "kind": "A141_INDEPENDENT_READ_ONLY_RUNTIME_PREFLIGHT",
+  "observedAt": "2026-10-18T15:30:59.616508+00:00",
+  "status": "READ_ONLY_PREREQUISITES_MATCH_FINAL_REBIND_AND_REAL_EXECUTION_PENDING",
+  "scope": {
+    "task": "A224 ordinal119 A141 restore_only",
+    "repo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+    "writes": [
+      "this evidence file only"
+    ],
+    "testRuns": 0,
+    "servicesStartedStopped": 0,
+    "databaseCalls": 0,
+    "apiCalls": 0,
+    "secretsRead": 0,
+    "old157Reexecuted": false
+  },
+  "inspectedCurrentFileSha256": {
+    "a141-run.mjs": "5745e2b67bd11ad81290e59706c2d93a176a7795240d960d4b6a1e169aebc8e6",
+    "a141-driver.mjs": "39b33b150dc47890eacb45caabe187cf52811a9c30bdd7f8d4b6cbab5d065e68",
+    "a141-native.mjs": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+    "local-runtime.mjs": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+    "a141-prepared.mjs": "d9b1dbba02401228a51daed30a538c75d3b638b957914d6b6736199350493cb3",
+    "a141-restore-only.mjs": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+    "a141-settlement-migration-regression.mjs": "587b3785d296ff88ec097c8c31369587a055d4907d9dfc0ac7b84c27a6cc52b1",
+    "a141-frontend.mjs": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+    "a141-seed-admin.mjs": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+    "a141-manual-provider.mjs": "abc895b7044fd664f8bcd97236cd89a91ee826d7a09c4eae37956278c2683ea1",
+    "a141-pinned-browser.mjs": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+    "migration-native-profiles.mjs": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+    "helpers/manual-browser-runtime.mjs": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+    "helpers/manual-api-sessions.mjs": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b"
+  },
+  "originalPlanInputPins": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/evidence/RESTORE-ONLY-PLAN.json",
+    "total": 1169,
+    "browserPins": 505,
+    "mavenCachePins": 36,
+    "allRealpathsAndHashesMatch": true,
+    "failures": []
+  },
+  "frozenSourceCopy": {
+    "migrations": 129,
+    "frontendFiles": 375,
+    "originalAssertionMapFile": "scripts/a141-settlement-migration-regression.mjs",
+    "restoreFile": "scripts/a141-restore-only.mjs",
+    "allMatchOriginalStage": true
+  },
+  "runtimePrerequisites": {
+    "jdk21Sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+    "jdkExecuted": false,
+    "mavenExecutablePresent": true,
+    "mavenLaunched": false,
+    "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "threePinnedImagesPresent": true,
+    "browserExecutableAndModulePinsMatch": true,
+    "dockerSocketCanonicalAndSocket": true,
+    "daemonMatchesOriginalPlan": true,
+    "portsObservedEmpty": [
+      54280,
+      63280,
+      18280,
+      15280
+    ]
+  },
+  "dockerInventory": {
+    "counts": {
+      "containers": 8,
+      "volumes": 11,
+      "networks": 6
+    },
+    "sha256OfSortedIdsJoinedByNewline": {
+      "containers": "220996950f567f46dc54c37acaca5b2d6488b3263d513745139632bd234ef93a",
+      "volumes": "9302ccb662da39c6124c8a608f4a73a1c778622ee27a568592d3d336fb7e2813",
+      "networks": "d5a025c4b39ee7967201d1adbc3a84e2bd40ee07c673996d0a5c240ff5f901d6"
+    },
+    "meaning": "Inventory only; does not prove unchanged contents or runtime health of preexisting resources."
+  },
+  "chain": [
+    "defineA141Plan",
+    "admitA141Plan",
+    "executeA141",
+    "runA141Driver",
+    "createA141Native.provision",
+    "runPreparedA141 alias",
+    "runA141RestoreOnly",
+    "historical target101",
+    "owned tenant and legacy fixtures/backup",
+    "historical target104",
+    "backend upgrade-current",
+    "initialize existing seed admin once",
+    "owned backup compatibility",
+    "backend restore",
+    "normal browser login",
+    "seven AUTH_RESTORE assertions",
+    "logout and client drain",
+    "exact owned cleanup and postabsence"
+  ],
+  "ownershipAndCleanup": {
+    "newDatabases": 1,
+    "seedUsers": 3,
+    "extraAdminGrants": 1,
+    "containersCumulative": 4,
+    "containersPeak": 3,
+    "backendStartsSerial": 2,
+    "volumes": 2,
+    "networks": 1,
+    "unknownSqlOrResourceOutcomeRetainsOwnedEnvironment": true,
+    "identityGuards": [
+      "daemon ID",
+      "container ID/image/start/mounts/network/ports",
+      "database OID/name/owner/system_identifier",
+      "private directory inode/device and canonical path",
+      "client drain before cleanup"
+    ],
+    "privateRunDirectoryDeletedOnSuccess": true,
+    "cleanupLimit": "native-cleanup persists substrate IDs. Backend cleanup uses exact identity before stop/rm plus full inventory equality; it does not independently inspect each removed backend ID after removal."
+  },
+  "oldDataEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a141-puredata-actual-20261013-01/RESULT.json",
+    "sha256": "db0360ae6763083c59f2e0ec177596ce070460c8cc6d42f75882f49ef2e22788",
+    "hashMatches": true,
+    "dataValidationAccepted": true,
+    "cleanupAccepted": true,
+    "wholeA141Accepted": false,
+    "passedInvocations": 157,
+    "invocationClassifications": {
+      "DATA": 125,
+      "OWNER_INFRASTRUCTURE": 32
+    },
+    "pendingAuthRestore": 7,
+    "note": "157 is invocation count, not 157 distinct DATA source selectors. Existing evidence was read for admission and source applicability only; no data assertion was rerun."
+  },
+  "newAssertionOriginalLines": [
+    1324,
+    1325,
+    1332,
+    1339,
+    1341,
+    1352,
+    1363
+  ],
+  "acceptanceJoinConditions": [
+    "Preserve accepted old RESULT byte SHA and original conclusion.",
+    "Final admitted plan and current source pins must refer to this run only.",
+    "Require all seven original AUTH_RESTORE invocations pass without business assertion edits.",
+    "Require real Codex normal login receipt, tenant/admin binding, complete restore response, and logout/client drainage.",
+    "Require continuationPassed plus clientsClosed=true, cleanupComplete=true, retainData=false and errors=[].",
+    "Require native-cleanup postAbsent=true, baselinePreserved=true and privateFilesDeleted=true.",
+    "Whole A141 acceptance must be an independent combined assessment: restore-only intentionally keeps wholeA141Accepted=false."
+  ],
+  "findings": [
+    {
+      "priority": "execution_prerequisite",
+      "code": "FINAL_PATH_AND_AUTH_REBIND_PENDING",
+      "detail": "Copied a141-run still had original workspace-derived source/evidence/JAR/accepted-data constraints when first reviewed. Root is explicitly rebinding these and the normal Codex-login admission; final rewritten entry requires its own targeted check."
+    },
+    {
+      "priority": "execution_prerequisite",
+      "code": "NATIVE_PREFLIGHT_NOT_IN_EXECUTION_CHAIN",
+      "detail": "nativePreflight is exported by local-runtime.mjs but executeA141, driver and native.provision do not call it. The root should perform and retain its read-only receipt before allocations, as required by TASK."
+    },
+    {
+      "priority": "evidence_requirement",
+      "code": "PUBLIC_LOGIN_RECEIPT_NEEDS_ARCHIVE",
+      "detail": "Original provider stores receipts only in memory and original restore-only result does not include provider.receipts. The final run must archive the actual operator/login and completed-response proof separately or through the currently authorized adapter."
+    }
+  ],
+  "secretHandlingReview": {
+    "generatedPasswordsInArgv": false,
+    "databasePasswordStoredOnlyPrivateConfigPomAndProcessEnvironment": true,
+    "adminCredentialStoredPrivate0600": true,
+    "nativeMavenLogsPrivate0600": true,
+    "nativeEntrypointFailureOutputGeneric": true,
+    "publicSqlUnknownCodesGeneric": true,
+    "credentialsReadByReviewer": false,
+    "note": "Review covers existing chain; final Codex-login helper is under separate review."
+  },
+  "conclusion": "No additional certain business-interface mismatch found in the reviewed frozen restore/native chain. This report is not an actual runtime PASS and does not accept A141 or A224."
+}

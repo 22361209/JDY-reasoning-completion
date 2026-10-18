@@ -1,0 +1,150 @@
+{
+  "kind": "A141_AUTH_RESTORE_CONTINUATION",
+  "ok": false,
+  "wholeA141Accepted": false,
+  "continuationPassed": true,
+  "dataReexecuted": false,
+  "acceptedDataEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a141-puredata-actual-20261013-01/RESULT.json",
+    "sha256": "db0360ae6763083c59f2e0ec177596ce070460c8cc6d42f75882f49ef2e22788"
+  },
+  "sourceAssertionMap": [
+    {
+      "originalLine": 1324,
+      "originalSource": "assert(Number(mutatedCounts.receipts) === 0 && Number(mutatedCounts.payments) === 0, \"restore precondition mutation did not remove settlement headers\")",
+      "classification": "AUTH_RESTORE",
+      "status": "EXECUTED_PASS"
+    },
+    {
+      "originalLine": 1325,
+      "originalSource": "assert(mutatedCounts.received === \"0.00\" && mutatedCounts.paid === \"0.00\", \"restore precondition mutation did not change AR/AP totals\")",
+      "classification": "AUTH_RESTORE",
+      "status": "EXECUTED_PASS"
+    },
+    {
+      "originalLine": 1332,
+      "originalSource": "assert(session.status === 200 && session.data?.tenant?.code === tenantCode, `isolated tenant session failed: ${session.text}`)",
+      "classification": "AUTH_RESTORE",
+      "status": "EXECUTED_PASS"
+    },
+    {
+      "originalLine": 1339,
+      "originalSource": "assert(restore.status === 200 && restore.data?.ok === true, `real restore API failed ${restore.status}: ${restore.text}`)",
+      "classification": "AUTH_RESTORE",
+      "status": "EXECUTED_PASS"
+    },
+    {
+      "originalLine": 1341,
+      "originalSource": "assert(same(restored, migratedSnapshots.backup), \"real restore API did not restore migrated backup settlement semantics\")",
+      "classification": "AUTH_RESTORE",
+      "status": "EXECUTED_PASS"
+    },
+    {
+      "originalLine": 1352,
+      "originalSource": "assert(restoreMetadata.restoredAtSet === true && restoreMetadata.restoredBySet === true, \"restore metadata was not updated\")",
+      "classification": "AUTH_RESTORE",
+      "status": "EXECUTED_PASS"
+    },
+    {
+      "originalLine": 1363,
+      "originalSource": "assert(\n      restoredImportBatch.status === \"EXPIRED\"\n        && same(restoredImportBatch.payload, [])\n        && restoredImportBatch.payloadCleared === true\n        && Number(restoredImportBatch.version) === 1,\n      `restore must expire and clear unsubmitted import batches: ${JSON.stringify(restoredImportBatch)}`\n    )",
+      "classification": "AUTH_RESTORE",
+      "status": "EXECUTED_PASS"
+    }
+  ],
+  "assertions": [
+    {
+      "originalLine": 1324,
+      "message": "restore precondition mutation did not remove settlement headers",
+      "passed": true
+    },
+    {
+      "originalLine": 1325,
+      "message": "restore precondition mutation did not change AR/AP totals",
+      "passed": true
+    },
+    {
+      "originalLine": 1332,
+      "message": "isolated tenant session failed: {\"authenticated\":true,\"user\":{\"username\":\"admin\",\"roleCode\":\"ADMIN\"},\"tenant\":{\"id\":\"f9dcee91-1801-4c5c-a131-05f234290a63\",\"code\":\"A141-MIG-A14110181520\"}}",
+      "passed": true
+    },
+    {
+      "originalLine": 1339,
+      "message": "real restore API failed 200: {\"backup\":{\"id\":\"180220f2-1d1e-4ff8-a352-33ebbcc9d370\",\"backupName\":\"BK-A141-MIG-A14110181520-A14110181520\",\"backupSchemaName\":\"bk_a141_mig_a14110181520\",\"accountSetCode\":\"A141-MIG-A14110181520\",\"accountSetName\":\"A141 migration isolated tenant\",\"attachmentPrefix\":\"account-sets/A141-MIG-A14110181520\",\"tableCount\":74,\"rowCount\":8,\"createdAt\":\"2026-10-18 15:37:24\",\"restoredAt\":\"2026-10-18 15:37:56\"},\"ok\":true,\"message\":\"当前账套已从备份恢复。\",\"backups\":[{\"id\":\"180220f2-1d1e-4ff8-a352-33ebbcc9d370\",\"backupName\":\"BK-A141-MIG-A14110181520-A14110181520\",\"backupSchemaName\":\"bk_a141_mig_a14110181520\",\"accountSetCode\":\"A141-MIG-A14110181520\",\"accountSetName\":\"A141 migration isolated tenant\",\"attachmentPrefix\":\"account-sets/A141-MIG-A14110181520\",\"tableCount\":74,\"rowCount\":8,\"createdAt\":\"2026-10-18 15:37:24\",\"restoredAt\":\"2026-10-18 15:37:56\"}]}",
+      "passed": true
+    },
+    {
+      "originalLine": 1341,
+      "message": "real restore API did not restore migrated backup settlement semantics",
+      "passed": true
+    },
+    {
+      "originalLine": 1352,
+      "message": "restore metadata was not updated",
+      "passed": true
+    },
+    {
+      "originalLine": 1363,
+      "message": "restore must expire and clear unsubmitted import batches: {\"status\":\"EXPIRED\",\"payload\":[],\"version\":1,\"payloadCleared\":true}",
+      "passed": true
+    }
+  ],
+  "setup": {
+    "historicalTargets": [
+      101,
+      104
+    ],
+    "databaseCount": 1,
+    "phases": [
+      "upgrade-current",
+      "restore"
+    ],
+    "adminInitialization": {
+      "userId": "8a223c17-62b0-400a-9749-4ce6cd3c6033",
+      "username": "admin",
+      "database": "jdy_a141_mig_a14110181520",
+      "credentialFile": "/private/tmp/a141-a14110181520/manual-admin.txt",
+      "initializations": 1,
+      "algorithm": "pbkdf2-sha256-v1",
+      "mode": 384
+    },
+    "backupDigest": "3859f9541d9c7074da941c5c270a1d635519988b2a60dd781a361c485e3b7b4a",
+    "compatibilityManifestSha256": "c170fdd178b21c4e26bc46edcae19178d0b95be0fa09e6f6e43d178bb7f7439c"
+  },
+  "upgrade": {
+    "restoreApi": {
+      "status": 200,
+      "backupName": "BK-A141-MIG-A14110181520-A14110181520",
+      "backupSchema": "bk_a141_mig_a14110181520",
+      "mutationBeforeRestore": {
+        "paid": "0.00",
+        "payments": 0,
+        "receipts": 0,
+        "received": "0.00"
+      },
+      "restoredDigest": "3859f9541d9c7074da941c5c270a1d635519988b2a60dd781a361c485e3b7b4a",
+      "backupDigest": "3859f9541d9c7074da941c5c270a1d635519988b2a60dd781a361c485e3b7b4a",
+      "exactSemanticRestore": true,
+      "importBatch": {
+        "status": "EXPIRED",
+        "payload": [],
+        "version": 1,
+        "payloadCleared": true
+      },
+      "metadata": {
+        "backupName": "BK-A141-MIG-A14110181520-A14110181520",
+        "backupSchema": "bk_a141_mig_a14110181520",
+        "restoredAtSet": true,
+        "restoredBySet": true
+      },
+      "logoutStatus": 200
+    }
+  },
+  "cleanup": {
+    "clientsClosed": true,
+    "retainData": false,
+    "cleanupComplete": true,
+    "errors": []
+  },
+  "status": "PASS_AUTH_RESTORE_CONTINUATION_ONLY"
+}

@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "exitCode": 1,
+  "error": "idle task must use taskId: null",
+  "repairedField": "taskId",
+  "originalFailurePreserved": true
+}
