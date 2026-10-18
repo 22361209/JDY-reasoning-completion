@@ -1,0 +1,60 @@
+{
+  "task": "A119_UI",
+  "ordinal": 105,
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "executionMode": "CODEX_NORMAL_UI_AUTH",
+  "body": null,
+  "bodyError": "A119_ENTRY_OPERATION_FAILED",
+  "closeout": {
+    "clientsClosed": false,
+    "backendClosed": false,
+    "proxyClosed": true,
+    "nativeCleanupAttempted": false,
+    "nativeCleanupCompleted": false,
+    "nativeCleanupReceiptPublished": false,
+    "cleanup": null,
+    "errors": [
+      {
+        "phase": "clients",
+        "code": "A119_ENTRY_OPERATION_FAILED"
+      },
+      {
+        "phase": "backend",
+        "code": "A119_ENTRY_OPERATION_FAILED"
+      }
+    ],
+    "sharedOutcome": {
+      "sqlUnknown": false,
+      "sqlPending": false,
+      "httpUnknown": false,
+      "httpPending": 0,
+      "clientUnknown": true,
+      "receiptUnknown": false,
+      "retainRequired": true
+    },
+    "retentionRequired": true,
+    "retentionRecorded": true
+  },
+  "operatorOutcome": null,
+  "screenshots": [],
+  "cancelled": false,
+  "finalSharedOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": true,
+    "receiptUnknown": false,
+    "retainRequired": true
+  },
+  "privateCredentialFilesRemoved": false,
+  "privateArtifactsRetained": true,
+  "allPrivateSecretsErased": false,
+  "sourceManifestSha256": "eb7667f9a3cedda900c542e1e4a7a27d0d208b26d17995256cdffdf7b3c5b4f2",
+  "proposalScopeDigest": "cafee08dcef95674c586c00f6dbf099167cc52124dbab0a4c72bed9a5ac3686f",
+  "approvalSha256": "4ea53c9014d2f4c5456e1e91d30c1730f1084f8dca18e8da109f20db57a4ab0e",
+  "originalWholeAccepted": false,
+  "rootAcceptanceReceiptRequired": true
+}

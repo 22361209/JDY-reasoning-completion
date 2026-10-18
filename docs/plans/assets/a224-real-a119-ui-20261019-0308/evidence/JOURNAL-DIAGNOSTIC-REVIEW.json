@@ -1,0 +1,104 @@
+{
+  "schema": "A119_JOURNAL_DIAGNOSTIC_INDEPENDENT_REVIEW_V1",
+  "reviewedAt": "2026-10-18T19:41:51.370036+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A119_UI",
+  "ordinal": 105,
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "decision": "APPROVED_FOR_ONE_ROOT_EXECUTION_OF_FIXED_READONLY_PROJECTION",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "openFindings": [],
+  "scope": "Only the new journal projection, its nine fake contracts and public delivery evidence. No original stage, prior review or actual private journal was read or modified in this review.",
+  "pins": {
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/journal-projection.py",
+      "sha256": "b2c2beabfa1b1c30f30d9e0384333deab142b9b63536f301c0bd3cb93c577c5b",
+      "bytes": 15201
+    },
+    "test": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/test_journal_projection.py",
+      "sha256": "06adcb6cdaf4416205ada304b7c3947a75f51b935119e9227ad590c98f4355e8",
+      "bytes": 13864
+    },
+    "delivery": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/diagnostic-helper-delivery.json",
+      "sha256": "c38016aae3c5f13e0e91d78d2a3a181c6722853302ecfd3a9cb01a9c876de6d3",
+      "bytes": 1807
+    },
+    "firstContractResult": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/diagnostic-helper-contracts-first.json",
+      "sha256": "550f52d1b8e6da211a074ae6656b904e077779f3b5ffb36a915d928a4b940d1a",
+      "bytes": 417
+    },
+    "firstContractLog": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/diagnostic-helper-contracts-first.txt",
+      "sha256": "18b667a66e19681cbdc626b9f1115bb56612806f7a8c4c933d89030984f7562b",
+      "bytes": 1288
+    }
+  },
+  "verifiedInputBoundary": {
+    "directory": "/private/tmp/a224-a119_ui-02a626b321de4470bc8be14029a14be3/journal",
+    "files": "00000000.json through 00000029.json, exact set only",
+    "fileCount": 30,
+    "maximumBytesPerFile": 1048576,
+    "guards": "Every path component opened relative to an owned directory FD with O_DIRECTORY/O_NOFOLLOW; run and journal same-UID0700. Each file regular same-UID0600/nlink1, bounded streaming reads, lstat/fstat identity matching before and after each read plus final whole-set recheck. Directory reopened through the fixed path and identity verified. Metadata excludes atime to avoid treating the read itself as a mutation.",
+    "json": "Duplicate keys, nonfinite constants, invalid UTF8/JSON and non-object roots refuse. No dynamic input path, recursive walk or other private file access."
+  },
+  "verifiedOutputBoundary": [
+    "Only fixed event/phase/error enums, typed booleans, bounded pending/container lists, 64-lowercase-hex resource IDs, strict UTC-shaped timestamps, fixed filenames/sequence and file SHA/byte counts are emitted.",
+    "Unknown keys/values become OTHER_UNPROJECTED or NOT_RECORDED. No credentials, properties, SQL, payload, environment, session fields, arbitrary error text or original JSON is serialized.",
+    "Historical pending/creation/unknown summaries OR accumulate; later false or removed records cannot clear prior flags.",
+    "Public cleanupAuthorized/retryAuthorized/originalFailureReclassified remain false. Only stdout JSON is produced; helper has no subprocess, Docker, API, resource mutation or filesystem write interface.",
+    "CLI accepts only --project-frozen-journal. Ordinary failures emit fixed refusal schema and allowlisted code without raw exception details."
+  ],
+  "offlineEvidence": {
+    "newDistinctContracts": 9,
+    "firstPass": 9,
+    "fail": 0,
+    "reviewerReranTests": false,
+    "actualJournalReadDuringTests": false,
+    "coverage": [
+      "canary nonexport and SHA consistency",
+      "wrong fixed path before I/O",
+      "file/directory/ancestor symlinks",
+      "mode/UID/hardlink refusal",
+      "exact file set and size",
+      "duplicate/nonfinite/malformed JSON",
+      "sticky historical flags",
+      "read-only flags and mid-read changes",
+      "CLI error/argument privacy"
+    ]
+  },
+  "executionRecommendation": {
+    "allowedRuns": 1,
+    "caller": "root",
+    "commandSuffix": [
+      "journal-projection.py",
+      "--project-frozen-journal"
+    ],
+    "constraints": [
+      "Verify the exact helper SHA before execution; use the existing pinned Python with -B -S and a minimal environment.",
+      "Use a finite outer process timeout and save stdout only to a new public evidence file; never display actual journal inputs or exception objects.",
+      "Do not relax directory/file-set/identity checks after refusal and do not automatically retry.",
+      "No cleanup, restart, business rerun or root acceptance follows from this projection."
+    ]
+  },
+  "evidenceLimits": [
+    "The actual journal has not been inspected by this reviewer; current file inventory, content hashes and projected event sequence remain unknown until the admitted root execution.",
+    "recordedUnknownEver and pendingEverObserved describe recorded history, not current live resource status. OTHER_UNPROJECTED or missing fields are not proof of absence or success.",
+    "Projected resource IDs and timestamp syntax are journal observations, not independent live Docker ownership or deletion authority.",
+    "The diagnostic does not prove backend root cause, authentication, business assertions, expected-fault execution or resource cleanup.",
+    "Backend log literal counts and the separate static property analysis are outside this journal review and are not merged into its conclusion.",
+    "File descriptors use read-only/no-follow flags and post-open regular-file validation; the recommended outer timeout bounds an unexpected local filesystem stall."
+  ],
+  "reviewerActions": {
+    "testsRun": 0,
+    "realPrivateReads": 0,
+    "dockerApiPortOperations": 0,
+    "repositoryWrites": 0,
+    "priorReviewWrites": 0,
+    "newReviewFilesWritten": 1
+  }
+}

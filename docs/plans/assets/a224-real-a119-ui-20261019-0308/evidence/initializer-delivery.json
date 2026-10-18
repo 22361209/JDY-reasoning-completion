@@ -1,0 +1,39 @@
+{
+  "recordedAt": "2026-10-18T19:22:51.046942+00:00",
+  "files": [
+    {
+      "path": "tools/a224-real-a119-ui/stage/scripts/future-initializer.mjs",
+      "sha256": "e36eb4ecfeb946d69c90b0b1a649410cadf48ff23f5b89513987f4cea1fc3a4a",
+      "bytes": 20536
+    },
+    {
+      "path": "tools/a224-real-a119-ui/tests/initializer-a119-contracts.mjs",
+      "sha256": "e39bb90fd53e0bcc49bc231839fa9af17dc8871ea117ece63101d3ef175409ce",
+      "bytes": 18435
+    }
+  ],
+  "staticChecks": {
+    "nodeCheckInitializer": true,
+    "nodeCheckContract": true,
+    "scopedGitDiffCheck": true
+  },
+  "targetedContracts": {
+    "firstRun": true,
+    "total": 10,
+    "pass": 10,
+    "fail": 0
+  },
+  "actualResources": 0,
+  "actualLogins": 0,
+  "fullRuns": 0,
+  "commits": 0,
+  "scope": "A119_UI initializer and in-memory fake contracts only",
+  "interfaces": {
+    "defineAssemblyProposal": "A119_UI only; 32 lowercase hex runId; NOT_APPROVED/PROPOSAL_ONLY_NOT_AUTHORIZED; CODEX_NORMAL_UI_AUTH",
+    "admitAssemblyProposal": "(proposal, approval); approval must also bind externalInputsSha256, executionMode, operator, normalUiLogin, originalForms, humanReadyClaim",
+    "claimAssemblyOnce": "(plan, approval, fsIO=fs); revalidates admitted plan and approval; exclusive 0700 claim directory and 0600 record",
+    "initializeAssemblyPrivate": "(plan, external, manifest, {signal, fsIO=fs}); verifies consumed claim before creation; preserves same plan and outcome reference",
+    "provisionAssemblyActors": "(plan, io, runtime, backend, chromium, signal); original arity retained; backend/chromium unused; one SQL creates exactly normal/fault",
+    "cleanupAssemblyPrivate": "(created, fsIO=fs); exact original identity/mode/link/hash removal of tracked files; no directory deletion"
+  }
+}

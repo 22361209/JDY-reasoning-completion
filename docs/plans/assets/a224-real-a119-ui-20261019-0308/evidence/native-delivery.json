@@ -1,0 +1,65 @@
+{
+  "status": "OFFLINE_COMPLETE_PENDING_INDEPENDENT_REVIEW",
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/a119-native-owner.mjs",
+      "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "bytes": 23531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/local-runtime.mjs",
+      "sha256": "2ee7e572503e1300351ed1f92a40d3eeede1144a044befca7edf99a07a0f3971",
+      "bytes": 45004
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/tests/native-outcome.test.mjs",
+      "sha256": "b48d29b40429a4825465869fd981279ee37537fc493104d985ea898e60e00357",
+      "bytes": 20549
+    }
+  ],
+  "firstGate": {
+    "file": "native-first.result.json",
+    "tests": 16,
+    "passed": 16,
+    "failed": 0,
+    "firstOutput": "native-first.stdout.tap",
+    "originalSuitesRun": 0,
+    "actualResourceCalls": 0,
+    "realPrivateReads": 0
+  },
+  "originalAssertions": {
+    "sqlTemplates": 3,
+    "allBytePresent": true,
+    "originalCasAndDeleteAssertionBlockBytePresent": true,
+    "originalCasAndDeleteAssertionBlockSha256": "af41cecd037cc467dd73cbcb4a14b622cf0f9d81c109180917e0796ea4daed68"
+  },
+  "interface": {
+    "createA119NativeOwner": "({plan,io,runtime,backend,chromium,signal,onPublicReceipt=async()=>{}}) -> {owner,run,closeClients,drained,publicOutcome}",
+    "assertCaseActorReady": "async(caseLabel) -> exact task/runId/caseLabel/userId/username/roleCode/accountSetId/accountSetCode/generation",
+    "recordClientCloseOutcome": "async(receipt) -> shared sticky failure before first fixture cleanup",
+    "helperTimeoutMs": 120000,
+    "publicKinds": [
+      "A119_HTTP",
+      "A119_CLIENT",
+      "A119_LOGIN_DOM"
+    ]
+  },
+  "safety": {
+    "sharedOutcomeCreatedByRootBeforeRuntimeShallowCopy": true,
+    "firstFixtureCleanupGuard": true,
+    "finalNativeCleanupGuard": true,
+    "bothCaseRuntimesAndHandlesKept": true,
+    "normalLogoutMemoized": true,
+    "normalSwitchedTenantUsesOriginalHandle": true,
+    "unknownNeverClearedByLaterSuccess": true,
+    "opaqueOrderAndExactTwoPagePostPathsOnly": true,
+    "responseFinishedBodyRequired": true,
+    "postDataCookiesTokensStorageNotRead": true,
+    "readOnlySnapshotSqlMayProceedWhileHttpBodyPending": true,
+    "allWriteSqlAndCleanupRefuseAnyPending": true,
+    "failureCleanupPromiseNotRetried": true,
+    "exactResourceAndPortAbsenceRequired": true
+  },
+  "stoppedWriting": true
+}

@@ -1,0 +1,18 @@
+✔ proposal admits only A119_UI with unchanged isolated resource limits and Codex login declaration (5.481083ms)
+✔ admission binds exact approval and cannot be replaced by a fabricated human READY (5.316167ms)
+✔ claim is exclusive and verifies approval before creating any file (1.051292ms)
+✔ unadmitted, mutated, missing or altered claims reject before private initialization (0.83475ms)
+✔ private initialization preserves shared outcome and generates exactly two original ADMIN actors (205.945375ms)
+✔ copy pin mismatch and cancellation fail without generating credentials (1.353375ms)
+✔ partial acquisition preserves intent and failure metadata without private content (0.537875ms)
+✔ actor provisioning issues one original two-actor SQL transaction and no browser or HTTP operation (0.496166ms)
+✔ private cleanup refuses changed identity, type, mode or bytes and preserves retained evidence (1.11075ms)
+✔ initializer has no unreachable side-task or human-ready dependency (2.910791ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 290.498209

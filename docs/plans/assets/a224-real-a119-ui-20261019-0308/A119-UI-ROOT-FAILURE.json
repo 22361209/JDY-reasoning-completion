@@ -1,0 +1,110 @@
+{
+  "schema": "A224_REAL_RUNTIME_FAILED_RETAINED_V1",
+  "ordinal": 105,
+  "task": "A119_UI",
+  "reviewer": "root",
+  "accepted": false,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "outcome": "BACKEND_STARTUP_CONFIGURATION_FAILED_RETAINED",
+  "businessAccepted": false,
+  "originalBusinessExecuted": false,
+  "actualAgentLogins": 0,
+  "actualHumanLogins": 0,
+  "nativeCleanupAttempted": false,
+  "resourceCleanupAccepted": false,
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "completedAt": "2026-10-18T19:46:30.183242+00:00",
+  "baseCommit": "5c3451be39e193d92d0ca8965433b2c25411f93b",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/SOURCE-FREEZE.json",
+    "sha256": "cb5c4e721a6583c728b3205474289861dd48769395685360c1fd2bbb08bf7b64",
+    "size": 559066
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/PROPOSAL.json",
+    "sha256": "57967b30ae7ae098ea7a856554f1c2df0afa1977d4e352266533123300a7c585",
+    "size": 2172
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/APPROVAL.json",
+    "sha256": "4ea53c9014d2f4c5456e1e91d30c1730f1084f8dca18e8da109f20db57a4ab0e",
+    "size": 2360
+  },
+  "actualExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/actual-execution.json",
+    "sha256": "df7bbb23b4a8d34d37aefc996e755c9b3b423771c182d0c6a949ac6850b74976",
+    "size": 2012
+  },
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/actual/a119-ui-02a626b321de4470bc8be14029a14be3/result.json",
+    "sha256": "2e4f194baeae12fa329e9ccc0593e25d3d5fd58de48261008c2fc9438a7bdc26",
+    "size": 1722
+  },
+  "journalProjection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/journal-diagnostic-public.json",
+    "sha256": "59a7555281dc2b5321454232d06d90bfc6a4e1c22e2d7d73a076b03c48d12b0c",
+    "size": 18805
+  },
+  "backendCategoryProjection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-start-diagnostic.json",
+    "sha256": "7478aa172766218f8d4db8a9f160263032f41bd2d1979babc2010642bde168cd",
+    "size": 2068
+  },
+  "exactPropertyMarker": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-property-diagnostic.json",
+    "sha256": "472dbbaec6c8672e74bf579e4f00a80920e6107e663f47c07504ad9e7a63358b",
+    "size": 680
+  },
+  "configurationGap": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/configuration-gap.json",
+    "sha256": "140b2541de7b33591e1865d78da754fea6810db2cc8fe44034d86bcd272ee064",
+    "size": 3066
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/postflight-protection.json",
+    "sha256": "3290aab605cf49967567370ac89e52aa37baa85d37c2ca4ce014b3bf345248d7",
+    "size": 4766
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/CODE-REVIEW.json",
+    "sha256": "e84211476aaa99b24268ac6ce6e941516f9e90aad9ad90bb1ac7c45f165eb40f",
+    "size": 13810
+  },
+  "codeReviewVersionHistory": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/code-review-version-note.json",
+    "sha256": "ae7b2812bceff87ac9641b48bacaad84793f61b45bbe03dbc83a95acc16070ae",
+    "size": 715
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/ACTUAL-REVIEW.json",
+    "sha256": "5e4984cf88781fbb45f2041eb812a47b7d62a1d3d0dd9d8f383b5ef8116844f9",
+    "size": 16177
+  },
+  "actualRunCount": 1,
+  "automaticRetry": false,
+  "fullRuns": 0,
+  "originalBusinessSourcesModified": false,
+  "retainedResources": {
+    "containers": 3,
+    "volumes": 2,
+    "nonInternalNetworks": 1
+  },
+  "otherJavaRetainedResources": {
+    "containers": 2,
+    "volumes": 2,
+    "internalNetworks": 1
+  },
+  "privateFailureArtifactsRetained": true,
+  "privateCredentialFilesRemoved": false,
+  "rawPrivateContentExported": false,
+  "a153EligibleReceipt": false,
+  "a224Closed": false,
+  "limits": [
+    "Original business and authentication were not entered;50 new adapter contracts and16 diagnostic fake contracts do not constitute business acceptance.",
+    "The stopped backend log matches the exact redisConnectTimeout constructor refusal; static generated properties omit12 required fields. Fixing this first failure does not prove later startup or business success.",
+    "Journal recorded substrate and backend creation/start, then retention. Later stopped exit1 observation does not reclassify the original failed closure.",
+    "Three owned containers, two volumes, one network and two secret files are retained. No native cleanup was attempted.",
+    "The final code review supplements root preflight evidence on identical frozen source; both version digests are preserved in the public history note."
+  ]
+}

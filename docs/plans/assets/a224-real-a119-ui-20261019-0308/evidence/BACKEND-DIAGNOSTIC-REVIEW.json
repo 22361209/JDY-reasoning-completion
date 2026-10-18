@@ -1,0 +1,89 @@
+{
+  "schema": "A119_BACKEND_DIAGNOSTIC_INDEPENDENT_REVIEW_V1",
+  "reviewedAt": "2026-10-18T19:38:56.979042+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A119_UI",
+  "ordinal": 105,
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "decision": "APPROVED_FOR_ONE_ROOT_EXECUTION_OF_FIXED_READONLY_PROJECTION",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "openFindings": [],
+  "permissionBoundary": "Root may execute this exact reviewed helper once for public failure diagnosis under existing authorization. Reviewer did not execute it. This is not approval for backend restart, login, business rerun, resource mutation or cleanup.",
+  "pins": {
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/backend-start-projection.py",
+      "sha256": "5881cd178095ef9847aa8c5c5456a8ad9656909449832b6c7e60cadcfa7e56fd",
+      "bytes": 3835
+    },
+    "test": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/test_backend_start_projection.py",
+      "sha256": "ae62c3b25cdede6728c42f9f8ea6f7eb51a574c28eb142b37cc01ca955f70758",
+      "bytes": 1444
+    },
+    "sourceEvidence": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-diagnostic-source.json",
+      "sha256": "6ed2da392ad11579b0df8acf852c93fc4c2719ad7f560046982f48c9da5950d2",
+      "bytes": 1043
+    },
+    "firstFakeStdout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-diagnostic-contracts-first.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "firstFakeStderr": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-diagnostic-contracts-first.stderr",
+      "sha256": "e6ec182765cd965f2837d8eeaef5a64af48a104f245cd1a0b7281559194c57c1",
+      "bytes": 102
+    },
+    "priorPublicBackendObservation": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-state-observation.json",
+      "sha256": "28b9a7033551339748a82a54cb2197875c01d1eaf10575e8ec60c05d13fa4ab7",
+      "bytes": 526
+    },
+    "failedPublicResult": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/actual/a119-ui-02a626b321de4470bc8be14029a14be3/result.json",
+      "sha256": "2e4f194baeae12fa329e9ccc0593e25d3d5fd58de48261008c2fc9438a7bdc26",
+      "bytes": 1722
+    }
+  },
+  "fixedTarget": {
+    "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+    "socket": "unix:///Users/linzhenyue/.docker/run/docker.sock",
+    "containerId": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+    "name": "/a224-a119_ui-02a626b321de4470bc8be14029a14be3-a119-ui",
+    "image": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+    "startedAt": "2026-10-18T19:33:35.036600254Z",
+    "requiredRunning": false,
+    "requiredExitCode": 1
+  },
+  "verified": [
+    "Fixed absolute Docker executable, fixed socket/daemon and complete known container ID. The helper accepts no dynamic target or CLI options.",
+    "Exactly five native calls: info, inspect of selected public fields, logs for exact CID, info, inspect. Both observations must satisfy fixed ID/name/image/start/running=false/exit1 and be equal including finishedAt.",
+    "No exec, start, restart, attach, auth, probe, stop, kill, rm, network/volume action or private filesystem journal/config/credential read.",
+    "Log stdout/stderr stay in local process memory. Projection exports only SHA256, total bytes, counts of fixed literal categories and a fixed SQLState allowlist; no matching excerpt, unknown message, raw stderr or traceback is published.",
+    "Any helper exception exits with fixed A119_BACKEND_DIAGNOSTIC_REFUSED. Public result file uses exclusive creation, preserving prior diagnostics.",
+    "Four recorded new fake contracts passed; they cover fixed projection, canary nonexport, type/size rejection and identity mismatch. Reviewer inspected source/evidence without rerunning tests."
+  ],
+  "executionConstraints": [
+    "Recheck the helper source SHA immediately before execution and use the pinned interpreter without optimization (-B -S, no -O or PYTHONOPTIMIZE), so assert gates remain active. Use the existing minimal execution environment.",
+    "One execution only; no automatic retry, added diagnostic command or caller-provided alternate container.",
+    "Return only the fixed public output JSON and fixed execution status to the model; do not display Docker log stdout/stderr or exception objects."
+  ],
+  "evidenceLimits": [
+    "The 4 MiB size check occurs after subprocess capture. Each subprocess has a 15-second timeout; capture itself is not streaming-byte-capped. The reviewed scope is this already stopped, fixed short-lived backend, not an arbitrary log source.",
+    "Literal counts and whitelisted SQLState matches can indicate categories but do not by themselves establish a complete root cause. REQUIRED_PASSWORD_RESET_SECRET matches the broad literal password-reset and does not prove a missing secret.",
+    "Before/after stopped exit1 identity does not prove original launch readiness, application success, native owner acquisition or cleanup authority.",
+    "The public failed result remains body=null, operatorOutcome=null, no screenshots, backendClosed=false, nativeCleanupAttempted=false, retainRequired=true. This diagnosis must not overwrite that outcome.",
+    "CODE-REVIEW.json is unchanged. No whole ordinal105 or A224 completion is accepted by this diagnostic review."
+  ],
+  "reviewerActions": {
+    "testsRun": 0,
+    "actualDockerOrApiCalls": 0,
+    "actualLogReads": 0,
+    "actualPrivateFileReads": 0,
+    "repositoryWrites": 0,
+    "reviewFilesWritten": 1
+  }
+}

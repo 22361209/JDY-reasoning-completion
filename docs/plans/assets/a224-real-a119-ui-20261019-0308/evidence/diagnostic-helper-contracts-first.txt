@@ -1,0 +1,14 @@
+test_canary_filtered_and_exact_file_pins_and_full_ids (__main__.ProjectionContracts.test_canary_filtered_and_exact_file_pins_and_full_ids) ... ok
+test_cli_never_exposes_raw_error_or_argument (__main__.ProjectionContracts.test_cli_never_exposes_raw_error_or_argument) ... ok
+test_error_allowlist_and_sticky_unknown_pending (__main__.ProjectionContracts.test_error_allowlist_and_sticky_unknown_pending) ... ok
+test_exact_thirty_files_and_size_limit (__main__.ProjectionContracts.test_exact_thirty_files_and_size_limit) ... ok
+test_json_rejects_duplicates_nonfinite_invalid_and_nonobject (__main__.ProjectionContracts.test_json_rejects_duplicates_nonfinite_invalid_and_nonobject) ... ok
+test_mode_uid_and_hardlink_refused (__main__.ProjectionContracts.test_mode_uid_and_hardlink_refused) ... ok
+test_path_constant_and_wrong_path_before_io (__main__.ProjectionContracts.test_path_constant_and_wrong_path_before_io) ... ok
+test_read_only_flags_and_mid_read_change_refused (__main__.ProjectionContracts.test_read_only_flags_and_mid_read_change_refused) ... ok
+test_symlink_file_directory_and_ancestor_refused (__main__.ProjectionContracts.test_symlink_file_directory_and_ancestor_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.139s
+
+OK

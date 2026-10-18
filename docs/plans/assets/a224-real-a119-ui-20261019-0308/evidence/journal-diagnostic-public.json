@@ -1,0 +1,632 @@
+{
+  "kind": "A119_FROZEN_JOURNAL_PROJECTION",
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "fileCount": 30,
+  "projectionOnly": true,
+  "cleanupAuthorized": false,
+  "retryAuthorized": false,
+  "originalFailureReclassified": false,
+  "historicalUnknownPreserved": true,
+  "recordedUnknownEver": false,
+  "pendingEverObserved": true,
+  "creationAttemptedEverObserved": true,
+  "unprojectedDataPresent": true,
+  "records": [
+    {
+      "sequence": 0,
+      "file": "00000000.json",
+      "sha256": "1f326f471360ef26c70119fdde96f0a59996f476b68e7af95560c45966d4254e",
+      "bytes": 379,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "network",
+          "role": "network",
+          "creationAttempted": "NOT_RECORDED",
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": "NOT_RECORDED",
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 1,
+      "file": "00000001.json",
+      "sha256": "2ff4ed2da49f622c1129899525aa6b16dfa6a6ef55a0f8aa916a39e771fea0dc",
+      "bytes": 787,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "network",
+          "role": "network",
+          "creationAttempted": "NOT_RECORDED",
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": {
+            "closed": true,
+            "exitCode": 0,
+            "returnedID": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+          }
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": "NOT_RECORDED",
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 2,
+      "file": "00000002.json",
+      "sha256": "3bfb39af0226d655f690fcb57be520ff2f55de90e3da6fcccc7aa11bf127961d",
+      "bytes": 1201,
+      "kind": "RUNTIME_STATE",
+      "pending": [],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 3,
+      "file": "00000003.json",
+      "sha256": "97771c4bb75097c0429f703f3db801ccc71f32bd2dbf7b5fa2b75b65e2600616",
+      "bytes": 1406,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "volume",
+          "role": "pg",
+          "creationAttempted": false,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 4,
+      "file": "00000004.json",
+      "sha256": "ef055bc7e4c3379205ae1f7a19b7e041d53da5a3a2d8a7673ca5b1d1e66b9f26",
+      "bytes": 1405,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "volume",
+          "role": "pg",
+          "creationAttempted": true,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 5,
+      "file": "00000005.json",
+      "sha256": "4cc347aa5dd0f47a192a7eab0a641cfa0e86b256a8062bb3449ceeea7efbb0e0",
+      "bytes": 1781,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "volume",
+          "role": "pg",
+          "creationAttempted": true,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": {
+            "closed": true,
+            "exitCode": 0,
+            "returnedID": "OTHER_UNPROJECTED"
+          }
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 6,
+      "file": "00000006.json",
+      "sha256": "8a9fcafb8bfb72e0fd8cf07d10e65d5cd48ecdbc9e7392d239b712522cdd31d4",
+      "bytes": 1765,
+      "kind": "RUNTIME_STATE",
+      "pending": [],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 7,
+      "file": "00000007.json",
+      "sha256": "bd70ef7b8ad5a2778b03d6fd5362f6523bb048d49f699b02dfeaa152119addd3",
+      "bytes": 1976,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "volume",
+          "role": "redis",
+          "creationAttempted": false,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 8,
+      "file": "00000008.json",
+      "sha256": "95535747fe35baf504d2f9b5d207e7b7a086a97ecc65be2510dcac6d270d72fe",
+      "bytes": 1975,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "volume",
+          "role": "redis",
+          "creationAttempted": true,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 9,
+      "file": "00000009.json",
+      "sha256": "cb631205f08e6267ba54e78443bebbed97469d6d145fb885556c37dc23aa5bf8",
+      "bytes": 2357,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "volume",
+          "role": "redis",
+          "creationAttempted": true,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": {
+            "closed": true,
+            "exitCode": 0,
+            "returnedID": "OTHER_UNPROJECTED"
+          }
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 10,
+      "file": "00000010.json",
+      "sha256": "eed1ccc723739cf30e6d1eaac6d250ada50fa600e7861a933acea9a9e26d3fa4",
+      "bytes": 2345,
+      "kind": "RUNTIME_STATE",
+      "pending": [],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 11,
+      "file": "00000011.json",
+      "sha256": "296b75f060191ed14dbc639bf0f18321b79b406e6ee9b425346aa3a136e6343d",
+      "bytes": 2889,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "container",
+          "role": "pg",
+          "creationAttempted": false,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 12,
+      "file": "00000012.json",
+      "sha256": "7ce7dd3ec9d83acd7054ff355860ef26c7f305dbbb3c47d49474ca687fbb844a",
+      "bytes": 2888,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "container",
+          "role": "pg",
+          "creationAttempted": true,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 13,
+      "file": "00000013.json",
+      "sha256": "2fa19c682d74a07f77b668e6ff4be0d33f8945072e100262dbf65caf17225115",
+      "bytes": 3299,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "container",
+          "role": "pg",
+          "creationAttempted": true,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": {
+            "closed": true,
+            "exitCode": 0,
+            "returnedID": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1"
+          }
+        }
+      ],
+      "unknown": false,
+      "containers": [],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 14,
+      "file": "00000014.json",
+      "sha256": "8797c6aa7c80e4c26e5faa7867a8f09c77069be41327b054a4059d406db49705",
+      "bytes": 3542,
+      "kind": "RUNTIME_STATE",
+      "pending": [],
+      "unknown": false,
+      "containers": [
+        {
+          "role": "pg",
+          "id": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+          "running": false,
+          "paused": false,
+          "startedAt": "0001-01-01T00:00:00Z"
+        }
+      ],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 15,
+      "file": "00000015.json",
+      "sha256": "dc8669dd431f657f8c2546caa0009d9ff8cf5d8c9e64feed4023480e5801450d",
+      "bytes": 4097,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "container",
+          "role": "redis",
+          "creationAttempted": false,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [
+        {
+          "role": "pg",
+          "id": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+          "running": false,
+          "paused": false,
+          "startedAt": "0001-01-01T00:00:00Z"
+        }
+      ],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 16,
+      "file": "00000016.json",
+      "sha256": "ff6fb0837aa5158bc1dadc0457d8ba8729b7f67509a5c62c1cf1d8392b4bc932",
+      "bytes": 4096,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "container",
+          "role": "redis",
+          "creationAttempted": true,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": "NOT_RECORDED"
+        }
+      ],
+      "unknown": false,
+      "containers": [
+        {
+          "role": "pg",
+          "id": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+          "running": false,
+          "paused": false,
+          "startedAt": "0001-01-01T00:00:00Z"
+        }
+      ],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 17,
+      "file": "00000017.json",
+      "sha256": "b18909e1f725a42f541a9308e61a05d71f33131fef0649510db1a3b22d2e7f52",
+      "bytes": 4507,
+      "kind": "RUNTIME_STATE",
+      "pending": [
+        {
+          "kind": "container",
+          "role": "redis",
+          "creationAttempted": true,
+          "verificationFailure": "NOT_RECORDED",
+          "createReceipt": {
+            "closed": true,
+            "exitCode": 0,
+            "returnedID": "206db98752433f4e1eacf7b49cd5cfd5acba77157f564ec43a5434412a269ecf"
+          }
+        }
+      ],
+      "unknown": false,
+      "containers": [
+        {
+          "role": "pg",
+          "id": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+          "running": false,
+          "paused": false,
+          "startedAt": "0001-01-01T00:00:00Z"
+        }
+      ],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 18,
+      "file": "00000018.json",
+      "sha256": "7e90cd9bf0bbbbe9b7b404a45b44a450d8d8dc8045354ef7e0095ca5f4e7c378",
+      "bytes": 4814,
+      "kind": "RUNTIME_STATE",
+      "pending": [],
+      "unknown": false,
+      "containers": [
+        {
+          "role": "pg",
+          "id": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+          "running": false,
+          "paused": false,
+          "startedAt": "0001-01-01T00:00:00Z"
+        },
+        {
+          "role": "redis",
+          "id": "206db98752433f4e1eacf7b49cd5cfd5acba77157f564ec43a5434412a269ecf",
+          "running": false,
+          "paused": false,
+          "startedAt": "0001-01-01T00:00:00Z"
+        }
+      ],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 19,
+      "file": "00000019.json",
+      "sha256": "95159e9188e02a3c77ca8813a3e08a1e8c3318d99f2217d1a6815eab02819bb6",
+      "bytes": 4960,
+      "kind": "RUNTIME_STATE",
+      "pending": [],
+      "unknown": false,
+      "containers": [
+        {
+          "role": "pg",
+          "id": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+          "running": true,
+          "paused": false,
+          "startedAt": "2026-10-18T19:33:32.265046086Z"
+        },
+        {
+          "role": "redis",
+          "id": "206db98752433f4e1eacf7b49cd5cfd5acba77157f564ec43a5434412a269ecf",
+          "running": true,
+          "paused": false,
+          "startedAt": "2026-10-18T19:33:32.536354836Z"
+        }
+      ],
+      "network": {
+        "role": "network",
+        "id": "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a"
+      },
+      "verificationFailure": "NOT_RECORDED"
+    },
+    {
+      "sequence": 20,
+      "file": "00000020.json",
+      "sha256": "c7aa1b6c003f304b88ca8bd6f238733b3dc1314d672a2c5074e2349f12788b66",
+      "bytes": 85,
+      "kind": "ASSEMBLY_SUBSTRATE_READY",
+      "role": "pg",
+      "state": "WAITING",
+      "code": "NOT_RECORDED"
+    },
+    {
+      "sequence": 21,
+      "file": "00000021.json",
+      "sha256": "dfab80d0d3005a0a8b9d37b05beb05a8bacfb8321391eb3fa00ed1d2f94c259d",
+      "bytes": 497,
+      "kind": "ASSEMBLY_SUBSTRATE_READY",
+      "startedAt": "2026-10-18T19:33:32.265046086Z",
+      "role": "pg",
+      "state": "READY",
+      "code": "NOT_RECORDED",
+      "resource": {
+        "role": "pg",
+        "id": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+        "startedAt": "2026-10-18T19:33:32.265046086Z"
+      }
+    },
+    {
+      "sequence": 22,
+      "file": "00000022.json",
+      "sha256": "d95cd114b163d327f8408a45e344cfe79cee650899ac06955d27d8af2333e198",
+      "bytes": 88,
+      "kind": "ASSEMBLY_SUBSTRATE_READY",
+      "role": "redis",
+      "state": "WAITING",
+      "code": "NOT_RECORDED"
+    },
+    {
+      "sequence": 23,
+      "file": "00000023.json",
+      "sha256": "69119309731fb2cdd5780aab513d3e62b10577d6657e3689c4836794231348b2",
+      "bytes": 198,
+      "kind": "ASSEMBLY_SUBSTRATE_READY",
+      "startedAt": "2026-10-18T19:33:32.536354836Z",
+      "role": "redis",
+      "state": "READY",
+      "code": "NOT_RECORDED",
+      "resource": {
+        "role": "redis",
+        "id": "206db98752433f4e1eacf7b49cd5cfd5acba77157f564ec43a5434412a269ecf",
+        "startedAt": "2026-10-18T19:33:32.536354836Z"
+      }
+    },
+    {
+      "sequence": 24,
+      "file": "00000024.json",
+      "sha256": "9d60985038fa3dae78da83301b20415222e13d94cf17b60461ea86587433c436",
+      "bytes": 55,
+      "kind": "pending-backend-container",
+      "phase": "a119-ui"
+    },
+    {
+      "sequence": 25,
+      "file": "00000025.json",
+      "sha256": "74ec6c3a5b897fbdb15ae4b29c7f4c08f9be022fb2ed8c91279f0e314c634996",
+      "bytes": 163,
+      "kind": "pending-backend-container",
+      "creationAttempted": true,
+      "phase": "a119-ui"
+    },
+    {
+      "sequence": 26,
+      "file": "00000026.json",
+      "sha256": "59708a16f2a902f4067138fcd613fc3c4b99dd35dda6f3bf4eabaf619217bafd",
+      "bytes": 281,
+      "kind": "backend-create-receipt",
+      "allocationPending": true,
+      "phase": "a119-ui",
+      "createReceipt": {
+        "closed": true,
+        "exitCode": 0,
+        "returnedID": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228"
+      }
+    },
+    {
+      "sequence": 27,
+      "file": "00000027.json",
+      "sha256": "02e806fc2f57b6536ac7249aac221b3ae7e95cf9500041e7a61e774e9d5e9510",
+      "bytes": 2605,
+      "kind": "backend-created",
+      "allocationPending": true,
+      "phase": "a119-ui",
+      "createReceipt": {
+        "closed": true,
+        "exitCode": 0,
+        "returnedID": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228"
+      },
+      "resource": {
+        "role": "backend",
+        "id": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+        "running": false,
+        "paused": false,
+        "startedAt": "0001-01-01T00:00:00Z"
+      },
+      "id": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228"
+    },
+    {
+      "sequence": 28,
+      "file": "00000028.json",
+      "sha256": "9608b5a4a7605fde923be141c118d610946b2dcf3bc68e66c0b2cb598c53946a",
+      "bytes": 2377,
+      "kind": "backend-started",
+      "resource": {
+        "role": "backend",
+        "id": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+        "running": true,
+        "paused": false,
+        "startedAt": "2026-10-18T19:33:35.036600254Z"
+      }
+    },
+    {
+      "sequence": 29,
+      "file": "00000029.json",
+      "sha256": "761ffd6f58741050592db1faf7d02f24e212aa2978e5a10478d6bdb4bfb027fe",
+      "bytes": 145,
+      "kind": "A119_SUBSTRATE_RETAINED",
+      "retentionRecorded": true,
+      "reason": "BUSINESS_OR_CLOSURE_NOT_PROVEN"
+    }
+  ]
+}

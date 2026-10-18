@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-10-18T19:22:29.773751+00:00",
+  "finishedAt": "2026-10-18T19:22:30.109876+00:00",
+  "command": [
+    "node",
+    "--test",
+    "tools/a224-real-a119-ui/tests/initializer-a119-contracts.mjs"
+  ],
+  "exitCode": 0,
+  "mode": "OFFLINE_MEMORY_FS_ONLY",
+  "realResourcesCreated": 0,
+  "actualLogins": 0,
+  "fullRuns": 0,
+  "commits": 0,
+  "tap": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/initializer-contracts-first.tap"
+}

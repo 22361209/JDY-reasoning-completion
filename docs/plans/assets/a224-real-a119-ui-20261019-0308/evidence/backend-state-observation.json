@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-10-18T19:35:25.170500+00:00",
+  "observation": "root direct Docker inspect fixed public fields",
+  "id": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+  "running": false,
+  "exitCode": 1,
+  "oomKilled": false,
+  "startedAt": "2026-10-18T19:33:35.036600254Z",
+  "finishedAt": "2026-10-18T19:33:40.292624965Z",
+  "user": "501",
+  "image": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+  "rawConfigEnvRead": false,
+  "noCleanupAuthorityInferred": true
+}

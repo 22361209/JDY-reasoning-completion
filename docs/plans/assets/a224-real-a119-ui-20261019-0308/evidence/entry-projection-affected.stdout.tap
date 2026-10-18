@@ -1,0 +1,10 @@
+✔ client failure still closes backend and proxy but never deletes substrate (0.55775ms)
+✔ entry error projection refuses private text and never executes a code getter (0.124708ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.383417

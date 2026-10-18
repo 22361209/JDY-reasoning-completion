@@ -1,0 +1,56 @@
+{
+  "createdAt": "2026-10-18T19:37:50.918188+00:00",
+  "reviewer": "a105_preflight_readonly",
+  "task": "A105",
+  "readOnly": true,
+  "actualRuns": 0,
+  "accepted": false,
+  "findings": [
+    "Keep one ADMIN login, wrong VOID401 / original normal VOID200 / downstream-linked VOID409 and one normal logout.",
+    "Original observer beforeimage SQL and request-started entry are fsynced before route.continue; preserve exact105-table CAS.",
+    "First restore gate is leaf492 -> recovery293-295, before fence and restore SQL; propagate new shared unknown/cancellation here.",
+    "A119 accepted runtime lacks observeHumanRequest; retain A105 original exact observer and merge reviewed Codex auth/logout/close behavior, not wholesale replacement.",
+    "A105 observer SQL is BEGIN REPEATABLE READ READ ONLY ... COMMIT while active=1. Exact frozen read-only observer must be allowed through HTTP pending; restore/write remain blocked.",
+    "Negative401/409 form submission helper follows armed observer and DOM readiness; normal VOID hook follows product dialog open. Bind assertion ID and exact owned bill/actor.",
+    "A105 one admin credential and15275/18275/54275/63275 scope differ from A119 dualcase helper.",
+    "Original17 product static source pins exist and match; no source closure gap."
+  ],
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-owner.mjs",
+      "sha256": "7a3676811dfb1b47cb73d125c536fd87271f5d85cd5f808f7ed81e1af04ab1f7"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-native-driver.mjs",
+      "sha256": "902d57cbeb493ec312198311d7cbb047e09811ff028b6357f18951fa4374bd37"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-human-void.mjs",
+      "sha256": "938089099713078aba0d22b1f563afd5885b15977b00ff5f20efecc9cd14102a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "990622de67b227f2c62fc996f35bd3ffceedc5d1d5b2f37f4228221aa91d8018"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9ff03fde204e8d1d9b37ecce0d5445934e0ac5226ee413bb1f5025f39c40305a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/RUNTIME-PINS.json",
+      "sha256": "81c4617a7ffd8c51c474b4ea4f94d82ee5965cb4c998bb56c5764190734981d8"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/evidence/A105-REVIEWED-TABLES.json",
+      "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394"
+    }
+  ]
+}

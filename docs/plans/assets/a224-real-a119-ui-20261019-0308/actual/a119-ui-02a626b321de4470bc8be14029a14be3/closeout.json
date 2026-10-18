@@ -1,0 +1,30 @@
+{
+  "clientsClosed": false,
+  "backendClosed": false,
+  "proxyClosed": true,
+  "nativeCleanupAttempted": false,
+  "nativeCleanupCompleted": false,
+  "nativeCleanupReceiptPublished": false,
+  "cleanup": null,
+  "errors": [
+    {
+      "phase": "clients",
+      "code": "A119_ENTRY_OPERATION_FAILED"
+    },
+    {
+      "phase": "backend",
+      "code": "A119_ENTRY_OPERATION_FAILED"
+    }
+  ],
+  "sharedOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": true,
+    "receiptUnknown": false,
+    "retainRequired": true
+  },
+  "retentionRequired": true,
+  "retentionRecorded": true
+}

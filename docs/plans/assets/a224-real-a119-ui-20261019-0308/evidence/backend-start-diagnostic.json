@@ -1,0 +1,57 @@
+{
+  "schema": "A119_FIXED_BACKEND_LOG_PROJECTION_V1",
+  "observedAt": "2026-10-18T19:39:21.706296+00:00",
+  "before": {
+    "id": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+    "name": "/a224-a119_ui-02a626b321de4470bc8be14029a14be3-a119-ui",
+    "image": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+    "running": false,
+    "exitCode": 1,
+    "startedAt": "2026-10-18T19:33:35.036600254Z",
+    "finishedAt": "2026-10-18T19:33:40.292624965Z"
+  },
+  "after": {
+    "id": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+    "name": "/a224-a119_ui-02a626b321de4470bc8be14029a14be3-a119-ui",
+    "image": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+    "running": false,
+    "exitCode": 1,
+    "startedAt": "2026-10-18T19:33:35.036600254Z",
+    "finishedAt": "2026-10-18T19:33:40.292624965Z"
+  },
+  "projection": {
+    "logSha256": "af8eec71aad6bc28ff7c6b18adad4ca6297e969daea220197d35cfcc6b9ab2ed",
+    "logBytes": 42171,
+    "matches": {
+      "SPRING_STARTUP_FAILED": 0,
+      "FLYWAY_MIGRATION_FAILED": 0,
+      "DATABASE_AUTH_FAILED": 0,
+      "DATABASE_CONNECTION_REFUSED": 0,
+      "DATASOURCE_URL_MISSING": 0,
+      "JAR_ACCESS_FAILED": 0,
+      "PERMISSION_DENIED": 0,
+      "CONFIG_BINDING_FAILED": 0,
+      "PORT_IN_USE": 0,
+      "UNRESOLVED_PROPERTY": 0,
+      "TEMP_DIR_FAILED": 0,
+      "BEAN_CREATION_EXCEPTION": 0,
+      "UNSATISFIED_DEPENDENCY": 1,
+      "POSTGRES_EXCEPTION": 0,
+      "FLYWAY_VALIDATE_EXCEPTION": 0,
+      "ILLEGAL_STATE_EXCEPTION": 0,
+      "ILLEGAL_ARGUMENT_EXCEPTION": 1,
+      "FILE_NOT_FOUND_EXCEPTION": 0,
+      "ACCESS_DENIED_EXCEPTION": 0,
+      "CONFIG_IMPORT_CHECK": 0,
+      "REQUIRED_PASSWORD_RESET_SECRET": 3
+    },
+    "sqlStates": [],
+    "matchedTextExported": false,
+    "unknownMessagesExported": false
+  },
+  "readOnly": true,
+  "logContentReadByModel": false,
+  "originalFailurePreserved": true,
+  "newBackendStarts": 0,
+  "helperSha256": "5881cd178095ef9847aa8c5c5456a8ad9656909449832b6c7e60cadcfa7e56fd"
+}

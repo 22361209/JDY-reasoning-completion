@@ -1,0 +1,13 @@
+{
+  "task": "A119_UI_CODEX_ORIGINAL_ACCEPTANCE",
+  "ordinal": 105,
+  "startedAt": "2026-10-18T19:09:11.333464+00:00",
+  "baseCommit": "5c3451be39e193d92d0ca8965433b2c25411f93b",
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "goalTokens": 15000000,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "goalCumulativeAtActivation": 5185044
+}

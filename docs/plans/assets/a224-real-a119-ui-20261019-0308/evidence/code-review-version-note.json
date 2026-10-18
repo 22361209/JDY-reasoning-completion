@@ -1,0 +1,11 @@
+{
+  "recordedAt": "2026-10-18T19:38:27.772248+00:00",
+  "initialCodeReviewSha256": "56e4ce13bd94a20274af342331b2716a1e3c904e18bf239c0c69a5322483a0ad",
+  "supplementedCodeReviewSha256": "e84211476aaa99b24268ac6ce6e941516f9e90aad9ad90bb1ac7c45f165eb40f",
+  "source": "independent reviewer reported both version digests",
+  "sameSourceFreezeSha256": "cb5c4e721a6583c728b3205474289861dd48769395685360c1fd2bbb08bf7b64",
+  "initialOpenP1": 0,
+  "initialOpenP2": 0,
+  "supplement": "Added root completed preflight-protection evidence; unchanged source review and bindings. Supplement arrived during actual launcher startup; actual-execution pins supplemented report at finish.",
+  "initialVersionNotReconstructed": true
+}

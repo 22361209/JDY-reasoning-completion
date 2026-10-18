@@ -1,0 +1,13 @@
+✔ real runtime rejected logout makes close false and hook retains before return (8.292542ms)
+✔ runtime errors and malformed closure cannot become clientsClosed through browser disconnect (0.173209ms)
+✔ direct context failure remains failed even after runtime and browser closure (0.086875ms)
+✔ outcome hook failure produces a final failed receipt and no closure retry (0.067166ms)
+✔ close error projection rejects arbitrary uppercase code and never executes getters (0.081709ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.396459

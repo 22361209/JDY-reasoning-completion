@@ -1,0 +1,74 @@
+{
+  "schema": "A119_PROPERTY_DIAGNOSTIC_INDEPENDENT_REVIEW_V1",
+  "reviewedAt": "2026-10-18T19:42:34.034004+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A119_UI",
+  "ordinal": 105,
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "decision": "APPROVED_FOR_ONE_ROOT_EXECUTION_OF_FIXED_READONLY_PROPERTY_PROJECTION",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "openFindings": [],
+  "pins": {
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/backend-property-projection.py",
+      "sha256": "7deb8c50c4599c6fda0bd67903c209aa93b1934ced12e8baaae6b7b24a3990c4",
+      "bytes": 1744
+    },
+    "test": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/test_backend_property_projection.py",
+      "sha256": "227ef93a8033c44ed0c245344626b511713fe620a73cbce69295280979e53aa7",
+      "bytes": 921
+    },
+    "baseHelper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/backend-start-projection.py",
+      "sha256": "5881cd178095ef9847aa8c5c5456a8ad9656909449832b6c7e60cadcfa7e56fd",
+      "bytes": 3835
+    },
+    "baseHelperReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/BACKEND-DIAGNOSTIC-REVIEW.json",
+      "sha256": "07752049dd270e28d7a62c4482df9efc0bb85531efedf6c57c19e3ce9a71573d",
+      "bytes": 5981
+    },
+    "priorPublicLogProjection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-start-diagnostic.json",
+      "sha256": "7478aa172766218f8d4db8a9f160263032f41bd2d1979babc2010642bde168cd",
+      "bytes": 2068
+    },
+    "firstFakeContractOutput": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/backend-property-contracts-first.stderr",
+      "sha256": "921b60a7fd52e978fbb551cacd29df2d6708879400278e1fcc70fceeb0c6f8e0",
+      "bytes": 101
+    }
+  },
+  "verified": [
+    "New helper verifies the SHA of the previously reviewed backend helper before importing it. Import does not invoke the base main.",
+    "It uses the same fixed daemon/socket/complete CID/name/image/start identity and stopped exit1 requirements before and after one log read. There are exactly five info/inspect/logs calls; no mutation or business operation.",
+    "The combined log stdout/stderr bytes must exactly match the first public log SHA af8eec71aad6bc28ff7c6b18adad4ca6297e969daea220197d35cfcc6b9ab2ed before any marker result is published.",
+    "classify exports only counts for the two fixed literals PasswordResetRequestProperties and redisConnectTimeout 必须大于 0. No excerpts, arbitrary matching terms, unknown text or log bodies are exported.",
+    "Final output has a fixed schema, SHA/byte count, exact CID and fixed booleans; exclusive file creation prevents replacing prior evidence. Any exception has a fixed public refusal message.",
+    "The three recorded new fake contracts pass fixed-literal recognition, private-canary nonexport and type/size rejection. Reviewer did not run them."
+  ],
+  "executionConstraints": [
+    "Root may execute this exact helper once under existing diagnostic authorization, with source SHA rechecked.",
+    "Use pinned Python -B -S and minimal environment without -O/PYTHONOPTIMIZE so all assertion guards execute.",
+    "Publish only the fixed new public JSON and bounded execution metadata; no raw logs/exception content.",
+    "No restart, auth, business rerun, cleanup or automatic diagnostic retry."
+  ],
+  "limits": [
+    "The marker projection has not yet been executed. This review does not assert marker presence or establish the full backend root cause.",
+    "Even positive markers would establish these literals in the exact prior failed-run log; any conclusion about the complete required configuration set needs the separate source analysis.",
+    "The base helper size limit remains post-capture with a15-second per-command timeout; this scope is the exact already stopped backend and known42171-byte prior log.",
+    "Prior failure, resource retention, CODE-REVIEW and other diagnostic reviews are unchanged. BusinessAccepted and resourceCleanupAccepted remain false."
+  ],
+  "reviewerActions": {
+    "actualHelperExecutions": 0,
+    "actualDockerApiCalls": 0,
+    "actualPrivateLogFileReads": 0,
+    "testsRun": 0,
+    "repositoryWrites": 0,
+    "priorReviewWrites": 0,
+    "newReviewFilesWritten": 1
+  }
+}

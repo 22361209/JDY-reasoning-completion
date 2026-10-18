@@ -1,0 +1,48 @@
+{
+  "createdAt": "2026-10-18T19:38:27.771284+00:00",
+  "reviewer": "a135_preflight_readonly",
+  "task": "A135",
+  "readOnly": true,
+  "actualRuns": 0,
+  "accepted": false,
+  "findings": [
+    "Twelve original script pins remain unchanged; reuse accepted DOM/browser runtime bytes.",
+    "Three credential text blocks at runDir-credentials/login-credentials.txt, four fixed lanes ADMIN_API -> WAREHOUSE_API -> FINANCE_API -> WAREHOUSE_UI. Do not reuse A119 dualcase JSON parser or fixed ports.",
+    "Keep original openUi initially anonymous for public-login PNG,22 original assertions,two1366x768 PNGs,and historical167responses/3guards.",
+    "First closeNative is prepared473 before ok computation476; propagate primary assertion error and shared unknown/pending/cancel/close failures before473.",
+    "Strict sessions adapter alone lacks logout singleflight; provider must memoize percontext logout, preserve UI page through447 anonymous assertion, never fallback/retry failed UI logout.",
+    "Expose exact SQL actor IDs to scoped helper/provider; session only proves username/role/tenant, UUID source is OWNER_SQL_PIN.",
+    "Later WAREHOUSE_UI replaces earlier WAREHOUSE_API session under real single-session policy; do not require old API handle still authenticated before original normal logout.",
+    "Preserve old proxy exact path allowlist; general A119 owned-frontend replacement would widen scope."
+  ],
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+      "sha256": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+      "sha256": "14133d46a9c1a699d6db636fd930811524c3d29434a5f90fcb0b3f0b96b71f1e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+      "sha256": "078978e68460951ea3d53b61c7360998b1bd260580a136b80718e864b4972641"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+      "sha256": "95386ffc58e39a9345b9bb48bc48bd19cf6377a8d83b9f8757bc48e2a30c715e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-manual-provider.mjs",
+      "sha256": "00672704991ca1de39168e31df7f17e6230774e6ece3a0b2414ad3bc47dc53a2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-native-bridge.mjs",
+      "sha256": "d0ed331826b14e0c62b980865ae5b18de3c15b762fc8b9ed99e8b68530c41d8f"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/local-runtime.mjs",
+      "sha256": "fe0a33fd4931a2a63ae9b43a3253d4b81abb90c0d15c20bdea13a2ae75efc22e"
+    }
+  ]
+}

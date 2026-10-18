@@ -1,0 +1,55 @@
+{
+  "recordedAt": "2026-10-18T19:40:07.751108+00:00",
+  "files": [
+    {
+      "path": "tools/a224-real-a119-ui/diagnostics/journal-projection.py",
+      "sha256": "b2c2beabfa1b1c30f30d9e0384333deab142b9b63536f301c0bd3cb93c577c5b",
+      "bytes": 15201
+    },
+    {
+      "path": "tools/a224-real-a119-ui/diagnostics/test_journal_projection.py",
+      "sha256": "06adcb6cdaf4416205ada304b7c3947a75f51b935119e9227ad590c98f4355e8",
+      "bytes": 13864
+    }
+  ],
+  "contracts": {
+    "firstRun": true,
+    "total": 9,
+    "pass": 9,
+    "fail": 0,
+    "realJournalRead": false,
+    "realProjectionExecuted": false
+  },
+  "executionInterface": [
+    "python3",
+    "tools/a224-real-a119-ui/diagnostics/journal-projection.py",
+    "--project-frozen-journal"
+  ],
+  "inputBoundary": {
+    "fixedRunId": "02a626b321de4470bc8be14029a14be3",
+    "fixedFiles": "00000000.json through 00000029.json only",
+    "maxFileBytes": 1048576,
+    "fileMode": "0600",
+    "directoryModes": "run and journal 0700",
+    "sameUid": true,
+    "noSymlinksAtAnyLevel": true,
+    "fileNlink": 1,
+    "readFlags": "O_RDONLY|O_NOFOLLOW|O_CLOEXEC",
+    "stableMetadataAndInventoryRequired": true
+  },
+  "outputBoundary": {
+    "finiteEnumsOnly": true,
+    "containerNetworkIds": "64 lowercase hex only",
+    "timestamps": "strict UTC format only",
+    "errors": "fixed allowlist or OTHER_UNPROJECTED",
+    "credentialsConfigsSqlSessionsRawErrors": "never copied",
+    "filePins": "sha256 and bytes",
+    "historicalUnknown": "OR accumulated; no false-clearing by later events",
+    "cleanupAuthorized": false,
+    "retryAuthorized": false,
+    "originalFailureReclassified": false
+  },
+  "actualDiagnosis": "NOT_RUN; parent and independent review required before actual projection",
+  "stageModified": false,
+  "dockerOrApiCalls": 0
+}

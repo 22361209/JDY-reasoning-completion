@@ -1,0 +1,28 @@
+{
+  "createdAt": "2026-10-18T19:36:50.535907+00:00",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/backend-start-projection.py",
+      "sha256": "5881cd178095ef9847aa8c5c5456a8ad9656909449832b6c7e60cadcfa7e56fd",
+      "bytes": 3835
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/diagnostics/test_backend_start_projection.py",
+      "sha256": "ae62c3b25cdede6728c42f9f8ea6f7eb51a574c28eb142b37cc01ca955f70758",
+      "bytes": 1444
+    }
+  ],
+  "fakeContracts": 4,
+  "passed": 4,
+  "actualLogReads": 0,
+  "fixedDaemon": "1bce7378-0b88-44f3-b830-75868814963a",
+  "fixedContainer": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+  "operations": [
+    "docker info fixed daemon",
+    "docker inspect fixed public identity fields",
+    "docker logs exact stopped backend to private memory",
+    "same fixed info and inspect after"
+  ],
+  "rawLogExport": false,
+  "mutations": 0
+}

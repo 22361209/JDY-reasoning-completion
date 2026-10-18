@@ -1,0 +1,16 @@
+✔ success closes independent owners before single native cleanup (0.82375ms)
+✔ client failure still closes backend and proxy but never deletes substrate (0.132125ms)
+✔ backend and proxy closure failures independently remain sticky (0.097958ms)
+✔ pending write or prior unknown prevents first destructive cleanup (0.177ms)
+✔ cleanup throw cannot be reported as completion (0.107291ms)
+✔ failed final receipt preserves known cleanup result without inventing retained resources (0.096542ms)
+✔ business failure and missing actual owner cannot unlock cleanup (0.058584ms)
+✔ public login projection binds the actual case identity and refuses extra private fields (0.733042ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.852042

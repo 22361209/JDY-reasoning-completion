@@ -1,0 +1,21 @@
+✔ normal then fault select distinct ordered JSON entries, one submission per case (10.973792ms)
+✔ wrong scope/authorization/order/getters refuse before credential operations (0.421875ms)
+✔ selected actor or initial tenant mismatch refuses before secret read (0.37375ms)
+✔ canonical exact two-entry JSON rejects malformed/duplicate/extra/wrong-role inputs (11.99175ms)
+✔ new nested private directory guards reject symlink and post-read identity drift (2.651958ms)
+✔ DOM unready and existing unknown stop before JSON read; receipt failure sticks (36.88725ms)
+✔ abort during two-entry file read closes late handles, wipes and never submits (23.416166ms)
+✔ two actual runtime/session integrations authenticate and logout switched-normal / unchanged-fault (9.586042ms)
+✔ real runtime rejects incomplete login observation despite successful form submission (4.625292ms)
+✔ real runtime rejected logout makes close false and hook retains before return (4.273375ms)
+✔ runtime errors and malformed closure cannot become clientsClosed through browser disconnect (0.216458ms)
+✔ direct context failure remains failed even after runtime and browser closure (0.080667ms)
+✔ outcome hook failure produces a final failed receipt and no closure retry (0.06ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.600958

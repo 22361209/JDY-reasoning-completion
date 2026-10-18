@@ -1,0 +1,227 @@
+{
+  "schema": "A224_A119_UI_INDEPENDENT_CODE_REVIEW_V1",
+  "reviewedAt": "2026-10-18T19:33:16.907350+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A119_UI",
+  "ordinal": 105,
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "baseCommit": "5c3451be39e193d92d0ca8965433b2c25411f93b",
+  "decision": "CODE_REVIEW_ACCEPTED_PENDING_ACTUAL",
+  "codeReviewAccepted": true,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "openP1": 0,
+  "openP2": 0,
+  "openFindings": [],
+  "scope": "Read-only review of the frozen new A119 UI adapter, original leaf/helpers, public offline evidence, proposal and approval bindings. This review performs or authorizes no actual execution.",
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/SOURCE-FREEZE.json",
+      "sha256": "cb5c4e721a6583c728b3205474289861dd48769395685360c1fd2bbb08bf7b64",
+      "bytes": 559066
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/PROPOSAL.json",
+      "sha256": "57967b30ae7ae098ea7a856554f1c2df0afa1977d4e352266533123300a7c585",
+      "bytes": 2172
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/APPROVAL.json",
+      "sha256": "4ea53c9014d2f4c5456e1e91d30c1730f1084f8dca18e8da109f20db57a4ab0e",
+      "bytes": 2360
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/RUNTIME-PINS.json",
+      "sha256": "eb7667f9a3cedda900c542e1e4a7a27d0d208b26d17995256cdffdf7b3c5b4f2",
+      "bytes": 9019
+    },
+    "externalManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    "proposalScopeDigest": "cafee08dcef95674c586c00f6dbf099167cc52124dbab0a4c72bed9a5ac3686f",
+    "scopeDigestIndependentlyRecomputed": true,
+    "ownFilePinsVerified": 23,
+    "externalFilePinsVerified": 1209,
+    "totalFilePinsVerified": 1232,
+    "runtimeAliasesVerified": 7,
+    "pinMismatches": [],
+    "manifestFileCount": 22,
+    "frontendExternalFiles": 375,
+    "runtimeExternalFiles": 833,
+    "jdkPlaywrightAndBrowserExecutablePinned": true,
+    "fullRuntimeClosureClaimed": false,
+    "coreFiles": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/assembled-entry.mjs",
+        "sha256": "6942c1cffbbbf549a7cf5b506b733a11fe244d13129767131ba596e9da2dc7c3",
+        "bytes": 17776
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/future-initializer.mjs",
+        "sha256": "e36eb4ecfeb946d69c90b0b1a649410cadf48ff23f5b89513987f4cea1fc3a4a",
+        "bytes": 20536
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/a119-native-owner.mjs",
+        "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+        "bytes": 23531
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/local-runtime.mjs",
+        "sha256": "2ee7e572503e1300351ed1f92a40d3eeede1144a044befca7edf99a07a0f3971",
+        "bytes": 45004
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+        "bytes": 16233
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/project/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+        "bytes": 7145
+      }
+    ]
+  },
+  "resolvedReviewFindings": [
+    {
+      "severity": "P2",
+      "id": "A119_LATE_CANCELLATION_NOT_STICKY",
+      "originalLocation": "stage/scripts/assembled-entry.mjs executeAssemblyFuture; native-owner fixture cleanup",
+      "risk": "Abort during the final fault-case logout/cleanup could otherwise leave successful business and final status without cancellation evidence.",
+      "resolution": "bindA119Cancellation marks the shared retainRequired immediately, remains bound through execution and finally, and final result/status includes signal and shared-state checks. Safe independent closure continues; fixture and native deletion reject retained state.",
+      "finalLocations": [
+        "stage/scripts/assembled-entry.mjs:18",
+        "stage/scripts/assembled-entry.mjs:108",
+        "stage/scripts/assembled-entry.mjs:114",
+        "stage/scripts/assembled-entry.mjs:116"
+      ],
+      "verification": "Source inspection plus the recorded new late-cancellation contract; reviewer did not rerun it."
+    },
+    {
+      "severity": "P2",
+      "id": "A119_PUBLIC_ERROR_CODE_PROJECTION",
+      "reportedBy": "root self-review; independently verified",
+      "resolution": "Entry and session adapter use descriptor-only fixed allowlists; arbitrary uppercase third-party code and code getters are not projected.",
+      "finalLocations": [
+        "stage/scripts/assembled-entry.mjs:15",
+        "stage/project/scripts/helpers/manual-api-sessions.mjs:77"
+      ]
+    }
+  ],
+  "verifiedContracts": [
+    {
+      "area": "admission and first allocation",
+      "evidence": "Exact A119_UI/32hex run, Codex original forms, two actors, fixed ports and one-use claim. Declared pins/aliases and machine preflight precede claim/private credential generation. Initializer revalidates consumed claim; no fabricated human READY or bootstrap login."
+    },
+    {
+      "area": "original business",
+      "evidence": "Eleven unchanged copies independently byte-compared, including original leaf fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67, late-read, snapshot, old-order, Redis proof, fence/readiness/frontend and accepted DOM/browser runtime. Original normal then controlled-fault cases, four fresh snapshots/eight snapshot SQL calls, two PNGs, nonempty owned old-order source, delayed-read ordering and target isolation predicates remain."
+    },
+    {
+      "area": "real authentication wiring",
+      "evidence": "Two ordered ADMIN actors; bounded canonical two-entry credential JSON, owned 0700 parent directories/0600 file and stable identities. DOM readiness precedes secret read; one password fill/submit, no retries. Runtime registers response observation before helper, requires login HTTP200/full body and public username/role/tenant. contextTrack is actual context-N string, paired with caseLabel. UUID remains OWNER_SQL_PIN with userIdVerifiedBySession=false."
+    },
+    {
+      "area": "normal logout and strict close",
+      "evidence": "Normal tenant switch uses the original owned handle; no old BLD-TEST identity rebind. Cached per-case logout requires full200/anonymous session/exact context closure and durable public receipt. Both runtime states persist; sessions require directClosed/runtimeClosed/disconnected/errors0. Failed logout or receipt cannot be repaired by physical browser close."
+    },
+    {
+      "area": "first destructive cleanup",
+      "evidence": "Native fixture cleanup requires strict clients, normal logout, fence drain and live shared clean state before old-order or actor deletion. Leaf tenant deletion uses the same guarded SQL. Original exact row/CAS/RESTRICT and no sequence rewind remain; expected controlled fault does not clear transport unknown."
+    },
+    {
+      "area": "HTTP and SQL state",
+      "evidence": "Exact page POST routes gate budgets and sticky state before continue, and observe only fixed metadata; response.finished settlements are drained. Opaque old-order POST has independent complete-body gate. SQL pending is set at actual dispatch and any uncertain execution stays unknown. Read-only snapshot SELECT may proceed during HTTP response settlement; writes and cleanup cannot. Shared outcome exists before runtime shallow copy."
+    },
+    {
+      "area": "final closure",
+      "evidence": "Actual client owner is registered before runtime construction. Clients/backend/proxy close independently; final native deletion requires business ok, clean shared state and drained owners. Native cleanup is one-shot and validates exact resource and port absence. Cleanup failure and durable receipt failure cannot be reported as successful cleanup. Late cancellation is sticky."
+    },
+    {
+      "area": "private artifacts and network",
+      "evidence": "cleanupAssemblyPrivate deletes only original tracked matching credential/config files. Result explicitly keeps privateArtifactsRetained=true and allPrivateSecretsErased=false. New network preserves original non-internal creation. Java retained 2 containers/2 volumes/1 internal network remains outside cleanup; required protected baseline is 10/13/7."
+    }
+  ],
+  "offlineEvidence": {
+    "distinctNewContracts": 50,
+    "initializer": 10,
+    "native": 16,
+    "operator": 14,
+    "entry": 10,
+    "history": "Initializer10/native16 first passes. Operator13 first passes then four affected plus one new privacy contract passed. Entry8 first passes then one affected plus one new privacy contract and one new cancellation contract passed. Rechecks are not double-counted. No old full suite or original business run is claimed.",
+    "evidencePins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/initializer-contracts-first.tap",
+        "sha256": "dfeea5c25c0c49bd8254fb4dd297b7d3cc84ec94a65e6894712584936b867f4b",
+        "bytes": 1124
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/native-first.stdout.tap",
+        "sha256": "db4ac9b2f9de9b0994082f996250540c18a5f49f29cda08def10f2c602c41c72",
+        "bytes": 1721
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/operator-first.tap",
+        "sha256": "7181beecec1f7afc112b6ad80e6001707e1ef146f676150812d0ce25122c9f9f",
+        "bytes": 1384
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/operator-close-projection-affected.tap",
+        "sha256": "4438e1489b911240d39ebbef6987185d61b8b4770f37cd5c656877b7f949a359",
+        "bytes": 603
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/entry-closeout-first.stdout.tap",
+        "sha256": "f87ce6bf41b11b08cac7a6fb6ba5ef66738e40335a903696154809e875841c5b",
+        "bytes": 800
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/entry-projection-affected.stdout.tap",
+        "sha256": "761b97f01f5309383539d135ce39cf81297dece18aa689b7513a3fcccd57a6a4",
+        "bytes": 298
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/entry-cancellation-new.stdout.tap",
+        "sha256": "3cc41a01b7077981d7607deff4cb06eb8ef9f9314548e796364733debeacd061",
+        "bytes": 209
+      }
+    ],
+    "reviewerTestsRun": 0
+  },
+  "evidenceLimits": [
+    "No browser, login, API, Docker, database, port probe, actual private credential/log/journal/XML read or test was executed by this reviewer.",
+    "Offline substitutes demonstrate adapter contracts only; original UI business, two real logins/logouts, screenshots, eight snapshot SQL calls and exact actual cleanup remain unverified until the one admitted actual run.",
+    "Public root preflight-protection confirms original6343/HEAD/status and current10/13/7 baseline, retained Java resources, four ports free and new private/claim absence at its recorded time. Reviewer read this receipt without repeating live operations; execution still runs its own admitted machine preflight.",
+    "The 1232 declared frozen file pins and seven aliases matched independently. The freeze explicitly does not claim a complete ambient OS/runtime dependency closure.",
+    "Frontend consumption is intentionally not inferred from completed or cancelled delayed GET transport; original frontendConsumptionProven=false remains.",
+    "Public session does not expose actor UUID; the declared source is the exact owner SQL pin. Remaining private diagnostic artifacts are intentionally retained and must not be represented as wholly erased.",
+    "Prior Java failure checkpoints, raw unknown outcomes, and A224 accepted5/14 remain unchanged by this code review."
+  ],
+  "reviewActions": {
+    "repositoryWrites": 0,
+    "tests": 0,
+    "realResourceOperations": 0,
+    "actualPrivateReads": 0,
+    "reviewFilesWritten": 1
+  },
+  "preflightProtection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/preflight-protection.json",
+    "sha256": "d15c4646e3adb0626f43464516de5bea3efe7f6381da0c836d87f2741d8b2c83",
+    "recordedAt": "2026-10-18T19:31:49.721886+00:00",
+    "rootObservationReviewed": true,
+    "reviewerRepeatedResourceCalls": false,
+    "originalSourceFiles": 6343,
+    "originalHeadStatusPreserved": true,
+    "baselineContainers": 10,
+    "baselineVolumes": 13,
+    "baselineNetworks": 7,
+    "javaRetainedResourcesPreserved": true,
+    "fourPortsFree": true,
+    "newPrivateRunAndClaimAbsent": true,
+    "pass": true
+  }
+}

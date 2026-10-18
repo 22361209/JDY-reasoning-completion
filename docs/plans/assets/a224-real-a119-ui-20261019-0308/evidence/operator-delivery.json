@@ -1,0 +1,86 @@
+{
+  "task": "A119_UI",
+  "runId": "02a626b321de4470bc8be14029a14be3",
+  "mode": "OFFLINE_ONLY",
+  "status": "FROZEN",
+  "productionPins": [
+    {
+      "path": "tools/a224-real-a119-ui/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+      "bytes": 16233
+    },
+    {
+      "path": "tools/a224-real-a119-ui/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "bytes": 7145
+    }
+  ],
+  "testPin": {
+    "path": "tools/a224-real-a119-ui/tests/operator-contract.test.mjs",
+    "sha256": "9e1f2cc25ea9b7ecdbed9eb489b72112228a4cacb3945ace9ee4acd05a9ad3de",
+    "bytes": 18420
+  },
+  "unchangedAcceptedPins": [
+    {
+      "path": "tools/a224-real-a119-ui/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "tools/a224-real-a119-ui/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    }
+  ],
+  "gates": [
+    {
+      "file": "operator-first.tap",
+      "sha256": "7181beecec1f7afc112b6ad80e6001707e1ef146f676150812d0ce25122c9f9f",
+      "passed": 13,
+      "failed": 0
+    },
+    {
+      "file": "operator-close-projection-affected.tap",
+      "sha256": "4438e1489b911240d39ebbef6987185d61b8b4770f37cd5c656877b7f949a359",
+      "passed": 5,
+      "failed": 0
+    }
+  ],
+  "distinctNewContracts": 14,
+  "postFirstGateChange": "Fixed allowlist and descriptor-only error-code projection; four affected existing close contracts and one new privacy contract passed.",
+  "interfaces": {
+    "helper": "createOwnedAgentLogin({plan,caseLabel,nativeOwner,signal,beforeLogin,onPublicReceipt,fsIO,timeoutMs})",
+    "readinessFields": [
+      "task",
+      "runId",
+      "caseLabel",
+      "userId",
+      "username",
+      "roleCode",
+      "accountSetId",
+      "accountSetCode",
+      "generation"
+    ],
+    "nativeTimeoutMs": 120000,
+    "closeOutcomeHook": "await manual.recordClientCloseOutcome({clientsClosed,directClosed,runtimeClosed,errors})",
+    "singleAttempt": "one original form submit per normal/fault, ordered and module-sticky; authentication confirmed separately by real runtime"
+  },
+  "coverage": [
+    "exact A119_UI grant / 32hex run / origins / two ADMIN identities",
+    "canonical owned two-entry credential JSON with nested directory and file identity",
+    "DOM before private read, byte wipe, cancellation and receipt failure",
+    "real frozen runtime normal tenant switch and both normal logouts",
+    "incomplete login / rejected logout / runtime and direct close errors",
+    "close reentry and failed hook retention",
+    "fixed public code projection without error getters"
+  ],
+  "notPerformed": [
+    "real resources",
+    "actual credentials read",
+    "real browser",
+    "actual login",
+    "API/DB",
+    "commit",
+    "unchanged DOM suite rerun"
+  ]
+}

@@ -1,0 +1,24 @@
+✔ HTTP pending remains until complete body; diagnostics never read body or credentials (1.751459ms)
+✔ request failure is sticky and aborts every later business dispatch (1.538083ms)
+✔ page loss and incomplete body independently retain without an automatic retry (0.324541ms)
+✔ known complete rejection is distinct from unknown and cannot masquerade as accepted (0.195ms)
+✔ per-case POST budgets reject duplicates and the fault case cannot switch (0.479167ms)
+✔ opaque order writes require complete response; API failure remains sticky (0.11575ms)
+✔ two owned cases retain distinct handles and cached normal logout with exact public identity (4.20375ms)
+✔ FIRST fixture cleanup is blocked by session close failure before any old-order or actor deletion (0.49775ms)
+✔ HTTP unknown at first cleanup survives later normal logout and safe client closure (0.590583ms)
+✔ public receipt rejection sticks before first cleanup and never exposes private exception (0.439959ms)
+✔ shared outcome added after runtime shallow copy blocks FIRST destructive cleanup for every flag (0.658125ms)
+✔ cleanup requires exact resource/port absence and never retries after receipt failure (0.477125ms)
+✔ synchronous SQL marks pending at actual dispatch, sticks on timeout, and rejects later cleanup SQL (0.45575ms)
+✔ predispatch SQL scope refusal does not claim a submitted query (0.053875ms)
+✔ absence proof distinguishes exact missing resource from daemon or unrelated lookup failure (0.13675ms)
+✔ all original native actor SQL and exact CAS/delete assertions remain byte-present (1189.9215ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1261.880583

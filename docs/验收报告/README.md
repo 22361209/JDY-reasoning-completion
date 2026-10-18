@@ -1,6 +1,6 @@
 ---
-reportCount: 322
-reportFileListSha256: d9d8589148351e8e44727bc468a620c01406940998704a6193fe1e44ac45250c
+reportCount: 323
+reportFileListSha256: 881aab92eae1b4fe1c26fd4c9ed066680c967f6c946aabac2698b70d0326b696
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: d9d8589148351e8e44727bc468a620c01406940998704a6193fe1e44ac
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A119 UI启动失败检查点](验收报告-A224-A119UI启动失败检查点-20261019.md)：必需配置缺失、登录及业务未进入，环境保留。
 
 - [A224 A119宿主传输失败检查点](验收报告-A224-A119宿主传输真实失败检查点-20261019.md)：真实探活失败、业务未运行，环境保留。
 

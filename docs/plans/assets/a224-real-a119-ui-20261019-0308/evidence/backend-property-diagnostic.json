@@ -1,0 +1,17 @@
+{
+  "schema": "A119_EXACT_PROPERTY_MARKER_V1",
+  "observedAt": "2026-10-18T19:43:02.338767+00:00",
+  "containerId": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+  "logSha256": "af8eec71aad6bc28ff7c6b18adad4ca6297e969daea220197d35cfcc6b9ab2ed",
+  "logBytes": 42171,
+  "fixedMarkers": {
+    "PASSWORD_RESET_PROPERTIES": 3,
+    "REDIS_CONNECT_TIMEOUT_NONPOSITIVE": 1
+  },
+  "samePriorLogBytesVerified": true,
+  "rawContentExported": false,
+  "mutations": 0,
+  "newBackendStarts": 0,
+  "baseHelperSha256": "5881cd178095ef9847aa8c5c5456a8ad9656909449832b6c7e60cadcfa7e56fd",
+  "helperSha256": "7deb8c50c4599c6fda0bd67903c209aa93b1934ced12e8baaae6b7b24a3990c4"
+}
