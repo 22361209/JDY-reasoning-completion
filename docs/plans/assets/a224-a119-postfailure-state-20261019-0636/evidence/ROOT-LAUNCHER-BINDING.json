@@ -1,0 +1,26 @@
+{
+  "createdAt": "2026-10-18T22:48:33.323224+00:00",
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/execute-state-once.py",
+    "sha256": "470366f917ea8a291c6577b617db03f9697fe18966e0f439b045a529207906b0",
+    "bytes": 6960
+  },
+  "python": {
+    "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+    "bytes": 17204528
+  },
+  "freeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/DIAGNOSTIC-FREEZE.json",
+    "sha256": "947561351c89a6c49f6ec17621cbb81c7f3beb8137c042d2a7903ef5c7473934",
+    "bytes": 1201
+  },
+  "inheritedHelperBlocks": {
+    "identity": true,
+    "stable_read": true,
+    "pin": true,
+    "write_new": true
+  },
+  "legacyTestsRerun": false,
+  "actualRunPerformed": false
+}

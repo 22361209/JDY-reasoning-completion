@@ -1,0 +1,482 @@
+{
+  "contractVersion": 1,
+  "generatedAt": "2026-10-18T22:53:08.295262+00:00",
+  "scope": "READ_ONLY_NEXT_A119_OWNED_PRODUCT_FIXTURE_PLAN",
+  "basis": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/native-next-order-contract-readiness.json",
+    "sha256": "7ef550cde5801b5f64651928bb3fcce6deb0b22efb28ad2ac5777452bdce55a5",
+    "bytes": 15601
+  },
+  "limits": {
+    "implementationEdits": 0,
+    "testsRun": 0,
+    "actualNativeApiDbBrowserCommands": 0,
+    "privateFilesCredentialsLogsJournalsOrV20Read": false,
+    "nextPackageActivated": false,
+    "actual400BodyKnown": false,
+    "actual400RootCauseEstablished": false
+  },
+  "recommendation": "Normal-case existing authenticated BLD-TEST ADMIN creates and audits one uniquely coded owned product before old-order baseline. Preserve original UI leaf, two normal UI logins, eight snapshot calls and two PNG assertions. After original verified logout, clients closed, fence drained and sticky outcomes clean, remove exact owned order first, then exact owned product and its two individually proven operation logs by separately authorized fixture SQL. No CP-001 update, no extra login, no sequence rewind.",
+  "correctionsToPriorSketch": [
+    {
+      "fact": "Product name must already exist in enabled/AUDITED md_product_name; an arbitrary run-owned product name is rejected. Ownership belongs in code and remark; reuse seed name 控制臂总成.",
+      "sources": [
+        "create:109-112,679-690",
+        "V114:16-20"
+      ]
+    },
+    {
+      "fact": "No GET /api/master-data/product/{code} mapping exists in the inspected controller; use the existing real product list route with exact-code verification and independent full-row SQL proof.",
+      "sources": [
+        "controller:38-40,67-95,176-198",
+        "listController:24,52-90",
+        "listRows:58,751-808"
+      ]
+    },
+    {
+      "fact": "Product insert returns id/systemNo/code/name and three nullable price strings, not complete enabled/audit/capability proof; created_by is not populated by this insert.",
+      "sources": [
+        "create:301-365",
+        "V1:30-41"
+      ]
+    },
+    {
+      "fact": "DELETE product through normal API is forbidden while AUDITED; reverse must precede DELETE after all references disappear. deleteProduct itself does not emit DELETE_MASTER_DATA log in this controller. The preferred closed-client SQL fixture cleanup is a separate explicit fixture capability, not a claimed normal DELETE success or a change to this rule.",
+      "sources": [
+        "controller:322-367,495-518"
+      ]
+    }
+  ],
+  "minimalLegalPreparation": {
+    "actor": "Existing normal-case r_a119_normal_<newRunId>; role ADMIN; authenticated session exact BLD-TEST id 00000000-0000-0000-0000-000000000001; no bootstrap/cleanup login.",
+    "scopeProof": "Before preparation and after each mutation, validate owner/session tenant binding and public schema registry, no HTTP/SQL pending/unknown. Code and payload do not select tenant; session does.",
+    "code": {
+      "template": "A119-SALE-<32 uppercase hex newRunId>",
+      "length": 42,
+      "fixtureGrammar": "^A119-SALE-[0-9A-F]{32}$",
+      "databaseRule": "md_product.code VARCHAR(80) NOT NULL UNIQUE; service requires trimmed nonblank and current-tenant duplicate absence. The stronger ASCII run grammar is fixture safety, not an asserted backend regex.",
+      "sources": [
+        "V1:30-41",
+        "create:76-80,581-594,714-720"
+      ]
+    },
+    "references": [
+      {
+        "field": "name",
+        "value": "控制臂总成",
+        "table": "public.md_product_name",
+        "requiredProof": "unique exact name/code seed row; enabled=true,audit_status=AUDITED; preserve full row",
+        "sources": [
+          "V2:29-33",
+          "V114:16-20",
+          "create:679-690"
+        ]
+      },
+      {
+        "field": "category",
+        "value": "CPZC",
+        "table": "public.md_product_category",
+        "requiredProof": "unique exact code CPZC/name 成品总成; enabled=true,AUDITED; use code rather than ambiguous name; capture exact id",
+        "sources": [
+          "V68:40-59",
+          "V70:13-24",
+          "create:145-151,637-669"
+        ]
+      },
+      {
+        "field": "unit",
+        "value": "只",
+        "table": "public.md_unit",
+        "requiredProof": "unique exact code/name 只; enabled=true,AUDITED; capture exact id",
+        "sources": [
+          "V68:75-93",
+          "V70:16-24",
+          "create:152-158,637-669"
+        ]
+      },
+      {
+        "field": "order customer/warehouse",
+        "value": "KH-001 / CK-001",
+        "requiredProof": "unique exact enabled and AUDITED rows, complete baseline immutable; do not rely only on enabled projection",
+        "sources": [
+          "oldOrder:11-17",
+          "productSnapshot:106-120",
+          "orderService:69,118"
+        ]
+      }
+    ],
+    "productCreate": {
+      "method": "POST",
+      "path": "/api/master-data/product",
+      "expectedStatus": 201,
+      "permission": "master.data.manage",
+      "smallestRequiredFields": [
+        "code",
+        "name",
+        "category",
+        "unit",
+        "isSale"
+      ],
+      "recommendedBoundedPayload": {
+        "code": "A119-SALE-<NEW_RUN_UPPER_HEX>",
+        "name": "控制臂总成",
+        "category": "CPZC",
+        "unit": "只",
+        "isSale": "true",
+        "status": "启用",
+        "taxRate": "0",
+        "remark": "A119-OWNED-PRODUCT:<newRunId>"
+      },
+      "omittedFields": "No attachments, supplier/workshop/default warehouse or prices; defaults isInventory=true, remaining capabilities=false, productType=普通, spec empty, sale/purchase/bom unit=selected unit. Do not create category/unit/productName rows.",
+      "responseProof": [
+        "body completely received; exactly one submission; status201",
+        "id canonical UUID, positive numeric-string systemNo, code/name exact",
+        "full private md_product row has exact returned id/code/system_no, marker, enabled=true,audit_status=DRAFT,version0,is_sale=true, category/unit IDs exactly admitted",
+        "exact original product/reference rows unchanged; expected one added row only"
+      ],
+      "sources": [
+        "controller:67-114",
+        "create:140-205,294-365,788-797,849-850"
+      ]
+    },
+    "productAudit": {
+      "method": "POST",
+      "path": "/api/master-data/product/<ownedCode>/audit",
+      "body": "absent",
+      "expectedStatus": 200,
+      "responseProof": [
+        "same id/systemNo/code/name",
+        "auditStatus 已审核,status 启用,version1",
+        "full independently read row: AUDITED/enabled/is_sale=true, same ids/marker and unchanged approved references"
+      ],
+      "sources": [
+        "controller:176-180,228-247,322-357,437-443"
+      ]
+    },
+    "httpReadProof": {
+      "method": "GET",
+      "pathTemplate": "/api/lists/product-master-list?keyword=<ownedCode>&page=1&pageSize=200&scope=current",
+      "expectedStatus": 200,
+      "assertions": [
+        "body complete; rows array contains exactly one matching id+code (prefer total=1 with full run-specific unique code)",
+        "name/category/unit/remark exact; isSale=是,status=启用,auditStatus=已审核,version1",
+        "do not treat Chinese presentation fields as full-row CAS; retain separate private row proof"
+      ],
+      "referenceReadRoutes": [
+        "/api/lists/product-name-list",
+        "/api/lists/product-category-list",
+        "/api/lists/unit-master-list"
+      ],
+      "sources": [
+        "listController:52-90",
+        "listRows:751-857"
+      ]
+    },
+    "oldOrder": {
+      "placement": "Only after product create/audit/read/full-row proof; take existing oldOrder actorLogs baseline now, so master-data logs are baseline not mistaken for sales-order logs.",
+      "method": "POST",
+      "path": "/api/sales-orders/draft",
+      "expectedStatus": 201,
+      "payload": {
+        "customerCode": "KH-001",
+        "billDate": "2026-10-14",
+        "department": "A119 isolated",
+        "remark": "A119-OLD-<newRunId>",
+        "lines": [
+          {
+            "productCode": "A119-SALE-<NEW_RUN_UPPER_HEX>",
+            "warehouseCode": "CK-001",
+            "qty": 1,
+            "unitPrice": 1,
+            "taxRate": 0,
+            "lineRemark": "A119-OLD-<newRunId>",
+            "planDeliveryDate": "2026-10-14"
+          }
+        ]
+      },
+      "preserve": "All old-order content/GET/full-row checks remain; replace only selected product identity and strengthen source admission. No order audit or stock mutation.",
+      "readProof": "GET /api/sales-orders/<actualReturnedBillNo> status200/bodyFinished; exact id,billNo,DRAFT,marker,customer,one owned product line,warehouse,qty1; SQL full header+line equality and created_by exact normal actor.",
+      "sources": [
+        "oldOrder:15-23",
+        "orderController:32-39,60-63",
+        "orderService:66-146",
+        "productSnapshot:86-120"
+      ]
+    },
+    "writeBudgetDelta": {
+      "additionalProductCreateApi": 1,
+      "additionalProductAuditApi": 1,
+      "originalDraftPost": 1,
+      "additionalApiLogins": 0,
+      "additionalMasterRows": 1,
+      "additionalCategoryUnitNameRows": 0,
+      "additionalProductFixtureDeleteSqlRows": 1,
+      "expectedProductSuccessAuditRows": 2,
+      "note": "Read requests/intent/proof and new cleanup SQL must be explicitly enumerated in the next package; no fallback retries."
+    }
+  },
+  "auditOwnership": {
+    "expectedActions": [
+      "CREATE_MASTER_DATA",
+      "AUDIT_MASTER_DATA"
+    ],
+    "exactFields": {
+      "module_code": "MASTER_DATA",
+      "target_type": "md_product",
+      "target_id": "exact returned owned product UUID",
+      "target_no": "exact owned code",
+      "success": true,
+      "operated_by": "exact normal actor UUID",
+      "actor_type": "USER",
+      "actor_username": "r_a119_normal_<newRunId>",
+      "account_set_id": "00000000-0000-0000-0000-000000000001",
+      "account_set_code": "BLD-TEST"
+    },
+    "expectedStates": [
+      "CREATE: before null/empty; after auditStatus DRAFT,enabled true",
+      "AUDIT: DRAFT/enabled true -> AUDITED/enabled true; version0->1 in reason"
+    ],
+    "proof": "Capture complete actual rows privately after each complete operation and compare exact baseline delta; never use action-name-only ownership or md_product.created_by. Exactly one of each expected success action; any unknown extra/failed target or actor log rejects cleanup. No invented DELETE_MASTER_DATA audit expectation.",
+    "compatibility": "Existing actor cleanup at nativeOwner:119 admits only LOGIN,LOGOUT,CREATE_ACCOUNT_SET,SWITCH_ACCOUNT_SET. Keep that allowlist unchanged; first remove only these two independently proven full-CAS product logs with owned product. Old order cleanup already removes its own logs, so the remaining original actor whitelist is valid. Do not broadly permit/delete arbitrary MASTER_DATA actor logs.",
+    "sources": [
+      "controller:101-114,349-356,495-518",
+      "operationLog:51-61,79-109",
+      "actor:26-43,85-103",
+      "oldOrder:16,22,25-32",
+      "nativeOwner:108-121"
+    ]
+  },
+  "preferredClosedClientFixtureCleanup": {
+    "sequence": [
+      "Original leaf manualSessions.closeAll performs real normal logout and strict context/browser closure; original closeAndDrainRequestFence and native HTTP/SQL/client/receipt/retain checks stay before FIRST deletion.",
+      "Persist product+order full-row/log/references/sequence proof and cleanup intent durably; refuse missing proof or any sticky unknown/pending/retain. Unknown create/audit outcome is retained, never automatically retried or assumed rollback.",
+      "Run original exact owned-order CAS cleanup first: full header/line/log equality, no live normal session/scope/lock/downstream; keep all its constraints. Product remains identical during this deletion.",
+      "Within separately authorized product cleanup transaction, lock exact product/reference dependencies and audit rows; require full product row equals saved AUDITED version1 proof, full reference/seed baseline unchanged, exact two master audit rows equal saved proof, original actor now no active session/scope; require every inbound product reference absent after order deletion. Use known/frozen FK catalog/table mapping plus no unknown cross-schema dependencies and explicit non-FK code/snapshot dependency check where applicable; retain on unknown.",
+      "Delete only the owned product by id+code with complete-row CAS and expected count1, and delete only the two exact audit UUID/full-row matches in the same transaction. Do not update audit_status to pretend API reverse, do not use CASCADE, do not mutate CP-001 or catalog/foreign keys.",
+      "Independently prove product/log absence; every original product/reference row unchanged; original actor whitelist remains exact. Then existing native actor cleanup and original owned tenant cleanup continue unchanged.",
+      "Keep product system_no and document-number high-water increments as explicit expected residue; never rewind sequences."
+    ],
+    "scopeDistinction": "This is explicitly scoped isolated-fixture teardown after all clients close, not normal product API deletion. Next task must grant this exact SQL capability and prove its safety; no production API audit/reference checks are relaxed.",
+    "placement": "Extend owned fixture helper and call its product cleanup after oldOrder.cleanup but before native actor cleanup at nativeOwner:108-119. Product prepare stays inside existing normal prepareOldOrder hook at leaf:162; original leaf/snapshot/screenshot source remains byte-identical.",
+    "partialFailurePolicy": "Until an operation has bounded completed response and independent ownership/full-row proof, retain. Closed clients alone do not authorize any guessed product/order cleanup.",
+    "sources": [
+      "oldOrder:25-32",
+      "nativeOwner:103-125",
+      "leaf:181-225",
+      "controller:370-427",
+      "V67:51-68"
+    ]
+  },
+  "normalApiDeleteAlternativeNotRecommendedHere": {
+    "requiredOrder": [
+      "All sales-order/product references must be gone",
+      "POST /api/master-data/product/<code>/reverse status200, AUDITED->DRAFT,version1->2, same identity; logs REVERSE_MASTER_DATA",
+      "DELETE /api/master-data/product/<code> status200 returns deleted same identity/version2/DRAFT; independent absence proof"
+    ],
+    "whyNotCurrentRoute": "Original normal session has switched target then is logged out and closed before exact order cleanup. Reusing it or posting to current target is invalid. API cleanup would need separately budgeted BLD-TEST cleanup authentication/fence/close lifecycle or broader leaf cleanup redesign. Preferred SQL fixture route avoids extra login and leaves original leaf assertions unchanged.",
+    "sources": [
+      "controller:183-198,322-367",
+      "leaf:187-225,278-302"
+    ]
+  },
+  "originalAcceptanceCompatibility": {
+    "eightSnapshotCalls": "Preserved: captureOwnedState increments only the two-query target-schema helper; four captures across normal/fault give exactly8 at leaf:322. Additional fixture SQL must not masquerade as these8 or change their counter.",
+    "targetSeedOnlyIsStrict": "snapshot:80-90 requires md_product and md_product_name count0 in BOTH new target schemas; only category/unit/warehouse/workshop fixed default rows allowed. New owned product must exist solely public BLD-TEST before target creation. Target insertion/copy of the product fails original snapshot and must not be relaxed.",
+    "publicSeedProof": "Retained full-seed admission occurs before business fixture preparation (entry:120 then79 then88); original leaf does not demand public.md_product count3 during normal UI. New fixture is explicit delta only after accepted retained-state admission and must be fully cleaned. The current diagnostic classification is not by itself seed-only acceptance or cleanup authorization.",
+    "schemaCreation": "accountCreate:102 calls provisionNewSchema; tenantProvisioner:22-42 invokes strict sync and then four default-table seeds at74-135, not product seed. V98:401 clones table structure LIKE public INCLUDING ALL. Keep target empty-product checks as independent real evidence; no assumption of success from this static source.",
+    "twoPngAndUi": "leaf:248-249 and285-286 two existing screenshots; dirty-tab cancel/accept, BLD-TEST pre-switch identity, target session, delayed old-order response, truly empty target sales list and oldbill absence at251-303 unchanged. Product is only old-order input fixture, not a new screenshot or business assertion.",
+    "faultCase": "No product/old-order preparation in fault case (leaf:162 only !injectFault); normal fixture teardown must finish before fault case. Keep two original normal UI logins and no added UI flow.",
+    "sources": [
+      "leaf:100-104,160-177,181-225,243-315,319-323",
+      "snapshot:34-39,80-90,121-177",
+      "entry:79,88,120-124"
+    ]
+  },
+  "minimalFutureChanges": [
+    "One owned-product substate in existing normal old-order helper: no new business leaf, normal create/audit before oldOrder log baseline; fixed payload, identity/code/run/tenant/permission binding, public receipt and private full-row CAS.",
+    "Extend native normal request allowlist and HTTP outcome enumeration only for fixed product create/audit and exact generated product list GET; cap each write once, preserve body-finished/unknown retention and no automatic retry.",
+    "Strengthen old-order source product admission to owned id/enabled/AUDITED/SALE and original customer/warehouse audit status; do not relax original order proof or fixture cleanup checks.",
+    "Dedicated product exact-cleanup proof and CAS after old order, before original actor deletion; exact2 audit rows separately removed. Preserve native allowed actor actions and original leaf/snapshot/UI sources.",
+    "Declare new2 product API mutations, extra read/proof SQL and exact cleanup in the next task/plan/freeze; do not reclassify prior failure as success."
+  ],
+  "minimalNewOfflineContracts": [
+    "Exact bounded payload uses existing audited product name/category/unit; arbitrary name, wrong tenant, duplicate code, unaudited/disabled references refuse before create.",
+    "Real create201/audit200/body completion and independent full row/GET identity; isSale false or audit missing refuses draft; each write at most once.",
+    "Product master log baseline is separated from old-order log delta; exact2 correct actor/target/tenant success logs, any foreign/changed/extra record retains.",
+    "Strict normal logout, all clients/fence/drains and sticky outcomes precede first deletion; order cleanup precedes product; full-row/reference/log drift and unknown outcomes block product removal.",
+    "Only owned row/logs removed, CP-001 and reference masters unchanged, no sequence rewind; original target md_product0 and exactly8 snapshot/2PNG assertions retained byte-identically."
+  ],
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java",
+      "sha256": "6b9658de797eb8974bf9ac50ee8f3a61ff8da384131af762a20b89432f94c09f",
+      "bytes": 40119,
+      "sourceId": "create",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java",
+      "sha256": "adc5cbc4b5bf945024919c5d10cb8820116405efa7108bd93dde3df13f62f9b2",
+      "bytes": 29074,
+      "sourceId": "controller",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/api/ListStubController.java",
+      "sha256": "3ad0fe70bb0de4b01e5fc61af5f35d653227b03bb894028911b61b7d80f5afd3",
+      "bytes": 14241,
+      "sourceId": "listController"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+      "sha256": "00d49ac3bb84fefcb25c437625f74c857adde498dc11e54d242da092f6713fe4",
+      "bytes": 116453,
+      "sourceId": "listRows"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java",
+      "sha256": "5555aee5c007f73ff4461781f84984adb8e40c42f0019aa0ce0c63f8b06edcfd",
+      "bytes": 13147,
+      "sourceId": "listContract"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/sales/api/SalesOrderController.java",
+      "sha256": "8049d6edbe9d46de00c8e783877f024c2f051eb3267873cbf54de86c0428cb51",
+      "bytes": 3533,
+      "sourceId": "orderController",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+      "bytes": 22524,
+      "sourceId": "orderService",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+      "sha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2",
+      "bytes": 6866,
+      "sourceId": "productSnapshot",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+      "sha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "bytes": 8048,
+      "sourceId": "operationLog"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/OperationActorProvider.java",
+      "sha256": "49b41d33dfbe3fcb5634419d366f6b42391b02f9879b74b1e1bd185f91dc9e3a",
+      "bytes": 4385,
+      "sourceId": "actor"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/tenant/TenantContextInterceptor.java",
+      "sha256": "c209eed32bf274413887e8dce6b074fdd580398378cce43e5764545ed5128e96",
+      "bytes": 2543,
+      "sourceId": "tenantContext"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/tenant/TenantRoutingDataSource.java",
+      "sha256": "de7865e15a4759f12b69a38c7e267632b0e457d60805292efe33340ace86518e",
+      "bytes": 1216,
+      "sourceId": "routing"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+      "sha256": "2f2389c2a78c69cd4e9d0a38476ee39e61aef93148c4f27d8c140cfa4b42589a",
+      "bytes": 2986,
+      "sourceId": "tenantDataSource"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/tenant/TenantSchemaProvisioner.java",
+      "sha256": "6fe4e1bc74977102a9f5301d49e574fb243ac9e9f1e13b767191d1f3d5e4e476",
+      "bytes": 6736,
+      "sourceId": "tenantProvisioner"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java",
+      "sha256": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+      "bytes": 12906,
+      "sourceId": "accountCreate"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V1__baseline.sql",
+      "sha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+      "bytes": 3728,
+      "sourceId": "V1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V2__master_data_seed.sql",
+      "sha256": "853faa0ec63636783bf6684ada7364013b0b0f587f5cf785f09d971496413fa0",
+      "bytes": 4290,
+      "sourceId": "V2",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V67__master_data_visible_system_no.sql",
+      "sha256": "7392f2d79928a5885ced13cc2579fb108bc0208ed6392e2b5909d0cafa36700d",
+      "bytes": 3097,
+      "sourceId": "V67"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V68__material_category_unit_master_data.sql",
+      "sha256": "b3ea0ef05c7df8c7485440ef5d5328b9eacd7f1f71beb9d6dbd367e9dfed3b94",
+      "bytes": 3629,
+      "sourceId": "V68"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+      "sha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+      "bytes": 3829,
+      "sourceId": "V70",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V98__tenant_schema_constraint_parity.sql",
+      "sha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+      "bytes": 35548,
+      "sourceId": "V98"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V114__product_name_master_data.sql",
+      "sha256": "951393e99fb8fc93921cca7eea5008820a32c8e3eccbe51021cf53838a0d232e",
+      "bytes": 5725,
+      "sourceId": "V114"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "bytes": 7930,
+      "sourceId": "oldOrder",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-native-owner.mjs",
+      "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "bytes": 23531,
+      "sourceId": "nativeOwner",
+      "matchesPriorReadinessPin": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/assembled-entry.mjs",
+      "sha256": "51bbd46892963b3cb2ccd247a6dcff6fbea8e23a8652a100972086da5cf5976c",
+      "bytes": 19901,
+      "sourceId": "entry"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448,
+      "sourceId": "leaf"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070,
+      "sourceId": "snapshot"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "task": "A119_POSTFAILURE_STATE_CONTRACT",
+  "ordinal": 105,
+  "startedAt": "2026-10-18T22:37:20.521802+00:00",
+  "baseCommit": "de4b85279d1f23293d2eb24a0f0e755dd1e7916a",
+  "diagnosticRunId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+  "priorFailedRunId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "resourceOwnerRunId": "02a626b321de4470bc8be14029a14be3",
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 0,
+  "plannedReadOnlyDiagnostics": 1,
+  "maxConcurrentChildren": 3,
+  "goalCumulativeAtActivation": 7970654,
+  "goalObservationCurrent": false,
+  "continuationAuthorization": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/CONTINUATION-AUTHORIZATION.json",
+  "diagnosticCommandCount": 26,
+  "backendAbsenceGuard": "Full metadata ID/name inventory before and after, independent of labels/network"
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 329
-reportFileListSha256: 1c2b0487a68a4837c186f650b82c55e13f03f594a3d11667a957982f004db7dc
+reportCount: 330
+reportFileListSha256: 89aa469906986ca6fd591c62a8da3a6b731b522dfe800e32e8077b9e85ad2481
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 1c2b0487a68a4837c186f650b82c55e13f03f594a3d11667a957982f00
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A119失败现场只读诊断检查点](验收报告-A224-A119失败现场只读诊断检查点-20261019.md)：真实状态已核对，业务与清理仍未验收。
 
 - [A224 A119归档比较与真实登录检查点](验收报告-A224-A119归档比较与真实登录检查点-20261019.md)：归档与登录已实测，旧订单400仍阻塞。
 

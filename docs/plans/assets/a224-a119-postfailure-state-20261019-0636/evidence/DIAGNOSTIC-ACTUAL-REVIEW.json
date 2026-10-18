@@ -1,0 +1,287 @@
+{
+  "contractVersion": 1,
+  "task": "A119_POSTFAILURE_STATE_CONTRACT",
+  "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+  "reviewer": "independent a141_operator_review",
+  "reviewedAt": "2026-10-18T22:52:16.313131+00:00",
+  "decision": "READ_ONLY_DIAGNOSTIC_ACCEPTED_UNEXPECTED_STATE_PRESERVED",
+  "diagnosticAccepted": true,
+  "classification": "UNEXPECTED_STATE",
+  "classificationChanged": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "continuationAuthorized": false,
+  "cleanupAuthorized": false,
+  "diagnosticOpenP1": 0,
+  "diagnosticOpenP2": 0,
+  "diagnosticFindings": [],
+  "execution": {
+    "elapsedSeconds": 1.4627307918854058,
+    "candidateDurationMs": 1380,
+    "exitCode": 0,
+    "childWaitCompleted": true,
+    "cancelled": false,
+    "signals": [],
+    "actualRuns": 1,
+    "fullRuns": 0,
+    "automaticRetry": false,
+    "outerLauncherExitCode": 0,
+    "outerExitEvidence": "Root directly reported the closed outer exit 0; the independently read bound execution receipt records Node exit 0, wait completion and no cancellation.",
+    "commandCount": 26,
+    "allCommandsClosedExitZeroNoStderr": true,
+    "claimConsumed": true,
+    "claimDurable": true,
+    "resourcesCreated": 0,
+    "cleanupAttempted": false
+  },
+  "observedState": {
+    "postgresVersionNumber": 160014,
+    "databaseRoleReadOnlyAndAdoptedCatalogMatch": true,
+    "flyway": {
+      "count": 129,
+      "mismatchCount": 0,
+      "invalidCount": 0
+    },
+    "tables": 105,
+    "functions": 4,
+    "sequences": 7,
+    "securityObjectMismatchCount": 0,
+    "seedTablesCompared": 21,
+    "seedTableMismatchCount": 0,
+    "users": {
+      "originalSeeds": 3,
+      "total": 5,
+      "fixedNameCandidates": 2,
+      "unknownUsers": 0,
+      "normal": {
+        "matchCount": 1,
+        "publishedIdMatchCount": 1,
+        "expectedShapeCount": 1,
+        "credentialFormatCount": 1,
+        "activeSessionCount": 0,
+        "lastLoginCount": 1,
+        "sessionReplacedCount": 0,
+        "failedLoginTotal": 0,
+        "lockedCount": 0,
+        "versionTotal": 2,
+        "roleLinkCount": 1,
+        "adminRoleCount": 1,
+        "baseGrantCount": 1,
+        "grantCount": 1
+      },
+      "fault": {
+        "matchCount": 1,
+        "publishedIdMatchCount": 0,
+        "expectedShapeCount": 1,
+        "credentialFormatCount": 1,
+        "activeSessionCount": 0,
+        "lastLoginCount": 0,
+        "sessionReplacedCount": 0,
+        "failedLoginTotal": 0,
+        "lockedCount": 0,
+        "versionTotal": 0,
+        "roleLinkCount": 1,
+        "adminRoleCount": 1,
+        "baseGrantCount": 1,
+        "grantCount": 1
+      }
+    },
+    "activity": {
+      "activeSessionUserCount": 0,
+      "sessionScopeCount": 0,
+      "documentLockCount": 0,
+      "accountBackupCount": 0
+    },
+    "business": {
+      "tableCount": 83,
+      "allBusinessRows": 2,
+      "otherBusinessRows": 0,
+      "otherNonzeroTableCount": 0,
+      "salesOrderCount": 0,
+      "salesOrderLineCount": 0,
+      "normalMarkerOrderCount": 0,
+      "normalMarkerLineCount": 0,
+      "downstreamRowCount": 0,
+      "documentNumberingRowCount": 0
+    },
+    "audit": {
+      "totalCount": 2,
+      "normalLoginCount": 1,
+      "normalLogoutCount": 0,
+      "normalOtherCount": 1,
+      "faultCount": 0,
+      "candidateIdentityMismatchCount": 0,
+      "unknownActorCount": 0,
+      "failedCount": 1
+    },
+    "tenants": {
+      "accountSetCount": 1,
+      "normalPlannedAccountCount": 0,
+      "faultPlannedAccountCount": 0,
+      "normalPlannedSchemaCount": 0,
+      "faultPlannedSchemaCount": 0,
+      "extraAccountSetCount": 0
+    },
+    "sequenceMismatchCount": 0,
+    "foreignClients": 0,
+    "preparedTransactions": 0,
+    "redis": {
+      "databaseCount": 0,
+      "totalKeys": 0,
+      "databases": [],
+      "classification": "EMPTY",
+      "namespacesInspected": false,
+      "keyOwnershipProven": false
+    }
+  },
+  "classificationReview": {
+    "frozenClassificationReconciledIndependently": true,
+    "stableCatalogSeedActivityBusinessTenantSequencePredicatesSatisfied": true,
+    "normalAndFaultCandidateShapePredicatesSatisfied": true,
+    "candidateOnlyClassificationRefusedBy": [
+      "normalOtherCount is 1; the fixed classifier requires 0.",
+      "failedCount is 1; the fixed classifier requires 0.",
+      "audit totalCount is 2, while successful normalLoginCount plus normalLogoutCount is 1."
+    ],
+    "notSeedOnly": "Five users include two separately classified fixed-name candidates; no seed-only validator was relaxed.",
+    "auditInterpretation": "The public projection reports one successful normal LOGIN category, one normal other category and one failed event, with no successful normal LOGOUT category. It does not export the failed event action/message and must not be assigned a specific cause from these counts.",
+    "logoutEvidencePreserved": "Zero successful LOGOUT audit rows in this later SQL observation does not negate the earlier bound normal HTTP logout receipt: status 200, full body, anonymous session 200 and closed owned context. The evidence answers different questions."
+  },
+  "resourceProtection": {
+    "identityBeforeVerified": true,
+    "identityAfterVerified": true,
+    "currentObservationContinuityVerified": true,
+    "originalCreationContinuityClaimed": false,
+    "ownerResourceSet": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1,
+      "backends": 0,
+      "verified": true
+    },
+    "oldBackendIdAndFixedBackendNameAbsentBeforeAndAfter": true,
+    "postflightProtectionAccepted": true,
+    "sourceFilesVerifiedByRoot": 6343,
+    "declaredPinsVerifiedByRoot": 4,
+    "originalHeadAndStatusPreserved": true,
+    "assemblyBaseHeadPreserved": true,
+    "inventoryUnchanged": true,
+    "inventoryCounts": {
+      "containers": 12,
+      "volumes": 15,
+      "networks": 8
+    },
+    "hostTcpListening": {
+      "54276": true,
+      "63276": true,
+      "18276": false,
+      "15276": false
+    },
+    "substrateRemainsRetained": true
+  },
+  "remainingIssues": [
+    {
+      "priority": "P2",
+      "scope": "Prior business failure, unchanged by this diagnostic",
+      "id": "A119_CREATE_OLD_ORDER_HTTP_400_UNLOCATED",
+      "status": "OPEN",
+      "detail": "This diagnostic establishes current bounded state but does not identify the exact former HTTP400 response or the failed audit action. Do not retry/reclassify the consumed business attempt."
+    },
+    {
+      "scope": "Future recovery prerequisites",
+      "detail": "Fault historical UUID ownership, allowed audit residue/provenance, fresh seed-password proof and an absent-backend continuation contract remain outside this diagnostic. Current candidates are not a cleanup capability."
+    }
+  ],
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/DIAGNOSTIC-FREEZE.json",
+      "sha256": "947561351c89a6c49f6ec17621cbb81c7f3beb8137c042d2a7903ef5c7473934",
+      "bytes": 1201
+    },
+    "codeReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+      "sha256": "b47272d4e1a2281a76cc11625dc510ffadbef19256147bd5b2c80bc37a763455",
+      "bytes": 148
+    },
+    "reviewDetail": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/DIAGNOSTIC-REVIEW-DETAIL.json",
+      "sha256": "ae75557ea3126d168d7b91750af14cf655598aaad2f7c20cb172dccdb668c78b",
+      "bytes": 13572
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/execute-state-once.py",
+      "sha256": "470366f917ea8a291c6577b617db03f9697fe18966e0f439b045a529207906b0",
+      "bytes": 6960
+    },
+    "statement": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-statement-01.sql",
+      "sha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+      "bytes": 107773
+    },
+    "sources": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-diagnostic.mjs",
+        "sha256": "0972f04ab0c894c4dd79b5741f12e6cc9ba970a77fbadf11767fd0b10857688e",
+        "bytes": 26506
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-sql.mjs",
+        "sha256": "8f5e27d0c7f5fd7a8412c10cc240ce0e4688cc316527dc72b34c79df48e77f31",
+        "bytes": 113254
+      }
+    ]
+  },
+  "evidence": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-result.json",
+      "sha256": "cd1d4130f2d44a2900be9ae3e713e9b13a14c785cfb03925463c2df834ae481a",
+      "bytes": 16661
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-execution.json",
+      "sha256": "f2261784327ea70165fc7cacdddfb556093196cf088dbcfba6098c447139a8e0",
+      "bytes": 1958
+    },
+    "claim": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-claim.json",
+      "sha256": "6db2accbed392aa04abf8e2fc70ca3a52294bd174d2f1f37356615975752a0cd",
+      "bytes": 431
+    },
+    "preflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/preflight-protection.json",
+      "sha256": "9bb5ffdf5693a71dde39b5202dab888d08c935299df4995f3e13f1914a218956",
+      "bytes": 3691
+    },
+    "postflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postflight-protection.json",
+      "sha256": "13b30ad4fa85726bbb5f9d795ae514e5f532afcb16096915e55e77185da11c26",
+      "bytes": 3692
+    },
+    "priorNormalLogout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0009.json",
+      "sha256": "3013de9fecaacfac32c1ccce10db087233b1c9f97a319d0ce6a08871e2afee4e",
+      "bytes": 344
+    }
+  },
+  "limits": [
+    "Accepted means the fixed reviewed read-only diagnostic completed and its public result is supported by closed commands, source bindings and protection evidence. It does not mean the observed state satisfies continuation or cleanup acceptance.",
+    "The diagnostic is one bounded PostgreSQL snapshot plus a separate Redis INFO observation. SQL and Redis are not an atomic cross-service snapshot, and zero keys does not establish historical key/namespace ownership.",
+    "No password/PBKDF2 verification occurred, and prior password results are not inherited. Credential format counts are not credential correctness or identity ownership proofs.",
+    "Normal matches the previously published UUID; fault has no published historical UUID match and remains a fixed-name candidate. Self ownership fields, role/grant shape and version counts do not close that historical provenance gap.",
+    "Current zero sales orders/lines/downstream/numbering and expected seed/catalog values are observations under the fixed query. They do not reconstruct every earlier transient action or turn the earlier business failure into a pass.",
+    "Audit counts do not disclose the failed action, target, message, timestamp or response-body cause. No private log or raw database row was opened to infer those details.",
+    "Original failed reviews, one-use claims, clientUnknown and retainRequired remain unchanged. No actor/log/resource deletion, backend start, business replay or ordinal105/A153 acceptance is authorized.",
+    "The reviewer read public evidence and the reviewed source only; root pre/postflight resource observations are attributed to their bound receipts. No resource commands, tests, private credentials, raw stdio or actual journals were read/executed by the reviewer."
+  ],
+  "reviewerActions": {
+    "nativeCommands": 0,
+    "sqlOrRedisCommands": 0,
+    "tests": 0,
+    "privateReads": 0,
+    "rawLogsOrStdioReads": 0,
+    "sourceChanges": 0,
+    "priorReviewChanges": 0,
+    "onlyThisReviewWritten": true
+  }
+}

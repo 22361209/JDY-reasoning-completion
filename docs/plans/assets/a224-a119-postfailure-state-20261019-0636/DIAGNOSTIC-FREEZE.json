@@ -1,0 +1,31 @@
+{
+  "contractVersion": 1,
+  "task": "A119_POSTFAILURE_STATE_CONTRACT",
+  "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+  "mode": "READ_ONLY_POSTFAILURE_STATE_DIAGNOSTIC",
+  "statementSha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+  "sources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-diagnostic.mjs",
+      "sha256": "0972f04ab0c894c4dd79b5741f12e6cc9ba970a77fbadf11767fd0b10857688e",
+      "bytes": 26506
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-sql.mjs",
+      "sha256": "8f5e27d0c7f5fd7a8412c10cc240ce0e4688cc316527dc72b34c79df48e77f31",
+      "bytes": 113254
+    }
+  ],
+  "tools": [
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "contractVersion": 1,
+  "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+  "kind": "A119_POSTFAILURE_STATE_DIAGNOSTIC_EXECUTION",
+  "startedAt": "2026-10-18T22:50:17.138439+00:00",
+  "finishedAt": "2026-10-18T22:50:18.601241+00:00",
+  "elapsedSeconds": 1.4627307918854058,
+  "binding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/DIAGNOSTIC-FREEZE.json",
+      "sha256": "947561351c89a6c49f6ec17621cbb81c7f3beb8137c042d2a7903ef5c7473934",
+      "bytes": 1201
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+      "sha256": "b47272d4e1a2281a76cc11625dc510ffadbef19256147bd5b2c80bc37a763455",
+      "bytes": 148
+    },
+    "reviewDetail": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/DIAGNOSTIC-REVIEW-DETAIL.json",
+      "sha256": "ae75557ea3126d168d7b91750af14cf655598aaad2f7c20cb172dccdb668c78b",
+      "bytes": 13572
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/execute-state-once.py",
+      "sha256": "470366f917ea8a291c6577b617db03f9697fe18966e0f439b045a529207906b0",
+      "bytes": 6960
+    }
+  },
+  "exitCode": 0,
+  "childWaitCompleted": true,
+  "cancelled": false,
+  "signals": [],
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "automaticRetry": false,
+  "cleanupAttempted": false,
+  "rawStdioRead": false,
+  "stdioMetadataOnly": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/.private-postfailure-state-stdio/stdout",
+      "bytes": 192
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/.private-postfailure-state-stdio/stderr",
+      "bytes": 0
+    }
+  ]
+}

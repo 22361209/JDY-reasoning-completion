@@ -1,0 +1,12 @@
+{
+  "createdAt": "2026-10-18T22:43:00.265736+00:00",
+  "reviewer": "/root/a141_operator_review",
+  "stage": "BEFORE_FREEZE_BEFORE_FIRST_NATIVE_GATE",
+  "openP1": 0,
+  "openP2": 1,
+  "finding": "Owner-label filtered container inventory alone cannot prove exact old backend ID and fixed backend name absence when labels or network membership drift.",
+  "requiredResolution": "Add before-and-after ID/name metadata absence guards independent of labels and networks; reject an unlabeled/detached backend in a meaningful new fake contract.",
+  "sourcePinClaimed": false,
+  "formalExecutionApproved": false,
+  "actualResourcesRun": false
+}

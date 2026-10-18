@@ -1,0 +1,83 @@
+{
+  "contractVersion": 1,
+  "createdAt": "2026-10-18T22:48:09.627602+00:00",
+  "kind": "A119_POSTFAILURE_RUNNER_INHERITED_SOURCE_PROOF",
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/catalog-diagnostic-r2/catalog-diagnostic-runner.mjs",
+    "sha256": "e2de359fe70f9c9624448e080c825fc97f6742e84fe39d6c571a6567c241da29",
+    "bytes": 18373
+  },
+  "current": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-diagnostic.mjs",
+    "sha256": "0972f04ab0c894c4dd79b5741f12e6cc9ba970a77fbadf11767fd0b10857688e",
+    "bytes": 26506
+  },
+  "unchangedRegions": [
+    {
+      "name": "stableRead",
+      "identical": true,
+      "bytes": 816,
+      "sha256": "83f9e1304065da55329769705c202f60a190cc938845cc177da64b3d623d4fe0",
+      "oldLine": 31,
+      "currentLine": 36
+    },
+    {
+      "name": "writeNew",
+      "identical": true,
+      "bytes": 1051,
+      "sha256": "695ffdec8a57c0087a0f102f74022fdb3cd757780046fb1d3e8ef5bf642a36fd",
+      "oldLine": 35,
+      "currentLine": 40
+    },
+    {
+      "name": "directChildCommand",
+      "identical": true,
+      "bytes": 3075,
+      "sha256": "64cdf1338bec1dc7cafda84dda51507f2fdfe3aeb82b31276ecb90031c0176db",
+      "oldLine": 60,
+      "currentLine": 63
+    },
+    {
+      "name": "sqlstates",
+      "identical": true,
+      "bytes": 361,
+      "sha256": "72e2e9302205884afcf731f993253773c34647431a7cb2619e6db56093c7d61e",
+      "oldLine": 56,
+      "currentLine": 59
+    },
+    {
+      "name": "stickyCancellation",
+      "identical": true,
+      "bytes": 194,
+      "sha256": "8cafc8d0a792f012c4e2af45a8c1455343363b94089b2fe6ffa5b3a00d4e8060",
+      "oldLine": 86,
+      "currentLine": 130
+    }
+  ],
+  "runLayerChanges": [
+    "fixed postfailure task, diagnostic run, output, dependencies and 7-key freeze scope",
+    "26 fixed read-only requests: two exact resource guards, one SQL and one Redis INFO keyspace",
+    "backend full-ID and exact name absence independently verified in full container inventory before and after",
+    "strict rejection of every stderr byte including whitespace",
+    "allowlisted resource, SQL and Redis projections; explicit non-atomic snapshot, credential and cleanup limitations"
+  ],
+  "backendNameProvenance": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/assembled-entry.mjs",
+      "sha256": "51bbd46892963b3cb2ccd247a6dcff6fbea8e23a8652a100972086da5cf5976c",
+      "bytes": 19901,
+      "line": 83,
+      "fact": "startBackendContainerPhase('a119-ui')"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856,
+      "line": 126,
+      "fact": "Docker name is plan.owner plus phase"
+    }
+  ],
+  "actualResourceCommandsExecuted": 0,
+  "privateInputsRead": 0,
+  "inheritedTestsRerun": 0
+}

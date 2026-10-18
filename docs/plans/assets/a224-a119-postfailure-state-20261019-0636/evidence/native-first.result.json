@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-postfailure-state/tests/postfailure-state-diagnostic.test.mjs"
+  ],
+  "startedAt": "2026-10-18T22:44:54.900232+00:00",
+  "elapsedSeconds": 0.15425937506370246,
+  "exitCode": 0,
+  "actualResourceCommands": 0,
+  "oldSuitesRun": 0
+}

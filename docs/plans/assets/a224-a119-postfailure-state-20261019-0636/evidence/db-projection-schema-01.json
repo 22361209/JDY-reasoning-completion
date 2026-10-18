@@ -1,0 +1,1642 @@
+{
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractVersion",
+      "serverVersionNumber",
+      "catalog",
+      "flyway",
+      "seed",
+      "actors",
+      "activity",
+      "business",
+      "audit",
+      "tenants",
+      "sequences"
+    ],
+    "properties": {
+      "contractVersion": {
+        "const": 1
+      },
+      "serverVersionNumber": {
+        "type": "integer",
+        "minimum": 160000,
+        "maximum": 169999
+      },
+      "catalog": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "foreignClients",
+          "preparedTransactions",
+          "publicSchemaCount",
+          "unexpectedSchemas",
+          "temporaryObjects",
+          "plpgsqlExtensionCount",
+          "extensionCount",
+          "unexpectedExtensions",
+          "cryptoExtensionCount",
+          "tableCount",
+          "missingTables",
+          "unexpectedTables",
+          "unsafeTables",
+          "sequenceCount",
+          "unexpectedSequences",
+          "functionCount",
+          "unexpectedFunctions",
+          "securityObjectMismatchCount",
+          "unexpectedTypes",
+          "otherObjects",
+          "applicationObjectCount",
+          "databaseMatches",
+          "roleMatches",
+          "readOnly",
+          "flywayPresent",
+          "matchesAdoptedCatalog"
+        ],
+        "properties": {
+          "contractVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "foreignClients": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "preparedTransactions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "publicSchemaCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedSchemas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "temporaryObjects": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "plpgsqlExtensionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "extensionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedExtensions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cryptoExtensionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "tableCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "missingTables": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedTables": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unsafeTables": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sequenceCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedSequences": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "functionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedFunctions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "securityObjectMismatchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedTypes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "otherObjects": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "applicationObjectCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "databaseMatches": {
+            "type": "boolean"
+          },
+          "roleMatches": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "flywayPresent": {
+            "type": "boolean"
+          },
+          "matchesAdoptedCatalog": {
+            "type": "boolean"
+          }
+        }
+      },
+      "flyway": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "count",
+          "mismatchCount",
+          "invalidCount"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "mismatchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "invalidCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "seed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "originalUserCount",
+          "totalUsers",
+          "candidateUserCount",
+          "distinctCandidateIds",
+          "unknownUserCount",
+          "unknownRoleLinkCount",
+          "unknownGrantCount",
+          "tableMismatchCounts"
+        ],
+        "properties": {
+          "originalUserCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "totalUsers": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "candidateUserCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "distinctCandidateIds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unknownUserCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unknownRoleLinkCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unknownGrantCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "tableMismatchCounts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sys_user",
+              "sys_role",
+              "sys_user_account_set",
+              "sys_account_set",
+              "md_product",
+              "md_customer",
+              "md_supplier",
+              "md_warehouse",
+              "md_product_category",
+              "md_unit",
+              "md_production_department",
+              "md_product_name",
+              "inv_stock_balance",
+              "inv_safety_stock_setting",
+              "sys_setting",
+              "sys_list_filter_preset",
+              "sys_print_template",
+              "sys_permission_catalog",
+              "sys_tenant_managed_table",
+              "sys_user_role",
+              "sys_permission"
+            ],
+            "properties": {
+              "sys_user": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_role": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_user_account_set": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_account_set": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_product": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_customer": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_supplier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_warehouse": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_product_category": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_unit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_production_department": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_product_name": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "inv_stock_balance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "inv_safety_stock_setting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_setting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_list_filter_preset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_print_template": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_permission_catalog": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_tenant_managed_table": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_user_role": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_permission": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      },
+      "actors": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "normal",
+          "fault"
+        ],
+        "properties": {
+          "normal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "matchCount",
+              "publishedIdMatchCount",
+              "expectedShapeCount",
+              "credentialFormatCount",
+              "activeSessionCount",
+              "lastLoginCount",
+              "sessionReplacedCount",
+              "failedLoginTotal",
+              "lockedCount",
+              "versionTotal",
+              "roleLinkCount",
+              "adminRoleCount",
+              "baseGrantCount",
+              "grantCount"
+            ],
+            "properties": {
+              "matchCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "publishedIdMatchCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "expectedShapeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "credentialFormatCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeSessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastLoginCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sessionReplacedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "failedLoginTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lockedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "versionTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "roleLinkCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "adminRoleCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "baseGrantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "grantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "fault": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "matchCount",
+              "publishedIdMatchCount",
+              "expectedShapeCount",
+              "credentialFormatCount",
+              "activeSessionCount",
+              "lastLoginCount",
+              "sessionReplacedCount",
+              "failedLoginTotal",
+              "lockedCount",
+              "versionTotal",
+              "roleLinkCount",
+              "adminRoleCount",
+              "baseGrantCount",
+              "grantCount"
+            ],
+            "properties": {
+              "matchCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "publishedIdMatchCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "expectedShapeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "credentialFormatCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeSessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastLoginCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sessionReplacedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "failedLoginTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lockedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "versionTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "roleLinkCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "adminRoleCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "baseGrantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "grantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      },
+      "activity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activeSessionUserCount",
+          "sessionScopeCount",
+          "documentLockCount",
+          "accountBackupCount"
+        ],
+        "properties": {
+          "activeSessionUserCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sessionScopeCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "documentLockCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "accountBackupCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "business": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tableCount",
+          "allBusinessRows",
+          "otherBusinessRows",
+          "otherNonzeroTableCount",
+          "salesOrderCount",
+          "salesOrderLineCount",
+          "normalMarkerOrderCount",
+          "normalMarkerLineCount",
+          "downstreamRowCount",
+          "documentNumberingRowCount"
+        ],
+        "properties": {
+          "tableCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "allBusinessRows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "otherBusinessRows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "otherNonzeroTableCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "salesOrderCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "salesOrderLineCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalMarkerOrderCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalMarkerLineCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "downstreamRowCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "documentNumberingRowCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "audit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "totalCount",
+          "normalLoginCount",
+          "normalLogoutCount",
+          "normalOtherCount",
+          "faultCount",
+          "candidateIdentityMismatchCount",
+          "unknownActorCount",
+          "failedCount"
+        ],
+        "properties": {
+          "totalCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalLoginCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalLogoutCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalOtherCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "faultCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "candidateIdentityMismatchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unknownActorCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "failedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "tenants": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accountSetCount",
+          "normalPlannedAccountCount",
+          "faultPlannedAccountCount",
+          "normalPlannedSchemaCount",
+          "faultPlannedSchemaCount",
+          "extraAccountSetCount"
+        ],
+        "properties": {
+          "accountSetCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalPlannedAccountCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "faultPlannedAccountCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalPlannedSchemaCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "faultPlannedSchemaCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "extraAccountSetCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "sequences": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mismatchCount"
+        ],
+        "properties": {
+          "mismatchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractVersion",
+      "serverVersionNumber",
+      "catalog",
+      "flyway",
+      "seed",
+      "actors",
+      "activity",
+      "business",
+      "audit",
+      "tenants",
+      "sequences",
+      "diagnosticComplete",
+      "classification",
+      "seedOnlyAcceptance",
+      "cleanupAuthorized",
+      "faultOwnershipProven",
+      "credentialsVerified"
+    ],
+    "properties": {
+      "contractVersion": {
+        "const": 1
+      },
+      "serverVersionNumber": {
+        "type": "integer",
+        "minimum": 160000,
+        "maximum": 169999
+      },
+      "catalog": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "foreignClients",
+          "preparedTransactions",
+          "publicSchemaCount",
+          "unexpectedSchemas",
+          "temporaryObjects",
+          "plpgsqlExtensionCount",
+          "extensionCount",
+          "unexpectedExtensions",
+          "cryptoExtensionCount",
+          "tableCount",
+          "missingTables",
+          "unexpectedTables",
+          "unsafeTables",
+          "sequenceCount",
+          "unexpectedSequences",
+          "functionCount",
+          "unexpectedFunctions",
+          "securityObjectMismatchCount",
+          "unexpectedTypes",
+          "otherObjects",
+          "applicationObjectCount",
+          "databaseMatches",
+          "roleMatches",
+          "readOnly",
+          "flywayPresent",
+          "matchesAdoptedCatalog"
+        ],
+        "properties": {
+          "contractVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "foreignClients": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "preparedTransactions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "publicSchemaCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedSchemas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "temporaryObjects": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "plpgsqlExtensionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "extensionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedExtensions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cryptoExtensionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "tableCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "missingTables": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedTables": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unsafeTables": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sequenceCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedSequences": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "functionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedFunctions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "securityObjectMismatchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unexpectedTypes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "otherObjects": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "applicationObjectCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "databaseMatches": {
+            "type": "boolean"
+          },
+          "roleMatches": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "flywayPresent": {
+            "type": "boolean"
+          },
+          "matchesAdoptedCatalog": {
+            "type": "boolean"
+          }
+        }
+      },
+      "flyway": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "count",
+          "mismatchCount",
+          "invalidCount"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "mismatchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "invalidCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "seed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "originalUserCount",
+          "totalUsers",
+          "candidateUserCount",
+          "distinctCandidateIds",
+          "unknownUserCount",
+          "unknownRoleLinkCount",
+          "unknownGrantCount",
+          "tableMismatchCounts"
+        ],
+        "properties": {
+          "originalUserCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "totalUsers": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "candidateUserCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "distinctCandidateIds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unknownUserCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unknownRoleLinkCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unknownGrantCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "tableMismatchCounts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sys_user",
+              "sys_role",
+              "sys_user_account_set",
+              "sys_account_set",
+              "md_product",
+              "md_customer",
+              "md_supplier",
+              "md_warehouse",
+              "md_product_category",
+              "md_unit",
+              "md_production_department",
+              "md_product_name",
+              "inv_stock_balance",
+              "inv_safety_stock_setting",
+              "sys_setting",
+              "sys_list_filter_preset",
+              "sys_print_template",
+              "sys_permission_catalog",
+              "sys_tenant_managed_table",
+              "sys_user_role",
+              "sys_permission"
+            ],
+            "properties": {
+              "sys_user": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_role": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_user_account_set": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_account_set": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_product": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_customer": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_supplier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_warehouse": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_product_category": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_unit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_production_department": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "md_product_name": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "inv_stock_balance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "inv_safety_stock_setting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_setting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_list_filter_preset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_print_template": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_permission_catalog": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_tenant_managed_table": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_user_role": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sys_permission": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      },
+      "actors": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "normal",
+          "fault"
+        ],
+        "properties": {
+          "normal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "matchCount",
+              "publishedIdMatchCount",
+              "expectedShapeCount",
+              "credentialFormatCount",
+              "activeSessionCount",
+              "lastLoginCount",
+              "sessionReplacedCount",
+              "failedLoginTotal",
+              "lockedCount",
+              "versionTotal",
+              "roleLinkCount",
+              "adminRoleCount",
+              "baseGrantCount",
+              "grantCount"
+            ],
+            "properties": {
+              "matchCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "publishedIdMatchCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "expectedShapeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "credentialFormatCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeSessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastLoginCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sessionReplacedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "failedLoginTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lockedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "versionTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "roleLinkCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "adminRoleCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "baseGrantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "grantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "fault": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "matchCount",
+              "publishedIdMatchCount",
+              "expectedShapeCount",
+              "credentialFormatCount",
+              "activeSessionCount",
+              "lastLoginCount",
+              "sessionReplacedCount",
+              "failedLoginTotal",
+              "lockedCount",
+              "versionTotal",
+              "roleLinkCount",
+              "adminRoleCount",
+              "baseGrantCount",
+              "grantCount"
+            ],
+            "properties": {
+              "matchCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "publishedIdMatchCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "expectedShapeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "credentialFormatCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeSessionCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lastLoginCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sessionReplacedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "failedLoginTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lockedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "versionTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "roleLinkCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "adminRoleCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "baseGrantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "grantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      },
+      "activity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activeSessionUserCount",
+          "sessionScopeCount",
+          "documentLockCount",
+          "accountBackupCount"
+        ],
+        "properties": {
+          "activeSessionUserCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sessionScopeCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "documentLockCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "accountBackupCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "business": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tableCount",
+          "allBusinessRows",
+          "otherBusinessRows",
+          "otherNonzeroTableCount",
+          "salesOrderCount",
+          "salesOrderLineCount",
+          "normalMarkerOrderCount",
+          "normalMarkerLineCount",
+          "downstreamRowCount",
+          "documentNumberingRowCount"
+        ],
+        "properties": {
+          "tableCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "allBusinessRows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "otherBusinessRows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "otherNonzeroTableCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "salesOrderCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "salesOrderLineCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalMarkerOrderCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalMarkerLineCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "downstreamRowCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "documentNumberingRowCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "audit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "totalCount",
+          "normalLoginCount",
+          "normalLogoutCount",
+          "normalOtherCount",
+          "faultCount",
+          "candidateIdentityMismatchCount",
+          "unknownActorCount",
+          "failedCount"
+        ],
+        "properties": {
+          "totalCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalLoginCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalLogoutCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalOtherCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "faultCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "candidateIdentityMismatchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unknownActorCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "failedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "tenants": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accountSetCount",
+          "normalPlannedAccountCount",
+          "faultPlannedAccountCount",
+          "normalPlannedSchemaCount",
+          "faultPlannedSchemaCount",
+          "extraAccountSetCount"
+        ],
+        "properties": {
+          "accountSetCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalPlannedAccountCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "faultPlannedAccountCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "normalPlannedSchemaCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "faultPlannedSchemaCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "extraAccountSetCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "sequences": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mismatchCount"
+        ],
+        "properties": {
+          "mismatchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "diagnosticComplete": {
+        "const": true
+      },
+      "classification": {
+        "enum": [
+          "SEED_SHAPE_ONLY",
+          "FAILED_RUN_CANDIDATES_ONLY",
+          "UNEXPECTED_STATE"
+        ]
+      },
+      "seedOnlyAcceptance": {
+        "const": false
+      },
+      "cleanupAuthorized": {
+        "const": false
+      },
+      "faultOwnershipProven": {
+        "const": false
+      },
+      "credentialsVerified": {
+        "const": false
+      }
+    }
+  }
+}

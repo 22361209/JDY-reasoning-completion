@@ -1,0 +1,16 @@
+{
+  "contractVersion": 1,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=SQL failure or stderr",
+    "tools/a224-a119-postfailure-state/tests/postfailure-state-diagnostic.test.mjs"
+  ],
+  "startedAt": "2026-10-18T22:47:23.143022+00:00",
+  "elapsedSeconds": 0.10849404195323586,
+  "exitCode": 0,
+  "scope": "one affected new contract only; other five new and all inherited contracts not rerun",
+  "actualResourcesUsed": false
+}

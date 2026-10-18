@@ -1,0 +1,179 @@
+{
+  "contractVersion": 1,
+  "task": "A119_POSTFAILURE_STATE_CONTRACT",
+  "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+  "createdAt": "2026-10-18T22:48:09.628751+00:00",
+  "implementationStopped": true,
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-diagnostic.mjs",
+      "sha256": "0972f04ab0c894c4dd79b5741f12e6cc9ba970a77fbadf11767fd0b10857688e",
+      "bytes": 26506
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/tests/postfailure-state-diagnostic.test.mjs",
+      "sha256": "f82d9c5dd167b4358272b150b8383ae697b9e66769e87c819f54e19b68645115",
+      "bytes": 15268
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-sql.mjs",
+      "sha256": "8f5e27d0c7f5fd7a8412c10cc240ce0e4688cc316527dc72b34c79df48e77f31",
+      "bytes": 113254
+    }
+  ],
+  "sqlSha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+  "entrypoint": {
+    "export": "executePostfailureStateDiagnostic({fsIO=fs,spawnImpl=spawn,signal}={})",
+    "cli": [
+      "--execute-once"
+    ],
+    "importSideEffects": "No filesystem, child process, or resource IO"
+  },
+  "freeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/DIAGNOSTIC-FREEZE.json",
+    "exactKeys": [
+      "contractVersion",
+      "task",
+      "runId",
+      "mode",
+      "statementSha256",
+      "sources",
+      "tools"
+    ],
+    "contractVersion": 1,
+    "task": "A119_POSTFAILURE_STATE_CONTRACT",
+    "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+    "mode": "READ_ONLY_POSTFAILURE_STATE_DIAGNOSTIC",
+    "statementSha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+    "sources": [
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-diagnostic.mjs",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-sql.mjs"
+    ],
+    "tools": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "/opt/homebrew/Cellar/docker/29.6.0/bin/docker"
+    ],
+    "pinRowKeys": [
+      "path",
+      "sha256",
+      "bytes"
+    ]
+  },
+  "review": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+    "exactKeys": [
+      "contractVersion",
+      "decision",
+      "freezeSha256",
+      "openP1",
+      "openP2"
+    ],
+    "required": {
+      "contractVersion": 1,
+      "decision": "APPROVED",
+      "openP1": 0,
+      "openP2": 0
+    }
+  },
+  "files": {
+    "claim": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-claim.json",
+    "candidateResult": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-result.json",
+    "rootExecutionReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-execution.json"
+  },
+  "fixedCommandCount": 26,
+  "phases": [
+    "BEFORE_DAEMON",
+    "BEFORE_VERSION",
+    "BEFORE_BACKEND_ABSENCE",
+    "BEFORE_CONTAINER_SET",
+    "BEFORE_NETWORK_SET",
+    "BEFORE_VOLUME_SET",
+    "BEFORE_NETWORK",
+    "BEFORE_PG_VOLUME",
+    "BEFORE_REDIS_VOLUME",
+    "BEFORE_PG",
+    "BEFORE_REDIS",
+    "BEFORE_DAEMON_END",
+    "SQL",
+    "REDIS_KEYSPACE",
+    "AFTER_DAEMON",
+    "AFTER_VERSION",
+    "AFTER_BACKEND_ABSENCE",
+    "AFTER_CONTAINER_SET",
+    "AFTER_NETWORK_SET",
+    "AFTER_VOLUME_SET",
+    "AFTER_NETWORK",
+    "AFTER_PG_VOLUME",
+    "AFTER_REDIS_VOLUME",
+    "AFTER_PG",
+    "AFTER_REDIS",
+    "AFTER_DAEMON_END"
+  ],
+  "resultAcceptance": "Candidate alone is insufficient; also require closed, uncancelled root launcher exit zero and matching reviewed source/tool pins. Persistence failure does not revoke a candidate already on disk.",
+  "classificationIndependentOfCompletion": true,
+  "limitations": {
+    "sqlAndRedisAtomicSnapshot": false,
+    "redisNamespaceOrKeyOwnershipProven": false,
+    "seedPasswordsVerifiedThisDiagnostic": false,
+    "priorPasswordVerificationInherited": false,
+    "originalCreationContinuityClaimed": false,
+    "cleanupAuthorized": false
+  },
+  "tests": {
+    "first": {
+      "passed": 6,
+      "failed": 0,
+      "record": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-first.result.json",
+        "sha256": "0155006297cf55d599974c34b7a9238d9b11fca183de540dd4884849ca74f7e8",
+        "bytes": 391
+      },
+      "stdout": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-first.stdout.tap",
+        "sha256": "e5cd16f2d812485a80bfd9e31867c3bdba1d804098be0e988ff90d810c95516e",
+        "bytes": 2062
+      },
+      "stderr": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-first.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "elapsedSeconds": 0.15425937506370246
+    },
+    "affected": {
+      "passed": 1,
+      "failed": 0,
+      "change": "Reject whitespace-only stderr; only the affected third contract rerun",
+      "record": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-stderr-affected.result.json",
+        "sha256": "3090d97f1e029ca34100816ec28f07208328e2870dd00c8e5f0b7432858d7ef1",
+        "bytes": 543
+      },
+      "stdout": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-stderr-affected.stdout.tap",
+        "sha256": "4e4ce5009bf0a020828e9232a85d18246c12a8948962affe59d67ae821e83d87",
+        "bytes": 609
+      },
+      "stderr": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-stderr-affected.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "elapsedSeconds": 0.10849404195323586
+    },
+    "oldSuitesRerun": 0,
+    "fakeResourcesOnly": true
+  },
+  "inheritanceProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-inheritance-proof.json",
+    "sha256": "de669a10aeb628a2fcd896ac9b6b668b8f95444a1ec2c2f1edcc4feae6373882",
+    "bytes": 3112
+  },
+  "rootRemainingActions": [
+    "independent code review and freeze",
+    "root launcher checks exact source and tool pins before import",
+    "root alone may execute the single authorized diagnostic and review its candidate together with closed execution receipt"
+  ],
+  "actualResourceCommandsExecuted": 0,
+  "privateInputsRead": 0
+}

@@ -1,0 +1,104 @@
+{
+  "scope": "Three new offline contracts only; no actual SQL, resource, private, credential or V20 access",
+  "checks": {
+    "extraction": {
+      "exact": true,
+      "runtimeSourceDependencies": [],
+      "builtinDependencies": [
+        "node:crypto",
+        "node:util"
+      ],
+      "managedSeedSelectors": [
+        "sys_user",
+        "sys_user_account_set",
+        "sys_user_role"
+      ],
+      "originalSeedRowsRemainExact": true,
+      "migrationCount": 129,
+      "seedTables": 21,
+      "businessTables": 83,
+      "stockBalanceSeeds": 3,
+      "safetyStockSeeds": 2,
+      "originalSeedOnlyContractUnchanged": true
+    },
+    "projection": {
+      "syntheticOnly": true,
+      "statuses": [
+        "SEED_SHAPE_ONLY",
+        "FAILED_RUN_CANDIDATES_ONLY",
+        "UNEXPECTED_STATE"
+      ],
+      "unexpectedPerturbations": 45,
+      "malformedCases": 13,
+      "getterOrProxyTrapReads": 0,
+      "inputUnchanged": true,
+      "outputDeepFrozen": true,
+      "seedOnlyAcceptance": false,
+      "cleanupAuthorized": false,
+      "faultOwnershipProven": false,
+      "credentialsVerified": false
+    },
+    "syntax": {
+      "fixedTransaction": true,
+      "singleJsonSelect": true,
+      "pinnedParserInvocations": 1,
+      "actualSqlExecutions": 0
+    }
+  },
+  "parser": [
+    {
+      "inputSha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+      "inputBytes": 107773,
+      "exitCode": 0,
+      "postgresVersion": 160001,
+      "accepted": true,
+      "statementKinds": [
+        "TransactionStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "SelectStmt",
+        "TransactionStmt"
+      ],
+      "readOnly": true,
+      "repeatableRead": true,
+      "selectNodes": 219,
+      "cteNodes": 79,
+      "functionNames": [
+        "count",
+        "current_database",
+        "current_setting",
+        "jsonb_agg",
+        "jsonb_array_elements",
+        "jsonb_build_array",
+        "jsonb_build_object",
+        "md5",
+        "pg_catalog.pg_backend_pid",
+        "pg_catalog.pg_get_constraintdef",
+        "pg_catalog.pg_get_expr",
+        "sum",
+        "to_jsonb"
+      ],
+      "nestedWrites": false,
+      "parserBinary": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+      "parserBinarySha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+      "parserCommit": "fce106abf41205e5d0db47bea7de44ad1e36f7a5",
+      "actualSqlExecutions": 0
+    }
+  ],
+  "pins": {
+    "moduleSha256": "8f5e27d0c7f5fd7a8412c10cc240ce0e4688cc316527dc72b34c79df48e77f31",
+    "testSha256": "3423c74b9cfe00c0d72d419f4505f8a0745f91419090ab0e55652039bddbdd76",
+    "statementSha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+    "sourcePins": {
+      "module": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-db-contract.mjs",
+      "moduleSha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+      "metadataSqlSha256": "2f1d640b3577d9980997a2dd0c9668473a8da2935dcf95b015ecbfc5b9240ac5",
+      "completeSqlSha256": "7bfe0da869fa826e2cbab4b749744ebb526eeefd63252fb060ae81c2e74a3af9",
+      "extractedConstantsSha256": "b5ec4aa687c47face2c22c3183ecb3869e258a97c4945dff08917bd077a94b88",
+      "manifestSha256": "f11622368b7d5f0c7bc8835020885843dbf3fa3b0ffa04f2ed2aa0494b063e4e",
+      "seedSha256": "17c0c618c3b0ca19ccac195371c2e2fa558f9b2889bf6adf3268a5125733e4ae",
+      "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1"
+    }
+  }
+}

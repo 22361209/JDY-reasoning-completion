@@ -1,0 +1,213 @@
+{
+  "contractVersion": 1,
+  "decision": "APPROVED",
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-18T22:50:02.735260+00:00",
+  "reviewer": "independent a141_operator_review",
+  "task": "A119_POSTFAILURE_STATE_CONTRACT",
+  "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/execute-state-once.py",
+    "sha256": "470366f917ea8a291c6577b617db03f9697fe18966e0f439b045a529207906b0",
+    "bytes": 6960
+  },
+  "python": {
+    "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+    "bytes": 17204528
+  },
+  "freeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/DIAGNOSTIC-FREEZE.json",
+    "sha256": "947561351c89a6c49f6ec17621cbb81c7f3beb8137c042d2a7903ef5c7473934",
+    "bytes": 1201
+  },
+  "smallReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+    "sha256": "b47272d4e1a2281a76cc11625dc510ffadbef19256147bd5b2c80bc37a763455",
+    "bytes": 148
+  },
+  "sourcesAndTools": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-diagnostic.mjs",
+      "sha256": "0972f04ab0c894c4dd79b5741f12e6cc9ba970a77fbadf11767fd0b10857688e",
+      "bytes": 26506
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-sql.mjs",
+      "sha256": "8f5e27d0c7f5fd7a8412c10cc240ce0e4688cc316527dc72b34c79df48e77f31",
+      "bytes": 113254
+    },
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    }
+  ],
+  "statementSha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "priority": "P2",
+      "issue": "Owner-label filtered inventory alone did not prove the fixed backend ID and name absent.",
+      "resolution": "Each before/after guard now reads global ID/name metadata independent of labels and rejects the exact old backend CID or fixed backend name. Tests cover the old CID under a detached/unlabelled renamed entry and a new CID with the fixed name. The count is now 26 fixed commands."
+    }
+  ],
+  "scope": {
+    "singleReadOnlyDiagnosticApproved": true,
+    "actualDiagnosticPerformedByReviewer": false,
+    "businessExecutionApproved": false,
+    "dbAdoptionApproved": false,
+    "resourceMutationApproved": false,
+    "cleanupApproved": false,
+    "credentialVerificationClaimed": false,
+    "wholeOrdinalAccepted": false
+  },
+  "reviewedProperties": [
+    "External fixed Python launcher verifies its own/Python pins from the full review and the two source plus Node/Docker pins before Node imports. It requires isolated/no-site/no-bytecode flags, exact task/run/mode/SQL statement hash and an unused one-use claim/result/execution set.",
+    "Launcher identity/stable_read/pin/write_new helpers independently match the previously reviewed launcher byte-for-byte. Only scope/path/run/statement and receipt names changed; fixed child argv/environment, direct-child signal forwarding and wait/outer exit semantics remain.",
+    "Runner fixed plan is twelve before guards, one fixed SQL exec, one Redis INFO keyspace exec and twelve after guards. It reads selected resource identity metadata only; Config.Env, logs, private filesystem inputs, Redis keys/values and credentials are not requested.",
+    "Before and after guards bind daemon/version, PG/Redis full IDs/images/start times/names/owner labels/ports/mounts/one network, both volume names/options/mountpoints and the fixed network/member set. Fixed old backend CID/name absence is checked globally; selected observation metadata must match across the diagnostic.",
+    "Every dispatched command must have observed exit and close, zero exit code, no signal/timeouts/IO errors/output excess, and exactly zero stderr bytes. SQL uses the explicit Unix socket with a fresh container env, no default password/service resolution, fixed database/role and a pinned statement. This read-only administrative transport does not substitute for later password authentication.",
+    "SQL is BEGIN REPEATABLE READ READ ONLY, local pg_catalog search_path, 15-second statement and 5-second lock timeouts, one fixed JSON SELECT and COMMIT. The first offline PostgreSQL16 parser result confirms the exact statement and a finite read-only function/AST set with no nested writes.",
+    "Embedded metadata/security, 129 migration manifest, 21 seed templates, 83 business table list and seven sequence expectations are bound to the previously reviewed source. Only the three managed-user seed selectors are narrowed to the three original usernames for this independent diagnostic. The original seed-only validator is untouched.",
+    "The output schema rejects unknown keys, arbitrary strings, unsafe integers, accessors/proxies and non-plain objects without reading getters. Public SQL results contain fixed counts/booleans and three fixed classifications only; catalog fingerprints, credentials and row values are not exported.",
+    "Normal identity is compared to its published UUID; fault remains a fixed-username candidate. seedOnlyAcceptance, cleanupAuthorized, faultOwnershipProven and credentialsVerified are always false.",
+    "Redis projection admits only bounded DB0..15 key/expiry/TTL counts and rejects malformed or unknown rows. A nonzero result is KEYS_PRESENT_OWNERSHIP_UNKNOWN; keys and namespaces are not inspected.",
+    "Cancellation remains sticky through result publication. A serialized disk candidate is insufficient because later fsync or cancellation can fail; acceptance requires matching closed uncancelled Node and outer launcher exit-zero evidence."
+  ],
+  "offlineEvidence": {
+    "newDistinctContracts": 9,
+    "dbFirstPass": 3,
+    "dbFirstFail": 0,
+    "nativeFirstPass": 6,
+    "nativeFirstFail": 0,
+    "nativeAffectedReverification": 1,
+    "affectedChange": "Whitespace-only stderr now rejects; only its affected contract rerun.",
+    "pg16ParserInvocations": 1,
+    "parserVersion": 160001,
+    "parserExitCode": 0,
+    "sqlActuallyExecutedByTests": 0,
+    "inheritedSuitesRerun": 0,
+    "reviewerTestsRun": 0
+  },
+  "preflight": {
+    "acceptedAsRootProtectionEvidence": true,
+    "sourceFilesVerified": 6343,
+    "declaredSourceAndToolPinsVerified": 4,
+    "originalHeadAndStatusPreserved": true,
+    "assemblyBaseHeadPreserved": true,
+    "previousPostflightInventoryUnchanged": true,
+    "inventoryCounts": {
+      "containers": 12,
+      "volumes": 15,
+      "networks": 8
+    },
+    "hostTcpListening": {
+      "54276": true,
+      "63276": true,
+      "18276": false,
+      "15276": false
+    },
+    "databaseContentsRead": false,
+    "privateContentsRead": false,
+    "reviewerResourceCommands": 0
+  },
+  "evidence": {
+    "dbHandoff": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-handoff-01.json",
+      "sha256": "98118348f5cee238c85ea8dbb7c127004054ae0de14f717f860e8afff897ff71",
+      "bytes": 4466
+    },
+    "dbDetail": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-contract-detail-01.json",
+      "sha256": "a516c544acedb3a587bf7c83dcc26bb6b8d9d1806f6c8ec64db8a08433bad774",
+      "bytes": 3640
+    },
+    "dbFirstGate": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-gate-01.tap",
+      "sha256": "ab7c9f436e6052958d6cbda4fe1eea38fb7c2457235575d058f40ca1ae379423",
+      "bytes": 513
+    },
+    "sqlStatement": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-statement-01.sql",
+      "sha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+      "bytes": 107773
+    },
+    "schema": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-projection-schema-01.json",
+      "sha256": "73ff7454648fabc2c9d16bd97c78ad803f379c2d1a43881a1ea0e8f1f2dd21db",
+      "bytes": 47106
+    },
+    "nativeDelivery": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-delivery.json",
+      "sha256": "94149f2e9162a767968a30dd66d762e37bfefc7f39de0c090c61fe32a0da61f2",
+      "bytes": 7190
+    },
+    "nativeFirstResult": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-first.result.json",
+      "sha256": "0155006297cf55d599974c34b7a9238d9b11fca183de540dd4884849ca74f7e8",
+      "bytes": 391
+    },
+    "nativeFirstOutput": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-first.stdout.tap",
+      "sha256": "e5cd16f2d812485a80bfd9e31867c3bdba1d804098be0e988ff90d810c95516e",
+      "bytes": 2062
+    },
+    "nativeAffectedResult": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-stderr-affected.result.json",
+      "sha256": "3090d97f1e029ca34100816ec28f07208328e2870dd00c8e5f0b7432858d7ef1",
+      "bytes": 543
+    },
+    "nativeAffectedOutput": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-stderr-affected.stdout.tap",
+      "sha256": "4e4ce5009bf0a020828e9232a85d18246c12a8948962affe59d67ae821e83d87",
+      "bytes": 609
+    },
+    "nativeInheritance": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-inheritance-proof.json",
+      "sha256": "de669a10aeb628a2fcd896ac9b6b668b8f95444a1ec2c2f1edcc4feae6373882",
+      "bytes": 3112
+    },
+    "launcherBinding": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/ROOT-LAUNCHER-BINDING.json",
+      "sha256": "7e43bf1efbac2d7aa529d0690617fe20d83c83fe19af9fbd66bc9c8fe1e4345d",
+      "bytes": 962
+    },
+    "preflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/preflight-protection.json",
+      "sha256": "9bb5ffdf5693a71dde39b5202dab888d08c935299df4995f3e13f1914a218956",
+      "bytes": 3691
+    }
+  },
+  "conditions": [
+    "Use only the exact reviewed Python executable and launcher with -I -B -S under the fixed fresh environment, without Python optimization flags. The launcher must revalidate all pins before Node startup.",
+    "Use this fixed run/claim once. No automatic retry, resource mutation, backend/browser start, cleanup, schema repair or authentication change is authorized by this review.",
+    "Accept diagnostic completion only after all 26 commands are proven closed/zero/empty-stderr, both identity sets and selected observation continuity pass, the candidate persists, and the root outer execution is closed, exit 0 and uncancelled.",
+    "Do not translate diagnostic ok or a candidate classification into adoption, cleanup, credential acceptance or ordinal105 acceptance. Any later recovery/fixture action requires its own concrete package and reviewed evidence."
+  ],
+  "limits": [
+    "No current SQL/Redis state has been observed by this reviewer. The gate uses synthetic IO and an offline parser, not a live database.",
+    "The query is fail-closed on missing/incompatible tables or columns; syntax acceptance does not prove runtime schema compatibility.",
+    "SEED_SHAPE_ONLY is not COMPLETE_SEED_ONLY acceptance and performs no seed-password verification. Prior PBKDF2 results are not inherited.",
+    "FAILED_RUN_CANDIDATES_ONLY classifies current fixed-name rows and allowed audit categories only. Fault historical UUID ownership, actor version provenance and exact expected login/logout event counts are not established by this classification; versionTotal and counts remain observations.",
+    "SQL REPEATABLE READ and Redis INFO are separate observations, not a common atomic snapshot. Nonzero Redis keys do not prove namespace/session ownership.",
+    "Resource checks prove fixed current identity and observation continuity, not historical creation continuity. They do not recover the transient backend ID from the previous attempt or prove all possible renamed/unlabelled unrelated backends absent.",
+    "Private stdio and command output strings are never exposed to the model. Buffer cleanup does not constitute a claim of secure erasure of immutable JavaScript strings.",
+    "The prior failed business run, HTTP400 issue, consumed claims and sticky unknown/retention facts remain unchanged."
+  ],
+  "reviewerActions": {
+    "nativeCommands": 0,
+    "sqlOrRedisCommands": 0,
+    "testsRun": 0,
+    "actualPrivateReads": 0,
+    "rawLogsOrStdioReads": 0,
+    "sourceEdits": 0,
+    "writesRestrictedToTheseTwoReviews": true
+  }
+}

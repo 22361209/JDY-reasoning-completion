@@ -1,0 +1,427 @@
+{
+  "kind": "A119_POSTFAILURE_NEXT_ROUTE_READINESS",
+  "scope": "Read-only public-source and public-evidence comparison. No private files, native services, SQL, credentials, tests, implementation or cleanup were accessed or executed.",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-substrate.mjs",
+      "sha256": "a310c8f994153e8a62d0216f61f19f173a733255827ed32925608af88f89fdf2"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/future-initializer.mjs",
+      "sha256": "fd57c436acfe57247a848961d036571da7cfb7a86ce2907e37a2da135812001c"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-native-owner.mjs",
+      "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/assembled-entry.mjs",
+      "sha256": "51bbd46892963b3cb2ccd247a6dcff6fbea8e23a8652a100972086da5cf5976c"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-db-contract.mjs",
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/seed-credential-verifier.mjs",
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495"
+    }
+  ],
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0006.json",
+      "sha256": "a8b737c10c9c1093c08f2bd52058903bd065d52e8b87452fb1632201714ce92c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0009.json",
+      "sha256": "3013de9fecaacfac32c1ccce10db087233b1c9f97a319d0ce6a08871e2afee4e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0012.json",
+      "sha256": "3caaf357afc5d7799bcfa65e9140800a0ca7c211ee57c23d69cfcc51a24a5bde"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/business-result.json",
+      "sha256": "85c584256857f10c6c46dade5b69b2efd332bc5461f4ed9b8987481a3f7c024a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/result.json",
+      "sha256": "d092bc9b015d8c26ab0531cbb6840c11ab42e7ab28e9bbeedb6b968cc66660dd"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-result.json",
+      "sha256": "cd1d4130f2d44a2900be9ae3e713e9b13a14c785cfb03925463c2df834ae481a"
+    }
+  ],
+  "stateDecisionPending": false,
+  "stateDecisionRule": "The public current-state diagnostic and root-reported independent acceptance now support a fresh isolated next attempt, with all old resources/private artifacts/unknown outcomes preserved. The next package must explicitly admit and review that route; no resource action occurred in this assessment.",
+  "preservedFacts": {
+    "failedBusinessRun": "0f86beeba0ad445a89a1dff4f38ab3c3",
+    "normalPublicActorId": "658b7de2-9618-47bc-b52a-d04a27545449",
+    "normalPublicFence": {
+      "generation": 0,
+      "state": "CLOSED",
+      "activeCount": 0,
+      "bodyFinished": true
+    },
+    "normalLogoutAndContextClosurePublished": true,
+    "faultCaseEnteredInPublishedResult": false,
+    "aggregateClientUnknown": true,
+    "backendClosed": true,
+    "proxyClosed": true,
+    "nativeCleanupAttempted": false,
+    "oldAndNewBackendAbsentPerParentReviewedPostflight": true,
+    "oldPgRedisVolumesNetworkAndPrivateArtifactsRetained": true,
+    "oldFailureOrStickyStateMayBeCleared": false
+  },
+  "ownershipAndFenceFindings": [
+    {
+      "source": "future-initializer.mjs:137-144",
+      "fact": "Both actor UUIDs, hashes and fence actorPins are generated in memory. The login credential file serializes only role, username and initialPassword; it does not serialize either UUID.",
+      "consequence": "A future fixed credential reader cannot recover an exact historical fault UUID from that file."
+    },
+    {
+      "source": "future-initializer.mjs:152; a136-native-http.mjs:5",
+      "fact": "The owner file initially records Object.values(initialActors)[0], the normal actor. Fence operations replace that one owner identity with the active actor, increment the revision, and require the original current process and live backend.",
+      "consequence": "Source does not promise a durable two-actor ledger. The published run entered only normal, so there is no source-backed fault owner-file write to rely upon."
+    },
+    {
+      "source": "local-runtime.mjs:70-71,99,103; future-initializer.mjs:146-165",
+      "fact": "Bootstrap SQL containing both UUIDs is registered in a process-local Map, sent through stdin, and its return is checked for COMMIT/actorCount. These paths do not persist the SQL or a two-UUID bootstrap receipt. Initialization acquisition records contain file metadata, not actor plan contents.",
+      "consequence": "No durable historical fault UUID ownership proof is established by the reviewed writer chain. A private journal may not be assumed to contain one."
+    },
+    {
+      "source": "a119-native-owner.mjs:54-65,86-99",
+      "fact": "Public/private client receipts are emitted only for opened cases. Normal LOGIN binds the public UUID to OWNER_SQL_PIN; the FENCE_CLOSED event follows an exact CLOSED/activeCount0/bodyFinished response check.",
+      "consequence": "Normal historical identity and fence closure can be bound from existing public evidence without private reads. They do not establish fault identity or clear aggregate clientUnknown."
+    },
+    {
+      "source": "a136-native-http.mjs:5; business-result.json normal.cleanup.requestFence",
+      "fact": "The full normal fence response is already in the public business result. The owner file keeps a control digest and running-child state, not a persisted CLOSED receipt. The raw capability remains in memory and the previous backend has been removed.",
+      "consequence": "Do not claim a later helper can replay the old native fence or reconstruct its secret. No fault fence closure receipt exists in the reviewed public evidence; absence of an entered fault case is a different fact."
+    },
+    {
+      "source": "a119-owned-old-order.mjs:18-25; a119-native-owner.mjs:103-122",
+      "fact": "The 400 response fails the old-order creation assertion before created/proof assignment; cleanup requires both before reaching actor deletion.",
+      "consequence": "The original cleanup cannot simply be replayed after the failure. Current zero order counts, if later proved, are new state evidence, not a retroactive creation/cleanup receipt."
+    }
+  ],
+  "privateAssetsForAnyFutureRestrictedHelper": [
+    {
+      "sourceDefinedAsset": "Original resource-owner backend.properties plus owner executionBaseline and consumed claim, read only through a newly reviewed fixed helper",
+      "purpose": "Recover and bind the existing DB credential, preserve exact file identity, then prove genuine correct/wrong password behavior and DB instance/OID identity.",
+      "existingBoundary": "retained-substrate.mjs:224-235,309-320",
+      "containsHistoricalFaultUuidBySource": false,
+      "readThisPhase": false
+    },
+    {
+      "sourceDefinedAsset": "Failed business run private/login-credentials.json",
+      "purpose": "At most a future private credential corroboration for the exact run usernames, if separately authorized. No public secret or hash output.",
+      "existingBoundary": "future-initializer.mjs:138-140",
+      "containsHistoricalFaultUuidBySource": false,
+      "sufficientForHistoricalUuidOwnership": false,
+      "readThisPhase": false
+    },
+    {
+      "sourceDefinedAsset": "Failed business run backend-tmp/jdy-erp-regression-suite.lock/owner.json and private journal",
+      "purpose": "Only validate fields actually written by frozen source with trusted file pins, if a future scope requires them. The existing public normal receipt already provides stronger useful nonsecret evidence.",
+      "existingBoundary": "future-initializer.mjs:152; a136-native-http.mjs:5; a119-native-owner.mjs:54-65",
+      "containsDurableTwoActorLedgerBySource": false,
+      "readThisPhase": false
+    }
+  ],
+  "nonProofs": [
+    "Current matching username, self-referential created_by/updated_by, display name, matching role/grant or secure password format do not prove historical fault UUID ownership.",
+    "Matching a current encoded credential against a run-secret can corroborate a credential association but cannot reconstruct an unrecorded historical UUID or authorize deletion.",
+    "A backend absence proof eliminates that backend as a current request executor but does not retroactively turn aggregate clientUnknown into false.",
+    "The read-only state classification is not a cleanup capability and must never be fed into the accepted seed-only validator as if two extra users were allowed."
+  ],
+  "routes": {
+    "reuseExistingResources": {
+      "incrementalResources": {
+        "pg": 0,
+        "redis": 0,
+        "volumes": 0,
+        "networks": 0,
+        "newBackend": 1,
+        "newFrontendProxy": 1
+      },
+      "smallestWhen": "The reviewed current diagnostic shows original seed shape, no actor/audit/business/session residue, Redis zero across databases, and resource identities remain exact; then run the unchanged strong seed credential/manifest acceptance again before new actors.",
+      "minimumSeams": [
+        "retained-substrate.mjs:204-235,318-340: new adoption proof for exact PG/Redis/volumes/bridge with verified backend ABSENCE. Do not call the fixed old exited-backend inspector/archive/remove path.",
+        "assembled-entry.mjs:80-82,118-121: bind the new independent claim/run and current state snapshot; choose an absent-backend start path after adoption rather than replay old removal.",
+        "future-initializer.mjs:15-27,30-44,97-143: keep exact retained-resource credential binding while assigning a new business run, fresh actor identities/capabilities and private namespace.",
+        "Keep prepare/consume drift, correct/wrong credential control, catalog/129 history/3 strong seed credential verification and Redis emptiness; current read-only counts do not replace them."
+      ],
+      "ifTwoCandidateActorsRemain": "Existing seed-only adoption must refuse. Restoring seed-only would require a separate exact ownership/current-row/closure recovery contract; the reviewed source lacks durable fault historical UUID proof. Alternatively preserve all prior rows as immutable foreign baseline under a different explicit admission/cleanup contract, which is materially broader and cannot delete the retained volume or legacy actors.",
+      "mainCost": "Potential historical identity and cleanup gap, not container startup cost. No supported promise that a private read alone resolves it.",
+      "currentlyAuthorized": false
+    },
+    "createFreshIsolatedResourcesPreservingOld": {
+      "incrementalResources": {
+        "pg": 1,
+        "redis": 1,
+        "volumes": 2,
+        "networks": 1,
+        "newBackend": 1,
+        "newFrontendProxy": 1
+      },
+      "minimumSeams": [
+        "future-initializer.mjs:15-44,97-143: new resource owner/run, disjoint checked ports, fresh resource mode/budgets/specs, new random DB password and matching config/Redis namespaces; no adoption capability and no old secret reads.",
+        "assembled-entry.mjs:28-36,80-82,118-121: provision a new exact-owned substrate, prove TCP readiness/DB instance, then start the pinned backend. Preserve all old IDs/names/private paths as forbidden cleanup targets.",
+        "local-runtime.mjs:41,51-59 already supplies exact create/start/pending/unknown/cleanup mechanics, but new entry admission and the accepted contract must explicitly select provision and bind only newly created identities.",
+        "assembly-substrate-ready.mjs:13-26 provides positive credential/instance startup checks; a wrong-password rejection control still needs explicit bounded integration, as the readiness loop itself has no negative-auth proof.",
+        "Before actor bootstrap, require complete 129 migrations/105 tables/4 functions/security objects and exact migration seeds, strong three seed credential matching and Redis emptiness. Do not use a fresh DB as reason to skip those checks."
+      ],
+      "mainCost": "Two containers, two volumes and one network plus readiness/migration verification, but avoids claiming or deleting prior unproved actor ownership. Old failed environment and all sticky outcomes remain retained.",
+      "currentlyAuthorized": false
+    }
+  },
+  "conditionalRecommendation": {
+    "seedShapeAndNoResidue": "Prefer reuse only after unchanged strong seed acceptance and exact absent-backend adoption are proved; this avoids unnecessary resources.",
+    "twoCandidatesOrAuditResidueWithMissingHistoricalFaultIdentity": "Prefer a new isolated substrate for the next business attempt while preserving the old substrate. This is a conditional route recommendation after diagnostic review, not automatic rebuild or old-data deletion.",
+    "unexpectedCatalogBusinessSessionsOrResources": "Retain the old scene and review the exact difference; do not clean or normalize it to make adoption pass.",
+    "doNotImplementBothRoutesSpeculatively": true,
+    "recommendedAfterCurrentDiagnosticReview": "CREATE_FRESH_ISOLATED_SUBSTRATE_AND_PRESERVE_OLD",
+    "whyNow": "The measured state has the exact old actor/audit residue that the unchanged seed-only contract must reject, while historical fault UUID ownership is not recoverable from a source-backed durable receipt. A fresh run with newly created, fully journaled DB/Redis/volumes/network avoids deleting or mutating those old rows and is the smaller safety proof than a new recovery or persistent-foreign-baseline contract.",
+    "notAPollutionClaim": true,
+    "notOldEnvironmentDestruction": true,
+    "selectedRouteNotYetExecuted": true
+  },
+  "sharedFixtureFix": {
+    "problem": "a119-owned-old-order.mjs:11,15,17,20 hard-codes enabled CP-001 but never proves its SALE usage; the pinned baseline sets is_sale=false. Fresh provisioning reproduces the same mismatch.",
+    "requiredBehavior": "In the next fixture package create a uniquely named owned SALE-capable material through the normal authorized API, review it as required, bind returned identity/current row and audit provenance, use it in the one old-order draft/readback, then clean owned order/downstream references before material reverse-review/delete. Do not modify CP-001 or bypass validation/audit.",
+    "reviewSeams": [
+      "a119-owned-old-order.mjs:11-23 source/payload/readback proof and :25-31 dependency-aware cleanup",
+      "a119-native-owner.mjs:92 explicit request allowlist and :103-122 cleanup order",
+      "future-initializer.mjs:39-44 exact fixture/request budgets"
+    ],
+    "numberingSequenceRewind": false,
+    "newActorBootstrapShouldDurablyRecordBothNonsecretUuidIdentitiesBeforeUse": true
+  },
+  "smallestFutureNewGatePlan": [
+    "One route-specific admission/identity/cancellation matrix proving old resources and old sticky state cannot be adopted or removed by a fresh-run cleanup (or cannot be bypassed by retained adoption).",
+    "One owned SALE material/order lifecycle matrix covering source mismatch, creation ambiguity, exact identities, dependency cleanup order, audit preservation, no seed changes and no sequence rewind.",
+    "One preflight/static configuration check for the selected new owner/ports/17 required settings and genuine positive/negative DB-auth flow; real business attempt only after that independent package review.",
+    "Fresh pre-actor baseline adapter targeted integration: real pure module and real credential verifier with bounded synthetic IO; prove exact 3-query order, no raw-row/count injection, five-user/EMPTY refusal, catalog/credential drift and no actor bootstrap before durable baseline. Then one actual baseline only in the future reviewed package."
+  ],
+  "performed": {
+    "sourceReads": true,
+    "publicEvidenceReads": true,
+    "privateReads": false,
+    "actualSqlExecutions": 0,
+    "nativeResourceCommands": 0,
+    "testsRun": 0,
+    "implementationFilesChanged": 0,
+    "goalToolsCalled": false
+  },
+  "limitations": [
+    "Current public diagnostic candidate was read at its exact SHA; root subsequently reported independent diagnostic acceptance. This assessment performed no live recheck and no resource action.",
+    "The absence of a source writer for fault UUID receipts is established for the inspected frozen chain; this report does not claim to have inspected or enumerated private files.",
+    "No promise of historical recovery from uninspected private assets, and no cleanup permission is created by this report."
+  ],
+  "revision": {
+    "reason": "Parent authorized completed public current-state diagnostic and exact fresh baseline adapter/API readiness. Production and tests remain frozen.",
+    "precedingSourceOnlyReportSha256": "fb6eefb9f579b270f34f1991a2ba95412a97141b42e97990a7e44613ace131f5"
+  },
+  "actualDiagnostic": {
+    "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+    "candidateOk": true,
+    "candidateCode": null,
+    "candidateCancelled": false,
+    "acceptanceRequires": "CLOSED_ROOT_LAUNCHER_EXIT_ZERO",
+    "statementSha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+    "commands": 26,
+    "allCommandsClosedExitZeroStderrZero": true,
+    "identityBeforeVerified": true,
+    "identityAfterVerified": true,
+    "currentObservationContinuityVerified": true,
+    "originalCreationContinuityClaimed": false,
+    "serverVersionNumber": 160014,
+    "classification": "UNEXPECTED_STATE",
+    "catalog": {
+      "tableCount": 105,
+      "functionCount": 4,
+      "securityObjectMismatchCount": 0,
+      "matchesAdoptedCatalog": true,
+      "foreignClients": 0,
+      "preparedTransactions": 0
+    },
+    "flyway": {
+      "count": 129,
+      "mismatchCount": 0,
+      "invalidCount": 0
+    },
+    "originalSeedCount": 3,
+    "all21SeedTableMismatchCountsZero": true,
+    "candidateActorCount": 2,
+    "normalPublicUuidMatchCount": 1,
+    "normalVersion": 2,
+    "normalLastLoginCount": 1,
+    "faultHistoricalUuidOwnershipProven": false,
+    "faultVersion": 0,
+    "activity": {
+      "activeSessionUserCount": 0,
+      "sessionScopeCount": 0,
+      "documentLockCount": 0,
+      "accountBackupCount": 0
+    },
+    "business": {
+      "tableCount": 83,
+      "allBusinessRows": 2,
+      "otherBusinessRows": 0,
+      "otherNonzeroTableCount": 0,
+      "salesOrderCount": 0,
+      "salesOrderLineCount": 0,
+      "normalMarkerOrderCount": 0,
+      "normalMarkerLineCount": 0,
+      "downstreamRowCount": 0,
+      "documentNumberingRowCount": 0
+    },
+    "audit": {
+      "totalCount": 2,
+      "normalLoginCount": 1,
+      "normalLogoutCount": 0,
+      "normalOtherCount": 1,
+      "faultCount": 0,
+      "candidateIdentityMismatchCount": 0,
+      "unknownActorCount": 0,
+      "failedCount": 1
+    },
+    "tenants": {
+      "accountSetCount": 1,
+      "normalPlannedAccountCount": 0,
+      "faultPlannedAccountCount": 0,
+      "normalPlannedSchemaCount": 0,
+      "faultPlannedSchemaCount": 0,
+      "extraAccountSetCount": 0
+    },
+    "sequences": {
+      "mismatchCount": 0
+    },
+    "redis": {
+      "databaseCount": 0,
+      "totalKeys": 0,
+      "databases": [],
+      "classification": "EMPTY",
+      "namespacesInspected": false,
+      "keyOwnershipProven": false
+    },
+    "seedOnlyAcceptance": false,
+    "credentialsVerified": false,
+    "cleanupAuthorized": false,
+    "independentReview": {
+      "reportedBy": "root",
+      "diagnosticAccepted": true,
+      "classificationRetained": "UNEXPECTED_STATE",
+      "reviewArtifactNotReadByThisAgent": true
+    }
+  },
+  "actualInterpretation": [
+    "The actual diagnostic measured a preserved catalog and original seed template plus two actor candidates and two operation-log rows. It did not establish seed-only acceptance or fault ownership.",
+    "normalOtherCount=1 and failedCount=1 explain UNEXPECTED_STATE under the intentionally narrow LOGIN/LOGOUT-only classification. They do not by themselves prove foreign contamination or identify the failed action, so no audit row may be guessed away or deleted.",
+    "The normal public UI logout/context-closure/fence evidence remains valid. normalLogoutCount=0 is a database audit count, not grounds to rewrite the earlier observed HTTP logout result.",
+    "No active user session, account scope, document lock, account backup, foreign client, prepared transaction, order, line, downstream row, document-number row, extra tenant/schema or sequence mismatch was observed by this snapshot; these facts do not repair a missing historical actor ownership ledger.",
+    "Redis was empty in the bounded INFO keyspace projection. No secret/key payload or namespace ownership proof was read.",
+    "Root reports independent review complete with diagnosticAccepted=true and UNEXPECTED_STATE retained. This accepts the read-only observation only; it is not seed, business, cleanup or fault-ownership acceptance."
+  ],
+  "freshRunDurableOwnershipRequirements": [
+    "Before DB dispatch, fsync an exact nonsecret two-actor intent: new run/resource owner, normal/fault UUID+username+generation+role+base-account identity and immutable source/input binding. Do not publish credential bytes, credential hashes or secret-derived statement digests.",
+    "After one closed exit-zero bootstrap transaction, validate a COMMIT result against both intended UUIDs/usernames and persist a distinct commit receipt; independently read back exactly those identities/roles/grants and persist fixed verification status before any browser login. The current bootstrap returns only actorCount and must gain the nonsecret identity binding in the future package.",
+    "Bind those receipts to the exact new PG CID/image/start/daemon, database OID/system identifier and durable network/volume create receipts. A generated UUID alone or post-hoc same-name SELECT is insufficient.",
+    "On pending/unknown SQL, partial receipt/publication or identity drift, retain the new attempt and preserve evidence; do not manufacture a committed receipt, retry silently or import old sticky state as clean.",
+    "Cleanup scope must enumerate only new run resources and proven new fixture IDs. The old PG/Redis/volumes/network and both old private trees remain protected, even after a successful new business attempt."
+  ],
+  "freshBaselineExactInterfaces": {
+    "pureContract": {
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-db-contract.mjs",
+        "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55"
+      },
+      "exports": {
+        "retainedDbProbeSql": "Fixed full transaction string: BEGIN REPEATABLE READ READ ONLY; fixed SET LOCAL search_path/statement_timeout/lock_timeout; one metadata JSON SELECT; COMMIT.",
+        "buildRetainedDataProbe(metadata)": "Returns null for EMPTY_PRE_FLYWAY or Object.freeze({key:\"complete\",sql:completeSql}) for valid complete candidate metadata; throws a trusted contract error for partial/foreign/unknown catalog state.",
+        "validateRetainedDbEvidence({metadata,data})": "Returns fixed frozen proof with state EMPTY_PRE_FLYWAY or COMPLETE_SEED_ONLY. Fresh post-migration adapter must explicitly require COMPLETE_SEED_ONLY; no actor bootstrap from EMPTY.",
+        "projectRetainedDbFailure(error)": "Returns trusted finite {contractVersion,code,stage,metadata} or null; do not read arbitrary error fields.",
+        "RETAINED_CREDENTIAL_ROWS_KEY": "credentialRows",
+        "RETAINED_CREDENTIAL_ROW_KEYS": [
+          "id",
+          "username",
+          "passwordHash"
+        ],
+        "RETAINED_SEED_USERNAMES": [
+          "admin",
+          "finance",
+          "warehouse"
+        ],
+        "definitionExports": [
+          "FROZEN_JAR_SHA256",
+          "EXPECTED_FLYWAY_MANIFEST",
+          "EXPECTED_MANIFEST_SHA256",
+          "EXPECTED_TABLES",
+          "EXPECTED_SEQUENCES",
+          "EXPECTED_SEED_COUNTS",
+          "EXPECTED_BUSINESS_TABLES",
+          "EXPECTED_SEED_SHA256",
+          "EXPECTED_FUNCTION_IDENTITIES",
+          "EXPECTED_V124_FUNCTION_BODY",
+          "EXPECTED_V124_CHECK_EXPRESSION"
+        ]
+      },
+      "acceptance": "129 exact history records, 105 tables, four exact function signatures plus V124 body/owner/trigger/check/not-null security, 21 exact seed tables, three original users only, 83 empty business tables, seven initial sequences, zero foreign clients/prepared transactions/sessions/locks/extra fixtures. Inventory remains exactly three migration balance rows and two safety settings; this is not zero inventory.",
+      "identitySeam": "For a future copied contract update only the new run identity as needed; preserve all strict counts/seed/object rules. Do not import the postfailure diagnostic classification as seed evidence."
+    },
+    "credentialVerifier": {
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/seed-credential-verifier.mjs",
+        "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495"
+      },
+      "exports": {
+        "verifySeedCredentials(rows,{fsIO})": "Async: exact three descriptor-only {id,username,passwordHash} rows from the SAME complete SQL JSON. Returns {capability,counts:{seedCredentialMismatchCount:0,seedCredentialFormatValidCount:3,seedCredentialVerifiedCount:3}} only after real PBKDF2 matching; throws on mismatch/unknown.",
+        "assertSameSeedCredentials(previousCapability,currentCapability)": "Private WeakMap binding comparison of exact IDs/usernames/encoded credentials for a second authorized snapshot; no public credential digest. Not needed to invent a second baseline run.",
+        "projectSeedCredentialFailure(error)": "Trusted fixed {code} or null; arbitrary error properties must not be inspected.",
+        "SEED_SOURCE_PATH": "Fixed original V20 public source path exported by module; future helper verifies exact identity/SHA internally. Not read in this analysis.",
+        "SEED_SOURCE_SHA256": "c5c59351c223e7c3fe67e1c44db3369db0a85e9f8641581d5c390f3381d6841f"
+      },
+      "algorithm": "PBKDF2-HMAC-SHA256, 600000 iterations, 16-byte salt, 32-byte key, timingSafeEqual; temporary source/password/material/key buffers are cleared.",
+      "boundary": "Raw credentialRows stay private and must be removed before pure validation, fingerprinting or publication. Insert only the actual verifier counts, reject caller-supplied counts, and never substitute fixed zeros or regex-only matching."
+    },
+    "minimalFreshAdapter": {
+      "newBoundary": "Add an independent fixed fresh-baseline adapter; reuse pure contract and verifier directly. Do not reuse prepareRetainedSubstrate/readJournal/credentials/archiveAndRemoveRetainedBackend, which are bound to the old resources/private paths.",
+      "sourcePattern": "retained-substrate.mjs:276-307 provides the trusted-error bridge, descriptor-only credential extraction/stripping and METADATA_BEFORE/COMPLETE_SEED/METADATA_AFTER sequence. Adapt only new exact resource/DB bindings and safe fixed output.",
+      "sequence": [
+        "After the fixed JAR has completed migrations and before provisionAssemblyActors, establish an application-quiescent PG with no other client. Bind exact new resource creation receipts and current DB instance identity.",
+        "Run retainedDbProbeSql as METADATA_BEFORE once. buildRetainedDataProbe must return {key:\"complete\",sql}; null is a refusal at this phase.",
+        "Run that exact complete SQL once. Descriptor-only extract credentialRows, reject preexisting injected counts, await verifySeedCredentials on those exact three rows, strip the raw key, merge only returned counts and drop raw references.",
+        "Call validateRetainedDbEvidence({metadata,data}) and require proof.state===COMPLETE_SEED_ONLY. The complete SQL contains its own repeated metadata checks; the pure validator requires them equal to the first probe.",
+        "Run retainedDbProbeSql as METADATA_AFTER once and deep-compare with METADATA_BEFORE. Recheck the exact new PG/Redis/volumes/network/DB binding and bounded Redis emptiness; publish only safe proof plus fixed command closure records.",
+        "Only after that proof is durably published may the new actor bootstrap intent/commit/readback sequence execute. Five users can never qualify as the pre-actor seed baseline."
+      ],
+      "connectionLifecycleIssue": "The metadata contract deliberately rejects every other client, including this backend Hikari/Flyway connections. min-idle=0 does not itself prove pool connections are closed. Do not filter out backend clients or retry the acceptance blindly.",
+      "minimalDeterministicOption": "Use one migration-only backend phase; health-ready establishes migration completion, then exact stop/remove it. Perform the one three-probe strong baseline with no backend. Start a second business backend from the same immutable JAR/config and existing migrated DB, then provision actors. This requires the future package to explicitly budget two cumulative backend creations, peak one, bind both phase receipts, and prove no source-triggered seed mutation on the second startup. No such restart is authorized or performed here.",
+      "alternativeOnlyIfProven": "A preexisting explicit pool/application quiesce mechanism could retain one backend, but none is provided by the inspected archive-order helpers. Do not claim that such a mechanism already exists.",
+      "errorPolicy": "Any unexpected SQL/JSON/credential/catalog result is failure with retained resources and permanent evidence, never migration repair or cleanup. Commands remain bounded, closed, exact exit/stderr checked and shared pending/unknown sticky."
+    }
+  },
+  "productionTestsAndReadinessStopped": true
+}

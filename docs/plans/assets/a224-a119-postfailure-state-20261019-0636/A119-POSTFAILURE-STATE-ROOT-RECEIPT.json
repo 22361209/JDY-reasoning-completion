@@ -1,0 +1,77 @@
+{
+  "schema": "A224_READ_ONLY_DIAGNOSTIC_CHECKPOINT_V1",
+  "task": "A119_POSTFAILURE_STATE_CONTRACT",
+  "ordinal": 105,
+  "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+  "baseCommit": "de4b85279d1f23293d2eb24a0f0e755dd1e7916a",
+  "completedAt": "2026-10-18T22:54:38.492354+00:00",
+  "diagnosticAccepted": true,
+  "classification": "UNEXPECTED_STATE",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "actualBusinessRuns": 0,
+  "readOnlyDiagnosticRuns": 1,
+  "actualElapsedSeconds": 1.4627307918854058,
+  "commands": 26,
+  "newDistinctOfflineContracts": 9,
+  "affectedContractRechecks": 1,
+  "fullRuns": 0,
+  "cleanupAttempted": false,
+  "resourcesCreated": 0,
+  "priorUnknownCleared": false,
+  "priorFailedEvidenceRewritten": false,
+  "privateFilesRead": false,
+  "credentialsVerified": false,
+  "faultOwnershipProven": false,
+  "sqlAndRedisAtomicSnapshot": false,
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/DIAGNOSTIC-FREEZE.json",
+    "sha256": "947561351c89a6c49f6ec17621cbb81c7f3beb8137c042d2a7903ef5c7473934",
+    "bytes": 1201
+  },
+  "actualResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-result.json",
+    "sha256": "cd1d4130f2d44a2900be9ae3e713e9b13a14c785cfb03925463c2df834ae481a",
+    "bytes": 16661
+  },
+  "execution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postfailure-state-execution.json",
+    "sha256": "f2261784327ea70165fc7cacdddfb556093196cf088dbcfba6098c447139a8e0",
+    "bytes": 1958
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/postflight-protection.json",
+    "sha256": "13b30ad4fa85726bbb5f9d795ae514e5f532afcb16096915e55e77185da11c26",
+    "bytes": 3692
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+    "sha256": "cd79a5fa8337aa9be485c828968925bba0b5e6eeae3899a9a2e920b5134c4129",
+    "bytes": 12454
+  },
+  "nextRouteReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-next-route-readiness.json",
+    "sha256": "af180ff32a1dff103d25ff364a79a9d0a5120ef39f59eb7a5c460acc822d0cd5",
+    "bytes": 32031
+  },
+  "nextFixtureReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/native-next-fixture-plan.json",
+    "sha256": "8b900a919dc5a7eed1e6c9823122631bfe5b01a9a0fb74d262c09bfed92935fd",
+    "bytes": 28069
+  },
+  "globalInventory": {
+    "containers": 12,
+    "volumes": 15,
+    "networks": 8
+  },
+  "limitations": [
+    "A completed read-only diagnostic does not accept A119 or authorize cleanup.",
+    "Two candidate actors and two normal-actor audit rows remain; one audit row is a failure.",
+    "No sales order, line, downstream, numbering, active session or Redis key was observed.",
+    "Original seed row shape and catalog match; seed passwords were not verified in this diagnostic.",
+    "Fault historical UUID ownership remains unproven; current username and matching shape do not create historical ownership.",
+    "Database logout log count zero does not replace prior closed HTTP logout and anonymous-session evidence.",
+    "Historical aggregate clientUnknown remains preserved; current closed-resource observations do not rewrite it."
+  ]
+}

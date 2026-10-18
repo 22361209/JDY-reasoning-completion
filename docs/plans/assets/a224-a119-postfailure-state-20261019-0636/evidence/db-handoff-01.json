@@ -1,0 +1,86 @@
+{
+  "kind": "A119_POSTFAILURE_STATE_PURE_CONTRACT_HANDOFF",
+  "productionAndTestsStopped": true,
+  "firstGate": {
+    "passed": 3,
+    "failed": 0,
+    "parserInvocations": 1,
+    "actualSqlExecutions": 0
+  },
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-sql.mjs",
+      "sha256": "8f5e27d0c7f5fd7a8412c10cc240ce0e4688cc316527dc72b34c79df48e77f31",
+      "bytes": 113254
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/tests/postfailure-state-sql.test.mjs",
+      "sha256": "3423c74b9cfe00c0d72d419f4505f8a0745f91419090ab0e55652039bddbdd76",
+      "bytes": 15079
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-gate-01.tap",
+      "sha256": "ab7c9f436e6052958d6cbda4fe1eea38fb7c2457235575d058f40ca1ae379423",
+      "bytes": 513
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-contract-detail-01.json",
+      "sha256": "a516c544acedb3a587bf7c83dcc26bb6b8d9d1806f6c8ec64db8a08433bad774",
+      "bytes": 3640
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-statement-01.sql",
+      "sha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897",
+      "bytes": 107773
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/evidence/db-projection-schema-01.json",
+      "sha256": "73ff7454648fabc2c9d16bd97c78ad803f379c2d1a43881a1ea0e8f1f2dd21db",
+      "bytes": 47106
+    }
+  ],
+  "exports": [
+    "postfailureStateSql",
+    "postfailureStateSqlSha256",
+    "projectPostfailureState",
+    "postfailureStateInputSchema",
+    "postfailureStateSchema",
+    "postfailureStateSourcePins"
+  ],
+  "runtimeSourceDependencies": [],
+  "builtinDependencies": [
+    "node:crypto",
+    "node:util"
+  ],
+  "sourcePinsAreExtractionProvenanceOnly": true,
+  "projection": {
+    "fixedCountsBooleansAndClassificationOnly": true,
+    "classifications": [
+      "SEED_SHAPE_ONLY",
+      "FAILED_RUN_CANDIDATES_ONLY",
+      "UNEXPECTED_STATE"
+    ],
+    "diagnosticCompletionIndependentOfClassification": true,
+    "unexpectedInputShapeThrowsFixedError": true,
+    "noRawRowsValuesCredentialsTokensOrDatabaseFingerprints": true,
+    "inputNotMutated": true,
+    "getterAndProxyTrapReads": 0
+  },
+  "sourceChanges": [
+    "New independent read-only diagnostic only; accepted seed-only contract remains unchanged.",
+    "Exact frozen metadata/catalog/security, 129 migration history, 21 seed templates, 83 business table list and 7 sequence expectations embedded.",
+    "Only original-user selectors for sys_user/sys_user_role/sys_user_account_set are narrowed to the three seed usernames; all rows for exact failed-run actor names and unknown identities are separately counted.",
+    "Known normal UUID compared only as a boolean count; fault UUID is neither invented nor exposed.",
+    "Catalog fingerprint compared internally to the publicly adopted baseline; only matchesAdoptedCatalog boolean leaves SQL.",
+    "Finite classifications never authorize continuation, adoption, cleanup, credential acceptance or fault ownership."
+  ],
+  "limits": [
+    "All gate data is synthetic and parser work is offline; current database state has not been read by this agent.",
+    "Actor credential format is a boolean count only; no password matching was performed. credentialsVerified is always false.",
+    "Original seed credentials remain outside this diagnostic and their secure format/matching must not be inferred from SEED_SHAPE_ONLY.",
+    "Failed-run username and self-referential created_by/updated_by are candidate properties, not fault ownership proof. faultOwnershipProven is always false.",
+    "The fixed full-schema query is intentionally fail-closed if catalog damage causes a missing relation/column or SQL failure; no migration or repair is attempted.",
+    "No cleanup implementation, old claim reuse, private journal access, resource change, backend/browser start, or old sticky-state clearing.",
+    "Native runner separately proves exact retained resources and publishes bounded Redis counts; SQL state classification does not supersede those checks."
+  ]
+}

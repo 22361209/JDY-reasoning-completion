@@ -1,0 +1,9 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_POSTFAILURE_STATE_DIAGNOSTIC_CLAIM",
+  "runId": "f0ab8cdc198a491d9a7bead8a8fb7e6e",
+  "status": "CONSUMED_NO_AUTOMATIC_RETRY",
+  "freezeSha256": "947561351c89a6c49f6ec17621cbb81c7f3beb8137c042d2a7903ef5c7473934",
+  "reviewSha256": "b47272d4e1a2281a76cc11625dc510ffadbef19256147bd5b2c80bc37a763455",
+  "statementSha256": "601addf20b53e33a37ba04b26aa0b12b5dc26b7c25ad980654badea1ad48a897"
+}
