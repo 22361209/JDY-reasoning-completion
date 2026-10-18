@@ -1,0 +1,17 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_BUSINESS_BACKEND_STARTED",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "owner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "phase": "a119-ui",
+  "id": "ee1ae4c1946c21fe19ae9768bf94977fa9048f0e606211cbcb35f285e24a865b",
+  "migrationBackendId": "13503d19880a157c993db6f8b2260bfe5b8d8357083b8183f8198936826e915e",
+  "differentContainerId": true,
+  "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+  "configurationSha256": "365480390e6c2ceccd22e772800ca9f9d1b4a6f7ff55ad0829b9f7b4d453b1bf",
+  "sameJarAndConfiguration": true,
+  "baselinePoint": "MIGRATION_BACKEND_REMOVED",
+  "businessRestartNoWriteProven": false,
+  "startedBackendCount": 2,
+  "backendPeak": 1
+}

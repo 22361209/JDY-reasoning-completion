@@ -1,0 +1,12 @@
+{
+  "createdAt": "2026-10-18T23:07:07.861887+00:00",
+  "kind": "PRE_FREEZE_INDEPENDENT_REVIEW_FINDING",
+  "priority": "P2",
+  "reviewedProductSourceSha256": "067fa4c0c0e907e2dd322d1fb35bef162aeaebd204cc24e8fb4f7434af94e4b2",
+  "finding": "Product cleanup covers FK UUID references but lacks explicit zero-reference guards for fixed non-FK outbox/import payload tables and product_code_snapshot columns.",
+  "requiredFix": "Lock the two expected-empty tables and reject any rows, bind the frozen snapshot-column set and reject owned-code matches in the same cleanup transaction. Never delete those reference rows.",
+  "earlierOfflineGatePreserved": true,
+  "affectedRecheckOnly": true,
+  "actualRunPerformed": false,
+  "executionApproved": false
+}

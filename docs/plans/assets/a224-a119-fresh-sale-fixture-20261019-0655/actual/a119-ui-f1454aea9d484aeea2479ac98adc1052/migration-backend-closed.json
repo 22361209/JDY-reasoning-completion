@@ -1,0 +1,20 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_MIGRATION_BACKEND_CLOSED",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "owner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "phase": "a119-migrate",
+  "id": "13503d19880a157c993db6f8b2260bfe5b8d8357083b8183f8198936826e915e",
+  "health": {
+    "status": 200,
+    "authenticated": false,
+    "bodyFinished": true
+  },
+  "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+  "configurationSha256": "365480390e6c2ceccd22e772800ca9f9d1b4a6f7ff55ad0829b9f7b4d453b1bf",
+  "exactStopRemoveCompleted": true,
+  "exactAbsenceVerified": true,
+  "startedBackendCount": 1,
+  "backendPeak": 1,
+  "baselineStarted": false
+}

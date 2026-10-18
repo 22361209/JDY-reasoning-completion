@@ -1,0 +1,54 @@
+{
+  "initialFullCachedDiffCheckExitCode": 2,
+  "observedDiagnostics": {
+    "db-actor-parser-02.json": [
+      {
+        "line": 2,
+        "message": "new blank line at EOF"
+      }
+    ],
+    "native-p2-source-diff.patch": [
+      {
+        "line": 14,
+        "message": "trailing whitespace"
+      }
+    ],
+    "native-source-diff.patch": [
+      {
+        "line": 9,
+        "message": "trailing whitespace"
+      },
+      {
+        "line": 34,
+        "message": "trailing whitespace"
+      },
+      {
+        "line": 61,
+        "message": "trailing whitespace"
+      },
+      {
+        "line": 62,
+        "message": "trailing whitespace"
+      }
+    ]
+  },
+  "evidencePreservedByteIdentical": true,
+  "exactExceptions": [
+    {
+      "path": "docs/plans/assets/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-parser-02.json",
+      "sha256": "cf3546ee3b111ab670b8c59a9d25734538f4b08c0ba521d634ea24bda155af26",
+      "reason": "Unmodified original parser AST output or source diff evidence; whitespace is part of captured data."
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-source-diff.patch",
+      "sha256": "f4c7985fa4b6c77db03a9399c111586f0ad8b6b62d253b949cc44fa442b752bd",
+      "reason": "Unmodified original parser AST output or source diff evidence; whitespace is part of captured data."
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-source-diff.patch",
+      "sha256": "26261416c9994c73555ab7aabda09bd61734b0ae162f458d98aa8a085de611ba",
+      "reason": "Unmodified original parser AST output or source diff evidence; whitespace is part of captured data."
+    }
+  ],
+  "productionExceptions": 0
+}

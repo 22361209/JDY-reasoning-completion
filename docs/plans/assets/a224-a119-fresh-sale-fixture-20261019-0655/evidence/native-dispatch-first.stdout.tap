@@ -1,0 +1,36 @@
+TAP version 13
+# (node:34557) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real provision blocks network/volume/container allocation after awaited pending receipt cancellation or shared-outcome drift
+ok 1 - real provision blocks network/volume/container allocation after awaited pending receipt cancellation or shared-outcome drift
+  ---
+  duration_ms: 15.447792
+  type: 'test'
+  ...
+# Subtest: real provision with both container create receipts refuses every start after cancellation during daemon identity await
+ok 2 - real provision with both container create receipts refuses every start after cancellation during daemon identity await
+  ---
+  duration_ms: 3.096792
+  type: 'test'
+  ...
+# Subtest: real backend phase refuses create after cancellation during pending receipt, input pins, network or daemon await
+ok 3 - real backend phase refuses create after cancellation during pending receipt, input pins, network or daemon await
+  ---
+  duration_ms: 6.33925
+  type: 'test'
+  ...
+# Subtest: real backend phase stops before start after created receipt cancellation; independently closing an already started backend remains possible
+ok 4 - real backend phase stops before start after created receipt cancellation; independently closing an already started backend remains possible
+  ---
+  duration_ms: 5.966625
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81.935917

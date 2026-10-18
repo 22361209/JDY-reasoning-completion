@@ -1,0 +1,116 @@
+{
+  "contractVersion": 1,
+  "status": "P2_FIXED_AFFECTED_CONTRACTS_PASSED_STOPPED_FOR_INDEPENDENT_REVIEW",
+  "createdAt": "2026-10-18T23:14:09.441844+00:00",
+  "change": "Only owned sale-product non-FK cleanup protection and the affected test fixture changed in this revision",
+  "production": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    }
+  ],
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/owned-sale-fixture.test.mjs",
+    "sha256": "87fb8d695711d355dbff27fab8f3d2dd8b85e6703a0d0ff36cf00ec47b536645",
+    "bytes": 24958
+  },
+  "affectedGate": {
+    "passed": 2,
+    "failed": 0,
+    "firstAttempt": true,
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-first.result.json",
+      "sha256": "527051d5c5c83eeb7e8d67075bb78f7fc286dac5039809a871bd69bc1b8c95cc",
+      "bytes": 530
+    },
+    "stdout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-first.stdout.tap",
+      "sha256": "9f91d773e55c17b9724a334620725e06c15bc20eb093778344427c178693401c",
+      "bytes": 873
+    },
+    "stderr": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "details": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-contract-detail.json",
+      "sha256": "6408a9d42b60d0163622e171b716e99a7b9aa7f8d37eddf52d519810b1022298",
+      "bytes": 1378
+    }
+  },
+  "firstSixContractEvidencePreserved": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-first.stdout.tap",
+      "sha256": "ffea6cea89ede8855c7ace0bdd5195c2a3c991fbef755d470db0a121e8be847b",
+      "bytes": 2029
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-first.result.json",
+      "sha256": "3e7fe059e1179aab42422ca69bdcd32a3d4c6aba862398b2046f3e6081e4a811",
+      "bytes": 421
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-contract-detail.json",
+      "sha256": "37e19c68d0d75abc898277e417fbaebe6f11111dcb86357eaa026e3ffde01430",
+      "bytes": 1451
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-delivery.json",
+      "sha256": "1a7bdd59a6b080dd2a33813493fa171879926896ec4f93020e97eff960cfe9f7",
+      "bytes": 5741
+    }
+  ],
+  "inheritanceAndSourceEvidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-source-proof.json",
+      "sha256": "5a10add7159e9d8877b4e5bb086679a6bedfaa4f58cc428b10b77f4781d371b2",
+      "bytes": 60388
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-source-diff.patch",
+      "sha256": "f4c7985fa4b6c77db03a9399c111586f0ad8b6b62d253b949cc44fa442b752bd",
+      "bytes": 10174
+    }
+  ],
+  "behavior": {
+    "fixedPublicSnapshotColumnCount": 31,
+    "unknownOrMissingOrWrongTypeSnapshotColumnsRefused": true,
+    "catalogBoundDuringPrepareAndRecheckedInsideCleanupTransaction": true,
+    "fixedSnapshotTablesAndTwoNonFkTablesLocked": true,
+    "ownedCodeSnapshotMatchesMustBeZero": true,
+    "outboxWholeTableMustBeEmpty": true,
+    "importWholeTableMustBeEmpty": true,
+    "outboxImportSnapshotRowsDeleted": false,
+    "originalFullRowLogFkCasPreserved": true,
+    "originalActorAuditAllowlistUnchanged": true,
+    "originalOrderAndNativeByteUnchanged": true,
+    "sequenceRewound": false
+  },
+  "executionLimits": {
+    "actualResources": 0,
+    "actualApi": 0,
+    "actualSql": 0,
+    "oldSuiteReruns": 0,
+    "pinnedPg16ParserInvocations": 1,
+    "plpgsqlRuntimeValidation": false,
+    "privateOrCredentialSourceRead": false
+  },
+  "nextStep": "Independent review of these fixed pins; actual run belongs to root after freeze."
+}

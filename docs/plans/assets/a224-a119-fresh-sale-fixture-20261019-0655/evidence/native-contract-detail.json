@@ -1,0 +1,39 @@
+{
+  "scope": "New owned product/order/native HTTP contracts and one pinned PostgreSQL16 offline grammar invocation; no actual API, database, Docker, browser or private inputs",
+  "checks": [
+    "same-realm-real-helper-composition",
+    "reference-tenant-capability-audit-refusals",
+    "unknown-and-persistence-retain",
+    "full-row-reference-log-and-first-delete-guards",
+    "native-budget-and-original-leaf-preserved"
+  ],
+  "parser": {
+    "inputSha256": "56e26600d11cfabe9b31bad3682dfe2760e5619a9ac06ef67b87a02c41ec48a8",
+    "inputBytes": 14400,
+    "uniqueFullSqlCount": 12,
+    "standaloneDoPredicates": 6,
+    "exitCode": 0,
+    "binary": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+    "binarySha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+    "actualSqlExecutions": 0,
+    "plpgsqlBodyExecution": false,
+    "statementCount": 32
+  },
+  "sourcePins": [
+    {
+      "path": "helpers/owned-sale-product.mjs",
+      "sha256": "067fa4c0c0e907e2dd322d1fb35bef162aeaebd204cc24e8fb4f7434af94e4b2",
+      "bytes": 14088
+    },
+    {
+      "path": "a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696
+    },
+    {
+      "path": "a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    }
+  ]
+}

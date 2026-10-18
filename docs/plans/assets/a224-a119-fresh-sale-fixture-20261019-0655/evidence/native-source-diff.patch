@@ -1,0 +1,121 @@
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-native-owner.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-native-owner.mjs
+@@ -15,9 +15,9 @@
+ const fail=code=>{throw Object.assign(new Error(code),{code});};
+ const mark=(outcome,key)=>{outcome[key]=true;outcome.retainRequired=true;};
+ const bounded=async(promise,ms=10000)=>{let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error('A119_WAIT_UNKNOWN'),{code:'A119_WAIT_UNKNOWN'})),ms);})]);}finally{clearTimeout(timer);}};
+-const operationNames=['CREATE_ACCOUNT_SET','SWITCH_ACCOUNT_SET','CREATE_OLD_ORDER'];
++const operationNames=['CREATE_ACCOUNT_SET','SWITCH_ACCOUNT_SET','CREATE_OLD_ORDER','CREATE_MASTER_DATA','AUDIT_MASTER_DATA'];
+ 
+-// Only the two immutable page POSTs and one normal-case opaque order POST.
++// Only the two immutable page POSTs and three normal-case owned fixture POSTs.
+ // No payload, response body, authorization header, cookie or storage is read.
+ export function createA119HttpOutcome({plan,caseLabel,emit}){
+  const requests=new Map(),settlements=new Set(),attempts=Object.fromEntries(operationNames.map(k=>[k,0]));
+@@ -26,7 +26,7 @@
+  const uncertain=operation=>{unknown=true;mark(plan.outcome,'httpUnknown');return publish(operation,'UNKNOWN');};
+  const track=promise=>{const work=Promise.resolve(promise).catch(()=>{unknown=true;mark(plan.outcome,'httpUnknown');});settlements.add(work);work.finally(()=>settlements.delete(work)).catch(()=>{});return work;};
+  const begin=async operation=>{assert(operationNames.includes(operation));assertA119OutcomeClean(plan);assert(attempts[operation]===0&&!(caseLabel==='fault'&&operation!=='CREATE_ACCOUNT_SET'),'A119_HTTP_BUDGET');attempts[operation]++;await publish(operation,'ATTEMPT');assertA119OutcomeClean(plan);pending++;plan.outcome.httpPending++;return {operation,terminal:false};};
+- const terminal=async(row,status,bodyFinished)=>{if(row.terminal)return;row.terminal=true;pending--;plan.outcome.httpPending--;if(!bodyFinished){await uncertain(row.operation);return;}completed++;if(status!==(row.operation==='CREATE_OLD_ORDER'?201:200))rejected++;await publish(row.operation,'COMPLETE',status,true);};
++ const terminal=async(row,status,bodyFinished)=>{if(row.terminal)return;row.terminal=true;pending--;plan.outcome.httpPending--;if(!bodyFinished){await uncertain(row.operation);return;}completed++;if(status!==(['CREATE_OLD_ORDER','CREATE_MASTER_DATA'].includes(row.operation)?201:200))rejected++;await publish(row.operation,'COMPLETE',status,true);};
+  const lost=()=>{for(const row of requests.values())if(!row.terminal){unknown=true;mark(plan.outcome,'httpUnknown');track(terminal(row,null,false));}};
+  async function attach(page){
+   const exact=url=>{const u=new URL(url);return u.origin===plan.scope.frontendOrigin&&!u.search&&['/api/system/account-sets','/api/system/account-sets/current'].includes(u.pathname);};
+@@ -40,9 +40,9 @@
+    catch{if(row&&!row.terminal)await terminal(row,null,false).catch(()=>{});else mark(plan.outcome,'retainRequired');try{await route.abort('failed');}catch{mark(plan.outcome,'httpUnknown');unknown=true;}}
+   });
+  }
+- async function opaqueOrder(thunk){const row=await begin('CREATE_OLD_ORDER');try{const response=await thunk();assert(Number.isInteger(response?.status)&&response.status>=100&&response.status<=599&&response.bodyFinished===true,'A119_ORDER_BODY_UNKNOWN');await terminal(row,response.status,true);return response;}catch(error){await terminal(row,null,false);throw error;}}
++ async function opaqueFixture(operation,thunk){assert(['CREATE_OLD_ORDER','CREATE_MASTER_DATA','AUDIT_MASTER_DATA'].includes(operation));const row=await begin(operation);try{const response=await thunk();assert(Number.isInteger(response?.status)&&response.status>=100&&response.status<=599&&response.bodyFinished===true,'A119_ORDER_BODY_UNKNOWN');await terminal(row,response.status,true);return response;}catch(error){await terminal(row,null,false);throw error;}}
+  async function drain(){try{await bounded(Promise.all([...settlements]));assert(pending===0,'A119_HTTP_PENDING');}catch(error){unknown=true;mark(plan.outcome,'httpUnknown');throw error;}}
+- return Object.freeze({attach,opaqueOrder,drain,publicOutcome:()=>({attempts:{...attempts},pending,unknown,completed,rejected})});
++ return Object.freeze({attach,opaqueOrder:thunk=>opaqueFixture('CREATE_OLD_ORDER',thunk),opaqueFixture,drain,publicOutcome:()=>({attempts:{...attempts},pending,unknown,completed,rejected})});
+ }
+ 
+ export function createA119NativeOwner({plan,io,runtime,backend,chromium,signal,onPublicReceipt=async()=>{}}){
+@@ -78,10 +78,13 @@
+    if(input.pathname==='/api/system/logout'&&verb==='POST')return logout(row,input);
+    assertA119OutcomeClean(plan,{allowHttpPending:verb==='GET'});
+    if(input.pathname==='/api/sales-orders/draft'&&verb==='POST'){assert(row.label==='normal');return row.http.opaqueOrder(()=>row.manualRuntime.opaqueOwnership(op,input));}
++   const productCode='A119-SALE-'+plan.runId.toUpperCase();
++   if(verb==='POST'&&(input.pathname==='/api/master-data/product'||input.pathname==='/api/master-data/product/'+productCode+'/audit')){assert(row.label==='normal');return row.http.opaqueFixture(input.pathname.endsWith('/audit')?'AUDIT_MASTER_DATA':'CREATE_MASTER_DATA',()=>row.manualRuntime.opaqueOwnership(op,input));}
++   if(input.pathname.startsWith('/api/lists/product-master-list'))assert(row.label==='normal'&&input.pathname==='/api/lists/product-master-list?keyword='+productCode+'&page=1&pageSize=200&scope=current','A119_PRODUCT_EXACT_READ');
+    assert(verb==='GET','A119_WRITE_SCOPE');return row.manualRuntime.opaqueOwnership(op,input);
+   },
+   async recordClientCloseOutcome(receipt){const row=requireActive();const valid=receipt&&receipt.clientsClosed===true&&receipt.directClosed===true&&receipt.runtimeClosed===true&&Array.isArray(receipt.errors)&&receipt.errors.length===0;const errors=Array.isArray(receipt?.errors)?Math.min(100,receipt.errors.length):1;row.clientClose={clientsClosed:valid,directClosed:receipt?.directClosed===true,runtimeClosed:receipt?.runtimeClosed===true,errorCount:errors};if(!valid){mark(plan.outcome,'clientUnknown');row.closeErrors=Math.max(1,row.closeErrors,errors);}await clientEvent(row,'CLOSE',valid,errors);},
+-  assertOriginalCoverage(){assert.equal(caseCount,2);assert.equal(activeCase,null);for(const row of cases.values()){assert(row.loginObserved&&row.normalLogout&&row.clientClose?.clientsClosed&&row.runtimeClosed&&row.closeErrors===0&&row.fenceClosed,'A119_CASE_CLOSURE_REQUIRED');}assertA119OutcomeClean(plan);for(const row of cases.values()){const h=row.http.publicOutcome();assert.equal(h.completed,row.label==='normal'?3:1);assert.equal(h.rejected,0);}}
++  assertOriginalCoverage(){assert.equal(caseCount,2);assert.equal(activeCase,null);for(const row of cases.values()){assert(row.loginObserved&&row.normalLogout&&row.clientClose?.clientsClosed&&row.runtimeClosed&&row.closeErrors===0&&row.fenceClosed,'A119_CASE_CLOSURE_REQUIRED');}assertA119OutcomeClean(plan);for(const row of cases.values()){const h=row.http.publicOutcome();assert.equal(h.completed,row.label==='normal'?5:1);assert.equal(h.rejected,0);}}
+  };
+  async function openCaseFixture({label,accountPlan}){
+   assertA119OutcomeClean(plan);assert(['normal','fault'].includes(label)&&!cases.has(label)&&!activeCase&&!closingPromise,'A119_CASE_SINGLE_USE');assert.equal(label,caseCount===0?'normal':'fault');
+@@ -89,14 +92,15 @@
+   const row={label,actor,accountPlan,loginObserved:false,normalLogout:false,runtimeClosed:false,closeErrors:0,fenceClosed:false};activeCase=row;cases.set(label,row);caseCount++;actorProof(actor);
+   row.http=createA119HttpOutcome({plan,caseLabel:label,emit});let oldOrder;
+   const onLoginWaitReady=createOwnedAgentLogin({plan,caseLabel:label,nativeOwner:{assertCaseActorReady},signal,beforeLogin:assertScope,timeoutMs:120000,onPublicReceipt:async r=>{assert(r?.kind==='AGENT_UI_DOM_CHECK'&&r.caseLabel===label&&['NOT_STARTED','INITIAL_READY','AFTER_BINDING','BEFORE_PASSWORD_FILL','AFTER_PASSWORD_FILL','BEFORE_SUBMIT'].includes(r.phase)&&['ready','refused'].includes(r.status));assert(r.code===null||(typeof r.code==='string'&&/^AGENT_LOGIN_[A-Z_]{1,70}$/.test(r.code)));const diagnostic=r.diagnostic===null?null:publicDomDiagnostic(r.diagnostic);assert(r.diagnostic===null||diagnostic);await emit({kind:'A119_LOGIN_DOM',runId:plan.runId,caseLabel:label,phase:r.phase,status:r.status,code:r.code,diagnostic});}});
+-  const manualRuntime=createManualBrowserRuntime({chromium,apiOrigin:target.apiOrigin,frontendOrigin:target.frontendOrigin,actors:{admin:actor},signal,approvedFutureScope:true,operator:'codex',onLoginWaitReady,timeoutMs:120000,requestAllowlist:label==='normal'?[{method:'POST',path:'/api/sales-orders/draft'}]:[],verifyOwnedRequestAllowance:async value=>oldOrder?.allows(value)===true,
++  const manualRuntime=createManualBrowserRuntime({chromium,apiOrigin:target.apiOrigin,frontendOrigin:target.frontendOrigin,actors:{admin:actor},signal,approvedFutureScope:true,operator:'codex',onLoginWaitReady,timeoutMs:120000,requestAllowlist:label==='normal'?[{method:'POST',path:'/api/sales-orders/draft'},{method:'POST',path:'/api/master-data/product'},{method:'POST',path:'/api/master-data/product/A119-SALE-'+plan.runId.toUpperCase()+'/audit'}]:[],verifyOwnedRequestAllowance:async value=>oldOrder?.allows(value)===true,
+    onPublicReceipt:async receipt=>{if(receipt.kind==='AGENT_UI_LOGIN'){assert(!row.loginObserved&&receipt.status===200&&receipt.bodyFinished===true&&receipt.operator==='codex'&&receipt.sessionIdentity?.username===actor.username&&receipt.sessionIdentity?.roleCode===actor.roleCode&&receipt.sessionIdentity?.accountSetId===actor.accountSetId&&receipt.sessionIdentity?.accountSetCode===actor.accountSetCode,'A119_OBSERVED_LOGIN_REQUIRED');assert(/^context-[1-9][0-9]*$/.test(receipt.contextTrack)&&receipt.actorUserId===actor.userId&&receipt.actorUserIdSource==='OWNER_SQL_PIN'&&receipt.userIdVerifiedBySession===false,'A119_LOGIN_OWNER_PROOF');row.loginObserved=true;row.contextTrack=receipt.contextTrack;await clientEvent(row,'LOGIN',true,0,{contextTrack:receipt.contextTrack,status:200,bodyFinished:true,username:receipt.sessionIdentity.username,roleCode:receipt.sessionIdentity.roleCode,accountSetId:receipt.sessionIdentity.accountSetId,accountSetCode:receipt.sessionIdentity.accountSetCode,actorUserId:receipt.actorUserId,actorUserIdSource:'OWNER_SQL_PIN',userIdVerifiedBySession:false});}else if(receipt.kind==='CONTEXT_CLOSED'){assert(receipt.contextTrack===row.contextTrack,'A119_CONTEXT_TRACK');row.sessionContextClosed=true;}else if(receipt.kind==='BROWSER_CLEANUP'&&(receipt.resourcesRemaining!==0||receipt.errors?.length)){mark(plan.outcome,'clientUnknown');}}});row.manualRuntime=manualRuntime;
+     const id=lit(actor.userId)+'::uuid',name=lit(actor.username);
+     const linksSql=`SELECT json_build_object('roles',(SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY role_id),'[]'::jsonb) FROM public.sys_user_role r WHERE user_id=${id}),'grants',(SELECT COALESCE(jsonb_agg(to_jsonb(g) ORDER BY id),'[]'::jsonb) FROM public.sys_user_account_set g WHERE user_id=${id}))`;
+     const originalLinks=JSON.parse(sqlSync(linksSql));assert.equal(originalLinks.roles.length,1);assert.equal(originalLinks.grants.length,1);assert.equal(originalLinks.grants[0].account_set_id,actor.accountSetId);
+ 
+ 
+-  if(label==='normal')oldOrder=createA119OwnedOldOrder({plan,actor,sql:sqlSync,persist,allowRead:value=>manualRuntime.appendOwnedRequestAllowance(value)});
++  const assertFixtureCleanupReady=()=>{assert(row.normalLogout&&row.clientClose?.clientsClosed&&row.runtimeClosed&&row.closeErrors===0&&row.fenceClosed,'A119_FIRST_FIXTURE_CLEANUP_REFUSED');assertA119OutcomeClean(plan);};
++  if(label==='normal')oldOrder=createA119OwnedOldOrder({plan,actor,sql:sqlSync,persist,allowRead:value=>manualRuntime.appendOwnedRequestAllowance(value),assertCleanupReady:assertFixtureCleanupReady});
+   let cleanupPromise;
+   return {prepareOldOrder:request=>{assert(oldOrder,'A119_NORMAL_OLD_ORDER_ONLY');return oldOrder.prepare(request);},userId:actor.userId,username:actor.username,roleCode:'ADMIN',expectedRole:'系统管理员',
+    openRequestFence:()=>fence(row,'OPEN'),closeAndDrainRequestFence:()=>fence(row,'CLOSE_AND_DRAIN'),
+@@ -105,7 +109,7 @@
+     await fence(row,'CLOSE_AND_DRAIN');await assertScope();await row.http.drain();
+     assert(row.normalLogout&&row.clientClose?.clientsClosed&&row.runtimeClosed&&row.closeErrors===0&&row.fenceClosed,'A119_FIRST_FIXTURE_CLEANUP_REFUSED');assertA119OutcomeClean(plan);
+     for(let pass=0;pass<2;pass++){assertA119RedisOwnerAbsent({plan,io,runtime,username:actor.username});assertA119RedisOwnerAbsent({plan,io,runtime,username:'admin'});}
+-    if(oldOrder)await oldOrder.cleanup();
++    if(oldOrder){await oldOrder.cleanup();await oldOrder.cleanupProduct();}
+         const links=JSON.parse(sqlSync(linksSql));assert.deepEqual(links.roles,originalLinks.roles,'A119_ROLE_LINK_CHANGED');
+         const baselineGrant=links.grants.filter(g=>g.id===originalLinks.grants[0].id);assert.deepEqual(baselineGrant,originalLinks.grants,'A119_BLD_GRANT_CHANGED');
+         const additional=links.grants.filter(g=>g.id!==originalLinks.grants[0].id);assert(additional.length<=1,'A119_EXTRA_GRANTS');
+
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-owned-old-order.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-owned-old-order.mjs
+@@ -1,28 +1,32 @@
+ import assert from 'node:assert/strict';
+ import {createHash} from 'node:crypto';
++import {createOwnedSaleProduct} from './helpers/owned-sale-product.mjs';
+ const lit=x=>"'"+String(x).replaceAll("'","''")+"'",hash=x=>createHash('sha256').update(x).digest('hex');
+ // One genuine BLD-TEST draft provides the nonempty old response in normal only.
+ // Actual HTTP creates it; SQL proves ownership and later removes only exact rows.
+-export function createA119OwnedOldOrder({plan,actor,sql,persist,allowRead}){
++export function createA119OwnedOldOrder({plan,actor,sql,persist,allowRead,assertCleanupReady}){
++ const product=createOwnedSaleProduct({plan,actor,sql,persist,allowRead,assertCleanupReady});
++ let productBinding;
+  let attempted=false,created,proof,baseline,closed=false;const marker='A119-OLD-'+plan.runId;
+  const rows=(table,where='TRUE')=>`SELECT COALESCE(jsonb_agg(to_jsonb(r)::text ORDER BY r.id),'[]'::jsonb) FROM public.${table} r WHERE ${where}`;
+  const actorLogs=()=>JSON.parse(sql(rows('sys_operation_log',`operated_by=${lit(actor.userId)}::uuid`)));
+  const snapshot=()=>JSON.parse(sql(`/* A119_OLD_ORDER_SNAPSHOT */ SELECT json_build_object('orders',(${rows('sales_order')}),'lines',(${rows('sales_order_line')}))`));
+- const sourceSql=`/* A119_OLD_ORDER_SEED_SOURCE */ SELECT json_build_object('account',(SELECT to_jsonb(a) FROM public.sys_account_set a WHERE a.id=${lit(actor.accountSetId)}::uuid AND a.code='BLD-TEST' AND a.schema_name='public' AND a.database_name=current_database() AND a.enabled),'customers',(SELECT jsonb_agg(jsonb_build_object('id',id::text,'code',code,'enabled',enabled)) FROM public.md_customer WHERE code='KH-001'),'products',(SELECT jsonb_agg(jsonb_build_object('id',id::text,'code',code,'enabled',enabled)) FROM public.md_product WHERE code='CP-001'),'warehouses',(SELECT jsonb_agg(jsonb_build_object('id',id::text,'code',code,'enabled',enabled)) FROM public.md_warehouse WHERE code='CK-001'))`;
++ const sourceSql=()=>`/* A119_OLD_ORDER_SEED_SOURCE */ SELECT json_build_object('account',(SELECT to_jsonb(a) FROM public.sys_account_set a WHERE a.id=${lit(actor.accountSetId)}::uuid AND a.code='BLD-TEST' AND a.schema_name='public' AND a.database_name=current_database() AND a.enabled),'customers',(SELECT jsonb_agg(jsonb_build_object('id',id::text,'code',code,'enabled',enabled,'audit_status',audit_status)) FROM public.md_customer WHERE code='KH-001'),'products',(SELECT jsonb_agg(jsonb_build_object('id',id::text,'code',code,'enabled',enabled,'audit_status',audit_status,'is_sale',is_sale)) FROM public.md_product WHERE id=${lit(productBinding.id)}::uuid AND code=${lit(productBinding.code)}),'warehouses',(SELECT jsonb_agg(jsonb_build_object('id',id::text,'code',code,'enabled',enabled,'audit_status',audit_status)) FROM public.md_warehouse WHERE code='CK-001'))`;
+  const receipt=()=>({kind:'A119_OWNED_OLD_ORDER',billNo:created.billNo,id:created.id,actorId:actor.userId,accountSetId:actor.accountSetId,accountSetCode:'BLD-TEST',schema:'public',createStatus:201,readStatus:200,bodyFinished:true,fullRowsSha256:hash(JSON.stringify(proof.rows)),createdByThisRun:true});
+  return {
+-  allows(value){return !!created&&value.receiptId==='A119-OLD-'+created.id&&value.method==='GET'&&value.path==='/api/sales-orders/'+created.billNo;},
+-  async prepare(request){assert(!attempted&&!closed);assert.equal(actor.username,'r_a119_normal_'+plan.runId);assert.equal(plan.budget.a119OwnedOldSalesOrders,1);const source=JSON.parse(sql(sourceSql));assert(source.account&&source.account.id===actor.accountSetId);for(const key of ['customers','products','warehouses'])assert(source[key]?.length===1&&source[key][0].enabled===true,'A119_OLD_ORDER_EXACT_SEED');
++  cleanupProduct:()=>product.cleanup(),
++  allows(value){return product.allows(value)||!!created&&value.receiptId==='A119-OLD-'+created.id&&value.method==='GET'&&value.path==='/api/sales-orders/'+created.billNo;},
++  async prepare(request){assert(!attempted&&!closed);assert.equal(actor.username,'r_a119_normal_'+plan.runId);assert.equal(plan.budget.a119OwnedOldSalesOrders,1);productBinding=await product.prepare(request);const source=JSON.parse(sql(sourceSql()));assert(source.account&&source.account.id===actor.accountSetId);for(const key of ['customers','products','warehouses'])assert(source[key]?.length===1&&source[key][0].enabled===true&&source[key][0].audit_status==='AUDITED','A119_OLD_ORDER_EXACT_SEED');assert(source.products[0].id===productBinding.id&&source.products[0].code===productBinding.code&&source.products[0].is_sale===true,'A119_OLD_ORDER_SALE_PRODUCT');
+    const initial=snapshot();assert.deepEqual(initial,{orders:[],lines:[]},'A119_OLD_ORDER_FRESH_BASELINE');baseline={rows:initial,logs:actorLogs(),source};
+-   const payload={customerCode:'KH-001',billDate:'2026-10-14',department:'A119 isolated',remark:marker,lines:[{productCode:'CP-001',warehouseCode:'CK-001',qty:1,unitPrice:1,taxRate:0,lineRemark:marker,planDeliveryDate:'2026-10-14'}]};
++   const payload={customerCode:'KH-001',billDate:'2026-10-14',department:'A119 isolated',remark:marker,lines:[{productId:productBinding.id,productCode:productBinding.code,warehouseCode:'CK-001',qty:1,unitPrice:1,taxRate:0,lineRemark:marker,planDeliveryDate:'2026-10-14'}]};
+    await persist({kind:'A119_OLD_ORDER_CREATE_INTENT',actorId:actor.userId,accountSetId:actor.accountSetId,marker});attempted=true;
+    const r=await request('/api/sales-orders/draft',{method:'POST',body:payload});assert(r.bodyFinished&&r.status===201,'A119_OLD_ORDER_CREATE_FAILED_OR_UNKNOWN');const data=JSON.parse(r.text);assert(/^[a-f0-9-]{36}$/.test(data.id)&&/^[A-Za-z0-9_-]{1,80}$/.test(data.billNo),'A119_OLD_ORDER_CREATE_ID');created={id:data.id,billNo:data.billNo};
+-   await allowRead({method:'GET',path:'/api/sales-orders/'+created.billNo,receiptId:'A119-OLD-'+created.id});const read=await request('/api/sales-orders/'+created.billNo,{method:'GET'});assert(read.bodyFinished&&read.status===200,'A119_OLD_ORDER_READ_FAILED');const body=JSON.parse(read.text);assert(body.order?.id===created.id&&body.order.billNo===created.billNo&&body.order.status==='DRAFT'&&body.order.remark===marker&&body.order.customerCode==='KH-001'&&body.lines?.length===1&&body.lines[0].productCode==='CP-001'&&body.lines[0].warehouseCode==='CK-001'&&Number(body.lines[0].qty)===1,'A119_OLD_ORDER_HTTP_SOURCE');
++   await allowRead({method:'GET',path:'/api/sales-orders/'+created.billNo,receiptId:'A119-OLD-'+created.id});const read=await request('/api/sales-orders/'+created.billNo,{method:'GET'});assert(read.bodyFinished&&read.status===200,'A119_OLD_ORDER_READ_FAILED');const body=JSON.parse(read.text);assert(body.order?.id===created.id&&body.order.billNo===created.billNo&&body.order.status==='DRAFT'&&body.order.remark===marker&&body.order.customerCode==='KH-001'&&body.lines?.length===1&&body.lines[0].productCode===productBinding.code&&body.lines[0].warehouseCode==='CK-001'&&Number(body.lines[0].qty)===1,'A119_OLD_ORDER_HTTP_SOURCE');
+    const after=snapshot();assert(after.orders.length===1&&after.lines.length===1);const h=JSON.parse(after.orders[0]),line=JSON.parse(after.lines[0]);assert(h.id===created.id&&h.bill_no===created.billNo&&h.created_by===actor.userId&&h.remark===marker&&h.status==='DRAFT'&&h.customer_id===source.customers[0].id&&Number(h.version)===0&&line.order_id===h.id&&line.product_id===source.products[0].id&&line.warehouse_id===source.warehouses[0].id&&line.line_remark===marker&&Number(line.qty)===1&&Number(line.unit_price)===1,'A119_OLD_ORDER_SQL_SOURCE');
+    const logs=actorLogs(),beforeIds=new Set(baseline.logs.map(x=>JSON.parse(x).id));for(const old of baseline.logs)assert(logs.includes(old),'A119_OLD_ORDER_PREVIOUS_LOG_CHANGED');const added=logs.filter(x=>!beforeIds.has(JSON.parse(x).id));for(const row of added){const l=JSON.parse(row);assert(l.operated_by===actor.userId&&l.actor_username===actor.username&&l.actor_type==='USER'&&l.target_type==='sales_order'&&l.target_id===created.id&&l.target_no===created.billNo&&l.success===true,'A119_OLD_ORDER_FOREIGN_LOG');}
+-   assert.deepEqual(JSON.parse(sql(sourceSql)),source,'A119_OLD_ORDER_SEED_CHANGED');proof={rows:after,logs:added};await persist({...receipt(),state:'CREATED_AND_INDEPENDENTLY_READ_BACK'});return receipt();
++   assert.deepEqual(JSON.parse(sql(sourceSql())),source,'A119_OLD_ORDER_SEED_CHANGED');proof={rows:after,logs:added};await persist({...receipt(),state:'CREATED_AND_INDEPENDENTLY_READ_BACK'});return receipt();
+   },
+-  async cleanup(){if(!attempted)return {created:false,closed:true};assert(proof&&created&&!closed,'A119_OLD_ORDER_UNKNOWN_RETAIN');const current=snapshot();assert.deepEqual(current,proof.rows,'A119_OLD_ORDER_FULL_ROW_CHANGED');assert.deepEqual(JSON.parse(sql(sourceSql)),baseline.source,'A119_OLD_ORDER_SEED_CHANGED');const logsSql=rows('sys_operation_log',`target_id=${lit(created.id)}::uuid OR target_type='sales_order' AND target_no=${lit(created.billNo)}`);assert.deepEqual(JSON.parse(sql(logsSql)),proof.logs,'A119_OLD_ORDER_LOG_CHANGED');
++  async cleanup(){await assertCleanupReady();if(!attempted)return {created:false,closed:true};assert(proof&&created&&!closed,'A119_OLD_ORDER_UNKNOWN_RETAIN');const current=snapshot();assert.deepEqual(current,proof.rows,'A119_OLD_ORDER_FULL_ROW_CHANGED');assert.deepEqual(JSON.parse(sql(sourceSql())),baseline.source,'A119_OLD_ORDER_SEED_CHANGED');const logsSql=rows('sys_operation_log',`target_id=${lit(created.id)}::uuid OR target_type='sales_order' AND target_no=${lit(created.billNo)}`);assert.deepEqual(JSON.parse(sql(logsSql)),proof.logs,'A119_OLD_ORDER_LOG_CHANGED');
+    const ownId=lit(created.id)+'::uuid',bill=lit(created.billNo),actorId=lit(actor.userId)+'::uuid';
+    const stmt=`/* A119_OLD_ORDER_EXACT_CLEANUP */ BEGIN; SET LOCAL lock_timeout='5s'; LOCK TABLE public.sales_order,public.sales_order_line,public.delivery_notice_line,public.sales_out_line,public.inv_stock_txn,public.doc_edit_lock,public.sys_operation_log IN SHARE ROW EXCLUSIVE MODE;
+     DO $old_order$ BEGIN IF (${rows('sales_order')}) IS DISTINCT FROM ${lit(JSON.stringify(proof.rows.orders))}::jsonb OR (${rows('sales_order_line')}) IS DISTINCT FROM ${lit(JSON.stringify(proof.rows.lines))}::jsonb OR (${logsSql}) IS DISTINCT FROM ${lit(JSON.stringify(proof.logs))}::jsonb THEN RAISE EXCEPTION 'A119_OLD_ORDER_CAS'; END IF;

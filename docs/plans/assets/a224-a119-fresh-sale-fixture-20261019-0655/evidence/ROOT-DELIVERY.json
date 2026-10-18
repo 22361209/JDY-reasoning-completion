@@ -1,0 +1,51 @@
+{
+  "createdAt": "2026-10-18T23:09:59.447675+00:00",
+  "rootSources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/assembled-entry.mjs",
+      "sha256": "eaf698231e476ed943e1bd577442025df9c8e2799bcdd45a01b451c95a261013",
+      "bytes": 22258
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/future-initializer.mjs",
+      "sha256": "4ed4684402cf1edb7b4b23cf3607cb536dbcc0d615df05822b7046d9d5c7ccc7",
+      "bytes": 23445
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-backend-lifecycle.mjs",
+      "sha256": "eb7bc21db8ec5db138ee8632984ead008ef79e8251340454fee2ada9f1fb665b",
+      "bytes": 6084
+    }
+  ],
+  "inheritedEntryBlocks": {
+    "export const newOutcome=": {
+      "identical": true,
+      "sha256": "3543e115babaa27c1b7b657b03b7fdef969983a9754b6d306df93c269a9ff3bc"
+    },
+    "export async function closeA119Runtime": {
+      "identical": true,
+      "sha256": "bea8f61e71dc8bc314919edc43418c5badf95db5061f029020b711aecb476ab0"
+    },
+    "async function copyScreenshots": {
+      "identical": true,
+      "sha256": "f6247beae5c0fe0f594b4f2e8db45510a28ad210605211fd473d1d880b1f0cc5"
+    }
+  },
+  "inheritedLauncherDirectChildAndCancellationByteIdentical": true,
+  "inheritedLauncherBlockSha256": "514fad2f914dd2ed6918e6303365fd6707a9f602ac44e6863cdf6a6477e120fe",
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/execute-once.py",
+    "sha256": "162f08f7764162a078407305ae0c5dd9866e3df5e2b0e0a89a6bd43310265466",
+    "bytes": 6628
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/verify-protection.py",
+    "sha256": "1e480cf653c692bb5cbcebb157188b4ee646d114895aac7ba57102f956d24303",
+    "bytes": 4909
+  },
+  "newDistinctRootContracts": 7,
+  "firstInitializerSyntaxFailurePreserved": true,
+  "affectedInitializerRechecks": 1,
+  "legacyTestsRerun": false,
+  "actualRunPerformed": false
+}

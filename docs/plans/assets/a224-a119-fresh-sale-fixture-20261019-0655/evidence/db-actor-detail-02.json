@@ -1,0 +1,32 @@
+{
+  "kind": "ACTOR_OWNERSHIP_NEW_FAKE_GATE",
+  "realPrivateReads": 0,
+  "realResourceCommands": 0,
+  "realSqlExecutions": 0,
+  "existingCryptoImplementationRetested": false,
+  "cases": [
+    {
+      "name": "pg16-new-actor-sql",
+      "accepted": true,
+      "readonly": true
+    }
+  ],
+  "parser": {
+    "parserSha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+    "pgVersion": 160001,
+    "sourceCommit": "fce106abf41205e5d0db47bea7de44ad1e36f7a5",
+    "newSqlSha256": "66d3dc52db203ee7ac20ee0a20d5fa3ff64f5f540d3cb4e335d60fab69aef6f5",
+    "statementCount": 6,
+    "functions": [
+      "count",
+      "current_database",
+      "current_setting",
+      "jsonb_build_object",
+      "to_jsonb"
+    ],
+    "executedSql": false
+  },
+  "moduleSha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+  "baselineModuleSha256": "a65b054ea5fee75281a0805720c57b71d0a6c126f84774a4f36b96e4792a7ee6",
+  "testSha256": "153e28c2bb67634e0871f5f239d73a9efe3b7109fa22eb20099270b279c8c035"
+}

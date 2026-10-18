@@ -1,0 +1,55 @@
+{
+  "startedAt": "2026-10-18T23:23:02.964104+00:00",
+  "finishedAt": "2026-10-18T23:23:55.898342+00:00",
+  "elapsedSeconds": 52.93390566599555,
+  "exitCode": 1,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/SOURCE-FREEZE.json",
+    "sha256": "6c9b406fbd09a390b9359ac103175c07625a86a8f9cc7cb26aaea0ae4f6ca9d0",
+    "bytes": 567130
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/PROPOSAL.json",
+    "sha256": "046a17fc6a5253bc238f053980c967534972f2ffe43da75463757c095f321310",
+    "bytes": 2964
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/APPROVAL.json",
+    "sha256": "02d20f243412ca9c987768672b59606bec3b1e972fcbc65ac0dfa42af31b3b2e",
+    "bytes": 3710
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/CODE-REVIEW.json",
+    "sha256": "3f5fc4f12d185c89efca6aed3bb671e7b506e0fbc905ec07be490bad0a878aad",
+    "bytes": 3155
+  },
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/execute-once.py",
+    "sha256": "162f08f7764162a078407305ae0c5dd9866e3df5e2b0e0a89a6bd43310265466",
+    "bytes": 6628
+  },
+  "stdioMetadataOnly": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/.private-actual-stdio/stdout",
+      "sha256": "e2291829b55cdd571ab07949172c57b2a8ce9019174e976d5c29fbaee6be22f2",
+      "bytes": 230
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/.private-actual-stdio/stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "stdioContentReadByModel": false,
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "automaticRetry": false,
+  "childWaitCompleted": true,
+  "startReceiptComplete": true,
+  "cleanupAttempted": false,
+  "cancelled": false,
+  "signals": [],
+  "signalReceiptsComplete": true,
+  "signalForwardingComplete": true
+}

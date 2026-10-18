@@ -1,0 +1,87 @@
+{
+  "kind": "ACTOR_OWNERSHIP_NEW_FAKE_GATE",
+  "realPrivateReads": 0,
+  "realResourceCommands": 0,
+  "realSqlExecutions": 0,
+  "existingCryptoImplementationRetested": false,
+  "cases": [
+    {
+      "name": "durable-intent-commit-readback",
+      "baselineSql": 3,
+      "actorReadbackSql": 1,
+      "uuidCount": 2,
+      "credentialPublished": false,
+      "secondBootstrapRefused": true
+    },
+    {
+      "name": "duplicate-uuid",
+      "rejected": true,
+      "stage": "BEGIN_SCOPE"
+    },
+    {
+      "name": "foreign-run",
+      "rejected": true,
+      "stage": "BEGIN_SCOPE"
+    },
+    {
+      "name": "extra-field",
+      "rejected": true,
+      "stage": "BEGIN_SCOPE"
+    },
+    {
+      "name": "getter",
+      "rejected": true,
+      "stage": "BEGIN_SCOPE"
+    },
+    {
+      "name": "unknown-user",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "missing-actor",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "row-drift",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "extra-role",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "grant-drift",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "extra-output",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "commit-terminal-capability-and-unknown",
+      "rejected": true,
+      "getterReads": 0
+    },
+    {
+      "name": "actor-ownership-intent.json-cancel",
+      "rejected": true
+    },
+    {
+      "name": "actor-ownership-committed.json-cancel",
+      "rejected": true
+    },
+    {
+      "name": "committed-publication-binding-drift",
+      "rejected": true
+    }
+  ],
+  "moduleSha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+  "baselineModuleSha256": "a65b054ea5fee75281a0805720c57b71d0a6c126f84774a4f36b96e4792a7ee6",
+  "testSha256": "584b7e8da71c9c530c3321516967db946bbda41e29e57c827c3bddd4c2772f5c"
+}

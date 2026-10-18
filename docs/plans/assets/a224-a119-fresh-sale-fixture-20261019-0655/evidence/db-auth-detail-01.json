@@ -1,0 +1,191 @@
+{
+  "kind": "FRESH_BASELINE_BRIDGE_AUTH_AMENDMENT",
+  "realPrivateReads": 0,
+  "realResourceCommands": 0,
+  "realSqlExecutions": 0,
+  "existingCryptoImplementationRetested": false,
+  "cases": [
+    {
+      "name": "complete",
+      "explicitAuthPositive": 1,
+      "explicitAuthNegative": 1,
+      "exactSqlProbes": 3,
+      "verifierInvocations": 1,
+      "durablePublication": true,
+      "rawCredentialPublished": false
+    },
+    {
+      "name": "creation",
+      "stage": "SCOPE",
+      "rejected": true
+    },
+    {
+      "name": "old-owner",
+      "stage": "SCOPE",
+      "rejected": true
+    },
+    {
+      "name": "migration-live",
+      "stage": "SCOPE",
+      "rejected": true
+    },
+    {
+      "name": "empty",
+      "stage": "BUILD_DATA_PROBE",
+      "rejected": true
+    },
+    {
+      "name": "five-users",
+      "stage": "VALIDATE_EVIDENCE",
+      "rejected": true
+    },
+    {
+      "name": "foreign-client",
+      "stage": "BUILD_DATA_PROBE",
+      "rejected": true
+    },
+    {
+      "name": "injected-count",
+      "stage": "COMPLETE_SEED",
+      "rejected": true
+    },
+    {
+      "name": "credential-mismatch",
+      "stage": "SEED_CREDENTIALS",
+      "rejected": true
+    },
+    {
+      "name": "unverified-count",
+      "stage": "VALIDATE_EVIDENCE",
+      "rejected": true
+    },
+    {
+      "name": "metadata-drift",
+      "stage": "METADATA_AFTER",
+      "rejected": true
+    },
+    {
+      "name": "redis-nonempty",
+      "stage": "REDIS_EMPTY",
+      "rejected": true
+    },
+    {
+      "name": "final-db-drift",
+      "stage": "FINAL_BINDING",
+      "rejected": true
+    },
+    {
+      "name": "negative-accepted",
+      "rejected": true,
+      "stage": "NEGATIVE_AUTH"
+    },
+    {
+      "name": "positive-stderr",
+      "rejected": true,
+      "stage": "POSITIVE_AUTH"
+    },
+    {
+      "name": "hostile",
+      "rejected": true,
+      "stage": "POSITIVE_AUTH"
+    },
+    {
+      "name": "not-durable",
+      "rejected": true,
+      "stage": "PUBLISH"
+    },
+    {
+      "name": "publish-failure",
+      "rejected": true,
+      "stage": "PUBLISH"
+    },
+    {
+      "name": "cancel-after-publish",
+      "rejected": true,
+      "stage": "PUBLISH"
+    },
+    {
+      "name": "once-no-retry",
+      "rejected": true,
+      "getterReads": 0
+    },
+    {
+      "name": "bridge-loopback",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-unspecified",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-noncanonical",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-foreign-network",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-multi-network",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-foreign-cid",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-changed-start",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-extra-field",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-address-drift",
+      "rejected": true,
+      "stage": "BRIDGE_AFTER",
+      "explicitAuthCount": 2
+    },
+    {
+      "name": "bridge-image-drift",
+      "rejected": true,
+      "stage": "BRIDGE_AFTER",
+      "explicitAuthCount": 2
+    },
+    {
+      "name": "bridge-unknown-error",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-stderr",
+      "rejected": true,
+      "stage": "BRIDGE_BEFORE",
+      "explicitAuthCount": 0
+    },
+    {
+      "name": "bridge-unknown-getters",
+      "getterReads": 0
+    }
+  ],
+  "moduleSha256": "2912bc710c34efc1894549405e161a5d6ca502a2ae4e65d90ae0dc6167cfea41",
+  "testSha256": "48ebf6b4ab835fe2d26b29430a6b86a602b1603ae9cf64547cd23fa3a0890212"
+}

@@ -1,0 +1,23 @@
+(node:33168) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real baseline capability binds durable two-UUID intent, exact COMMIT readback and durable committed receipt without secrets (16.005458ms)
+✔ actor scope, private capability, full shape/counts, publication and SQL uncertainty reject without invented ownership (88.839125ms)
+✔ durability/cancellation remain closed across both publication awaits and original baseline cancellation cannot be bypassed (24.76725ms)
+✖ new fixed actor readback SQL parses once with pinned PG16 parser, readonly AST and complete row/role/grant predicates (11.128792ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 196.283417
+
+✖ failing tests:
+
+test at tests/actor-ownership.test.mjs:76:1
+✖ new fixed actor readback SQL parses once with pinned PG16 parser, readonly AST and complete row/role/grant predicates (11.128792ms)
+  TypeError: Cannot read properties of undefined (reading 'sval')
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/actor-ownership.test.mjs:81:505)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

@@ -1,0 +1,14 @@
+(node:33146) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ one explicit TCP auth pair, three exact probes, real pure validator and stripped credential rows create a durable bounded capability (15.640042ms)
+✔ fresh-only admission rejects missing creation receipt, live migration, EMPTY, five users, foreign clients and credential/data drift (69.675917ms)
+✔ auth mismatch, stderr, unknown hostile errors, cancellation and non-durable publication fail without forged proof or retries (39.633792ms)
+✔ strict inherited pure contract and credential verifier remain byte-identical; the new helper has no old-adoption import (0.353667ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.841042

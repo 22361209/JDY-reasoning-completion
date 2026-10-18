@@ -1,0 +1,108 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_FRESH_BASELINE_BRIDGE_AUTH_AMENDMENT",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "productionTestsAndAmendmentStopped": true,
+  "reviewFinding": "Container loopback TCP may use initdb trust; loopback alone cannot establish password rejection.",
+  "resolution": "One fixed bounded Docker inspect projection before explicit authentication and one after final DB binding pin the current PG full CID/image/start/name/owner and exact single owned network, yielding a non-loopback canonical IPv4 bridge address. Positive and random-negative authentication use the same observed host. Final bridge identity/address must match the first.",
+  "explicitAuthentication": {
+    "route": "BOUND_CONTAINER_BRIDGE",
+    "positiveAttempts": 1,
+    "negativeAttempts": 1,
+    "randomWrongPassword": true,
+    "positiveDatabaseProofExactMatch": true,
+    "negativeClosedExitCode": 2,
+    "negativeRefusalExactAddressBound": true,
+    "negativeSqlstateObserved": false,
+    "readOnlyBridgeObservations": 2,
+    "rawInspectionPublished": false,
+    "bridgeAddressPublished": false
+  },
+  "production": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-baseline.mjs",
+    "sha256": "2912bc710c34efc1894549405e161a5d6ca502a2ae4e65d90ae0dc6167cfea41",
+    "bytes": 15662
+  },
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/fresh-baseline.test.mjs",
+    "sha256": "48ebf6b4ab835fe2d26b29430a6b86a602b1603ae9cf64547cd23fa3a0890212",
+    "bytes": 16509
+  },
+  "preservedPriorDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-helper-delivery.json",
+    "sha256": "076c300b9d726d24f18045497c96dd4c3a03d3e863094786c8f99fbb066124ba",
+    "bytes": 9701
+  },
+  "preservedFirstBaselinePass": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-baseline-gate-01.tap",
+    "sha256": "fab88046bac103e0a91ad1748756a35258d0ca8da4f975d7a569478a20de195f",
+    "bytes": 869
+  },
+  "unchangedSources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/actor-ownership.mjs",
+      "sha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+      "bytes": 10043
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/actor-ownership.test.mjs",
+      "sha256": "153e28c2bb67634e0871f5f239d73a9efe3b7109fa22eb20099270b279c8c035",
+      "bytes": 17361
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/retained-db-contract.mjs",
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+      "bytes": 87939
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/seed-credential-verifier.mjs",
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "bytes": 6342
+    }
+  ],
+  "gate": {
+    "command": "DB_BASELINE_AUTH=01 node --experimental-vm-modules --test --test-name-pattern='one explicit TCP|fresh-only admission|auth mismatch|bridge observation' tests/fresh-baseline.test.mjs",
+    "pass": 4,
+    "fail": 0,
+    "affectedExistingContracts": 3,
+    "newContract": 1,
+    "evidence": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-gate-01.tap",
+        "sha256": "0e21bcae1cae7ce89c96c2e2aff2168b64422fe9ebf9d81b23f6289a7626519a",
+        "bytes": 876
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-detail-01.json",
+        "sha256": "42177d5327673287543b0659d2bdd1e1d91f121b108c9648ff361e5d00a5cf24",
+        "bytes": 4141
+      }
+    ]
+  },
+  "untouched": [
+    "Three original metadata/complete/metadata SQL probes and strict COMPLETE_SEED_ONLY validator",
+    "Real PBKDF2 verifier and its fixed source pin",
+    "Actor production helper, actor tests and prior actor evidence",
+    "Original baseline gate/delivery and prior failures",
+    "Existing readonly readiness/DB identity guards; these loopback checks are not represented as the explicit password rejection proof"
+  ],
+  "notRerun": [
+    "Unchanged static inherited pin test",
+    "Actor gate",
+    "Old SQL parser gates",
+    "Established crypto tests"
+  ],
+  "knownTestEvidenceBoundary": "The prior actor integration gate remains bound to the prior fresh-baseline SHA a65b054ea5fee75281a0805720c57b71d0a6c126f84774a4f36b96e4792a7ee6. Its copied mock baseline transport does not yet model the two new bridge observations; it was not modified or rerun under this amendment scope. No claim of a new full actor integration run is made.",
+  "retainedStandards": {
+    "onlyCompleteSeedOnly": true,
+    "explicitAuthRefusalNotRelaxed": true,
+    "unchangedSqlProbeCount": 3,
+    "foreignClients": 0,
+    "seedUsers": 3,
+    "businessRestartNoWriteProven": false
+  },
+  "realPrivateReads": 0,
+  "realResourceCommands": 0,
+  "realSqlExecutions": 0,
+  "realAuthenticationAttempts": 0
+}

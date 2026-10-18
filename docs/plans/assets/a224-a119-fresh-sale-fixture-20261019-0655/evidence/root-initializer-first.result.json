@@ -1,0 +1,10 @@
+{
+  "gate": "fresh-initializer",
+  "attempt": 1,
+  "newDistinctContracts": 1,
+  "exitCode": 1,
+  "elapsedSeconds": 0.08114995900541544,
+  "stdoutBytes": 1461,
+  "stderrBytes": 0,
+  "testSha256": "c8c9e35635ed1141a08c3276d2937700f5ee268a835a80736ce8383fc6102633"
+}

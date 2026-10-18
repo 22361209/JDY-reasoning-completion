@@ -1,0 +1,119 @@
+{
+  "kind": "FRESH_BASELINE_NEW_FAKE_GATE",
+  "realPrivateReads": 0,
+  "realResourceCommands": 0,
+  "realSqlExecutions": 0,
+  "existingCryptoImplementationRetested": false,
+  "cases": [
+    {
+      "name": "complete",
+      "explicitAuthPositive": 1,
+      "explicitAuthNegative": 1,
+      "exactSqlProbes": 3,
+      "verifierInvocations": 1,
+      "durablePublication": true,
+      "rawCredentialPublished": false
+    },
+    {
+      "name": "creation",
+      "stage": "SCOPE",
+      "rejected": true
+    },
+    {
+      "name": "old-owner",
+      "stage": "SCOPE",
+      "rejected": true
+    },
+    {
+      "name": "migration-live",
+      "stage": "SCOPE",
+      "rejected": true
+    },
+    {
+      "name": "empty",
+      "stage": "BUILD_DATA_PROBE",
+      "rejected": true
+    },
+    {
+      "name": "five-users",
+      "stage": "VALIDATE_EVIDENCE",
+      "rejected": true
+    },
+    {
+      "name": "foreign-client",
+      "stage": "BUILD_DATA_PROBE",
+      "rejected": true
+    },
+    {
+      "name": "injected-count",
+      "stage": "COMPLETE_SEED",
+      "rejected": true
+    },
+    {
+      "name": "credential-mismatch",
+      "stage": "SEED_CREDENTIALS",
+      "rejected": true
+    },
+    {
+      "name": "unverified-count",
+      "stage": "VALIDATE_EVIDENCE",
+      "rejected": true
+    },
+    {
+      "name": "metadata-drift",
+      "stage": "METADATA_AFTER",
+      "rejected": true
+    },
+    {
+      "name": "redis-nonempty",
+      "stage": "REDIS_EMPTY",
+      "rejected": true
+    },
+    {
+      "name": "final-db-drift",
+      "stage": "FINAL_BINDING",
+      "rejected": true
+    },
+    {
+      "name": "negative-accepted",
+      "rejected": true,
+      "stage": "NEGATIVE_AUTH"
+    },
+    {
+      "name": "positive-stderr",
+      "rejected": true,
+      "stage": "POSITIVE_AUTH"
+    },
+    {
+      "name": "hostile",
+      "rejected": true,
+      "stage": "POSITIVE_AUTH"
+    },
+    {
+      "name": "not-durable",
+      "rejected": true,
+      "stage": "PUBLISH"
+    },
+    {
+      "name": "publish-failure",
+      "rejected": true,
+      "stage": "PUBLISH"
+    },
+    {
+      "name": "cancel-after-publish",
+      "rejected": true,
+      "stage": "PUBLISH"
+    },
+    {
+      "name": "once-no-retry",
+      "rejected": true,
+      "getterReads": 0
+    },
+    {
+      "name": "inherited-standards",
+      "unchanged": true
+    }
+  ],
+  "moduleSha256": "a65b054ea5fee75281a0805720c57b71d0a6c126f84774a4f36b96e4792a7ee6",
+  "testSha256": "87b817cc1defba7041446c5d50584e472217652d4da5a1a14c33385e31991e6b"
+}

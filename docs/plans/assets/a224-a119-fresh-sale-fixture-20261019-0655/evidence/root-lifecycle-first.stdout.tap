@@ -1,0 +1,11 @@
+✔ fixed lifecycle requires migration disappearance and durable baseline before distinct second CID; only two starts (2.3755ms)
+✔ closed migration with nonempty/unknown absence or failed receipt never permits business start (5.053791ms)
+✔ scope/config/baseline/cancellation drift and reused container identity retain without a third launch (2.368875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.295958

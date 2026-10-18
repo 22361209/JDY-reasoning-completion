@@ -1,0 +1,192 @@
+{
+  "contractVersion": 1,
+  "package": "A119_FRESH_SALE_FIXTURE_CONTRACT",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "resourceOwner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "productionAndTestsStopped": true,
+  "realPrivateReads": 0,
+  "realResourceCommands": 0,
+  "realSqlExecutions": 0,
+  "realAuthenticationAttempts": 0,
+  "production": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-baseline.mjs",
+      "sha256": "a65b054ea5fee75281a0805720c57b71d0a6c126f84774a4f36b96e4792a7ee6",
+      "bytes": 12977
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/actor-ownership.mjs",
+      "sha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+      "bytes": 10043
+    }
+  ],
+  "tests": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/fresh-baseline.test.mjs",
+      "sha256": "87b817cc1defba7041446c5d50584e472217652d4da5a1a14c33385e31991e6b",
+      "bytes": 13307
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/actor-ownership.test.mjs",
+      "sha256": "153e28c2bb67634e0871f5f239d73a9efe3b7109fa22eb20099270b279c8c035",
+      "bytes": 17361
+    }
+  ],
+  "unchangedTransitiveSourceDependencies": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/retained-db-contract.mjs",
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+      "bytes": 87939
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/seed-credential-verifier.mjs",
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "bytes": 6342
+    }
+  ],
+  "gates": {
+    "freshBaseline": {
+      "command": "node --experimental-vm-modules --test tests/fresh-baseline.test.mjs",
+      "firstRun": {
+        "pass": 4,
+        "fail": 0
+      }
+    },
+    "actorOwnership": {
+      "command": "node --experimental-vm-modules --test tests/actor-ownership.test.mjs",
+      "firstRun": {
+        "pass": 3,
+        "fail": 1,
+        "failure": "Test incorrectly read transaction option AST as String/Integer instead of A_Const; PG16 parser itself exited 0 and accepted SQL."
+      },
+      "affectedOnly": {
+        "command": "DB_ACTOR_AFFECTED=02 node --experimental-vm-modules --test --test-name-pattern='new fixed actor readback SQL' tests/actor-ownership.test.mjs",
+        "pass": 1,
+        "fail": 0
+      },
+      "productionChangedAfterFirstGate": false,
+      "sqlChangedAfterFirstGate": false
+    }
+  },
+  "parser": {
+    "binary": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+    "sha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+    "pgVersion": 160001,
+    "sourceCommit": "fce106abf41205e5d0db47bea7de44ad1e36f7a5",
+    "newSqlInvocationCount": 2,
+    "reasonForSecondInvocation": "Affected-only assertion repair; first accepted parser stdout was not persisted, and second persisted exact AST. No inherited SQL parsed or tested.",
+    "newSqlSample": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-readback-01.sql",
+      "sha256": "66d3dc52db203ee7ac20ee0a20d5fa3ff64f5f540d3cb4e335d60fab69aef6f5",
+      "bytes": 4976
+    },
+    "readOnly": true,
+    "statementCount": 6
+  },
+  "interfaces": {
+    "freshBaseline": [
+      "verifyFreshBaseline({plan,runtime,io,backend,writePublic,signal,fsIO}) -> {capability,proof}",
+      "assertFreshBaseline(capability,{plan}) -> proof; same WeakMap, active original signal, durable baseline, matching current scope; does not consume",
+      "claimFreshBaseline(capability,{plan,runtime,signal}) -> binding; consumes once; checks current and original signals",
+      "projectFreshBaselineFailure(error) -> trusted finite projection or null"
+    ],
+    "actorOwnership": [
+      "beginActorOwnership({plan,runtime,io,actors,baseline,writePublic,signal}) -> opaque intent capability; does not require backend argument",
+      "commitActorOwnership({plan,runtime,io,actors,capability,bootstrapResult,writePublic,signal}) -> safe receipt",
+      "buildActorOwnershipReadbackSql(actors) -> fixed readonly SQL with validated exact two UUID/run tuples",
+      "projectActorOwnershipFailure(error) -> trusted finite projection or null"
+    ]
+  },
+  "guarantees": {
+    "onlyCompleteSeedOnly": true,
+    "fixedCreationReceipts": {
+      "network": 1,
+      "volume": 2,
+      "container": 2,
+      "total": 5,
+      "allExactReturnedIdsBound": true
+    },
+    "explicitTcpAuthenticationPair": {
+      "host": "127.0.0.1",
+      "positive": 1,
+      "negativeRandomWrongPassword": 1,
+      "boundedClosed": true,
+      "exactNegativeCode": 2,
+      "exactRefusalChecked": true,
+      "sqlstateObserved": false,
+      "additionalInheritedBindingChecks": "runtime.pg.exec invokes current DB binding TCP guard for each of three probes; final guard also runs. This is not a claim of two total database connections."
+    },
+    "databaseCreationBinding": "Same new full container IDs/start/image/daemon, volume/network returned IDs, database OID and systemIdentifier bound before/after. No old adoption.",
+    "databaseBaseline": {
+      "flyway": 129,
+      "tables": 105,
+      "functions": 4,
+      "seedTables": 21,
+      "emptyBusinessTables": 83,
+      "sequences": 7,
+      "seedUsers": 3,
+      "realCredentialCountsRequired": [
+        0,
+        3,
+        3
+      ],
+      "foreignClients": 0,
+      "preparedTransactions": 0,
+      "seedInventoryBalanceRows": 3,
+      "seedSafetyStockRows": 2,
+      "redisEmpty": true
+    },
+    "credentialVerification": "Production imports unchanged real verifier. New integration tests stub only its boundary and do not reread V20 or repeat established cryptography tests. COMPLETE rows are stripped before pure validator; only safe counts survive.",
+    "actorDurability": "Both nonsecret UUIDs and exact original seven-field actor shapes published before bootstrap; original COMMIT result required; one fixed readonly readback checks exact two full sys_user shapes, roles, account-set grants, original3 count, total5 and no other users, then committed receipt. Callback must fsync file+directory before returning durable:true.",
+    "sharedUncertainty": "Any failure retains resources; publication uncertainty sticky; unknown SQL readback failure sets sqlUnknown. No cleanup authorization is minted."
+  },
+  "limitations": [
+    "All tests used synthetic IO; no fresh resource, password, DB, migration, actor or UI operation executed by this subagent.",
+    "The baseline describes MIGRATION_BACKEND_REMOVED only. businessRestartNoWriteProven remains false; second backend startup can write. Parent lifecycle separately enforces same JAR/config and phase budget.",
+    "Actor post-COMMIT readback is an exact actor/role/grant check, not a second complete DB baseline, and does not relax foreign-client zero in the original strict baseline.",
+    "Random wrong-password refusal is proven by exact closed process status/error signature in production code, not an observed SQLSTATE.",
+    "Old failures, old unknown flags, old resources and original CP-001 remain untouched."
+  ],
+  "evidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-detail-01.json",
+      "sha256": "48a26bac9e4aa7bcd2e89c62326b35a6b4343a40037936f0b18971e2cf0a314f",
+      "bytes": 1980
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-detail-02.json",
+      "sha256": "91d9d097e0f5dd9fb975ca8fe28f2c14875163168415995bfe4774fcc03ca038",
+      "bytes": 1023
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-gate-01.tap",
+      "sha256": "c9b7c773fdc188e519b0fcb34f0b094c1ee138b10f8b0d9564f63e54801d7b59",
+      "bytes": 1429
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-gate-02.tap",
+      "sha256": "bd7ca4545b888d073fb020e3e5d87dfe434ea6e0cf5a7bc296b8b69c3be18d1d",
+      "bytes": 423
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-parser-02.json",
+      "sha256": "cf3546ee3b111ab670b8c59a9d25734538f4b08c0ba521d634ea24bda155af26",
+      "bytes": 41021
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-readback-01.sql",
+      "sha256": "66d3dc52db203ee7ac20ee0a20d5fa3ff64f5f540d3cb4e335d60fab69aef6f5",
+      "bytes": 4976
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-baseline-detail-01.json",
+      "sha256": "6a64bcfd9eee970fa667633ad155433dd3a9047fa9f231fe15f08b625be7f02c",
+      "bytes": 2520
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-baseline-gate-01.tap",
+      "sha256": "fab88046bac103e0a91ad1748756a35258d0ca8da4f975d7a569478a20de195f",
+      "bytes": 869
+    }
+  ]
+}

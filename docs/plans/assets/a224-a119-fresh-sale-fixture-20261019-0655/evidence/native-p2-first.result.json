@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=product full-row|P2 changed cleanup SQL",
+    "tools/a224-a119-fresh-sale-fixture/tests/owned-sale-fixture.test.mjs"
+  ],
+  "startedAt": "2026-10-18T23:11:37.691068+00:00",
+  "elapsedSeconds": 0.21019437513314188,
+  "exitCode": 0,
+  "scope": "Only affected cleanup contract plus changed SQL grammar; original six-contract suite not rerun",
+  "actualResources": 0
+}

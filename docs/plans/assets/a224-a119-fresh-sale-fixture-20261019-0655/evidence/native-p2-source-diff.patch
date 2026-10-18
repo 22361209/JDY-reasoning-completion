@@ -1,0 +1,56 @@
+--- first-6-pass/owned-sale-product.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/owned-sale-product.mjs
+@@ -16,6 +16,13 @@
+  FROM pg_catalog.pg_constraint c JOIN pg_catalog.pg_class t ON t.oid=c.conrelid JOIN pg_catalog.pg_namespace n ON n.oid=t.relnamespace
+  LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=t.oid AND a.attnum=c.conkey[1] LEFT JOIN pg_catalog.pg_attribute pa ON pa.attrelid=c.confrelid AND pa.attnum=c.confkey[1]
+  WHERE c.contype='f' AND c.confrelid='public.md_product'::regclass`;
++// Fixed public snapshot columns from the frozen V66/70/73/77/103/108/110/111/125 schema.
++// Do not accept new text-reference columns merely because the catalog discovers them.
++const snapshotTables=Object.freeze(['delivery_notice_line','other_stock_in_line','other_stock_out_line','outsourcing_material_issue_line','outsourcing_receipt_line','outsourcing_return_line','outsourcing_scrap_line','outsourcing_surface_process','outsourcing_work_order_component','outsourcing_work_order_line','production_completion_line','production_material_issue_line','production_material_return_line','production_material_scrap_line','production_plan','production_plan_line','production_task','production_task_material_snapshot','purchase_in_line','purchase_order_line','purchase_plan_line','purchase_requisition_line','purchase_return_line','sales_order_line','sales_out_line','sales_quote_line','sales_return_line','stock_count_gain_line','stock_count_line','stock_count_loss_line','stock_transfer_line']);
++const snapshotColumns=Object.freeze(snapshotTables.map(table=>Object.freeze({schema:'public',table,column:'product_code_snapshot',kind:'r',type:'character varying(80)'})));
++const snapshotCatalogSql=`SELECT COALESCE(jsonb_agg(jsonb_build_object('schema',n.nspname,'table',t.relname,'column',a.attname,'kind',t.relkind::text,'type',pg_catalog.format_type(a.atttypid,a.atttypmod)) ORDER BY t.relname COLLATE "C"),'[]'::jsonb)
++ FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class t ON t.oid=a.attrelid JOIN pg_catalog.pg_namespace n ON n.oid=t.relnamespace
++ WHERE n.nspname='public' AND a.attname='product_code_snapshot' AND a.attnum>0 AND NOT a.attisdropped`;
+ 
+ // One isolated fixture through the ordinary authenticated create/audit boundary.
+ // Complete rows and exact audit records stay in the private owner journal.
+@@ -31,6 +38,9 @@
+  const productRows=()=>json('/* A119_SALE_PRODUCT_ROWS */ '+rows('md_product'));
+  const references=()=>json('/* A119_SALE_PRODUCT_REFERENCES */ '+referenceSql);
+  const dependencies=()=>json('/* A119_SALE_PRODUCT_DEPENDENCIES */ '+dependencySql);
++ const snapshotCatalog=()=>json('/* A119_SALE_PRODUCT_SNAPSHOT_CATALOG */ '+snapshotCatalogSql);
++ const noTextReferencesSql=`SELECT jsonb_build_object('outboxEmpty',NOT EXISTS(SELECT 1 FROM public.sys_outbox_event),'importEmpty',NOT EXISTS(SELECT 1 FROM public.md_import_batch),'ownedCodeAbsent',NOT (${snapshotTables.map(table=>`EXISTS(SELECT 1 FROM public.${ident(table)} WHERE product_code_snapshot=${lit(code)})`).join(' OR ')}))`;
++ const verifyTextReferences=()=>{const columns=snapshotCatalog();assert.deepEqual(columns,snapshotColumns,'A119_PRODUCT_SNAPSHOT_CATALOG_DRIFT');assert.deepEqual(json('/* A119_SALE_PRODUCT_TEXT_REFERENCES */ '+noTextReferencesSql),{outboxEmpty:true,importEmpty:true,ownedCodeAbsent:true},'A119_PRODUCT_TEXT_REFERENCED');return columns;};
+  const logSql=()=>rows('sys_operation_log',`target_id=${lit(created.id)}::uuid OR target_type='md_product' AND target_no=${lit(code)}`);
+  const logs=()=>json('/* A119_SALE_PRODUCT_LOGS */ '+logSql());
+  const receipt=state=>({kind:'A119_OWNED_SALE_PRODUCT',state,runId:plan.runId,id:created.id,code,actorId:actor.userId,accountSetId:actor.accountSetId,accountSetCode:'BLD-TEST',schema:'public',createStatus:201,auditStatus:200,readStatus:200,bodyFinished:true,fullRowSha256:hash(proof.row),auditRowCount:2,createdByThisRun:true,systemNoSequenceRewound:false});
+@@ -43,7 +53,7 @@
+  async function prepare(request){safe();assert(!entered&&!closed,'A119_PRODUCT_PREPARE_ONCE');entered=true;
+   const account=json(`/* A119_SALE_PRODUCT_ACCOUNT */ SELECT json_build_object('id',id::text,'code',code,'schema',schema_name,'databaseMatches',database_name=current_database(),'enabled',enabled) FROM public.sys_account_set WHERE id=${lit(actor.accountSetId)}::uuid`);
+   assert.deepEqual(account,{id:actor.accountSetId,code:'BLD-TEST',schema:'public',databaseMatches:true,enabled:true},'A119_PRODUCT_ACCOUNT');
+-  baseline={products:productRows(),references:validateReferences(references()),dependencies:validateDependencies(dependencies())};
++  baseline={snapshotColumns:verifyTextReferences(),products:productRows(),references:validateReferences(references()),dependencies:validateDependencies(dependencies())};
+   assert(!baseline.products.some(row=>JSON.parse(row).code===code),'A119_PRODUCT_CODE_EXISTS');
+   assert.deepEqual(json(rows('sys_operation_log',`target_type='md_product' AND target_no=${lit(code)}`)),[],'A119_PRODUCT_AUDIT_EXISTS');
+   await session(request);await persist({kind:'A119_SALE_PRODUCT_CREATE_INTENT',runId:plan.runId,code,marker,actorId:actor.userId,accountSetId:actor.accountSetId});safe();attempted=true;
+@@ -56,16 +66,18 @@
+   const products=productRows(),row=verifyRow(products,'AUDITED',1),auditRows=logs();verifyLogs(auditRows,['CREATE_MASTER_DATA','AUDIT_MASTER_DATA']);assert(createLogs.every(old=>auditRows.includes(old)),'A119_PRODUCT_CREATE_AUDIT_DRIFT');const auditComparable=text=>Object.fromEntries(Object.entries(JSON.parse(text)).filter(([key])=>!['audit_status','version','updated_at'].includes(key)));assert.deepEqual(auditComparable(row),auditComparable(draftRow),'A119_PRODUCT_AUDIT_ROW_DRIFT');
+   await allowRead({method:'GET',path:'/api/lists/product-master-list',receiptId:'A119-PRODUCT-'+created.id});safe();
+   const read=await request(readPath,{method:'GET'});assert(read.bodyFinished===true&&read.status===200,'A119_PRODUCT_READ_UNKNOWN');const body=JSON.parse(read.text);assert(body.total===1&&body.rows?.length===1,'A119_PRODUCT_READ_SET');const item=body.rows[0];assert(item.id===created.id&&item.code===code&&item.name==='控制臂总成'&&item.systemNo===created.systemNo&&item.category==='成品总成'&&item.unit==='只'&&item.remark===marker&&item.isSale==='是'&&item.auditStatus==='已审核'&&item.status==='启用'&&item.version===1,'A119_PRODUCT_READ_BINDING');
+-  assert.deepEqual(productRows(),products,'A119_PRODUCT_READ_DRIFT');await session(request);proof={row,products,logs:auditRows};await persist({...receipt('CREATED_AUDITED_READ_BACK'),privateOriginalProducts:baseline.products,privateReferences:baseline.references,privateDependencies:baseline.dependencies,privateFullRow:row,privateAuditRows:auditRows});safe();return Object.freeze({id:created.id,code});
++  assert.deepEqual(productRows(),products,'A119_PRODUCT_READ_DRIFT');await session(request);proof={row,products,logs:auditRows};await persist({...receipt('CREATED_AUDITED_READ_BACK'),privateOriginalProducts:baseline.products,privateReferences:baseline.references,privateDependencies:baseline.dependencies,privateSnapshotColumns:baseline.snapshotColumns,privateFullRow:row,privateAuditRows:auditRows});safe();return Object.freeze({id:created.id,code});
+  }
+  async function cleanup(){await assertCleanupReady();safe();if(!attempted)return {created:false,closed:true};assert(proof&&created&&!closed,'A119_PRODUCT_UNKNOWN_RETAIN');
+   assert.deepEqual(productRows(),proof.products,'A119_PRODUCT_CLEANUP_ROW_DRIFT');assert.deepEqual(references(),baseline.references,'A119_PRODUCT_CLEANUP_REFERENCE_DRIFT');assert.deepEqual(dependencies(),baseline.dependencies,'A119_PRODUCT_CLEANUP_DEPENDENCY_DRIFT');assert.deepEqual(logs(),proof.logs,'A119_PRODUCT_CLEANUP_LOG_DRIFT');
++  assert.deepEqual(verifyTextReferences(),baseline.snapshotColumns,'A119_PRODUCT_CLEANUP_SNAPSHOT_CATALOG_DRIFT');
+   const id=lit(created.id)+'::uuid',actorId=lit(actor.userId)+'::uuid';
+-  const tables=[...new Set(['md_product','md_product_category','md_unit','md_product_name','md_customer','md_warehouse','sys_user','sys_session_account_scope','sys_operation_log','sales_order','sales_order_line',...baseline.dependencies.map(x=>x.table)])].sort();
++  const tables=[...new Set(['md_product','md_product_category','md_unit','md_product_name','md_customer','md_warehouse','sys_user','sys_session_account_scope','sys_operation_log','sales_order','sales_order_line','sys_outbox_event','md_import_batch',...snapshotTables,...baseline.dependencies.map(x=>x.table)])].sort();
+   const stmt=`/* A119_SALE_PRODUCT_EXACT_CLEANUP */ BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='15s';
+    LOCK TABLE ${tables.map(t=>'public.'+ident(t)).join(',')} IN SHARE ROW EXCLUSIVE MODE;
+    DO $sale_product$ BEGIN
+     IF (${rows('md_product')}) IS DISTINCT FROM ${lit(JSON.stringify(proof.products))}::jsonb OR (${referenceSql}) IS DISTINCT FROM ${lit(JSON.stringify(baseline.references))}::jsonb OR (${dependencySql}) IS DISTINCT FROM ${lit(JSON.stringify(baseline.dependencies))}::jsonb OR (${logSql()}) IS DISTINCT FROM ${lit(JSON.stringify(proof.logs))}::jsonb THEN RAISE EXCEPTION 'A119_PRODUCT_CAS'; END IF;
++    IF (${snapshotCatalogSql}) IS DISTINCT FROM ${lit(JSON.stringify(baseline.snapshotColumns))}::jsonb OR (${noTextReferencesSql}) IS DISTINCT FROM '{"outboxEmpty":true,"importEmpty":true,"ownedCodeAbsent":true}'::jsonb THEN RAISE EXCEPTION 'A119_PRODUCT_TEXT_REFERENCE_CAS'; END IF;
+     IF NOT EXISTS(SELECT 1 FROM public.sys_user WHERE id=${actorId} AND username=${lit(actor.username)} AND active_session_token IS NULL AND active_session_started_at IS NULL) OR EXISTS(SELECT 1 FROM public.sys_session_account_scope WHERE user_id=${actorId}) OR EXISTS(SELECT 1 FROM public.sales_order) OR EXISTS(SELECT 1 FROM public.sales_order_line) THEN RAISE EXCEPTION 'A119_PRODUCT_LIVE_OR_ORDER'; END IF;
+     ${baseline.dependencies.map(x=>`IF EXISTS(SELECT 1 FROM public.${ident(x.table)} WHERE ${ident(x.column)}=${id}) THEN RAISE EXCEPTION 'A119_PRODUCT_REFERENCED'; END IF;`).join('\n')}
+    END $sale_product$;

@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {defineAssemblyProposal,admitAssemblyProposal,assertAssemblyConfiguration,renderAssemblyProperties} from '../stage/scripts/future-initializer.mjs';
+const run='f1454aea9d484aeea2479ac98adc1052',jar='daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1';
+test('fresh proposal binds two backend phases, exact new owner, normal auth, one owned product and complete configuration',()=>{
+ const proposal=defineAssemblyProposal({task:'A119_UI',runId:run,assemblyManifestSha256:'a'.repeat(64),externalInputsSha256:'b'.repeat(64)});
+ assert.equal(proposal.resourceOwner,'a224-a119_ui-'+run);assert.equal(proposal.resourceMode,'FRESH_OWNED_SUBSTRATE_PRESERVE_PRIOR_FAILURES');assert.deepEqual(proposal.ports,{pg:54277,redis:63277,backend:18277,frontend:15277});
+ assert.equal(proposal.budget.backendContainers,2);assert.equal(proposal.budget.backendPeak,1);assert.equal(proposal.budget.agentSuccessfulLogins,2);assert.equal(proposal.budget.agentSuccessfulLogouts,2);assert.equal(proposal.budget.a119OwnedSaleProducts,1);assert.equal(proposal.budget.a119OwnedSaleProductAudits,1);assert.equal(proposal.budget.a119ProductSequenceRewind,false);
+ const approval={...proposal,status:'APPROVED',approvalId:'FIXED_TEST_APPROVAL',scopeDigest:createHash('sha256').update(JSON.stringify(proposal)).digest('hex'),oneRun:true,initialProvisioning:true,retainedSubstrateReuseApproved:false,automaticPasswordLogin:true,passwordSubmissionByTool:true,formalWrites:false,normalUiLogin:true,originalForms:true};
+ const plan=admitAssemblyProposal(proposal,approval);assert.equal(plan.admission.approved,true);assert.equal(plan.agentAuthorization.maxLogins,2);const proof=assertAssemblyConfiguration(plan,{jar:{sha256:jar}});assert.equal(proof.requiredFieldsVerified,17);assert.equal(proof.privateAllocationStarted,false);
+ const values={pg:{jdbcUrl:'jdbc:postgresql://'+proposal.resourceOwner+'-pg:5432/jdy_erp'},redis:{host:proposal.resourceOwner+'-redis',port:6379},target:{passwordResetRedisPrefix:'jdy:a224:{'+run+'-reset}',redisNamespace:'jdy:a224:'+run+':sessions'},backend:{jarSha256:jar}};
+ const text=renderAssemblyProperties(values,'PURE_CONFIGURATION_PLACEHOLDER_32');const props=Object.fromEntries(text.trim().split('\n').map(line=>{const at=line.indexOf('=');return [line.slice(0,at),line.slice(at+1)];}));assert.equal(props['jdy.dev-auth.enabled'],'false');assert.equal(props['jdy.security.dev-open-api'],'false');assert.equal(props['jdy.security.password-reset.redis-key-prefix'],values.target.passwordResetRedisPrefix);
+ assert.throws(()=>defineAssemblyProposal({...proposal,runId:'c'.repeat(32)}));assert.throws(()=>admitAssemblyProposal({...proposal,budget:{...proposal.budget,backendContainers:3}},approval));assert.throws(()=>admitAssemblyProposal(proposal,{...approval,retainedSubstrateReuseApproved:true}));assert.throws(()=>assertAssemblyConfiguration(plan,{jar:{sha256:'d'.repeat(64)}}));
+});

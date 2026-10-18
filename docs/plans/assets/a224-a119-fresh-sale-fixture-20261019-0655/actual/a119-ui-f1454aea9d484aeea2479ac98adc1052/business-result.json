@@ -1,0 +1,49 @@
+{
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "ok": false,
+  "startedAt": "2026-10-18T23:23:49.835Z",
+  "snapshotPsqlCalls": 0,
+  "cases": [
+    {
+      "label": "normal",
+      "plan": {
+        "code": "A119-F1454AEA9D484AEE-NORMAL",
+        "schemaName": "tenant_a119_f1454aea9d484aee_normal",
+        "name": "A119 隔离切换 f1454aea9d484aee_normal",
+        "environment": "A119 owned f1454aea9d484aee_normal"
+      },
+      "ok": false,
+      "cleanup": {
+        "manualClients": {
+          "clientsClosed": false,
+          "directClosed": true,
+          "runtimeClosed": false,
+          "errors": [
+            {
+              "phase": "runtime close",
+              "code": "ERR_ASSERTION"
+            },
+            {
+              "phase": "close outcome",
+              "code": "ERR_ASSERTION"
+            },
+            {
+              "phase": "close outcome retention",
+              "code": "ERR_ASSERTION"
+            }
+          ]
+        },
+        "clientsClosed": false,
+        "remaining": 0,
+        "otherAccountsUnchanged": true,
+        "sharedAdminDatabaseUnchanged": true,
+        "errors": [
+          "A119_CONTROLLED_OPERATION_FAILED"
+        ]
+      },
+      "error": "AGENT_LOGIN_ORIGIN"
+    }
+  ],
+  "error": "AGENT_LOGIN_ORIGIN",
+  "finishedAt": "2026-10-18T23:23:54.918Z"
+}

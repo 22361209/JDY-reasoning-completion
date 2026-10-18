@@ -1,0 +1,79 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_BRIDGE_AUTH_ACTOR_AFFECTED_AMENDMENT",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "productionTestsAndEvidenceStopped": true,
+  "authorization": "Root explicitly extended amendment scope to the three actor integration contracts whose real baseline dependency gained two fixed bridge observations. Actor production and parser contract remain unchanged.",
+  "previousAmendmentPreserved": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-amendment.json",
+    "sha256": "e5b449f60b27a51112be9d2645a8e38037f0ebca1e8d2515a0862ac85be97125",
+    "bytes": 5443
+  },
+  "previousDeliveryPreserved": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-helper-delivery.json",
+    "sha256": "076c300b9d726d24f18045497c96dd4c3a03d3e863094786c8f99fbb066124ba",
+    "bytes": 9701
+  },
+  "supersedesPreviousTestEvidenceBoundary": "The copied actor fake transport now returns exactly the current 13-field fixed bridge projection for both observations. Its three affected contracts have been revalidated with the final real fresh-baseline module in the same VM; this replaces the previous amendment statement that the new bridge transport was not yet modeled.",
+  "production": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-baseline.mjs",
+      "sha256": "2912bc710c34efc1894549405e161a5d6ca502a2ae4e65d90ae0dc6167cfea41",
+      "bytes": 15662
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/actor-ownership.mjs",
+      "sha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+      "bytes": 10043
+    }
+  ],
+  "tests": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/fresh-baseline.test.mjs",
+      "sha256": "48ebf6b4ab835fe2d26b29430a6b86a602b1603ae9cf64547cd23fa3a0890212",
+      "bytes": 16509
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/actor-ownership.test.mjs",
+      "sha256": "9ea77628890256637446be7cb25f4e974e142440b7b59da2904d7b1391ebc349",
+      "bytes": 18131
+    }
+  ],
+  "gate": {
+    "command": "DB_AUTH_ACTOR=01 node --experimental-vm-modules --test --test-name-pattern='real baseline capability|actor scope|durability/cancellation' tests/actor-ownership.test.mjs",
+    "pass": 3,
+    "fail": 0,
+    "parserContractSelected": false,
+    "evidence": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-actor-affected.tap",
+        "sha256": "d081c747b916f3922f1b89a0fb51ac9f1b5646ed429e09965a2da2e7e47ff7a8",
+        "bytes": 707
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-actor-affected.json",
+        "sha256": "317ebeae1b898139b315e6a61a794409b409a3179a5376c95eb4f442e52ac8e5",
+        "bytes": 1992
+      }
+    ]
+  },
+  "authBaselineGate": {
+    "pass": 4,
+    "fail": 0,
+    "evidence": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-gate-01.tap",
+      "sha256": "0e21bcae1cae7ce89c96c2e2aff2168b64422fe9ebf9d81b23f6289a7626519a",
+      "bytes": 876
+    }
+  },
+  "remainingBoundaries": [
+    "No actual fresh environment, password, SQL or actor operation executed.",
+    "Actor SQL production and existing accepted AST are unchanged; parser was not invoked for this amendment.",
+    "Established credential verifier implementation and strict inherited baseline predicates were not changed or retested.",
+    "Public route proof excludes address, raw inspect, credentials and private hashes; businessRestartNoWriteProven remains false."
+  ],
+  "realPrivateReads": 0,
+  "realResourceCommands": 0,
+  "realSqlExecutions": 0,
+  "realAuthenticationAttempts": 0
+}

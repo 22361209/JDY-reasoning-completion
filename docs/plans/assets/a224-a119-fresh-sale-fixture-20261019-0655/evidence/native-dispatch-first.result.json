@@ -1,0 +1,40 @@
+{
+  "startedAt": "2026-10-18T23:17:35.953753+00:00",
+  "elapsedSeconds": 0.13616933301091194,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-fresh-sale-fixture/tests/fresh-native-dispatch.test.mjs"
+  ],
+  "exitCode": 0,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-native-dispatch.mjs",
+      "sha256": "bdd2c163fd6d12796ed2d9e83f3fb3f3c46adc5afdd88c2ec8050f8e6e009a00",
+      "bytes": 1388
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/fresh-native-dispatch.test.mjs",
+      "sha256": "af9e51eca835727f7e1a9c03b3e5ce5c862c6d6f21273e839904f111cc32bfa3",
+      "bytes": 13460
+    }
+  ],
+  "productionFunctionsUnderTest": [
+    "createRuntime.provision",
+    "createBackendContainerPhases.startBackendContainerPhase",
+    "createBackendContainerPhases.stopExactBackendContainer",
+    "guardFreshNativeDispatch",
+    "assertFreshDispatchReady"
+  ],
+  "scope": "Complete production modules in same VM with trap builtins and fake io only",
+  "actualResources": 0,
+  "actualPrivateIo": 0,
+  "oldSuitesRerun": 0
+}

@@ -1,0 +1,45 @@
+{
+  "createdAt": "2026-10-18T23:26:30.877848+00:00",
+  "cause": "AGENT_LOGIN_ORIGIN",
+  "basis": "Frozen source and actual safe result only; no private inspection",
+  "fixedHelperPorts": [
+    54276,
+    63276,
+    18276,
+    15276
+  ],
+  "proposalPorts": [
+    54277,
+    63277,
+    18277,
+    15277
+  ],
+  "callOrder": [
+    "owner registers normal case",
+    "createOwnedAgentLogin calls pinnedPlan synchronously",
+    "pinnedPlan rejects AGENT_LOGIN_ORIGIN",
+    "manual runtime creation, credential read and browser launch have not been reached"
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/future-initializer.mjs",
+      "sha256": "4ed4684402cf1edb7b4b23cf3607cb536dbcc0d615df05822b7046d9d5c7ccc7",
+      "bytes": 23445
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+      "bytes": 16233
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    }
+  ],
+  "unfixedInFrozenPackage": true,
+  "historicalSharedUnknownPreserved": true,
+  "newRequiredContract": "Actual initializer plan into actual login helper, exact new approved ports pass without IO; old/mixed ports and origin drift reject before secret reads.",
+  "nextStateVerificationRequired": true,
+  "automaticRerun": false
+}

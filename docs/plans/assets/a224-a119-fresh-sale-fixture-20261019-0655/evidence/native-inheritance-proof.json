@@ -1,0 +1,92 @@
+{
+  "contractVersion": 1,
+  "generatedAt": "2026-10-18T23:03:37.728027+00:00",
+  "unchangedBlocks": [
+    {
+      "name": "native owner, actor, scope, SQL, close, fence and logout guards",
+      "path": "scripts/a119-native-owner.mjs",
+      "identical": true,
+      "bytes": 5557,
+      "sha256": "eb904fdeaa6272eca91672388601e02f4fbfb3277fc164636628e11b600dcaf4"
+    },
+    {
+      "name": "native original first deletion guards",
+      "path": "scripts/a119-native-owner.mjs",
+      "identical": true,
+      "bytes": 555,
+      "sha256": "6f9fd8a394f7a94e150b45759c5847c82f0d39b31ea3e7366e831e1f3cb67f29"
+    },
+    {
+      "name": "native original actor cleanup whitelist and exact transaction",
+      "path": "scripts/a119-native-owner.mjs",
+      "identical": true,
+      "bytes": 2949,
+      "sha256": "f5ab419fa53bc19f3b9458b3b812957282a1d5df2fec4cd8c2624c0bd0493a4f"
+    },
+    {
+      "name": "original old-order exact cleanup transaction",
+      "path": "scripts/a119-owned-old-order.mjs",
+      "identical": true,
+      "bytes": 1630,
+      "sha256": "18460788e24ebcfe41fbfb4ac3afedd97b0ec19f05256655a8aecc8c4b9ee043"
+    }
+  ],
+  "unchangedLeafAndSnapshot": [
+    {
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+        "bytes": 22448
+      },
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+        "bytes": 22448
+      },
+      "identical": true
+    },
+    {
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+        "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+        "bytes": 10070
+      },
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+        "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+        "bytes": 10070
+      },
+      "identical": true
+    }
+  ],
+  "currentPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "067fa4c0c0e907e2dd322d1fb35bef162aeaebd204cc24e8fb4f7434af94e4b2",
+      "bytes": 14088
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/tests/owned-sale-fixture.test.mjs",
+      "sha256": "be768123a0c1fe6d1061ec53b1cd3902aa14275cb10a1ffb276e694c923e7b87",
+      "bytes": 18996
+    }
+  ],
+  "diff": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-source-diff.patch",
+    "sha256": "26261416c9994c73555ab7aabda09bd61734b0ae162f458d98aa8a085de611ba",
+    "bytes": 24097
+  },
+  "originalSharedCleanupAuditWhitelistUnchanged": true,
+  "originalSqlTransactionUnchanged": true,
+  "newDependencyNoSecretsOrNativeOperations": "owned-sale-product uses only node:assert and node:crypto; SQL/request/persist supplied by original guarded native owner"
+}

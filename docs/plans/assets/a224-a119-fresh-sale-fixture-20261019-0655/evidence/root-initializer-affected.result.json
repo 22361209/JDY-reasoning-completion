@@ -1,0 +1,12 @@
+{
+  "gate": "fresh-initializer",
+  "attempt": 2,
+  "affectedContracts": 1,
+  "reason": "Remove duplicate local configurationJarSha256 declaration; use the existing pinned required-properties export. First failure preserved.",
+  "exitCode": 0,
+  "elapsedSeconds": 0.128155916929245,
+  "stdoutBytes": 247,
+  "stderrBytes": 0,
+  "testSha256": "c8c9e35635ed1141a08c3276d2937700f5ee268a835a80736ce8383fc6102633",
+  "initializerSha256": "4ed4684402cf1edb7b4b23cf3607cb536dbcc0d615df05822b7046d9d5c7ccc7"
+}

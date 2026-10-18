@@ -1,0 +1,52 @@
+{
+  "createdAt": "2026-10-18T23:16:24.869987+00:00",
+  "priorDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/ROOT-DELIVERY.json",
+    "sha256": "f8b7bb2c1587e99a6af457f40b2af554a0039c54a96d8abc61d66e49f3bf0986",
+    "bytes": 2221
+  },
+  "reportedIssues": [
+    "Docker network and volume actual Name shape mismatched test fixture",
+    "Cancellation during async preflight or lifecycle waits could reach later allocation dispatch",
+    "Budget was mislabeled as actual resource creation count"
+  ],
+  "changes": [
+    "Use actual Name shape for non-container resources",
+    "Wrap actual concrete IO command with synchronous fixed-scope allocation guard and guard before provision",
+    "Rename fixed quantities plannedBaseResources; fresh-resources is the completed creation identity proof"
+  ],
+  "rootSources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/assembled-entry.mjs",
+      "sha256": "768d114c3d668b4fbebc4df2929ea4c4b642be949f842c5995ad69420b0903b8",
+      "bytes": 22431
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-native-dispatch.mjs",
+      "sha256": "bdd2c163fd6d12796ed2d9e83f3fb3f3c46adc5afdd88c2ec8050f8e6e009a00",
+      "bytes": 1388
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-backend-lifecycle.mjs",
+      "sha256": "eb7bc21db8ec5db138ee8632984ead008ef79e8251340454fee2ada9f1fb665b",
+      "bytes": 6084
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/future-initializer.mjs",
+      "sha256": "4ed4684402cf1edb7b4b23cf3607cb536dbcc0d615df05822b7046d9d5c7ccc7",
+      "bytes": 23445
+    }
+  ],
+  "affectedGate": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-entry-p2-affected.result.json",
+    "sha256": "ff774d1f2ae9d1c87fc55747fcc751be990934afb7b1a9febf6e6db0b6d2802c",
+    "bytes": 287
+  },
+  "newDistinctRootContracts": 8,
+  "firstInitializerFailurePreserved": true,
+  "firstEntryEvidencePreserved": true,
+  "actualRuns": 0,
+  "genericRuntimeByteChanged": false,
+  "nativeDispatchContractsPending": true,
+  "independentReviewPending": true
+}

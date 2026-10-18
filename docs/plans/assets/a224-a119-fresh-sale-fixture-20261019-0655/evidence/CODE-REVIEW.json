@@ -1,0 +1,70 @@
+{
+  "contractVersion": 1,
+  "task": "A119_FRESH_SALE_FIXTURE_CONTRACT",
+  "ordinal": 105,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "reviewer": "independent_operator_review",
+  "createdAt": "2026-10-18T23:22:49.368330+00:00",
+  "decision": "APPROVED",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/SOURCE-FREEZE.json",
+      "sha256": "6c9b406fbd09a390b9359ac103175c07625a86a8f9cc7cb26aaea0ae4f6ca9d0",
+      "bytes": 567130
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/execute-once.py",
+      "sha256": "162f08f7764162a078407305ae0c5dd9866e3df5e2b0e0a89a6bd43310265466",
+      "bytes": 6628
+    },
+    "protection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/verify-protection.py",
+      "sha256": "1e480cf653c692bb5cbcebb157188b4ee646d114895aac7ba57102f956d24303",
+      "bytes": 4909
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/RUNTIME-PINS.json",
+      "sha256": "3bf50415e6936619647ae98608b0f2db007942da4c0e8e1944aa6e39927b8d65",
+      "bytes": 15856
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/PROPOSAL.json",
+      "sha256": "046a17fc6a5253bc238f053980c967534972f2ffe43da75463757c095f321310",
+      "bytes": 2964
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/APPROVAL.json",
+      "sha256": "02d20f243412ca9c987768672b59606bec3b1e972fcbc65ac0dfa42af31b3b2e",
+      "bytes": 3710
+    }
+  },
+  "reviewDetail": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/REVIEW-DETAIL.json",
+    "sha256": "1bc04c3ac445b4d02d081e7a9fee8b659daa34a81cab9977e37a193d20f96850",
+    "bytes": 24284
+  },
+  "preflight": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/preflight-protection.json",
+    "sha256": "c3aa19c32ef20208bbd543b04bf6d6127bb1afed8d8e0016cf5d5c51da8035a7",
+    "bytes": 4102
+  },
+  "all1251DeclaredPinsIndependentlyMatched": true,
+  "runtimeAliasesMatched": 7,
+  "resolvedP2": 5,
+  "offlineDistinctContractsPassed": 28,
+  "scope": "One exact fresh isolated A119 UI run using the frozen proposal; old retained environments and all historical failures remain unchanged.",
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "actualExecutionPerformedByReviewer": false,
+  "privateContentsReadByReviewer": false,
+  "V20HashOnly": true,
+  "conditions": [
+    "No source/auxiliary drift.",
+    "Do not reuse a consumed claim or infer business/cleanup acceptance from offline gates.",
+    "Obtain separate actual evidence review after child termination and postflight."
+  ]
+}

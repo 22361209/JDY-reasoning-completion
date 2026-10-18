@@ -1,0 +1,60 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_FRESH_OWNED_RESOURCES",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "owner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+  "network": {
+    "id": "cb2003a984cb153b8c764f47c7751a2642605ea9ad86096cc4524dcf4576ddd7",
+    "name": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-network"
+  },
+  "volumes": [
+    {
+      "role": "pg",
+      "name": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-pg"
+    },
+    {
+      "role": "redis",
+      "name": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-redis"
+    }
+  ],
+  "containers": [
+    {
+      "role": "pg",
+      "id": "de95a662ad2d107f6a2ed36c59fdc559dca6fb3fdc2a37d1dd818b10dc5adb87",
+      "name": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-pg",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "startedAt": "2026-10-18T23:23:23.583952595Z"
+    },
+    {
+      "role": "redis",
+      "id": "0b6ad96bef9605ae8df590a0c442ba7c5a2d815ec0a638d149acb332157c9810",
+      "name": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-redis",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "startedAt": "2026-10-18T23:23:23.885934304Z"
+    }
+  ],
+  "hostPorts": {
+    "pg": 54277,
+    "redis": 63277,
+    "backend": 18277,
+    "frontend": 15277
+  },
+  "postgresReadiness": {
+    "cid": "de95a662ad2d107f6a2ed36c59fdc559dca6fb3fdc2a37d1dd818b10dc5adb87",
+    "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+    "startedAt": "2026-10-18T23:23:23.583952595Z",
+    "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+    "databaseProof": {
+      "database": "jdy_erp",
+      "user": "jdy",
+      "owner": "jdy",
+      "databaseOid": "16384",
+      "serverPort": 5432,
+      "serverVersion": 160014,
+      "systemIdentifier": "7698152509356658725"
+    }
+  },
+  "redisReady": true,
+  "priorResourcesAdopted": false
+}

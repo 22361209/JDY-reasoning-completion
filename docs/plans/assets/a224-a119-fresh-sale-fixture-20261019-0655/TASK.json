@@ -1,0 +1,30 @@
+{
+  "task": "A119_FRESH_SALE_FIXTURE_CONTRACT",
+  "ordinal": 105,
+  "startedAt": "2026-10-18T22:55:43.113352+00:00",
+  "baseCommit": "6a54de8c8b8b80e4fe7c98176263bd00ff97d313",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "resourceOwner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "resourceMode": "FRESH_OWNED_SUBSTRATE_PRESERVE_PRIOR_FAILURES",
+  "ports": {
+    "pg": 54277,
+    "redis": 63277,
+    "backend": 18277,
+    "frontend": 15277
+  },
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 1,
+  "maxConcurrentChildren": 3,
+  "goalCumulativeAtActivation": 7970654,
+  "goalObservationCurrent": false,
+  "priorDiagnosticReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/A119-POSTFAILURE-STATE-ROOT-RECEIPT.json",
+  "initialPortObservation": {
+    "54277": false,
+    "63277": false,
+    "18277": false,
+    "15277": false
+  }
+}

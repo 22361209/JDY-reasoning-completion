@@ -1,0 +1,11 @@
+✔ real entry orders fresh creation, closed migration, baseline, business, actor ownership and final cleanup (2.638708ms)
+✔ entry baseline refusal and post-start cancellation close independent processes and retain before actor/business work (2.111292ms)
+✔ new public HTTP receipts accept only the two added finite operations and reject extra data (2.533ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.8905

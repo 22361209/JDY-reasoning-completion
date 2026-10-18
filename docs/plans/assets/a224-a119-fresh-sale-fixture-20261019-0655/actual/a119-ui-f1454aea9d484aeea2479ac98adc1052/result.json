@@ -1,0 +1,157 @@
+{
+  "task": "A119_UI",
+  "ordinal": 105,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "priorFailedRunId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "resourceOwner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "resourceMode": "FRESH_OWNED_SUBSTRATE_PRESERVE_PRIOR_FAILURES",
+  "snapshotKind": "NEW_OWNED_BASELINE",
+  "oldFailurePreserved": true,
+  "oldPrivateCredentialFilesRemoved": false,
+  "plannedBaseResources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "volumes": 2,
+    "networks": 1
+  },
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "executionMode": "CODEX_NORMAL_UI_AUTH",
+  "body": {
+    "runId": "f1454aea9d484aeea2479ac98adc1052",
+    "ok": false,
+    "startedAt": "2026-10-18T23:23:49.835Z",
+    "snapshotPsqlCalls": 0,
+    "cases": [
+      {
+        "label": "normal",
+        "plan": {
+          "code": "A119-F1454AEA9D484AEE-NORMAL",
+          "schemaName": "tenant_a119_f1454aea9d484aee_normal",
+          "name": "A119 隔离切换 f1454aea9d484aee_normal",
+          "environment": "A119 owned f1454aea9d484aee_normal"
+        },
+        "ok": false,
+        "cleanup": {
+          "manualClients": {
+            "clientsClosed": false,
+            "directClosed": true,
+            "runtimeClosed": false,
+            "errors": [
+              {
+                "phase": "runtime close",
+                "code": "ERR_ASSERTION"
+              },
+              {
+                "phase": "close outcome",
+                "code": "ERR_ASSERTION"
+              },
+              {
+                "phase": "close outcome retention",
+                "code": "ERR_ASSERTION"
+              }
+            ]
+          },
+          "clientsClosed": false,
+          "remaining": 0,
+          "otherAccountsUnchanged": true,
+          "sharedAdminDatabaseUnchanged": true,
+          "errors": [
+            "A119_CONTROLLED_OPERATION_FAILED"
+          ]
+        },
+        "error": "AGENT_LOGIN_ORIGIN"
+      }
+    ],
+    "error": "AGENT_LOGIN_ORIGIN",
+    "finishedAt": "2026-10-18T23:23:54.918Z"
+  },
+  "bodyError": null,
+  "bodyErrorPhase": null,
+  "retainedFailure": null,
+  "closeout": {
+    "clientsClosed": false,
+    "backendClosed": true,
+    "proxyClosed": true,
+    "nativeCleanupAttempted": false,
+    "nativeCleanupCompleted": false,
+    "nativeCleanupReceiptPublished": false,
+    "cleanup": null,
+    "errors": [
+      {
+        "phase": "clients",
+        "code": "ERR_ASSERTION"
+      }
+    ],
+    "sharedOutcome": {
+      "sqlUnknown": false,
+      "sqlPending": false,
+      "httpUnknown": false,
+      "httpPending": 0,
+      "clientUnknown": true,
+      "receiptUnknown": false,
+      "retainRequired": true
+    },
+    "retentionRequired": true,
+    "retentionRecorded": true
+  },
+  "backendLifecycle": {
+    "stage": "BUSINESS_RUNNING",
+    "migrationId": "13503d19880a157c993db6f8b2260bfe5b8d8357083b8183f8198936826e915e",
+    "businessId": "ee1ae4c1946c21fe19ae9768bf94977fa9048f0e606211cbcb35f285e24a865b",
+    "starts": 2,
+    "maximumStarts": 2,
+    "peak": 1
+  },
+  "operatorOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": true,
+    "receiptUnknown": false,
+    "retainRequired": true,
+    "cases": [
+      {
+        "caseLabel": "normal",
+        "loginObserved": false,
+        "normalLogout": false,
+        "clientsClosed": false,
+        "closeErrors": 2,
+        "http": {
+          "attempts": {
+            "CREATE_ACCOUNT_SET": 0,
+            "SWITCH_ACCOUNT_SET": 0,
+            "CREATE_OLD_ORDER": 0,
+            "CREATE_MASTER_DATA": 0,
+            "AUDIT_MASTER_DATA": 0
+          },
+          "pending": 0,
+          "unknown": false,
+          "completed": 0,
+          "rejected": 0
+        }
+      }
+    ],
+    "clientsClosed": false
+  },
+  "screenshots": [],
+  "cancelled": false,
+  "finalSharedOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": true,
+    "receiptUnknown": false,
+    "retainRequired": true
+  },
+  "privateCredentialFilesRemoved": false,
+  "privateArtifactsRetained": true,
+  "allPrivateSecretsErased": false,
+  "sourceManifestSha256": "3bf50415e6936619647ae98608b0f2db007942da4c0e8e1944aa6e39927b8d65",
+  "proposalScopeDigest": "fbbe7d8fb128bbaf6cae78a792151abfd112eb52a380fc27d667b3bd268c2db3",
+  "approvalSha256": "02d20f243412ca9c987768672b59606bec3b1e972fcbc65ac0dfa42af31b3b2e",
+  "originalWholeAccepted": false,
+  "rootAcceptanceReceiptRequired": true
+}

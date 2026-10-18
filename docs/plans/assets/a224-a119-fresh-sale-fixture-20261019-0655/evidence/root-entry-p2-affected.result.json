@@ -1,0 +1,9 @@
+{
+  "gate": "fresh-entry-integration-p2",
+  "affectedExistingContracts": 3,
+  "newDistinctContracts": 1,
+  "exitCode": 0,
+  "elapsedSeconds": 0.11066879099234939,
+  "testSha256": "9e08a444b42ad6b87db7ac72ec8feb313889af95aab7476fd4f23a93ee0c6fb4",
+  "priorFirstEvidencePreserved": true
+}

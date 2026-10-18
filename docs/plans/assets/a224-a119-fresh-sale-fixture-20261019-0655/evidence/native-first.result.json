@@ -1,0 +1,15 @@
+{
+  "contractVersion": 1,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-fresh-sale-fixture/tests/owned-sale-fixture.test.mjs"
+  ],
+  "startedAt": "2026-10-18T23:02:36.955000+00:00",
+  "elapsedSeconds": 0.17718566698022187,
+  "exitCode": 0,
+  "realApiDbDockerBrowserPrivateInputs": 0,
+  "oldSuitesRerun": 0
+}

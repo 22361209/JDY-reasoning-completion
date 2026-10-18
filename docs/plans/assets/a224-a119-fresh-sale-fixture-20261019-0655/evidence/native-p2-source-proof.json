@@ -1,0 +1,1191 @@
+{
+  "createdAt": "2026-10-18T23:13:34.200959+00:00",
+  "scope": "Public frozen source audit and exact P2 cleanup diff only; no actual DB, API, Docker, credentials, private journals or source V20 contents read",
+  "frozenManifest": {
+    "module": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/retained-db-contract.mjs",
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+      "bytes": 87939
+    },
+    "entryCount": 129,
+    "checkedSqlSourceCount": 127,
+    "excludedContents": [
+      "V20__local_login_users.sql",
+      "JDBC V124 credential migration"
+    ],
+    "excludedRationale": "Credential sources not read; unchanged accepted manifest pins retained. Snapshot DDL is defined by the nine noncredential migrations enumerated below."
+  },
+  "snapshotColumnCount": 31,
+  "snapshotColumns": [
+    {
+      "schema": "public",
+      "table": "delivery_notice_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 12,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "other_stock_in_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 37,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "other_stock_out_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 42,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "outsourcing_material_issue_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "line": 81,
+      "sourceSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce"
+    },
+    {
+      "schema": "public",
+      "table": "outsourcing_receipt_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "line": 115,
+      "sourceSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce"
+    },
+    {
+      "schema": "public",
+      "table": "outsourcing_return_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "line": 151,
+      "sourceSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce"
+    },
+    {
+      "schema": "public",
+      "table": "outsourcing_scrap_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "line": 185,
+      "sourceSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce"
+    },
+    {
+      "schema": "public",
+      "table": "outsourcing_surface_process",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+      "line": 70,
+      "sourceSha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20"
+    },
+    {
+      "schema": "public",
+      "table": "outsourcing_work_order_component",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "line": 45,
+      "sourceSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce"
+    },
+    {
+      "schema": "public",
+      "table": "outsourcing_work_order_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "line": 20,
+      "sourceSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce"
+    },
+    {
+      "schema": "public",
+      "table": "production_completion_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 87,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "production_material_issue_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 82,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "production_material_return_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V125__production_material_return.sql",
+      "line": 41,
+      "sourceSha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63"
+    },
+    {
+      "schema": "public",
+      "table": "production_material_scrap_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V108__production_material_scrap.sql",
+      "line": 61,
+      "sourceSha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe"
+    },
+    {
+      "schema": "public",
+      "table": "production_plan",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 67,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "production_plan_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V110__production_plan_multi_line.sql",
+      "line": 11,
+      "sourceSha256": "9cb9b6155e77a047e91ec3328aa28996835e5ff96d2e63ef3567b06939887118"
+    },
+    {
+      "schema": "public",
+      "table": "production_task",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 72,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "production_task_material_snapshot",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 77,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "purchase_in_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 27,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "purchase_order_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 22,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "purchase_plan_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V111__multilevel_production_purchase_planning.sql",
+      "line": 147,
+      "sourceSha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157"
+    },
+    {
+      "schema": "public",
+      "table": "purchase_requisition_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V73__production_plan_pushdown_purchase_requisition.sql",
+      "line": 89,
+      "sourceSha256": "da1588741f3acbaf3d9e5eed2b067462f751945da9374252e80f8d7360f6b267"
+    },
+    {
+      "schema": "public",
+      "table": "purchase_return_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 32,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "sales_order_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 7,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "sales_out_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 17,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "sales_quote_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 2,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "sales_return_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+      "line": 67,
+      "sourceSha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33"
+    },
+    {
+      "schema": "public",
+      "table": "stock_count_gain_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 57,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "stock_count_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 52,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "stock_count_loss_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 62,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    },
+    {
+      "schema": "public",
+      "table": "stock_transfer_line",
+      "column": "product_code_snapshot",
+      "kind": "r",
+      "type": "character varying(80)",
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "line": 47,
+      "sourceSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05"
+    }
+  ],
+  "allProductCodeSnapshotMentionSources": [
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+        "sha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05",
+        "bytes": 9711
+      },
+      "lines": [
+        2,
+        7,
+        12,
+        17,
+        22,
+        27,
+        32,
+        37,
+        42,
+        47,
+        52,
+        57,
+        62,
+        67,
+        72,
+        77,
+        82,
+        87,
+        92,
+        99,
+        106,
+        113,
+        120,
+        127,
+        134,
+        141,
+        148,
+        155,
+        162,
+        169,
+        176,
+        183,
+        190,
+        197,
+        204,
+        211
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+        "sha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+        "bytes": 3829
+      },
+      "lines": [
+        70
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V73__production_plan_pushdown_purchase_requisition.sql",
+        "sha256": "da1588741f3acbaf3d9e5eed2b067462f751945da9374252e80f8d7360f6b267",
+        "bytes": 4821
+      },
+      "lines": [
+        89
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+        "sha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce",
+        "bytes": 9209
+      },
+      "lines": [
+        20,
+        45,
+        81,
+        115,
+        151,
+        185
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V98__tenant_schema_constraint_parity.sql",
+        "sha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+        "bytes": 35548
+      },
+      "lines": [
+        187,
+        200,
+        225,
+        239
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+        "sha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33",
+        "bytes": 15655
+      },
+      "lines": [
+        67
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V108__production_material_scrap.sql",
+        "sha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+        "bytes": 16920
+      },
+      "lines": [
+        61,
+        91
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V110__production_plan_multi_line.sql",
+        "sha256": "9cb9b6155e77a047e91ec3328aa28996835e5ff96d2e63ef3567b06939887118",
+        "bytes": 16155
+      },
+      "lines": [
+        11,
+        56,
+        66,
+        185,
+        192,
+        260,
+        267
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V111__multilevel_production_purchase_planning.sql",
+        "sha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157",
+        "bytes": 26399
+      },
+      "lines": [
+        147
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V125__production_material_return.sql",
+        "sha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63",
+        "bytes": 6726
+      },
+      "lines": [
+        41,
+        58
+      ]
+    }
+  ],
+  "scannedPublicSqlSourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V1__baseline.sql",
+      "sha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+      "bytes": 3728
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V2__master_data_seed.sql",
+      "sha256": "853faa0ec63636783bf6684ada7364013b0b0f587f5cf785f09d971496413fa0",
+      "bytes": 4290
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V3__sales_order_draft.sql",
+      "sha256": "62c2ce1a50aebca6e43d5ae16e8538c3f2dc6a750a3b953b317a63ed3090c63c",
+      "bytes": 1115
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V4__purchase_and_stock_documents.sql",
+      "sha256": "86ed1544a5fb9bff6077871b63e7f8773e59792770b82e0fb529f8823a0cc1a9",
+      "bytes": 3422
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V5__advanced_business_closure.sql",
+      "sha256": "634202b24210e7fb73af60840ea38e550d503443e7bd44fdad5ee4524de7c19e",
+      "bytes": 4992
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V6__business_closure_seed_and_indexes.sql",
+      "sha256": "bcdb471e79777c99d389bd662705bec91ea40a3689c669650fead3b61b74fa8e",
+      "bytes": 1305
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V7__production_document_lines.sql",
+      "sha256": "47f3d7f5f5c4662cc74d0562fbbca748b5c092a1e4ee4b132c27c92bcbff6853",
+      "bytes": 1100
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V8__source_line_trace.sql",
+      "sha256": "a09bb15dff71c3c7588789ebfcfe5087137fbc271dfc95a854f00239070a5346",
+      "bytes": 329
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V9__document_line_remarks.sql",
+      "sha256": "f1b11432f26f7173dfbbd0c828b65ac3bf643366aa36bbe591f8ab4a0496eb02",
+      "bytes": 340
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V10__red_reversal_source_links.sql",
+      "sha256": "589becbba07919dc5cef58d5b4abe14f64f03db38d482e77f848148016fe1425",
+      "bytes": 823
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V11__list_filter_presets.sql",
+      "sha256": "539a8af3492d905c99e9c40458b6d2365499384bc6b5279830502d257cbc4e8d",
+      "bytes": 664
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V12__print_templates.sql",
+      "sha256": "8a7ab2841a715fe1469a14138b1318ded6820a0929f38423adb0e274922762b4",
+      "bytes": 1961
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V13__list_filter_preset_defaults.sql",
+      "sha256": "1a37dda2747d71f322e7b5f52736b535806545abcc50ff694d9ec78d7aee940b",
+      "bytes": 984
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V14__operation_log_default_preset_status.sql",
+      "sha256": "7f1376e8ecfd7a5deed7df50ed03284c50069a7836ba9f14c8c736472e6a40ad",
+      "bytes": 293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V15__list_filter_preset_role_scope.sql",
+      "sha256": "e19b9146431d25722b301b3196266aab59a3edc9a2fd14ad36a9a80cdb0eb559",
+      "bytes": 490
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V16__list_filter_preset_user_scope.sql",
+      "sha256": "53f53400b089d66afc9bd4811aa86c08551617f215d602df6d1804a3e314a8b6",
+      "bytes": 815
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V17__print_template_role_scope.sql",
+      "sha256": "80afe6453993ed5e259542cc38a9accbbec46b8054ebe4d60884173b46aac753",
+      "bytes": 458
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V18__production_red_source_links.sql",
+      "sha256": "ca161706035c612d7720e0234e0020b34e5367a24bc0c61128f1ac60851d8699",
+      "bytes": 979
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V19__permission_catalog.sql",
+      "sha256": "b6810f7699a158005865dfe91e4291d407779553188f8ffd317b9b4d3585460a",
+      "bytes": 2756
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V21__login_lock_audit.sql",
+      "sha256": "d83e618de123d5fd7174e96151adf298e5ea397033d2b81845302004f21706ac",
+      "bytes": 294
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V22__print_template_page_settings.sql",
+      "sha256": "32a44f6dea2d140f27a4634838e1ec17c90e3b0d132fb6bf5a1544aeb427d1bd",
+      "bytes": 988
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V23__password_reset_requests.sql",
+      "sha256": "fd5b1dbf95c840c722277bd346691ae8dd84c260a41d24d65ff7b457cbb9e00f",
+      "bytes": 843
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V24__single_active_session.sql",
+      "sha256": "c25147e4efc55e0163b412e81301b1eeed39cd1cc36aa7640069498f7d32c6d4",
+      "bytes": 314
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V25__security_settings.sql",
+      "sha256": "373d28350daf1dcd45b72c919f38e65b9e620fd8c3edf08827397f30de1365e4",
+      "bytes": 1107
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V26__session_timeout_setting.sql",
+      "sha256": "e447d1f7ee0b5e83a58abd9214a390352367f4023a1b46bbdda837497be30bed",
+      "bytes": 141
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V27__password_policy_settings.sql",
+      "sha256": "010bb55fecf6e2414a749a4a174ac80fc668790e06e1909810bbc2d97d61edcf",
+      "bytes": 345
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V28__notification_outbox.sql",
+      "sha256": "a7d7c39ad5d0315e75ecb8904d750a6d4dee8edb64277f31d69320ba6130830f",
+      "bytes": 1241
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V29__notification_retry_fields.sql",
+      "sha256": "eb2d671fe937d4830554dd22b200f237a07b44f71804384e014f8c8e7a8e6a18",
+      "bytes": 293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V30__notification_provider_receipts.sql",
+      "sha256": "df2ad336c1ddbacf2900fb59afa44a4aed56a9628a3719865e4bda185d386821",
+      "bytes": 746
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V31__notification_provider_settings.sql",
+      "sha256": "2c1187f51d6b5a7f9ca7ba32f7b864edbcb67e17a3849df5e9ad7312b94dc42a",
+      "bytes": 980
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V32__other_stock_in_document.sql",
+      "sha256": "ee8000d02e444bec6ffe7850e0cf071673bf69d8bbf1ec3827078aae4fa2042a",
+      "bytes": 2039
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V33__other_stock_out_document.sql",
+      "sha256": "7591c018f5904f2433727d9ef851a602fb26310a685da5b5f531099ff3b4a165",
+      "bytes": 2049
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V34__stock_transfer_document.sql",
+      "sha256": "75c7592763d411557f7b5508f8e930ff71da161095713d4e28d80c019d9a9e04",
+      "bytes": 2155
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V35__stock_count_document.sql",
+      "sha256": "ccf6c07e0eff5449a34a088ceb4a22bb9bb6ad594c86539bf818f8d9636f0446",
+      "bytes": 2071
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V36__stock_count_gain_document.sql",
+      "sha256": "6c0da09d5f533ac3252309d34acb9091403a003faf9c003de0afc816a417e781",
+      "bytes": 2254
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V37__stock_count_loss_document.sql",
+      "sha256": "44ccee2087ff420801ca135ba764f88ff2b824f576a55938d04b821b464029d7",
+      "bytes": 2254
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V38__sales_order_reverse_timestamps.sql",
+      "sha256": "782414f53c46d9beb8aa252a55894d741b6082266fffcfe6cbe23b48eb3a8da8",
+      "bytes": 130
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V39__sales_document_fields.sql",
+      "sha256": "5eee7665807bd6a3be0526c5134676b70a794a6346379b5107111a83e295b3f1",
+      "bytes": 453
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V40__document_tax_amounts.sql",
+      "sha256": "75a2073c0c238bcc02ed014917d567fb96dd26e8217b549ef26db2768a5a347d",
+      "bytes": 2782
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V41__production_document_version_columns.sql",
+      "sha256": "460dae2d78c3f0778dc30e3cfe7fd7d615564fcc3003c46b2321a3ee69c56700",
+      "bytes": 203
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V42__production_document_updated_at_columns.sql",
+      "sha256": "94252ca0379802e80463691a155aa9d2504312adfc47e436456f1f56eb0909a7",
+      "bytes": 225
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V43__line_level_source_order_no.sql",
+      "sha256": "74f64c0dbc7312db6be8d4d3c7d671bfc24def125db391a236fe207c5c7d9490",
+      "bytes": 796
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V44__inventory_stock_alert_settings.sql",
+      "sha256": "f3ba9e72913c9c45f5636f5996cacd5419a52e84728dd087906e9f1d60422e65",
+      "bytes": 2214
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V45__inventory_stock_alert_role_permissions.sql",
+      "sha256": "cd5975b7fd4fa00fbb73287ef90bb2ddc71713f67974412185b6ac850bc429f5",
+      "bytes": 249
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V46__bill_lifecycle_close_freeze_void.sql",
+      "sha256": "21c85aafe91cc8fab5b30acf5a3acc5e08883681c2b1e69d191d65f3914e77d3",
+      "bytes": 11999
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V47__product_default_sale_price.sql",
+      "sha256": "665a08e37056d85aedc3750985304fc385449cd28f014477dc6fa8761bb5f140",
+      "bytes": 308
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V48__document_edit_locks.sql",
+      "sha256": "81d034b2cf00e502c554f84c571ad4ca8fe88ffb61abf841a3475a907fd12a5e",
+      "bytes": 1103
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V49__delivery_notice_and_reserved_stock.sql",
+      "sha256": "801cb301b7af6868153800f7d269280e686b7fb84fb0b9fb2e70978fe6901b33",
+      "bytes": 2404
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V50__delivery_notice_lifecycle_columns.sql",
+      "sha256": "60f9d71eef05cf038aa4d73dd3ae9147be36a12a38174f00e59c35ede72813c9",
+      "bytes": 683
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V51__document_number_sequence.sql",
+      "sha256": "95956b7699ed9c4f2876d4d8060f332b30b9229df72a3b16e6fb7aa5a1cd19c9",
+      "bytes": 227
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V52__sales_quote.sql",
+      "sha256": "4723842a033b9122101762fbfc236b4f55d283036e1f8a05f6fabc1354bb3711",
+      "bytes": 1606
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V53__sales_order_quote_source.sql",
+      "sha256": "1a8012cea828fca4e4cbbeb04455bc111e92378e55efd3e6ee1d71fe5a491a8f",
+      "bytes": 261
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V54__sales_quote_valid_until.sql",
+      "sha256": "1a5ec89d008603d6577aa834e48273914a6e20379dab879cf48a766d3669d736",
+      "bytes": 332
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V55__master_data_enrichment.sql",
+      "sha256": "3ecc1b1bcf9f582287e60297c8a7c389314d4562056a38274ea34ce53fd7d552",
+      "bytes": 1812
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V56__product_material_facets.sql",
+      "sha256": "cc7362e81b5385c47bd3cbd0e77c67368248c255e3069af7f309bf51ee9fa66e",
+      "bytes": 824
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V57__production_plan_and_material_snapshot.sql",
+      "sha256": "03a3c1ea390adca4d17f87a208f510874576fd6ea0af05dba6bd93004610f8f9",
+      "bytes": 2687
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V58__production_snapshot_bom_line_nullable.sql",
+      "sha256": "1243475703ec2a0f181b1cbd6ee0a0d0de884f775e04a4772e448d1235c5f494",
+      "bytes": 353
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V59__product_default_workshop.sql",
+      "sha256": "785f64098d92721c7bd6048d160bd49f4d1d261e5534bd7abe08c00ba788d3b5",
+      "bytes": 83
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V60__partner_product_codes_and_customer_order_no.sql",
+      "sha256": "1cc4b53b3a632984762681e999051a7a8eca0c1afeb9936330490edef14d3e6e",
+      "bytes": 1643
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V61__rename_customer_material_code.sql",
+      "sha256": "143c22bbde8ef930b6f02ec4f8a37ca16aaf76bb9ca331b321774d6a78899019",
+      "bytes": 373
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V62__sales_customer_order_no_restore.sql",
+      "sha256": "34346b0204bf142f4661dbf789ff1cf1a7a57647e938d580064bcb64ada08f22",
+      "bytes": 365
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V63__backfill_price_tax_totals.sql",
+      "sha256": "a145bd6b1e6d168d7e634b4550c4725f0c71388c57456fbd2a6022ac0f5647b2",
+      "bytes": 2867
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V64__purchase_return_document.sql",
+      "sha256": "4756e157bed4738fba5db6cac80b258abaa5cba1c348595c42713333cc9373c9",
+      "bytes": 2925
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V65__purchase_order_supplier_material_and_delivery_date.sql",
+      "sha256": "61f87038071254ab2ae5b124603acb166d561426e3e3c3bd1409059ed3ce83fc",
+      "bytes": 172
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "sha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05",
+      "bytes": 9711
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V67__master_data_visible_system_no.sql",
+      "sha256": "7392f2d79928a5885ced13cc2579fb108bc0208ed6392e2b5909d0cafa36700d",
+      "bytes": 3097
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V68__material_category_unit_master_data.sql",
+      "sha256": "b3ea0ef05c7df8c7485440ef5d5328b9eacd7f1f71beb9d6dbd367e9dfed3b94",
+      "bytes": 3629
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V69__product_unit_weight_snapshots.sql",
+      "sha256": "87311073492eac3204b69d4ab997d85299f8998774bfc935f1589b7e3161a083",
+      "bytes": 3077
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+      "sha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+      "bytes": 3829
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V71__product_attachment_fields.sql",
+      "sha256": "adfce7502376330cfc3ce9e6f09bec29fcc5cb8a7c4c526b9c86bb62d1810fc3",
+      "bytes": 240
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V72__product_master_reference_ids.sql",
+      "sha256": "a767b1ce30d7bc6749a986b3d63188b6c6b66010ae121acdaeaf53162a153297",
+      "bytes": 5015
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V73__production_plan_pushdown_purchase_requisition.sql",
+      "sha256": "da1588741f3acbaf3d9e5eed2b067462f751945da9374252e80f8d7360f6b267",
+      "bytes": 4821
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V74__bom_history_constraints.sql",
+      "sha256": "03538bb906b39ea9f67b3053150d8dc667422bc8e34192122017b91000de8968",
+      "bytes": 306
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V75__account_sets_opening_stock_numbering_rules.sql",
+      "sha256": "db79ba66077817645f8e83c91baeddc097c46ea45989d8c6d8bb90a4bddd3ebc",
+      "bytes": 6181
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V76__bom_document_hardening.sql",
+      "sha256": "e3a8ba452d75a53851f9cebd3310bc368af7da57c86b4381a7bc02da0cae939f",
+      "bytes": 1866
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "sha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce",
+      "bytes": 9209
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V78__account_set_user_grants.sql",
+      "sha256": "91080f13c25c4234b9b1dd426cb5d2771432c57251579bac175678f71f86c0b6",
+      "bytes": 2310
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V79__account_set_operations_maintenance.sql",
+      "sha256": "a1bceaf4817825056bd6ad72084dbfdf48664dacca6bafa58fb3ae0bd7641a97",
+      "bytes": 2301
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V80__production_plan_draft_lifecycle.sql",
+      "sha256": "71e7a1a6ee18fe3de2ec1b98d64275689b20b3b96b8e9ba4ff3715dcb08a5246",
+      "bytes": 73
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V81__sales_order_close_mode.sql",
+      "sha256": "612c4b61afc8e8fd7043cd45f182f113ab308b306f2ae8df24e8e51a409b4398",
+      "bytes": 179
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V82__bom_last_modified_user.sql",
+      "sha256": "bb2c014efc7c82f99a24e2de691e89395baf1b35431c20015d7234a578c2988c",
+      "bytes": 149
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V83__bom_last_modified_user_backfill.sql",
+      "sha256": "e496d06db35e748ad6805617659e2e94ab4dba656b4b34e4588ea690e0ec30ff",
+      "bytes": 351
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V84__production_task_lifecycle.sql",
+      "sha256": "693beba76a8d6abdebd0a24adac155a1209c107c667154588b3c7173a5c2b523",
+      "bytes": 1379
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V85__outsourcing_work_order_source_completion.sql",
+      "sha256": "97da6124049f2b81ad041af06f7bacae2299831871c5f764b23966a3a25d74ec",
+      "bytes": 427
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V86__drop_document_tax_inclusive_headers.sql",
+      "sha256": "8205f37cc7d1cf0138ab605b7bc9e52c9ce7a410177916dbd3c756033902dc2a",
+      "bytes": 457
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V87__production_task_status_lifecycle_only.sql",
+      "sha256": "3a95cba488be7b72d8d486db1c5d1fab7c42ce25fec998c50bed559c0484debf",
+      "bytes": 111
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V88__recalculate_purchase_requisition_ordered_qty.sql",
+      "sha256": "a547eef486bd1f1e254284af586822f378dfe000f2003db79a454203a9a52abf",
+      "bytes": 411
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V89__seed_factory_production_workshops.sql",
+      "sha256": "a1ea6044b14909e4e771bc476e76a171ecda767669a1ce7bed783daba222abb4",
+      "bytes": 795
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V92__seed_default_workshop_warehouses.sql",
+      "sha256": "6e68971226725327c5f49cb3ffaa787089da2d10acd931e959d9a87e93c1ae5f",
+      "bytes": 6569
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V93__rename_default_workshop_warehouses.sql",
+      "sha256": "699c3b83b41f14bee62614fda0ebfc6cfe89196a91897a762a6cb59a7bd0a31e",
+      "bytes": 2325
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V94__retire_generic_production_department.sql",
+      "sha256": "efd5bb30405e387d52309abdbf57e93f5f567584b80cdc321aa2ffcefe5b28b5",
+      "bytes": 706
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V95__enforce_factory_workshops_across_tenants.sql",
+      "sha256": "65b8e0ec40038da1886b118e4381fc31f66da585b3fc0fa7cf248d01bbc3a494",
+      "bytes": 3031
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V96__password_reset_request_abuse_limits.sql",
+      "sha256": "101c8c73c8dbda867696b142fbab4e3ac48b7c4d5ba292f30baf08460122fcd1",
+      "bytes": 1827
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V97__operation_log_actor_provenance.sql",
+      "sha256": "a440f7a3e2fe99bd347aaded6ea3b4df471a6fcf150a5452cc4dfa2411f16f9a",
+      "bytes": 7936
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V98__tenant_schema_constraint_parity.sql",
+      "sha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+      "bytes": 35548
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V99__tenant_schema_exemption_runtime_guard.sql",
+      "sha256": "aa1628b6776e00b1ce5fe6546d24c833ad27347a505d1d1db50720ddb9fd33a7",
+      "bytes": 3935
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V100__employee_financial_account_master_data.sql",
+      "sha256": "bf7bf8dd6ea0085f2c1a22e216c4bd318ea9a129a0d8fc0e608dd80b184a2a22",
+      "bytes": 9737
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V101__session_account_scope_authority.sql",
+      "sha256": "23ae6cbc2791f3d8febac72a98c91cac43861b544032026f476e94d129e978a2",
+      "bytes": 923
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V102__formal_receipt_payment_documents.sql",
+      "sha256": "b30d6e24d283fd191f7896ffda885aa01ec5dc726fc2a4b412e62e1cfece6810",
+      "bytes": 29048
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+      "sha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33",
+      "bytes": 15655
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V104__master_data_excel_import.sql",
+      "sha256": "8db059956bc08dbf3889e46f8ba596d4b1ea8c1588619b1d0e565be76bb01615",
+      "bytes": 11462
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V105__numbering_rule_reliability.sql",
+      "sha256": "c38985f32760888d379e69ec71bee71c2a08cfdce302ed6be570b40b48c244a2",
+      "bytes": 12187
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V106__inventory_source_trace.sql",
+      "sha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+      "bytes": 10028
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V107__inventory_source_trace_reaudit_fix.sql",
+      "sha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+      "bytes": 8558
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V108__production_material_scrap.sql",
+      "sha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+      "bytes": 16920
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V109__cash_transfer_document.sql",
+      "sha256": "ebc0aff46d283191012877abec2855809d16332ef018abb627340525b689a691",
+      "bytes": 9082
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V110__production_plan_multi_line.sql",
+      "sha256": "9cb9b6155e77a047e91ec3328aa28996835e5ff96d2e63ef3567b06939887118",
+      "bytes": 16155
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V111__multilevel_production_purchase_planning.sql",
+      "sha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157",
+      "bytes": 26399
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V112__recalculate_purchase_plan_reservations.sql",
+      "sha256": "2cf9d6e02581f83d0790ba6eecc55e9ee965eaa4e32064b1c24b8e6636847b49",
+      "bytes": 1891
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V113__recalculate_backup_purchase_plan_reservations.sql",
+      "sha256": "6f919813ed068f7748057b79bcdf98de499dcea6e2ac868c4b5c8ed9877354a2",
+      "bytes": 1940
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V114__product_name_master_data.sql",
+      "sha256": "951393e99fb8fc93921cca7eea5008820a32c8e3eccbe51021cf53838a0d232e",
+      "bytes": 5725
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V115__purchase_plan_to_order_source_trace.sql",
+      "sha256": "901dd3c9f4dc476ef65ac0efbcf8a60bb5f37e4ae395ed57bec27a61f1b0d736",
+      "bytes": 1893
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V116__purchase_plan_price_snapshots.sql",
+      "sha256": "cbadcfc1909adc75e0a31dd499210218acb7b6fe49152917ef516c2b776d1ceb",
+      "bytes": 2420
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V117__uat_lifecycle_and_purchase_remark.sql",
+      "sha256": "3df66992c2283ec1a2e5a31e06a22f5900c52e564398c50e2b5ccf14dc2542fe",
+      "bytes": 5326
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V118__harden_payable_reversal_and_transfer_version.sql",
+      "sha256": "7da16c6c7f62c286ee986e9a6ea2f51a479ebe5fb8a978a0504a14f9a5223876",
+      "bytes": 13332
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+      "sha256": "7ea4e13e0f0c86800085935768b91def16d570191f7f7318368eed7f12005f65",
+      "bytes": 6550
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V120__red_payable_reversal_shape_guard.sql",
+      "sha256": "58e7aa8564255e3713eaa0d4144c5a83a5e5f9b6b1cc177d55dd917758f27e59",
+      "bytes": 13280
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V121__production_inventory_header_remarks.sql",
+      "sha256": "51ae101b120f1feaa6464c4ef5a5ca9cb0b2b0b14c80be9946c0a9db2f1bf9cf",
+      "bytes": 5538
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V122__standard_document_header_remarks.sql",
+      "sha256": "bec79dffb7fd94ca3320de92772227ccb7fad78c43573053d117cf041f5c10c3",
+      "bytes": 10258
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V123__production_line_remark_snapshots.sql",
+      "sha256": "946a2ecabfc552473107448ac8861cf43b5be580506507583386b48bbd17d4d1",
+      "bytes": 11225
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V125__production_material_return.sql",
+      "sha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63",
+      "bytes": 6726
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V126__normalize_material_return_status_constraint.sql",
+      "sha256": "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0",
+      "bytes": 6653
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V127__product_name_import_type.sql",
+      "sha256": "9967fa0c9f6196f1ece73b3bd07623bdce1ca9c7b47c265114b1873814af1f11",
+      "bytes": 7456
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V128__account_set_inventory_activation.sql",
+      "sha256": "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763",
+      "bytes": 4100
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+      "sha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+      "bytes": 5400
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V130__purchase_return_replenishment_basis.sql",
+      "sha256": "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2",
+      "bytes": 5492
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V131__document_action_permissions.sql",
+      "sha256": "971405c7ec012b28a7f98c59336f075361eb537e66e3bd71f0cf3e021d309013",
+      "bytes": 2942
+    }
+  ],
+  "nonFkEmptyTables": [
+    {
+      "table": "sys_outbox_event",
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V1__baseline.sql",
+        "sha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+        "bytes": 3728
+      },
+      "lines": [
+        94,
+        103
+      ],
+      "columns": [
+        "aggregate_id",
+        "payload"
+      ],
+      "rule": "Locked entire table empty; no deletion"
+    },
+    {
+      "table": "md_import_batch",
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V104__master_data_excel_import.sql",
+        "sha256": "8db059956bc08dbf3889e46f8ba596d4b1ea8c1588619b1d0e565be76bb01615",
+        "bytes": 11462
+      },
+      "lines": [
+        4,
+        20
+      ],
+      "columns": [
+        "rows_payload"
+      ],
+      "rule": "Locked entire table empty; no deletion"
+    }
+  ],
+  "production": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/owned-sale-product.mjs",
+    "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+    "bytes": 17057
+  },
+  "priorProductSha256": "067fa4c0c0e907e2dd322d1fb35bef162aeaebd204cc24e8fb4f7434af94e4b2",
+  "unchangedProduction": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    }
+  ],
+  "semanticReview": {
+    "snapshotTypes": "All 31 source declarations VARCHAR(80); pg_catalog.format_type binds exact character varying(80)",
+    "catalogScope": "Every non-dropped public attribute with exact name product_code_snapshot; unknown/missing table or differing relation kind/type refused",
+    "locks": "All 31 snapshot tables plus both non-FK tables in original SHARE ROW EXCLUSIVE transaction before full-row CAS and DELETE",
+    "references": "Exact ownedCode equality in every fixed snapshot column; no JSON recursion or payload/key reads",
+    "deletion": "Only prior exact two operation-log rows and owned md_product row; no new target deletion, sequence write or actor allowlist changes",
+    "limitations": [
+      "No actual SQL semantic execution",
+      "pg_query_parse validates changed SQL and extracted new DO SELECT expression, not PLpgSQL runtime",
+      "Existing outer native close/fence/sticky/DDL-isolation guards remain unchanged"
+    ]
+  },
+  "proofBuilderCorrection": {
+    "firstAttempt": "Assertion failure reconstructing the pre-P2 source: omitted one blank line; no proof emitted and no production/test change",
+    "correctedReconstructionSha256": "067fa4c0c0e907e2dd322d1fb35bef162aeaebd204cc24e8fb4f7434af94e4b2",
+    "matchesFirstGatePin": true
+  }
+}

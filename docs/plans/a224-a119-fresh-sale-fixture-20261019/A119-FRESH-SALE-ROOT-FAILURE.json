@@ -1,0 +1,134 @@
+{
+  "schema": "A224_REAL_ACCEPTANCE_FAILURE_CHECKPOINT_V1",
+  "task": "A119_FRESH_SALE_FIXTURE_CONTRACT",
+  "ordinal": 105,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "baseCommit": "6a54de8c8b8b80e4fe7c98176263bd00ff97d313",
+  "completedAt": "2026-10-18T23:29:28.222974+00:00",
+  "status": "FAILED_AGENT_LOGIN_ORIGIN_SUBSTRATE_RETAINED",
+  "checkpointAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "actualBusinessRuns": 1,
+  "actualElapsedSeconds": 52.93390566599555,
+  "actualAgentLogins": 0,
+  "actualAgentNormalLogouts": 0,
+  "snapshotPsqlCalls": 0,
+  "businessScreenshots": 0,
+  "faultCaseExecuted": false,
+  "fullRuns": 0,
+  "newDistinctOfflineContracts": 28,
+  "affectedContractRechecks": 12,
+  "initialFailedGateRecordsPreserved": true,
+  "newResourcesCreated": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "migrationBackend": 1,
+    "businessBackend": 1
+  },
+  "migrationBackendRemoved": true,
+  "businessBackendClosed": true,
+  "proxyClosed": true,
+  "clientClosureAccepted": false,
+  "cleanupAttempted": false,
+  "remainingNewResources": {
+    "containers": 2,
+    "volumes": 2,
+    "networks": 1
+  },
+  "globalInventory": {
+    "containers": 14,
+    "volumes": 17,
+    "networks": 9
+  },
+  "priorResourcesPreserved": true,
+  "privateFilesRemoved": false,
+  "priorUnknownCleared": false,
+  "sharedOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": true,
+    "receiptUnknown": false,
+    "retainRequired": true
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/SOURCE-FREEZE.json",
+    "sha256": "6c9b406fbd09a390b9359ac103175c07625a86a8f9cc7cb26aaea0ae4f6ca9d0",
+    "bytes": 567130
+  },
+  "actualResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/actual/a119-ui-f1454aea9d484aeea2479ac98adc1052/result.json",
+    "sha256": "57f5dd7999e85620a2e8acf263562f52eeb62f03d1a28bf4850921815c6bf5a8",
+    "bytes": 4523
+  },
+  "execution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/actual-execution.json",
+    "sha256": "60565dc6766244a81c0c4b96001b8bb19e59a1117927fe69d9f4b5d234d1c63f",
+    "bytes": 2287
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/postflight-protection.json",
+    "sha256": "0467bd6663fd0cc852a7da9e9c30c5555fd1216ae4216b7cb4396c0a57e0d6d2",
+    "bytes": 5131
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/ACTUAL-REVIEW.json",
+    "sha256": "0ffa79570bb4df28472decf2229c97119e94399ebbdaeb2773f7ea18ced89bb9",
+    "bytes": 14357
+  },
+  "freshBaseline": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/actual/a119-ui-f1454aea9d484aeea2479ac98adc1052/fresh-baseline.json",
+    "sha256": "151ee6aace99ecf70cf74289c913b6e9293d01d0629325d629a96c32c07159f0",
+    "bytes": 1277
+  },
+  "actorIntent": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/actual/a119-ui-f1454aea9d484aeea2479ac98adc1052/actor-ownership-intent.json",
+    "sha256": "fbcadea17bc8f5def17caf87385f0d34fb942881ab9791a3637ddb7913cb60f7",
+    "bytes": 1985
+  },
+  "actorCommitted": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/actual/a119-ui-f1454aea9d484aeea2479ac98adc1052/actor-ownership-committed.json",
+    "sha256": "b9e21c678a5487ffb2c03c94e14cb93bc896f284785f29ecec64e0dbb487fd80",
+    "bytes": 2201
+  },
+  "resourceIdentities": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/actual/a119-ui-f1454aea9d484aeea2479ac98adc1052/fresh-resources.json",
+    "sha256": "3ded66d0084054eeadb0833954e83e8c259d434eb46535e67378db4fdeeb2506",
+    "bytes": 1984
+  },
+  "cause": {
+    "code": "AGENT_LOGIN_ORIGIN",
+    "source": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+      "bytes": 16233
+    },
+    "expectedOldPorts": [
+      54276,
+      63276,
+      18276,
+      15276
+    ],
+    "actualNewPorts": [
+      54277,
+      63277,
+      18277,
+      15277
+    ],
+    "beforeBrowserConstruction": true,
+    "beforeCredentialFileRead": true,
+    "reviewGapPreserved": true
+  },
+  "limitations": [
+    "The strict DB baseline and actor ownership succeeded, but are not business acceptance.",
+    "The inherited login helper still requires the previous fixed ports; its source guard rejected this new plan.",
+    "The failed aggregate client closure and clientUnknown remain recorded; a static pre-browser failure does not rewrite the historical outcome.",
+    "New PG/Redis/volumes/network and private artifacts remain; no cleanup is accepted.",
+    "Next recovery must first independently prove resource/data/process state and exact ownership; the one-use claim is consumed."
+  ]
+}

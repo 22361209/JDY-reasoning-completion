@@ -1,0 +1,48 @@
+TAP version 13
+# (node:32073) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual same-VM product/order/HTTP helpers prepare once and clean exact product after original order with original seed untouched
+ok 1 - actual same-VM product/order/HTTP helpers prepare once and clean exact product after original order with original seed untouched
+  ---
+  duration_ms: 12.70075
+  type: 'test'
+  ...
+# Subtest: unaudited reference or wrong session tenant refuses before product POST; wrong audit capability or log ownership refuses before order
+ok 2 - unaudited reference or wrong session tenant refuses before product POST; wrong audit capability or log ownership refuses before order
+  ---
+  duration_ms: 9.575417
+  type: 'test'
+  ...
+# Subtest: unknown create or audit, and failed durable proof retain without retry or guessed cleanup
+ok 3 - unknown create or audit, and failed durable proof retain without retry or guessed cleanup
+  ---
+  duration_ms: 5.661625
+  type: 'test'
+  ...
+# Subtest: product full-row, reference, catalog, audit or live-reference drift prevents product removal after exact order cleanup
+ok 4 - product full-row, reference, catalog, audit or live-reference drift prevents product removal after exact order cleanup
+  ---
+  duration_ms: 28.345125
+  type: 'test'
+  ...
+# Subtest: native new write budgets are one per normal case; fault rejects; unfinished body remains unknown
+ok 5 - native new write budgets are one per normal case; fault rejects; unfinished body remains unknown
+  ---
+  duration_ms: 2.083833
+  type: 'test'
+  ...
+# Subtest: all newly emitted SQL plus DO SELECT predicates pass the pinned PostgreSQL16 grammar once
+ok 6 - all newly emitted SQL plus DO SELECT predicates pass the pinned PostgreSQL16 grammar once
+  ---
+  duration_ms: 10.984625
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131.18225

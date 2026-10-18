@@ -1,0 +1,448 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_FRESH_SALE_FIXTURE_SECOND_BACKEND_STARTUP_READINESS",
+  "generatedAt": "2026-10-18T23:04:13.315908+00:00",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "reviewer": "independent_operator_review",
+  "decision": "STATIC_SECOND_START_READINESS_SUPPORTED_WITH_PRECONDITIONS",
+  "scope": "Static fixed-JAR, corresponding public Java source and public configuration-generator review only; does not approve the unfinished implementation or any actual operation.",
+  "startupSeedCredentialRewriteEntryFound": false,
+  "actualZeroWritesProven": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "productionExecutionApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "sourceBinding": {
+    "jar": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+      "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+      "bytes": 72390195
+    },
+    "acceptedArtifactManifest": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/evidence/P03-ACCEPTED-ARTIFACTS.json",
+      "sha256": "f532d8fae9983fbdb8f5f5085f6aa56b86ebfcbf4b1a952e84ab5d879db4dad8",
+      "bytes": 58545
+    },
+    "externalInputs": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    "observedUnfrozenInitializer": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/future-initializer.mjs",
+      "sha256": "f69b87d26e70c604702c1fa146bb8c141f363ef6d51388123e2d8432471a5a28",
+      "bytes": 23542
+    },
+    "requiredProperties": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    },
+    "inheritedRuntime": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856
+    },
+    "javapStaticDisassembler": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javap",
+      "sha256": "9e25404d11b1c023c983dda026e91f6a374575b441dd1be46b057eb2e7e0babe",
+      "bytes": 69504
+    },
+    "publicJavaSources": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/JdyErpApplication.java",
+        "sha256": "627c5e6fd5ce01c02067e5b5e68dca965327d3fa393026377c1c1df9785a91d9",
+        "bytes": 389
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/application/NotificationRetryService.java",
+        "sha256": "bab1ad48efe5af463f698748825c4143b1a2182311469e8c9900edbd12eabbea",
+        "bytes": 4201
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/application/NotificationProviderService.java",
+        "sha256": "7ad63f7dbc12711c43536a88080df529007751404641f4b8528cebed89c22eb3",
+        "bytes": 6430
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/application/PasswordResetRequestService.java",
+        "sha256": "e0a2a0c44cbe940289c0c47664624c6211adbf159940b883b9c24340baa6b3b8",
+        "bytes": 6807
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java",
+        "sha256": "cef0a89256987aa66caf299a67130c1b03029a3bbb7b67e217e2a37d2d3a0f54",
+        "bytes": 46724
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/reports/application/ReportExportCleanupManager.java",
+        "sha256": "27035d7d6a6e9695b59a90e97e08eff524cc5bc83adbe435ee0047042f049a07",
+        "bytes": 13487
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/security/WriteAccessPolicyContract.java",
+        "sha256": "2149e11f44c26906736d4ff9a3ae303d104ca5f77fe364e1b813bb4f592d7edb",
+        "bytes": 3555
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+        "bytes": 4902
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+        "sha256": "688448be293961cccbe933af954638f292c1791b100022f8e7ec727bfadbc852",
+        "bytes": 6359
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "sha256": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+        "bytes": 2107
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+        "sha256": "2f2389c2a78c69cd4e9d0a38476ee39e61aef93148c4f27d8c140cfa4b42589a",
+        "bytes": 2986
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/api/SystemShellController.java",
+        "sha256": "f0a2c0abd842f6c8f70a1efa9efa872011e5978a8ad0b2116ba09fcb9788c377",
+        "bytes": 5474
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+        "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+        "bytes": 46531
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+        "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+        "bytes": 6459
+      }
+    ],
+    "selectedApplicationClasses": [
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/JdyErpApplication.class",
+        "sha256": "10aef319a537acc7b860f10dc8bd105635771f860175771feba0b1b460844e18",
+        "bytes": 796
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/application/NotificationRetryService.class",
+        "sha256": "0f6f58c1041f9cf9fb7d7de05ea8d71676f3e520148297ce0dc390d14f5553dc",
+        "bytes": 5364
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/application/NotificationProviderService.class",
+        "sha256": "7e00dbcfb09d140c09e78b6507434a7c86cc0579a69526f5a962a2ffa7318057",
+        "bytes": 8544
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/application/PasswordResetRequestService.class",
+        "sha256": "f46023f4ac6122b98e0535e969bc45ec2de6663027cb9e05a3056f13aeabfc3e",
+        "bytes": 9888
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/masterdata/application/MasterDataImportService.class",
+        "sha256": "5547fccdeef1d4fe43c1612d5f3d923b4067b2aebcedff391d358d96b1aa24c3",
+        "bytes": 57847
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/reports/application/ReportExportCleanupManager.class",
+        "sha256": "52d1a6d1798a8e9917eca1152baf0b1ab0e32dc527250fe9986f0c88f83ee4bf",
+        "bytes": 17699
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/security/WriteAccessPolicyContract.class",
+        "sha256": "2111c28e0258439d79cda89f8febb06174d38f7ef7cc2a4991914dd1e7898e40",
+        "bytes": 7568
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/security/PasswordResetRequestProperties.class",
+        "sha256": "2928c1bb13b26b3be3e525dc3bf4ffee662577ef6bdb85c3bb0a5791741b409a",
+        "bytes": 8203
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/security/PasswordResetRateLimiter.class",
+        "sha256": "956e51384a21462ceb736a20d4d5f6a85a0c720abc743643559dff3c622fee9b",
+        "bytes": 9072
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/tenant/TenantDataSourceConfig.class",
+        "sha256": "8601a3a486ef9161694a8b16a698d732b93e9e300ffbc66a143283ffc4a03935",
+        "bytes": 2881
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/tenant/TenantDataSourceRegistry.class",
+        "sha256": "18059b087d5f625b1747ecbac7d204c6fdaa4a10d60e802fd67cd7c9933aa601",
+        "bytes": 5426
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/api/SystemShellController.class",
+        "sha256": "0a5f7dd726ea3102394b4e9216a57b05acd25f5b2dccdccd943451bd82ad1870",
+        "bytes": 7724
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/security/CurrentSessionService.class",
+        "sha256": "141531a500a1a8d3a2e55c11f5b229129eeda7e780a2eed23fbd040f53bc9278",
+        "bytes": 38727
+      },
+      {
+        "entry": "BOOT-INF/classes/db/migration/V124__secure_user_passwords.class",
+        "sha256": "6f9b8ea4cc69a0f24caa743d4ef83b6085628a5a4d20e0cf29b1d63655e848a6",
+        "bytes": 8205
+      }
+    ],
+    "bundledLibraryClasses": [
+      {
+        "entry": "BOOT-INF/lib/spring-boot-autoconfigure-3.5.15.jar",
+        "sha256": "180af16bbaa61ae70b3d8c533fe36264b1305d4a6916965ed86d0f4e47b73b3b",
+        "bytes": 2088460,
+        "classes": [
+          {
+            "entry": "org/springframework/boot/autoconfigure/flyway/FlywayMigrationInitializer.class",
+            "sha256": "c8f64037d908fe37a7b8cc46eed1d187df07a3dc1adcbff36981224d52afd160",
+            "bytes": 2103
+          },
+          {
+            "entry": "org/springframework/boot/autoconfigure/flyway/FlywayProperties.class",
+            "sha256": "1bb447f4dc2d55d5cd4e161b8fc3a2606f298439c814752d721b444957beb7d6",
+            "bytes": 18728
+          }
+        ]
+      },
+      {
+        "entry": "BOOT-INF/lib/flyway-core-11.7.2.jar",
+        "sha256": "ff01fab3bcfd79e9345df191ecf82cbe1f9f65a757266158bd691564b1c1282c",
+        "bytes": 698198,
+        "classes": [
+          {
+            "entry": "org/flywaydb/core/internal/command/DbMigrate.class",
+            "sha256": "254e02b1136fddb6b204077600712ad02a9ee25693ab986dec21e6cc4d1ed271",
+            "bytes": 21476
+          },
+          {
+            "entry": "org/flywaydb/core/internal/info/MigrationInfoServiceImpl.class",
+            "sha256": "6efe89e7cecf35095d64dd3cd11a62af54873e468105f1d4a289e226a156b3aa",
+            "bytes": 23881
+          },
+          {
+            "entry": "org/flywaydb/core/api/MigrationState.class",
+            "sha256": "bc930e80877cd941c47a5cb2d263625a799bf5d49e91342b01ab48bff14e4f0e",
+            "bytes": 3452
+          }
+        ]
+      }
+    ]
+  },
+  "staticSurvey": {
+    "applicationClassCount": 526,
+    "classEntryListSha256": "6a654a6e98c5f75e4c3787312321a78fa8a56d0cc75f899d619100a97f6d3ccb",
+    "javaSourceFileCount": 263,
+    "applicationClassTokenMatches": [
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/JdyErpApplication.class",
+        "sha256": "10aef319a537acc7b860f10dc8bd105635771f860175771feba0b1b460844e18",
+        "bytes": 796,
+        "matchedTokens": [
+          "EnableScheduling"
+        ]
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/masterdata/application/MasterDataImportService.class",
+        "sha256": "5547fccdeef1d4fe43c1612d5f3d923b4067b2aebcedff391d358d96b1aa24c3",
+        "bytes": 57847,
+        "matchedTokens": [
+          "Scheduled"
+        ]
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/reports/application/ReportExportCleanupManager.class",
+        "sha256": "52d1a6d1798a8e9917eca1152baf0b1ab0e32dc527250fe9986f0c88f83ee4bf",
+        "bytes": 17699,
+        "matchedTokens": [
+          "InitializingBean",
+          "afterPropertiesSet",
+          "Scheduled"
+        ]
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/application/NotificationRetryService.class",
+        "sha256": "0f6f58c1041f9cf9fb7d7de05ea8d71676f3e520148297ce0dc390d14f5553dc",
+        "bytes": 5364,
+        "matchedTokens": [
+          "Scheduled"
+        ]
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/application/PasswordResetRequestService.class",
+        "sha256": "f46023f4ac6122b98e0535e969bc45ec2de6663027cb9e05a3056f13aeabfc3e",
+        "bytes": 9888,
+        "matchedTokens": [
+          "Scheduled"
+        ]
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/security/PasswordResetRequestConfiguration.class",
+        "sha256": "7d94627dbd21c2bcfeb4dab8f00ccb545b709bb8140ca2bb20c7b76e76984ede",
+        "bytes": 2114,
+        "matchedTokens": [
+          "SmartInitializingSingleton",
+          "afterSingletonsInstantiated"
+        ]
+      },
+      {
+        "entry": "BOOT-INF/classes/com/jdy/erp/system/security/WriteAccessPolicyContract.class",
+        "sha256": "2111c28e0258439d79cda89f8febb06174d38f7ef7cc2a4991914dd1e7898e40",
+        "bytes": 7568,
+        "matchedTokens": [
+          "SmartInitializingSingleton",
+          "afterSingletonsInstantiated"
+        ]
+      }
+    ],
+    "absentHookTokens": [
+      "ApplicationRunner",
+      "CommandLineRunner",
+      "ApplicationReadyEvent",
+      "ApplicationStartedEvent",
+      "ContextRefreshedEvent",
+      "EventListener",
+      "PostConstruct",
+      "ApplicationListener",
+      "SmartLifecycle",
+      "BeanPostProcessor",
+      "BeanFactoryPostProcessor",
+      "ApplicationContextInitializer",
+      "SpringApplicationRunListener",
+      "EnvironmentPostProcessor",
+      "FlywayMigrationStrategy",
+      "FlywayConfigurationCustomizer",
+      "FlywayMigrationInitializer",
+      "SqlDataSourceScriptDatabaseInitializer",
+      "Flyway"
+    ],
+    "sqlInitializerRepeatableCallbackResourceNames": [],
+    "javaMigrationEntries": [
+      "BOOT-INF/classes/db/migration/V124__secure_user_passwords$Credential.class",
+      "BOOT-INF/classes/db/migration/V124__secure_user_passwords.class"
+    ],
+    "constructorAndStaticInitializerDirectJdbcConnectionStatementEncoderFlywayCallHits": [],
+    "constructorScanMethod": "Read class-file Code attributes and decode instructions; examined invokes in <init>/<clinit> for direct JdbcTemplate, Connection, Statement, PasswordEncoder or Flyway calls. This is not a complete transitive call-graph proof.",
+    "applicationMain": "javap of the fixed JAR entry confirms JdyErpApplication.main only delegates to SpringApplication.run; no application class was executed."
+  },
+  "flywayReasoning": [
+    {
+      "fact": "The fixed JAR bundles Spring Boot auto-configuration 3.5.15 and Flyway core 11.7.2. FlywayMigrationInitializer.afterPropertiesSet invokes migrationStrategy.migrate if supplied, otherwise Flyway.migrate. No application custom strategy/configurer/callback was found.",
+      "evidence": "Bundled class bytecode method/field references, source survey and exact class pins above."
+    },
+    {
+      "fact": "DbMigrate.migrateGroup refreshes migration info and builds the execution map from MigrationInfoServiceImpl.pending(). The pending implementation includes only MigrationState.PENDING; it is not a replay of all resolved migrations.",
+      "evidence": "Decoded fixed-library Code attributes for migrateGroup and pending."
+    },
+    {
+      "fact": "V124__secure_user_passwords is the sole top-level Java migration, extends BaseJavaMigration, returns checksum124196001 and performs conversion from migrate(Context). No other application class directly references V124 except its own nested Credential class.",
+      "source": "db/migration/V124__secure_user_passwords.java:14-33",
+      "classSha256": "6f9b8ea4cc69a0f24caa743d4ef83b6085628a5a4d20e0cf29b1d63655e848a6"
+    },
+    {
+      "inference": "If the exact complete129 successful manifest/checksums/V124 state is accepted, the same migrated database/history is retained, and the same JAR/config is restarted without repair/clean/init overrides or intervening writes, the second migration pass has no newly pending seed migration and no identified independent startup seed/password rewrite path. This is a conditional static expectation, not observed migration output or proof that no statement/write occurred."
+    }
+  ],
+  "startupAndScheduledPaths": [
+    {
+      "class": "WriteAccessPolicyContract",
+      "hook": "SmartInitializingSingleton.afterSingletonsInstantiated",
+      "sourceLines": "22-34",
+      "behavior": "Validates registered HTTP write mappings in memory; no seed/credential database mutation."
+    },
+    {
+      "class": "PasswordResetRequestConfiguration",
+      "hook": "SmartInitializingSingleton bean returned by passwordResetProfileLimitGuard",
+      "sourceLines": "103-112 in PasswordResetRequestProperties.java",
+      "behavior": "Validates configured limits/active profile only; properties constructor validates nonsecret numeric/duration settings; no seed/credential database mutation."
+    },
+    {
+      "class": "ReportExportCleanupManager",
+      "hook": "InitializingBean.afterPropertiesSet plus periodic30s and destroy",
+      "sourceLines": "54-63,83-86,151-168,183-239",
+      "behavior": "Creates java.io.tmpdir/jdy-report-exports and sweeps managed stale files (2h grace). This is a real filesystem side-effect; current backend /tmp is the new run-owned bind. It is not seed or credential mutation, and the report does not claim every temporary file is erased."
+    },
+    {
+      "class": "NotificationRetryService",
+      "hook": "@Scheduled fixedDelay default5000ms, no initial delay specified",
+      "sourceLines": "32-96",
+      "behavior": "Queries pending/failed PASSWORD_RESET outbox, reads provider setting, and updates/logs only matching rows. Accepted empty outbox implies no matching row updates; the scheduler still acquires database connections/transactions. NotificationProviderService.currentProviderCode->setting is SELECT-only; its upsert is a separate request path."
+    },
+    {
+      "class": "MasterDataImportService",
+      "hook": "@Scheduled fixedDelay60000ms/initialDelay60000ms defaults",
+      "sourceLines": "82-118,762-777",
+      "behavior": "Enumerates only nonempty non-public account schemas and expires eligible import batches. Base BLD/public alone produces no tenant iteration. This is not a seed loader; after business creates tenants, ordinary scoped sweep behavior remains active."
+    },
+    {
+      "class": "PasswordResetRequestService",
+      "hook": "@Scheduled cleanup",
+      "sourceLines": "130-165",
+      "behavior": "Takes pending gate, updates expired requests and deletes old terminal rows. Observed generator explicitly sets both initial and fixed delay3600000ms. No reset request rows means no matching row mutation; this does not prove a global time bound or disable scheduling."
+    },
+    {
+      "class": "SystemShellController and CurrentSessionService",
+      "hook": "Anonymous /api/system/session health request",
+      "sourceLines": "SystemShellController31-35; CurrentSessionService77-110",
+      "behavior": "With no existing cookie/session, getSession(false) returns null and endpoint returns authenticatedfalse before authenticated tenant/user lookups. No seed credential reset is invoked by this source branch. This is not a claim about all middleware side-effects."
+    }
+  ],
+  "observedConfigurationConditions": {
+    "sourceIsUnfrozenSnapshot": true,
+    "rawGeneratedPropertiesRead": false,
+    "samePhaseConfigObjectValues": true,
+    "phaseNames": [
+      "a119-migrate",
+      "a119-ui"
+    ],
+    "flywayEnabled": true,
+    "flywayLocations": "classpath:db/migration",
+    "profile": "local",
+    "devAuthEnabled": false,
+    "devOpenApi": false,
+    "database": "New exact-owned jdy_erp endpoint; not the retained previous environment",
+    "passwordResetCleanupInitialDelayMs": 3600000,
+    "passwordResetCleanupFixedDelayMs": 3600000,
+    "notPresentInGenerator": [
+      "spring.flyway.init-sqls",
+      "spring.flyway.skip-executing-migrations",
+      "spring.flyway.baseline-on-migrate",
+      "spring.sql.init.mode=always",
+      "spring.config.import"
+    ],
+    "runtimeContract": "Fixed java -jar /app/app.jar --spring.config.location=/app/backend.properties; validateBackendProperties requires exact generated text/hash and rejects config import/location/additional/profiles.include overrides. Future wrapper must revalidate actual same config/JAR pins before each phase."
+  },
+  "requiredExecutionPreconditions": [
+    "Fresh owner/run/ports/private directory only; all previous failed resources and sticky unknowns remain protected and unchanged.",
+    "First backend health then exact CID closed/removed/independently absent; no pending/unknown or publication failure. Durable migration-phase closure must precede the strict baseline.",
+    "One complete strict pre-actor baseline: zero foreign clients with no backend exclusion, exact129history/105tables/4functions/21seed/83emptybusiness/7sequences plus real3PBKDF2, genuine positive/negative DB authentication and exact new DB/resource identity, Redis emptiness. EMPTY_PRE_FLYWAY or five-user state must refuse.",
+    "Durably publish the validated WeakMap-bound baseline before phase2. Second backend must use same immutable JAR/config and same database/PG identity, a different exact CID, cumulative2 and peak1. No migration repair/reset, retry, relaxed predicate or new initialization file.",
+    "Actor bootstrap follows second health and durable exact2 actor intent; original COMMIT/readback and receipt guards remain. Final freeze review must rebind current initializer/wrapper code; this readiness is not that approval."
+  ],
+  "limits": [
+    "Static survey is not an actual second startup, SQL trace, post-start seed comparison, resource observation or proof of zero writes. Framework initialization may create connections/locks, issue SQL and touch Redis/runtime files.",
+    "No actual database, Redis, Docker, browser, port, credentials, raw configuration, private directory, POM, journals, backend logs or V20 source content was read. JAR migration resource contents were not opened; only archive names and authorized class entries were inspected.",
+    "Corresponding Java sources are pinned as explanatory evidence; no rebuild or mathematical source-to-bytecode equivalence is claimed. Fixed JAR entry pins and decoded bytecode are the executable artifact evidence.",
+    "Class-token/constructor scans do not prove the absence of every reflective, framework, constructor-transitive or environmental code path. No application extension hooks or direct startup seed writer were found within the specified fixed artifact and source.",
+    "The complete baseline and no-intervening-mutation conditions are necessary. Successful health alone cannot replace them or prove the accepted migration history, seed contents, strong credentials or cleanup.",
+    "The current initializer is being implemented; its observed SHA is a timestamped source snapshot, not the final SOURCE-FREEZE pin. Rebind final source at formal code review. Old failures and A2245/14 remain unchanged."
+  ],
+  "performed": {
+    "publicSourceAndJarStaticReads": true,
+    "jarClassDisassemblyOnly": true,
+    "applicationExecution": false,
+    "actualResourceCommands": 0,
+    "testsRun": 0,
+    "privateContentRead": false,
+    "goalToolsCalled": false,
+    "sourceFilesModified": 0,
+    "onlyOutputWritten": "evidence/review-startup-readiness.json"
+  }
+}

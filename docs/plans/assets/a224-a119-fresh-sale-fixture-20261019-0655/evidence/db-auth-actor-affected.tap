@@ -1,0 +1,13 @@
+(node:34837) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real baseline capability binds durable two-UUID intent, exact COMMIT readback and durable committed receipt without secrets (18.354791ms)
+✔ actor scope, private capability, full shape/counts, publication and SQL uncertainty reject without invented ownership (102.896333ms)
+✔ durability/cancellation remain closed across both publication awaits and original baseline cancellation cannot be bypassed (30.10575ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 208.383041

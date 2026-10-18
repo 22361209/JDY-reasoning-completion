@@ -1,0 +1,46 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_ACTOR_OWNERSHIP_INTENT",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "resourceOwner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "state": "INTENT_BEFORE_BOOTSTRAP",
+  "binding": {
+    "runId": "f1454aea9d484aeea2479ac98adc1052",
+    "resourceOwner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+    "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+    "pgContainerId": "de95a662ad2d107f6a2ed36c59fdc559dca6fb3fdc2a37d1dd818b10dc5adb87",
+    "pgStartedAt": "2026-10-18T23:23:23.583952595Z",
+    "pgImage": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+    "redisContainerId": "0b6ad96bef9605ae8df590a0c442ba7c5a2d815ec0a638d149acb332157c9810",
+    "redisStartedAt": "2026-10-18T23:23:23.885934304Z",
+    "redisImage": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+    "networkId": "cb2003a984cb153b8c764f47c7751a2642605ea9ad86096cc4524dcf4576ddd7",
+    "pgVolume": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-pg",
+    "redisVolume": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-redis",
+    "databaseOid": "16384",
+    "systemIdentifier": "7698152509356658725"
+  },
+  "actors": {
+    "normal": {
+      "userId": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+      "username": "r_a119_normal_f1454aea9d484aeea2479ac98adc1052",
+      "displayName": "A224 normal",
+      "roleCode": "ADMIN",
+      "generation": 0,
+      "accountSetId": "00000000-0000-0000-0000-000000000001",
+      "accountSetCode": "BLD-TEST"
+    },
+    "fault": {
+      "userId": "210689be-6a0f-4e7a-89e6-5638679c6cdc",
+      "username": "r_a119_fault_f1454aea9d484aeea2479ac98adc1052",
+      "displayName": "A224 fault",
+      "roleCode": "ADMIN",
+      "generation": 0,
+      "accountSetId": "00000000-0000-0000-0000-000000000001",
+      "accountSetCode": "BLD-TEST"
+    }
+  },
+  "baselinePoint": "MIGRATION_BACKEND_REMOVED",
+  "businessRestartNoWriteProven": false,
+  "bootstrapCommitted": false
+}

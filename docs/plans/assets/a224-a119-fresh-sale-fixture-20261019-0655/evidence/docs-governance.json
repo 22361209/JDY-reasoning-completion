@@ -1,0 +1,10 @@
+{
+  "command": "node scripts/docs-governance-check.mjs",
+  "exitCode": 0,
+  "ok": true,
+  "currentDocCount": 133,
+  "taskState": "idle",
+  "reportCount": 331,
+  "reportFileListSha256": "68139c68f28be5ea05c3a6c7e91c0c278fb96b3e89649ece56fdbdb73f5ce147",
+  "runs": 1
+}

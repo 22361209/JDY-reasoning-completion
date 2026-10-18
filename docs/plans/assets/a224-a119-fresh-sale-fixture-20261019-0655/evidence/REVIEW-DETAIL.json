@@ -1,0 +1,433 @@
+{
+  "contractVersion": 1,
+  "task": "A119_FRESH_SALE_FIXTURE_CONTRACT",
+  "ordinal": 105,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "reviewer": "independent_operator_review",
+  "createdAt": "2026-10-18T23:22:49.368330+00:00",
+  "decision": "APPROVED",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/SOURCE-FREEZE.json",
+      "sha256": "6c9b406fbd09a390b9359ac103175c07625a86a8f9cc7cb26aaea0ae4f6ca9d0",
+      "bytes": 567130
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/execute-once.py",
+      "sha256": "162f08f7764162a078407305ae0c5dd9866e3df5e2b0e0a89a6bd43310265466",
+      "bytes": 6628
+    },
+    "protection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/verify-protection.py",
+      "sha256": "1e480cf653c692bb5cbcebb157188b4ee646d114895aac7ba57102f956d24303",
+      "bytes": 4909
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/RUNTIME-PINS.json",
+      "sha256": "3bf50415e6936619647ae98608b0f2db007942da4c0e8e1944aa6e39927b8d65",
+      "bytes": 15856
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/PROPOSAL.json",
+      "sha256": "046a17fc6a5253bc238f053980c967534972f2ffe43da75463757c095f321310",
+      "bytes": 2964
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/APPROVAL.json",
+      "sha256": "02d20f243412ca9c987768672b59606bec3b1e972fcbc65ac0dfa42af31b3b2e",
+      "bytes": 3710
+    },
+    "reviewedProduction": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/assembled-entry.mjs",
+        "sha256": "768d114c3d668b4fbebc4df2929ea4c4b642be949f842c5995ad69420b0903b8",
+        "bytes": 22431
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/future-initializer.mjs",
+        "sha256": "4ed4684402cf1edb7b4b23cf3607cb536dbcc0d615df05822b7046d9d5c7ccc7",
+        "bytes": 23445
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-backend-lifecycle.mjs",
+        "sha256": "eb7bc21db8ec5db138ee8632984ead008ef79e8251340454fee2ada9f1fb665b",
+        "bytes": 6084
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-native-dispatch.mjs",
+        "sha256": "bdd2c163fd6d12796ed2d9e83f3fb3f3c46adc5afdd88c2ec8050f8e6e009a00",
+        "bytes": 1388
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-baseline.mjs",
+        "sha256": "2912bc710c34efc1894549405e161a5d6ca502a2ae4e65d90ae0dc6167cfea41",
+        "bytes": 15662
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/actor-ownership.mjs",
+        "sha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+        "bytes": 10043
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/owned-sale-product.mjs",
+        "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+        "bytes": 17057
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-owned-old-order.mjs",
+        "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+        "bytes": 8696
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/a119-native-owner.mjs",
+        "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+        "bytes": 24814
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/local-runtime.mjs",
+        "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+        "bytes": 45856
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+        "bytes": 22448
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/retained-db-contract.mjs",
+        "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+        "bytes": 87939
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/seed-credential-verifier.mjs",
+        "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+        "bytes": 6342
+      }
+    ]
+  },
+  "independentPinVerification": {
+    "ownFiles": 37,
+    "externalFiles": 1210,
+    "auxiliaryFiles": 2,
+    "proposalAndApproval": 2,
+    "declaredFilesVerified": 1251,
+    "uniqueFilesVerified": 1251,
+    "bytesHashed": 850017897,
+    "runtimeAliasesVerified": 7,
+    "mismatches": [],
+    "checks": [
+      "regular file and expected realpath",
+      "SHA-256",
+      "declared byte count when present",
+      "exact symlink target and resolved path"
+    ],
+    "runtimeClosureVerified": true,
+    "runtimeManifestFiles": 37,
+    "runtimeV20PinAlsoInFreezeExternal": true,
+    "proposalScopeDigest": "fbbe7d8fb128bbaf6cae78a792151abfd112eb52a380fc27d667b3bd268c2db3",
+    "proposalScopeDigestIndependentlyMatched": true,
+    "V20HashOnly": true
+  },
+  "reviewFacts": [
+    "Fresh owner/run/ports are fixed and old adoption is disabled. Configuration gate precedes claim and private allocation; public receipts fsync both file and directory before returning durable:true.",
+    "Migration and business phases are limited to two cumulative starts with peak one; exact full-CID absence is checked before baseline and again before the distinct second CID. Both phases use identical pinned JAR/configuration.",
+    "The strict inherited COMPLETE_SEED_ONLY contract and real credential verifier remain unchanged: 129 migrations, 105 tables, four exact functions, 21 seed tables, 83 empty business tables, seven sequences and credential counts 0/3/3; no backend-client exclusion is introduced.",
+    "Fresh baseline capability is private, WeakMap-bound to this plan/runtime/resource identity and consumed once. Both actor UUIDs are durably published before bootstrap; post-COMMIT readback and committed receipt must complete before login.",
+    "The owned SALE product is created and audited through the normal authenticated APIs, then read back with full-row and two exact master-data audit rows. Original CP-001 is not modified.",
+    "First fixture deletion requires normal logout, closed clients, drained fence and clean shared outcome. Cleanup keeps original order CAS, product/full-row/reference/log CAS, actor/tenant cleanup and native resource cleanup order.",
+    "Launcher execution helpers and direct-child cancellation remain byte-identical to the prior reviewed launcher; the current launcher verifies freeze/source/review bindings, supplies a fresh minimal Node environment, forwards only to its own direct child and waits for terminal closure. No automatic retry occurs.",
+    "Protection script performs read-only source hash, inventory, exact retained-start and port observations. Its postflight pass is explicitly not cleanup acceptance.",
+    "The final test code uses the real generic runtime and dispatch wrapper in one VM with OS traps; cancellation after pending receipts, input pins, identity waits and creation is exercised without replacing the affected production control flow."
+  ],
+  "resolvedFindings": [
+    {
+      "priority": "P2",
+      "finding": "Product cleanup lacked fixed non-FK payload and code-snapshot reference checks.",
+      "resolution": "31 exact public product_code_snapshot columns and two empty outbox/import tables are verified and locked within the original full-row/log/FK CAS transaction. No additional rows may be deleted."
+    },
+    {
+      "priority": "P2",
+      "finding": "Fresh-resource projection used lowercase name for Docker network and volume raw records.",
+      "resolution": "Uses Name, matching the concrete non-container inspect adapter and corrected integration fixtures."
+    },
+    {
+      "priority": "P2",
+      "finding": "Cancellation during awaited preflight, persistence or input checks could reach later create/start dispatch.",
+      "resolution": "Actual shared IO is wrapped with a synchronous signal/outcome guard immediately before all network-create, volume-create, container-create and start dispatch; entry also guards before provision. Exact independent stop/rm remains available."
+    },
+    {
+      "priority": "P2",
+      "finding": "Fixed budget counts were described as actual created resources on partial or failed runs.",
+      "resolution": "The final result now labels them plannedBaseResources. Completed identities are separately proven by fresh-resources.json."
+    },
+    {
+      "priority": "P2",
+      "finding": "Loopback authentication did not establish that the fresh path enforced a password.",
+      "resolution": "Two bounded, exact-identity bridge observations bind the same canonical non-loopback route for positive and random-negative authentication; exact password refusal remains mandatory and route drift is refused."
+    }
+  ],
+  "openFindings": [],
+  "offlineEvidence": {
+    "distinctContractsPassed": 28,
+    "groups": {
+      "rootEntryInitializerLifecycle": 8,
+      "nativeProductOrderAndChangedGrammar": 7,
+      "freshBaselineAndActorOwnership": 9,
+      "realGenericDispatchComposition": 4
+    },
+    "affectedRechecksNotDoubleCounted": true,
+    "originalFailuresPreserved": [
+      "initializer duplicate configurationJarSha256 binding; one affected contract rerun after production correction",
+      "actor SQL AST test expected incorrect AST transaction-option shape; one affected parser test rerun after test-only correction"
+    ],
+    "latestBridgeGate": {
+      "pass": 4,
+      "fail": 0,
+      "affectedExisting": 3,
+      "new": 1
+    },
+    "latestActorAffectedGate": {
+      "pass": 3,
+      "fail": 0,
+      "parserRerun": false
+    },
+    "reviewerTestsExecuted": 0,
+    "offlinePassIsBusinessPass": false
+  },
+  "preflight": {
+    "pin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/preflight-protection.json",
+      "sha256": "c3aa19c32ef20208bbd543b04bf6d6127bb1afed8d8e0016cf5d5c51da8035a7",
+      "bytes": 4102
+    },
+    "pass": true,
+    "originalFilesPreserved": 6343,
+    "declaredPinsPreserved": 1251,
+    "originalHeadAndStatusPreserved": true,
+    "inventoryCounts": {
+      "containers": 12,
+      "volumes": 15,
+      "networks": 8
+    },
+    "priorRetainedStartsPreserved": true,
+    "newPortsFree": [
+      54277,
+      63277,
+      18277,
+      15277
+    ],
+    "newRunAndClaimAbsent": true,
+    "independentlyReobservedLive": false
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/preflight-protection.json",
+      "sha256": "c3aa19c32ef20208bbd543b04bf6d6127bb1afed8d8e0016cf5d5c51da8035a7",
+      "bytes": 4102
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/review-startup-readiness.json",
+      "sha256": "a1c71c96f0d3cf90b89e58fc1fba04decfa9cf97c229d27c3a60db613651fffa",
+      "bytes": 24468
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/ROOT-DELIVERY.json",
+      "sha256": "f8b7bb2c1587e99a6af457f40b2af554a0039c54a96d8abc61d66e49f3bf0986",
+      "bytes": 2221
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/ROOT-DELIVERY-V2.json",
+      "sha256": "e4f86c2d4c5cf9858a10b9c6bddfb1b8aea474f7839b1ee8371ef8827da50b7b",
+      "bytes": 2495
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/ROOT-PREFREEZE-REVIEW-NOTE.json",
+      "sha256": "c1532c53a794ad53f1cf2ce9e46a984ce375bde122498fe67ace1959de53235f",
+      "bytes": 747
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-lifecycle-first.result.json",
+      "sha256": "547ed15613bbbf4652d234c91e2ffe741946a3a54a1ff64580469247e9c08dc8",
+      "bytes": 261
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-lifecycle-first.stdout.tap",
+      "sha256": "922fae1d489b972ae307f3afb4ec5fc6de00b3c89beb9a61768b8f5c2ab9eb49",
+      "bytes": 472
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-entry-first.result.json",
+      "sha256": "12f88b29bfc47aa7549c2ab89546446e3ed34328e53f9429e4dad85dac990400",
+      "bytes": 269
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-entry-first.stdout.tap",
+      "sha256": "274cbaf3d6d05e5a150c8096e8b35d26399ff65ff60b38c8eed9869918b4df0a",
+      "bytes": 474
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-entry-p2-affected.result.json",
+      "sha256": "ff774d1f2ae9d1c87fc55747fcc751be990934afb7b1a9febf6e6db0b6d2802c",
+      "bytes": 287
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-entry-p2-affected.stdout.tap",
+      "sha256": "ab0b8d54722250c87f04c5225f4f97b59161fbf9ce6fa1fc52b525e8c9d5cdcd",
+      "bytes": 1219
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-initializer-first.result.json",
+      "sha256": "ffc735728ae55771ffb6d2fd9b92ba0a1fd861a90df074832a6e7e5c0404bd04",
+      "bytes": 264
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-initializer-first.stdout.tap",
+      "sha256": "5dbbd4f9d26713a377cab46c96b6029be9c25a31aa1b0012f4409f774c9dae2b",
+      "bytes": 1461
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-initializer-affected.result.json",
+      "sha256": "92dd207afc082a80f5ef4696dc77a3c4b8f061eb711cfe086d558fa761c74968",
+      "bytes": 500
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/root-initializer-affected.stdout.tap",
+      "sha256": "5b17635fae2f35ea3c7cf69284d44510afe1579b9caecd431c7569395c0da972",
+      "bytes": 247
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-delivery.json",
+      "sha256": "1a7bdd59a6b080dd2a33813493fa171879926896ec4f93020e97eff960cfe9f7",
+      "bytes": 5741
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-first.result.json",
+      "sha256": "3e7fe059e1179aab42422ca69bdcd32a3d4c6aba862398b2046f3e6081e4a811",
+      "bytes": 421
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-first.stdout.tap",
+      "sha256": "ffea6cea89ede8855c7ace0bdd5195c2a3c991fbef755d470db0a121e8be847b",
+      "bytes": 2029
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-delivery.json",
+      "sha256": "d58c9d936d6c4ff0ea369f7516a09e170f5bcb935248270d991ef7710cb21a19",
+      "bytes": 5402
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-first.result.json",
+      "sha256": "527051d5c5c83eeb7e8d67075bb78f7fc286dac5039809a871bd69bc1b8c95cc",
+      "bytes": 530
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-first.stdout.tap",
+      "sha256": "9f91d773e55c17b9724a334620725e06c15bc20eb093778344427c178693401c",
+      "bytes": 873
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-contract-detail.json",
+      "sha256": "6408a9d42b60d0163622e171b716e99a7b9aa7f8d37eddf52d519810b1022298",
+      "bytes": 1378
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-p2-source-proof.json",
+      "sha256": "5a10add7159e9d8877b4e5bb086679a6bedfaa4f58cc428b10b77f4781d371b2",
+      "bytes": 60388
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-dispatch-first.result.json",
+      "sha256": "a6273768ec896c7f3a6dd6f92866cd8a97ee0f9e4c52e1b5289483688586a857",
+      "bytes": 1570
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/native-dispatch-first.stdout.tap",
+      "sha256": "f1c2b95d4c5f008211f7c9bc726a895c571653f341700aea2c2183203367e6de",
+      "bytes": 1565
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-helper-delivery.json",
+      "sha256": "076c300b9d726d24f18045497c96dd4c3a03d3e863094786c8f99fbb066124ba",
+      "bytes": 9701
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-baseline-gate-01.tap",
+      "sha256": "fab88046bac103e0a91ad1748756a35258d0ca8da4f975d7a569478a20de195f",
+      "bytes": 869
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-gate-01.tap",
+      "sha256": "c9b7c773fdc188e519b0fcb34f0b094c1ee138b10f8b0d9564f63e54801d7b59",
+      "bytes": 1429
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-gate-02.tap",
+      "sha256": "bd7ca4545b888d073fb020e3e5d87dfe434ea6e0cf5a7bc296b8b69c3be18d1d",
+      "bytes": 423
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-detail-02.json",
+      "sha256": "91d9d097e0f5dd9fb975ca8fe28f2c14875163168415995bfe4774fcc03ca038",
+      "bytes": 1023
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-actor-parser-02.json",
+      "sha256": "cf3546ee3b111ab670b8c59a9d25734538f4b08c0ba521d634ea24bda155af26",
+      "bytes": 41021
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-amendment.json",
+      "sha256": "e5b449f60b27a51112be9d2645a8e38037f0ebca1e8d2515a0862ac85be97125",
+      "bytes": 5443
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-gate-01.tap",
+      "sha256": "0e21bcae1cae7ce89c96c2e2aff2168b64422fe9ebf9d81b23f6289a7626519a",
+      "bytes": 876
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-detail-01.json",
+      "sha256": "42177d5327673287543b0659d2bdd1e1d91f121b108c9648ff361e5d00a5cf24",
+      "bytes": 4141
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-actor-amendment.json",
+      "sha256": "5919adfa54a8855adf5ef60ba8249ec50524bd7ebcd98e1805df55414262b068",
+      "bytes": 4177
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-actor-affected.tap",
+      "sha256": "d081c747b916f3922f1b89a0fb51ac9f1b5646ed429e09965a2da2e7e47ff7a8",
+      "bytes": 707
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/evidence/db-auth-actor-affected.json",
+      "sha256": "317ebeae1b898139b315e6a61a794409b409a3179a5376c95eb4f442e52ac8e5",
+      "bytes": 1992
+    }
+  ],
+  "limits": [
+    "This is approval of code and a concrete one-use isolated A119 UI run only. No business, ordinal, native cleanup, screenshot or release acceptance is granted.",
+    "All new gate results reviewed here are offline fake or parser evidence. The reviewer ran no tests, Docker, API, SQL, authentication, port checks or resource operations.",
+    "The frozen original leaf and 18 other inherited stage files are byte-identical to the archive-order base. Historical failed attempts, claims, unknown states and retained resources are not repaired or reclassified by this approval.",
+    "The strict seed baseline applies at MIGRATION_BACKEND_REMOVED. Static same-JAR/config review does not prove zero writes on the second startup; businessRestartNoWriteProven remains false.",
+    "Actor ownership proves durable pre-bootstrap UUID intent, the original COMMIT result and exact two-user/role/grant readback. Session API evidence still cannot independently attest the actor UUID; OWNER_SQL_PIN remains the identity source.",
+    "The PostgreSQL parser validates grammar and extracted predicates, not actual PL/pgSQL semantics, runtime schema state, privileges or real API behavior.",
+    "Explicit positive/negative password checks are one pair on the bound bridge route. Inherited readiness/current-binding checks make additional read-only DB connections; no total-two-connections claim is made.",
+    "Final acceptance requires the original normal/fault UI assertions, eight snapshots and two PNGs, both verified normal logouts, strict client/fence closure, known HTTP/SQL outcomes, exact fixture cleanup and new-resource absence evidence.",
+    "Only new-run resources and matching generated credential files are eligible for cleanup. Existing 12 containers, 15 volumes and 8 networks remain protected. privateArtifactsRetained=true and allPrivateSecretsErased=false remain honest limitations.",
+    "Preflight resource observations are the root-produced public receipt; this reviewer independently checked its source and pins but did not repeat live resource observations. They are a time-specific baseline, not a post-run cleanup proof.",
+    "V20 contents were not displayed or semantically read by the reviewer; its bytes were used only for SHA-256 verification. No actual private files, logs, journals or credentials were read."
+  ],
+  "approvalConditions": [
+    "Use only the exact frozen proposal/run/owner and one-use claim.",
+    "Any source or auxiliary drift invalidates this review.",
+    "Actual outcome and resource cleanup require a separate public-evidence review."
+  ]
+}

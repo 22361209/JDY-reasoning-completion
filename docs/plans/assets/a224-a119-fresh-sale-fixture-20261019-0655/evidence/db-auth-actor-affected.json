@@ -1,0 +1,87 @@
+{
+  "kind": "ACTOR_OWNERSHIP_BRIDGE_AUTH_AFFECTED_GATE",
+  "realPrivateReads": 0,
+  "realResourceCommands": 0,
+  "realSqlExecutions": 0,
+  "existingCryptoImplementationRetested": false,
+  "cases": [
+    {
+      "name": "durable-intent-commit-readback",
+      "baselineSql": 3,
+      "actorReadbackSql": 1,
+      "uuidCount": 2,
+      "credentialPublished": false,
+      "secondBootstrapRefused": true
+    },
+    {
+      "name": "duplicate-uuid",
+      "rejected": true,
+      "stage": "BEGIN_SCOPE"
+    },
+    {
+      "name": "foreign-run",
+      "rejected": true,
+      "stage": "BEGIN_SCOPE"
+    },
+    {
+      "name": "extra-field",
+      "rejected": true,
+      "stage": "BEGIN_SCOPE"
+    },
+    {
+      "name": "getter",
+      "rejected": true,
+      "stage": "BEGIN_SCOPE"
+    },
+    {
+      "name": "unknown-user",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "missing-actor",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "row-drift",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "extra-role",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "grant-drift",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "extra-output",
+      "rejected": true,
+      "stage": "READBACK"
+    },
+    {
+      "name": "commit-terminal-capability-and-unknown",
+      "rejected": true,
+      "getterReads": 0
+    },
+    {
+      "name": "actor-ownership-intent.json-cancel",
+      "rejected": true
+    },
+    {
+      "name": "actor-ownership-committed.json-cancel",
+      "rejected": true
+    },
+    {
+      "name": "committed-publication-binding-drift",
+      "rejected": true
+    }
+  ],
+  "moduleSha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+  "baselineModuleSha256": "2912bc710c34efc1894549405e161a5d6ca502a2ae4e65d90ae0dc6167cfea41",
+  "testSha256": "9ea77628890256637446be7cb25f4e974e142440b7b59da2904d7b1391ebc349"
+}
