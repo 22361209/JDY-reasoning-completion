@@ -1,0 +1,69 @@
+{
+  "kind": "STATIC_RESOURCE_INVENTORY_FINAL",
+  "baseline": "05f87f6f3bac6d91d6f3fb4186606aa06955c03c",
+  "all172Rows": 172,
+  "status": "RESOURCE_CEILING_UNRESOLVED_NO_EXECUTION_AUTHORITY",
+  "knownIdentityEntries": 43,
+  "knownAddedIdentityCumulativeSubtotal": 185,
+  "knownAddedTenantCumulativeSubtotal": 63,
+  "knownAddedDatabaseCumulativeSubtotal": 19,
+  "knownLargestNewIdentityPeak": 52,
+  "baseSeedIdentitiesPerFreshMigratedDatabase": 3,
+  "baseSeedRoles": [
+    "ADMIN",
+    "WAREHOUSE",
+    "FINANCE"
+  ],
+  "suiteAdmin": 1,
+  "suiteAdminCleanup": "intentional disabled reusable tombstone until whole owned environment is disposed",
+  "critical": {
+    "A135": "52 new users,6 backend launches peak1,6 owned Redis prefixes,1 dummy TCP listener; key/byte bounds unresolved",
+    "A220": "8 new users,6 roles,1 new tenant; reuses6roleActors across4domains; password confirmation auto-fill must be manual-gated",
+    "A141": "8 cumulative users peak7,2 cumulative tenants peak1; fault-first cleanup then main",
+    "knownDatabaseSubtotal": "19 across11source-known entries includingA1190newDB. Still excludes suite base and unknown remaining161entries; not a full cap.",
+    "permissionScope": "system ADMIN broader than previousbusiness-onlyADMIN; existing WAREHOUSE permissions are temporarily modified byA54",
+    "A119": "Selected8 Java classes/34 tests: normal cumulative37identity44tenant46schema0DB. Conditional clean serial peaks1/2/2 are not installed hard limits; failed cleanup conservative occupancy37/44/46."
+  },
+  "unresolved": [
+    "Seed+child/Maven transitive cumulative identities and tenant/schema/backup counts",
+    "Simultaneous and cumulative backend/Java/Chromium process and port totals",
+    "Redis keys, DB rows, screenshot/download/attachment bytes and recovery journal bounds",
+    "Hardcoded target/container/Java25432 ownership integration",
+    "Human password actions wider than change/reset; no collecting or submitting password"
+  ],
+  "execution": {
+    "testsRun": 0,
+    "serviceCalls": 0,
+    "credentialsCreated": 0,
+    "businessWrites": 0,
+    "mainFilesModified": 0
+  },
+  "continuationCorrection": {
+    "a119JavaSourceEvidenceIncludedInRawMatrix": true,
+    "sourceBoundNormalCountsOnly": true,
+    "currentResourceSourceMatrixSha256": "7ba6cb7efd3dc867ed7f504c88b73f226ecb56476d9130f5c246b1ed52649679",
+    "allRuntimeHardLimitsEnforced": false,
+    "knownIdentityEntries": 43,
+    "unknownIdentityEntries": 129,
+    "knownDatabaseEntries": 11,
+    "unknownDatabaseEntries": 161
+  },
+  "originalStaticAuditDeliverables": {
+    "resource-matrix-172.json": {
+      "sha256": "d66d7cdc4ffbfd40aaa96719829595e22c23604f4dba324218ee6bc969a7bd86",
+      "bytes": 1940933
+    },
+    "resource-matrix-172.csv": {
+      "sha256": "376d6abf511544079730b7961fef786d375aee38f397a4e2b1d7476604563255",
+      "bytes": 728587
+    },
+    "resource-matrix-audit.py": {
+      "sha256": "3e89c3ba403246e4501b60743b88397271206c1f02beb7c18e570c40a5b319e1",
+      "bytes": 28074
+    },
+    "resource-matrix-offline-verification.json": {
+      "sha256": "e981a2379efbfeb347280e8b1e566521024acc14c86be97c0f5eedba04134767",
+      "bytes": 240
+    }
+  }
+}

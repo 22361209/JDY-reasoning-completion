@@ -1,0 +1,203 @@
+import { createHash } from "node:crypto";
+import { closeSync, constants, fstatSync, openSync, readFileSync, readSync } from "node:fs";
+import path from "node:path";
+import { parseRegressionScriptSelection, selectRegressionScripts } from "./regression-script-selection.mjs";
+
+export const preparationMatrixPath = "docs/plans/assets/A224-full-preparation-20261010/matrix-172.json";
+export const preparationMatrixSha256 = "b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471";
+const executionFlags = new Set(["--continue", "--continue-on-failure", "--list", "--help", "-h"]);
+const protectedPorts = new Set([5432, 6379, 8080, 5173, 25432]);
+const protectedContainers = new Set(["jdy-erp-postgres", "jdy-erp-redis"]);
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+function reject(code) {
+  const error = new Error(code);
+  error.code = code;
+  throw error;
+}
+function expect(value, code) { if (!value) reject(code); }
+function readPublicJson(file) {
+  let descriptor;
+  try { descriptor = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
+  catch { reject("PREPARATION_FILE_UNREADABLE"); }
+  try {
+    const before = fstatSync(descriptor);
+    expect(before.isFile(), "PREPARATION_FILE_NOT_REGULAR");
+    expect(before.size <= 8 * 1024 * 1024, "PREPARATION_JSON_TOO_LARGE");
+    const buffer = Buffer.alloc(before.size + 1);
+    let length = 0;
+    while (length < buffer.length) {
+      const count = readSync(descriptor, buffer, length, buffer.length - length, length);
+      if (count === 0) break;
+      length += count;
+    }
+    const after = fstatSync(descriptor);
+    expect(length === before.size && after.size === before.size
+      && after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs,
+      "PREPARATION_FILE_CHANGED");
+    const bytes = buffer.subarray(0, length);
+    try { return { value: JSON.parse(bytes.toString("utf8")), bytes }; }
+    catch { reject("PREPARATION_JSON_INVALID"); }
+  } finally { closeSync(descriptor); }
+}
+
+// This parser does not import execution helpers, open a target or create a lock.
+export function parseFullPreparationArguments(rawArgs) {
+  let prepareOnly = false;
+  let targetProposalFile = null;
+  const remainingArgs = [];
+  for (let i = 0; i < rawArgs.length; i += 1) {
+    const arg = rawArgs[i];
+    if (arg === "--prepare-only") {
+      expect(!prepareOnly, "PREPARATION_DUPLICATE_FLAG");
+      prepareOnly = true;
+    } else if (arg === "--target") {
+      expect(targetProposalFile === null, "PREPARATION_DUPLICATE_TARGET");
+      const file = rawArgs[++i];
+      expect(file && !file.startsWith("-"), "PREPARATION_TARGET_FILE_REQUIRED");
+      targetProposalFile = file;
+    } else if (arg === "--only") {
+      const script = rawArgs[++i];
+      expect(script && /^scripts\/[a-zA-Z0-9_/-]+\.mjs$/.test(script), "PREPARATION_SCRIPT_REQUIRED");
+      remainingArgs.push(arg, script);
+    } else {
+      expect(!arg.startsWith("-") || executionFlags.has(arg), "PREPARATION_UNKNOWN_FLAG");
+      remainingArgs.push(arg);
+    }
+  }
+  const { onlyScripts, remainingArgs: tierArgs } = parseRegressionScriptSelection(remainingArgs);
+  const positional = tierArgs.filter((arg) => !arg.startsWith("-"));
+  expect(positional.length <= 1, "PREPARATION_MULTIPLE_TIERS");
+  const requestedTier = positional[0] ?? "smoke";
+  const tier = requestedTier.endsWith(":continue") ? requestedTier.slice(0, -9) : requestedTier;
+  expect(tier === "smoke" || tier === "full" || /^area:[a-z0-9_-]+$/.test(tier), "PREPARATION_UNKNOWN_TIER");
+  return { prepareOnly, targetProposalFile, remainingArgs, onlyScripts, requestedTier, tier,
+    readOnlyListing: tierArgs.some((arg) => ["--help", "-h", "--list"].includes(arg)) };
+}
+
+export function loadFullPreparationMatrix(rootDir) {
+  const manifestFile = path.join(rootDir, "config/regression-manifest.json");
+  const { value: manifest, bytes } = readPublicJson(manifestFile);
+  const { value: matrix, bytes: matrixBytes } = readPublicJson(path.join(rootDir, preparationMatrixPath));
+  expect(sha(matrixBytes) === preparationMatrixSha256, "PREPARATION_MATRIX_DIGEST_CHANGED");
+  expect(matrix.schemaVersion === 1 && matrix.preparationOnly === true && matrix.fullExecutionAllowed === false,
+    "PREPARATION_MATRIX_NOT_OFFLINE");
+  expect(Array.isArray(manifest.full) && manifest.full.length === 172 && new Set(manifest.full).size === 172,
+    "PREPARATION_MANIFEST_CHANGED");
+  expect(matrix.manifestSha256 === sha(bytes), "PREPARATION_MANIFEST_DIGEST_CHANGED");
+  expect(Array.isArray(matrix.entries) && matrix.entries.length === manifest.full.length,
+    "PREPARATION_MATRIX_INCOMPLETE");
+  for (let i = 0; i < manifest.full.length; i += 1) {
+    const entry = matrix.entries[i];
+    const script = manifest.full[i];
+    expect(/^scripts\/[a-zA-Z0-9_/-]+\.mjs$/.test(script) && !script.includes(".."), "PREPARATION_SCRIPT_PATH_INVALID");
+    expect(entry.script === script && typeof entry.manualStopRequired === "boolean" && entry.resources,
+      "PREPARATION_MATRIX_ORDER_OR_CLASSIFICATION_CHANGED");
+    expect(entry.sourceSha256 === sha(readFileSync(path.join(rootDir, script))),
+      "PREPARATION_SOURCE_DIGEST_CHANGED");
+  }
+  const adapter = matrix.manualPageAdapter;
+  expect(adapter?.leafImplemented === true && adapter.originalScriptsIntegrated === 0
+    && adapter.realBrowserVerified === false && adapter.runtimeAuthorizationProvenByAdapter === false,
+    "PREPARATION_MANUAL_ADAPTER_SCOPE_CHANGED");
+  expect(adapter.modulePath === "scripts/helpers/regression-manual-password-step.mjs"
+    && adapter.mappingPath === "docs/plans/assets/A224-full-preparation-20261010/manual-continuation-map.json",
+    "PREPARATION_MANUAL_ADAPTER_PATH_CHANGED");
+  expect(sha(readFileSync(path.join(rootDir, adapter.modulePath))) === adapter.moduleSha256
+    && sha(readFileSync(path.join(rootDir, adapter.mappingPath))) === adapter.mappingSha256,
+    "PREPARATION_MANUAL_ADAPTER_DIGEST_CHANGED");
+  return { manifest, matrix };
+}
+
+export function selectFullPreparation(loaded, parsed) {
+  const available = parsed.tier === "full" ? loaded.manifest.full
+    : parsed.tier === "smoke" ? loaded.manifest.smoke
+    : loaded.manifest.areas[parsed.tier.slice(5)];
+  expect(Array.isArray(available), "PREPARATION_UNKNOWN_AREA");
+  const scripts = selectRegressionScripts(available, parsed.onlyScripts, parsed.tier);
+  expect(scripts.every((script) => loaded.manifest.full.includes(script)), "PREPARATION_UNCLASSIFIED_SCRIPT");
+  const byScript = new Map(loaded.matrix.entries.map((entry) => [entry.script, entry]));
+  return scripts.map((script) => byScript.get(script));
+}
+
+function rejectSecretFields(value) {
+  if (!value || typeof value !== "object") return;
+  for (const [key, item] of Object.entries(value)) {
+    expect(!/password|secret|token|cookie|authorization|credential|private.?key/i.test(key), "PREPARATION_SECRET_FIELD_REFUSED");
+    rejectSecretFields(item);
+  }
+}
+function exactKeys(value, allowed) {
+  expect(value && typeof value === "object" && !Array.isArray(value), "PREPARATION_PROPOSAL_SHAPE_INVALID");
+  expect(Object.keys(value).every((key) => allowed.includes(key)) && allowed.every((key) => Object.hasOwn(value, key)),
+    "PREPARATION_PROPOSAL_FIELDS_INVALID");
+}
+function loopbackOrigin(value) {
+  let url;
+  try { url = new URL(value); } catch { reject("PREPARATION_ORIGIN_INVALID"); }
+  expect(url.protocol === "http:" && url.hostname === "127.0.0.1" && !url.username && !url.password
+    && url.pathname === "/" && !url.search && !url.hash, "PREPARATION_ORIGIN_INVALID");
+  const port = Number(url.port);
+  expect(Number.isInteger(port) && port >= 1024 && port <= 65535 && !protectedPorts.has(port), "PREPARATION_PROTECTED_ORIGIN_REFUSED");
+  expect(value === url.origin, "PREPARATION_ORIGIN_NOT_CANONICAL");
+  return { origin: url.origin, port };
+}
+
+// A proposal is an explicit public plan, NEVER a runtime ownership capability.
+export function inspectExclusiveTargetProposal(proposal, expectedBaseline) {
+  rejectSecretFields(proposal);
+  exactKeys(proposal, ["schemaVersion", "kind", "baseline", "apiOrigin", "frontendOrigin", "postgres", "redis", "networkName", "runtimeOwnershipVerified"]);
+  expect(proposal.schemaVersion === 1 && proposal.kind === "exclusive-regression-target-proposal"
+    && proposal.baseline === expectedBaseline && proposal.runtimeOwnershipVerified === false,
+    "PREPARATION_PROPOSAL_IDENTITY_INVALID");
+  const api = loopbackOrigin(proposal.apiOrigin);
+  const frontend = loopbackOrigin(proposal.frontendOrigin);
+  exactKeys(proposal.postgres, ["containerName", "image", "hostPort", "user", "database"]);
+  exactKeys(proposal.redis, ["containerName", "image", "hostPort", "database"]);
+  const names = [proposal.postgres.containerName, proposal.redis.containerName];
+  expect(names.every((name) => /^jdy-a224-full-[A-Za-z0-9_-]+$/.test(name) && !protectedContainers.has(name))
+    && names[0] !== names[1] && /^jdy-a224-full-[A-Za-z0-9_-]+$/.test(proposal.networkName),
+    "PREPARATION_PROTECTED_RESOURCE_REFUSED");
+  expect(proposal.postgres.image === "postgres:16" && proposal.redis.image === "redis:7", "PREPARATION_IMAGE_INVALID");
+  expect(/^[a-z][a-z0-9_]{0,62}$/.test(proposal.postgres.user) && /^[a-z][a-z0-9_]{0,62}$/.test(proposal.postgres.database),
+    "PREPARATION_DATABASE_IDENTIFIER_INVALID");
+  expect(Number.isInteger(proposal.redis.database) && proposal.redis.database >= 0 && proposal.redis.database <= 15,
+    "PREPARATION_REDIS_DATABASE_INVALID");
+  const ports = [api.port, frontend.port, proposal.postgres.hostPort, proposal.redis.hostPort];
+  expect(ports.every((port) => Number.isInteger(port) && port >= 1024 && port <= 65535 && !protectedPorts.has(port))
+    && new Set(ports).size === 4, "PREPARATION_PORTS_INVALID");
+  return { ...proposal, runtimeOwnershipVerified: false, readyToExecute: false,
+    note: "Public proposal validation does not inspect or prove any running resource. No target is rebound." };
+}
+
+export function readExclusiveTargetProposal(file, baseline) {
+  const { value } = readPublicJson(file);
+  return inspectExclusiveTargetProposal(value, baseline);
+}
+
+export function fullPreparationReport(loaded, parsed, entries, proposal = null) {
+  return {
+    mode: "prepare-only", status: "PREPARATION_PARTIAL_EXECUTION_BLOCKED",
+    baseline: loaded.matrix.baseline, manifestSha256: loaded.matrix.manifestSha256,
+    manifestCount: loaded.manifest.full.length, tier: parsed.tier,
+    selectionMode: parsed.onlyScripts.length ? "selected" : "tier",
+    selectedCount: entries.length,
+    manualScripts: entries.filter((entry) => entry.manualStopRequired).map((entry) => entry.script),
+    runtimeOwnershipVerified: false, targetBindingImplemented: false,
+    resourceUpperBoundsVerified: false, readyToExecute: false,
+    manualPageAdapter: loaded.matrix.manualPageAdapter,
+    servicesContacted: 0, credentialsCreated: 0, resourcesCreated: 0, testsExecuted: 0,
+    proposal, matrixPath: preparationMatrixPath,
+    requiredBeforeExecution: loaded.matrix.remainingGaps,
+    scripts: entries.map((entry) => ({ script: entry.script, sourceSha256: entry.sourceSha256,
+      manualStopRequired: entry.manualStopRequired, manualActions: entry.password.passwordActions,
+      resourceState: "STATIC_INVENTORY_NOT_AN_APPROVED_CEILING", notAnExecutionPass: true }))
+  };
+}
+
+// No acknowledgement/timeout/skip option can resume an automatic password script.
+// The original script body remains unchanged and is never represented as PASS.
+export function assertFullPreparationExecutionBoundary(parsed, entries) {
+  if (parsed.prepareOnly || parsed.readOnlyListing) return;
+  if (entries.some((entry) => entry.manualStopRequired)) reject("REGRESSION_MANUAL_PASSWORD_REQUIRED");
+  if (parsed.tier === "full" || parsed.targetProposalFile) reject("REGRESSION_EXCLUSIVE_TARGET_BINDING_NOT_READY");
+}

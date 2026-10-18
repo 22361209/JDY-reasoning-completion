@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "exclusive-regression-target-proposal",
+  "baseline": "05f87f6f3bac6d91d6f3fb4186606aa06955c03c",
+  "apiOrigin": "http://127.0.0.1:18244",
+  "frontendOrigin": "http://127.0.0.1:15244",
+  "postgres": {
+    "containerName": "jdy-a224-full-TBD-pg",
+    "image": "postgres:16",
+    "hostPort": 54244,
+    "user": "jdy",
+    "database": "jdy_erp"
+  },
+  "redis": {
+    "containerName": "jdy-a224-full-TBD-redis",
+    "image": "redis:7",
+    "hostPort": 63244,
+    "database": 0
+  },
+  "networkName": "jdy-a224-full-TBD-network",
+  "runtimeOwnershipVerified": false
+}

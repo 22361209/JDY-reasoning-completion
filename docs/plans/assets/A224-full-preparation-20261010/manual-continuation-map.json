@@ -1,0 +1,1198 @@
+{
+  "status": "OFFLINE_CANDIDATE_ONLY_NOT_RUNTIME_BOUND",
+  "authorizationEstablished": false,
+  "fullExecutionAllowed": false,
+  "originalScriptsExecuted": 0,
+  "files": [
+    "scripts/helpers/regression-manual-password-step.mjs",
+    "scripts/regression-manual-password-step-contract.mjs",
+    "docs/plans/assets/A224-full-preparation-20261010/manual-continuation-map.json"
+  ],
+  "candidateInterface": "awaitManualPasswordStep(page,{trustedDriver,stepId,kind,actor,target?,document?,expectedHttpStatus,publicMessage?,timeoutMs,onReady,waitForHumanCompletion})",
+  "trustedDriverPort": {
+    "publicBindingFields": [
+      "runId",
+      "frontendOrigin",
+      "responseOrigin"
+    ],
+    "requiredMethod": "assertBoundPage(page,publicScope): Promise<void>",
+    "notAnAuthority": "The method is an unenforced external implementation dependency; a function stub or edited JSON does not prove a live owned target or give runtime approval. Adapter rejects JSON authorization flags/boolean guard result and never claims binding proof.",
+    "mustEnforceBeforeRuntime": [
+      "Explicit user runtime/environment/identity authorization",
+      "Owned target source/ports/server identity binding and existing secret capability origins",
+      "Owned actor ordinary-target/bill/account-set proof without secret/password or raw cookie/hash reads",
+      "Session fencing and precise nonsecret generation/invariant proof",
+      "Fresh explicit human completion signal from reviewed local UI/terminal controller; callback is not a credential or authorization channel"
+    ]
+  },
+  "initialVsSubsequentLogin": {
+    "initial": "Existing passwords are not assumed random. Future approved initial runtime generation may use existing local initial-credential capability only after target and ownership binding; this leaf adapter implements no automatic initial login. initial-login is human-only and separately labelled.",
+    "afterMutation": "Every successful/failed old-password or newly chosen password login is human-only. No password parameter, fill, inputValue, postData, cookie, header, storage, hash-oracle or secret comparison in this adapter."
+  },
+  "evidenceContract": {
+    "complete": "Before ready, the expected final public message/status must not already match. Then a same-step completedBy=user record, exactly one matching request started after ready, its same-object response with expected method/path/status and finished()==null, expected fixed public text/state, and repeated trusted-driver enforcement are all required. Real human provenance/runtime ownership still require a reviewed driver; the adapter proves neither.",
+    "result": "MANUAL_OBSERVATION_COMPLETE, userCompletionRecordMatched=true, humanActorProvenByAdapter=false, originalScriptPass=false, fullPass=false, runtimeAuthorizationProvenByAdapter=false",
+    "timeout": "Fails and removes observer; no timeout ACK, fallback, skipped-as-pass or late-ACK continuation.",
+    "blockedKinds": [
+      "document-void-rejected (public error surface not bound)",
+      "weak-password UI-only validation with no HTTP",
+      "role-denied reset/void API with absent/disabled normal UI",
+      "legacy sales-outs void exact endpoint and body-less missing-confirmation API",
+      "own-change-rejected status401/403/409 (only400 dialog surface implemented; real401 clears session to login)"
+    ],
+    "requestBinding": "Only request.url()/request.method() metadata are examined. Admitted requests are held transiently in a WeakSet; result contains no request objects, bodies, headers, cookie or query.",
+    "publicTextWait": "Ready fails with MANUAL_PUBLIC_STATE_STALE if a fixed visible public label already contains the expected final message/status. No automatic refresh or clear is performed; the future trusted driver must establish a fresh surface. After response.finished(), wait for expected fixed public text (exact for identity/VOID)."
+  },
+  "reusePriorDriver": {
+    "path": "a210-remaining-20261009-01/a196-manual/observer.mjs",
+    "reuse": "Limited UI navigation and method/path/status observation only.",
+    "mustNotImportUnchanged": [
+      "Top-level resources-created/identities-created file loading and browser launch",
+      "runtime.py observe DB/hash provenance and automatic logout/cleanup",
+      "Response-only auto-resume with timeout0 and no explicit completion ACK",
+      "Hardcoded old BLD-TEST/ports or source paths"
+    ]
+  },
+  "knownIntegrationMinimum": {
+    "originalScriptFiles": 18,
+    "newSharedAdapterFiles": 1,
+    "runnerFiles": 1,
+    "knownMinimumSourceFiles": 20,
+    "notExactTotal": "Trusted-driver/target/identity/session enforcement ports and UI-only or inaccessible API cases remain unimplemented; no finite complete integration count established.",
+    "runnerEvidence": {
+      "path": "scripts/run-regression-tier.mjs",
+      "lines": [
+        514,
+        537
+      ],
+      "change": "Keep whole-suite/prelaunch manual fail-closed gate. Future selected manual driver must be a distinct execution/evidence category; do not launch unchanged blocked originals."
+    },
+    "minimumStaticBoundaryRewriteRegions": 43,
+    "noExistingSafetyGuardRelaxation": true,
+    "appliesTo": "Resuming all18 original sources through real manual checkpoints; using a separate limited selected driver does not require changing all originals and cannot cover or pass those originals."
+  },
+  "sourceReviewCorrections": [
+    {
+      "script": "scripts/a60-password-session-regression.mjs",
+      "lines": [
+        62,
+        63,
+        64,
+        65,
+        66
+      ],
+      "finding": "Matrix passwordActions omitted weak-password reset API400. It remains inside already blocked A60; correction does not reduce18."
+    },
+    {
+      "script": "scripts/a126-sales-daily-usability-regression.mjs",
+      "lines": [
+        724,
+        725,
+        726,
+        727,
+        728,
+        729,
+        730
+      ],
+      "finding": "Separate missing-body confirmation failure and legacy sales-outs endpoint success; new unified UI does not prove exact old API endpoint."
+    },
+    {
+      "script": "scripts/a77-notification-provider-settings-regression.mjs",
+      "lines": [
+        54,
+        56,
+        57
+      ],
+      "finding": "Provider webhook secret is itself password input; stop at54 before any secret input, in addition to current-password confirmation at56."
+    }
+  ],
+  "publicSourceEvidence": [
+    {
+      "path": "frontend/src/modules/system/user/UserManagementPage.vue",
+      "lines": [
+        15,
+        18,
+        19,
+        23,
+        24,
+        25
+      ],
+      "meaning": "Public user list role label and selected summary displayName/username support reset target verification; no inputValue required."
+    },
+    {
+      "path": "frontend/src/modules/system/auth/useAuthForms.ts",
+      "lines": [
+        148,
+        149,
+        150,
+        152,
+        153,
+        154
+      ],
+      "meaning": "Weakness and mismatched confirmation return before HTTP. AnHTTP-status adapter cannot prove these UI-only negatives."
+    },
+    {
+      "path": "frontend/src/components/DocumentCommandHeader.vue",
+      "lines": [
+        8
+      ],
+      "meaning": "Public document-status header supports positive VOID projection."
+    },
+    {
+      "path": "frontend/src/modules/shell/useShellSession.ts",
+      "lines": [
+        32,
+        263
+      ],
+      "meaning": "Independent static review confirmed /api/system/password is not public and401 clears local session; own-change-rejected400 is the only implemented dialog refusal surface."
+    }
+  ],
+  "offlineValidation": {
+    "command": "node --test scripts/regression-manual-password-step-contract.mjs",
+    "firstRunPass": 37,
+    "firstRunFail": 0,
+    "realBrowsersStarted": 0,
+    "networkRequests": 0,
+    "resourcesCreated": 0,
+    "accountsCreated": 0,
+    "fullRuns": 0,
+    "commits": 0,
+    "coverage": [
+      "metadata-only proxy refuses secret/body/cookie methods",
+      "success",
+      "wrong status/public state/duplicate",
+      "timeout/noACK/lateACK",
+      "wrong target/ADMIN/selfreset",
+      "formal or remote origin",
+      "initial and post-mutation human login",
+      "own change/security/provider/positive void",
+      "rejectedHTTP200/401/403/409 refused before effects",
+      "delayed isVisible cannot click after timeout",
+      "pre-ready pending request response ignored",
+      "same admitted request duplicate response rejected",
+      "response.finished transport error/late completion timeout",
+      "expected public message/status delayed after HTTP completion",
+      "pre-existing same reset success and same400 rejection fail before ready",
+      "delayed freshness visibility cannot continue after timeout"
+    ],
+    "finalRunPass": 60,
+    "finalRunFail": 0,
+    "firstRunNote": "37 and44 contract runs passed before independent review. Reviewed57 fixes passed but still lacked same-message freshness guard; 44/57 are historical, not final acceptance. First60-contract run passed; no modified failing contract run exists.",
+    "acceptedHttpHost": "127.0.0.1 only",
+    "rejectedReservedPorts": [
+      8080,
+      5173,
+      5432,
+      6379,
+      25432
+    ],
+    "historicalCandidateReceipts": [
+      {
+        "revision": "v1-before-independent-review-corrections",
+        "status": "OFFLINE_CONTRACT_PASS_WITH_REVIEW_LIMITS",
+        "pass": 44,
+        "fail": 0,
+        "executedCommand": "node --test manual-password-adapter.test.mjs",
+        "moduleSha256": "43283eb118939cfa464b2854adf76009ccca5bb0db5fedeed6b32b61fcd2fb51",
+        "contractSha256": "9a647057a707ae92b51bb0f9078f85ca1d14a3405ed66648947c934e1ee28e80",
+        "independentReviewFindings": [
+          "rejected own-change accepted expectedHTTP200",
+          "old timeout budget reused after delayed isVisible",
+          "response was not bound to a request that started after ready",
+          "response.finished and awaited public text absent"
+        ]
+      },
+      {
+        "revision": "v2-before-M4-same-message-freshness-guard",
+        "status": "OFFLINE_CONTRACT_PASS_WITH_M4_RESIDUAL",
+        "pass": 57,
+        "fail": 0,
+        "executedCommand": "node --test manual-password-adapter.test.mjs",
+        "moduleSha256": "e1549a8900bd3a9209649a6c0eb5ba3dff1ac14f6e551bbe3c422c59818867de",
+        "contractSha256": "1f97035a3733eb599e3613429448cda05862baa48327fefc6c7e30cd70ee8525",
+        "remainingReviewFinding": "Pre-existing identical success message could satisfy public-text filter before frontend applies this new response."
+      }
+    ],
+    "currentRevision": "v3-M1-M5-corrections-with-fresh-surface-guard",
+    "currentSourceDigests": {
+      "scripts/helpers/regression-manual-password-step.mjs": "8a6aa1290d4bc0f4760cff9685ffa43089d146c9c4fe914001418213b90b9f1e",
+      "scripts/regression-manual-password-step-contract.mjs": "3d4ff9940d3b33b1ae929fdf9c5c7b52c42abcd259883e23360aa9b699a577f5"
+    }
+  },
+  "entries": [
+    {
+      "script": "scripts/a58-user-management-regression.mjs",
+      "sourceSha256": "b2d545cdb828f8b1cc2f5efe48a3343f0eac5edf4ddf644f83c130c2958bbc02",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 2,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 2,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 258,
+          "lastLine": 263,
+          "requiredChange": "admin-reset: after public selected user at256; replace fill/click/body receipt"
+        },
+        {
+          "firstLine": 270,
+          "lastLine": 275,
+          "requiredChange": "post-mutation-login: all reset-password login is human"
+        },
+        {
+          "firstLine": 69,
+          "lastLine": 79,
+          "requiredChange": "remove password request-body classification"
+        },
+        {
+          "firstLine": 113,
+          "lastLine": 136,
+          "requiredChange": "replace body/password receipt and cookie observation"
+        },
+        {
+          "firstLine": 144,
+          "lastLine": 177,
+          "requiredChange": "replace login body/password/cookie matcher with metadata and reviewed public identity"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "admin-reset",
+        "post-mutation-login"
+      ],
+      "remainingExactAssertions": "Old fixture recovery/ownership currently depends on raw session/password state; trusted-driver migration required.",
+      "matrixActionLines": [
+        {
+          "kind": "ADMIN_PASSWORD_RESET",
+          "lines": [
+            79,
+            258,
+            260,
+            262
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a60-password-session-regression.mjs",
+      "sourceSha256": "1e731f231156b71e2598082aebb445eaec56121c72370ebe0a7a7f80a8402d38",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 5,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 5,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 62,
+          "lastLine": 66,
+          "requiredChange": "weak admin reset API400 before request creation; absent from old passwordActions matrix"
+        },
+        {
+          "firstLine": 73,
+          "lastLine": 76,
+          "requiredChange": "weak own-password UI input and submit"
+        },
+        {
+          "firstLine": 78,
+          "lastLine": 82,
+          "requiredChange": "valid own-password UI input and submit"
+        },
+        {
+          "firstLine": 85,
+          "lastLine": 89,
+          "requiredChange": "manual rejected old-password login"
+        },
+        {
+          "firstLine": 91,
+          "lastLine": 91,
+          "requiredChange": "manual successful new-password login"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "admin-reset",
+        "own-change",
+        "rejected-login",
+        "post-mutation-login"
+      ],
+      "remainingExactAssertions": "Weak reset API400 is blocked by frontend reset strength validation; own-change weak UI produces no HTTP. Both exact original assertions remain NOT_EXECUTED by this HTTP adapter.",
+      "matrixActionLines": [
+        {
+          "kind": "OWN_PASSWORD_CHANGE",
+          "lines": [
+            73,
+            74,
+            75,
+            76,
+            78,
+            79,
+            82
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a65-password-reset-request-regression.mjs",
+      "sourceSha256": "225fd220bc59678b3088a4f2fdbe11e58473215fc2bf61537027555d33e78a6b",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 2,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 2,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 82,
+          "lastLine": 85,
+          "requiredChange": "select reset request, verify public selected identity, stop before managed-user-password fill"
+        },
+        {
+          "firstLine": 109,
+          "lastLine": 112,
+          "requiredChange": "reset-password login entirely human"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "admin-reset",
+        "post-mutation-login"
+      ],
+      "remainingExactAssertions": "Pending-reset request completion, audit and notifications require separately preserved nonsecret assertions.",
+      "matrixActionLines": [
+        {
+          "kind": "ADMIN_PASSWORD_RESET",
+          "lines": [
+            84,
+            85
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a69-security-settings-policy-regression.mjs",
+      "sourceSha256": "855cc3c71d69f9849a2c158ff28a6d35b90c751d9ab1646013c64d6c4ab08ab4",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 1,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 2,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 46,
+          "lastLine": 59,
+          "requiredChange": "savePolicy helper: stop before current-password fill at56 and save click at59"
+        },
+        {
+          "firstLine": 73,
+          "lastLine": 73,
+          "requiredChange": "first policy save"
+        },
+        {
+          "firstLine": 106,
+          "lastLine": 106,
+          "requiredChange": "second policy save"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "security-confirm"
+      ],
+      "remainingExactAssertions": "One helper replacement, two runtime manual confirmations; policy/session public assertions require exact existing assertion adapter.",
+      "matrixActionLines": [
+        {
+          "kind": "SECURITY_SETTINGS_PASSWORD_CONFIRMATION",
+          "lines": [
+            56,
+            58,
+            59
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a70-session-timeout-settings-regression.mjs",
+      "sourceSha256": "4ea61b450e61c19b3b7534179bbf881ba5d95564ad59c6e9167ec870038e649f",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 1,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 2,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 43,
+          "lastLine": 59,
+          "requiredChange": "saveTimeout helper: retain nonsecret minutes setup, stop before password fill52/save55"
+        },
+        {
+          "firstLine": 89,
+          "lastLine": 89,
+          "requiredChange": "7 minute save"
+        },
+        {
+          "firstLine": 102,
+          "lastLine": 102,
+          "requiredChange": "30 minute restore save"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "security-confirm"
+      ],
+      "remainingExactAssertions": "One helper replacement, two manual confirmations; timeout/session public policy assertions do not follow solely fromHTTP200.",
+      "matrixActionLines": [
+        {
+          "kind": "SECURITY_SETTINGS_PASSWORD_CONFIRMATION",
+          "lines": [
+            52,
+            54,
+            55
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a71-password-policy-settings-regression.mjs",
+      "sourceSha256": "989e2c2c5798ca40cae31cfae675931668f69c7a32caf36b4013d30f65bd4dc8",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 5,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 6,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 75,
+          "lastLine": 90,
+          "requiredChange": "savePasswordPolicy: stop before password confirmation81/save84; invoked120 and162"
+        },
+        {
+          "firstLine": 135,
+          "lastLine": 140,
+          "requiredChange": "API weak-password400 before body creation"
+        },
+        {
+          "firstLine": 144,
+          "lastLine": 148,
+          "requiredChange": "weak UI-password validation input/submit"
+        },
+        {
+          "firstLine": 153,
+          "lastLine": 157,
+          "requiredChange": "valid password input/submit"
+        },
+        {
+          "firstLine": 159,
+          "lastLine": 159,
+          "requiredChange": "human new-password login"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "security-confirm",
+        "own-change",
+        "post-mutation-login"
+      ],
+      "remainingExactAssertions": "Two policy saves, API weak negative, UI weak negative, successful change and relogin are six distinct steps. UI weakness prevalidation does not emit HTTP; backend weak-password API exact negative stays NOT_EXECUTED.",
+      "matrixActionLines": [
+        {
+          "kind": "OWN_PASSWORD_CHANGE_AND_POLICY_NEGATIVES",
+          "lines": [
+            135,
+            136,
+            137,
+            144,
+            145,
+            146,
+            147,
+            153,
+            154,
+            157
+          ]
+        },
+        {
+          "kind": "SECURITY_SETTINGS_PASSWORD_CONFIRMATION",
+          "lines": [
+            81,
+            83,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a72-security-settings-password-confirm-regression.mjs",
+      "sourceSha256": "c3380c700f7936d36d87c1cf04e1c5d124ce845aef523300da550c325dc709c6",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 1,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 3,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 42,
+          "lastLine": 61,
+          "requiredChange": "savePolicyWithPassword: stop before either fill branch51/53 and save57"
+        },
+        {
+          "firstLine": 83,
+          "lastLine": 84,
+          "requiredChange": "conditional initial restore confirmation"
+        },
+        {
+          "firstLine": 87,
+          "lastLine": 89,
+          "requiredChange": "wrong-current-password confirmation400"
+        },
+        {
+          "firstLine": 95,
+          "lastLine": 99,
+          "requiredChange": "correct-current-password confirmation200"
+        },
+        {
+          "firstLine": 103,
+          "lastLine": 103,
+          "requiredChange": "final restore confirmation"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "security-confirm"
+      ],
+      "remainingExactAssertions": "Three unconditional manual confirmations plus one conditional initial reset; one helper rewrite. Current-settings equality after wrong password must remain separately asserted.",
+      "matrixActionLines": [
+        {
+          "kind": "SECURITY_SETTINGS_PASSWORD_CONFIRMATION",
+          "lines": [
+            49,
+            51,
+            53,
+            56,
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a73-password-reset-notification-outbox-regression.mjs",
+      "sourceSha256": "d2cb25723efe19842242d10a14cf99a5b4fa8bc94ffff9568f0969355c1ec83c",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 1,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 1,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 86,
+          "lastLine": 89,
+          "requiredChange": "reset target from request; stop before new-password fill87/submit88"
+        },
+        {
+          "firstLine": 71,
+          "lastLine": 81,
+          "requiredChange": "fixed legacy admin login inputs must be bound to an approved fresh initial credential capability"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "admin-reset"
+      ],
+      "remainingExactAssertions": "Notification done/rejected outbox and audit assertions are separate. Existing fixed admin login is not proved random and not cleared for execution.",
+      "matrixActionLines": [
+        {
+          "kind": "ADMIN_PASSWORD_RESET",
+          "lines": [
+            87,
+            88
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a74-notification-retry-regression.mjs",
+      "sourceSha256": "0c7d9e01e7f278db675861220bc9266a6edaae196425636637dcd854baf64691",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 1,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 1,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 91,
+          "lastLine": 94,
+          "requiredChange": "selected reset request; stop before fill92/submit93"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "admin-reset"
+      ],
+      "remainingExactAssertions": "Failed-notification fixture and retry/outbox/audit assertions stay separate; no original script PASS from manual reset.",
+      "matrixActionLines": [
+        {
+          "kind": "ADMIN_PASSWORD_RESET",
+          "lines": [
+            92,
+            93
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a75-notification-auto-retry-regression.mjs",
+      "sourceSha256": "90d4ea8f13e34875fdf7c244d8120520e51249c4d300c94467b5ab17bb239d0d",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 1,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 1,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 132,
+          "lastLine": 135,
+          "requiredChange": "selected reset request; stop before fill133/submit134"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "admin-reset"
+      ],
+      "remainingExactAssertions": "Scheduler due-state/auto-retry evidence stays separate; later ADMIN initial logins may use only approved initial credential capability, never reset employee password.",
+      "matrixActionLines": [
+        {
+          "kind": "ADMIN_PASSWORD_RESET",
+          "lines": [
+            133,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a76-notification-receipt-regression.mjs",
+      "sourceSha256": "208d559e53e6ef88cda2220427174eee2dcc4d7ae65cea1cbd5db0195def248b",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 1,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 2,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 43,
+          "lastLine": 80,
+          "requiredChange": "createResetNotification helper; stop before fill71/submit72"
+        },
+        {
+          "firstLine": 110,
+          "lastLine": 116,
+          "requiredChange": "delivered target reset call"
+        },
+        {
+          "firstLine": 117,
+          "lastLine": 123,
+          "requiredChange": "failed target reset call"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "admin-reset"
+      ],
+      "remainingExactAssertions": "One helper rewrite called twice for different ordinary targets; receipt delivered/failed and scheduling assertions separately preserved.",
+      "matrixActionLines": [
+        {
+          "kind": "ADMIN_PASSWORD_RESET",
+          "lines": [
+            71,
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a77-notification-provider-settings-regression.mjs",
+      "sourceSha256": "c4ff137e114e33c8afbb2db087d81e80fe6b78c9ebe2b42cdff910a023fa3349",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 2,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 2,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 51,
+          "lastLine": 58,
+          "requiredChange": "provider setup: human secret entry starts at webhook-secret54; password56 and save57 also human"
+        },
+        {
+          "firstLine": 95,
+          "lastLine": 98,
+          "requiredChange": "request target reset; stop before new-password fill96/submit97"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "provider-confirm",
+        "admin-reset"
+      ],
+      "remainingExactAssertions": "Never automate or capture provider webhook secret; manual provider save plus ordinary reset. Provider settings/notice association need separate assertions.",
+      "matrixActionLines": [
+        {
+          "kind": "ADMIN_PASSWORD_RESET",
+          "lines": [
+            96,
+            97
+          ]
+        },
+        {
+          "kind": "SECURITY_SETTINGS_PASSWORD_CONFIRMATION",
+          "lines": [
+            56,
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "sourceSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 3,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 3,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 281,
+          "lastLine": 286,
+          "requiredChange": "wrong-password salesOrder void helper API401"
+        },
+        {
+          "firstLine": 287,
+          "lastLine": 294,
+          "requiredChange": "valid draft salesOrder void"
+        },
+        {
+          "firstLine": 298,
+          "lastLine": 303,
+          "requiredChange": "downstream-blocked salesOrder void409"
+        },
+        {
+          "firstLine": 347,
+          "lastLine": 350,
+          "requiredChange": "existing UI dialog opens safely but no submit; password selector wait is unnecessary for candidate"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "document-void"
+      ],
+      "remainingExactAssertions": "All three original submissions are API-only. Candidate supports valid public UI void only. Wrong-password and disabled downstream button exact API assertions remain NOT_EXECUTED; no automated helper surrogate.",
+      "matrixActionLines": [
+        {
+          "kind": "DOCUMENT_LIFECYCLE_PASSWORD_CONFIRMATION",
+          "lines": [
+            281,
+            287,
+            298
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a126-sales-daily-usability-regression.mjs",
+      "sourceSha256": "33343e388796d034298ba0d6e4a075d0c2b5e039c09eae7a74893d4fa498cbec",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 4,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 6,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 177,
+          "lastLine": 184,
+          "requiredChange": "requireAdminConfirmation password-bearing body helper"
+        },
+        {
+          "firstLine": 189,
+          "lastLine": 197,
+          "requiredChange": "expectAdminConfirmationFailure password-bearing body helper"
+        },
+        {
+          "firstLine": 681,
+          "lastLine": 684,
+          "requiredChange": "audited salesOrder void409"
+        },
+        {
+          "firstLine": 706,
+          "lastLine": 715,
+          "requiredChange": "wrong-password negative then valid draft salesOrder void"
+        },
+        {
+          "firstLine": 719,
+          "lastLine": 722,
+          "requiredChange": "downstream void409"
+        },
+        {
+          "firstLine": 724,
+          "lastLine": 727,
+          "requiredChange": "empty-body legacy sales-outs void negative cannot be produced by normal UI"
+        },
+        {
+          "firstLine": 728,
+          "lastLine": 730,
+          "requiredChange": "password-bearing legacy sales-outs void success"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "document-void"
+      ],
+      "remainingExactAssertions": "Helpers supply four salesOrder requests; missing-confirmation and password-bearing old sales-outs endpoint give two more. Candidate UI uses unified document-lifecycle endpoint, so exact legacy endpoint assertions, audited/downstream negatives and wrong-password error-public-surface remain NOT_EXECUTED.",
+      "matrixActionLines": [
+        {
+          "kind": "DOCUMENT_LIFECYCLE_PASSWORD_CONFIRMATION",
+          "lines": [
+            177,
+            178,
+            179,
+            181,
+            189,
+            194,
+            197,
+            681,
+            706,
+            711,
+            719,
+            728,
+            729
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "sourceSha256": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 4,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 4,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 1594,
+          "lastLine": 1606,
+          "requiredChange": "remove passwordHash SQL comparison; before same-password API body1597–1599"
+        },
+        {
+          "firstLine": 1652,
+          "lastLine": 1656,
+          "requiredChange": "valid own-password API body must become manual UI change"
+        },
+        {
+          "firstLine": 1668,
+          "lastLine": 1668,
+          "requiredChange": "after own change new-password login is entirely human"
+        },
+        {
+          "firstLine": 1669,
+          "lastLine": 1686,
+          "requiredChange": "denied WAREHOUSE administrator-reset API403 is still a password submission"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "own-change-rejected",
+        "own-change",
+        "post-mutation-login"
+      ],
+      "remainingExactAssertions": "No WAREHOUSE reset UI is available for original denied API403; exact denial actor/audit assertion stays NOT_EXECUTED. Same-password row equality must use approved nonsecret/version projection instead of hash. Candidate own-change-rejected supports only400 business refusal; current-password401/login-expiry surface remains unsupported.",
+      "matrixActionLines": [
+        {
+          "kind": "OWN_PASSWORD_API_CHANGE_AND_NEGATIVE",
+          "lines": [
+            1597,
+            1598,
+            1599,
+            1652,
+            1653,
+            1654
+          ]
+        },
+        {
+          "kind": "DENIED_ADMIN_PASSWORD_RESET_WITH_NEW_PASSWORD",
+          "lines": [
+            1668,
+            1669,
+            1670,
+            1671,
+            1673
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "sourceSha256": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 1,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 1,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 1560,
+          "lastLine": 1567,
+          "requiredChange": "saved warehouse salesReturn draft; stop before body1564 and requireApi1563"
+        },
+        {
+          "firstLine": 175,
+          "lastLine": 176,
+          "requiredChange": "replace context-cookie extraction for future browser driver"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "document-void"
+      ],
+      "remainingExactAssertions": "API-only void becomes corresponding actual UI manual void; saved bound bill verification and original inventory/finance invariants remain separately asserted.",
+      "matrixActionLines": [
+        {
+          "kind": "DOCUMENT_LIFECYCLE_PASSWORD_CONFIRMATION",
+          "lines": [
+            1560,
+            1563,
+            1564
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a196-password-security-regression.mjs",
+      "sourceSha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 6,
+      "minimumDistinctManualStepsInOriginalNormalFlow": 6,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 693,
+          "lastLine": 698,
+          "requiredChange": "weak UI password input/submit"
+        },
+        {
+          "firstLine": 699,
+          "lastLine": 708,
+          "requiredChange": "successful own change; no verifyStored password/hash oracle"
+        },
+        {
+          "firstLine": 712,
+          "lastLine": 715,
+          "requiredChange": "manual old-password API rejection or UI-login selected evidence, then new-password login"
+        },
+        {
+          "firstLine": 719,
+          "lastLine": 722,
+          "requiredChange": "manual administrator reset; no resetPassword API body/hash oracle"
+        },
+        {
+          "firstLine": 726,
+          "lastLine": 727,
+          "requiredChange": "manual reset-password login"
+        },
+        {
+          "firstLine": 625,
+          "lastLine": 625,
+          "requiredChange": "remove raw cookie capture"
+        },
+        {
+          "firstLine": 683,
+          "lastLine": 683,
+          "requiredChange": "remove initial verifyStored oracle from human driver"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "own-change",
+        "rejected-login",
+        "post-mutation-login",
+        "admin-reset"
+      ],
+      "remainingExactAssertions": "Original 27-contract, hashes, exact seven logs, replay and migration/performance run cannot be preserved by this adapter. Reuse only six-step normal human lifecycle. Weak UI negative noHTTP needs a separate UI-only observer and cannot be HTTP adapter PASS.",
+      "matrixActionLines": [
+        {
+          "kind": "OWN_PASSWORD_CHANGE",
+          "lines": [
+            693,
+            694,
+            695,
+            696,
+            699,
+            700,
+            703
+          ]
+        },
+        {
+          "kind": "ADMIN_PASSWORD_RESET",
+          "lines": [
+            719
+          ]
+        }
+      ]
+    },
+    {
+      "script": "scripts/a220-document-role-regression.mjs",
+      "sourceSha256": "041ed0e5611dca046ea23653cee8b19c2e6689a11466c79954ae402af1672c36",
+      "sourceDigestMatchesMatrix": true,
+      "originalExecutionGate": "MANUAL_REQUIRED_BEFORE_ORIGINAL_CHILD",
+      "originalScriptPass": false,
+      "mustModifyOriginalSourceFileCount": 1,
+      "minimumStaticBoundaryRewriteRegions": 2,
+      "minimumDistinctManualStepsInOriginalNormalFlow": null,
+      "stepCountCaveat": "Minimum from direct static sites, includes unsupported UI/API negatives; not executable coverage or a global upper bound.",
+      "sourceRegions": [
+        {
+          "firstLine": 164,
+          "lastLine": 164,
+          "requiredChange": "global browser request recorder must not capture password-bearing request body"
+        },
+        {
+          "firstLine": 416,
+          "lastLine": 421,
+          "requiredChange": "browserAction must not parse response body or request postDataJSON for manual password steps"
+        },
+        {
+          "firstLine": 448,
+          "lastLine": 451,
+          "requiredChange": "deniedWrites conditional void body before API send, across three void domains"
+        },
+        {
+          "firstLine": 644,
+          "lastLine": 647,
+          "requiredChange": "allowed RD manual void: open dialog644, stop before password fill645/confirm646"
+        }
+      ],
+      "candidateApplicableKinds": [
+        "document-void"
+      ],
+      "remainingExactAssertions": "Three domains purchaseOrder/otherStockIn/materialIssue use void; source has loops over roles and domains, so total manual count is not an established resource or runtime upper bound. Denied role has no normal UI submit, so exact API403 and actor audit remain NOT_EXECUTED. Existing universal request-body observers must be disabled or split before first manual operation.",
+      "matrixActionLines": [
+        {
+          "kind": "DOCUMENT_LIFECYCLE_PASSWORD_CONFIRMATION",
+          "lines": [
+            448,
+            450,
+            451,
+            644,
+            645,
+            646
+          ]
+        }
+      ]
+    }
+  ],
+  "candidateRevision": 3,
+  "independentReviewCorrections": {
+    "reviewPath": "../resource-continuation/MANUAL-ADAPTER-INDEPENDENT-REVIEW.json",
+    "status": "CANDIDATE_FIXED_PENDING_INDEPENDENT_RECHECK",
+    "changes": [
+      "only400 own-change rejection surface",
+      "each navigation action computes remaining() immediately before operation",
+      "request starts after ready and response uses same WeakSet-bound request object",
+      "response.finished()==null before expected-public-text wait",
+      "pre-existing expected final public text fails MANUAL_PUBLIC_STATE_STALE before ready; no automatic page refresh"
+    ],
+    "supported401Limitation": "Own-change401 is intercepted by shared session handler and returns to login expiry; current dialog rejection kind does not cover this path."
+  },
+  "candidateOriginFiles": [
+    "manual-password-adapter.mjs",
+    "manual-password-adapter.test.mjs",
+    "manual-continuation-map.json"
+  ],
+  "candidateOfflineValidationSource": {
+    "command": "node --test manual-password-adapter.test.mjs",
+    "firstRunPass": 37,
+    "firstRunFail": 0,
+    "realBrowsersStarted": 0,
+    "networkRequests": 0,
+    "resourcesCreated": 0,
+    "accountsCreated": 0,
+    "fullRuns": 0,
+    "commits": 0,
+    "coverage": [
+      "metadata-only proxy refuses secret/body/cookie methods",
+      "success",
+      "wrong status/public state/duplicate",
+      "timeout/noACK/lateACK",
+      "wrong target/ADMIN/selfreset",
+      "formal or remote origin",
+      "initial and post-mutation human login",
+      "own change/security/provider/positive void",
+      "rejectedHTTP200/401/403/409 refused before effects",
+      "delayed isVisible cannot click after timeout",
+      "pre-ready pending request response ignored",
+      "same admitted request duplicate response rejected",
+      "response.finished transport error/late completion timeout",
+      "expected public message/status delayed after HTTP completion",
+      "pre-existing same reset success and same400 rejection fail before ready",
+      "delayed freshness visibility cannot continue after timeout"
+    ],
+    "finalRunPass": 60,
+    "finalRunFail": 0,
+    "firstRunNote": "37 and44 contract runs passed before independent review. Reviewed57 fixes passed but still lacked same-message freshness guard; 44/57 are historical, not final acceptance. First60-contract run passed; no modified failing contract run exists.",
+    "acceptedHttpHost": "127.0.0.1 only",
+    "rejectedReservedPorts": [
+      8080,
+      5173,
+      5432,
+      6379,
+      25432
+    ],
+    "historicalCandidateReceipts": [
+      {
+        "revision": "v1-before-independent-review-corrections",
+        "status": "OFFLINE_CONTRACT_PASS_WITH_REVIEW_LIMITS",
+        "pass": 44,
+        "fail": 0,
+        "executedCommand": "node --test manual-password-adapter.test.mjs",
+        "moduleSha256": "43283eb118939cfa464b2854adf76009ccca5bb0db5fedeed6b32b61fcd2fb51",
+        "contractSha256": "9a647057a707ae92b51bb0f9078f85ca1d14a3405ed66648947c934e1ee28e80",
+        "independentReviewFindings": [
+          "rejected own-change accepted expectedHTTP200",
+          "old timeout budget reused after delayed isVisible",
+          "response was not bound to a request that started after ready",
+          "response.finished and awaited public text absent"
+        ]
+      },
+      {
+        "revision": "v2-before-M4-same-message-freshness-guard",
+        "status": "OFFLINE_CONTRACT_PASS_WITH_M4_RESIDUAL",
+        "pass": 57,
+        "fail": 0,
+        "executedCommand": "node --test manual-password-adapter.test.mjs",
+        "moduleSha256": "e1549a8900bd3a9209649a6c0eb5ba3dff1ac14f6e551bbe3c422c59818867de",
+        "contractSha256": "1f97035a3733eb599e3613429448cda05862baa48327fefc6c7e30cd70ee8525",
+        "remainingReviewFinding": "Pre-existing identical success message could satisfy public-text filter before frontend applies this new response."
+      }
+    ],
+    "currentRevision": "v3-M1-M5-corrections-with-fresh-surface-guard",
+    "currentSourceDigests": {
+      "manual-password-adapter.mjs": "8a6aa1290d4bc0f4760cff9685ffa43089d146c9c4fe914001418213b90b9f1e",
+      "manual-password-adapter.test.mjs": "8fdef70920c746e85f52a8c0266e9f2cde8a4a2cd8d982d7b589ef8d04cddb14"
+    }
+  },
+  "packagingOnlyPathChange": true
+}

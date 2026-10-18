@@ -20,6 +20,7 @@ const masterDataController = read("backend/src/main/java/com/jdy/erp/masterdata/
 const migration = read("backend/src/main/resources/db/migration/V104__master_data_excel_import.sql");
 const applicationConfig = read("backend/src/main/resources/application.yml");
 const app = read("frontend/src/app/App.vue");
+const homeNavigation = read("frontend/src/modules/shell/homeNavigation.ts");
 const dataListPage = read("frontend/src/components/DataListPage.vue");
 const actionRegistry = read("frontend/src/components/actions/actionRegistry.ts");
 const importRegistry = read("frontend/src/modules/master-data/import/importRegistry.ts");
@@ -498,7 +499,10 @@ assertContains(
   "九个入口必须预选类型并复用唯一页签"
 );
 assertContains(app, /markMasterDataImportDirty[\s\S]*?importTab\.dirty = dirty/, "导入 shell 必须接入页签 dirty 保护");
-assertContains(app, /!\['master-data-import',[\s\S]*?\]\.includes\(tabs\.activeTab\.value\.id\)/, "导入工作区不得落入通用空壳 fallback");
+const implementedShellEntries = /export const implementedShellEntryIds = new Set\(\[([^\]]*)\]\);/.exec(homeNavigation);
+assert(implementedShellEntries !== null && /["']master-data-import["']/.test(implementedShellEntries[1]), "共享已实现入口集合必须包含导入工作区");
+assertContains(app, /import \{[^}]*\bimplementedShellEntryIds\b[^}]*\} from "\.\.\/modules\/shell\/homeNavigation";/, "导入页 fallback 必须绑定共享已实现入口集合");
+assertContains(app, /tabs\.activeTab\.value\.kind === 'shell' && !implementedShellEntryIds\.has\(tabs\.activeTab\.value\.id\)/, "导入工作区不得落入通用空壳 fallback");
 
 for (const testId of fixedTestIds) {
   const source = testId === "list-import" ? dataListPage : importPage;

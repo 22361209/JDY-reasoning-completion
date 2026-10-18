@@ -28,19 +28,20 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
-  assertRegressionExecutionBaselineSync,
-  assertRegressionExecutionSourcesTrackedSync,
-  captureRegressionExecutionBaselineSync,
-  createRegressionExecutionBaselineCapability,
-  persistRegressionExecutionBaselineSync,
-  readPersistedRegressionExecutionBaselineSync
-} from "./helpers/regression-execution-integrity.mjs";
+  assertFullPreparationExecutionBoundary,
+  fullPreparationReport,
+  loadFullPreparationMatrix,
+  parseFullPreparationArguments,
+  readExclusiveTargetProposal,
+  selectFullPreparation
+} from "./helpers/regression-full-preparation.mjs";
 
 import { parseRegressionScriptSelection, selectRegressionScripts, regressionScriptSelectionSuffix } from "./helpers/regression-script-selection.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const verificationDir = path.join(rootDir, "verification");
-const args = process.argv.slice(2);
+const preparationArguments = parseFullPreparationArguments(process.argv.slice(2));
+const args = preparationArguments.remainingArgs;
 const continueOnFailure = args.includes("--continue-on-failure") || args.includes("--continue");
 const listOnly = args.includes("--list");
 const { onlyScripts, remainingArgs } = parseRegressionScriptSelection(args);
@@ -52,6 +53,30 @@ let resultTier = shouldContinue && tier === "full" ? "full-continue" : tier;
 // while the operating system drains its final close notification. Keep this
 // bounded; an actually retained descriptor still fails the suite closed.
 const childDescriptorCloseGraceMs = 10_000;
+// The preparation branch and manual stop precede execution-helper imports,
+// source capture, locks, private capabilities, fixtures, health and all children.
+const preparationLoaded = loadFullPreparationMatrix(rootDir);
+const preparationEntries = selectFullPreparation(preparationLoaded, preparationArguments);
+const targetProposal = preparationArguments.targetProposalFile
+  ? readExclusiveTargetProposal(preparationArguments.targetProposalFile, preparationLoaded.matrix.baseline)
+  : null;
+if (preparationArguments.prepareOnly) {
+  const report = JSON.stringify(fullPreparationReport(preparationLoaded, preparationArguments, preparationEntries, targetProposal), null, 2) + "\n";
+  await new Promise((resolve, reject) => {
+    process.stdout.write(report, (error) => error ? reject(error) : resolve());
+  });
+  process.exit(0);
+}
+assertFullPreparationExecutionBoundary(preparationArguments, preparationEntries);
+const {
+  assertRegressionExecutionBaselineSync,
+  assertRegressionExecutionSourcesTrackedSync,
+  captureRegressionExecutionBaselineSync,
+  createRegressionExecutionBaselineCapability,
+  persistRegressionExecutionBaselineSync,
+  readPersistedRegressionExecutionBaselineSync
+} = await import("./helpers/regression-execution-integrity.mjs");
+
 const bootstrapExecutionBaseline = captureRegressionExecutionBaselineSync({
   rootDir,
   strictClean: tier === "full"
