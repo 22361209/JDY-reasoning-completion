@@ -1,0 +1,880 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 122,
+  "runId": "a14210181550",
+  "reviewer": "independent a141_operator_review",
+  "reviewedAt": "2026-10-18T16:02:21.067205+00:00",
+  "decision": "BUSINESS_AND_RESOURCE_CLEANUP_ACCEPTED_LOGOUT_EVIDENCE_GAP",
+  "openP1": 0,
+  "openP2": 1,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": true,
+  "resourceCleanupAccepted": true,
+  "normalLogoutVerified": false,
+  "rawResultPreserved": {
+    "ok": true,
+    "businessPass": true,
+    "modified": false
+  },
+  "aggregateEffect": {
+    "A224AcceptedOrdinals": 1,
+    "A224TotalOrdinals": 14,
+    "ordinal122IncrementAccepted": false
+  },
+  "scope": {
+    "readOnlyReview": true,
+    "testsRun": 0,
+    "resourcesCreated": 0,
+    "secretsRead": false,
+    "repositoryFilesModified": false,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/ACTUAL-REVIEW.json"
+  },
+  "sourceBinding": {
+    "commit": "dac9030420e15f11f3e9ea79fce290d4ec82b2d6",
+    "frozenToolDiffEmpty": true,
+    "planSha256": "242ff6661e1cce82bf582b943d19ce158e4d695879ffa443aa18bbc34aa3763c",
+    "sourceFreezeFilesVerifiedEarlierInThisReview": 14,
+    "proposalPinsVerifiedByParent": 904,
+    "pins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/actual/a142-a14210181550/result.json",
+        "sha256": "0d912dd9466b6ed111d46833d409cd10b8f44dbb39bcc30b9711e69b05687b4b",
+        "bytes": 30751
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/actual/a142-a14210181550/native-cleanup.json",
+        "sha256": "f7f36765a2ddeeb0e9a5248bec108c6facdbf9a5a14e6c1166ad5738afe28fd5",
+        "bytes": 395
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/actual/a142-a14210181550/pg-readiness.json",
+        "sha256": "2c7a2fb64c48ad52b73a9eaa392e22110ca59e33304ff699994bd7e62706dc1d",
+        "bytes": 131
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/actual/a142-a14210181550/native-preflight.json",
+        "sha256": "81e89e8a9cde0b6cddac51366674275f2a31595b191957135ca3dce3e3f953ec",
+        "bytes": 187
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/actual/a142-a14210181550/one-use-claim.json",
+        "sha256": "13096416675e9a003ec2cf50b886689ee99bab2a31e7399d01b9376528262454",
+        "bytes": 194
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/runtime-owner-observation.json",
+        "sha256": "6277f646163ecce0144911c6e6be55609c1be71e72a81f5db6e1896a3911e509",
+        "bytes": 110
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/original-protection.json",
+        "sha256": "c1e91874606e410592a09b4e056cc818d7fbf8d3c83a415542dbcd9c9084e1ac",
+        "bytes": 186
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/postflight-protection.json",
+        "sha256": "6f9b6ec708bcdb9670e592fcd5d8eb628ea4cee40719ee7f2a7925cd5a904096",
+        "bytes": 589
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/pre-run-ports.json",
+        "sha256": "47340394ec6e8a1306f92e4b14fa4c226efc6570ab8f2c458cb90b8d501f352b",
+        "bytes": 151
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/SOURCE-FREEZE.json",
+        "sha256": "4cd62badbfb3babe17ff937f2fd37307288b06242873d31ee5bd0e13f60d43b4",
+        "bytes": 3519
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/REVIEW.json",
+        "sha256": "060cf85b1dc60e58cece4b3c51bf94e000f61719b6dd56747de5f5db81246945",
+        "bytes": 20379
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/proposal/A142-PROPOSAL.json",
+        "sha256": "1bfd96d98199043a8ed5ef43d876ef1bfdf8282612c0f8fe1d20f977c9ff2d2d",
+        "bytes": 759468
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/ASSERTION-MAP.json",
+        "sha256": "df6775fb38e25a029ee1359a27ae152666b80576b69901b49f2e82d8e2e7588c",
+        "bytes": 20950
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs",
+        "sha256": "f6de5da28227ae8320d42f343798b8682b231c00cefc09781664dcbd8449e2d0",
+        "bytes": 8312
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/agent-provider.mjs",
+        "sha256": "2bdb7a0055b8c72f51085cee40657ff1915af3aec12518c9c268dfe771eae3fb",
+        "bytes": 11648
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a142-case.mjs",
+        "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "bytes": 36968
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/case-common.mjs",
+        "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+        "bytes": 3234
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "bytes": 5597
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+        "bytes": 18779
+      }
+    ]
+  },
+  "findings": [
+    {
+      "severity": "P2",
+      "code": "NORMAL_LOGOUT_SUCCESS_NOT_ARCHIVED_AND_FAILURE_NOT_PROPAGATED",
+      "status": "OPEN",
+      "summary": "正常注销是整项验收要求，但本次公开结果只证明上下文与浏览器关闭；正常注销 HTTP 200 及匿名 session 未形成独立公共回执。",
+      "locations": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs",
+          "line": 51
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/agent-provider.mjs",
+          "line": 122
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+          "line": 60
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+          "line": 70
+        }
+      ],
+      "mechanism": "manual-api-sessions.closeAll 捕获 logout 错误后仍可强制关闭 context/browser 并返回 clientsClosed=true 与 errors；provider 检查 clientsClosed/drained 后返回 errors，migration-run 未检查 manual.close 的 errors。CONTEXT_CLOSED 在正常注销与失败后强制关闭路径均可出现。",
+      "observedEvidence": "result.manualClosed=true、CONTEXT_CLOSED 和 BROWSER_CLEANUP resourcesRemaining=0/errors=[]；缺少 logoutStatus/LOGOUT 成功和匿名 session 公共证据。不能由这些关闭回执推断正常注销成功。",
+      "claimBoundary": "未断言本次注销实际失败；认定证据不足且存在错误汇总可漏报的代码路径。保留原始 ok=true/businessPass=true。",
+      "parentDisposition": "负责人确认没有其他可恢复的独立注销证据，接受本 P2；本包部分验收，后续独立最小修复 logout failure propagation 与公共 receipt，并使用新 runId 定向重验。"
+    }
+  ],
+  "businessEvidence": {
+    "originalBusinessLocations": 26,
+    "ownedRedisReplacementLocations": 1,
+    "actualAssertionInvocations": 82,
+    "countInterpretation": "82 是成功 assert 调用次数，包含重复 SQL/身份 guards，不是 82 个独立原业务位置。26 个原业务源位置及 1 个 Redis 前置替代逐项映射。",
+    "originalSource": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a142-sales-return-migration-regression.mjs",
+      "sha256": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441"
+    },
+    "assertionMapping": [
+      {
+        "id": "00",
+        "originalLine": 1175,
+        "replacement": "OWNED_CID_DBSIZE_ZERO_BEFORE_BACKEND",
+        "actualInvocation1Based": 1,
+        "message": "owned Redis DBSIZE must be zero before backend startup"
+      },
+      {
+        "id": "01",
+        "originalLine": 1179,
+        "receiverLine": 440,
+        "actualInvocation1Based": 9,
+        "message": "non-empty sales return restore fixture was not created",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "02",
+        "originalLine": 1186,
+        "receiverLine": 448,
+        "actualInvocation1Based": 11,
+        "message": "restore fixture header must be audited",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "03",
+        "originalLine": 1187,
+        "receiverLine": 449,
+        "actualInvocation1Based": 12,
+        "message": "restore fixture must prove USD preservation",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "04",
+        "originalLine": 1188,
+        "receiverLine": 450,
+        "actualInvocation1Based": 13,
+        "message": "restore fixture AR offset mismatch",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "05",
+        "originalLine": 1189,
+        "receiverLine": 451,
+        "actualInvocation1Based": 14,
+        "message": "restore fixture allocation offset mismatch",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "06",
+        "originalLine": 1190,
+        "receiverLine": 452,
+        "actualInvocation1Based": 15,
+        "message": "restore fixture pending refund mismatch",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "07",
+        "originalLine": 1191,
+        "receiverLine": 453,
+        "actualInvocation1Based": 16,
+        "message": "import batch restore fixtures were not created",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "08",
+        "originalLine": 1204,
+        "receiverLine": 467,
+        "actualInvocation1Based": 29,
+        "message": "isolated tenant session failed: {\"authenticated\":true,\"user\":{\"username\":\"admin\",\"roleCode\":\"ADMIN\"},\"tenant\":{\"id\":\"583f1350-f1b2-4bc1-a02f-c99a2d4dccde\",\"code\":\"A142-MIG-A14210181550\"}}",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "09",
+        "originalLine": 1212,
+        "receiverLine": 475,
+        "actualInvocation1Based": 32,
+        "message": "formal backup API failed 200: {\"backups\":[{\"id\":\"fc33cf5b-4f52-4d96-a21d-fa7ee5c2f2ee\",\"backupName\":\"BK-A142-MIG-A14210181550-20261018155631\",\"backupSchemaName\":\"bk_a142_mig_a14210181550_20261018155631\",\"accountSetCode\":\"A142-MIG-A14210181550\",\"accountSetName\":\"A142 current native tenant\",\"attachmentPrefix\":\"account-sets/A142-MIG-A14210181550\",\"tableCount\":92,\"rowCount\":35,\"createdAt\":\"2026-10-18 15:56:31\",\"restoredAt\":null}],\"message\":\"当前账套已备份。\",\"ok\":true,\"backup\":{\"id\":\"fc33cf5b-4f52-4d96-a21d-fa7ee5c2f2ee\",\"backupName\":\"BK-A142-MIG-A14210181550-20261018155631\",\"backupSchemaName\":\"bk_a142_mig_a14210181550_20261018155631\",\"accountSetCode\":\"A142-MIG-A14210181550\",\"accountSetName\":\"A142 current native tenant\",\"attachmentPrefix\":\"account-sets/A142-MIG-A14210181550\",\"tableCount\":92,\"rowCount\":35,\"createdAt\":\"2026-10-18 15:56:31\",\"restoredAt\":\"\"}}",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "10",
+        "originalLine": 1214,
+        "receiverLine": 477,
+        "actualInvocation1Based": 33,
+        "message": "formal backup response incomplete: {\"backups\":[{\"id\":\"fc33cf5b-4f52-4d96-a21d-fa7ee5c2f2ee\",\"backupName\":\"BK-A142-MIG-A14210181550-20261018155631\",\"backupSchemaName\":\"bk_a142_mig_a14210181550_20261018155631\",\"accountSetCode\":\"A142-MIG-A14210181550\",\"accountSetName\":\"A142 current native tenant\",\"attachmentPrefix\":\"account-sets/A142-MIG-A14210181550\",\"tableCount\":92,\"rowCount\":35,\"createdAt\":\"2026-10-18 15:56:31\",\"restoredAt\":null}],\"message\":\"当前账套已备份。\",\"ok\":true,\"backup\":{\"id\":\"fc33cf5b-4f52-4d96-a21d-fa7ee5c2f2ee\",\"backupName\":\"BK-A142-MIG-A14210181550-20261018155631\",\"backupSchemaName\":\"bk_a142_mig_a14210181550_20261018155631\",\"accountSetCode\":\"A142-MIG-A14210181550\",\"accountSetName\":\"A142 current native tenant\",\"attachmentPrefix\":\"account-sets/A142-MIG-A14210181550\",\"tableCount\":92,\"rowCount\":35,\"createdAt\":\"2026-10-18 15:56:31\",\"restoredAt\":\"\"}}",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "11",
+        "originalLine": 1215,
+        "receiverLine": 478,
+        "actualInvocation1Based": 34,
+        "message": "formal backup did not copy the frozen latest managed catalog",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "12",
+        "originalLine": 1216,
+        "receiverLine": 479,
+        "actualInvocation1Based": 35,
+        "message": "formal backup id is not a UUID",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "13",
+        "originalLine": 1220,
+        "receiverLine": 485,
+        "actualInvocation1Based": 40,
+        "message": "formal backup semantic summary differs from tenant before mutation",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "14",
+        "originalLine": 1225,
+        "receiverLine": 490,
+        "actualInvocation1Based": 42,
+        "message": "formal backup return table shape mismatch",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "15",
+        "originalLine": 1227,
+        "receiverLine": 492,
+        "actualInvocation1Based": 44,
+        "message": "formal backup changed import batch facts",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "16",
+        "originalLine": 1232,
+        "receiverLine": 497,
+        "actualInvocation1Based": 46,
+        "message": "formal backup import batch shape mismatch",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "17",
+        "originalLine": 1236,
+        "receiverLine": 506,
+        "actualInvocation1Based": 56,
+        "message": "tenant mutation did not change restore semantics",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "18",
+        "originalLine": 1237,
+        "receiverLine": 507,
+        "actualInvocation1Based": 57,
+        "message": "tenant mutation did not destroy all return facts",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "19",
+        "originalLine": 1244,
+        "receiverLine": 514,
+        "actualInvocation1Based": 58,
+        "message": "tenant mutation did not clear AR return offset",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "20",
+        "originalLine": 1245,
+        "receiverLine": 515,
+        "actualInvocation1Based": 59,
+        "message": "tenant mutation did not remove import batches",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "21",
+        "originalLine": 1253,
+        "receiverLine": 524,
+        "actualInvocation1Based": 63,
+        "message": "formal restore API failed 200: {\"backups\":[{\"id\":\"fc33cf5b-4f52-4d96-a21d-fa7ee5c2f2ee\",\"backupName\":\"BK-A142-MIG-A14210181550-20261018155631\",\"backupSchemaName\":\"bk_a142_mig_a14210181550_20261018155631\",\"accountSetCode\":\"A142-MIG-A14210181550\",\"accountSetName\":\"A142 current native tenant\",\"attachmentPrefix\":\"account-sets/A142-MIG-A14210181550\",\"tableCount\":92,\"rowCount\":35,\"createdAt\":\"2026-10-18 15:56:31\",\"restoredAt\":\"2026-10-18 15:56:39\"}],\"message\":\"当前账套已从备份恢复。\",\"ok\":true,\"backup\":{\"id\":\"fc33cf5b-4f52-4d96-a21d-fa7ee5c2f2ee\",\"backupName\":\"BK-A142-MIG-A14210181550-20261018155631\",\"backupSchemaName\":\"bk_a142_mig_a14210181550_20261018155631\",\"accountSetCode\":\"A142-MIG-A14210181550\",\"accountSetName\":\"A142 current native tenant\",\"attachmentPrefix\":\"account-sets/A142-MIG-A14210181550\",\"tableCount\":92,\"rowCount\":35,\"createdAt\":\"2026-10-18 15:56:31\",\"restoredAt\":\"2026-10-18 15:56:39\"}}",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "22",
+        "originalLine": 1256,
+        "receiverLine": 527,
+        "actualInvocation1Based": 66,
+        "message": "formal restore API did not exactly restore A142 semantic summary",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "23",
+        "originalLine": 1262,
+        "receiverLine": 535,
+        "actualInvocation1Based": 70,
+        "message": "restore did not expire and clear the unsubmitted import batch",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "24",
+        "originalLine": 1270,
+        "receiverLine": 543,
+        "actualInvocation1Based": 71,
+        "message": "restore changed the committed import result",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "25",
+        "originalLine": 1290,
+        "receiverLine": 566,
+        "actualInvocation1Based": 73,
+        "message": "formal restore metadata was not updated",
+        "sourceCallPreserved": true
+      },
+      {
+        "id": "26",
+        "originalLine": 1291,
+        "receiverLine": 567,
+        "actualInvocation1Based": 74,
+        "message": "formal restore metadata identity mismatch",
+        "sourceCallPreserved": true
+      }
+    ],
+    "restoreApi": {
+      "backupStatus": 200,
+      "restoreStatus": 200,
+      "backupId": "fc33cf5b-4f52-4d96-a21d-fa7ee5c2f2ee",
+      "backupName": "BK-A142-MIG-A14210181550-20261018155631",
+      "backupSchema": "bk_a142_mig_a14210181550_20261018155631",
+      "tableCount": 92,
+      "rowCount": 35,
+      "beforeDigest": "6fff0a0a43dc016dea996bc1a5e54e6be280b2517b09912d6dc386a5ed289775",
+      "backupDigest": "6fff0a0a43dc016dea996bc1a5e54e6be280b2517b09912d6dc386a5ed289775",
+      "mutatedDigest": "02e9738deb289de9c60d157dd30b04ad435a848e195f522dad5fff8be61b9078",
+      "restoredDigest": "6fff0a0a43dc016dea996bc1a5e54e6be280b2517b09912d6dc386a5ed289775",
+      "exactSemanticBackup": true,
+      "exactSemanticRestore": true,
+      "importBatches": {
+        "beforeBackup": [
+          {
+            "id": "5952d445-c111-40b2-9186-d1758a7fabe9",
+            "status": "VALIDATED",
+            "payload": [
+              {
+                "rowNo": 3,
+                "errors": [],
+                "payload": {
+                  "code": "A142-C001"
+                }
+              }
+            ],
+            "version": 0,
+            "committedRows": 0,
+            "payloadCleared": false
+          },
+          {
+            "id": "89789c20-7e0f-4239-9dd9-b166b517565a",
+            "status": "COMMITTED",
+            "payload": [],
+            "version": 0,
+            "committedRows": 1,
+            "payloadCleared": true
+          }
+        ],
+        "inBackup": [
+          {
+            "id": "5952d445-c111-40b2-9186-d1758a7fabe9",
+            "status": "VALIDATED",
+            "payload": [
+              {
+                "rowNo": 3,
+                "errors": [],
+                "payload": {
+                  "code": "A142-C001"
+                }
+              }
+            ],
+            "version": 0,
+            "committedRows": 0,
+            "payloadCleared": false
+          },
+          {
+            "id": "89789c20-7e0f-4239-9dd9-b166b517565a",
+            "status": "COMMITTED",
+            "payload": [],
+            "version": 0,
+            "committedRows": 1,
+            "payloadCleared": true
+          }
+        ],
+        "afterRestore": [
+          {
+            "id": "5952d445-c111-40b2-9186-d1758a7fabe9",
+            "status": "EXPIRED",
+            "payload": [],
+            "version": 1,
+            "committedRows": 0,
+            "payloadCleared": true
+          },
+          {
+            "id": "89789c20-7e0f-4239-9dd9-b166b517565a",
+            "status": "COMMITTED",
+            "payload": [],
+            "version": 0,
+            "committedRows": 1,
+            "payloadCleared": true
+          }
+        ],
+        "unsubmittedExpired": true,
+        "committedPreserved": true
+      },
+      "facts": {
+        "master": {
+          "product": {
+            "id": "910d76c7-6f61-4cdb-823b-7b736c50d163",
+            "code": "A142-P-A14210181550",
+            "name": "A142 restore product",
+            "spec": "RESTORE-SPEC",
+            "unit": "件",
+            "unitId": "dc9b9552-7d12-4c5d-a6ef-706b2bcfa238",
+            "categoryId": "7b7ed2ee-a475-4cec-b2d7-2aff69f4f65d",
+            "auditStatus": "AUDITED"
+          },
+          "customer": {
+            "id": "0f69868f-e967-44ee-a2d5-e4557baa8205",
+            "code": "A142-C-A14210181550",
+            "name": "A142 TENANT customer"
+          },
+          "warehouse": {
+            "id": "18de263a-5949-491c-bda1-a293d7f35bf1",
+            "code": "A142-W-A14210181550",
+            "name": "A142 restore warehouse",
+            "auditStatus": "AUDITED",
+            "allowNegative": false
+          }
+        },
+        "source": {
+          "id": "1279dc4e-a63e-4f40-8ae6-e5a7d2818d22",
+          "line": {
+            "id": "ee99a605-54f9-470e-bad0-7fb09bc894bd",
+            "qty": "10.0000",
+            "amount": "100.00",
+            "lineNo": 1,
+            "remark": "A142 restore source line",
+            "taxRate": "0.0000",
+            "netWeight": "1.25",
+            "productId": "910d76c7-6f61-4cdb-823b-7b736c50d163",
+            "taxAmount": "0.00",
+            "unitPrice": "10.00",
+            "grossWeight": "1.50",
+            "productCode": "A142-P-A14210181550",
+            "productName": "A142 restore product",
+            "productSpec": "RESTORE-SPEC",
+            "productUnit": "件",
+            "warehouseId": "18de263a-5949-491c-bda1-a293d7f35bf1",
+            "sourceLineNo": 1,
+            "priceTaxTotal": "100.00"
+          },
+          "billNo": "XSCK-A142-A14210181550",
+          "remark": "A142 restore source",
+          "status": "AUDITED",
+          "version": "2",
+          "billDate": "2026-07-14",
+          "currency": "USD",
+          "createdAt": "2026-07-14T01:01:00.000000Z",
+          "ownerName": "A142 restore owner",
+          "updatedAt": "2026-07-14T01:01:00.000000Z",
+          "customerId": "0f69868f-e967-44ee-a2d5-e4557baa8205",
+          "totalAmount": "100.00"
+        },
+        "allocation": {
+          "id": "6ece5b2c-00c5-4456-be55-d815ff37c6bf",
+          "currency": "USD",
+          "createdAt": "2026-07-14T01:05:00.000000Z",
+          "updatedAt": "2026-07-14T01:05:00.000000Z",
+          "sourceOutNo": "XSCK-A142-A14210181550",
+          "offsetAmount": "60.00",
+          "receivableId": "265818b0-19bd-41da-963f-865e188d38a3",
+          "returnAmount": "70.00",
+          "sourceAmount": "100.00",
+          "salesReturnId": "7fc3aac7-b150-4b77-9c51-7239954ab326",
+          "receivedBefore": "40.00",
+          "refundedAmount": "0.00",
+          "unsettledBefore": "60.00",
+          "receivableBillNo": "AR-A142-A14210181550-POS",
+          "returnOffsetBefore": "0.00",
+          "pendingRefundAmount": "10.00"
+        },
+        "factCounts": {
+          "lines": 1,
+          "headers": 1,
+          "allocations": 1
+        },
+        "receivable": {
+          "id": "265818b0-19bd-41da-963f-865e188d38a3",
+          "amount": "100.00",
+          "billNo": "AR-A142-A14210181550-POS",
+          "status": "SETTLED",
+          "billDate": "2026-07-01",
+          "currency": "USD",
+          "createdAt": "2026-07-01T01:00:00.000000Z",
+          "updatedAt": "2026-07-14T01:02:00.000000Z",
+          "customerId": "0f69868f-e967-44ee-a2d5-e4557baa8205",
+          "sourceBillNo": "XSCK-A142-A14210181550",
+          "receivedAmount": "40.00",
+          "returnOffsetAmount": "60.00"
+        },
+        "returnLine": {
+          "id": "4a7107dd-feb6-454a-ab53-e11f9187db99",
+          "qty": "7.0000",
+          "amount": "70.00",
+          "billId": "7fc3aac7-b150-4b77-9c51-7239954ab326",
+          "lineNo": 1,
+          "remark": "A142 restore return line",
+          "taxRate": "0.0000",
+          "netWeight": "1.2500",
+          "productId": "910d76c7-6f61-4cdb-823b-7b736c50d163",
+          "taxAmount": "0.00",
+          "unitPrice": "10.00",
+          "closeStatus": "OPEN",
+          "grossWeight": "1.5000",
+          "productCode": "A142-P-A14210181550",
+          "productName": "A142 restore product",
+          "productSpec": "RESTORE-SPEC",
+          "productUnit": "件",
+          "sourceOutNo": "XSCK-A142-A14210181550",
+          "warehouseId": "18de263a-5949-491c-bda1-a293d7f35bf1",
+          "frozenStatus": "NORMAL",
+          "sourceLineNo": 1,
+          "priceTaxTotal": "70.00",
+          "sourceOutLineId": "ee99a605-54f9-470e-bad0-7fb09bc894bd"
+        },
+        "returnHeader": {
+          "id": "7fc3aac7-b150-4b77-9c51-7239954ab326",
+          "billNo": "XSTH-A142-A14210181550",
+          "remark": "A142 formal restore fact",
+          "status": "AUDITED",
+          "version": "3",
+          "billDate": "2026-07-14",
+          "currency": "USD",
+          "createdAt": "2026-07-14T01:03:00.000000Z",
+          "ownerName": "A142 restore owner",
+          "updatedAt": "2026-07-14T01:04:00.000000Z",
+          "customerId": "0f69868f-e967-44ee-a2d5-e4557baa8205",
+          "department": "销售部",
+          "closeStatus": "OPEN",
+          "totalAmount": "70.00",
+          "frozenStatus": "NORMAL"
+        }
+      },
+      "mutation": {
+        "factCounts": {
+          "lines": 0,
+          "headers": 0,
+          "allocations": 0
+        },
+        "returnOffsetAmount": "0.00",
+        "sourceTotalAmount": "10.00"
+      },
+      "metadata": {
+        "rowCount": 35,
+        "serverNow": "2026-10-18T15:56:43.877826+00:00",
+        "backupName": "BK-A142-MIG-A14210181550-20261018155631",
+        "restoredAt": "2026-10-18T15:56:39.945454+00:00",
+        "restoredBy": "37fdb0fe-1a2e-4d88-96c1-aa852686c452",
+        "tableCount": 92,
+        "accountSetId": "583f1350-f1b2-4bc1-a02f-c99a2d4dccde",
+        "backupSchema": "bk_a142_mig_a14210181550_20261018155631",
+        "expectedActor": "37fdb0fe-1a2e-4d88-96c1-aa852686c452",
+        "restoredAtSet": true,
+        "restoredBySet": true
+      }
+    },
+    "completeRows": "冻结 a142-case fullSalesRows 使用 to_jsonb(t) 比较 customer/product_category/unit/product/warehouse/sales_out/sales_out_line/receivable/sales_return/sales_return_line/finance_allocation 11 表全列；运行成功记录包含备份与恢复完整行业务比较。",
+    "importRows": "备份完整导入行相等；恢复后 VALIDATED 批次变 EXPIRED、payload 清空、version+1、committed_rows=0/committed_at=null，允许时间字段按合同一致变化，其他列不变；COMMITTED 批次完整行保持不变。",
+    "actorAndTime": "恢复者等于冻结 owner SQL actor，租户及备份精确绑定；冻结代码断言 restoreStartedAt <= restoredAt <= serverNow，本次对应 assert 成功。公开 metadata 可独立核对上界，但没有归档 restoreStartedAt 下界值。",
+    "tenantBoundary": "本结果证明 owned tenant/session/恢复元数据绑定；tenantIsolation 为空，不扩展为跨租户业务隔离专项验收。"
+  },
+  "operatorEvidence": {
+    "operator": "codex",
+    "agentNormalUiLoginAttempts": 1,
+    "manualHumanLogins": 0,
+    "status": 200,
+    "responseBodyFinished": true,
+    "receipts": [
+      {
+        "kind": "BROWSER_STARTED",
+        "headless": false
+      },
+      {
+        "kind": "CONTEXT_STARTED",
+        "contextTrack": "context-1",
+        "contextKind": "API"
+      },
+      {
+        "kind": "AGENT_UI_LOGIN",
+        "operator": "codex",
+        "authenticationMethod": "normal-ui-password",
+        "receiptId": "codex-login-1",
+        "contextTrack": "context-1",
+        "contextKind": "API",
+        "loginKind": "initial-login",
+        "status": 200,
+        "bodyFinished": true,
+        "sessionIdentity": {
+          "username": "admin",
+          "roleCode": "ADMIN",
+          "accountSetId": "583f1350-f1b2-4bc1-a02f-c99a2d4dccde",
+          "accountSetCode": "A142-MIG-A14210181550"
+        },
+        "actorUserId": "37fdb0fe-1a2e-4d88-96c1-aa852686c452",
+        "actorUserIdSource": "OWNER_SQL_PIN",
+        "userIdVerifiedBySession": false
+      },
+      {
+        "kind": "A142_HTTP_WRITE_OUTCOME",
+        "state": "PENDING",
+        "operation": "backup-create",
+        "method": "POST",
+        "path": "/api/system/account-sets/current/backups",
+        "bodyFinished": false,
+        "httpOutcomeUnknown": false
+      },
+      {
+        "kind": "A142_HTTP_WRITE_OUTCOME",
+        "state": "COMPLETED",
+        "operation": "backup-create",
+        "method": "POST",
+        "path": "/api/system/account-sets/current/backups",
+        "status": 200,
+        "bodyFinished": true,
+        "httpOutcomeUnknown": false
+      },
+      {
+        "kind": "A142_HTTP_WRITE_OUTCOME",
+        "state": "PENDING",
+        "operation": "restore",
+        "method": "POST",
+        "path": "/api/system/account-sets/current/backups/BK-A142-MIG-A14210181550-20261018155631/restore",
+        "bodyFinished": false,
+        "httpOutcomeUnknown": false
+      },
+      {
+        "kind": "A142_HTTP_WRITE_OUTCOME",
+        "state": "COMPLETED",
+        "operation": "restore",
+        "method": "POST",
+        "path": "/api/system/account-sets/current/backups/BK-A142-MIG-A14210181550-20261018155631/restore",
+        "status": 200,
+        "bodyFinished": true,
+        "httpOutcomeUnknown": false
+      },
+      {
+        "kind": "CONTEXT_CLOSED",
+        "contextTrack": "context-1",
+        "contextKind": "API"
+      },
+      {
+        "kind": "BROWSER_CLEANUP",
+        "resourcesRemaining": 0,
+        "errors": [],
+        "contextsStarted": 1,
+        "peakContexts": 1,
+        "manualLoginCount": 0,
+        "agentLoginCount": 1,
+        "agentLoginAttempts": 1,
+        "passwordAutomation": 1
+      }
+    ],
+    "identityBoundary": "session 证明 admin/ADMIN 与 owned accountSet ID/code；actor UUID 来自 OWNER_SQL_PIN，userIdVerifiedBySession=false，不宣称 session 独立返回 actor UUID。"
+  },
+  "runtimeEvidence": {
+    "readiness": {
+      "runId": "a14210181550",
+      "state": "READY",
+      "deadlineMs": 60000,
+      "probeTimeoutMs": 2000,
+      "intervalMs": 250,
+      "attempts": 1,
+      "failureCode": null
+    },
+    "preflight": {
+      "runId": "a14210181550",
+      "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+      "inputPinsVerified": true,
+      "jdk21Verified": true,
+      "imagesVerified": true,
+      "operator": "codex"
+    },
+    "claim": {
+      "task": "A142",
+      "runId": "a14210181550",
+      "planSha256": "242ff6661e1cce82bf582b943d19ce158e4d695879ffa443aa18bbc34aa3763c",
+      "futureApprovalId": "user_authorized_20261018_complete_a224_codex_operator"
+    },
+    "sqlOutcomeUnknown": false,
+    "httpOutcomeUnknown": false,
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "backupAttempts": 1,
+      "restoreAttempts": 1
+    },
+    "resultCleanup": {
+      "clientsClosed": true,
+      "retainData": false,
+      "cleanupComplete": true,
+      "errors": []
+    },
+    "nativeCleanup": {
+      "runId": "a14210181550",
+      "exactIds": {
+        "containers": [
+          "59a6267dee979809024bd708ba6047f1339938578ac6ce3e12f76d4c81fcec88",
+          "da48ce3fc00bc04872789cb700c6282ecf4c7d42ee923fba47b667798c42aed4"
+        ],
+        "volumes": [
+          "a142-a14210181550-pg",
+          "a142-a14210181550-redis"
+        ],
+        "network": "f9c7169dc2f87c0f4761660b01ea1470950600fc7ec2749f4484bdccbf3a4ad5"
+      },
+      "postAbsent": true,
+      "baselinePreserved": true,
+      "privateFilesDeleted": true
+    }
+  },
+  "independentPostabsence": {
+    "observedAt": "2026-10-18T15:58:13.240051+00:00",
+    "method": "exact read-only docker inspect/name queries and lsof; performed earlier in this review, no rerun",
+    "dockerSocket": "unix:///Users/linzhenyue/.docker/run/docker.sock",
+    "exactIds": {
+      "containers": [
+        "59a6267dee979809024bd708ba6047f1339938578ac6ce3e12f76d4c81fcec88",
+        "da48ce3fc00bc04872789cb700c6282ecf4c7d42ee923fba47b667798c42aed4"
+      ],
+      "volumes": [
+        "a142-a14210181550-pg",
+        "a142-a14210181550-redis"
+      ],
+      "network": "f9c7169dc2f87c0f4761660b01ea1470950600fc7ec2749f4484bdccbf3a4ad5"
+    },
+    "exactInspectResult": "All listed container IDs, volumes and network returned exit 1/not found.",
+    "ownerNameQueries": {
+      "owner": "a142-a14210181550",
+      "containerAllStates": 0,
+      "volumes": 0,
+      "networks": 0,
+      "queryExitCode": 0
+    },
+    "noListeners": [
+      54280,
+      63280,
+      18280,
+      15280
+    ],
+    "lsofResults": "Each exact port returned exit 1 with empty stdout/stderr.",
+    "privateRunDirectory": "/private/tmp/a142-a14210181550",
+    "privateRunDirectoryAbsent": true
+  },
+  "parentProtectionEvidence": {
+    "producer": "root; reviewed receipt, not independently repeated full inventory",
+    "receipt": {
+      "at": "2026-10-18T15:57:53.380449+00:00",
+      "docker": {
+        "containersBefore": {
+          "count": 8,
+          "sameAsPreA224": true
+        },
+        "volumesBefore": {
+          "count": 11,
+          "sameAsPreA224": true
+        },
+        "networksBefore": {
+          "count": 6,
+          "sameAsPreA224": true
+        }
+      },
+      "portsFree": [
+        54280,
+        63280,
+        18280,
+        15280
+      ],
+      "privateRunDirectoryAbsent": true,
+      "inputPinsChecked": 904,
+      "inputPinDrift": [],
+      "originalFilesChecked": 6343,
+      "originalDrift": [],
+      "originalHeadUnchanged": true,
+      "originalStatusUnchanged": true,
+      "pass": true
+    },
+    "baseline": {
+      "containers": 8,
+      "volumes": 11,
+      "networks": 6,
+      "originalSourceFiles": 6343
+    }
+  },
+  "evidenceLimits": [
+    "没有读取秘密、token、密码、数据库私有文件或重跑任何测试/业务；运行资源已删除，不重新创建核验。",
+    "完整原始业务行快照未外存；完整行结论依据冻结代码、成功 assert 记录及公开语义事实，不宣称可对已删除数据库独立重查询。",
+    "恢复时间下界未公共归档；完整时间范围依赖冻结代码和本次成功断言，上界及 actor/tenant/backup 元数据可公共复核。",
+    "native-cleanup 公开列出两个容器 ID；backend CID 未单独外存，backend 清理依赖冻结清理逻辑、owner 名称全状态查询无匹配及端口无监听。",
+    "运行峰值/单次动作计数由冻结 admission/provider 控制和运行回执支撑，不是独立连续采样证明。",
+    "8/11/6 库存与 6343 文件全量保护比较由 root 完成并提供冻结回执；reviewer 独立执行的是 owned 对象与端口/目录 absence。",
+    "缺少正常注销成功的独立证据，因此 ordinal 122 整项未接纳；业务与资源清理部分结论不受此证据缺口否定。"
+  ]
+}

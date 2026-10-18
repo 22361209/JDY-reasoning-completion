@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-18T15:57:53.380449+00:00",
+  "docker": {
+    "containersBefore": {
+      "count": 8,
+      "sameAsPreA224": true
+    },
+    "volumesBefore": {
+      "count": 11,
+      "sameAsPreA224": true
+    },
+    "networksBefore": {
+      "count": 6,
+      "sameAsPreA224": true
+    }
+  },
+  "portsFree": [
+    54280,
+    63280,
+    18280,
+    15280
+  ],
+  "privateRunDirectoryAbsent": true,
+  "inputPinsChecked": 904,
+  "inputPinDrift": [],
+  "originalFilesChecked": 6343,
+  "originalDrift": [],
+  "originalHeadUnchanged": true,
+  "originalStatusUnchanged": true,
+  "pass": true
+}

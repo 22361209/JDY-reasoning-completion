@@ -1,0 +1,35 @@
+{
+  "schema": "A224_REAL_ATTEMPT_REVIEW_V1",
+  "ordinal": 122,
+  "runId": "a14210181550",
+  "sourceCommit": "dac9030420e15f11f3e9ea79fce290d4ec82b2d6",
+  "status": "BUSINESS_AND_RESOURCES_ACCEPTED_NORMAL_LOGOUT_UNPROVEN",
+  "accepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": true,
+  "resourceCleanupAccepted": true,
+  "normalLogoutAccepted": false,
+  "rawOkPreserved": true,
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/actual/a142-a14210181550/result.json",
+    "sha256": "0d912dd9466b6ed111d46833d409cd10b8f44dbb39bcc30b9711e69b05687b4b",
+    "size": 30751
+  },
+  "postflight": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/postflight-protection.json",
+    "sha256": "6f9b6ec708bcdb9670e592fcd5d8eb628ea4cee40719ee7f2a7925cd5a904096",
+    "size": 589
+  },
+  "businessAssertionInvocations": 82,
+  "originalRetainedBusinessPositions": 26,
+  "originalRedisPreconditionSubstitution": 1,
+  "missingEvidence": "Normal logout success cannot be inferred from CONTEXT_CLOSED/BROWSER_CLEANUP because closeAll catches logout errors and provider/entry discarded them.",
+  "next": "Separate minimal cleanup-error propagation/public receipt repair and a new uniquely approved targeted run; current owned environment absent.",
+  "a224WholeItemsAccepted": 1,
+  "a224Pending": 13,
+  "a153Eligible": false,
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/ACTUAL-REVIEW.json",
+    "sha256": "eb3e6c2861d6b73dfb4c1d6366389c50321b902d123ff9a7d4aca29cdb06cf2d"
+  }
+}

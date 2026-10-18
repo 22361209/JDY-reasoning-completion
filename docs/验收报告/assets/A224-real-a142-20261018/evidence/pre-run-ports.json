@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-10-18T15:55:56.819772+00:00",
+  "freePorts": [
+    54280,
+    63280,
+    18280,
+    15280
+  ],
+  "privateRunDirAbsent": true
+}

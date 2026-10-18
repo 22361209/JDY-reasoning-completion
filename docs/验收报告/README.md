@@ -1,6 +1,6 @@
 ---
-reportCount: 313
-reportFileListSha256: 969d777ff37dd90a0fad7e8490a9573d3d42b8d481b5ce98b864cdcf22035acd
+reportCount: 314
+reportFileListSha256: a4d38556e7d83b74c4cbcc78b4525fd56a3bbb93fc32a7419f36e658cb361bde
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 969d777ff37dd90a0fad7e8490a9573d3d42b8d481b5ce98b864cdcf22
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A142真实验收检查点](验收报告-A224-A142迁移首次真实验收检查点-20261018.md)：业务与资源清理接受，正常注销证据待修，整项未接纳。
 
 - [A224 A142运行器安全依赖](验收报告-A224-A142运行器安全依赖-20261018.md)：65个离线合同通过，真实验收未运行。
 
