@@ -1,0 +1,86 @@
+{
+  "schema": "A224_REAL_RUNTIME_FAILED_RETAINED_V1",
+  "ordinal": 105,
+  "task": "A119_UI",
+  "reviewer": "root",
+  "accepted": false,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "outcome": "METADATA_QUERY_PASSED_VALIDATOR_REJECTED_RESOURCES_UNCHANGED",
+  "businessAccepted": false,
+  "originalBusinessExecuted": false,
+  "actualAgentLogins": 0,
+  "actualHumanLogins": 0,
+  "nativeCleanupAttempted": false,
+  "resourceCleanupAccepted": false,
+  "runId": "ce9001a5bcd14a4e88e1b2942146a4bd",
+  "completedAt": "2026-10-18T20:42:44.466122+00:00",
+  "baseCommit": "c317781806f94c8aa78b9993f866ac8b981d645d",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/SOURCE-FREEZE.json",
+    "sha256": "56eb1eb1220b13415538c6939ad969041cb10742c6a1a855fb245afb6b48d15f",
+    "bytes": 561513
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/PROPOSAL.json",
+    "sha256": "4e54e85517f9091339fea9c56cef1765d2787f553f0f5bde841a2724fc89bdb6",
+    "bytes": 3542
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/APPROVAL.json",
+    "sha256": "02b3a491299042d74fb7a84f7d2fae118750a2f520739cf2aa980caa3885c6bf",
+    "bytes": 3681
+  },
+  "actualExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/actual-execution.json",
+    "sha256": "e21d3afa5f03d73b1f0563505512cd9882e88740bf3a751738f90a2106344e87",
+    "bytes": 2224
+  },
+  "rawFailure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/actual/a119-ui-ce9001a5bcd14a4e88e1b2942146a4bd/failure.json",
+    "sha256": "58a4b1081c62931d130076c4d09cec2c975c031832348b316960ecd875d587af",
+    "bytes": 1260
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/postflight-protection.json",
+    "sha256": "1ff783f4cc8b9dedec4511095f651b15fd09115cbffa540c99517bda6189afd1",
+    "bytes": 3887
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/CODE-REVIEW.json",
+    "sha256": "c903a7fb5b6bc728581775b21e6c0f25dcbc821adce0201166e21d5b5761a7e1",
+    "bytes": 3425
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/ACTUAL-REVIEW.json",
+    "sha256": "4a892b20233be5d68d21f1cf7ea726bbf4345b38c925344fb88d2239de983de4",
+    "bytes": 2004
+  },
+  "actualRunCount": 1,
+  "automaticRetry": false,
+  "fullRuns": 0,
+  "originalBusinessSourcesModified": false,
+  "retainedResources": {
+    "containers": 3,
+    "volumes": 2,
+    "nonInternalNetworks": 1
+  },
+  "newBaseResourcesCreated": 0,
+  "newPrivateRunCreated": false,
+  "newClaimConsumed": true,
+  "oldFailurePreserved": true,
+  "privateFailureArtifactsRetained": true,
+  "privateCredentialFilesRemoved": false,
+  "rawPrivateContentExported": false,
+  "a153EligibleReceipt": false,
+  "a224Closed": false,
+  "distinctTargetedContracts": 18,
+  "newContracts": 17,
+  "affectedInheritedContracts": 1,
+  "limits": [
+    "PG16 syntax and real first query succeed; complete retained DB state is not accepted.",
+    "Only metadata query ran; complete seed query and postmetadata verification did not run.",
+    "No login/business/cleanup occurred. Old unknown remains unchanged.",
+    "Fixed validator error projection is needed before another reviewed attempt; criteria remain strict."
+  ]
+}

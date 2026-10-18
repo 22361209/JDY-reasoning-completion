@@ -1,0 +1,21 @@
+(node:9231) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ complete branch: real consume returns all six ordered probes; initial public projection stays unchanged (3.123375ms)
+✔ empty branch has only metadata before/after, each bound to the exact statement hash (1.180833ms)
+✔ nonzero command projects only allowlisted exact SQLSTATE lines and preserves pending/unknown (1.0255ms)
+✔ code zero plus nonempty stderr refuses before parsing without publishing terse fallback text (0.86025ms)
+✔ timeout records terminal SIGKILL and refuses even with parseable stdout (0.797625ms)
+✔ unclosed command cannot pass or clear pending (0.770625ms)
+✔ malformed JSON marks reached but not succeeded, with known closed command and no raw parse error (0.781583ms)
+✔ throwing private errors and accessor command fields are not evaluated or projected (2.027875ms)
+✔ post-command identity failure records closed execution but prevents JSON parsing (0.9305ms)
+✔ consume failure preserves prepare records; projection copies cannot mutate stored failure evidence (1.026625ms)
+✔ existing unknown or cancellation prevents dispatch and never clears original sticky state (1.950834ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.25475

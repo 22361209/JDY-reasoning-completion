@@ -1,0 +1,157 @@
+{
+  "task": "A119_UI",
+  "runId": "ce9001a5bcd14a4e88e1b2942146a4bd",
+  "resourceMode": "ADOPT_EXACT_RETAINED_SUBSTRATE",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/EXTERNAL-INPUTS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/control/classes/FenceControl.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/project/scripts/helpers/a119-late-read.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "bytes": 7145
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/a119-native-owner.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/a119-native-owner.mjs",
+      "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "bytes": 23531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/a119-owned-old-order.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "bytes": 7930
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/a119-private-redis-proof.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/a136-native-http.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/assembled-entry.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/assembled-entry.mjs",
+      "sha256": "a254469b2f47e72e0e4d5bfbd70d157446cfc94a697788be581458012274add0",
+      "bytes": 19897
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/assembly-substrate-ready.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/future-initializer.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/future-initializer.mjs",
+      "sha256": "95afc43d5f06f92f899c2000a083d7c45502ef5b53f809b2589bf2561cd67825",
+      "bytes": 25170
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/helpers/agent-ui-login.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+      "bytes": 16233
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/helpers/login-dom-contract.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/helpers/owned-frontend.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "bytes": 5109
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/local-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/required-properties.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/retained-db-contract.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/retained-db-contract.mjs",
+      "sha256": "d238987835270f58428ca74c7ca7bfe2184c2bb8d6971a3cff2fc8e6c33a89ff",
+      "bytes": 72796
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/retained-substrate.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/retained-substrate.mjs",
+      "sha256": "a20fe8468ee81a18f877482ed94275a326f9fba25af7609f1868faaefaed594d",
+      "bytes": 33092
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/entry-adoption-receipt-contracts.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/entry-adoption-receipt-contracts.mjs",
+      "sha256": "3437fbf39907376d818864a8cbe8e5d0a6124846ffcf16f45344d1797586dec9",
+      "bytes": 11866
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-probe-contract.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-probe-contract.test.mjs",
+      "sha256": "346aa53f6c7b0b403b15aa1ab81ec2a5beea08e46fad3b8d0997e2f9a3628e1c",
+      "bytes": 13129
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-syntax-contract.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-syntax-contract.test.mjs",
+      "sha256": "e23f0ec3e78576c0723c693b89abf0f1bfd7a6eb8b0d68c9b4ec8d092d9b161f",
+      "bytes": 10055
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-syntax-parser.c",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-syntax-parser.c",
+      "sha256": "182264c7f5e1449dfaec99c009c4ad4b772c7fce45a93384f9bc5f49d62341a0",
+      "bytes": 1122
+    }
+  ]
+}

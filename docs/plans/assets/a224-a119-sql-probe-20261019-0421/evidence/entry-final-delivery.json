@@ -1,0 +1,48 @@
+{
+  "createdAt": "2026-10-18T20:32:59.763595+00:00",
+  "entry": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/assembled-entry.mjs",
+    "sha256": "a254469b2f47e72e0e4d5bfbd70d157446cfc94a697788be581458012274add0",
+    "bytes": 19897
+  },
+  "initializer": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/future-initializer.mjs",
+    "sha256": "95afc43d5f06f92f899c2000a083d7c45502ef5b53f809b2589bf2561cd67825",
+    "bytes": 25170
+  },
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/execute-once.py",
+    "sha256": "80fd150eb64bdb23b7cea56f5ea53e610a444b958baa771505a53352a5b7feb5",
+    "bytes": 6568
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/verify-protection.py",
+    "sha256": "c94c78b12b3c76760d2551a71b3e5bbc9791ebdba551a3d5fce43186be2d296f",
+    "bytes": 3701
+  },
+  "entryChanges": [
+    "public output directory",
+    "persist consume proof before old backend archive/removal"
+  ],
+  "initializerChanges": [
+    "new recovery run identity only"
+  ],
+  "launcherChanges": [
+    "packet paths only"
+  ],
+  "protectionChanges": [
+    "packet paths only"
+  ],
+  "gate": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/entry-adoption-receipt-first.tap",
+    "sha256": "375c4971415962bd56cceebe9f790f6309b753b36528fea55b85884022637c15",
+    "bytes": 320
+  },
+  "targetedContracts": 2,
+  "newContractCount": 1,
+  "affectedInheritedContractCount": 1,
+  "allInheritedContractsRerun": false,
+  "priorInheritedContractsJson": "Earlier comparison before adopted receipt addition; preserved as historical phase evidence, not final source claim.",
+  "actualOperations": 0,
+  "privateReads": 0
+}

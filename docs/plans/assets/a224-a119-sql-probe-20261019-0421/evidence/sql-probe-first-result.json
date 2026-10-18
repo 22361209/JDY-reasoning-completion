@@ -1,0 +1,15 @@
+{
+  "kind": "OFFLINE_FAKE_SQL_PROBE_GATE",
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-a119-sql-probe/tests/sql-probe-contract.test.mjs"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 0.105907,
+  "actualPrivateReads": 0,
+  "actualDockerCalls": 0,
+  "actualDatabaseCalls": 0,
+  "oldSuitesRerun": false
+}

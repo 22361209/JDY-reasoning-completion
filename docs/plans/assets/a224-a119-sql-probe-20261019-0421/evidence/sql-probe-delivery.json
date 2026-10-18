@@ -1,0 +1,212 @@
+{
+  "kind": "A119_SQL_PROBE_OFFLINE_DELIVERY",
+  "runId": "ce9001a5bcd14a4e88e1b2942146a4bd",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/retained-substrate.mjs",
+      "bytes": 33092,
+      "sha256": "a20fe8468ee81a18f877482ed94275a326f9fba25af7609f1868faaefaed594d"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-probe-contract.test.mjs",
+      "bytes": 13129,
+      "sha256": "346aa53f6c7b0b403b15aa1ab81ec2a5beea08e46fad3b8d0997e2f9a3628e1c"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs",
+      "bytes": 28723,
+      "sha256": "abf15fc2e3c06e16f708e26239d919d582557261ab6aac3c7bd9b6cd23589ab2"
+    }
+  ],
+  "sourceFreeze": true,
+  "firstGate": {
+    "kind": "OFFLINE_FAKE_SQL_PROBE_GATE",
+    "command": [
+      "node",
+      "--experimental-vm-modules",
+      "--test",
+      "tools/a224-a119-sql-probe/tests/sql-probe-contract.test.mjs"
+    ],
+    "exitCode": 0,
+    "durationSeconds": 0.105907,
+    "actualPrivateReads": 0,
+    "actualDockerCalls": 0,
+    "actualDatabaseCalls": 0,
+    "oldSuitesRerun": false
+  },
+  "tests": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "firstRunPreserved": true,
+    "stdout": "sql-probe-first-stdout.tap",
+    "stdoutFormat": "node default text reporter; exact first-run output retained",
+    "stderr": "sql-probe-first-stderr.log",
+    "result": "sql-probe-first-result.json",
+    "reruns": 0,
+    "oldSuitesRerun": false
+  },
+  "unchangedRegions": [
+    {
+      "region": "private_files_commands_resource_journal_credentials",
+      "byteIdentical": true,
+      "bytes": 12132,
+      "sha256": "7f44329eff69900f52d01bb3b5214fb149034bcbbe2f37d746deaecd1d709503"
+    },
+    {
+      "region": "redis_and_authentication",
+      "byteIdentical": true,
+      "bytes": 1812,
+      "sha256": "ff395ecc5a11fe548a2a316343a47ef487afa56355852aaf3264822c57af68b1"
+    },
+    {
+      "region": "archive_and_exact_backend_remove",
+      "byteIdentical": true,
+      "bytes": 2065,
+      "sha256": "6a062f5e0d01b03966ed3cb7e91a827f91974a6c69cd2e617ea6e110bcb14079"
+    },
+    {
+      "region": "imports_source_run_old_claim_journal30_resource_image_jar_pins",
+      "byteIdenticalExceptRecoveryRun": true,
+      "sourceRunUnchanged": "02a626b321de4470bc8be14029a14be3"
+    }
+  ],
+  "interface": {
+    "exportsUnchanged": true,
+    "newRunOnly": true,
+    "success": "retainedPublicProof(adoption) and consumeVerifiedSubstrate(...).proof return fresh sqlProbes arrays; initial persisted PREPARE proof is not mutated",
+    "failure": "projectRetainedFailure(error) returns fresh {code,phase,round,sqlProbes} from WeakMap, or null for unowned errors; no error property access",
+    "rounds": [
+      "PREPARE",
+      "CONSUME"
+    ],
+    "labels": [
+      "METADATA_BEFORE",
+      "COMPLETE_SEED",
+      "METADATA_AFTER"
+    ],
+    "maxRecords": 6,
+    "completeRecordsPerRound": 3,
+    "emptyRecordsPerRound": 2,
+    "recordFields": [
+      "round",
+      "probeLabel",
+      "sequence",
+      "statementSha256",
+      "commandDispatched",
+      "closed",
+      "exitCode",
+      "signal",
+      "timedOut",
+      "stdoutBytes",
+      "stderrBytes",
+      "jsonParseReached",
+      "jsonParseSucceeded",
+      "category",
+      "sqlStateUnrecognized",
+      "sqlStates"
+    ],
+    "categories": [
+      "PRE_COMMAND_GUARD_REJECTED",
+      "COMMAND_THROW",
+      "COMMAND_RECEIPT_INVALID",
+      "COMMAND_TIMEOUT",
+      "COMMAND_UNCLOSED",
+      "COMMAND_NONZERO",
+      "COMMAND_OUTPUT_INVALID",
+      "STDERR_NONEMPTY",
+      "POST_COMMAND_GUARD_REJECTED",
+      "JSON_PARSE_FAILED",
+      "SUCCESS"
+    ],
+    "sqlStateAllowlistCount": 53,
+    "sqlStateAllowlist": [
+      "01000",
+      "08000",
+      "08001",
+      "08003",
+      "08004",
+      "08006",
+      "08007",
+      "08P01",
+      "0A000",
+      "22003",
+      "22012",
+      "22023",
+      "22P02",
+      "25006",
+      "25P02",
+      "28000",
+      "28P01",
+      "3D000",
+      "3F000",
+      "40001",
+      "40003",
+      "40P01",
+      "42000",
+      "42501",
+      "42601",
+      "42602",
+      "42703",
+      "42803",
+      "42804",
+      "42809",
+      "42846",
+      "42883",
+      "42P01",
+      "42P18",
+      "53000",
+      "53100",
+      "53200",
+      "53300",
+      "54000",
+      "54001",
+      "54011",
+      "55000",
+      "55P03",
+      "57000",
+      "57014",
+      "57P01",
+      "57P02",
+      "57P03",
+      "58000",
+      "58030",
+      "XX000",
+      "XX001",
+      "XX002"
+    ],
+    "sqlStateMatcher": "entire severity line only, fixed English severity, exactly two spaces, legal finite code allowlist; unrecognized bare codes produce only a boolean",
+    "stickyOutcome": "No existing failure cleared. Nonzero/unclosed/timeout/invalid receipt or stderr keeps sqlPending true; closed successful command followed by post-guard/JSON failure has sqlPending false but sqlUnknown and retainRequired true. Pre-command unsafe/cancel rejects before dispatch.",
+    "persistence": "Root persists initial and adopted success proofs and failure projection; this module adds no private receipt writes."
+  },
+  "officialContracts": [
+    {
+      "url": "https://www.postgresql.org/docs/16/app-psql.html",
+      "fact": "-v accepts VERBOSITY=sqlstate, -X disables startup files."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/16/libpq-control.html",
+      "fact": "SQLSTATE verbosity prints severity and code when available; otherwise TERSE fallback means stderr can remain private prose."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/src/interfaces/libpq/fe-protocol3.c",
+      "sourceLines": [
+        967,
+        984
+      ],
+      "fact": "Server severity followed by colon and two spaces, then SQLSTATE and newline; missing SQLSTATE falls back to TERSE."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/16/errcodes-appendix.html",
+      "fact": "All projected values drawn from documented PostgreSQL 16 error codes; no unlisted five-character value passes through."
+    }
+  ],
+  "limits": {
+    "actualPrivateFilesRead": 0,
+    "actualDockerOrDatabaseOrAuthCalls": 0,
+    "actualRuns": 0,
+    "businessTestsRun": 0,
+    "oldFailureReinterpreted": false,
+    "sqlSyntaxGate": "Separate DB-agent scope; these tests use fake metadata and complete SQL strings and do not claim SQL syntax validation."
+  }
+}

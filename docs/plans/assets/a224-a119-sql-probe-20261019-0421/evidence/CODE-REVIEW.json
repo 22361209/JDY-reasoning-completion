@@ -1,0 +1,75 @@
+{
+  "reviewer": "/root/a141_operator_review",
+  "recordedBy": "root",
+  "createdAt": "2026-10-18T20:39:01.728691+00:00",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "distinctTargetedContracts": 18,
+  "newContracts": 17,
+  "affectedInheritedContracts": 1,
+  "gateBreakdown": {
+    "parser": 5,
+    "probe": 11,
+    "entry": 2
+  },
+  "realBusinessAccepted": false,
+  "wholeItemAccepted": false,
+  "resourceCleanupAccepted": false,
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/SOURCE-FREEZE.json",
+      "sha256": "56eb1eb1220b13415538c6939ad969041cb10742c6a1a855fb245afb6b48d15f",
+      "bytes": 561513
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/execute-once.py",
+      "sha256": "80fd150eb64bdb23b7cea56f5ea53e610a444b958baa771505a53352a5b7feb5",
+      "bytes": 6568
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/RUNTIME-PINS.json",
+      "sha256": "9b9800158ac92d9d368ae704e10c03cbd09a5897b394f62a078509c8d50767b9",
+      "bytes": 10316
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/PROPOSAL.json",
+      "sha256": "4e54e85517f9091339fea9c56cef1765d2787f553f0f5bde841a2724fc89bdb6",
+      "bytes": 3542
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/APPROVAL.json",
+      "sha256": "02b3a491299042d74fb7a84f7d2fae118750a2f520739cf2aa980caa3885c6bf",
+      "bytes": 3681
+    },
+    "preflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/preflight-protection.json",
+      "sha256": "8c10b7310f97174d7754ee927753963b2f087f052e2ecab9076013fe4fba5dfd",
+      "bytes": 3885
+    },
+    "parserManifest": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/sql-parser-manifest-01.json",
+      "sha256": "013cbcc2d07635b122d64e070fb409c3a842eb805ae8022f6f66537bb49c5c17",
+      "bytes": 10844
+    }
+  },
+  "checks": [
+    "SQL delta only parenthesis and new run identity",
+    "strict migration/seed/zero-business contract unchanged",
+    "official PG16 raw_parser rejects old and accepts corrected full SQL",
+    "read-only complete AST and no SQL execution during syntax gate",
+    "safe bounded probe fields, SQLSTATE whitelist, own descriptors, no getter/error/private content disclosure",
+    "consume proof persisted before old backend archive/removal",
+    "receipt failure blocks mutation, unknown remains sticky",
+    "launcher and protection path-only changes"
+  ],
+  "evidencePolicy": "18 targeted contracts, not 17 configuration fields as new tests; inherited suites not rerun. 30 unique source/aux/proposal files independently hashed;1209 external pins and6343 original files verified by root preflight.",
+  "reviewerActualOperations": 0,
+  "reviewerPrivateContentRead": false,
+  "limits": [
+    "Syntax and AST checks do not prove catalog/type resolution or real DB/business state",
+    "Old SQLSTATE unknown and old failure retained",
+    "Postflight protection alone is not cleanup acceptance",
+    "Wrapper cleanupAttempted false describes wrapper only"
+  ]
+}

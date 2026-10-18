@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "parser": {
+    "library": "libpg_query",
+    "tag": "16-5.2.0",
+    "commit": "fce106abf41205e5d0db47bea7de44ad1e36f7a5",
+    "officialTagMetadataUrl": "https://api.github.com/repos/pganalyze/libpg_query/git/ref/tags/16-5.2.0",
+    "officialTagMetadataSha256": "f3bb04902229b19096621087ad857527e2bf80c35d652a87249d3452d63ebcaa",
+    "archiveUrl": "https://api.github.com/repos/pganalyze/libpg_query/tarball/fce106abf41205e5d0db47bea7de44ad1e36f7a5",
+    "archiveSha256": "5a9bddf627ee1c056f540abf58df50bc58ed8b10ecd2d7108b3780d2dec0c2dc",
+    "archiveBytes": 4301036,
+    "sourceDirectory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/pganalyze-libpg_query-fce106a",
+    "verification": "official GitHub tag object resolved to pinned commit; archive downloaded by pinned commit and SHA256 recorded; no upstream release checksum asset published",
+    "globalInstall": false,
+    "databaseStarted": false,
+    "sqlExecuted": false,
+    "gitTreeSha1": "7fa39a5be23a512b4380c752f0c9b232dbf2c401",
+    "gitTreeVerifiedAgainstOfficialCommit": true,
+    "postgresVersion": "16.1",
+    "postgresVersionNumber": 160001,
+    "makefileLibraryVersion": "5.1.0",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+    "buildCommand": [
+      "/usr/bin/make",
+      "-j",
+      "4",
+      "libpg_query.a",
+      "CC=/usr/bin/clang",
+      "CPPFLAGS=-DHAVE_STRCHRNUL=1"
+    ],
+    "buildCwd": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/pganalyze-libpg_query-fce106a",
+    "buildTargetReview": "libpg_query.a only uses vendored source/object/archive targets; no examples/test/install/extract_source targets invoked",
+    "buildExitCode": 0,
+    "buildAttempts": [
+      {
+        "command": [
+          "/usr/bin/make",
+          "-j",
+          "4",
+          "libpg_query.a",
+          "CC=/usr/bin/clang"
+        ],
+        "exitCode": 2,
+        "log": "build.log",
+        "failure": "MacOSX SDK declares strchrnul; vendored old configuration does not mark HAVE_STRCHRNUL on Apple"
+      },
+      {
+        "command": [
+          "/usr/bin/make",
+          "-j",
+          "4",
+          "libpg_query.a",
+          "CC=/usr/bin/clang",
+          "CPPFLAGS=-DHAVE_STRCHRNUL=1"
+        ],
+        "exitCode": 0,
+        "log": "build-02.log",
+        "adaptation": "Only compiler capability flag for SDK-provided strchrnul; source unchanged"
+      }
+    ],
+    "cliBuildCommand": [
+      "/usr/bin/clang",
+      "-O2",
+      "-I/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/pganalyze-libpg_query-fce106a",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-syntax-parser.c",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/pganalyze-libpg_query-fce106a/libpg_query.a",
+      "-pthread",
+      "-o",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser"
+    ],
+    "cliBuildExitCode": 0,
+    "parserBinary": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+    "parserBinarySha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+    "parserBinaryBytes": 2285160,
+    "cliSourceSha256": "182264c7f5e1449dfaec99c009c4ad4b772c7fce45a93384f9bc5f49d62341a0",
+    "librarySha256": "75660683fa5bae4756917130cda3fed01424653c3f7e1a72313ecee4fe6f202a"
+  },
+  "changedProductionLines": [
+    {
+      "line": 16,
+      "change": "Bind NEW_RUN to ce9001a5bcd14a4e88e1b2942146a4bd; original resource-owner run remains 02a626b321de4470bc8be14029a14be3"
+    },
+    {
+      "line": 113,
+      "change": "Remove exactly one surplus closing parenthesis shared by metadata and complete probes"
+    }
+  ],
+  "strictSeedAndRejectionContractUnchanged": true,
+  "gate": {
+    "runs": 1,
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "probeResults": [
+    {
+      "label": "FROZEN_METADATA",
+      "inputSha256": "e05d5d29df4b34cee236b7bbd15a3c7abe7bff4c75774af135b76ae9a68ce52e",
+      "inputBytes": 8503,
+      "exitCode": 2,
+      "postgresVersion": 160001,
+      "accepted": false,
+      "error": "PG_PARSE_ERROR",
+      "cursorPosition": 8458
+    },
+    {
+      "label": "FROZEN_COMPLETE",
+      "inputSha256": "297a9cb48922659e16c08b3472ee5eb2f399be7aa9ac5e91a77f743acf853542",
+      "inputBytes": 95340,
+      "exitCode": 2,
+      "postgresVersion": 160001,
+      "accepted": false,
+      "error": "PG_PARSE_ERROR",
+      "cursorPosition": 8458
+    },
+    {
+      "label": "CURRENT_METADATA",
+      "inputSha256": "d896086fef2523224eb53e054661cb508d76efe3880183f688c2ee4dbc4fd9af",
+      "inputBytes": 8502,
+      "exitCode": 0,
+      "postgresVersion": 160001,
+      "accepted": true,
+      "statementKinds": [
+        "TransactionStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "SelectStmt",
+        "TransactionStmt"
+      ],
+      "readOnlyTransaction": true,
+      "repeatableRead": true,
+      "localSettings": {
+        "search_path": "pg_catalog",
+        "statement_timeout": "15s",
+        "lock_timeout": "5s"
+      },
+      "selectNodes": 44,
+      "cteNodes": 5,
+      "functionNames": [
+        "count",
+        "current_database",
+        "current_setting",
+        "jsonb_agg",
+        "jsonb_build_array",
+        "jsonb_build_object",
+        "md5",
+        "pg_catalog.pg_backend_pid",
+        "pg_catalog.pg_get_constraintdef"
+      ],
+      "nestedWrites": false
+    },
+    {
+      "label": "CURRENT_COMPLETE",
+      "inputSha256": "acec78fb8a1b34aa6a5c6e1bae5a444f085ff7b5cfe46e6ce5227ec444cfff64",
+      "inputBytes": 95339,
+      "exitCode": 0,
+      "postgresVersion": 160001,
+      "accepted": true,
+      "statementKinds": [
+        "TransactionStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "SelectStmt",
+        "TransactionStmt"
+      ],
+      "readOnlyTransaction": true,
+      "repeatableRead": true,
+      "localSettings": {
+        "search_path": "pg_catalog",
+        "statement_timeout": "15s",
+        "lock_timeout": "5s"
+      },
+      "selectNodes": 177,
+      "cteNodes": 72,
+      "functionNames": [
+        "count",
+        "current_database",
+        "current_setting",
+        "jsonb_agg",
+        "jsonb_array_elements",
+        "jsonb_build_array",
+        "jsonb_build_object",
+        "md5",
+        "pg_catalog.pg_backend_pid",
+        "pg_catalog.pg_get_constraintdef",
+        "sum",
+        "to_jsonb"
+      ],
+      "nestedWrites": false
+    }
+  ],
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/retained-db-contract.mjs",
+      "bytes": 72796,
+      "sha256": "d238987835270f58428ca74c7ca7bfe2184c2bb8d6971a3cff2fc8e6c33a89ff"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-syntax-contract.test.mjs",
+      "bytes": 10055,
+      "sha256": "e23f0ec3e78576c0723c693b89abf0f1bfd7a6eb8b0d68c9b4ec8d092d9b161f"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-syntax-parser.c",
+      "bytes": 1122,
+      "sha256": "182264c7f5e1449dfaec99c009c4ad4b772c7fce45a93384f9bc5f49d62341a0"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/sql-syntax-gate-01.tap",
+      "bytes": 575,
+      "sha256": "8bee84b9cdd6fd5022482f6a9a2befb8f93e8bae02040676e57b67c6fb894123"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/sql-syntax-result-01.json",
+      "bytes": 646,
+      "sha256": "6df6cb1c0240506a5badea4aa851a1351c4aa2481e907a7cd8ef0d0510e39c08"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/sql-syntax-detail-01.json",
+      "bytes": 7416,
+      "sha256": "69b127d67f1d80ba2d3d41a59ac3891cde4fdc012bd651d3189551fcd39c6ad4"
+    }
+  ],
+  "parserArchiveMinimalCandidates": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/libpg_query-16-5.2.0.tar.gz",
+      "bytes": 4301036,
+      "sha256": "5a9bddf627ee1c056f540abf58df50bc58ed8b10ecd2d7108b3780d2dec0c2dc"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+      "bytes": 2285160,
+      "sha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/provenance.json",
+      "bytes": 3530,
+      "sha256": "16d9be048db985c5fc3645d922a6bd223ad4d671373bd9603092d4136c6e93ed"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/official-tag.json",
+      "bytes": 355,
+      "sha256": "f3bb04902229b19096621087ad857527e2bf80c35d652a87249d3452d63ebcaa"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/official-commit.json",
+      "bytes": 1387,
+      "sha256": "ecb018b2672d3bdfe04d634ade98e62cade0b86aea1ea55f1ad85adbf1869552"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/build.log",
+      "bytes": 3573,
+      "sha256": "eca2a9f84080ec02c69e7bfb3d97663abac73cc09d853aa002f98693bb2024e6"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/build-02.log",
+      "bytes": 272,
+      "sha256": "6abc274d297a6544167e9c819d0da191d1871c646b0653ccecbc88ccc4d80090"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/cli-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "parserRuntimeDirectory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime",
+  "parserRuntimeTotalBytes": 55510864,
+  "minimalCandidateTotalBytes": 6595313,
+  "scopeLimit": "Offline grammar and AST verification only. No catalog/type binding, DB state, credentials, transport, or real SQL execution was tested; old real failure stays failed."
+}

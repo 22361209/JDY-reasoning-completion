@@ -1,0 +1,7 @@
+compiling src/postgres/src_port_snprintf.c
+compiling src/postgres/src_port_strerror.c
+compiling src/postgres/src_port_strlcpy.c
+compiling vendor/protobuf-c/protobuf-c.c
+compiling vendor/xxhash/xxhash.c
+compiling protobuf/pg_query.pb-c.c
+ar: creating archive libpg_query.a

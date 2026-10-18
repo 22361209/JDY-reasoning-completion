@@ -1,6 +1,6 @@
 ---
-reportCount: 324
-reportFileListSha256: b524479755f1496e2d50495aeb516b40f268509ee08d2e9b8cc3cda05ce1c3bb
+reportCount: 325
+reportFileListSha256: ff8e5a92955346c6512bfab411f426c00623dc536804a1b2783bcb786e56ca4b
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: b524479755f1496e2d50495aeb516b40f268509ee08d2e9b8cc3cda05c
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A119 SQL探针失败检查点](验收报告-A224-A119SQL探针失败检查点-20261019.md)：metadata真实查询成功、校验拒绝且资源保持。
 
 - [A224 A119配置修复与接管失败检查点](验收报告-A224-A119配置修复与接管失败检查点-20261019.md)：只读DB契约失败，原资源保持、SQL unknown保留。
 

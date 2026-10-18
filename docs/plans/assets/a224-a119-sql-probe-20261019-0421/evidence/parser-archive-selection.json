@@ -1,0 +1,52 @@
+{
+  "sourceRuntimeBytes": 55510864,
+  "selectedFiles": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/LICENSE",
+      "sha256": "f9352c20940619a380a5e9f23cebe34d8f797cfbd747fc236a7a3e5fc8ef9b41",
+      "bytes": 1561
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/build-02.log",
+      "sha256": "6abc274d297a6544167e9c819d0da191d1871c646b0653ccecbc88ccc4d80090",
+      "bytes": 272
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/build.log",
+      "sha256": "eca2a9f84080ec02c69e7bfb3d97663abac73cc09d853aa002f98693bb2024e6",
+      "bytes": 3573
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/cli-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/libpg_query-16-5.2.0.tar.gz",
+      "sha256": "5a9bddf627ee1c056f540abf58df50bc58ed8b10ecd2d7108b3780d2dec0c2dc",
+      "bytes": 4301036
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/official-commit.json",
+      "sha256": "ecb018b2672d3bdfe04d634ade98e62cade0b86aea1ea55f1ad85adbf1869552",
+      "bytes": 1387
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/official-tag.json",
+      "sha256": "f3bb04902229b19096621087ad857527e2bf80c35d652a87249d3452d63ebcaa",
+      "bytes": 355
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/provenance.json",
+      "sha256": "16d9be048db985c5fc3645d922a6bd223ad4d671373bd9603092d4136c6e93ed",
+      "bytes": 3530
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+      "sha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+      "bytes": 2285160
+    }
+  ],
+  "expandedVendorAndObjectCacheRetainedAtOriginalOutput": true,
+  "unknownFilesDeleted": false
+}

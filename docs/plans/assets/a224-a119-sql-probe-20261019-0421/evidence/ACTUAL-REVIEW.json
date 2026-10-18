@@ -1,0 +1,44 @@
+{
+  "reviewer": "/root/a141_operator_review",
+  "recordedBy": "root",
+  "createdAt": "2026-10-18T20:42:44.466122+00:00",
+  "checkpointAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "openP1": 0,
+  "openP2": 1,
+  "findings": [
+    "Metadata command and JSON parsing succeeded; subsequent metadata validation rejected with no fixed reason projection.",
+    "No initialization, replacement backend, browser, login, original business or cleanup entered.",
+    "This run SQL unknown/pending false does not alter prior run unknown; retainRequired remains true."
+  ],
+  "bindings": {
+    "failure": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/actual/a119-ui-ce9001a5bcd14a4e88e1b2942146a4bd/failure.json",
+      "sha256": "58a4b1081c62931d130076c4d09cec2c975c031832348b316960ecd875d587af",
+      "bytes": 1260
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/actual-execution.json",
+      "sha256": "e21d3afa5f03d73b1f0563505512cd9882e88740bf3a751738f90a2106344e87",
+      "bytes": 2224
+    },
+    "postflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/evidence/postflight-protection.json",
+      "sha256": "1ff783f4cc8b9dedec4511095f651b15fd09115cbffa540c99517bda6189afd1",
+      "bytes": 3887
+    },
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/SOURCE-FREEZE.json",
+      "sha256": "56eb1eb1220b13415538c6939ad969041cb10742c6a1a855fb245afb6b48d15f",
+      "bytes": 561513
+    }
+  },
+  "reviewerNativeOperations": 0,
+  "reviewerPrivateContentRead": false,
+  "limits": [
+    "Positive/negative authentication guards returning is control-flow inference, not a complete takeover receipt.",
+    "Postflight inventory preservation is not resource cleanup acceptance."
+  ]
+}

@@ -1,0 +1,13 @@
+✔ source delta is exactly the surplus parenthesis and authorized new-run binding (1.864333ms)
+✔ PG16 parser rejects both frozen malformed SQL expansions (697.78425ms)
+✔ PG16 parser accepts corrected metadata and its complete read-only AST (3.832542ms)
+✔ PG16 parser accepts corrected seed probe and all nested read-only CTEs (11.08125ms)
+✔ strict migration seeds, empty/complete states and rejection of any extra identity stay unchanged (1.340834ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 775.401333

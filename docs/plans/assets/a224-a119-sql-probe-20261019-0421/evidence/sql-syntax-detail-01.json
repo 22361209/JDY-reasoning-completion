@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "scope": "offline syntax and synthetic evidence only; no SQL execution",
+  "sourcePins": {
+    "frozenSha256": "d9e163b740c87e4a43fc45980f99db6b8de8e154a83746cc0ca9c102f177bd0c",
+    "currentSha256": "d238987835270f58428ca74c7ca7bfe2184c2bb8d6971a3cff2fc8e6c33a89ff"
+  },
+  "parser": {
+    "library": "libpg_query",
+    "tag": "16-5.2.0",
+    "commit": "fce106abf41205e5d0db47bea7de44ad1e36f7a5",
+    "officialTagMetadataUrl": "https://api.github.com/repos/pganalyze/libpg_query/git/ref/tags/16-5.2.0",
+    "officialTagMetadataSha256": "f3bb04902229b19096621087ad857527e2bf80c35d652a87249d3452d63ebcaa",
+    "archiveUrl": "https://api.github.com/repos/pganalyze/libpg_query/tarball/fce106abf41205e5d0db47bea7de44ad1e36f7a5",
+    "archiveSha256": "5a9bddf627ee1c056f540abf58df50bc58ed8b10ecd2d7108b3780d2dec0c2dc",
+    "archiveBytes": 4301036,
+    "sourceDirectory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/pganalyze-libpg_query-fce106a",
+    "verification": "official GitHub tag object resolved to pinned commit; archive downloaded by pinned commit and SHA256 recorded; no upstream release checksum asset published",
+    "globalInstall": false,
+    "databaseStarted": false,
+    "sqlExecuted": false,
+    "gitTreeSha1": "7fa39a5be23a512b4380c752f0c9b232dbf2c401",
+    "gitTreeVerifiedAgainstOfficialCommit": true,
+    "postgresVersion": "16.1",
+    "postgresVersionNumber": 160001,
+    "makefileLibraryVersion": "5.1.0",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+    "buildCommand": [
+      "/usr/bin/make",
+      "-j",
+      "4",
+      "libpg_query.a",
+      "CC=/usr/bin/clang",
+      "CPPFLAGS=-DHAVE_STRCHRNUL=1"
+    ],
+    "buildCwd": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/pganalyze-libpg_query-fce106a",
+    "buildTargetReview": "libpg_query.a only uses vendored source/object/archive targets; no examples/test/install/extract_source targets invoked",
+    "buildExitCode": 0,
+    "buildAttempts": [
+      {
+        "command": [
+          "/usr/bin/make",
+          "-j",
+          "4",
+          "libpg_query.a",
+          "CC=/usr/bin/clang"
+        ],
+        "exitCode": 2,
+        "log": "build.log",
+        "failure": "MacOSX SDK declares strchrnul; vendored old configuration does not mark HAVE_STRCHRNUL on Apple"
+      },
+      {
+        "command": [
+          "/usr/bin/make",
+          "-j",
+          "4",
+          "libpg_query.a",
+          "CC=/usr/bin/clang",
+          "CPPFLAGS=-DHAVE_STRCHRNUL=1"
+        ],
+        "exitCode": 0,
+        "log": "build-02.log",
+        "adaptation": "Only compiler capability flag for SDK-provided strchrnul; source unchanged"
+      }
+    ],
+    "cliBuildCommand": [
+      "/usr/bin/clang",
+      "-O2",
+      "-I/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/pganalyze-libpg_query-fce106a",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/tests/sql-syntax-parser.c",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/pganalyze-libpg_query-fce106a/libpg_query.a",
+      "-pthread",
+      "-o",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser"
+    ],
+    "cliBuildExitCode": 0,
+    "parserBinary": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+    "parserBinarySha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+    "parserBinaryBytes": 2285160,
+    "cliSourceSha256": "182264c7f5e1449dfaec99c009c4ad4b772c7fce45a93384f9bc5f49d62341a0",
+    "librarySha256": "75660683fa5bae4756917130cda3fed01424653c3f7e1a72313ecee4fe6f202a"
+  },
+  "probes": [
+    {
+      "label": "FROZEN_METADATA",
+      "inputSha256": "e05d5d29df4b34cee236b7bbd15a3c7abe7bff4c75774af135b76ae9a68ce52e",
+      "inputBytes": 8503,
+      "exitCode": 2,
+      "postgresVersion": 160001,
+      "accepted": false,
+      "error": "PG_PARSE_ERROR",
+      "cursorPosition": 8458
+    },
+    {
+      "label": "FROZEN_COMPLETE",
+      "inputSha256": "297a9cb48922659e16c08b3472ee5eb2f399be7aa9ac5e91a77f743acf853542",
+      "inputBytes": 95340,
+      "exitCode": 2,
+      "postgresVersion": 160001,
+      "accepted": false,
+      "error": "PG_PARSE_ERROR",
+      "cursorPosition": 8458
+    },
+    {
+      "label": "CURRENT_METADATA",
+      "inputSha256": "d896086fef2523224eb53e054661cb508d76efe3880183f688c2ee4dbc4fd9af",
+      "inputBytes": 8502,
+      "exitCode": 0,
+      "postgresVersion": 160001,
+      "accepted": true,
+      "statementKinds": [
+        "TransactionStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "SelectStmt",
+        "TransactionStmt"
+      ],
+      "readOnlyTransaction": true,
+      "repeatableRead": true,
+      "localSettings": {
+        "search_path": "pg_catalog",
+        "statement_timeout": "15s",
+        "lock_timeout": "5s"
+      },
+      "selectNodes": 44,
+      "cteNodes": 5,
+      "functionNames": [
+        "count",
+        "current_database",
+        "current_setting",
+        "jsonb_agg",
+        "jsonb_build_array",
+        "jsonb_build_object",
+        "md5",
+        "pg_catalog.pg_backend_pid",
+        "pg_catalog.pg_get_constraintdef"
+      ],
+      "nestedWrites": false
+    },
+    {
+      "label": "CURRENT_COMPLETE",
+      "inputSha256": "acec78fb8a1b34aa6a5c6e1bae5a444f085ff7b5cfe46e6ce5227ec444cfff64",
+      "inputBytes": 95339,
+      "exitCode": 0,
+      "postgresVersion": 160001,
+      "accepted": true,
+      "statementKinds": [
+        "TransactionStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "SelectStmt",
+        "TransactionStmt"
+      ],
+      "readOnlyTransaction": true,
+      "repeatableRead": true,
+      "localSettings": {
+        "search_path": "pg_catalog",
+        "statement_timeout": "15s",
+        "lock_timeout": "5s"
+      },
+      "selectNodes": 177,
+      "cteNodes": 72,
+      "functionNames": [
+        "count",
+        "current_database",
+        "current_setting",
+        "jsonb_agg",
+        "jsonb_array_elements",
+        "jsonb_build_array",
+        "jsonb_build_object",
+        "md5",
+        "pg_catalog.pg_backend_pid",
+        "pg_catalog.pg_get_constraintdef",
+        "sum",
+        "to_jsonb"
+      ],
+      "nestedWrites": false
+    }
+  ],
+  "manifestSha256": "a31e11418ce29949d9758e0adb0721fb032d3a31727d2a0ffeda5d5beecbc45b",
+  "seedSha256": "82b5c0f4180f4ab81227c0e34646421cc06a498313c049061e684691f88dfb64",
+  "seedCounts": {
+    "sys_user": 3,
+    "sys_role": 3,
+    "sys_user_account_set": 3,
+    "sys_account_set": 1,
+    "md_product": 3,
+    "md_customer": 3,
+    "md_supplier": 2,
+    "md_warehouse": 8,
+    "md_product_category": 15,
+    "md_unit": 10,
+    "md_production_department": 5,
+    "md_product_name": 3,
+    "inv_stock_balance": 3,
+    "inv_safety_stock_setting": 2,
+    "sys_setting": 12,
+    "sys_list_filter_preset": 1,
+    "sys_print_template": 6,
+    "sys_permission_catalog": 80,
+    "sys_tenant_managed_table": 92,
+    "sys_user_role": 3,
+    "sys_permission": 132
+  }
+}

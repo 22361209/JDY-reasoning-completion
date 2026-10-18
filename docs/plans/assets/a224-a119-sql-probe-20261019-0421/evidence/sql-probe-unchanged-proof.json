@@ -1,0 +1,37 @@
+{
+  "old": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/retained-substrate.mjs",
+    "bytes": 28723,
+    "sha256": "abf15fc2e3c06e16f708e26239d919d582557261ab6aac3c7bd9b6cd23589ab2"
+  },
+  "new": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/retained-substrate.mjs",
+    "bytes": 33092,
+    "sha256": "a20fe8468ee81a18f877482ed94275a326f9fba25af7609f1868faaefaed594d"
+  },
+  "regions": [
+    {
+      "region": "private_files_commands_resource_journal_credentials",
+      "byteIdentical": true,
+      "bytes": 12132,
+      "sha256": "7f44329eff69900f52d01bb3b5214fb149034bcbbe2f37d746deaecd1d709503"
+    },
+    {
+      "region": "redis_and_authentication",
+      "byteIdentical": true,
+      "bytes": 1812,
+      "sha256": "ff395ecc5a11fe548a2a316343a47ef487afa56355852aaf3264822c57af68b1"
+    },
+    {
+      "region": "archive_and_exact_backend_remove",
+      "byteIdentical": true,
+      "bytes": 2065,
+      "sha256": "6a062f5e0d01b03966ed3cb7e91a827f91974a6c69cd2e617ea6e110bcb14079"
+    },
+    {
+      "region": "imports_source_run_old_claim_journal30_resource_image_jar_pins",
+      "byteIdenticalExceptRecoveryRun": true,
+      "sourceRunUnchanged": "02a626b321de4470bc8be14029a14be3"
+    }
+  ]
+}

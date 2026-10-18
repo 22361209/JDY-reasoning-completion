@@ -1,0 +1,10 @@
+✔ recovery adopts exact substrate and archives old backend before new backend and original business (5.929583ms)
+✔ adoption receipt failure blocks old backend removal and all new mutations (2.151709ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.736708

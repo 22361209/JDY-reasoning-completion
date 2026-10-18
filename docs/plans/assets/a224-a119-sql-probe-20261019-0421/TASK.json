@@ -1,0 +1,15 @@
+{
+  "task": "A119_RETAINED_SQL_SYNTAX_AND_SAFE_PROBE_EVIDENCE",
+  "ordinal": 105,
+  "startedAt": "2026-10-18T20:21:28.426998+00:00",
+  "baseCommit": "c317781806f94c8aa78b9993f866ac8b981d645d",
+  "runId": "ce9001a5bcd14a4e88e1b2942146a4bd",
+  "resourceOwnerRunId": "02a626b321de4470bc8be14029a14be3",
+  "priorFailedRunId": "f6495bc38a034a308e77a39373bbd214",
+  "goalTokens": 15000000,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "goalCumulativeAtActivation": 7213371
+}
