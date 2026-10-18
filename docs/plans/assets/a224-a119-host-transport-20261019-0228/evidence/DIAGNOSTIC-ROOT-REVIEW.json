@@ -1,0 +1,11 @@
+{
+  "reviewer": "root",
+  "reviewedSourceSha256": "254eea890c85700038e19eebd695ba34b3cccb992ff137f095e66586c997c8ed",
+  "review": "fixed two private files and fixed11 GET allowlist, complete identity binding, no private content output or mutation; old standalone Maven claim removed",
+  "recordedAt": "2026-10-18T19:04:45.941470+00:00",
+  "originalDiagnosticSourcePreserved": "relay-diagnostic-before-field-removal.py",
+  "originalDiagnosticTestsPreserved": "relay-diagnostic-tests-before-field-removal.py",
+  "preservationMethod": "Exact inverse of the single field/assertion edit; verified against original recorded SHA256 before exclusive write. Historical contract remains unchanged.",
+  "businessAccepted": false,
+  "originalRelayFailurePreserved": true
+}

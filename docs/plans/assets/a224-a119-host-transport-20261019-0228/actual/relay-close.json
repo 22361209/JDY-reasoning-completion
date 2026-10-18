@@ -1,0 +1,25 @@
+{
+  "closed": false,
+  "unknown": true,
+  "connectionsAccepted": 1,
+  "execsCreated": 1,
+  "execsClosed": 0,
+  "localConnectionsDrained": true,
+  "errors": [
+    "PROBE_FAILED",
+    "CONNECTION_OUTCOME_UNKNOWN",
+    "EXEC_CLOSE_UNPROVEN"
+  ],
+  "limits": {
+    "concurrent": 128,
+    "connections": 4096,
+    "connectionBytes": 134217728,
+    "totalBytes": 1073741824,
+    "idleSeconds": 1800,
+    "connectionSeconds": 1800,
+    "closeSeconds": 20,
+    "controlSeconds": 10,
+    "frameBytes": 1048576
+  },
+  "protocolPayloadLogged": false
+}

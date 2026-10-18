@@ -1,0 +1,12 @@
+{
+  "createdAt": "2026-10-18T18:40:26.159539+00:00",
+  "kind": "FIXED_READ_ONLY_REDIS_CAPABILITY",
+  "containerId": "e0368164a4de7c0618bcab6a64cc4b249d83e168baf15fe510db825e6968f9f5",
+  "identityBeforeAfter": true,
+  "protectedMode": "no",
+  "perlSocketCoreAvailable": true,
+  "perlVersion": "v5.36.0",
+  "rawPrivateOutputPublished": false,
+  "resourcesCreated": 0,
+  "authenticationConfigurationChanged": false
+}

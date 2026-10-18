@@ -1,0 +1,246 @@
+{
+  "schema": "A224_INDEPENDENT_ACTUAL_REVIEW_V1",
+  "reviewedAt": "2026-10-18T19:06:12.921885+00:00",
+  "task": "A119_HOST_TRANSPORT",
+  "ordinal": 106,
+  "runId": "c2e6cc1037664670baef3e85e4653e5b",
+  "ownerRunId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "reviewer": "independent_operator_review",
+  "decision": "FAILED_RELAY_PREFLIGHT_RETAINED_CHECKPOINT_REVIEWED",
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "failureCheckpointMayBeSaved": true,
+  "openP1": 0,
+  "openP2": 1,
+  "automaticRetryAllowed": false,
+  "actualRunBudget": {
+    "used": 1,
+    "maximum": 1
+  },
+  "execution": {
+    "exitCode": 1,
+    "elapsedSeconds": 148.12682433403097,
+    "startedAt": "2026-10-18T18:52:59.053971+00:00",
+    "endedAt": "2026-10-18T18:55:27.181769+00:00",
+    "failedPhase": "relay_preflight",
+    "operator": "codex",
+    "humanReadyClaim": false,
+    "browserRuns": 0,
+    "mavenInvocationsThisRun": 0,
+    "originalBusinessBatchInvocationsThisRun": 0,
+    "strictValidationReached": false,
+    "nativeCleanupAttempted": false,
+    "relayCloseAttempted": true,
+    "nonEntryEvidence": "The frozen main assigns maven_execution only after successful relay.probe, public probe persistence and assert_healthy. The actual failure retains relay_preflight. Native cleanup follows strict original34 validation and is not in finally. Maven/cleanup non-entry derives from that control flow plus this public failure, not from the diagnostic helper."
+  },
+  "completedPrerequisites": {
+    "source": "actual/native-takeover.json",
+    "journalRecordsVerified": 13,
+    "exactResourceIdentitiesVerified": true,
+    "bootstrapOnlyVerified": true,
+    "redisAllDatabasesEmpty": true,
+    "passwordPositiveVerified": true,
+    "passwordNegativeVerified": true,
+    "passwordPositiveAttempts": 1,
+    "passwordNegativeAttempts": 1,
+    "bridgePasswordAuthMethod": "scram-sha-256",
+    "relayCapabilityVerified": true,
+    "newResourcesCreated": 0,
+    "snapshotKind": "TAKEOVER_TIME_SNAPSHOT",
+    "snapshotSha256": "2c920ffdf145a84b14d522414a7025611fdd204565114e1f64287fc8c369d371",
+    "originalCreationBaselineAvailable": false,
+    "originalCredentialPinsAvailable": false,
+    "limit": "These completed native prerequisites do not establish successful host protocol transport, application authentication or any original Java method PASS."
+  },
+  "originalRelayOutcome": {
+    "closed": false,
+    "unknown": true,
+    "connectionsAccepted": 1,
+    "execsCreated": 1,
+    "execsClosed": 0,
+    "localConnectionsDrained": true,
+    "errors": [
+      "PROBE_FAILED",
+      "CONNECTION_OUTCOME_UNKNOWN",
+      "EXEC_CLOSE_UNPROVEN"
+    ],
+    "limits": {
+      "concurrent": 128,
+      "connections": 4096,
+      "connectionBytes": 134217728,
+      "totalBytes": 1073741824,
+      "idleSeconds": 1800,
+      "connectionSeconds": 1800,
+      "closeSeconds": 20,
+      "controlSeconds": 10,
+      "frameBytes": 1048576
+    },
+    "protocolPayloadLogged": false
+  },
+  "laterReadOnlyExecObservation": {
+    "diagnosticStatus": "READ_ONLY_PROJECTION",
+    "getCalls": 11,
+    "elapsedSeconds": 12.137597625143826,
+    "mutations": false,
+    "exactKnownExec": {
+      "execId": "9118e6aba235ae2e30174831ee870e9e46ea4032cc469ceafb5adb4d15fe4d8f",
+      "exitCode": 0,
+      "fixedCommandMatched": true,
+      "identityMatched": true,
+      "role": "pg",
+      "running": false
+    },
+    "beforeAfterResourceIdentityMatched": true,
+    "closedJournal": "ABSENT",
+    "engineUpgrade": "NOT_RECORDED",
+    "framing": "NOT_RECORDED",
+    "transfer": "NOT_RECORDED",
+    "probe": "FAILED_REASON_NOT_RECORDED",
+    "interpretation": "The exact known PG Exec was observed stopped with exit0 later. This narrows its state at diagnostic time but does not retroactively prove original upgrade/framing/probe/complete transfer and does not clear the original sticky unknown or rewrite execsClosed=0."
+  },
+  "findings": [
+    {
+      "id": "A119-RELAY-PREFLIGHT-UNRESOLVED",
+      "priority": "P2",
+      "status": "OPEN_DEPENDENCY",
+      "title": "Real relay preflight failed and its transport failure phase was not persisted",
+      "evidence": "The sole connection created one known Exec, but the original close receipt has closed=false/unknown=true/execsClosed=0 with PROBE_FAILED, CONNECTION_OUTCOME_UNKNOWN and EXEC_CLOSE_UNPROVEN. Only CREATE_INTENT/CREATED are persisted; later exact inspect finds exit0, while upgrade/framing/transfer and timeout-versus-response-mismatch remain unrecorded.",
+      "impact": "This attempt did not reach Maven, original34-method validation or native cleanup. No ordinal106 acceptance or successful transport closure can be issued.",
+      "requiredNextStep": "Preserve both failed attempts and exact retained resources. Diagnose and repair the transport in a separate approved package with bounded non-sensitive stage evidence before any separately reviewed fresh attempt. No retry or implementation change in this frozen package."
+    }
+  ],
+  "retentionAndProtection": {
+    "rootPublicProtectionPass": true,
+    "originalFilesVerified": 6343,
+    "originalHeadAndStatusPreserved": true,
+    "originalBaseline": [
+      8,
+      11,
+      6
+    ],
+    "inventoryIncludingRetainedResources": [
+      10,
+      13,
+      7
+    ],
+    "retainedResources": {
+      "containers": 2,
+      "volumes": 2,
+      "internalNetworks": 1
+    },
+    "portsFree": [
+      54278,
+      63278
+    ],
+    "oldAndNewClaimsRetained": true,
+    "oldAndNewPrivateArtifactsRetained": true,
+    "fourCredentialFilesRetainedMetadataOnly": true,
+    "frozenPinsUnchanged": 2240,
+    "cleanupAccepted": false,
+    "authorityLimit": "Protection/metadata/labels and later Exec inspection do not authorize deleting resources. A future exact takeover/cleanup requires its own approved task. Old private logs/XML remain retained; no all-secrets-erased claim."
+  },
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/SOURCE-FREEZE.json",
+      "sha256": "0504851cf170aa36648a2db83f3a400db1c06edaecdf8ff9a163e7b87be1e7dd"
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/PROPOSAL.json",
+      "sha256": "42ec089dd129fcdb8f6ebfe1c4432a0ed711ff3543499e1e0543660f836242b4"
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/APPROVAL.json",
+      "sha256": "3d5def7a8524edc7a603dcbe9320585ee9ed6fe64300cf6586577617b183bdf7"
+    },
+    "codeReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/CODE-REVIEW.json",
+      "sha256": "832bbab3282f31650a01af607823460c263d8cfeab80004d15a863032303c0c5"
+    },
+    "postRunOwnFilesIndependentlyHashed": 14,
+    "postRunExternalFilesIndependentlyHashed": 2226,
+    "hashMismatches": 0,
+    "originalBusinessSourcesAndValidatorPreserved": true
+  },
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/actual/failure-1792349727166129000-93932.json",
+      "sha256": "77f68cbb4e6743fdd8ace98d5d5f5e122a8896a0a4eda319e1e323650246d0cd"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/actual/native-takeover.json",
+      "sha256": "9cb605dbbaa56c4de68ec94c1fee87567ebbae958c7f4e440d259fa9e3bc2b8e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/actual/relay-close.json",
+      "sha256": "403f4f6b9e9e5a2e34423173c9bac61291f0e34d84590b9c466c6472da43a5e8"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/actual-execution.json",
+      "sha256": "5ecb2f7b9732d250b13cd12c87962745667a1d62386a615938ae18fe4af533bb"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/failed-run-protection.json",
+      "sha256": "98913ae3c2c80ecc9be80bf6c551db6068faeb5898a3c2ba7529fe16bd0348fa"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-projection.py",
+      "sha256": "254eea890c85700038e19eebd695ba34b3cccb992ff137f095e66586c997c8ed"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-before-field-removal.py",
+      "sha256": "fddea4ce4c51797d54d70d0fbc6cfe5f067a5f001483203af55e9df378a7d509"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-contract.json",
+      "sha256": "0f3d02e0ef0d21f0663c8059bf61f540d1885d355a24dc61b7d02ae05611720a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-final.json",
+      "sha256": "a90dabdf7d47640b045c453d9bb0376fd7d399bb2fe77e22d0fb9df68e896b60"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-offline-first.txt",
+      "sha256": "7229cf0a62a4dbf262f3f86b14474aeb227a255f0fa9a624fd8334d417cf30fe"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-projection-field-recheck.txt",
+      "sha256": "f228637e234bbbdcf79a07ae961d413cd4c95dfd78b595672aeb451e66688ee1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-public.json",
+      "sha256": "2cedcb8305de0e729973ab4cbd6794edad5ce3b4f3dde7cd486f4566d83ba07c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-execution.json",
+      "sha256": "b250ec6c2ff69eb874535e600e6cd3f07f590267b075520fd239fa85f054832d"
+    }
+  ],
+  "diagnosticReview": {
+    "fixedHelperSha256": "254eea890c85700038e19eebd695ba34b3cccb992ff137f095e66586c997c8ed",
+    "preservedPreCorrectionHelperSha256": "fddea4ce4c51797d54d70d0fbc6cfe5f067a5f001483203af55e9df378a7d509",
+    "newSyntheticContracts": 8,
+    "firstPass": 8,
+    "affectedFieldRemovalRecheck": 2,
+    "reviewerReruns": 0,
+    "scope": "Read-only fixed11 GETs after root review; only locally read current relay journal and takeover snapshot, selected fixed values/SHA/booleans exported. No authentication, probe, create, attach, start, signal or cleanup. The unsupported mavenInvoked field was removed before actual diagnostic execution; the exact pre-removal source is preserved."
+  },
+  "evidenceLimits": [
+    "Only public evidence, frozen code and hashes were read by this reviewer. Actual private credentials/journals/snapshots/XML/log bodies were not delivered to the reviewer/model. Root local allowlist projection is the source of the selected private-file and Engine facts.",
+    "Local connection drain and free host ports are not remote transfer closure. Later Running=false/ExitCode=0 is a separate observation, not retrospective success. The exact probe/transport cause remains unknown; timeout, response mismatch or Docker half-close behavior must not be asserted as established.",
+    "No original Java method batch ran in this recovery attempt; this does not alter the earlier Java106 failed Maven invocation or its unverified34-error diagnostic. Both failures remain failed.",
+    "The global A224 real-attempt count may include this resource/transport attempt; it must not be described as an additional Java business batch. This review accepts only the failed checkpoint, keeps ordinal106 unaccepted and provides no A153 acceptance receipt.",
+    "The preliminary static CODE-REVIEW and offline contracts do not override this actual failure. Root retains responsibility for global ledger counts and final package archival."
+  ],
+  "reviewerOperations": {
+    "repositoryWrites": 0,
+    "tests": 0,
+    "businessReruns": 0,
+    "dockerCalls": 0,
+    "apiCalls": 0,
+    "portCalls": 0,
+    "privateFileReads": 0,
+    "newSubagents": 0,
+    "externalReviewWriteOnly": true
+  }
+}

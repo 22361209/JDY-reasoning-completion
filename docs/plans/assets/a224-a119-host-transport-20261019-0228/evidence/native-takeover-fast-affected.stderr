@@ -1,0 +1,9 @@
+test_fast_engine_uses_exact_seven_readonly_paths_without_cli (__main__.TakeoverContracts.test_fast_engine_uses_exact_seven_readonly_paths_without_cli) ... ok
+test_fast_engine_rejects_daemon_resource_and_ip_drift (__main__.TakeoverContracts.test_fast_engine_rejects_daemon_resource_and_ip_drift) ... ok
+test_cleanup_rejects_replaced_parent_directory_with_same_files (__main__.TakeoverContracts.test_cleanup_rejects_replaced_parent_directory_with_same_files) ... ok
+test_exact_takeover_and_two_generation_cleanup_no_historical_rewrite (__main__.TakeoverContracts.test_exact_takeover_and_two_generation_cleanup_no_historical_rewrite) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.033s
+
+OK

@@ -1,0 +1,13 @@
+{
+  "createdAt": "2026-10-18T18:31:04.534617+00:00",
+  "kind": "READ_ONLY_FIXED_PERL_CAPABILITY_PROBE",
+  "containerId": "9cbf8797c3a02544f72ebd6bf9a0c2f79d83fd67fafb935fed1d140fbfa9336b",
+  "exactPublicIdentityBeforeAfter": true,
+  "exitCode": 0,
+  "coreSocketSelectModulesAvailable": true,
+  "perlVersion": "v5.40.1",
+  "rawStderrPublished": false,
+  "privateFilesReadByModel": false,
+  "resourcesCreated": 0,
+  "networkConfigurationChanged": false
+}

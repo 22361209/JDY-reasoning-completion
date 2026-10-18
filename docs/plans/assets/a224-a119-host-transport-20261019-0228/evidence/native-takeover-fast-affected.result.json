@@ -1,0 +1,13 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.089628,
+  "tests": [
+    "test_fast_engine_uses_exact_seven_readonly_paths_without_cli",
+    "test_fast_engine_rejects_daemon_resource_and_ip_drift",
+    "test_cleanup_rejects_replaced_parent_directory_with_same_files",
+    "test_exact_takeover_and_two_generation_cleanup_no_historical_rewrite"
+  ],
+  "reason": "New requested fast Engine guard and persistent parent-directory identity binding",
+  "actualResources": false,
+  "oldSuitesRun": false
+}

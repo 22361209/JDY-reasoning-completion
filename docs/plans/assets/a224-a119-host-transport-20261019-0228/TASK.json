@@ -1,0 +1,13 @@
+{
+  "task": "A119_JAVA106_HOST_TRANSPORT_RECOVERY",
+  "startedAt": "2026-10-18T18:28:18.500936+00:00",
+  "baseCommit": "532b538c20be93465c0a0f747a6440dd5faa561e",
+  "runId": "c2e6cc1037664670baef3e85e4653e5b",
+  "ownerRunId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "goalTokens": 15000000,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "goalCumulativeAtActivation": 4504520
+}

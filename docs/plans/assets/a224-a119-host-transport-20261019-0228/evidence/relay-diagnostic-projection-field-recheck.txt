@@ -1,0 +1,7 @@
+test_fixed_projection_preserves_unknown_and_exposes_only_whitelist (__main__.DiagnosticContracts.test_fixed_projection_preserves_unknown_and_exposes_only_whitelist) ... ok
+test_running_zero_and_alarm_classification_never_accepts_original_run (__main__.DiagnosticContracts.test_running_zero_and_alarm_classification_never_accepts_original_run) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+OK

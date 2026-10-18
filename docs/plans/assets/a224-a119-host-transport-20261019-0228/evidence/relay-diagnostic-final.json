@@ -1,0 +1,25 @@
+{
+  "status": "FROZEN_FINAL",
+  "reviewCorrection": "Removed unsupported mavenInvoked projection. Maven non-entry remains root/failure/control-flow evidence, not this helper observation.",
+  "firstFakeGate": "8/8 PASS preserved",
+  "affectedProjectionRecheck": "2/2 PASS",
+  "pins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-projection.py",
+      "sha256": "254eea890c85700038e19eebd695ba34b3cccb992ff137f095e66586c997c8ed",
+      "bytes": 15756
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-tests.py",
+      "sha256": "fa7a994b82e6e7de785ad07545421e32db8c65977482a400c75a24175a61d5be",
+      "bytes": 10487
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-projection-field-recheck.txt",
+      "sha256": "f228637e234bbbdcf79a07ae961d413cd4c95dfd78b595672aeb451e66688ee1",
+      "bytes": 448
+    }
+  ],
+  "actualDiagnosticExecuted": false,
+  "actualPrivateFilesRead": false
+}

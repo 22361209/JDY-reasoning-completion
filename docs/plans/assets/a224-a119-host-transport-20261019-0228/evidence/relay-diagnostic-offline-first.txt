@@ -1,0 +1,13 @@
+test_fixed_projection_preserves_unknown_and_exposes_only_whitelist (__main__.DiagnosticContracts.test_fixed_projection_preserves_unknown_and_exposes_only_whitelist) ... ok
+test_foreign_exec_and_command_template_refused_without_raw_arguments (__main__.DiagnosticContracts.test_foreign_exec_and_command_template_refused_without_raw_arguments) ... ok
+test_get_allowlist_blocks_mutation_route_before_any_socket (__main__.DiagnosticContracts.test_get_allowlist_blocks_mutation_route_before_any_socket) ... ok
+test_journal_extra_duplicate_and_wrong_role_refused (__main__.DiagnosticContracts.test_journal_extra_duplicate_and_wrong_role_refused) ... ok
+test_private_mode_symlink_and_unlisted_file_refused_without_engine (__main__.DiagnosticContracts.test_private_mode_symlink_and_unlisted_file_refused_without_engine) ... ok
+test_raw_engine_failure_and_unlisted_error_code_never_escape (__main__.DiagnosticContracts.test_raw_engine_failure_and_unlisted_error_code_never_escape) ... ok
+test_running_zero_and_alarm_classification_never_accepts_original_run (__main__.DiagnosticContracts.test_running_zero_and_alarm_classification_never_accepts_original_run) ... ok
+test_snapshot_pin_and_start_identity_fail_before_exec_inspect (__main__.DiagnosticContracts.test_snapshot_pin_and_start_identity_fail_before_exec_inspect) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.014s
+
+OK

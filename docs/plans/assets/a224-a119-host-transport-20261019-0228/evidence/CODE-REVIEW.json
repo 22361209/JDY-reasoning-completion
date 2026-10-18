@@ -1,0 +1,188 @@
+{
+  "schema": "A224_INDEPENDENT_CODE_REVIEW_V1",
+  "reviewedAt": "2026-10-18T18:43:54.344578+00:00",
+  "task": "A119_HOST_TRANSPORT",
+  "ordinal": 106,
+  "runId": "c2e6cc1037664670baef3e85e4653e5b",
+  "ownerRunId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "reviewer": "independent_operator_review",
+  "decision": "CODE_REVIEW_PASSED_FOR_ONE_APPROVED_FRESH_RUN",
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "actualAcceptancePending": true,
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/SOURCE-FREEZE.json",
+      "sha256": "0504851cf170aa36648a2db83f3a400db1c06edaecdf8ff9a163e7b87be1e7dd"
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/PROPOSAL.json",
+      "sha256": "42ec089dd129fcdb8f6ebfe1c4432a0ed711ff3543499e1e0543660f836242b4"
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/APPROVAL.json",
+      "sha256": "3d5def7a8524edc7a603dcbe9320585ee9ed6fe64300cf6586577617b183bdf7"
+    },
+    "independentlyHashedOwnFiles": 14,
+    "independentlyHashedExternalUniqueFiles": 2226,
+    "hashMismatches": 0,
+    "mainAndHelperPins": {
+      "validator": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/surefire_reports.py",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/surefire_reports.py",
+        "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c"
+      },
+      "launcher": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+        "sha256": "c328b0905986405d41fe5c9cbc100745fdf520666f734f0923c97de66708c8c4"
+      },
+      "publicProjection": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/public_projection.py",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/public_projection.py",
+        "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924"
+      },
+      "nativeTakeover": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/native_takeover.py",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/native_takeover.py",
+        "sha256": "505cf46cfe1a9e0e483d46bfe0860f7bb51afc850bb50685b2dc93d667cab141"
+      },
+      "relay": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/docker_exec_relay.py",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/docker_exec_relay.py",
+        "sha256": "04be57927e02ad387be7cbbe264d425edb390caf87a60ea26e3c9dea977ed361"
+      }
+    },
+    "original13BusinessSourcesPreserved": true,
+    "original406BackendInputsPreserved": true,
+    "original1392RepositoryInputsPreserved": true,
+    "originalValidatorAndProjectionByteIdentical": true,
+    "runMavenEnvironmentAndPrivateSealAstUnchanged": true
+  },
+  "reviewedChecks": [
+    "Exact approved proposal, owner/run binding and all three original fixture exceptions remain required; new one-use claim and fresh private copies/target/logs do not reuse the old failed target or claim. No new container/network/volume/database credential is allocated; operator is codex with browser0 and humanReadyClaim=false.",
+    "Takeover requires all13 fixed journal records and ordering, exact old exit SHA, daemon/full IDs/image/start/mount/network identities, database system ID/OID and strict bootstrap state. Redis INFO keyspace checks all databases. Both generations of credential files and directory identities are pinned without public secret output.",
+    "Adoption explicitly records a takeover-time baseline and disclaims the unavailable original in-memory baseline/credential-pin continuity. The original failure artifacts and old claim remain historical evidence.",
+    "The first matching non-SSL HBA rule on the PG bridge path must require password/scram. Exactly one positive and one intentionally wrong-password TCP check are required; the latter must prove authentication rejection, not merely network failure. Native helper verifies exact Perl version and Socket/Fcntl/Errno core imports before transport.",
+    "Relay is restricted to two approved loopback listeners and exactly bound PG-container exec targets for PG/Redis bridge addresses. Fixed non-TTY Engine API requests use bounded complete control responses, binary framing and exclusive private intent/ExecID/closure journal writes; no protocol/credential payload is logged.",
+    "Both host and single-process Perl sides use nonblocking independent buffers. EOF drains buffered input before actual SHUT_WR; output drains before success. Idle/connection limits are1800 seconds and the remote Perl sets a separate1800-second alarm before connecting, with nonzero timeout exit.",
+    "Fast guards perform fresh fixed Engine GETs before create/start, during exact ExecID inspect and at closure. They retain the complete five-resource/daemon/bridge identity predicate, with daemon checked before and after; initial takeover and destructive cleanup still use the original full CLI checks.",
+    "All known ExecIDs require exact ContainerID, Running=false and ExitCode=0, plus complete frames and local stream/thread drain. Lost create/start/identity/transfer/close outcomes remain sticky unknown; later zero exit cannot clear them. Limits fail closed and do not adjust original pool settings.",
+    "Maven/probe/start failures still enter relay close. Failed/unknown close or failed public receipt persistence prevents strict validation and cleanup. Only closed healthy relay, unchanged original8-suite34-method strict validation, and proven Maven process closure can authorize native cleanup.",
+    "The unsupported report property is removed; strict validation reads fresh default target/surefire-reports. The exact original methods, no-skip/no-error oracle, offline dependency settings, fork/parallel/retry parameters and five-field private Maven environment remain.",
+    "Cleanup rechecks snapshot/old journals/four credential identities and both parent directories before mutation, requires no active/prepared SQL or relay listeners, removes only the exact owned resource identities, verifies the adopted baseline and per-resource absence, then removes only the four proven credential files. Raw old/current private logs/XML remain; allPrivateSecretsErased stays false."
+  ],
+  "resolvedDesignObservations": [
+    "Bash/cat pseudo-half-close was replaced by a single-process Perl socket bridge with real SHUT_WR.",
+    "The initial120-second idle limit could truncate legitimate original pool connections; final idle is1800 and original pools are unchanged.",
+    "A remote absolute1800-second alarm was added; the host deadline alone is not treated as remote process closure.",
+    "Per-connection serial CLI latency was removed using fresh Engine snapshots under the same complete identity checks.",
+    "The first offline binary test exposed blocking sendall deadlock; final host transfer uses nonblocking independent buffers."
+  ],
+  "offlineEvidence": {
+    "distinctFinalContracts": 46,
+    "nativeTakeover": 20,
+    "relay": 17,
+    "launcher": 9,
+    "reviewerTestRuns": 0,
+    "history": "Native17 first pass plus4 affected (including3 new); launcher8 first pass plus1 new budget consistency. Relay first16 had14 pass/2 fail; after production nonblocking fix and a truncation-fake correction,15 affected including1 new alarm contract passed, with2 unchanged contracts not repeated. Original failure logs are preserved.",
+    "surfaces": "Synthetic native/SQL/private-file fixtures; fake Unix Engine HTTP/hijack and local TCP endpoints; fixed Perl text exercised locally for512KiB binary half-close and SIGALRM. These are not actual Docker transport or original Java business execution.",
+    "pins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/native-takeover-delivery.json",
+        "sha256": "4df230ff10770ea6e2dcb5d964af19e8de8aea9cc03f5cc36a04cce7337b9b6a"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/native-takeover-first.stderr",
+        "sha256": "eb2d205bbe1e9e5340b6c94ce639107888e0646fe7bb68e4bda9f44d4d4d7329"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/native-takeover-fast-affected.stderr",
+        "sha256": "e2e1d2066be6cb67d4918f3c3c08a963501fd15fcf50e2489618bfdca07702a8"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-handoff.json",
+        "sha256": "699def07da2282cde65111e725afaab9c8093c3d0612d62c6e6925e55a170a64"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-offline-first.txt",
+        "sha256": "dedac8cb73aee65372ef3b3623b8acec7d5addb2d69c62440857e5b264de792f"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-offline-affected-repair1.txt",
+        "sha256": "1ae2dbfb52bc8d5251cca6505585e869805162577914d3fcc3100dfc206cf42d"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/launcher-contracts-first.json",
+        "sha256": "a9de9dfc6bae03fb1d11681ae235f1101ee3d4bab4d82a458aa15ea2f1f4549e"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/launcher-contracts-first.stderr.txt",
+        "sha256": "64d97c74e2032d111991205ac25b199d6b577beb25dbd76ed8d0dd8691da13f9"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/launcher-budget-contract.json",
+        "sha256": "25885235110e910a35001f57dfbd6f93481ae2ba1e568531b8959f0d3d3554bd"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/launcher-budget-contract.stderr.txt",
+        "sha256": "624e09143355fe3930737a1cd90b9f78549856e5ffcb5288331b77b0e692fc9b"
+      }
+    ]
+  },
+  "publicPreflight": {
+    "protection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/preflight-protection.json",
+      "sha256": "1ba348d7e5e5b534b8efa0551faf850b749cc6b988d306253dcf3ecfbd5b66ac"
+    },
+    "pgCapability": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/perl-capability.json",
+      "sha256": "887e2e726ba1a5b2f2e02638c63d8f6e5d87bed95cccef3c488cdcd245911dc7"
+    },
+    "redisCapability": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/redis-capability.json",
+      "sha256": "47cae08b17875f6376c25ec4305258fd2892785765373b1ed17af9c965c8c7e3"
+    },
+    "rootReportedPass": true,
+    "original6343FilesAndHeadStatusPreserved": true,
+    "inventoryIncludingRetainedRun": [
+      10,
+      13,
+      7
+    ],
+    "originalBaselinePreserved": [
+      8,
+      11,
+      6
+    ],
+    "fixedPortsFree": [
+      54278,
+      63278
+    ],
+    "newPrivateRunAndClaimAbsent": true,
+    "oldPrivateArtifactsAndClaimRetained": true,
+    "readOnlyCapabilityScope": "Root public receipts confirm fixed PG Perl5.40.1 capability and unchanged identity; Redis protected-mode=no was observed as existing configuration, not changed. Full takeover/HBA/bootstrap/protocol checks still must pass in the gated execution."
+  },
+  "limits": [
+    "This review permits the separately approved single fresh execution; it is not business acceptance, native cleanup acceptance, or a rewrite of the original failed run.",
+    "128 concurrent and4096 cumulative connections are enforced bounds, not proof that the entire batch fits. Original pools are unchanged; any exhaustion/timeout/unknown must retain and fail. Real load and Engine interoperability remain to be demonstrated.",
+    "The34 count denotes original test methods, not assertions, UI login or full regression. Existing internal fixture authentication exceptions remain explicit.",
+    "No actual private credentials, journals, XML or logs were read by this reviewer. Resource/preflight claims are attributed to root public receipts; no reviewer Docker/API/port/test commands were executed.",
+    "Actual acceptance still requires successful real takeover and normal protocol preflight, exact34-method validation, complete remote/local closure, exact cleanup and postflight original-environment protection. Retained private artifacts may still contain secrets even after four credential files are deleted."
+  ],
+  "reviewerOperations": {
+    "repositoryWrites": 0,
+    "tests": 0,
+    "maven": 0,
+    "dockerCalls": 0,
+    "apiCalls": 0,
+    "portCalls": 0,
+    "privateFileReads": 0,
+    "newSubagents": 0,
+    "externalReviewWriteOnly": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-B",
+    "-S",
+    "tools/a224-a119-host-transport/tests/test_recovery_launcher.py",
+    "RecoveryLauncherContracts.test_proposal_limits_match_transport_admission"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.06845475011505187,
+  "newContracts": 1,
+  "previousEightRerun": false,
+  "realResources": 0
+}

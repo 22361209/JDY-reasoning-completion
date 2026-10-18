@@ -1,0 +1,119 @@
+{
+  "status": "READ_ONLY_NEXT_DIAGNOSTIC_READINESS_NOT_ACTIVATED",
+  "createdAt": "2026-10-18T19:06:11.218423+00:00",
+  "runId": "c2e6cc1037664670baef3e85e4653e5b",
+  "pins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-public.json",
+      "sha256": "2cedcb8305de0e729973ab4cbd6794edad5ce3b4f3dde7cd486f4566d83ba07c",
+      "bytes": 1828
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/docker_exec_relay.py",
+      "sha256": "04be57927e02ad387be7cbbe264d425edb390caf87a60ea26e3c9dea977ed361",
+      "bytes": 26296
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/native_takeover.py",
+      "sha256": "505cf46cfe1a9e0e483d46bfe0860f7bb51afc850bb50685b2dc93d667cab141",
+      "bytes": 26657
+    }
+  ],
+  "references": {
+    "relay": [
+      {
+        "function": "_guard",
+        "line": 252,
+        "endLine": 263
+      },
+      {
+        "function": "_transfer",
+        "line": 356,
+        "endLine": 408
+      },
+      {
+        "function": "_serve",
+        "line": 423,
+        "endLine": 465
+      },
+      {
+        "function": "probe",
+        "line": 476,
+        "endLine": 500
+      }
+    ],
+    "native": [
+      {
+        "function": "_resources",
+        "line": 150,
+        "endLine": 175
+      },
+      {
+        "function": "assert_relay_targets",
+        "line": 386,
+        "endLine": 390
+      }
+    ]
+  },
+  "observed": {
+    "source": "Root single read-only diagnostic and fixed public projection; no new live operation by this agent.",
+    "exec": {
+      "execId": "9118e6aba235ae2e30174831ee870e9e46ea4032cc469ceafb5adb4d15fe4d8f",
+      "exitCode": 0,
+      "fixedCommandMatched": true,
+      "identityMatched": true,
+      "role": "pg",
+      "running": false
+    },
+    "closedJournal": "ABSENT",
+    "transfer": "NOT_RECORDED",
+    "diagnosticGetCalls": 11,
+    "diagnosticElapsedSecondsReportedByRoot": 12.137598,
+    "originalFailureRetained": true
+  },
+  "timingCandidate": {
+    "status": "UNPROVEN",
+    "description": "Before first protocol data the relay worker serially performs a seven-GET exact identity guard, create Exec, another seven-GET guard, and start/attach. The probe client starts its ten-second socket timeout after local connect and send. One guard_lock serializes guards across connections. Preparation/queue time may therefore exceed probe or application connection deadlines.",
+    "knownBudget": {
+      "probeSocketSeconds": 10,
+      "identityGetCallsBeforeAttach": 14,
+      "additionalControlCalls": [
+        "exec create",
+        "exec start/attach"
+      ]
+    },
+    "limits": "The eleven-GET diagnostic elapsed time is an aggregate from a different path. It does not prove equal per-GET duration, the actual preflight stage timings, or causation. No pool deadline value is inferred here."
+  },
+  "nextSingleDiagnosticDesign": {
+    "activation": "Only in a later independently admitted package, with a separately frozen diagnostic design and one explicit attempt. No current retry.",
+    "clock": "Monotonic timestamps relative to attempt start; no payload, request/response bodies, argv, environment, credential or raw exception text.",
+    "stages": [
+      "local probe connect/send/wait start and deadline",
+      "accepted/worker start and connection queue elapsed",
+      "guard lock wait/acquired/released",
+      "each fixed GET endpoint label, duration, whitelisted completion/error code",
+      "exec create send/complete with exact ExecID only",
+      "second identity guard duration",
+      "attach request/upgrade accepted or fixed error",
+      "first complete stdout frame and first protocol byte timestamps/counts only",
+      "host input EOF, remote EOF, frame completion and transfer terminal code",
+      "exec inspect running/exitCode/identityMatched and local drain finish"
+    ],
+    "failureCodes": "Record the precise safe phase before each awaited/blocking action and a fixed error category: timeout, socket EOF/reset, HTTP upgrade/status, frame header/truncation, byte/capacity limit, identity refusal, remote exit, or local closure. Unknown remains sticky; no automatic retry or timeout relaxation.",
+    "comparisons": "Compare measured guard-lock queue/setup/first-byte timings with the configured probe and original pool connection deadlines. Preserve all original pools/business assertions and authentication/isolation."
+  },
+  "explicitEofCandidate": {
+    "status": "SEPARATE_UNPROVEN_CANDIDATE",
+    "description": "A bounded host-to-Perl length frame with explicit zero-length EOF could avoid depending on hijack socket half-close propagation while preserving database bytes. No implementation or validation is performed. Current exact Exec stopped with exitCode0 and no CLOSED journal does not establish a half-close propagation failure."
+  },
+  "actions": {
+    "newPublicReadinessFile": 1,
+    "frozenSourceWrites": 0,
+    "privateReads": 0,
+    "dockerOrApiCalls": 0,
+    "portsOrProbes": 0,
+    "tests": 0,
+    "actualRetries": 0
+  },
+  "next": "Root closes this failed package and continues independent A119 UI; transport recovery remains separate."
+}

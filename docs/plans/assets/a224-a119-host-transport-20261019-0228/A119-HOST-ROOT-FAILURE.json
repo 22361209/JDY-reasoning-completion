@@ -1,0 +1,104 @@
+{
+  "schema": "A224_REAL_RUNTIME_FAILED_RETAINED_V1",
+  "ordinal": 106,
+  "task": "A119_JAVA",
+  "reviewer": "root",
+  "accepted": false,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "outcome": "RELAY_PREFLIGHT_FAILED_RETAINED",
+  "businessAccepted": false,
+  "originalBusinessExecuted": false,
+  "mavenInvocations": 0,
+  "nativeCleanupAttempted": false,
+  "resourceCleanupAccepted": false,
+  "runId": "c2e6cc1037664670baef3e85e4653e5b",
+  "ownerRunId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "completedAt": "2026-10-18T19:07:43.055286+00:00",
+  "baseCommit": "532b538c20be93465c0a0f747a6440dd5faa561e",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/SOURCE-FREEZE.json",
+    "sha256": "0504851cf170aa36648a2db83f3a400db1c06edaecdf8ff9a163e7b87be1e7dd",
+    "size": 694260
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/PROPOSAL.json",
+    "sha256": "42ec089dd129fcdb8f6ebfe1c4432a0ed711ff3543499e1e0543660f836242b4",
+    "size": 6415
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/APPROVAL.json",
+    "sha256": "3d5def7a8524edc7a603dcbe9320585ee9ed6fe64300cf6586577617b183bdf7",
+    "size": 2704
+  },
+  "actualExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/actual-execution.json",
+    "sha256": "5ecb2f7b9732d250b13cd12c87962745667a1d62386a615938ae18fe4af533bb",
+    "size": 285
+  },
+  "rawFailure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/actual/failure-1792349727166129000-93932.json",
+    "sha256": "77f68cbb4e6743fdd8ace98d5d5f5e122a8896a0a4eda319e1e323650246d0cd",
+    "size": 348
+  },
+  "nativeTakeover": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/actual/native-takeover.json",
+    "sha256": "9cb605dbbaa56c4de68ec94c1fee87567ebbae958c7f4e440d259fa9e3bc2b8e",
+    "size": 1103
+  },
+  "relayClose": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/actual/relay-close.json",
+    "sha256": "403f4f6b9e9e5a2e34423173c9bac61291f0e34d84590b9c466c6472da43a5e8",
+    "size": 541
+  },
+  "safeDiagnostic": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-public.json",
+    "sha256": "2cedcb8305de0e729973ab4cbd6794edad5ce3b4f3dde7cd486f4566d83ba07c",
+    "size": 1828
+  },
+  "laterExecObservation": {
+    "running": false,
+    "exitCode": 0,
+    "originalTransferStillUnproven": true
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/failed-run-protection.json",
+    "sha256": "98913ae3c2c80ecc9be80bf6c551db6068faeb5898a3c2ba7529fe16bd0348fa",
+    "size": 927
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/CODE-REVIEW.json",
+    "sha256": "832bbab3282f31650a01af607823460c263d8cfeab80004d15a863032303c0c5",
+    "size": 13874
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/ACTUAL-REVIEW.json",
+    "sha256": "dca7b811a95e1dd34f86336618f36f7e8166d5fd1c04dea09d40a9daa2b57f48",
+    "size": 12418
+  },
+  "actualRunCount": 1,
+  "automaticRetry": false,
+  "fullRuns": 0,
+  "originalBusinessSourcesModified": false,
+  "retainedResources": {
+    "containers": 2,
+    "volumes": 2,
+    "internalNetworks": 1
+  },
+  "previousFailurePreserved": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/A119-JAVA-ROOT-FAILURE.json",
+    "sha256": "5f4420a4f2a4926db44210ef3a11833d14ba16220dbfd14ed4ebeb0cee125d69",
+    "size": 4173
+  },
+  "privateFailureArtifactsRetained": true,
+  "rawPrivateContentExported": false,
+  "a153EligibleReceipt": false,
+  "a224Closed": false,
+  "limits": [
+    "Maven was not invoked in this run; the34 original methods were not run again.",
+    "Local connection drain does not prove remote Exec closure. A later observed exit cannot repair the missing original transfer proof.",
+    "The journal does not record attach/transfer exception details; diagnostic stage limits must not be converted into a claimed root cause.",
+    "No native cleanup was invoked; four credential files and both generations of private artifacts are retained.",
+    "Takeover establishes a new baseline, not continuous original creation proof."
+  ]
+}

@@ -1,0 +1,1 @@
+{"status": "REFUSED_OR_RETAINED", "runId": "c2e6cc1037664670baef3e85e4653e5b", "phase": "relay_preflight", "code": "JAVA106_PHASE_FAILED_RETAIN", "automaticRerun": false, "retained": {"oneUseClaimPresent": true, "privateRunPresent": true}, "nativeCleanup": "not_inferred_from_failure", "originalWholeAccepted": false}

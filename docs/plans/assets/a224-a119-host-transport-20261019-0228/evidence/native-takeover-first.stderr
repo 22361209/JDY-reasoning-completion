@@ -1,0 +1,22 @@
+test_all_redis_databases_empty_not_just_database_zero (__main__.TakeoverContracts.test_all_redis_databases_empty_not_just_database_zero) ... ok
+test_bootstrap_rejects_tables_extra_roles_schemas_databases_or_active_work (__main__.TakeoverContracts.test_bootstrap_rejects_tables_extra_roles_schemas_databases_or_active_work) ... ok
+test_both_relay_bridge_targets_are_guarded_after_takeover (__main__.TakeoverContracts.test_both_relay_bridge_targets_are_guarded_after_takeover) ... ok
+test_cleanup_credential_drift_refused_before_resource_mutation (__main__.TakeoverContracts.test_cleanup_credential_drift_refused_before_resource_mutation) ... ok
+test_cleanup_needs_strict_pass_and_closed_relay_before_any_mutation (__main__.TakeoverContracts.test_cleanup_needs_strict_pass_and_closed_relay_before_any_mutation) ... ok
+test_cleanup_unknown_does_not_claim_success_or_remove_credentials (__main__.TakeoverContracts.test_cleanup_unknown_does_not_claim_success_or_remove_credentials) ... ok
+test_credentials_pair_and_live_environment_must_match_without_leak (__main__.TakeoverContracts.test_credentials_pair_and_live_environment_must_match_without_leak) ... ok
+test_exact_owner_start_and_mount_identity_drift_rejected (__main__.TakeoverContracts.test_exact_owner_start_and_mount_identity_drift_rejected) ... ok
+test_exact_takeover_and_two_generation_cleanup_no_historical_rewrite (__main__.TakeoverContracts.test_exact_takeover_and_two_generation_cleanup_no_historical_rewrite) ... ok
+test_extra_journal_or_wrong_exit_rejected_before_resources (__main__.TakeoverContracts.test_extra_journal_or_wrong_exit_rejected_before_resources) ... ok
+test_first_matching_bridge_hba_requires_password (__main__.TakeoverContracts.test_first_matching_bridge_hba_requires_password) ... ok
+test_fstat_identity_change_during_private_read_refused (__main__.TakeoverContracts.test_fstat_identity_change_during_private_read_refused) ... ok
+test_journal_order_rejected_before_credentials_or_resource_access (__main__.TakeoverContracts.test_journal_order_rejected_before_credentials_or_resource_access) ... ok
+test_negative_password_must_prove_auth_rejection_not_network_failure (__main__.TakeoverContracts.test_negative_password_must_prove_auth_rejection_not_network_failure) ... ok
+test_prepare_is_single_use_and_unexpected_error_has_fixed_public_code (__main__.TakeoverContracts.test_prepare_is_single_use_and_unexpected_error_has_fixed_public_code) ... ok
+test_private_file_symlink_hardlink_public_mode_and_parent_mode_refused (__main__.TakeoverContracts.test_private_file_symlink_hardlink_public_mode_and_parent_mode_refused) ... ok
+test_relay_capability_requires_exact_perl_and_core_modules (__main__.TakeoverContracts.test_relay_capability_requires_exact_perl_and_core_modules) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.111s
+
+OK

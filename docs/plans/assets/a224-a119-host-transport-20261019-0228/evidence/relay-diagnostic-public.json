@@ -1,0 +1,49 @@
+{
+  "execs": [
+    {
+      "execId": "9118e6aba235ae2e30174831ee870e9e46ea4032cc469ceafb5adb4d15fe4d8f",
+      "exitCode": 0,
+      "fixedCommandMatched": true,
+      "identityMatched": true,
+      "role": "pg",
+      "running": false
+    }
+  ],
+  "limitations": [
+    "No persisted upgrade/framing/transport error phase exists in this frozen journal.",
+    "Probe timeout versus response mismatch cannot be recovered from the fixed PROBE_FAILED code.",
+    "Stopped zero exit alone does not prove upgrade, successful probe or complete transfer.",
+    "No attach, start, exec-create, signal, authentication, probe or cleanup was performed."
+  ],
+  "originalFailurePreserved": true,
+  "proof": {
+    "beforeAfterMatched": true,
+    "daemonMatched": true,
+    "failureReceiptSha256": "403f4f6b9e9e5a2e34423173c9bac61291f0e34d84590b9c466c6472da43a5e8",
+    "getCalls": 11,
+    "getOnly": true,
+    "journalSha256": "9bd3c2e146ecca5ac92abc5f691f5e6ffe226a8af5c2d4d85df9f54bbb5bd760",
+    "privateDirectoryBound": true,
+    "resourceProofSha256": "9b8dd9c4bba21d4e60832f3a24b7b27e8d0ba6299273c0d77c43b4e4a9671c63",
+    "snapshotSha256": "2c920ffdf145a84b14d522414a7025611fdd204565114e1f64287fc8c369d371",
+    "sourceSha256": "04be57927e02ad387be7cbbe264d425edb390caf87a60ea26e3c9dea977ed361"
+  },
+  "retained": true,
+  "runId": "c2e6cc1037664670baef3e85e4653e5b",
+  "safeErrors": [
+    "CONNECTION_OUTCOME_UNKNOWN",
+    "EXEC_CLOSE_UNPROVEN",
+    "PROBE_FAILED"
+  ],
+  "schema": "a224.relay.diagnostic.v1",
+  "stages": {
+    "closedJournal": "ABSENT",
+    "engineUpgrade": "NOT_RECORDED",
+    "execCreate": "CREATED_RECORDED",
+    "framing": "NOT_RECORDED",
+    "probe": "FAILED_REASON_NOT_RECORDED",
+    "remoteExit": "REMOTE_STOPPED_ZERO_TRANSFER_UNPROVEN",
+    "transfer": "NOT_RECORDED"
+  },
+  "status": "READ_ONLY_PROJECTION"
+}

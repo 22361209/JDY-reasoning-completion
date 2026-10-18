@@ -1,0 +1,37 @@
+{
+  "createdAt": "2026-10-18T18:56:22.220427+00:00",
+  "phase": "failed-run",
+  "sourceFilesVerified": 6343,
+  "sourceFilesChanged": [],
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "containersBefore": {
+    "count": 10,
+    "originalPreserved": true,
+    "expectedInventoryMatched": true
+  },
+  "volumesBefore": {
+    "count": 13,
+    "originalPreserved": true,
+    "expectedInventoryMatched": true
+  },
+  "networksBefore": {
+    "count": 7,
+    "originalPreserved": true,
+    "expectedInventoryMatched": true
+  },
+  "fixedPortsFree": {
+    "54278": true,
+    "63278": true
+  },
+  "oldPrivateArtifactsRetained": true,
+  "newPrivateRunAbsent": false,
+  "credentialFilesPresentMetadataOnly": true,
+  "oldClaimPreserved": true,
+  "newClaimAbsent": false,
+  "declaredPinsVerified": 2240,
+  "declaredPinsChanged": [],
+  "remoteExecClosureNotInferred": true,
+  "privateContentRead": false,
+  "pass": true
+}

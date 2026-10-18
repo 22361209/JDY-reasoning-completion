@@ -1,0 +1,6 @@
+test_proposal_limits_match_transport_admission (__main__.RecoveryLauncherContracts.test_proposal_limits_match_transport_admission) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK

@@ -1,0 +1,13 @@
+test_failed_maven_drains_relay_and_retains_substrate (__main__.RecoveryLauncherContracts.test_failed_maven_drains_relay_and_retains_substrate) ... ok
+test_failed_protocol_preflight_never_starts_original_batch (__main__.RecoveryLauncherContracts.test_failed_protocol_preflight_never_starts_original_batch) ... ok
+test_only_unsupported_report_argument_removed (__main__.RecoveryLauncherContracts.test_only_unsupported_report_argument_removed) ... ok
+test_partial_relay_start_still_attempts_exact_close (__main__.RecoveryLauncherContracts.test_partial_relay_start_still_attempts_exact_close) ... ok
+test_report_validation_failure_retains_after_transport_closed (__main__.RecoveryLauncherContracts.test_report_validation_failure_retains_after_transport_closed) ... ok
+test_strict_success_closes_relay_then_accepts_cleanup (__main__.RecoveryLauncherContracts.test_strict_success_closes_relay_then_accepts_cleanup) ... ok
+test_unknown_remote_close_blocks_validation_and_cleanup (__main__.RecoveryLauncherContracts.test_unknown_remote_close_blocks_validation_and_cleanup) ... ok
+test_unknown_takeover_does_not_start_transport_or_maven (__main__.RecoveryLauncherContracts.test_unknown_takeover_does_not_start_transport_or_maven) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.022s
+
+OK

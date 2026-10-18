@@ -1,0 +1,26 @@
+{
+  "runId": "c2e6cc1037664670baef3e85e4653e5b",
+  "oldOwner": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "journalRecordsVerified": 13,
+  "exactResourceIdentitiesVerified": true,
+  "resourceIds": {
+    "pg": "9cbf8797c3a02544f72ebd6bf9a0c2f79d83fd67fafb935fed1d140fbfa9336b",
+    "redis": "e0368164a4de7c0618bcab6a64cc4b249d83e168baf15fe510db825e6968f9f5",
+    "network": "9f8bd4bdb1238195441309946b76cbb977c18a80e98c742d4ac86e3036a8a7ab",
+    "pgVolume": "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-pg",
+    "redisVolume": "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-redis"
+  },
+  "snapshotKind": "TAKEOVER_TIME_SNAPSHOT",
+  "snapshotSha256": "2c920ffdf145a84b14d522414a7025611fdd204565114e1f64287fc8c369d371",
+  "originalCreationBaselineAvailable": false,
+  "originalCredentialPinsAvailable": false,
+  "bootstrapOnlyVerified": true,
+  "redisAllDatabasesEmpty": true,
+  "passwordPositiveVerified": true,
+  "passwordNegativeVerified": true,
+  "passwordPositiveAttempts": 1,
+  "passwordNegativeAttempts": 1,
+  "bridgePasswordAuthMethod": "scram-sha-256",
+  "relayCapabilityVerified": true,
+  "newResourcesCreated": 0
+}

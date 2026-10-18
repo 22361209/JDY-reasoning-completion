@@ -1,0 +1,31 @@
+{
+  "files": [
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "realpath": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0"
+    },
+    {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "realpath": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30"
+    },
+    {
+      "path": "/bin/ps",
+      "realpath": "/bin/ps",
+      "sha256": "a06fe087161557f1f8c030672eaedcd90bc6a8e92b8f2d44e07cffedc3349205"
+    },
+    {
+      "path": "/usr/bin/pgrep",
+      "realpath": "/usr/bin/pgrep",
+      "sha256": "eb4d311747498ac6f97ac7fd6c4d0bc8f2dbe77d6a427d645b263760f0fbd027"
+    },
+    {
+      "path": "/usr/sbin/lsof",
+      "realpath": "/usr/sbin/lsof",
+      "sha256": "deff85c7b4750a948a69fcd48eae3b394a37575e5048e5eb4a35b7a0482c3dc8"
+    }
+  ],
+  "note": "OS executables pinned in addition to closure Maven/JDK. No native command executed while producing pins.",
+  "pythonExecutable": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11"
+}

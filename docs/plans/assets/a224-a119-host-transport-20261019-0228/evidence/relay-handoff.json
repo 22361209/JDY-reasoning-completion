@@ -1,0 +1,90 @@
+{
+  "schema": "a224.relay.offline-handoff.v1",
+  "createdAt": "2026-10-18T18:40:00.825207+00:00",
+  "sourceFrozen": true,
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/docker_exec_relay.py",
+      "sha256": "04be57927e02ad387be7cbbe264d425edb390caf87a60ea26e3c9dea977ed361",
+      "bytes": 26296
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/tests/test_docker_exec_relay.py",
+      "sha256": "b68fa512bdf76f8df13f0b6dfce1e1a2e4bd40cd89e22715026e29b26c61562e",
+      "bytes": 20317
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-offline-first.txt",
+      "sha256": "dedac8cb73aee65372ef3b3623b8acec7d5addb2d69c62440857e5b264de792f",
+      "bytes": 3906
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-offline-affected-repair1.txt",
+      "sha256": "1ae2dbfb52bc8d5251cca6505585e869805162577914d3fcc3100dfc206cf42d",
+      "bytes": 2334
+    }
+  ],
+  "firstGate": {
+    "contracts": 16,
+    "passed": 14,
+    "failed": 2,
+    "evidence": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-offline-first.txt",
+    "failures": [
+      "Host stream sendall deadlocked against a simultaneous fragmented binary echo. Fixed host transport to nonblocking select and bounded independent buffers.",
+      "Truncation fake closed with unread input, producing reset rather than orderly truncated EOF. Fake now consumes input EOF before returning its truncated frame; both outcomes remain sticky unknown."
+    ]
+  },
+  "affectedRepair": {
+    "contracts": 15,
+    "passed": 15,
+    "failed": 0,
+    "evidence": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-offline-affected-repair1.txt",
+    "newContract": "Fixed Perl alarm before connection, real local SIGALRM exit76 with fake TCP closed, and nonzero remote inspect rejected.",
+    "unchangedNotRepeated": [
+      "frame decoding header/truncation contract",
+      "constructor exact target/scope contract"
+    ]
+  },
+  "uniqueFinalContracts": 17,
+  "api": {
+    "construct": "RelayGroup(native, targets, private_output_dir)",
+    "start": "Returns self; only fixed 127.0.0.1:54278 and :63278 bind. Native CLI full guard once, then fixed Unix Engine v1.45 range check.",
+    "nativeFastGuard": "native.assert_relay_targets(engine=Engine), unchanged exact resource/daemon/IP scope; called before create, before start, during inspect and at group close.",
+    "probe": "Fixed non-auth PG SSLRequest N and Redis PING +PONG receipts; payload never logged. Native helper separately proves PG password auth.",
+    "assert_healthy": "Returns True only for a started non-unknown group and current exact native guard.",
+    "close": "Single-flight local acceptor/client/stream drain plus exact ExecID+ContainerID Running=false ExitCode=0. Unknown never clears; safe RelayError has receipt.",
+    "close_outcome": "Safe fixed receipt: closed/unknown/connectionsAccepted/execsCreated/execsClosed/localConnectionsDrained/errors/limits/protocolPayloadLogged."
+  },
+  "limits": {
+    "concurrent": 128,
+    "connections": 4096,
+    "connectionBytes": 134217728,
+    "totalBytes": 1073741824,
+    "idleSeconds": 1800,
+    "connectionSeconds": 1800,
+    "remoteAlarmSeconds": 1800,
+    "closeSeconds": 20,
+    "controlSeconds": 10,
+    "frameBytes": 1048576
+  },
+  "privateJournal": "Exclusive owned0600 relay-execs.jsonl in new owned0700 run directory; intent/id/closure only, fsync before exec start; no protocol bytes, stderr, env or credentials.",
+  "testSurfaces": [
+    "Fake AF_UNIX HTTP/Engine hijack server; ephemeral local ports only.",
+    "Fixed production Perl text against fake local TCP for 512 KiB binary half-close and SIGALRM closure; fresh non-secret env."
+  ],
+  "notPerformed": [
+    "Real Docker socket/container/resource operation",
+    "Real application/DB/Redis API operation",
+    "Old private run/log/XML/env/journal read",
+    "Maven or original 8-suite/34-method test batch",
+    "Any commit/source change outside assigned relay module and tests"
+  ],
+  "primarySources": [
+    "https://raw.githubusercontent.com/moby/moby/v27.5.1/api/swagger.yaml",
+    "https://raw.githubusercontent.com/moby/moby/v27.5.1/pkg/stdcopy/stdcopy.go"
+  ],
+  "notes": [
+    "This is offline implementation evidence, not proof of actual Engine transport or real test success.",
+    "Native capability probe/HBA authentication and root independent review remain required before the sole actual run."
+  ]
+}

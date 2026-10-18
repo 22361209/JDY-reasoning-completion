@@ -1,0 +1,52 @@
+{
+  "schema": "a224.relay.readonly-diagnostic.contract.v1",
+  "createdAt": "2026-10-18T19:02:10.587282+00:00",
+  "frozen": true,
+  "pins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-projection.py",
+      "sha256": "fddea4ce4c51797d54d70d0fbc6cfe5f067a5f001483203af55e9df378a7d509",
+      "bytes": 15779
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-tests.py",
+      "sha256": "c7487ca6cf31ede6ca1322b16c05a9d0bf16ba70f44d1d0d7c49321a10a6f0b6",
+      "bytes": 10487
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-offline-first.txt",
+      "sha256": "7229cf0a62a4dbf262f3f86b14474aeb227a255f0fa9a624fd8334d417cf30fe",
+      "bytes": 1416
+    }
+  ],
+  "offlineGate": {
+    "newSyntheticContracts": 8,
+    "firstPass": 8,
+    "failure": 0
+  },
+  "liveDiagnosticExecuted": false,
+  "privateActualFilesReadByAgent": false,
+  "frozenRepoFilesChanged": false,
+  "approvedPrivateReads": [
+    {
+      "path": "/private/tmp/a119-recovery.c2e6cc1037664670baef3e85e4653e5b/relay-execs.jsonl",
+      "rule": "exact exclusive current-run journal; strict CREATE_INTENT/CREATED and optional CLOSED records; owned0600/nlink1/canonical/stable bytes"
+    },
+    {
+      "path": "/private/tmp/a119-recovery.c2e6cc1037664670baef3e85e4653e5b/takeover-snapshot.json",
+      "sha256": "2c920ffdf145a84b14d522414a7025611fdd204565114e1f64287fc8c369d371",
+      "rule": "explicitly authorized extra file; selected resource/bridge/directory fields only in private memory, no credential pins exported"
+    }
+  ],
+  "authorizedEngineOperations": "Exactly GET info, fixed PG and Redis container inspect, fixed network inspect, exact journal-bound ExecID inspect. Eleven GET calls in valid projection: before identity five + Exec one + after identity five. No dynamic listing or mutation.",
+  "publicOutput": "relay-diagnostic-public.json acquired O_EXCL before private/Engine access; fixed safe JSON only",
+  "sourceRequirements": [
+    "fixed Docker Unix socket identity; current daemon ID",
+    "full fixed PG ID/image/startedAt and owned resource/network/bridge snapshot unchanged",
+    "exact frozen Perl command comparison inside private memory; no argv output",
+    "before/after private file identity and bytes; atime intentionally excluded"
+  ],
+  "recordedVersusUnknown": "Existing journal has no upgrade, frame, transfer-error or probe-timeout record. These remain NOT_RECORDED/FAILED_REASON_NOT_RECORDED; current exec state and safe remote exit classification are separate observations, not retrospective proof of transport completion.",
+  "candidateOnly": "If root later observes the remote Exec still running, Docker Desktop hijack half-close propagation remains one hypothesis, not an established cause. A future separate package may assess bounded host-to-Perl length frames and an explicit zero-length EOF marker, preserving database bytes while directing Perl TCP SHUT_WR. No implementation/probe/retry here; root intends to close this package and continue independent A119 UI first.",
+  "reviewThenRootCommand": "python3 -B /Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/evidence/relay-diagnostic-projection.py --project-read-only-once"
+}

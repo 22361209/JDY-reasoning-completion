@@ -1,0 +1,113 @@
+{
+  "task": "A119_JAVA",
+  "ordinal": 106,
+  "runId": "c2e6cc1037664670baef3e85e4653e5b",
+  "ownerRunId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "owned": "/private/tmp/a119-recovery.c2e6cc1037664670baef3e85e4653e5b",
+  "claimDirectory": "/private/tmp/a119-recovery.c2e6cc1037664670baef3e85e4653e5b-approval",
+  "ports": {
+    "pg": 54278,
+    "redis": 63278
+  },
+  "executionMode": "ACTUAL_CODEX_ORIGINAL_JAVA_RETAINED_SUBSTRATE",
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "publicOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/actual",
+  "approved": false,
+  "inputs": {
+    "closure": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/CLOSURE.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/CLOSURE.json",
+      "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744"
+    },
+    "originalSources": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/ORIGINAL-SOURCES.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029"
+    },
+    "external": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/EXTERNAL.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/EXTERNAL.json",
+      "sha256": "d5ab4835cc7fffddb7f2f694d62b5b2d7c13b06218723e49f0b3cbd56710b144"
+    },
+    "nativeTools": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/NATIVE-TOOLS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/NATIVE-TOOLS.json",
+      "sha256": "245d39ba1308f76a6deb9b6c8c03662c3be6a83ee9c896cff4762c054790ce2c"
+    },
+    "validator": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/surefire_reports.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/surefire_reports.py",
+      "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c"
+    },
+    "launcher": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "sha256": "c328b0905986405d41fe5c9cbc100745fdf520666f734f0923c97de66708c8c4"
+    },
+    "publicProjection": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/public_projection.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/public_projection.py",
+      "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924"
+    },
+    "nativeTakeover": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/native_takeover.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/native_takeover.py",
+      "sha256": "505cf46cfe1a9e0e483d46bfe0860f7bb51afc850bb50685b2dc93d667cab141"
+    },
+    "relay": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/docker_exec_relay.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/docker_exec_relay.py",
+      "sha256": "04be57927e02ad387be7cbbe264d425edb390caf87a60ea26e3c9dea977ed361"
+    }
+  },
+  "suites": 8,
+  "methods": 34,
+  "budget": {
+    "reusedPgContainers": 1,
+    "reusedRedisContainers": 1,
+    "reusedInternalNetworks": 1,
+    "reusedVolumes": 2,
+    "newContainers": 0,
+    "newNetworks": 0,
+    "newVolumes": 0,
+    "newDatabaseCredentials": 0,
+    "relayListeners": 2,
+    "relayMaximumConcurrentConnections": 128,
+    "relayMaximumCumulativeConnections": 4096,
+    "relayMaximumBytesPerConnection": 134217728,
+    "relayMaximumTotalBytes": 1073741824,
+    "relayIdleSeconds": 1800,
+    "relayExecWallSeconds": 1800,
+    "mavenProcesses": 1,
+    "surefireForks": 1,
+    "databaseCount": 1,
+    "database": "a119_owned",
+    "bootstrapDatabaseRole": "isolatedrole (existing isolated owner role; no privileges changed)",
+    "seedUsers": 3,
+    "originalFixtureUserAllocationsMaximum": 34,
+    "maximumUsersIncludingFailureResidue": 37,
+    "mavenWallSeconds": 1800,
+    "browser": 0,
+    "originalTestHttpAndSessionCalls": "unchanged34only",
+    "fullRegressionRuns": 0,
+    "commits": 0,
+    "automaticReruns": 0
+  },
+  "internalAuthenticationBoundary": "Original unchanged 8 classes / 34 methods: original fixture passwords passed to CurrentSessionService.login; original MockHttpServletRequest SESSION_USERNAME and TenantContext concurrency fixtures. Codex executes the separately approved original fixtures without claiming human or browser authentication.",
+  "originalInternalPasswordCallsApproved": false,
+  "originalMockSessionAndTenantContextFixturesApproved": false,
+  "originalFixtureAccountCreationApproved": false,
+  "formalWrites": false,
+  "retainedOwnerRunId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "oldFailureReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/A119-JAVA-ROOT-FAILURE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/A119-JAVA-ROOT-FAILURE.json",
+    "sha256": "5f4420a4f2a4926db44210ef3a11833d14ba16220dbfd14ed4ebeb0cee125d69"
+  },
+  "oldSourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/SOURCE-FREEZE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/SOURCE-FREEZE.json",
+    "sha256": "af298165509e50eb59fbc353fd8a6fe117c30c141f3c64ed02f3cbe942efe27f"
+  }
+}

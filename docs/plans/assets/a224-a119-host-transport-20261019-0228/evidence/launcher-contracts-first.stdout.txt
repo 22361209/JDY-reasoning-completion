@@ -1,0 +1,1 @@
+{"status": "ORIGINAL_34_EXECUTED_REPORTS_VALIDATED", "resultDirectory": "/private/tmp/java106-launcher-fake-91_p073_/public", "rootAcceptanceReceiptRequired": true}

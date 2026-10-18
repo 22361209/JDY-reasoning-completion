@@ -1,0 +1,37 @@
+test_binary_nul_fragmented_frames_half_close_and_exact_inspect (__main__.RelayContracts.test_binary_nul_fragmented_frames_half_close_and_exact_inspect) ... FAIL
+test_byte_budgets_fail_closed_without_protocol_logging (__main__.RelayContracts.test_byte_budgets_fail_closed_without_protocol_logging) ... ok
+test_concurrent_close_is_single_flight (__main__.RelayContracts.test_concurrent_close_is_single_flight) ... ok
+test_connection_and_cumulative_budget_reject_before_extra_exec (__main__.RelayContracts.test_connection_and_cumulative_budget_reject_before_extra_exec) ... ok
+test_fixed_api_version_must_be_supported_before_listening (__main__.RelayContracts.test_fixed_api_version_must_be_supported_before_listening) ... ok
+test_fixed_perl_binary_halfclose_drains_large_response_without_children (__main__.RelayContracts.test_fixed_perl_binary_halfclose_drains_large_response_without_children) ... ok
+test_fixed_pg_and_redis_probe_closes_both_execs (__main__.RelayContracts.test_fixed_pg_and_redis_probe_closes_both_execs) ... ok
+test_forbidden_targets_and_unbound_caller_input_rejected_before_engine (__main__.RelayContracts.test_forbidden_targets_and_unbound_caller_input_rejected_before_engine) ... ok
+test_frames_reject_truncation_invalid_stream_reserved_bits_and_size (__main__.RelayContracts.test_frames_reject_truncation_invalid_stream_reserved_bits_and_size) ... ok
+test_identity_drift_after_create_blocks_start_and_stays_unknown (__main__.RelayContracts.test_identity_drift_after_create_blocks_start_and_stays_unknown) ... ok
+test_identity_guard_failure_before_send_does_not_create_exec (__main__.RelayContracts.test_identity_guard_failure_before_send_does_not_create_exec) ... ok
+test_incomplete_create_body_is_not_a_successful_exec_id (__main__.RelayContracts.test_incomplete_create_body_is_not_a_successful_exec_id) ... ok
+test_remote_container_identity_mismatch_never_accepts_zero_exit (__main__.RelayContracts.test_remote_container_identity_mismatch_never_accepts_zero_exit) ... ok
+test_remote_nonzero_exit_retained (__main__.RelayContracts.test_remote_nonzero_exit_retained) ... ok
+test_remote_running_is_unknown_even_after_local_eof_and_close (__main__.RelayContracts.test_remote_running_is_unknown_even_after_local_eof_and_close) ... ok
+test_truncated_response_stays_unknown_despite_zero_remote_exit (__main__.RelayContracts.test_truncated_response_stays_unknown_despite_zero_remote_exit) ... FAIL
+
+======================================================================
+FAIL: test_binary_nul_fragmented_frames_half_close_and_exact_inspect (__main__.RelayContracts.test_binary_nul_fragmented_frames_half_close_and_exact_inspect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/tests/test_docker_exec_relay.py", line 230, in test_binary_nul_fragmented_frames_half_close_and_exact_inspect
+    self.assertEqual(self.exchange(payload), payload)
+AssertionError: b'' != b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\[564435 chars]\xff'
+
+======================================================================
+FAIL: test_truncated_response_stays_unknown_despite_zero_remote_exit (__main__.RelayContracts.test_truncated_response_stays_unknown_despite_zero_remote_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/tests/test_docker_exec_relay.py", line 293, in test_truncated_response_stays_unknown_despite_zero_remote_exit
+    self.assertIn('FRAME_TRUNCATED', group.close_outcome()['errors'])
+AssertionError: 'FRAME_TRUNCATED' not found in ['CONNECTION_OUTCOME_UNKNOWN']
+
+----------------------------------------------------------------------
+Ran 16 tests in 4.957s
+
+FAILED (failures=2)
