@@ -1,0 +1,35 @@
+✔ a126 public login binding none; password control is never accessed (0.956667ms)
+✔ a126 public login binding tenant; password control is never accessed (0.872875ms)
+✔ a126 public login binding remember; password control is never accessed (0.713ms)
+✔ a126 public login binding missing-option; password control is never accessed (0.328666ms)
+✔ a126 actual identity cleanup retains unproven/live server session {"live":false,"scopes":0} (1.048958ms)
+✔ a126 actual identity cleanup retains unproven/live server session {"live":true,"scopes":0} (0.199917ms)
+✔ a126 actual identity cleanup retains unproven/live server session {"live":false,"scopes":1} (0.129333ms)
+✔ a126 actual identity cleanup retains unproven/live server session null (0.106875ms)
+✔ a126 actual identity cleanup retains unproven/live server session {"live":false,"scopes":"0"} (0.093ms)
+✔ a142 public login binding none; password control is never accessed (0.09625ms)
+✔ a142 public login binding tenant; password control is never accessed (0.095375ms)
+✔ a142 public login binding remember; password control is never accessed (0.057542ms)
+✔ a142 public login binding missing-option; password control is never accessed (0.031375ms)
+✔ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":0} (0.34825ms)
+✔ a142 actual identity cleanup retains unproven/live server session {"live":true,"scopes":0} (0.095792ms)
+✔ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":1} (0.088917ms)
+✔ a142 actual identity cleanup retains unproven/live server session null (0.075541ms)
+✔ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":"0"} (0.076084ms)
+✔ a220 public login binding none; password control is never accessed (0.044375ms)
+✔ a220 public login binding tenant; password control is never accessed (0.071166ms)
+✔ a220 public login binding remember; password control is never accessed (0.051917ms)
+✔ a220 public login binding missing-option; password control is never accessed (0.050167ms)
+✔ a220 actual identity cleanup retains unproven/live server session {"live":false,"scopes":0} (0.340041ms)
+✔ a220 actual identity cleanup retains unproven/live server session {"live":true,"scopes":0} (0.078375ms)
+✔ a220 actual identity cleanup retains unproven/live server session {"live":false,"scopes":1} (0.062416ms)
+✔ a220 actual identity cleanup retains unproven/live server session null (0.056792ms)
+✔ a220 actual identity cleanup retains unproven/live server session {"live":false,"scopes":"0"} (0.060959ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.62425

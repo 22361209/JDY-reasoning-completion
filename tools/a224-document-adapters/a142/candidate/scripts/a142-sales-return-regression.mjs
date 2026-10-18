@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { captureA142Finance, buildA142FinancialGuards, captureA142Void, buildA142VoidAssertions } from "./helpers/a142-financial-restore.mjs";
+import { createA142SessionCloser } from "./helpers/a142-session-close.mjs";
 import { regressionTarget } from "./helpers/regression-target-binding.mjs";
 import { createManualContinuation, isManualSensitiveRequest } from "./helpers/regression-manual-continuation.mjs";
 const manual = createManualContinuation("scripts/a142-sales-return-regression.mjs");
@@ -115,6 +116,12 @@ let recoveryRecordsWritten = 0;
 const pendingRequests = new Set();
 const browserContexts = new Map();
 const browserWrites = new Map();
+const sessionCloser = createA142SessionCloser({
+  manual, actorFixtures, browserContexts,
+  bindBrowserSession: trackBrowserSession,
+  settleBrowserWrites,
+  trackLogout: trackLogoutRequest
+});
 
 function trackRequest(operation) {
   pendingRequests.add(operation);
@@ -125,8 +132,8 @@ function trackRequest(operation) {
   return operation;
 }
 
-// Logout has no business write. Its failure still fails the run, while the
-// server fences and identity cleanup independently prove authentication closure.
+// Logout has no business write. Cleanup separately requires proven session
+// closure before deleting business or identity fixtures.
 function trackLogoutRequest(operation) {
   pendingRequests.add(operation);
   operation.then(
@@ -185,29 +192,20 @@ async function trackBrowserSession(context) {
 }
 
 async function closeBrowserContext(context) {
-  await settleBrowserWrites();
-  await trackBrowserSession(context);
-  await context.close();
-  browserContexts.delete(context);
+  await sessionCloser.closeContext(context);
 }
 
 async function closeBrowserClients() {
   if (!browser) return;
-  const errors = [];
-  try { await settleBrowserWrites(); } catch (error) { errors.push(error); }
-  for (const context of browserContexts.keys()) {
-    try { await trackBrowserSession(context); } catch (error) { errors.push(error); }
-  }
   try {
-    await browser.close();
+    await sessionCloser.closeBrowser(browser);
     assert(!browser.isConnected(), "A142 browser must be closed before request fences drain");
     browser = null;
     browserContexts.clear();
   } catch (error) {
     requestOutcomeUncertain = true;
-    errors.push(error);
+    throw error;
   }
-  if (errors.length > 0) throw new AggregateError(errors, "A142 browser closure could not complete every step");
 }
 
 function controlledError(error) {
@@ -2261,14 +2259,8 @@ function inValues(values) {
 }
 
 async function logoutSessions() {
-  const failures = [];
-  // Each actor's Redis snapshot is synchronous. Complete the network operation
-  // before starting the next snapshot so it cannot block another logout.
-  for (const [key, cookie] of Object.entries(cookies).filter(([, value]) => Boolean(value))) {
-    try { await trackLogoutRequest(actorFixtures[key].logout(cookie)); }
-    catch (error) { failures.push(error); }
-  }
-  if (failures.length > 0) throw new AggregateError(failures, "A142 fixture logout failed");
+  // Use only currently observed handles, and retain earlier unproven outcomes.
+  await sessionCloser.logoutSessions();
 }
 
 function cleanupSchema(schema) {
@@ -2441,6 +2433,7 @@ async function cleanup() {
   });
   let recoverySucceeded = !fixtureWritesAttempted;
   let businessCleanupSucceeded = !fixtureWritesAttempted;
+  let sessionClosureProven = false;
   let drained = false;
   let identitiesClosed = false;
   let residueProven = false;
@@ -2463,22 +2456,27 @@ async function cleanup() {
     recordError("recovery", new Error("A142 requests, clients or durable recovery evidence are unproven; preserve business and inventory fixtures"));
   }
 
-  try { await logoutSessions(); } catch (error) { recordError("logout", error); }
+  try {
+    await logoutSessions();
+    assert.equal(manual.actorHandles.size, 0, "A142_BOUND_SESSIONS_REMAIN");
+    sessionClosureProven = true;
+  } catch (error) { recordError("logout", error); }
   await settlePendingRequests();
   if (ownedAccountSet) {
     try {
-      await ownedAccountSet.drain({ clientsClosed: browser === null && pendingRequests.size === 0 && browserWrites.size === 0 });
+      await ownedAccountSet.drain({ clientsClosed: sessionClosureProven && browser === null && pendingRequests.size === 0 && browserWrites.size === 0 });
       drained = true;
     } catch (error) {
       recordError("owned account request drain and ownership resolution", error);
     }
   }
   evidence.cleanup.requestOutcomeUncertain = requestOutcomeUncertain;
+  evidence.cleanup.sessionClosureProven = sessionClosureProven;
   evidence.cleanup.requestsDrained = drained;
   evidence.cleanup.pendingRequests = pendingRequests.size;
   evidence.cleanup.pendingBrowserWrites = browserWrites.size;
 
-  if (controlledInventoryCapability && fixtureWritesAttempted && drained && recoverySucceeded && !requestOutcomeUncertain && recoverySaved) {
+  if (controlledInventoryCapability && fixtureWritesAttempted && sessionClosureProven && drained && recoverySucceeded && !requestOutcomeUncertain && recoverySaved) {
     businessCleanupSucceeded = true;
     for (const [phase, action] of [
       ["replay schema cleanup", () => { if (replayTenant?.schemaName) cleanupSchema(replayTenant.schemaName); }],
@@ -2493,14 +2491,16 @@ async function cleanup() {
     }
   }
 
-  // Identity cleanup must be attempted even when business recovery was refused.
-  // The controller resolves creation ownership during drain, before actor logs disappear.
-  try {
-    if (ownedAccountSet) await ownedAccountSet.cleanupIdentities();
-    else if (creatorAdminFixture) await creatorAdminFixture.cleanup({ allowForcedRedisRelease: true });
-    identitiesClosed = true;
-  } catch (error) {
-    recordError("fixture identity cleanup", error);
+  // A terminal fence cannot make an uncertain logout safe to retry. Only
+  // proven session closure permits identity cleanup, even if recovery failed.
+  if (sessionClosureProven) {
+    try {
+      if (ownedAccountSet) await ownedAccountSet.cleanupIdentities();
+      else if (creatorAdminFixture) await creatorAdminFixture.cleanup({ allowForcedRedisRelease: true });
+      identitiesClosed = true;
+    } catch (error) {
+      recordError("fixture identity cleanup", error);
+    }
   }
   if (identitiesClosed) {
     try { cleanupLowRole(); } catch (error) { recordError("fixture low role cleanup", error); }
@@ -2516,9 +2516,10 @@ async function cleanup() {
     evidence.cleanup.remaining = null;
   }
   evidence.cleanup.identitiesClosed = identitiesClosed;
-  evidence.cleanup.businessRestored = recoverySucceeded && businessCleanupSucceeded && residueProven && !requestOutcomeUncertain && recoverySaved;
+  evidence.cleanup.businessRestored = sessionClosureProven && recoverySucceeded && businessCleanupSucceeded && residueProven && !requestOutcomeUncertain && recoverySaved;
   if (ownedAccountSet) {
     try {
+      assert(sessionClosureProven, "A142_RETAIN_UNPROVEN_LOGOUT");
       await ownedAccountSet.cleanup({ businessRestored: evidence.cleanup.businessRestored });
     } catch (error) {
       recordError("owned account cleanup", error);

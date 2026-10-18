@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-10-18T13:55:12.138287+00:00",
+  "originalSourceFiles": 6343,
+  "originalFileDrift": [],
+  "originalHeadMatches": true,
+  "originalStatusMatches": true,
+  "oldAdapterFiles": 44,
+  "oldAdapterDrift": [],
+  "productFilesAgainstAccepted": 447,
+  "productDrift": [],
+  "originalWriteOperations": 0,
+  "realResourcesOrBusiness": 0,
+  "limits": [
+    "File bytes and git HEAD/status verified; original index byte baseline was not captured, so no index byte-equality claim.",
+    "Old archive test-stub mistake is corrected by ERRATUM.md; historical evidence is unchanged."
+  ]
+}

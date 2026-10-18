@@ -1,0 +1,26 @@
+✔ normal cleanup logs out both original sessions before fences, restoration, and identities (0.924667ms)
+✔ model is bound to the current backend CLOSED-request behavior, including logout (3.06525ms)
+✔ unknown logout outcome retains business and identities while attempting fences and client closure (0.15175ms)
+✔ incomplete logout response retains business and identities while attempting fences and client closure (0.294375ms)
+✔ session remains authenticated retains business and identities while attempting fences and client closure (0.253042ms)
+✔ lost original browser context retains business and identities while attempting fences and client closure (0.090875ms)
+✔ identity mismatch at session boundary retains business and identities while attempting fences and client closure (0.076375ms)
+✔ cancellation retains business and identities while attempting fences and client closure (0.066417ms)
+✔ second actor logout failure preserves the first successful logout receipt (0.10025ms)
+✔ business baseline without a returned original session handle cannot be restored (0.130458ms)
+✔ business baseline without both owned actors cannot be restored (0.077834ms)
+✔ unknown fence outcome blocks all business and identity writes (0.06425ms)
+✔ nonzero active request count blocks all business and identity writes (0.054875ms)
+✔ business snapshot failure retains both identities (0.079417ms)
+✔ identity CAS failure prevents deletion of the remaining identity (0.074375ms)
+✔ partial setup without returned sessions relies on identity server-session CAS (0.119167ms)
+✔ failed cleanup checkpoint prevents subsequent destructive work (0.05075ms)
+✔ client closure failure cannot produce a successful cleanup receipt (0.056584ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.426708

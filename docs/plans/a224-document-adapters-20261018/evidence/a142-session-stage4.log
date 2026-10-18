@@ -1,0 +1,12 @@
+✔ real leaf cleanup blocks destructive work after final API logout http failure (5.430208ms)
+✔ real leaf cleanup blocks destructive work after final API logout body failure (1.382ms)
+✔ real leaf cleanup blocks destructive work after final API logout session failure (1.1195ms)
+✔ real leaf cleanup preserves recovery, logout, drain and destructive cleanup order after proof (1.255084ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.353333

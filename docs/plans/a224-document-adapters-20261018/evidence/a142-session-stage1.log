@@ -1,0 +1,77 @@
+✖ completed logout and session=false precede each context and final browser close; no new login (1.158625ms)
+✖ logout http failure retains the context and does not close or reopen the browser (0.213709ms)
+✖ logout body failure retains the context and does not close or reopen the browser (0.140834ms)
+✖ logout session failure retains the context and does not close or reopen the browser (0.168667ms)
+✖ context lost before logout remains unproven; CLOSED rejects the attempted old recovery strategy (0.503ms)
+✖ partial logout preserves the failed actor, completes independent observed sessions, and never closes the browser (0.18175ms)
+✔ fence model is source-bound to the current terminal-CLOSED product contract (3.424708ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.62725
+
+✖ failing tests:
+
+test at scripts/tests/a224-a142-session-close.test.mjs:117:1
+✖ completed logout and session=false precede each context and final browser close; no new login (1.158625ms)
+  TypeError: page.getByTestId is not a function
+      at prepareDocumentLogin (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:27:13)
+      at Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:57:8)
+      at async Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:103:5)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:119:21)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at scripts/tests/a224-a142-session-close.test.mjs:139:3
+✖ logout http failure retains the context and does not close or reopen the browser (0.213709ms)
+  TypeError: page.getByTestId is not a function
+      at prepareDocumentLogin (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:27:13)
+      at Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:57:8)
+      at async Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:103:5)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:140:42)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at scripts/tests/a224-a142-session-close.test.mjs:139:3
+✖ logout body failure retains the context and does not close or reopen the browser (0.140834ms)
+  TypeError: page.getByTestId is not a function
+      at prepareDocumentLogin (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:27:13)
+      at Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:57:8)
+      at async Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:103:5)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:140:42)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at scripts/tests/a224-a142-session-close.test.mjs:139:3
+✖ logout session failure retains the context and does not close or reopen the browser (0.168667ms)
+  TypeError: page.getByTestId is not a function
+      at prepareDocumentLogin (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:27:13)
+      at Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:57:8)
+      at async Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:103:5)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:140:42)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at scripts/tests/a224-a142-session-close.test.mjs:150:1
+✖ context lost before logout remains unproven; CLOSED rejects the attempted old recovery strategy (0.503ms)
+  TypeError: page.getByTestId is not a function
+      at prepareDocumentLogin (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:27:13)
+      at Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:57:8)
+      at async Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:103:5)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:151:40)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at scripts/tests/a224-a142-session-close.test.mjs:160:1
+✖ partial logout preserves the failed actor, completes independent observed sessions, and never closes the browser (0.18175ms)
+  TypeError: page.getByTestId is not a function
+      at prepareDocumentLogin (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:27:13)
+      at Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs:57:8)
+      at async Object.login (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:103:5)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-a142-session-close.test.mjs:161:30)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

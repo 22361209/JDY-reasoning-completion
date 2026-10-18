@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 const lit=x=>`'${String(x).replaceAll("'","''")}'`;
 const ident=x=>{assert(/^[a-z][a-z0-9_]{0,62}$/.test(x));return '"'+x+'"';};
 const uuid=x=>assert.match(x,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
-const AUTH_FIELDS=['active_session_token','active_session_started_at','failed_login_count','locked_until','last_login_at','last_login_ip','updated_at','session_generation','version'];
+const AUTH_FIELDS=['active_session_token','active_session_started_at','failed_login_count','locked_until','last_login_at','last_login_ip','last_session_replaced_at','updated_at','session_generation','version'];
 export const ACTOR_LABELS={A126:['a126_admin','a126_warehouse']};
 export function validateActorPlan(task,actors){assert.deepEqual(actors.map(x=>x.label).sort(),[...ACTOR_LABELS[task]].sort());assert.equal(new Set(actors.map(x=>x.userId)).size,actors.length);assert.equal(new Set(actors.map(x=>x.username)).size,actors.length);for(const a of actors){uuid(a.userId);assert.match(a.username,new RegExp(`^r_${task.toLowerCase()}_[a-z0-9_]+_[a-f0-9]{12,32}$`));assert.equal(typeof a.hashKey,'string');}return true;}
 export function createDocumentOwnedActors({plan,sql,fence,getManual,privateHashes,actorRecords,persistSync}){
@@ -31,8 +31,10 @@ export function createDocumentOwnedActors({plan,sql,fence,getManual,privateHashe
  actor.cleanup=async()=>{if(cleaned)return {closed:true,principalDeleted:true};await actor.closeAndDrainRequestFence();assert(fenceClosed);await actor.logout(handle);
  const schemas=JSON.parse(sql("SELECT jsonb_agg(nspname ORDER BY nspname) FROM pg_namespace WHERE nspname='public' OR nspname IN(SELECT schema_name FROM public.sys_account_set)"));
  const active=JSON.parse(sql(`SELECT jsonb_build_object('live',active_session_token IS NOT NULL OR active_session_started_at IS NOT NULL,'scopes',(SELECT count(*) FROM public.sys_session_account_scope WHERE user_id=${id})) FROM public.sys_user WHERE id=${id}`));
- // Closing a client is not logout. Reopen the exact human actor if the server still has a session.
- if(active?.live||active?.scopes){await actor.openRequestFence();const h=await actor.login(code);await actor.logout(h);await actor.closeAndDrainRequestFence();}
+ // A closed client is not a server logout. CLOSED is terminal for this
+ // generation: retain a live/unknown session instead of asking for a doomed login.
+ assert(active&&typeof active.live==='boolean'&&Number.isSafeInteger(active.scopes)&&active.scopes>=0,'DOCUMENT_SESSION_STATE_UNPROVEN');
+ assert(!active.live&&active.scopes===0,'DOCUMENT_RETAIN_LIVE_SESSION_AFTER_FENCE');
  const stableLiteral=lit(stable)+'::jsonb';const statements=schemas.map(schema=>`DO $document_logs$ BEGIN IF EXISTS(SELECT 1 FROM ${ident(schema)}.sys_operation_log WHERE (operated_by=${id} OR actor_username=${name}) AND (actor_type IS DISTINCT FROM 'USER' OR operated_by IS DISTINCT FROM ${id} OR actor_username IS DISTINCT FROM ${name})) THEN RAISE EXCEPTION 'DOCUMENT_LOG_OWNERSHIP_MISMATCH'; END IF; END $document_logs$; DELETE FROM ${ident(schema)}.sys_operation_log WHERE actor_type='USER' AND operated_by=${id} AND actor_username=${name};`).join('\n');
  sql(`BEGIN; SET LOCAL lock_timeout='5s'; LOCK TABLE public.sys_user,public.sys_user_role,public.sys_user_account_set,public.sys_session_account_scope IN SHARE ROW EXCLUSIVE MODE;
  DO $document_cleanup$ BEGIN IF NOT EXISTS(SELECT 1 FROM public.sys_user u WHERE id=${id} AND (to_jsonb(u)-ARRAY[${AUTH_FIELDS.map(lit).join(',')}])=${stableLiteral} AND active_session_token IS NULL AND active_session_started_at IS NULL) OR EXISTS(SELECT 1 FROM public.sys_session_account_scope WHERE user_id=${id}) OR (SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY role_id),'[]'::jsonb) FROM public.sys_user_role r WHERE user_id=${id}) IS DISTINCT FROM ${lit(roleRow)}::jsonb OR (SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id),'[]'::jsonb) FROM public.sys_user_account_set r WHERE user_id=${id}) IS DISTINCT FROM ${lit(grants)}::jsonb THEN RAISE EXCEPTION 'DOCUMENT_IDENTITY_CAS_OR_SESSION_DRIFT'; END IF; END $document_cleanup$;

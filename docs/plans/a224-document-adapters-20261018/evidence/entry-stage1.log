@@ -1,0 +1,29 @@
+✔ all approved/native entries reject missing VM before reading approval or creating anything (64.177333ms)
+(node:94909) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a126 actual native linker resolves frozen business leaf without evaluation (16.533834ms)
+✔ a126 changed business source digest refuses linkage (1.090042ms)
+✔ a126 real native entry preserves none outcome and performs one cleanup (1.2135ms)
+✔ a126 real native entry preserves run outcome and performs one cleanup (0.680583ms)
+✔ a126 real native entry preserves cleanup outcome and performs one cleanup (0.623208ms)
+✔ a126 real native entry preserves both outcome and performs one cleanup (0.644542ms)
+✔ a142 actual native linker resolves frozen business leaf without evaluation (6.271291ms)
+✔ a142 changed business source digest refuses linkage (1.254375ms)
+✔ a142 real native entry preserves none outcome and performs one cleanup (0.886208ms)
+✔ a142 real native entry preserves run outcome and performs one cleanup (0.783583ms)
+✔ a142 real native entry preserves cleanup outcome and performs one cleanup (0.624292ms)
+✔ a142 real native entry preserves both outcome and performs one cleanup (0.566ms)
+✔ a220 actual native linker resolves frozen business leaf without evaluation (6.274917ms)
+✔ a220 changed business source digest refuses linkage (0.883708ms)
+✔ a220 real native entry preserves none outcome and performs one cleanup (0.543916ms)
+✔ a220 real native entry preserves run outcome and performs one cleanup (0.525125ms)
+✔ a220 real native entry preserves cleanup outcome and performs one cleanup (0.657209ms)
+✔ a220 real native entry preserves both outcome and performs one cleanup (0.616125ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.363083

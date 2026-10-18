@@ -1,0 +1,15 @@
+✔ completed logout and session=false precede each context and final browser close; no new login (3.501ms)
+✔ logout http failure retains the context and does not close or reopen the browser (0.738875ms)
+✔ logout body failure retains the context and does not close or reopen the browser (0.322833ms)
+✔ logout session failure retains the context and does not close or reopen the browser (0.362542ms)
+✔ context lost before logout remains unproven; CLOSED rejects the attempted old recovery strategy (0.276125ms)
+✔ partial logout preserves the failed actor, completes independent observed sessions, and never closes the browser (0.636166ms)
+✔ fence model is source-bound to the current terminal-CLOSED product contract (3.365208ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.057375

@@ -1,0 +1,10 @@
+✔ candidate checkpoint propagates the real swallowed write error before business deletion (3.379625ms)
+✔ candidate checkpoint retains identities when the post-restoration evidence write fails (0.744208ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.646

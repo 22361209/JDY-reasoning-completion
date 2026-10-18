@@ -1,0 +1,152 @@
+✔ a126 public login binding none; password control is never accessed (1.05675ms)
+✔ a126 public login binding tenant; password control is never accessed (1.028333ms)
+✔ a126 public login binding remember; password control is never accessed (0.89225ms)
+✔ a126 public login binding missing-option; password control is never accessed (0.50475ms)
+✔ a126 actual identity cleanup retains unproven/live server session {"live":false,"scopes":0} (0.984459ms)
+✔ a126 actual identity cleanup retains unproven/live server session {"live":true,"scopes":0} (0.191042ms)
+✔ a126 actual identity cleanup retains unproven/live server session {"live":false,"scopes":1} (0.127375ms)
+✔ a126 actual identity cleanup retains unproven/live server session null (0.104333ms)
+✔ a126 actual identity cleanup retains unproven/live server session {"live":false,"scopes":"0"} (0.09275ms)
+✔ a142 public login binding none; password control is never accessed (0.126042ms)
+✔ a142 public login binding tenant; password control is never accessed (0.096583ms)
+✔ a142 public login binding remember; password control is never accessed (0.055167ms)
+✔ a142 public login binding missing-option; password control is never accessed (0.091458ms)
+✖ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":0} (0.247584ms)
+✖ a142 actual identity cleanup retains unproven/live server session {"live":true,"scopes":0} (0.072833ms)
+✖ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":1} (0.059708ms)
+✖ a142 actual identity cleanup retains unproven/live server session null (0.068125ms)
+✖ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":"0"} (0.054875ms)
+✔ a220 public login binding none; password control is never accessed (0.0415ms)
+✔ a220 public login binding tenant; password control is never accessed (0.065625ms)
+✔ a220 public login binding remember; password control is never accessed (0.042041ms)
+✔ a220 public login binding missing-option; password control is never accessed (0.045416ms)
+✔ a220 actual identity cleanup retains unproven/live server session {"live":false,"scopes":0} (0.361625ms)
+✔ a220 actual identity cleanup retains unproven/live server session {"live":true,"scopes":0} (0.100042ms)
+✔ a220 actual identity cleanup retains unproven/live server session {"live":false,"scopes":1} (0.07925ms)
+✔ a220 actual identity cleanup retains unproven/live server session null (0.069625ms)
+✔ a220 actual identity cleanup retains unproven/live server session {"live":false,"scopes":"0"} (0.067167ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 22
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.347125
+
+✖ failing tests:
+
+test at scripts/tests/a224-document-session-contract.test.mjs:33:5
+✖ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":0} (0.247584ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/. Input:
+  
+  'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb'
+  
+      at validateActorPlan (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:7:306)
+      at Module.createDocumentOwnedActors (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:9:2)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-document-session-contract.test.mjs:49:30)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb',
+    expected: /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/tests/a224-document-session-contract.test.mjs:33:5
+✖ a142 actual identity cleanup retains unproven/live server session {"live":true,"scopes":0} (0.072833ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/. Input:
+  
+  'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb'
+  
+      at validateActorPlan (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:7:306)
+      at Module.createDocumentOwnedActors (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:9:2)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-document-session-contract.test.mjs:49:30)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb',
+    expected: /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/tests/a224-document-session-contract.test.mjs:33:5
+✖ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":1} (0.059708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/. Input:
+  
+  'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb'
+  
+      at validateActorPlan (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:7:306)
+      at Module.createDocumentOwnedActors (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:9:2)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-document-session-contract.test.mjs:49:30)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb',
+    expected: /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/tests/a224-document-session-contract.test.mjs:33:5
+✖ a142 actual identity cleanup retains unproven/live server session null (0.068125ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/. Input:
+  
+  'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb'
+  
+      at validateActorPlan (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:7:306)
+      at Module.createDocumentOwnedActors (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:9:2)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-document-session-contract.test.mjs:49:30)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb',
+    expected: /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/tests/a224-document-session-contract.test.mjs:33:5
+✖ a142 actual identity cleanup retains unproven/live server session {"live":false,"scopes":"0"} (0.054875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/. Input:
+  
+  'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb'
+  
+      at validateActorPlan (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:7:306)
+      at Module.createDocumentOwnedActors (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs:9:2)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-document-adapters-20261018-1333/repository/scripts/tests/a224-document-session-contract.test.mjs:49:30)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'r_a142_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a142_replayAdmin_bbbbbbbbbbbb',
+    expected: /^r_a142_[a-z0-9_]+_[a-f0-9]{12,32}$/,
+    operator: 'match',
+    diff: 'simple'
+  }

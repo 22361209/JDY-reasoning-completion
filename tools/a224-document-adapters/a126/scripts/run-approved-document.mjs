@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {initializeApprovedDocument} from './initialize-document-run.mjs';
-import {runDocumentPlan} from './run-document-native.mjs';
+import {runDocumentPlan,assertDocumentRuntime} from './run-document-native.mjs';
 import {verifyInputPins} from './local-runtime.mjs';
 export async function loadDocumentBrowser(plan,{signal,fsIO=fs,importBrowser=url=>import(url)}={}){const active=()=>assert(!signal?.aborted,'DOCUMENT_CANCELLED');active();await verifyInputPins(plan.browser.files,fsIO);active();const {chromium}=await importBrowser(pathToFileURL(plan.browser.modulePath).href);active();assert.equal(chromium.executablePath(),plan.browser.executablePath,'DOCUMENT_BROWSER_EXECUTABLE_DRIFT');return chromium;}
 // Only a completed initializer gives us an exact private-file inventory. Native
@@ -14,6 +14,7 @@ async function cleanupBeforeDocumentNative(plan){
  for(const pin of plan.privateCleanup){await inspect(pin);await fs.unlink(pin.path);}
 }
 export async function runApprovedDocument({proposal,approval,ready,approvalFile,onHumanHandoff=async()=>{}}){
+ assertDocumentRuntime();
  const controller=new AbortController(),signals=new Map();for(const name of ['SIGINT','SIGTERM','SIGHUP']){const handler=()=>controller.abort(name);signals.set(name,handler);process.on(name,handler);}let initialized,result,nativeEntered=false;
  try{
   initialized=await initializeApprovedDocument({proposal,approval,ready,approvalFile,signal:controller.signal});assert(!controller.signal.aborted,'DOCUMENT_CANCELLED');

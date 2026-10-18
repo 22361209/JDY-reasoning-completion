@@ -4,6 +4,7 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { regressionTarget } from "./helpers/regression-target-binding.mjs";
 import { createManualContinuation } from "./helpers/regression-manual-continuation.mjs";
+import { cleanupA126InOrder } from "./helpers/a126-cleanup-order.mjs";
 const target = regressionTarget(), manual = createManualContinuation();
 import {
   createIsolatedRoleSessionFixture
@@ -878,53 +879,32 @@ function frozenSnapshotEvidence(snapshot, transform) {
 
 async function cleanup() {
   evidence.cleanup.attempted = true;
-  const phaseErrors = [];
-  let requestFencesClosed = true;
-  for (const [label, fixture] of [["admin fence", adminFixture], ["warehouse fence", warehouseFixture]]) {
-    if (!fixture) continue;
-    try {
-      const result = await fixture.closeAndDrainRequestFence();
-      assert(result?.state === "CLOSED" && Number(result?.activeCount) === 0,
-        `A126 ${label} did not reach a closed and drained request fence`, result);
-      evidence.cleanup.phases.push({ label, ok: true, result });
-    } catch (error) {
-      requestFencesClosed = false;
-      phaseErrors.push({ label, message: error instanceof Error ? error.message : String(error) });
-    }
-  }
-  await persistCleanupEvidence("request fences");
-  if (baseline && cleanupConfig && requestFencesClosed) {
-    try {
+  const result = await cleanupA126InOrder({
+    actors: [
+      { label: "admin", fixture: adminFixture, sessionHandle: adminCookie },
+      { label: "warehouse", fixture: warehouseFixture, sessionHandle: warehouseCookie }
+    ],
+    businessExpected: Boolean(baseline || cleanupConfig),
+    restoreBusiness: async () => {
+      assert(baseline && cleanupConfig, "A126 complete business cleanup baseline is required");
       const snapshot = captureA126RunSnapshot(cleanupConfig);
       const transform = validateA126RunSnapshot({ baseline, snapshot, config: cleanupConfig });
       evidence.cleanup.frozen = frozenSnapshotEvidence(snapshot, transform);
       await persistEvidence();
-      const result = cleanupA126Run({ baseline, snapshot, config: cleanupConfig });
-      evidence.cleanup.phases.push({ label: "business facts and stock baseline", ok: true, result });
-    } catch (error) {
-      phaseErrors.push({ label: "business facts and stock baseline", message: error instanceof Error ? error.message : String(error) });
+      return cleanupA126Run({ baseline, snapshot, config: cleanupConfig });
+    },
+    closeClients: () => manual.closeAll(),
+    checkpoint: async (label, state) => {
+      evidence.cleanup.phases = state.phases;
+      evidence.cleanup.phaseErrors = state.phaseErrors;
+      const priorWriteErrors = evidenceWriteErrors.length;
+      await persistCleanupEvidence(label);
+      if (evidenceWriteErrors.length !== priorWriteErrors) throw new Error("A126_CLEANUP_CHECKPOINT_WRITE_FAILED");
     }
-  } else if (baseline && cleanupConfig) {
-    phaseErrors.push({
-      label: "business facts and stock baseline",
-      message: "skipped fail-closed because every request fence was not proven CLOSED with zero active requests"
-    });
-  }
-  await persistCleanupEvidence("business facts and stock baseline");
-  for (const [label, fixture] of [["warehouse identity", warehouseFixture], ["admin identity", adminFixture]]) {
-    if (!fixture) continue;
-    try {
-      const result = await fixture.cleanup({ allowForcedRedisRelease: true });
-      evidence.cleanup.phases.push({ label, ok: true, result });
-    } catch (error) {
-      phaseErrors.push({ label, message: error instanceof Error ? error.message : String(error), cleanup: error?.cleanup });
-    }
-  }
-  try {const closed=await manual.closeAll();assert(closed.resourcesRemaining===0,"A126 manual contexts and browser are closed");}catch(error){phaseErrors.push({label:"manual clients",message:error.message});}
-  evidence.cleanup.phaseErrors = phaseErrors;
-  evidence.cleanup.success = phaseErrors.length === 0;
+  });
+  Object.assign(evidence.cleanup, result);
   await persistCleanupEvidence("identity closure");
-  if (phaseErrors.length > 0) throw new Error(`A126 cleanup did not close every phase ${JSON.stringify(phaseErrors)}`);
+  if (!result.success) throw new Error(`A126 cleanup did not close every phase ${JSON.stringify(result.phaseErrors)}`);
 }
 
 let runError = null;

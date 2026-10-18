@@ -22,6 +22,15 @@ export function projectDocumentSession(raw){
  for(const k of ['id','code','schemaName','databaseName'])assert.equal(typeof raw.tenant?.[k],'string');
  return {authenticated:true,user:{username:raw.user.username,roleCode:raw.user.roleCode,name:raw.user.name,role:raw.user.role,permissionCodes:[...raw.user.permissionCodes]},tenant:Object.fromEntries(['id','code','name','schemaName','databaseName'].map(k=>[k,raw.tenant[k]]))};
 }
+// Only public login controls are prepared; password values are never accessed.
+export async function prepareDocumentLogin(page,{username,accountSetCode}){
+ assert(typeof username==='string'&&username.length>0&&typeof accountSetCode==='string'&&accountSetCode.length>0,'DOCUMENT_LOGIN_BINDING_REQUIRED');
+ await page.getByTestId('login-username').fill(username,{timeout:15000});
+ await page.getByTestId('login-account-set').selectOption(accountSetCode,{timeout:15000});
+ assert.equal(await page.getByTestId('login-account-set').inputValue(),accountSetCode,'DOCUMENT_LOGIN_ACCOUNT_SET_DRIFT');
+ await page.getByTestId('login-remember').uncheck({timeout:15000});
+ assert.equal(await page.getByTestId('login-remember').isChecked(),false,'DOCUMENT_LOGIN_REMEMBER_NOT_DISABLED');
+}
 export function createDocumentManualSessions({task,chromium,apiOrigin,frontendOrigin,actorRecords,assertScope,onReceipt=async()=>{},signal,browserExecutable}){
  assert(task==='A126');const cap=2;
  for(const origin of [apiOrigin,frontendOrigin]){const u=new URL(origin);assert.equal(u.protocol,'http:');assert.equal(u.hostname,'127.0.0.1');assert(!['8080','5173'].includes(u.port));assert.equal(u.origin,origin);}
@@ -46,6 +55,7 @@ export function createDocumentManualSessions({task,chromium,apiOrigin,frontendOr
  async function login(page,username,expectedRole,kind='initial-login'){
  await active();assert(contexts.has(page.context()),'DOCUMENT_CONTEXT_FOREIGN');const actor=actorFor({username});assert([actor.roleCode,actor.expectedRole].includes(expectedRole));const row=contexts.get(page.context());const code=row.accountSetCode??actor.defaultAccountSetCode;
  const current=await session(page.context());if(current.authenticated){verify(current,actor,code);assert(row.login,'DOCUMENT_UNOBSERVED_EXISTING_SESSION');return row.login;}
+ await prepareDocumentLogin(page,{username:actor.username,accountSetCode:code});await active();
  assert(logins<2,'A126_HUMAN_LOGIN_BUDGET');const wait=page.waitForResponse(r=>{const u=new URL(r.url());return [apiOrigin,frontendOrigin].includes(u.origin)&&u.pathname==='/api/system/login'&&r.request().method()==='POST';},{timeout:600000});pending.add(wait);wait.finally(()=>pending.delete(wait)).catch(()=>{});
  await record({kind:'HUMAN_LOGIN_REQUIRED',username:actor.username,roleCode:actor.roleCode,accountSetCode:code});
  // Never read request.postData or type a password. The user submits the real page.

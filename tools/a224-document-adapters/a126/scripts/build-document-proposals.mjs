@@ -4,7 +4,11 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {defineDocumentProposal,documentSha} from './document-proposal.mjs';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),workspace=path.resolve(root,'../../..'),formal='/Users/linzhenyue/Projects/JDY 推理补完';
+// A relocated candidate must name its read-only evidence and product roots.
+const args=process.argv.slice(2);assert(args.length===4&&args[0]==='--evidence-root'&&args[2]==='--project-root','Usage: --evidence-root <archive task root> --project-root <isolated repository>');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),workspace=path.resolve(args[1]),formal=path.resolve(args[3]),prior=workspace+'/a224-runtime-bindings-completion-20261014-01/return_roles_archive';
+assert(path.isAbsolute(args[1])&&path.isAbsolute(args[3])&&root.startsWith(formal+'/tools/a224-document-adapters/'),'DOCUMENT_ISOLATED_BUILDER_ROOT_REQUIRED');
+await fs.mkdir(root+'/evidence',{recursive:true,mode:0o700});
 const pin=async f=>{const st=await fs.lstat(f);assert(st.isFile()&&!st.isSymbolicLink());return {path:f,realpath:await fs.realpath(f),sha256:documentSha(await fs.readFile(f))};};
 const acceptedPath=workspace+'/a224-b4-human-only-offline-20261012-01/evidence/P03-ACCEPTED-ARTIFACTS.json',accepted=JSON.parse(await fs.readFile(acceptedPath));assert.equal(documentSha(await fs.readFile(acceptedPath)),'f532d8fae9983fbdb8f5f5085f6aa56b86ebfcbf4b1a952e84ab5d879db4dad8');
 const basisPath=workspace+'/a224-runtime-bindings-completion-20261014-01/archive153/evidence/build-applicability.json',basis=JSON.parse(await fs.readFile(basisPath));assert.equal(basis.matchingProductionSourceFiles,447);assert.equal(basis.migrationDifferences.length,0);assert.equal(basis.formalMigrationEquivalence,false);
@@ -13,7 +17,14 @@ const migrationFiles=[];for(const row of basis.sanitizedMigrations){const p=awai
 const browserSource=workspace+'/a224-runtime-bindings-completion-20261014-01/a141/evidence/BROWSER-PINS.json',browser=JSON.parse(await fs.readFile(browserSource));await fs.writeFile(root+'/evidence/BROWSER-PINS.json',JSON.stringify(browser,null,2)+'\n');
 const acceptedJar=accepted.artifactPins[0],jdk21=accepted.artifactPins.find(p=>p.path.endsWith('/bin/java')),frontendDist=path.dirname(accepted.artifactPins[1].path);assert.equal(acceptedJar.sha256,basis.jar.sha256);const sourcePins=new Map();const add=async f=>sourcePins.set(f,await pin(f));
 async function ownTree(dir){for(const e of await fs.readdir(dir,{withFileTypes:true})){assert(!e.isSymbolicLink());const f=path.join(dir,e.name);if(e.isDirectory())await ownTree(f);else await add(f);}}
-await ownTree(root+'/scripts');await ownTree(root+'/candidate');await ownTree(root+'/control');await add(root+'/write-scope-evidence.py');await add(acceptedPath);await add(basisPath);await add(root+'/evidence/BROWSER-PINS.json');
+const scopeBasisPath=workspace+'/a224-unattended-contract-closure-20261014-01/documents/a126/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json';
+const scopeBytes=await fs.readFile(scopeBasisPath),scopeBasis=JSON.parse(scopeBytes);assert.equal(scopeBasis.schema,'A126_EXISTING_APPROVED_SCOPE_APPLICABILITY_V1');assert.equal(scopeBasis.runtimeApprovalGranted,false);assert.equal(scopeBasis.newBusinessDecisionRequired,false);
+for(const authority of scopeBasis.scopeAuthorityPins){assert.equal((await pin(authority.path)).sha256,authority.sha256,'A126_SCOPE_AUTHORITY_DRIFT');}
+assert.equal(scopeBasis.scope.F021.decision,'later');assert.equal(scopeBasis.scope.F022.decision,'build');assert.equal(scopeBasis.scope.F023.decision,'build');
+const scopeSource=root+'/candidate/scripts/a126-sales-daily-usability-regression.mjs';
+const scope={...scopeBasis,sourcePath:scopeSource,sourceSha256:(await pin(scopeSource)).sha256,previousSourceRecord:{path:scopeBasisPath,sha256:documentSha(scopeBytes)},reboundFor:'TOOLS_ONLY_CLEANUP_ORDER_20261018'};
+await fs.writeFile(root+'/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json',JSON.stringify(scope,null,2)+'\n');
+await ownTree(root+'/scripts');await ownTree(root+'/candidate');await ownTree(root+'/control');await add(scopeBasisPath);await add(acceptedPath);await add(basisPath);await add(root+'/evidence/BROWSER-PINS.json');
 for(const p of [...accepted.artifactPins,...browser.files,...productionFiles,...migrationFiles]){const now=await pin(p.path);assert.equal(now.sha256,p.sha256);sourcePins.set(now.path,now);}
 for(const p of accepted.frontendTree){const f=path.join(frontendDist,p.relative),now=await pin(f);assert.equal(now.sha256,p.sha256);sourcePins.set(f,now);}
 const sourceFiles=new Set(['AGENTS.md','CLAUDE.md','docs/09-交接清单.md','docs/12-当前批次验收清单.md','config/approved-feature-scope.json','config/effective-feature-scope.json','config/feature-delivery-status.json','config/regression-manifest.json','scripts/a126-sales-daily-usability-regression.mjs','scripts/helpers/a126-fixture-cleanup.mjs']);for(const f of sourceFiles)await add(path.join(formal,f));await add(root+'/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json');

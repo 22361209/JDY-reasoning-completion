@@ -1,0 +1,2 @@
+# Raw failure output is evidence; retain its whitespace byte for byte.
+*.log -whitespace

@@ -20,6 +20,7 @@ export async function prepareDocumentInputs(plan,{signal,fsIO={readFile,writeFil
  const leaf='a126-sales-daily-usability-regression.mjs';
  await copy(path.join(candidate,'scripts',leaf),'scripts/'+leaf);
  await copy(path.join(candidate,'scripts/helpers/a126-fixture-cleanup.mjs'),'scripts/helpers/a126-fixture-cleanup.mjs');
+ await copy(path.join(candidate,'scripts/helpers/a126-cleanup-order.mjs'),'scripts/helpers/a126-cleanup-order.mjs');
  const needed=new Set(['config/approved-feature-scope.json','config/effective-feature-scope.json','config/feature-delivery-status.json','config/regression-manifest.json']);
  for(const relative of needed)await copy(path.join(plan.formalProject,relative),relative);
  // Preserve the original main leaf separately; it is never executed or overwritten.

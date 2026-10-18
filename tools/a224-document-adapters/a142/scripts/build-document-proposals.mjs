@@ -4,7 +4,11 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {defineDocumentProposal,documentSha} from './document-proposal.mjs';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),workspace=path.resolve(root,'../../..'),prior=workspace+'/a224-runtime-bindings-completion-20261014-01/return_roles_archive',formal='/Users/linzhenyue/Projects/JDY 推理补完';
+// A relocated candidate must name its read-only evidence and product roots.
+const args=process.argv.slice(2);assert(args.length===4&&args[0]==='--evidence-root'&&args[2]==='--project-root','Usage: --evidence-root <archive task root> --project-root <isolated repository>');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),workspace=path.resolve(args[1]),formal=path.resolve(args[3]),prior=workspace+'/a224-runtime-bindings-completion-20261014-01/return_roles_archive';
+assert(path.isAbsolute(args[1])&&path.isAbsolute(args[3])&&root.startsWith(formal+'/tools/a224-document-adapters/'),'DOCUMENT_ISOLATED_BUILDER_ROOT_REQUIRED');
+await fs.mkdir(root+'/evidence',{recursive:true,mode:0o700});
 const pin=async f=>{const st=await fs.lstat(f);assert(st.isFile()&&!st.isSymbolicLink());return {path:f,realpath:await fs.realpath(f),sha256:documentSha(await fs.readFile(f))};};
 const acceptedPath=workspace+'/a224-b4-human-only-offline-20261012-01/evidence/P03-ACCEPTED-ARTIFACTS.json',accepted=JSON.parse(await fs.readFile(acceptedPath));assert.equal(documentSha(await fs.readFile(acceptedPath)),'f532d8fae9983fbdb8f5f5085f6aa56b86ebfcbf4b1a952e84ab5d879db4dad8');
 const basisPath=workspace+'/a224-runtime-bindings-completion-20261014-01/archive153/evidence/build-applicability.json',basis=JSON.parse(await fs.readFile(basisPath));assert.equal(basis.matchingProductionSourceFiles,447);assert.equal(basis.migrationDifferences.length,0);assert.equal(basis.formalMigrationEquivalence,false);
