@@ -1,0 +1,109 @@
+{
+  "sourceRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend",
+  "files": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+      "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+      "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+      "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+      "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+      "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+      "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+      "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+      "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/pom.xml",
+      "sha256": "2f29deac3050233c7c057cbcb5dfbfa755e82cc61954fbe14216a506ee4ea627"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/mvnw",
+      "sha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/.mvn/wrapper/maven-wrapper.properties",
+      "sha256": "488e1b3f2e641779d4636abf9390845f901e64607261bc3c0b0bfe4fe96e6706"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/testsupport/IsolatedAdminFixture.java",
+      "sha256": "1d273d65664b00df0ff5248b97cd54e226eaa2907f45be85f548f519bab4a34e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823"
+    }
+  ],
+  "methods": {
+    "com.jdy.erp.system.application.AccountSetManagementServiceTest": [
+      "createAccountSetCreatesTenantSchemaSeedsAndAdminGrant",
+      "createAccountSetRefusesASecondRegistrationForTheSameTenantSchema",
+      "createAccountSetRefusesToAdoptAnExistingUnregisteredSchema",
+      "publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope",
+      "initializeCurrentAccountSetClearsOnlyCurrentTenantSchema",
+      "backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet"
+    ],
+    "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest": [
+      "productAttachmentsRemainTenantAndVersionScoped",
+      "masterDataBomAndNumberingAreTenantScoped",
+      "bomDirectSelfReferenceIsRejectedOnSavePreviewAndEveryAudit",
+      "productReverseReferenceGuardUsesOnlyCurrentTenantSchema"
+    ],
+    "com.jdy.erp.system.tenant.TenantInventoryIsolationTest": [
+      "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+      "transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+      "remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle"
+    ],
+    "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest": [
+      "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+      "salesReturnUsesTheSameGeneratedNumberWithoutCrossTenantDetailOrListLeakage"
+    ],
+    "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest": [
+      "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+      "purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+      "paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects"
+    ],
+    "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest": [
+      "sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly",
+      "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+      "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+      "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+      "taskRemarkSnapshotsUseExactPlanBomChildAndManualSources",
+      "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+      "materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats",
+      "redReverseCreatesExplicitNullProductionLineRemarks",
+      "materialIssueReverseRestoresTaskIssuedQtyAndInventory",
+      "standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault"
+    ],
+    "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest": [
+      "outsourcingWorkOrderIssueReceiptAndAdjustmentsAreTenantScoped",
+      "returnAndScrapShareOneAuditedReceiptCapacityAndReverseReleasesIt",
+      "concurrentReturnAndScrapAuditsAllowExactlyOneSharedCapacityClaim",
+      "receiptPushAndParentReverseSerializeInBothCommitOrders",
+      "legacyOverallocatedReceiptCanBeRecoveredByExactReverse"
+    ],
+    "com.jdy.erp.system.tenant.TenantReportingIsolationTest": [
+      "reportsExportsPrintsAndTemplatesAreTenantScoped"
+    ]
+  }
+}

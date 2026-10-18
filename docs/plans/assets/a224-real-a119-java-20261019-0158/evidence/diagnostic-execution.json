@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-B",
+    "-S",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/project-java-failure.py",
+    "--project-fixed-run"
+  ],
+  "exitCode": 0,
+  "executedAt": "2026-10-18T18:14:21.065861+00:00",
+  "rootReviewedSafeAllowlist": true,
+  "rawLogsDeliveredToModel": false,
+  "businessRerun": false
+}

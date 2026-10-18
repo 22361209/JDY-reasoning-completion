@@ -1,0 +1,19 @@
+test_binding_refused_without_reading_reports (test_public_projection.ProjectionTests.test_binding_refused_without_reading_reports) ... ok
+test_directory_permissions_owner_and_nonregular_input_refused (test_public_projection.ProjectionTests.test_directory_permissions_owner_and_nonregular_input_refused) ... ok
+test_failure_error_skipped_and_private_failure_text_refused (test_public_projection.ProjectionTests.test_failure_error_skipped_and_private_failure_text_refused) ... ok
+test_manifest_and_directory_changes_during_validation_refused (test_public_projection.ProjectionTests.test_manifest_and_directory_changes_during_validation_refused) ... ok
+test_manifest_pin_is_required_before_strict_validator (test_public_projection.ProjectionTests.test_manifest_pin_is_required_before_strict_validator) ... ok
+test_missing_extra_and_unexpected_xml_report_refused (test_public_projection.ProjectionTests.test_missing_extra_and_unexpected_xml_report_refused) ... ok
+test_private_validator_exception_and_unexpected_result_cannot_escape (test_public_projection.ProjectionTests.test_private_validator_exception_and_unexpected_result_cannot_escape) ... ok
+test_properties_outputs_unknown_attributes_never_project (test_public_projection.ProjectionTests.test_properties_outputs_unknown_attributes_never_project) ... ok
+test_real_manifest_34_methods_and_exact_eight_report_pins (test_public_projection.ProjectionTests.test_real_manifest_34_methods_and_exact_eight_report_pins) ... ok
+test_replacement_between_lstat_and_open_is_refused (test_public_projection.ProjectionTests.test_replacement_between_lstat_and_open_is_refused) ... ok
+test_report_replacement_or_content_change_during_validation_refused (test_public_projection.ProjectionTests.test_report_replacement_or_content_change_during_validation_refused) ... ok
+test_stale_oversize_empty_and_nonprivate_reports_refused (test_public_projection.ProjectionTests.test_stale_oversize_empty_and_nonprivate_reports_refused) ... ok
+test_symlink_file_directory_ancestor_and_manifest_refused (test_public_projection.ProjectionTests.test_symlink_file_directory_ancestor_and_manifest_refused) ... ok
+test_unknown_class_method_duplicate_and_malformed_values_do_not_leak (test_public_projection.ProjectionTests.test_unknown_class_method_duplicate_and_malformed_values_do_not_leak) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.061s
+
+OK

@@ -1,0 +1,245 @@
+{
+  "schema": "A224_INDEPENDENT_ACTUAL_REVIEW_V1",
+  "reviewedAt": "2026-10-18T18:24:36.560642+00:00",
+  "task": "A119_JAVA",
+  "ordinal": 106,
+  "runId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "reviewer": "independent_operator_review",
+  "decision": "ACTUAL_FAILED_RETAINED_CHECKPOINT_REVIEWED",
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "failureCheckpointMayBeSaved": true,
+  "automaticRetryAllowed": false,
+  "actualRunBudget": {
+    "used": 1,
+    "maximum": 1
+  },
+  "openP1": 0,
+  "openP2": 2,
+  "execution": {
+    "launcherExitCode": 1,
+    "startedAt": "2026-10-18T18:05:33.543436+00:00",
+    "finishedAt": "2026-10-18T18:06:49.119972+00:00",
+    "launcherElapsedSeconds": 75.576536,
+    "phase": "maven_execution",
+    "operator": "codex",
+    "humanReadyClaim": false,
+    "browserRuns": 0,
+    "fullRuns": 0,
+    "pinnedPythonWithBAndS": true,
+    "mavenExitCode": 1,
+    "mavenSignal": null,
+    "mavenStageIntervalSeconds": 10.237258,
+    "childWaitCompleted": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "originalBatchInvoked": true,
+    "cancelledOrTimedOut": false,
+    "strictValidationReached": false,
+    "nativeCleanupReached": false,
+    "validationReceiptPresent": false,
+    "cleanupReceiptPresent": false,
+    "resultManifestPresent": false,
+    "all34ExecutedFieldMeaning": "The frozen run_maven writes false before strict report validation; false is not evidence that zero methods ran."
+  },
+  "diagnosis": {
+    "publicLogSummary": {
+      "tests": 34,
+      "errors": 34,
+      "failures": 0,
+      "skipped": 0
+    },
+    "summaryIsUnverifiedLogText": true,
+    "strictXmlValidationPerformed": false,
+    "fixedMarkers": {
+      "AUTH_FAILED": false,
+      "CONNECTION_REFUSED": true,
+      "CONTEXT_THRESHOLD": true,
+      "POSTGRESQL": true,
+      "REDIS": true
+    },
+    "fixedEndpointMentions": {
+      "HOST_LOCALHOST": false,
+      "HOST_LOOPBACK_IPV4": true,
+      "POSTGRESQL_APPROVED_54278": true,
+      "POSTGRESQL_DEFAULT_5432": false,
+      "REDIS_APPROVED_63278": false,
+      "REDIS_DEFAULT_6379": false
+    },
+    "interpretation": "The fixed PostgreSQL/connection-refused/context-threshold markers and observed unreachable host bindings support a runtime connectivity failure. These global log markers do not establish the causal chain for every error or which original business assertion bodies ran.",
+    "methodExecutionCountInferred": false,
+    "testsPassedInferred": false,
+    "mentionedMethodsAreNotPassEvidence": true,
+    "defaultReportMetadata": {
+      "directoryPresent": true,
+      "expectedXmlFilesPresent": 8,
+      "unknownEntryCount": 8,
+      "xmlContentRead": false
+    },
+    "customReportMetadata": {
+      "directoryPresent": false,
+      "expectedXmlFilesPresent": 0,
+      "xmlContentRead": false
+    }
+  },
+  "findings": [
+    {
+      "id": "JAVA106-HOST-CONNECTIVITY",
+      "priority": "P2",
+      "status": "OPEN_DEPENDENCY",
+      "title": "Container readiness does not prove the host JVM can reach the approved endpoints",
+      "source": "tools/a224-real-a119-java106/scripts/java106-human.py: Native.provision and maven_environment",
+      "evidence": "Frozen Native checks PostgreSQL/Redis from inside containers. The host JVM uses 127.0.0.1:54278/63278. Public requested bindings exist, actualPorts are empty for both, and subsequent host TCP probes returned 61 for both. Private logs project connection-refused/PostgreSQL/context-threshold markers.",
+      "impact": "The one real batch returned exit1 and its methods were not strictly validated. Internal service readiness/running state is insufficient admission for host Maven.",
+      "nextPackage": "Establish and verify the exact approved host connectivity while preserving internal network isolation and owner controls. Recheck before any separately approved fresh actual run; do not retry this exhausted run."
+    },
+    {
+      "id": "JAVA106-REPORT-DIRECTORY",
+      "priority": "P2",
+      "status": "OPEN_DEPENDENCY",
+      "title": "The configured report-directory argument is not bound to Surefire reportsDirectory",
+      "source": "tools/a224-real-a119-java106/scripts/java106-human.py: maven_args and strict_report_validation",
+      "evidence": "Frozen args pass -Dsurefire.reportsDirectory=<owned>/backend/target/a119-surefire-reports. The pinned Surefire 3.5.6 plugin descriptor has reportsDirectory default=${project.build.directory}/surefire-reports and no user-property expression. Public v2 metadata finds all eight expected XML files in that default directory and none in the custom directory.",
+      "pluginJarSha256": "5fea3d2f0ad1d790717d66aa31d995c22ca528612316f8380d67c40367af3464",
+      "impact": "Even a later exit0 would not meet the current validator path contract. This is separate from the present Maven exit1; this run never reached report validation.",
+      "nextPackage": "Bind the report destination through a supported configuration or align the strict reader to the actual fixed directory without weakening exact eight-suite/34-method/no-error/no-skip validation."
+    }
+  ],
+  "retentionAndProtection": {
+    "cleanupAccepted": false,
+    "retainedForDiagnosis": true,
+    "claimPresent": true,
+    "privateRunPresent": true,
+    "retainedAdditions": {
+      "runningContainers": 2,
+      "volumes": 2,
+      "internalNetworks": 1
+    },
+    "currentInventory": {
+      "containers": 10,
+      "volumes": 13,
+      "networks": 7
+    },
+    "originalBaseline": {
+      "containers": 8,
+      "volumes": 11,
+      "networks": 6
+    },
+    "originalBaselinePreservedPerRootPublicReceipt": true,
+    "originalFilesVerified": 6343,
+    "originalHeadAndStatusPreservedPerRootPublicReceipt": true,
+    "authorityLimit": "Public inventory/names/labels/port metadata do not replace the creation-identity journal and do not authorize cleanup. Exact takeover and any cleanup must be handled in a separate task."
+  },
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/SOURCE-FREEZE.json",
+      "sha256": "af298165509e50eb59fbc353fd8a6fe117c30c141f3c64ed02f3cbe942efe27f"
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/PROPOSAL.json",
+      "sha256": "5054349c1c8809898027d976163d2bc33dfdde252446dab177942c16f3a952dc"
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/APPROVAL.json",
+      "sha256": "a43b7e3fc3e19b8ee100a1a7cb7be2acf9508038d6e3c4241016c8d5e4340c26"
+    },
+    "priorCodeReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/CODE-REVIEW.json",
+      "sha256": "f9421994947b4abf8e5abbdbea5a7a4dbedb2e2b2f3cd5d3c2fd9f8f22686bce"
+    },
+    "postRunSourceFilesIndependentlyHashed": 11,
+    "postRunExternalUniqueFilesIndependentlyHashed": 2223,
+    "hashMismatches": 0,
+    "original13BusinessSourcesAndValidatorPreserved": true,
+    "frozenLauncherSha256": "05b96079a7e76f6b752889adb87de71edc4a82dfd40b6c1c88436a9b0026906d"
+  },
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/actual-execution.json",
+      "sha256": "c7fb6534a9d8430565157fcc937ffe2a3fe8699cc7a8976171b609cd3e11c1d2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/actual-run.stderr.log",
+      "sha256": "448470a859c77ac072f760e308394f4d63c6f025f337fd3354f3126e2c9fe2ee"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/project-exit-metadata-v2.py",
+      "sha256": "f35b118b265eb1596fde0131522bfe5f4bd3d813725e655e59ac8e751745e1b1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/maven-exit-public-v2.json",
+      "sha256": "a6172ddecfd372eccc728915282fd276fe561dc326b8ab3c2a3cb661b94295e8"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/project-java-failure.py",
+      "sha256": "a2222daf3c829ee0ff1cbd6c927d34bf37028a4fbf42ff69e8dff6d2e3adce64"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/maven-failure-diagnostic.json",
+      "sha256": "18c0237e8ab5cf60efe377058c1c792ed8f51903cb6b27d49fb4b5f1fc17d44d"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/project-java-failure-v2.py",
+      "sha256": "ce4d7ee83c41ae898ea0ae28d9f6826a3a023de303e7aeb0960959ad20e0679a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/diagnostic-v2-execution.json",
+      "sha256": "430114117782d34ecd8789eed15f94378ed5a68ac584a0dc311b85becb4a8cb5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/maven-failure-diagnostic-v2.json",
+      "sha256": "5ee1d74527e9aadbfaafeac93a4c8aa4f2d04d00ab6068b80e3d343c303e7519"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/owned-host-tcp-probe.json",
+      "sha256": "0f937183e8ec3fcb6d0940f15dbafb6b1deea7bd8e5dc481ee102cc8327f873c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/owned-port-mapping.json",
+      "sha256": "9dacfb23758fb6b6bea06409c2bd7bc4f8e86aabb1d022a64dd2ec5d97c51352"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/retained-resource-state.json",
+      "sha256": "3c0b19579ca7d7d703974896d1cb89be35d9c7ba44cd252881e52b5a67234f2f"
+    }
+  ],
+  "privateReceiptPinsQuotedFromPublicProjection": {
+    "exit": {
+      "path": "/private/tmp/a119-agent.ce81d7bc90e54ab387bb1dfa79ffeb67/exit.json",
+      "sha256": "0dd63e6e76deb3e0eef3fc4671e4eef26bd6c6e8c8502ffe3c9e2037f59ef758",
+      "size": 292
+    },
+    "logs": [
+      {
+        "bytes": 804379,
+        "path": "/private/tmp/a119-agent.ce81d7bc90e54ab387bb1dfa79ffeb67/maven.stdout.log",
+        "sha256": "561aa1db4abaafef7aabd4ec6034f25d6d6c945866bbdf93beaf1c88e1599ab6"
+      },
+      {
+        "bytes": 279953,
+        "path": "/private/tmp/a119-agent.ce81d7bc90e54ab387bb1dfa79ffeb67/maven.stderr.log",
+        "sha256": "4ea8c08be1167e656495e8035f3019e8c58db1ab017e016088ff4f59506d1417"
+      }
+    ],
+    "independentlyReadOrRehashedByReviewer": false
+  },
+  "evidenceLimits": [
+    "Only public source/evidence and the pinned public plugin descriptor were read. Root executed reviewed local allowlist projectors; private log bodies, XML bodies, POM/config/environment, credentials and journals were not delivered to this reviewer/model.",
+    "Log summary 34 tests/34 errors is diagnostic text, not exact-method XML acceptance. Eight report filenames and timestamps prove file metadata only. Class/method mentions and the old all34Executed=false field prove neither zero nor successful business assertion execution.",
+    "The host TCP and mapping evidence was collected after the failed run. It corroborates the connectivity defect but does not reconstruct every earlier network transition or every test error. Absence of an AUTH_FAILED marker is not proof of successful authentication.",
+    "Native inventory and original-environment preservation are root public receipts; this reviewer made no Docker/API/port calls and read no private creation journal. Cleanup remains unaccepted and resources intentionally remain.",
+    "Earlier static code-review PASS and synthetic contract PASS do not override the actual failure. Both newly established dependency defects remain open; frozen source and first failed diagnostic projection are preserved, and actual run1/1 is exhausted."
+  ],
+  "reviewerOperations": {
+    "repositoryWrites": 0,
+    "tests": 0,
+    "businessReruns": 0,
+    "apiCalls": 0,
+    "dockerCalls": 0,
+    "portCalls": 0,
+    "privateFileReads": 0,
+    "newSubagents": 0,
+    "externalReviewFileWrites": 1
+  }
+}

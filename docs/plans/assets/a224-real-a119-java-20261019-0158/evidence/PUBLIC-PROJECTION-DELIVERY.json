@@ -1,0 +1,93 @@
+{
+  "status": "OFFLINE_PUBLIC_PROJECTION_COMPLETE_SOURCE_FROZEN_AWAITING_INDEPENDENT_REVIEW",
+  "interface": "validated_projection(reports, started_ns, original_manifest_path, run_id, proposal_sha256)",
+  "publicResult": {
+    "runId": "exact32lowercasehex",
+    "proposalSha256": "exact64lowercasehex",
+    "counts": {
+      "suites": 8,
+      "tests": 34,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "cases": "34 fixed {className,methodName,status:passed} rows from pinned original manifest",
+    "sourceManifest": "{path,sha256,bytes}",
+    "privateReports": "exact8 {path,sha256,bytes} sorted fixed class report paths"
+  },
+  "security": [
+    "Original strict validator is called once and is unchanged; only a successful exact counts result permits projection.",
+    "Original source manifest SHA pinned before parsing and identity/SHA revalidated after strict validation.",
+    "Before and after strict validation, exact eight report filenames, canonical nonsymlink ancestors, directory owned0700, reports owned0600/nlink1/regular/newer than start/nonempty/size<=8MiB are checked.",
+    "Each read uses O_NOFOLLOW, lstat/fstat identity comparisons including ctime/mtime and final canonical path; before/after report pins and directory identity must be unchanged.",
+    "XML properties/system-out/system-err/unknown names/failure content are never projected; arbitrary strict exceptions are replaced with fixed codes and no chained private context."
+  ],
+  "tests": {
+    "newContracts": 14,
+    "firstRun": "PASS",
+    "exitCode": 0,
+    "testSeconds": 0.061,
+    "processSeconds": 0.123457,
+    "unchangedSuitesRerun": 0,
+    "retests": 0,
+    "fixtures": "temporary fake XML using actual pinned eight classes and 34 method names",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "scope": {
+    "onlyRepositoryWrites": [
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/public_projection.py",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/tests/test_public_projection.py"
+    ],
+    "actualXmlRead": 0,
+    "mavenRuns": 0,
+    "apiCalls": 0,
+    "browserRuns": 0,
+    "resourceCalls": 0,
+    "secretReads": 0,
+    "privateJournalReads": 0,
+    "commits": 0,
+    "newSubagents": 0
+  },
+  "callerContract": [
+    "Maven/fork terminated and output FDs closed before invoking helper.",
+    "Caller must pin helper/original validator/source manifest in the proposal and keep private report/raw stdout/stderr out of public/model output.",
+    "This offline test PASS is not the real Java34 result."
+  ],
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/public_projection.py",
+      "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+      "bytes": 7250
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/tests/test_public_projection.py",
+      "sha256": "e5aac964fb24fcae02ba241e40236c494f9917ba84d6c941317994bec4fcfc58",
+      "bytes": 13685
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/surefire_reports.py",
+      "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c",
+      "bytes": 3810
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/public-projection-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/public-projection-first.stderr.txt",
+      "sha256": "85c3de55b2d59918019c434cb0a2bc648e7ca0afa30c4fadc4120162fbd0028e",
+      "bytes": 2417
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/public-projection-first.result.json",
+      "sha256": "42fb4e750765eeb26fc761930dd1d4c5014d3280a632913c0dfd44925f0b49cf",
+      "bytes": 985
+    }
+  ]
+}

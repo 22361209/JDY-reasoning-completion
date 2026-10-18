@@ -1,0 +1,22 @@
+test_claim_and_private_directory_are_one_use (__main__.Contracts.test_claim_and_private_directory_are_one_use) ... ok
+test_codex_non_tty_accepted_with_exact_three_exceptions (__main__.Contracts.test_codex_non_tty_accepted_with_exact_three_exceptions) ... ok
+test_each_original_fixture_exception_remains_required (__main__.Contracts.test_each_original_fixture_exception_remains_required) ... ok
+test_environment_does_not_inherit_java_maven_or_user_options (__main__.Contracts.test_environment_does_not_inherit_java_maven_or_user_options) ... ok
+test_extra_maven_config_is_rejected (__main__.Contracts.test_extra_maven_config_is_rejected) ... ok
+test_fabricated_human_ready_claim_cannot_admit (__main__.Contracts.test_fabricated_human_ready_claim_cannot_admit) ... ok
+test_mismatched_proposal_or_budget_cannot_admit (__main__.Contracts.test_mismatched_proposal_or_budget_cannot_admit) ... ok
+test_modified_private_artifact_is_rejected (__main__.Contracts.test_modified_private_artifact_is_rejected) ... ok
+test_old_execution_proposal_rejected_even_if_approval_matches (__main__.Contracts.test_old_execution_proposal_rejected_even_if_approval_matches) ... ok
+test_old_human_mode_cannot_admit (__main__.Contracts.test_old_human_mode_cannot_admit) ... ok
+test_original_class_selection_and_nonretry_fork_budget_preserved (__main__.Contracts.test_original_class_selection_and_nonretry_fork_budget_preserved) ... ok
+test_private_seal_allows_exact_wrapper_only_copies (__main__.Contracts.test_private_seal_allows_exact_wrapper_only_copies) ... ok
+test_private_settings_drift_is_rejected (__main__.Contracts.test_private_settings_drift_is_rejected) ... ok
+test_replaced_inode_with_identical_bytes_is_rejected (__main__.Contracts.test_replaced_inode_with_identical_bytes_is_rejected) ... ok
+test_source_drift_at_last_gate_never_spawns_or_signals (__main__.Contracts.test_source_drift_at_last_gate_never_spawns_or_signals) ... ok
+test_symlink_in_private_tree_is_rejected (__main__.Contracts.test_symlink_in_private_tree_is_rejected) ... ok
+test_wrong_operator_cannot_admit (__main__.Contracts.test_wrong_operator_cannot_admit) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.062s
+
+OK

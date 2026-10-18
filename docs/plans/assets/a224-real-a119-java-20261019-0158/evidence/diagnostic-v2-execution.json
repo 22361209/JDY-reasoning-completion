@@ -1,0 +1,16 @@
+{
+  "createdAt": "2026-10-18T18:23:17.236226+00:00",
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-B",
+    "-S",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/project-java-failure-v2.py",
+    "--project-fixed-run"
+  ],
+  "exitCode": 0,
+  "reviewedAllowlistByRoot": true,
+  "rawPrivateContentDeliveredToModel": false,
+  "businessRerun": false,
+  "stderrEmpty": true,
+  "projectionSha256": "5ee1d74527e9aadbfaafeac93a4c8aa4f2d04d00ab6068b80e3d343c303e7519"
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 320
-reportFileListSha256: 465c803e386fd428b1d547375ce6289d59f717f5b4d3be9c05d3504a2656f6b0
+reportCount: 321
+reportFileListSha256: b95289889fe3a778efefaa7e2c85c0e0a761db4f11454e28511aa16f40cd0f58
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 465c803e386fd428b1d547375ce6289d59f717f5b4d3be9c05d3504a26
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A119 Java首次真实失败检查点](验收报告-A224-A119Java首次真实失败检查点-20261019.md)：环境连接失败，资源保留，A224仍5/14。
 
 - [A224 A151历史备份恢复真实验收](验收报告-A224-A151历史备份恢复真实验收-20261019.md)：真实恢复、正常注销及清理通过，A224完成5/14。
 

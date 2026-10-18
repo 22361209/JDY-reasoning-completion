@@ -1,0 +1,134 @@
+{
+  "schema": "A224_INDEPENDENT_CODE_REVIEW_V1",
+  "reviewedAt": "2026-10-18T18:05:03.971817+00:00",
+  "task": "A119_JAVA",
+  "ordinal": 106,
+  "runId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "reviewer": "independent_operator_review",
+  "decision": "CODE_REVIEW_PASSED_FOR_ONE_APPROVED_ACTUAL_RUN",
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "wholeOrdinalAccepted": false,
+  "businessPassed": false,
+  "actualAcceptancePending": true,
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/SOURCE-FREEZE.json",
+      "sha256": "af298165509e50eb59fbc353fd8a6fe117c30c141f3c64ed02f3cbe942efe27f"
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/PROPOSAL.json",
+      "sha256": "5054349c1c8809898027d976163d2bc33dfdde252446dab177942c16f3a952dc"
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/APPROVAL.json",
+      "sha256": "a43b7e3fc3e19b8ee100a1a7cb7be2acf9508038d6e3c4241016c8d5e4340c26"
+    },
+    "sourceFilesIndependentlyHashed": 11,
+    "externalUniqueFilesIndependentlyHashed": 2223,
+    "externalReferenceRows": 2236,
+    "hashMismatches": 0,
+    "closureCoverageVerified": true,
+    "backendInputs": 406,
+    "offlineRepositoryEntries": 1392,
+    "mavenJdkFiles": 419,
+    "nativeToolFiles": 5,
+    "originalBusinessSources": 13,
+    "originalValidatorByteIdentical": true,
+    "nativeClassAstUnchanged": true,
+    "mavenArgsAstUnchanged": true,
+    "launcherSha256": "05b96079a7e76f6b752889adb87de71edc4a82dfd40b6c1c88436a9b0026906d",
+    "projectionSha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+    "validatorSha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c"
+  },
+  "checks": [
+    "Exact proposal SHA/budget/run and one-use claim remain required. All three previously approved original fixture exceptions are checked individually; operator=codex, humanReadyClaim=false, browser=0.",
+    "Original eight suite identities and exact 34 method-name sets are preserved. Offline Maven uses exact original class selection, one reusable fork, parallel=false, retry=0 and failIfNoTests=true; no assertion or skip/failure standard was weakened.",
+    "All frozen source/tool/repository pins are rechecked before launch; private copies require exact file sets and SHA/inode/owner/mode identities. Only the original wrapper-only .mvn shape is allowed; settings/runtime template are sealed and target must be absent.",
+    "Maven receives a newly constructed environment with fixed JAVA_HOME/PATH/MAVEN_BASEDIR, offline local repository and isolated JDBC/Redis endpoints, with no inherited Java/Maven options. The declared real Python invocation is the pinned interpreter with -B -S and a minimal environment.",
+    "The original process identity, cancellation drain, child wait, empty process-group and closed output-descriptor checks remain. Unknown identity, cancellation, Maven failure or invalid reports cannot reach native cleanup or automatic retry.",
+    "Input SHA verification now precedes importing public_projection. The original strict validator is unchanged and remains the business oracle; projection requires successful exact 8/34/0/0/0 validation.",
+    "Projection verifies fresh private regular single-link XML files and exact eight filenames, comparing SHA and complete inode/mtime/ctime identities before and after validation. The original manifest SHA is fixed. Public names/status originate only from that manifest; raw XML properties, output, failure messages and arbitrary exception text are excluded.",
+    "Cleanup is reached only after strict projection and closed-process evidence; exact native owner/database/resource identities are retained. Success still sets originalWholeAccepted=false and requires root acceptance. Failure receipt makes no inferred cleanup claim."
+  ],
+  "resolvedReviewObservation": {
+    "issue": "Helper import preceded its final input-pin check in the initial draft.",
+    "resolution": "All p.inputs SHA checks were moved before import; reviewed frozen source contains the corrected sequence."
+  },
+  "offlineEvidence": {
+    "distinctContracts": 31,
+    "launcher": 17,
+    "publicProjection": 14,
+    "reviewerTestRuns": 0,
+    "testModelCorrection": "The initially passing last-gate fixture omitted required environment keys and reached an earlier guard. The corrected fixture asserts verify_launch_inputs was called and no spawn/signal occurred; only this one affected contract was rerun successfully. It is not counted as a 32nd contract. Production source was unchanged.",
+    "pins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/launcher-contracts-first.json",
+        "sha256": "94348008e8d830a9d464423e4b7b216d06fddacb921a333e4f87595ade2efbe5"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/launcher-contracts-first.stderr.txt",
+        "sha256": "8b28804d37f03225637aaa56c200dee98d79bae498d2898e0e2d13a37d411344"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/launcher-last-gate-correction.json",
+        "sha256": "0fb9bc36f3cf5d2376558e8b30ff2fab34fb2be2dcc15abcf4c2d5be5c485107"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/launcher-last-gate-correction.stderr.txt",
+        "sha256": "574aeab017bb92a7e6d6048b43d3d8efc7c44842ee16b80dbd3a160557d4af7b"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/public-projection-first.result.json",
+        "sha256": "42fb4e750765eeb26fc761930dd1d4c5014d3280a632913c0dfd44925f0b49cf"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/public-projection-first.stderr.txt",
+        "sha256": "85c3de55b2d59918019c434cb0a2bc648e7ca0afa30c4fadc4120162fbd0028e"
+      }
+    ]
+  },
+  "preflightEvidence": {
+    "protection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/preflight-protection.json",
+      "sha256": "ce3984ef478b8f01a45c09ed09e707e78921685ed23e6616db8b7573404ea807"
+    },
+    "native": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/live-native-preflight.json",
+      "sha256": "6ad1ac76a79bb6668a8e6380bb36afb87a3c7968f922ec11989b5a70c22ec5d7"
+    },
+    "rootReportedPass": true,
+    "originalFiles": 6343,
+    "originalHeadAndStatusPreserved": true,
+    "preexistingInventory": [
+      8,
+      11,
+      6
+    ],
+    "portsFree": [
+      54278,
+      63278
+    ],
+    "privateRunAbsent": true,
+    "declaredPinsMatched": 2234,
+    "reviewerIndependentlyInvokedResourceChecks": false
+  },
+  "evidenceLimits": [
+    "This is source and existing offline-evidence review, not actual execution of the original Java methods. Compile/dependency preparation and synthetic XML tests do not establish Surefire execution or business PASS.",
+    "The 34 count denotes original test methods, not assertion count, full regression, UI login or release acceptance. Original fixture service login/session/TenantContext behavior is covered only by its existing explicit authorization.",
+    "No real XML, Maven logs, private runtime files, credentials, live APIs or resources were read or executed by this reviewer. Native preflight and original-environment protection are attributed to root public receipts.",
+    "The pinned Maven/JDK/native files do not claim a complete macOS/Python/dynamic-library closure. Actual acceptance still requires the single real run, strict 34-method public projection, process closure, exact cleanup and postflight protection."
+  ],
+  "reviewerOperations": {
+    "repositoryWrites": 0,
+    "tests": 0,
+    "maven": 0,
+    "apiCalls": 0,
+    "browser": 0,
+    "nativeResourceCalls": 0,
+    "secretReads": 0,
+    "newSubagents": 0,
+    "allowedExternalReviewWriteOnly": true
+  }
+}

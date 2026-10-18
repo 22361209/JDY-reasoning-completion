@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/project-java-failure-v2.py",
+    "--fake-contracts"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.077256,
+  "newFakeContractsOnly": true,
+  "oldEightRerun": false,
+  "actualModeExecuted": false,
+  "actualLogReads": 0,
+  "xmlContentsRead": 0
+}

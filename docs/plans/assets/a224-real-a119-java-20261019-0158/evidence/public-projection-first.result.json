@@ -1,0 +1,29 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/a224-real-a119-java106/tests",
+    "-p",
+    "test_public_projection.py",
+    "-v"
+  ],
+  "cwd": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "exitCode": 0,
+  "elapsedSeconds": 0.123457,
+  "scope": "new test_public_projection.py only; fake temporary XML; no original suites, Maven, DB, API or resources",
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/public-projection-first.stdout.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/public-projection-first.stderr.txt",
+    "sha256": "85c3de55b2d59918019c434cb0a2bc648e7ca0afa30c4fadc4120162fbd0028e",
+    "bytes": 2417
+  }
+}

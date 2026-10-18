@@ -1,0 +1,12 @@
+{
+  "task": "A119_JAVA106_REAL_ACCEPTANCE",
+  "startedAt": "2026-10-18T17:57:01.221967+00:00",
+  "baseCommit": "d4f66a3025ee7c122a2c3c4a15869d4100830bdb",
+  "goalTokens": 15000000,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "runId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "goalCumulativeAtActivation": 3796602
+}

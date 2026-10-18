@@ -1,0 +1,43 @@
+{
+  "status": "APPROVED",
+  "task": "A119_JAVA",
+  "runId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "approvalId": "a224-user-continuing-java106-ce81d7bc",
+  "proposalSha256": "5054349c1c8809898027d976163d2bc33dfdde252446dab177942c16f3a952dc",
+  "budget": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "networks": 1,
+    "volumes": 2,
+    "mavenProcesses": 1,
+    "surefireForks": 1,
+    "databaseCount": 1,
+    "database": "a119_owned",
+    "bootstrapDatabaseRole": "isolatedrole (superuser only in new isolated instance)",
+    "seedUsers": 3,
+    "originalFixtureUserAllocationsMaximum": 34,
+    "maximumUsersIncludingFailureResidue": 37,
+    "mavenWallSeconds": 1800,
+    "browser": 0,
+    "originalTestHttpAndSessionCalls": "unchanged34only",
+    "fullRegressionRuns": 0,
+    "commits": 0,
+    "automaticReruns": 0
+  },
+  "oneRun": true,
+  "formalWrites": false,
+  "executionMode": "ACTUAL_CODEX_ORIGINAL_JAVA",
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "originalInternalPasswordCallsApproved": true,
+  "originalMockSessionAndTenantContextFixturesApproved": true,
+  "originalFixtureAccountCreationApproved": true,
+  "recordedAt": "2026-10-18T18:03:20.807087+00:00",
+  "authorizationBasis": [
+    "Existing human approval of the concrete13 pre-A153 plans including the3 Java fixture exceptions listed in REAL-EXECUTION-REQUIREMENTS.md line64",
+    "Direct continuing instruction to complete A224",
+    "Direct instruction that Codex performs login/password operations; no invented human readiness or terminal interaction"
+  ],
+  "scopeLimit": "Original8classes34methods in freshly owned resources only; no full,push,merge,deployment or existing business-data writes",
+  "rootRecordedExistingAuthorization": true
+}

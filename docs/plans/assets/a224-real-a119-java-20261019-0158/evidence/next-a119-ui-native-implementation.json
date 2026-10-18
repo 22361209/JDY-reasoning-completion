@@ -1,0 +1,541 @@
+{
+  "schema": "A224_A119_UI_NATIVE_IMPLEMENTATION_READINESS_V1",
+  "status": "READONLY_NEXT_PACKAGE_NOT_ACTIVATED_NOT_IMPLEMENTED",
+  "createdAt": "2026-10-18T18:08:40.208552+00:00",
+  "activePackage": "A119 Java106 only; launcher remains frozen",
+  "scope": "Only the requested incremental native/HTTP/SQL/closeout wiring supplement; prior credential/DOM audit is referenced and not repeated.",
+  "actions": {
+    "repositoryWrites": 0,
+    "sourceWrites": 0,
+    "resourceOperations": 0,
+    "browserCalls": 0,
+    "apiCalls": 0,
+    "databaseCalls": 0,
+    "testsRun": 0,
+    "mavenRuns": 0,
+    "secretReads": 0,
+    "outputFiles": 1
+  },
+  "priorReport": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/next-a119-ui-wiring.json",
+    "sha256": "d412d2c365de2dd6d78bd2266ab7f83eda63679f96b75d9d6d6e950c1c622bad",
+    "bytes": 31644
+  },
+  "recommendedToolTree": {
+    "root": "tools/a224-real-a119-ui",
+    "created": false,
+    "newRunIdAllocated": false,
+    "copyUnchanged": [
+      {
+        "destination": "tools/a224-real-a119-ui/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a119-account-set-switch-ui-regression.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/project/scripts/helpers/a119-late-read.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/a119-late-read.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/a119-owned-old-order.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-owned-old-order.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/a119-private-redis-proof.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-private-redis-proof.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/assembly-substrate-ready.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembly-substrate-ready.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/helpers/owned-frontend.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/owned-frontend.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/a136-native-http.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-native-http.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/control/classes/FenceControl.class",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/control/classes/FenceControl.class"
+      }
+    ],
+    "copyThenNarrowAdapt": [
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/assembled-entry.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/future-initializer.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/a119-native-owner.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-native-owner.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/local-runtime.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/local-runtime.mjs"
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/project/scripts/helpers/manual-api-sessions.mjs",
+        "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/manual-api-sessions.mjs"
+      }
+    ],
+    "acceptedSafetyCopies": [
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "action": "Copy accepted Codex/observer runtime; retain A119-used API and exact switched-tenant logout behavior."
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/helpers/login-dom-contract.mjs",
+        "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/login-dom-contract.mjs",
+        "action": "Copy unchanged."
+      },
+      {
+        "destination": "tools/a224-real-a119-ui/stage/scripts/helpers/agent-ui-login.mjs",
+        "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/agent-ui-login.mjs",
+        "action": "Dedicated A119 two-actor JSON/32hex adapter; prior report gives credential and DOM constraints."
+      }
+    ],
+    "newFiles": [
+      {
+        "path": "tools/a224-real-a119-ui/build-proposal.mjs",
+        "owner": "root",
+        "purpose": "A119_UI-only exact 32hex run/resource/manifest proposal; never approve automatically."
+      },
+      {
+        "path": "tools/a224-real-a119-ui/RUNTIME-PINS.json",
+        "owner": "root",
+        "purpose": "Fresh pins for this minimal copied tree; no obsolete A105/A136 source closure required for dispatch."
+      },
+      {
+        "path": "tools/a224-real-a119-ui/EXTERNAL-INPUTS.json",
+        "owner": "root",
+        "purpose": "Copy/rebind public external manifest with full accepted jar/frontend/runtime/alias coverage; preserve historical file."
+      },
+      {
+        "path": "tools/a224-real-a119-ui/proposals/A119_UI.json",
+        "owner": "root",
+        "purpose": "New fixed run proposal only after next package activates/final freeze."
+      },
+      {
+        "path": "tools/a224-real-a119-ui/tests/native-closeout.test.mjs",
+        "owner": "root or explicitly assigned native owner",
+        "purpose": "Future targeted new native/SQL/HTTP/closure contracts only."
+      },
+      {
+        "path": "tools/a224-real-a119-ui/tests/operator-contract.test.mjs",
+        "owner": "explicitly assigned auth owner",
+        "purpose": "Future dedicated two-actor Codex/credential/normal-logout contracts only."
+      }
+    ],
+    "noUnrelatedDispatch": "Remove A105/A136 imports and branches from new entry/initializer; a136-native-http.mjs is retained only for fenceA136NativeActor. Do not activate A136 or bring A147 backup/restore paths into A119.",
+    "projectCopySet": [
+      "scripts/a119-account-set-switch-ui-regression.mjs",
+      "scripts/helpers/a119-late-read.mjs",
+      "scripts/helpers/a119-owned-account-snapshot.mjs",
+      "scripts/helpers/manual-api-sessions.mjs"
+    ],
+    "copyBindingNotes": [
+      "Initializer line58 filters source pins using packet root /stage/project; regenerate pins for new paths and retain this exact prefix mapping to ${runDir}/project.",
+      "Initializer line60 locates FenceControl.class by absolute packet path; update the manifest source, not the accepted class bytes.",
+      "writeAssemblyNativeOwner line78 childScript must point to the new assembled-entry, and source/evidence roots must be the new private run project.",
+      "Old manifest has 51 files, 24 project files, and both FenceControl.java/.class. Minimal runnable tree only requires the pinned class, four A119 project files, and listed adapters; retaining the Java source as provenance is optional and does not require compilation."
+    ]
+  },
+  "identityContract": {
+    "task": "A119_UI",
+    "ordinal": 105,
+    "newRunId": "Required new root-selected value matching ^[a-f0-9]{32}$; none allocated here.",
+    "runDir": "/private/tmp/a224-a119_ui-${runId}",
+    "claimDirectory": "${runDir}-approval",
+    "sourceRoot": "${runDir}/project",
+    "evidenceRoot": "${runDir}/project",
+    "resourceOwner": "a224-a119_ui-${runId}",
+    "backendPhase": "a119-ui",
+    "initialTenant": {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "code": "BLD-TEST"
+    },
+    "actors": [
+      "r_a119_normal_${runId}",
+      "r_a119_fault_${runId}"
+    ],
+    "actorCount": 2,
+    "role": "ADMIN",
+    "generation": 0,
+    "caseId": "${runId.slice(0,16)}_${normal|fault}",
+    "caseCode": "A119-${caseId.toUpperCase().replaceAll(\"_\",\"-\")}",
+    "caseSchema": "tenant_a119_${caseId}",
+    "privateCredentialFile": "${runDir}/private/login-credentials.json",
+    "normalLogins": 2,
+    "normalLogouts": 2,
+    "noAdditionalPasswordForms": true,
+    "proposalAdaptation": "Root replaces humanReady/automaticPasswordLogin=false claims with exact approved Codex operator/scope and agentLogins=2, preserving one claim and two cases. Existing user authorization applies; no fabricated READY_AT_MAC/userProvided/TTY claim."
+  },
+  "resourceAndInputs": {
+    "ports": {
+      "pg": 54276,
+      "redis": 63276,
+      "backend": 18276,
+      "frontend": 15276
+    },
+    "counts": {
+      "postgresContainers": 1,
+      "redisContainers": 1,
+      "backendContainers": 1,
+      "backendPeak": 1,
+      "volumes": 2,
+      "networks": 1,
+      "frontendProxy": 1,
+      "fixtureActors": 2,
+      "migrationSeedUsers": 3,
+      "browserLaunches": 2,
+      "browserContexts": 2,
+      "browserContextPeak": 1,
+      "oldSalesOrders": 1,
+      "oldSalesOrderLines": 1,
+      "accountCreatePOSTs": 2,
+      "successfulSwitchPOSTs": 1,
+      "snapshots": 4,
+      "snapshotSQLCalls": 8,
+      "screenshots": 2,
+      "automaticRetries": 0,
+      "fullRuns": 0
+    },
+    "database": {
+      "name": "jdy_erp",
+      "user": "jdy",
+      "where": "Exact newly owned PG container, not the formal service"
+    },
+    "images": {
+      "postgres:16": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "redis:7": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "eclipse-temurin:21-jre": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5"
+    },
+    "jar": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+      "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+      "bytes": 72390195
+    },
+    "frontendFiles": 375,
+    "runtimeFiles": 833,
+    "runtimeAliases": 7,
+    "docker": {
+      "socket": "unix:///Users/linzhenyue/.docker/run/docker.sock",
+      "daemonId": "1bce7378-0b88-44f3-b830-75868814963a"
+    },
+    "node": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "dockerExecutable": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+    "toolPath": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "jdk21DeclaredExecutable": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+    "playwrightModule": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+    "browserExecutable": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "backendSecurity": "Preserve non-root host UID, cpus2/memory1g/pids256, cap-drop ALL, no-new-privileges, read-only root, exact JAR/config/control read-only mounts and /tmp + /run/a112 owned writable bind mounts (local-runtime109-120).",
+    "networkPrecision": "Original createRuntime line42 creates an owner-labeled Docker network without --internal; do not describe this old contract as an internal network. Any chosen strengthening needs explicit next-package plan/code alignment.",
+    "verificationLimit": "These are public manifest-declared pins and source contracts. No present image/port/daemon/runtime availability check was performed during this read-only preparation; future admitted preflight rechecks them."
+  },
+  "snapshotContract": {
+    "calls": [
+      {
+        "case": "normal",
+        "stage": "after create ownership proof",
+        "leafLine": 172,
+        "SQLCalls": 2
+      },
+      {
+        "case": "normal",
+        "stage": "after clients/fence drain before cleanup",
+        "leafLine": 206,
+        "SQLCalls": 2
+      },
+      {
+        "case": "fault",
+        "stage": "after create ownership proof",
+        "leafLine": 172,
+        "SQLCalls": 2
+      },
+      {
+        "case": "fault",
+        "stage": "after clients/fence drain before cleanup",
+        "leafLine": 206,
+        "SQLCalls": 2
+      }
+    ],
+    "total": 8,
+    "metadataQueryLine": 130,
+    "aggregateQueryLine": 141,
+    "preserve": [
+      "No cached state or consolidation of the four captures.",
+      "Namespace OID/table identity discovered once and repeated in the aggregate; full table counts/digests, default codes, foreign-audit=0, grants and exact expected/observed comparison remain frozen.",
+      "Leaf result.snapshotPsqlCalls is incremented only by snapshot queryJson and asserted exactly8 at line322; identity/fence/bootstrap/old-order SQL does not count toward this counter.",
+      "Normal case and expected controlled-after-create fault each require complete cleanup; transport failure is not the expected controlled fault."
+    ]
+  },
+  "httpOutcomeImplementation": {
+    "owner": "Native/auth adapter owner only; immutable leaf remains unchanged.",
+    "attachPoint": "createA119NativeOwner manual.boundPage wrapper at native-owner28: attach exact page request/response/failure tracking before returning page to createManualApiSessions and before first business write. Keep per-case runtimes/outcomes for both labels rather than the single last manualRuntime variable.",
+    "pageWrites": [
+      {
+        "path": "/api/system/account-sets",
+        "method": "POST",
+        "origin": "plan.scope.frontendOrigin, because immutable browserFetch uses relative fetch through owned frontend proxy",
+        "budget": "one per case, two total",
+        "leaf": "40-48,165-174",
+        "settlement": "response identity tied to exact Request, complete body transfer plus original leaf status200/JSON and SQL ownership oracle. A transport completion receipt alone is not business acceptance."
+      },
+      {
+        "path": "/api/system/account-sets/current",
+        "method": "POST",
+        "origin": "plan.scope.frontendOrigin",
+        "budget": "one actual submission in normal case; dismissed dirty-tab dialog must cause no switch POST",
+        "leaf": "273-280; the earlier dismissed-dialog path remains unchanged",
+        "settlement": "Complete response tied to submitted request, followed by original target /session and no-old-bill assertions. Never require BLD-TEST after legitimate successful switch."
+      }
+    ],
+    "opaqueWrite": {
+      "path": "/api/sales-orders/draft",
+      "method": "POST",
+      "origin": "plan.scope.apiOrigin",
+      "budget": "normal only one attempt",
+      "hook": "native-owner31 opaqueOwnership wrapper for request-with-session; same-case exact opaque handle; ownedOldOrder.prepare lines18-23 remains oracle",
+      "settlement": "Require runtime bodyFinished/status201 and original exact GET/full-row SQL proof; GET failure alone is not an attempted write, but failed proof prevents original cleanup."
+    },
+    "minimumState": "Shared per-case metadata ledger {attempts,pending,unknown,knownRejections,closeFailure}; pending set at the actual send boundary, sticky unknown on requestfailed/body-finished rejection/page/context loss before terminal completion or owned identity mismatch after send. Known complete4xx/5xx is recorded as rejection and cannot become business success.",
+    "gateBeforeSend": "A request event observes an already dispatched request and cannot enforce no further writes. If implementing unknown/budget refusal for page fetches, route only exact owned POST account-sets/current paths, check scope/attempt before route.continue, preserve request body/headers unchanged, and route.abort on refusal. No route touching login/password payloads or old late GET.",
+    "eventSafety": "Match request objects, exact expected URL origin/path/method and case page/context. Do not inspect Authorization/cookie/password requests or postData. response.finished/requestfinished/requestfailed handlers use tracked promises with caught errors; drain/settle these promises before close decisions, otherwise async late completion can falsely clear pending.",
+    "unknownIsSticky": "No successful later GET, SQL ownership reconciliation, normal logout or closeContexts clears unknown. Reject later writes including case fault execution and fixture/tenant destructive SQL while unknown/pending. Logout and exact safe client/backend close still proceed.",
+    "leafPreservation": "Do not wrap browserFetch into a new business API, modify payloads, bypass dialogs, replace real target session checks, retry requests, or mark frontendConsumptionProven true."
+  },
+  "sqlRetentionImplementation": {
+    "owner": "Native owner/runtime writer; root wires one shared state into entry before creating resources.",
+    "criticalShallowCopy": "createRuntime at local-runtime28 copies plan with {...plan}. A primitive later written only to external plan.sqlOutcomeUnknown is not guaranteed visible in runtime.cleanup. Create a shared plan.outcome object before createRuntime, or use io.retentionRequired() closing over original live state; both owner cleanup and runtime cleanup must read that same live state.",
+    "exactSyncBoundary": "concreteNativeIO.sqlSync at89: keep frozen statement/cid/DB identity checks before attempting SQL; set shared pending immediately before final docker exec psql; clear pending only on complete successful return; any thrown exec/timeout/output-limit/uncertain result sets sticky sqlUnknown and fixed public code. Refusal before SQL dispatch need not be misreported as submitted SQL.",
+    "ownerGuard": "native-owner23-25 routes every immutable leaf SQL, snapshot, old-order SQL and actor cleanup into io.sqlSync. Put the no-further-destructive-work guard here or lower, without weakening frozen-statement/capability/database checks. New unknown must be observed immediately, not only when final finally begins.",
+    "fixtureGuard": "native-owner.cleanup50-69 must require clean per-case normal logout/clients/fence and no shared HTTP/SQL unknown/pending before oldOrder.cleanup54 or actor transaction62. Leaf calls fixture.cleanup at219 even after earlier cleanup errors, so root finally guard alone cannot protect this path.",
+    "tenantGuard": "Immutable leaf removeOwnedAccount225 uses the same guarded sqlSync, so identityClosed plus same live no-unknown guard must cover its exact RESTRICT cleanup. No CASCADE or numbering rewind.",
+    "asyncBootstrap": "Initializer provisionAssemblyActors87-89 uses runtime.pg.exec at local-runtime43; preserve existing docker closed/timedOut/code checking that sets runtime.state.unknown on unresolved command. A failed COMMIT proof prevents body success and whole substrate removal; never replay bootstrap.",
+    "firstNativeCleanup": "Before the first runtime.cleanup (local-runtime49), require original body.ok, both actual client owners drained/normal logout proven, HTTP/SQL pending0 and unknownfalse, no sticky close error, and backend evidence current=null/pending=false/unknown=false. Capture latest live state after all independent close attempts; never cache retain=false before a later SQL/close failure.",
+    "failureReceipts": "Safe clients/backend/proxy close may complete while substrate is retained. A close/cleanup throw is cleanup outcomeUnknown, not a completed-retention receipt and not closed=true. Do not retry an already-started cleanup to turn failed durable receipt publication into success."
+  },
+  "closeoutSequenceAndResponsibility": [
+    {
+      "step": 1,
+      "owner": "Native/auth adapter",
+      "change": "Track both case runtimes, exact handles, memoized logout and close promises, sticky close errors and public per-case closeOutcome. Successfully acquired cases require exactly one verified NORMAL_LOGOUT. Preserve original order: late-read settle, logout/client close, fence drain, snapshots, exact fixture/tenant cleanup."
+    },
+    {
+      "step": 2,
+      "owner": "Session adapter writer",
+      "path": "tools/a224-real-a119-ui/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "change": "At old66-97, assign closePromise before work; merge runtime receipt.errors, require directClosed && runtimeClosed && errors.length===0 && all browsers disconnected for clientsClosed. Close error must not leave clientsClosed true, because immutable leaf copies it before its own assert."
+    },
+    {
+      "step": 3,
+      "owner": "root entry writer",
+      "path": "tools/a224-real-a119-ui/stage/scripts/assembled-entry.mjs",
+      "change": "Replace old finally58-61 with separate guarded closeClients, backend.stopExactBackendContainer and proxy.close attempts. Collect fixed codes and set shared sticky close failure, but always attempt later independent exact safe closes even if owner.closeClients throws. Do not weaken native identity guards to force a stop."
+    },
+    {
+      "step": 4,
+      "owner": "root entry writer",
+      "change": "Register the real owner in plan.clientOwners before its run starts; its close uses the single closePromise and drained checks both case outcomes. Delete synthetic no-op clientOwners assignment old60. runtime.drainClients must reuse actual owner outcome, not a detached boolean."
+    },
+    {
+      "step": 5,
+      "owner": "root/native writer",
+      "change": "Evaluate retain from current shared state immediately before first substrate cleanup. If retained, persist fixed evidence and leave PG/Redis/volumes/network/private files; otherwise runtime.drainClients then runtime.cleanup, followed by exact independent resource/port absence proof. Existing runtime.cleanup records successful rm but does not itself re-inspect every removed ID; do not label that independent absence until a real check is added by the next package owner."
+    },
+    {
+      "step": 6,
+      "owner": "root entry writer",
+      "change": "Private config/credential cleanup (executeAssemblyFuture80/83) is permitted only when resource cleanup is positively closed; no cleanup during unknown native entry. Public result includes original leaf, both case close/logouts, live HTTP/SQL outcomes, backend/proxy closes and native cleanup; no raw exception/response/SQL/private configuration."
+    }
+  ],
+  "sourceReferences": {
+    "entry": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "lines": "35-62",
+      "signature": "runAssembledCandidate(plan,{chromium,signal}={})"
+    },
+    "execute": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "lines": "65-85",
+      "signature": "executeAssemblyFuture({proposal,approvalFile,ready,signal,onHumanReady})"
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+      "lines": "18-32",
+      "signature": "defineAssemblyProposal({task,runId,assemblyManifestSha256,externalInputsSha256}); admitAssemblyProposal(proposal,approval,ready,now); claimAssemblyOnce(plan,approval,fsIO)"
+    },
+    "initialize": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+      "lines": "50-70",
+      "signature": "initializeAssemblyPrivate(plan,external,manifest,{signal,fsIO}={})"
+    },
+    "actorSetup": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+      "lines": "72-89",
+      "signature": "actorBootstrapSql(plan,keys); provisionAssemblyActors(plan,io,runtime,backend,chromium,signal)"
+    },
+    "nativeOwner": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-native-owner.mjs",
+      "lines": "14-73",
+      "signature": "createA119NativeOwner({plan,io,runtime,backend,chromium,signal})"
+    },
+    "sqlOwner": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-native-owner.mjs",
+      "lines": "23-25",
+      "signature": "sqlSync(statement)"
+    },
+    "fixture": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-native-owner.mjs",
+      "lines": "34-70",
+      "signature": "openCaseFixture({label,accountPlan}) -> {prepareOldOrder,openRequestFence,closeAndDrainRequestFence,cleanup}"
+    },
+    "runtime": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/local-runtime.mjs",
+      "lines": "28-50",
+      "signature": "createRuntime(plan,io) -> {state,pg.exec,drainClients,cleanup,...}"
+    },
+    "syncSql": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/local-runtime.mjs",
+      "lines": "60-97",
+      "signature": "concreteNativeIO(plan,persist,mockExec,fsIO=nativeFS); io.sqlSync(cid,statement)"
+    },
+    "backend": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/local-runtime.mjs",
+      "lines": "109-121",
+      "signature": "createBackendContainerPhases(plan,io) -> {startBackendContainerPhase,observeBackendContainer,stopExactBackendContainer,evidence}"
+    },
+    "leaf": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "lines": "40-48,141-239,270-333",
+      "signature": "browserFetch(page,pathname,options={}); runCase(label,injectFault); runPreparedA119(owner)"
+    },
+    "snapshot": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "lines": "121-177",
+      "signature": "captureA119OwnedAccountState({account,owner,queryJson}); assertA119OwnedAccountStateUnchanged(expected,observed)"
+    },
+    "sessionClose": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "lines": "54-99",
+      "signature": "createManualApiSessions({manual,baseUrl}); request(handle,pathname,options,cleanup); closeAll()"
+    },
+    "oldOrder": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-owned-old-order.mjs",
+      "lines": "6-25",
+      "signature": "createA119OwnedOldOrder({plan,actor,sql,persist,allowRead}) -> {allows,prepare,cleanup}"
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/next-a119-ui-wiring.json",
+      "sha256": "d412d2c365de2dd6d78bd2266ab7f83eda63679f96b75d9d6d6e950c1c622bad",
+      "bytes": 31644
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/RUNTIME-PINS.json",
+      "sha256": "81c4617a7ffd8c51c474b4ea4f94d82ee5965cb4c998bb56c5764190734981d8",
+      "bytes": 23486
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "bytes": 7930
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "bytes": 5109
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "sha256": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+      "bytes": 9899
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+      "sha256": "c3763a50e0dd2738929e31a4a679c47469ad7fc6ade13e22c99abfd02d6bf6be",
+      "bytes": 23916
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a119-native-owner.mjs",
+      "sha256": "9e48f8a068863acb8ed1041c22be4707f7058681eb9797730c9c9eed70303434",
+      "bytes": 8940
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/local-runtime.mjs",
+      "sha256": "489da89a65ef1360ffbdbcc0ad766c49eefad78a245736aee558eb7825ab55ed",
+      "bytes": 41657
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "f8a2cf825f1a6040569e96f74a5fcecbafd16f7f9532f0db46cbe221eff436bc",
+      "bytes": 12299
+    }
+  ],
+  "stop": "Read-only supplement complete. No new tool/task/run was created, no source was changed, and no tests/resources were run. Wait for root activation and explicit next assignment."
+}

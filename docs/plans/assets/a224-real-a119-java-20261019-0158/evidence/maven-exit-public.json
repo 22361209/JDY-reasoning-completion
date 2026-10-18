@@ -1,0 +1,9 @@
+{
+  "createdAt": "2026-10-18T18:08:08.503168+00:00",
+  "kind": "FIXED_NONSECRET_EXIT_METADATA_ONLY",
+  "runId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "rawLogsOrCredentialsRead": false,
+  "exitReceiptPresent": true,
+  "metadataProjectionComplete": false,
+  "code": "FIXED_EXIT_METADATA_PROJECTION_REFUSED"
+}

@@ -1,0 +1,6 @@
+test_source_drift_at_last_gate_never_spawns_or_signals (__main__.Contracts.test_source_drift_at_last_gate_never_spawns_or_signals) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK

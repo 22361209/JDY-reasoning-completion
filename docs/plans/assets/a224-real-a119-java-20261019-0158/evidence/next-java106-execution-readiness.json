@@ -1,0 +1,597 @@
+{
+  "kind": "READ_ONLY_NEXT_PACKAGE_EXECUTION_READINESS",
+  "target": "A119_JAVA",
+  "ordinal": 106,
+  "checkedAt": "2026-10-18T17:52:24.926770+00:00",
+  "activePackage": "A151 only during inspection; Java106 was not activated or changed",
+  "sourceIndex": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+    "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883",
+    "bytes": 50399
+  },
+  "entry": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/java106-human.py",
+    "sha256": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab",
+    "validator": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/surefire_reports.py",
+    "oldCli": [
+      "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/java106-human.py",
+      "--execute-approved-once",
+      "proposal.json",
+      "approval.json",
+      "ready.json"
+    ],
+    "proposalOnlyArgument": "--proposal",
+    "oldRunId": "a1191060a1191060a1191060a119106001",
+    "oldOwned": "/private/tmp/a119-human.a1191060a1191060a1191060a119106001",
+    "oldClaimSuffix": "-approval",
+    "freshIdentityRequired": true
+  },
+  "boundaries": {
+    "repositoryChanges": 0,
+    "launcherExecution": 0,
+    "mavenJavaInvocations": 0,
+    "testsRun": 0,
+    "resourcesOrApiCalls": 0,
+    "networkRequests": 0,
+    "downloads": 0,
+    "privateCredentialsSettingsJournalsOrRuntimeLogsRead": 0,
+    "onlyWrittenArtifact": "next-java106-execution-readiness.json"
+  },
+  "authority": {
+    "status": "Existing explicit approval remains effective; do not request the same three exceptions again",
+    "reviewedRequest": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-takeover-20261018-1424/REAL-EXECUTION-REQUIREMENTS.md",
+      "lines": "64-66",
+      "meaning": "Line64 explicitly enumerates A119 Java internal login, Mock session/TenantContext and fixture account creation. Parent confirms subsequent human completion instruction and Codex password operation authorization."
+    },
+    "exceptions": [
+      {
+        "flag": "originalInternalPasswordCallsApproved",
+        "preservedBehavior": "Original fixture passwords passed to CurrentSessionService.login; not browser authentication.",
+        "examples": [
+          "AccountSetManagementServiceTest.java:66,163,262,284",
+          "TenantMasterDataBomNumberingIsolationTest.java:263",
+          "TenantInventoryIsolationTest.java:449",
+          "TenantSalesChainIsolationTest.java:107",
+          "TenantPurchaseChainIsolationTest.java:411",
+          "TenantProductionChainIsolationTest.java:1244",
+          "TenantOutsourcingChainIsolationTest.java:414",
+          "TenantReportingIsolationTest.java:124"
+        ]
+      },
+      {
+        "flag": "originalMockSessionAndTenantContextFixturesApproved",
+        "preservedBehavior": "MockHttpServletRequest/RequestContextHolder plus SESSION_USERNAME and TenantContext isolation/concurrency fixtures unchanged.",
+        "examples": [
+          "TenantProductionChainIsolationTest.java:1852-1863",
+          "TenantOutsourcingChainIsolationTest.java:839-844",
+          "TenantSalesChainIsolationTest.java:99-108",
+          "TenantReportingIsolationTest.java:116-125"
+        ]
+      },
+      {
+        "flag": "originalFixtureAccountCreationApproved",
+        "preservedBehavior": "IsolatedAdminFixture and original sales/reporting fixture SQL create their original bounded test accounts, roles/grants inside the new owned DB only.",
+        "examples": [
+          "IsolatedAdminFixture.java:19-29",
+          "TenantSalesChainIsolationTest.java:356-369",
+          "TenantReportingIsolationTest.java:302-315"
+        ]
+      }
+    ],
+    "correctionToEarlierReadiness": "Earlier next-a119-a135-readiness.json treated a normal-UI grant alone as insufficient. The now-confirmed complete session authorization includes these exact Java exceptions. Preserve the historical report; use this addendum and new package admission instead of re-asking or editing history."
+  },
+  "truthfulCodexAdaptation": {
+    "oldGates": {
+      "proposalMode": "FUTURE_HUMAN_ONLY at66-83",
+      "terminal": "sys.stdin.isatty at118",
+      "ready": "ready_now at101-106 requires READY_AT_MAC/userProvided/sourceThreadId/userMessageId and <=120-second age; called119 and127"
+    },
+    "minimalChanges": [
+      "Create a new single-purpose Java106 package and copy/rebind launcher plus input manifests/validator. New runId/owned/claim/evidence path; pin original launcher/13 sources and keep original suite bodies byte-identical.",
+      "Replace HUMAN_ONLY/TTY readiness with a truthful exact Codex execution mode/operator declaration in proposal and approval. Keep all three explicit exception flags true based on the existing user authorization, exact budget/plan digest and oneRun=true. Do not simulate a human TTY or emit userProvided=true.",
+      "If a readiness document remains useful, make it a machine-observed current preflight receipt tied to fresh runId/current proposal digest and actual execution agent; do not invent human message IDs or refresh a historical READY timestamp. Retain freshness and one-use checks as technical state checks.",
+      "Keep ORIGINAL-SOURCES/CLOSURE immutable old inputs as pinned origins, rebuild new launcher/proposal input pins around the new package. Absolute old backend/cache source paths may remain read-only copy sources after SHA verification.",
+      "Do not reuse A147/A151 UI login providers or token handles: Java106 has zero browsers and no UI login; the explicitly authorized original internal fixture calls are the business contract."
+    ]
+  },
+  "originalBusiness": {
+    "suiteCount": 8,
+    "methodCount": 34,
+    "suiteCounts": {
+      "com.jdy.erp.system.application.AccountSetManagementServiceTest": 6,
+      "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest": 4,
+      "com.jdy.erp.system.tenant.TenantInventoryIsolationTest": 3,
+      "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest": 2,
+      "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest": 3,
+      "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest": 10,
+      "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest": 5,
+      "com.jdy.erp.system.tenant.TenantReportingIsolationTest": 1
+    },
+    "exactMethods": {
+      "com.jdy.erp.system.application.AccountSetManagementServiceTest": [
+        "createAccountSetCreatesTenantSchemaSeedsAndAdminGrant",
+        "createAccountSetRefusesASecondRegistrationForTheSameTenantSchema",
+        "createAccountSetRefusesToAdoptAnExistingUnregisteredSchema",
+        "publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope",
+        "initializeCurrentAccountSetClearsOnlyCurrentTenantSchema",
+        "backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet"
+      ],
+      "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest": [
+        "productAttachmentsRemainTenantAndVersionScoped",
+        "masterDataBomAndNumberingAreTenantScoped",
+        "bomDirectSelfReferenceIsRejectedOnSavePreviewAndEveryAudit",
+        "productReverseReferenceGuardUsesOnlyCurrentTenantSchema"
+      ],
+      "com.jdy.erp.system.tenant.TenantInventoryIsolationTest": [
+        "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+        "transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+        "remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle"
+      ],
+      "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest": [
+        "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+        "salesReturnUsesTheSameGeneratedNumberWithoutCrossTenantDetailOrListLeakage"
+      ],
+      "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest": [
+        "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+        "purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+        "paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects"
+      ],
+      "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest": [
+        "sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly",
+        "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+        "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+        "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+        "taskRemarkSnapshotsUseExactPlanBomChildAndManualSources",
+        "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+        "materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats",
+        "redReverseCreatesExplicitNullProductionLineRemarks",
+        "materialIssueReverseRestoresTaskIssuedQtyAndInventory",
+        "standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault"
+      ],
+      "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest": [
+        "outsourcingWorkOrderIssueReceiptAndAdjustmentsAreTenantScoped",
+        "returnAndScrapShareOneAuditedReceiptCapacityAndReverseReleasesIt",
+        "concurrentReturnAndScrapAuditsAllowExactlyOneSharedCapacityClaim",
+        "receiptPushAndParentReverseSerializeInBothCommitOrders",
+        "legacyOverallocatedReceiptCanBeRecoveredByExactReverse"
+      ],
+      "com.jdy.erp.system.tenant.TenantReportingIsolationTest": [
+        "reportsExportsPrintsAndTemplatesAreTenantScoped"
+      ]
+    },
+    "sourceFileCount": 13,
+    "testContext": "All eight original classes use @SpringBootTest without a real-server webEnvironment override; original mock request contexts/service calls remain. No extra browser or separately started backend main is indicated.",
+    "fixtureUserBudget": {
+      "seedUsers": 3,
+      "maximumOriginalFixtureAllocations": 34,
+      "maximumIncludingFailureResidue": 37
+    },
+    "originalAssertionsAndFixturesPreserved": true,
+    "fullRegressionRuns": 0,
+    "automaticReruns": 0
+  },
+  "resourceAndTooling": {
+    "budget": {
+      "pgContainers": 1,
+      "redisContainers": 1,
+      "internalNetworks": 1,
+      "volumes": 2,
+      "databaseCount": 1,
+      "mavenProcesses": 1,
+      "surefireForks": 1,
+      "browser": 0,
+      "mavenWallSeconds": 1800,
+      "automaticReruns": 0
+    },
+    "database": "a119_owned",
+    "databaseRole": "isolatedrole; superuser only inside the newly owned isolated PostgreSQL instance",
+    "ports": {
+      "pg": 54278,
+      "redis": 63278
+    },
+    "containerLimits": {
+      "pgMemory": "1536m",
+      "redisMemory": "256m",
+      "cpusEach": 1
+    },
+    "mavenHeap": "-Xmx512m applies to Maven process; do not claim this is a cap for every Surefire child",
+    "tooling": {
+      "maven": "/Users/linzhenyue/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f/bin/mvn",
+      "javaHome": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home",
+      "docker": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "python": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11"
+    },
+    "images": {
+      "postgres:16": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "redis:7": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb"
+    },
+    "dockerBinding": {
+      "socket": "unix:///Users/linzhenyue/.docker/run/docker.sock",
+      "daemonId": "1bce7378-0b88-44f3-b830-75868814963a"
+    },
+    "network": "--internal, exact created network ID, no external downloads",
+    "runtimeTemplate": "spring.application.name=a119-isolated-original-tests\nspring.datasource.url=${JDY_DB_URL}\nspring.datasource.username=${JDY_DB_USERNAME}\nspring.datasource.password=${JDY_DB_PASSWORD}\nspring.datasource.hikari.minimum-idle=0\nspring.datasource.hikari.maximum-pool-size=10\nspring.data.redis.host=${JDY_REDIS_HOST}\nspring.data.redis.port=${JDY_REDIS_PORT}\nspring.flyway.enabled=true\nspring.flyway.locations=classpath:db/migration\njdy.dev-auth.enabled=false\njdy.security.dev-open-api=false\n"
+  },
+  "staticPinVerification": {
+    "originalSources": {
+      "declared": 13,
+      "matched": 13,
+      "mismatches": []
+    },
+    "backend": {
+      "declared": 406,
+      "matched": 406,
+      "mismatches": []
+    },
+    "repository": {
+      "declared": 1392,
+      "matched": 1392,
+      "mismatches": []
+    },
+    "mavenAndJdkTools": {
+      "declared": 419,
+      "matched": 419,
+      "mismatches": []
+    },
+    "nativeTools": {
+      "declared": 5,
+      "matched": 5,
+      "mismatches": []
+    },
+    "runtimeTemplate": {
+      "declared": 1,
+      "matched": 1,
+      "mismatches": []
+    }
+  },
+  "dependencyReadiness": {
+    "preservedPriorState": {
+      "compileDependencyResolutionPassed": true,
+      "fullSurefireExecutionDependencyClosureVerified": false
+    },
+    "frozenRoots": {
+      "backend": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend",
+      "repository": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository"
+    },
+    "toolPinCoverage": {
+      "total": 419,
+      "mavenDistribution": 97,
+      "jdkHomeRegularFiles": 322,
+      "nativeExecutables": 5,
+      "limit": "These are declared Maven/JDK Home and native executable snapshots; no claim that all macOS/Python/native dylib transitive inputs are closed."
+    },
+    "versions": {
+      "springBootParent": "3.5.15",
+      "surefire": "3.5.6",
+      "jupiter": "5.12.2",
+      "platform": "1.12.2",
+      "compilerPlugin": "3.14.1",
+      "resourcesPlugin": "3.3.1"
+    },
+    "publishedPomGraph": {
+      "kind": "STATIC_PUBLISHED_POM_GRAPH_NOT_MAVEN_EXECUTION",
+      "roots": [
+        {
+          "root": "org.apache.maven.plugins:maven-surefire-plugin:3.5.6",
+          "runtimeJarCount": 15,
+          "coordinates": [
+            "org.apache.maven.plugins:maven-surefire-plugin:3.5.6",
+            "org.apache.maven.surefire:surefire-api:3.5.6",
+            "org.apache.maven.surefire:surefire-extensions-api:3.5.6",
+            "org.apache.maven.surefire:maven-surefire-common:3.5.6",
+            "org.apache.maven.surefire:surefire-logger-api:3.5.6",
+            "org.apache.maven.surefire:surefire-shared-utils:3.5.6",
+            "org.apache.maven.surefire:surefire-booter:3.5.6",
+            "org.apache.maven.resolver:maven-resolver-util:1.4.1",
+            "org.apache.maven.shared:maven-common-artifact-filters:3.4.0",
+            "org.codehaus.plexus:plexus-java:1.5.2",
+            "org.apache.maven.surefire:surefire-extensions-spi:3.5.6",
+            "org.apache.maven.resolver:maven-resolver-api:1.4.1",
+            "org.slf4j:slf4j-api:1.7.36",
+            "org.ow2.asm:asm:9.9.1",
+            "com.thoughtworks.qdox:qdox:2.2.0"
+          ],
+          "unresolvedVersions": []
+        },
+        {
+          "root": "org.apache.maven.surefire:surefire-junit-platform:3.5.6",
+          "runtimeJarCount": 10,
+          "coordinates": [
+            "org.apache.maven.surefire:surefire-junit-platform:3.5.6",
+            "org.apache.maven.surefire:surefire-api:3.5.6",
+            "org.apache.maven.surefire:common-java5:3.5.6",
+            "org.apache.maven.surefire:surefire-shared-utils:3.5.6",
+            "org.junit.platform:junit-platform-engine:1.12.2",
+            "org.junit.platform:junit-platform-launcher:1.12.2",
+            "org.apache.maven.surefire:surefire-logger-api:3.5.6",
+            "org.opentest4j:opentest4j:1.3.0",
+            "org.junit.platform:junit-platform-commons:1.12.2",
+            "org.apiguardian:apiguardian-api:1.1.2"
+          ],
+          "unresolvedVersions": []
+        },
+        {
+          "root": "org.apache.maven.surefire:surefire-booter:3.5.6",
+          "runtimeJarCount": 5,
+          "coordinates": [
+            "org.apache.maven.surefire:surefire-booter:3.5.6",
+            "org.apache.maven.surefire:surefire-api:3.5.6",
+            "org.apache.maven.surefire:surefire-extensions-spi:3.5.6",
+            "org.apache.maven.surefire:surefire-shared-utils:3.5.6",
+            "org.apache.maven.surefire:surefire-logger-api:3.5.6"
+          ],
+          "unresolvedVersions": []
+        }
+      ],
+      "descriptorModelsRead": 40,
+      "missing": [],
+      "limits": [
+        "Published POM parent properties inherited before interpolation; shaded reduced POM used",
+        "No Maven resolution or profile execution performed; static graph is not actual test execution"
+      ]
+    },
+    "pluginDescriptorChecks": {
+      "resourcesRuntimeJars": 8,
+      "resourcesDeclaredJarsAvailable": 8,
+      "compilerRuntimeJars": 12,
+      "compilerDeclaredJarsAvailable": 12,
+      "surefirePluginXmlRuntimeEntries": 19
+    },
+    "shadeCorrection": {
+      "initialObservation": "Four coordinates in plugin.xml have no standalone JAR/POM in frozen repository or current public ~/.m2 cache.",
+      "coordinates": [
+        "org.apache.maven.shared:maven-shared-utils:3.3.4",
+        "commons-io:commons-io:2.22.0",
+        "org.apache.commons:commons-lang3:3.20.0",
+        "commons-codec:commons-codec:1.19.0"
+      ],
+      "finalFinding": "They are shaded/relocated into the pinned surefire-shared-utils-3.5.6.jar. Embedded META-INF/maven/*/pom.properties confirms those exact versions; classes live under org/apache/maven/surefire/shared/{utils,io,lang3,codec}. The published reduced POM has no dependencies. Standalone absence is not an executable dependency gap and does not justify downloading them.",
+      "additionalScopeCorrections": [
+        "slf4j-simple1.7.36 is absent standalone but inherits test scope, so it is not in the runtime plugin graph.",
+        "maven-parent47 declares versions.junit5=5.14.2, but child surefire3.5.6 overrides it to5.12.2 before effective inheritance/interpolation. Do not fetch5.14.2 based only on the parent text."
+      ]
+    },
+    "minimalMissingExecutableDependencies": [],
+    "conclusion": "No deterministic missing executable dependency was established in the inspected exact published plugin/provider/booter graph. Known relevant artifacts and inherited descriptors are available and pinned. This is static availability evidence, not an actual Maven resolver, Surefire fork or 34-method execution result. Do not download speculative plugin.xml/shaded dependencies. Keep the historical fullSurefireExecutionDependencyClosureVerified=false until appropriately proven."
+  },
+  "mavenLaunchBoundary": {
+    "sourceLines": "355-411,425-430",
+    "arguments": [
+      "-o",
+      "-B",
+      "-ntp",
+      "-s OWNED/settings.xml",
+      "-gs OWNED/settings.xml",
+      "-Dmaven.repo.local=OWNED/repository",
+      "-Dspring.config.location=file:OWNED/a119-runtime.properties",
+      "-Dtest=<exact8class manifest keys>",
+      "-DforkCount=1",
+      "-DreuseForks=true",
+      "-Djunit.jupiter.execution.parallel.enabled=false",
+      "-DfailIfNoTests=true",
+      "-Dsurefire.rerunFailingTestsCount=0",
+      "-Dsurefire.reportsDirectory=OWNED/backend/target/a119-surefire-reports",
+      "test"
+    ],
+    "fixedEnvironment": {
+      "PATH": "JAVA_HOME/bin:/usr/bin:/bin",
+      "JAVA_HOME": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home",
+      "TMPDIR": "OWNED/tmp",
+      "LANG": "en_US.UTF-8",
+      "LC_ALL": "C",
+      "MAVEN_SKIP_RC": "true",
+      "MAVEN_OPTS": "-Xmx512m -Duser.home=OWNED/java-home",
+      "privateKeysOnly": [
+        "JDY_DB_URL",
+        "JDY_DB_USERNAME",
+        "JDY_DB_PASSWORD",
+        "JDY_REDIS_HOST",
+        "JDY_REDIS_PORT"
+      ]
+    },
+    "inheritance": "run_maven constructs a fresh env dictionary; no os.environ merge. MAVEN_ARGS/MAVEN_CONFIG/MAVEN_DEBUG_OPTS/JAVA_TOOL_OPTIONS/JDK_JAVA_OPTIONS/_JAVA_OPTIONS are not inherited. This conclusion is from source, not from reading ambient values.",
+    "rcAndSettings": "MAVEN_SKIP_RC is literal true, suppressing system and HOME mavenrc. Both Maven settings flags point to new owned offline settings; Java user.home points to owned/java-home. No user ~/.m2/settings.xml, settings-security.xml, RC or private credential files were read in this inspection.",
+    "mvnDirectory": "Frozen backend source intentionally contains .mvn/wrapper/maven-wrapper.properties. The copied backend/.mvn is the first ancestor discovered by Maven and must stay exact; do not reuse A151's blanket no-.mvn rule, which would reject Java106. Original entry rejects backend/.mvn/{maven.config,jvm.config,extensions.xml} and any pre-existing target. New entry should seal that exact allowed .mvn shape and recheck before launch; an explicit owned MAVEN_BASEDIR is a narrow additional binding if adopted.",
+    "remainingSafety": "Reverify copied input bytes and directory shape immediately before Maven launch. Never expand to arbitrary settings/profiles/repositories/options or interpret skipTests/compile pass as proof that the provider and fork actually ran."
+  },
+  "nativeCleanupContract": {
+    "provision": "Daemon ID before/after every Docker operation; pinned arm64/Linux PG+Redis images; free loopback ports; baseline IDs captured; CREATE_INTENT durable before allocations; exact owner label and created identities; internal network; owned generated password only after admission; pg systemIdentifier/databaseOid/currentUser and independent pg_controldata check; Redis DB0 empty.",
+    "normalCompletion": "Only Maven exit0 with verified closed child/group/log descriptors, then eight exact fresh Surefire XML suites/34 original methods all pass, permits native.cleanup. Exact DB ownership rechecked; exact containers stop/remove, then volumes/network; baseline equality, independent per-ID absence and ports closed; private credential files deleted only on matching dev/ino/uid/mode/size/SHA. Root acceptance receipt remains separate.",
+    "failureUnknown": "Original main intentionally has no destructive finally cleanup. Provisioning/test/report/cancellation/identity uncertainty retains resources/private evidence and consumed claim. New agent adaptation must not replace this with blanket cleanup or automatic rerun.",
+    "processOwnership": "PID=PGID and ps start identity checked before TERM/KILL; direct child must still be live and identical. Group empty and no stdout/stderr writer descriptors after wait. Unknown identity retains, no kill by process name.",
+    "oneUseClaim": "OWNED-approval created and fsynced claim before private allocation; survives every failure. Fresh run/claim only. No retry of a consumed claim."
+  },
+  "evidencePrivacy": {
+    "sourceLines": "run_maven363-407; main434-444; surefire_reports.py13-60",
+    "privateArtifacts": [
+      "generated private.env and postgres.private.env",
+      "a119-runtime.properties plus private offline settings/copy repository",
+      "maven.stdout.log and maven.stderr.log",
+      "Surefire TEST-*.xml and any captured system-out/system-err/properties",
+      "resource/child journals and raw validation stderr"
+    ],
+    "risk": "Surefire XML can carry system properties, paths and application system-out/system-err; raw logs may contain exception data or configuration. Treat the entire raw XML/log tree as private even when tests pass. Never send raw XML/logs/environment or properties to the model/public result.",
+    "existingSafeValidator": "Validator reads private XML locally, requires exact eight file names/suite identities and all original34 testcase names, unique counts, no failure/error/skipped, fresh mtime, size limits, regular nonsymlink/O_NOFOLLOW and no DOCTYPE/ENTITY/NUL. Its success stdout is only {suites:8,tests:34,failures:0,errors:0,skipped:0}.",
+    "minimumPublicProjection": "After strict validation, emit only runId/proposal+source digests, executor=codex, exact8 suite names, exact34 manifest method names with status=passed, aggregate counts, process-exit/closed-group proof and nonsecret exact cleanup summary. Per-case entries must be derived from the validated reports' matching case set, never inferred before validation. Exclude properties, classname alternatives, timestamps from raw logs, system-out/system-err, failure text and stack traces. Paths/SHA of sealed private reports may be recorded as provenance without copying contents.",
+    "publicFailure": "Publish fixed bounded phase/code and retained/one-use state only; do not include raw exception/command stdout/stderr. Validator diagnostics stay private; a failed validator cannot produce a success case summary."
+  },
+  "minimumRemainingPreflight": [
+    "Activate the next single Java106 package only after A151 closes; new run and exact Codex proposal/approval backed by the existing three exception authorization. No fabricated TTY/human READY.",
+    "Pin/copy the current immutable13 original sources and406 backend inputs,1392 repository entries,419 Maven/JDK files and5 native executable inputs. Preserve old compile evidence rather than rerunning unchanged compilation solely for confidence.",
+    "Seal the private copied Maven/settings/runtime-template and .mvn wrapper-only shape, explicit environment, exact eight-class selection and original34 method validator. Add only affected offline admission/cleanup/projection contracts in the new package.",
+    "Known plugin/provider/booter static graph presently has no proven missing coordinate. Before spending the actual one-use claim, review any new runtime-resolution input discovered by focused preflight; do not automatically fetch the four shaded coordinates, change plugin versions or run a full suite. A skipped-test command alone is not proof of provider execution.",
+    "At actual admission, perform bounded live exact-tool/daemon/image/port/identity preflight under the new package, then the one original34-method run with its existing resources. No real preflight was performed here.",
+    "Accept only after private strict XML validation, public34-case projection, exact child/process drain and exact resource cleanup; preserve first failure and do not retry automatically."
+  ],
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/java106-human.py",
+      "sha256": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab",
+      "bytes": 27652
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/surefire_reports.py",
+      "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c",
+      "bytes": 3810
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/inputs/CLOSURE.json",
+      "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+      "bytes": 1131229
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/inputs/EXTERNAL.json",
+      "sha256": "d5ab4835cc7fffddb7f2f694d62b5b2d7c13b06218723e49f0b3cbd56710b144",
+      "bytes": 548834
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/inputs/NATIVE-TOOLS.json",
+      "sha256": "245d39ba1308f76a6deb9b6c8c03662c3be6a83ee9c896cff4762c054790ce2c",
+      "bytes": 1274
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+      "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883",
+      "bytes": 50399
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-takeover-20261018-1424/REAL-EXECUTION-REQUIREMENTS.md",
+      "sha256": "1d4cfe5041384c1c5f9f33953279fabfd2eedbe969098585b6c3fdd9a2f41820",
+      "bytes": 16426
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/a119-runtime.properties.template",
+      "sha256": "eb6a9570539cadbef51cdf2ef53ae81b18840eced500120c63618515859fda4b",
+      "bytes": 482
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.jar",
+      "sha256": "5fea3d2f0ad1d790717d66aa31d995c22ca528612316f8380d67c40367af3464",
+      "bytes": 46778
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.pom",
+      "sha256": "a9fe60995e2bf4146e3bdd4e4a12737bdafd23cffa52626af57e2162cb077ee1",
+      "bytes": 4874
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/surefire/surefire/3.5.6/surefire-3.5.6.pom",
+      "sha256": "419678335ab6c41d3eee332ade9bf1274c284b226c3b4d8ac1aa407961561ce7",
+      "bytes": 19204
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/surefire/surefire-shared-utils/3.5.6/surefire-shared-utils-3.5.6.jar",
+      "sha256": "b21563bce49411d872bd48a402af06dfc07670464bfdaa2ef7918f216c42758a",
+      "bytes": 2996047
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/surefire/surefire-shared-utils/3.5.6/surefire-shared-utils-3.5.6.pom",
+      "sha256": "0f5d83342185ba129aa9137bcd776fa9d859caa29ae199241effbbe515341335",
+      "bytes": 3955
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.jar",
+      "sha256": "ed116a2be618e0d4f69b0d463a1f45e4a8561a17300722c662c3e746931a6553",
+      "bytes": 35469
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.pom",
+      "sha256": "812c61d340a31b191df5ff6d38dde5ad2c4976dd1499e712c32ea1cdd4979130",
+      "bytes": 5168
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/surefire/surefire-booter/3.5.6/surefire-booter-3.5.6.jar",
+      "sha256": "5b1c75591b42467926b22ba0e80e2e68cb4779024097694f34a53321ba5acf9d",
+      "bytes": 123109
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/maven-parent/47/maven-parent-47.pom",
+      "sha256": "82d0112ba1907ff5fd13a2485829c97df66c6a81e075359a561a422f7d1582d3",
+      "bytes": 53612
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/boot/spring-boot-dependencies/3.5.15/spring-boot-dependencies-3.5.15.pom",
+      "sha256": "d7f254355a0e725a89691a21634d99980deec5b97d2faffa67664c8efe18e6ba",
+      "bytes": 97349
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/junit/junit-bom/5.12.2/junit-bom-5.12.2.pom",
+      "sha256": "cef80fec86454f6806bfb0df24669b5c6f32e2cb728539ea859f47dfdc9bbc17",
+      "bytes": 5649
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+      "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507",
+      "bytes": 41840
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+      "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+      "bytes": 16625
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+      "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd",
+      "bytes": 26602
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+      "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900",
+      "bytes": 36257
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+      "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681",
+      "bytes": 30350
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+      "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e",
+      "bytes": 90293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+      "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+      "bytes": 42605
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+      "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d",
+      "bytes": 36413
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/pom.xml",
+      "sha256": "2f29deac3050233c7c057cbcb5dfbfa755e82cc61954fbe14216a506ee4ea627",
+      "bytes": 4599
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/mvnw",
+      "sha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02",
+      "bytes": 11790
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/.mvn/wrapper/maven-wrapper.properties",
+      "sha256": "488e1b3f2e641779d4636abf9390845f901e64607261bc3c0b0bfe4fe96e6706",
+      "bytes": 168
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/testsupport/IsolatedAdminFixture.java",
+      "sha256": "1d273d65664b00df0ff5248b97cd54e226eaa2907f45be85f548f519bab4a34e",
+      "bytes": 2303
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+      "bytes": 46531
+    }
+  ],
+  "status": "READ_ONLY_REPORT_COMPLETE_STOPPED"
+}
+

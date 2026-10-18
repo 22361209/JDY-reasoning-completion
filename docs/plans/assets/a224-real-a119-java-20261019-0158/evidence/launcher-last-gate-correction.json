@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-B",
+    "-S",
+    "tools/a224-real-a119-java106/tests/test_codex_launcher.py",
+    "Contracts.test_source_drift_at_last_gate_never_spawns_or_signals"
+  ],
+  "elapsedSeconds": 0.05470991134643555,
+  "exitCode": 0,
+  "testOnlyCorrection": "Initial passing fixture lacked five required private env keys and hit earlier environment guard. Corrected fixture now reaches mocked last launch gate and asserts gate invoked, no spawn/signal. Production unchanged; only this affected test rerun.",
+  "distinctLauncherContracts": 17
+}

@@ -1,0 +1,30 @@
+{
+  "createdAt": "2026-10-18T18:03:51.402317+00:00",
+  "phase": "preflight",
+  "sourceFilesVerified": 6343,
+  "sourceFilesChanged": [],
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "containersBefore": {
+    "count": 8,
+    "preserved": true
+  },
+  "volumesBefore": {
+    "count": 11,
+    "preserved": true
+  },
+  "networksBefore": {
+    "count": 6,
+    "preserved": true
+  },
+  "fixedPortsFree": {
+    "54278": true,
+    "63278": true
+  },
+  "privateRunAbsent": true,
+  "privateCredentialsAbsent": true,
+  "privateArtifactDirectoryRetained": false,
+  "declaredPinsVerified": 2234,
+  "declaredPinsChanged": [],
+  "pass": true
+}

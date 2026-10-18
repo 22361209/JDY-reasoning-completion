@@ -1,0 +1,27 @@
+{
+  "createdAt": "2026-10-18T18:03:52.284770+00:00",
+  "daemonMatched": true,
+  "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+  "images": [
+    {
+      "label": "postgres:16",
+      "id": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "os": "linux",
+      "architecture": "arm64"
+    },
+    {
+      "label": "redis:7",
+      "id": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "os": "linux",
+      "architecture": "arm64"
+    },
+    {
+      "label": "eclipse-temurin:21-jre",
+      "id": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+      "os": "linux",
+      "architecture": "arm64"
+    }
+  ],
+  "readOnly": true,
+  "pass": true
+}

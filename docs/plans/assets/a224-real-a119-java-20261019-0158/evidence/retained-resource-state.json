@@ -1,0 +1,36 @@
+{
+  "createdAt": "2026-10-18T18:11:15.156942+00:00",
+  "originalFilesVerified": 6343,
+  "originalFilesChanged": [],
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "cleanupAccepted": false,
+  "retainedForDiagnosis": true,
+  "containersBefore": {
+    "originalPreserved": true,
+    "actualCount": 10,
+    "added": [
+      "9cbf8797c3a0 a119-ce81d7bc90e54ab387bb1dfa79ffeb67-pg running",
+      "e0368164a4de a119-ce81d7bc90e54ab387bb1dfa79ffeb67-redis running"
+    ],
+    "allAddedNamedThisRun": true
+  },
+  "volumesBefore": {
+    "originalPreserved": true,
+    "actualCount": 13,
+    "added": [
+      "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-pg",
+      "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-redis"
+    ],
+    "allAddedNamedThisRun": true
+  },
+  "networksBefore": {
+    "originalPreserved": true,
+    "actualCount": 7,
+    "added": [
+      "9f8bd4bdb123 a119-ce81d7bc90e54ab387bb1dfa79ffeb67-net"
+    ],
+    "allAddedNamedThisRun": true
+  },
+  "originalEnvironmentPreserved": true
+}

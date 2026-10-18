@@ -1,0 +1,13 @@
+{
+  "status": "REFUSED_OR_RETAINED",
+  "runId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "phase": "maven_execution",
+  "code": "JAVA106_PHASE_FAILED_RETAIN",
+  "automaticRerun": false,
+  "retained": {
+    "oneUseClaimPresent": true,
+    "privateRunPresent": true
+  },
+  "nativeCleanup": "not_inferred_from_failure",
+  "originalWholeAccepted": false
+}

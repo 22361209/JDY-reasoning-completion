@@ -1,0 +1,16 @@
+{
+  "createdAt": "2026-10-18T18:15:01.632228+00:00",
+  "checks": [
+    {
+      "host": "127.0.0.1",
+      "port": 54278,
+      "tcpConnectCode": 61
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 63278,
+      "tcpConnectCode": 61
+    }
+  ],
+  "credentialOrApplicationCommandsSent": false
+}

@@ -1,0 +1,10 @@
+test_added_markers_and_fixed_endpoints_only (__main__._fake_contracts.<locals>.NewContracts.test_added_markers_and_fixed_endpoints_only) ... ok
+test_default_and_custom_fixed_metadata_never_read_xml (__main__._fake_contracts.<locals>.NewContracts.test_default_and_custom_fixed_metadata_never_read_xml) ... ok
+test_default_metadata_symlink_or_nonprivate_file_refuses (__main__._fake_contracts.<locals>.NewContracts.test_default_metadata_symlink_or_nonprivate_file_refuses) ... ok
+test_only_anchored_numeric_summary_not_method_execution_proof (__main__._fake_contracts.<locals>.NewContracts.test_only_anchored_numeric_summary_not_method_execution_proof) ... ok
+test_unknown_endpoint_numbers_do_not_escape_or_match_substrings (__main__._fake_contracts.<locals>.NewContracts.test_unknown_endpoint_numbers_do_not_escape_or_match_substrings) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.023s
+
+OK

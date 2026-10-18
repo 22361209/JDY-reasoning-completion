@@ -1,0 +1,89 @@
+{
+  "schema": "A224_REAL_RUNTIME_FAILED_RETAINED_V1",
+  "ordinal": 106,
+  "task": "A119_JAVA",
+  "reviewer": "root",
+  "accepted": false,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "outcome": "FAILED_RETAINED_FOR_DEPENDENCY_RECOVERY",
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "runId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "completedAt": "2026-10-18T18:24:59.278309+00:00",
+  "baseCommit": "d4f66a3025ee7c122a2c3c4a15869d4100830bdb",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/SOURCE-FREEZE.json",
+    "sha256": "af298165509e50eb59fbc353fd8a6fe117c30c141f3c64ed02f3cbe942efe27f",
+    "size": 692512
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/PROPOSAL.json",
+    "sha256": "5054349c1c8809898027d976163d2bc33dfdde252446dab177942c16f3a952dc",
+    "size": 4337
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/APPROVAL.json",
+    "sha256": "a43b7e3fc3e19b8ee100a1a7cb7be2acf9508038d6e3c4241016c8d5e4340c26",
+    "size": 1734
+  },
+  "actualExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/actual-execution.json",
+    "sha256": "c7fb6534a9d8430565157fcc937ffe2a3fe8699cc7a8976171b609cd3e11c1d2",
+    "size": 817
+  },
+  "exitProjection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/maven-exit-public-v2.json",
+    "sha256": "a6172ddecfd372eccc728915282fd276fe561dc326b8ab3c2a3cb661b94295e8",
+    "size": 922
+  },
+  "diagnosticProjection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/maven-failure-diagnostic-v2.json",
+    "sha256": "5ee1d74527e9aadbfaafeac93a4c8aa4f2d04d00ab6068b80e3d343c303e7519",
+    "size": 13735
+  },
+  "resourceState": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/retained-resource-state.json",
+    "sha256": "3c0b19579ca7d7d703974896d1cb89be35d9c7ba44cd252881e52b5a67234f2f",
+    "size": 1002
+  },
+  "hostProbe": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/owned-host-tcp-probe.json",
+    "sha256": "0f937183e8ec3fcb6d0940f15dbafb6b1deea7bd8e5dc481ee102cc8327f873c",
+    "size": 296
+  },
+  "portMapping": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/owned-port-mapping.json",
+    "sha256": "9dacfb23758fb6b6bea06409c2bd7bc4f8e86aabb1d022a64dd2ec5d97c51352",
+    "size": 1690
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/CODE-REVIEW.json",
+    "sha256": "f9421994947b4abf8e5abbdbea5a7a4dbedb2e2b2f3cd5d3c2fd9f8f22686bce",
+    "size": 8310
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/ACTUAL-REVIEW.json",
+    "sha256": "dbb02e7e27ffa71d3ccd553f24a284cff1fdeae5a03b2777d8e494d81585999e",
+    "size": 12374
+  },
+  "actualRunCount": 1,
+  "automaticRetry": false,
+  "fullRuns": 0,
+  "originalBusinessSourcesModified": false,
+  "retainedResources": {
+    "containers": 2,
+    "volumes": 2,
+    "internalNetworks": 1
+  },
+  "privateFailureArtifactsRetained": true,
+  "rawPrivateContentExported": false,
+  "a153EligibleReceipt": false,
+  "a224Closed": false,
+  "limits": [
+    "Maven summary counts are a diagnostic projection, not strict XML validation or business acceptance.",
+    "all34Executed=false is the launcher fixed unverified field, not proof that zero methods were attempted.",
+    "Current resource names and labels are not sufficient takeover or deletion authority; journal and current identity must be checked privately in a separate package.",
+    "Old in-memory cleanup baseline and private creation pins were not persisted; any future takeover must explicitly establish and describe its new baseline."
+  ]
+}

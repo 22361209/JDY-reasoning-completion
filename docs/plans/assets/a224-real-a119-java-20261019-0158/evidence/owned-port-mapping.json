@@ -1,0 +1,56 @@
+{
+  "createdAt": "2026-10-18T18:15:33.811021+00:00",
+  "containers": [
+    {
+      "id": "9cbf8797c3a02544f72ebd6bf9a0c2f79d83fd67fafb935fed1d140fbfa9336b",
+      "name": "/a119-ce81d7bc90e54ab387bb1dfa79ffeb67-pg",
+      "status": "running",
+      "startedAt": "2026-10-18T18:05:36.733057505Z",
+      "networkMode": "9f8bd4bdb1238195441309946b76cbb977c18a80e98c742d4ac86e3036a8a7ab",
+      "requestedPortBindings": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "54278"
+          }
+        ]
+      },
+      "actualPorts": {
+        "5432/tcp": []
+      },
+      "owner": "ce81d7bc90e54ab387bb1dfa79ffeb67"
+    },
+    {
+      "id": "e0368164a4de7c0618bcab6a64cc4b249d83e168baf15fe510db825e6968f9f5",
+      "name": "/a119-ce81d7bc90e54ab387bb1dfa79ffeb67-redis",
+      "status": "running",
+      "startedAt": "2026-10-18T18:05:40.070965674Z",
+      "networkMode": "9f8bd4bdb1238195441309946b76cbb977c18a80e98c742d4ac86e3036a8a7ab",
+      "requestedPortBindings": {
+        "6379/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "63278"
+          }
+        ]
+      },
+      "actualPorts": {
+        "6379/tcp": []
+      },
+      "owner": "ce81d7bc90e54ab387bb1dfa79ffeb67"
+    }
+  ],
+  "network": {
+    "id": "9f8bd4bdb1238195441309946b76cbb977c18a80e98c742d4ac86e3036a8a7ab",
+    "name": "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-net",
+    "internal": true,
+    "options": {
+      "com.docker.network.enable_ipv4": "true",
+      "com.docker.network.enable_ipv6": "false"
+    },
+    "driver": "bridge",
+    "owner": "ce81d7bc90e54ab387bb1dfa79ffeb67"
+  },
+  "privateEnvironmentInspected": false,
+  "readOnly": true
+}

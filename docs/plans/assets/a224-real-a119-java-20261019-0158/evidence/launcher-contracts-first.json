@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-B",
+    "-S",
+    "tools/a224-real-a119-java106/tests/test_codex_launcher.py"
+  ],
+  "startedAt": "2026-10-18T18:02:18.952403+00:00",
+  "elapsedSeconds": 0.10856509208679199,
+  "exitCode": 0,
+  "realResources": false,
+  "actualBusinessExecuted": false
+}

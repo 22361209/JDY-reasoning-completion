@@ -1,0 +1,477 @@
+{
+  "schema": "a224.java106.recovery-readiness.v1",
+  "createdAt": "2026-10-18T18:27:05.851411+00:00",
+  "mode": "READ_ONLY_STATIC_PREPARATION_NOT_ACTIVATION",
+  "failedRunId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "scope": {
+    "ordinal": 106,
+    "task": "A119_JAVA",
+    "originalSuites": 8,
+    "originalMethods": 34,
+    "onlyWrittenFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/next-java106-recovery-readiness.json",
+    "sourceEdited": false,
+    "testsExecuted": false,
+    "mavenExecuted": false,
+    "containerCommandsExecuted": false,
+    "resourcesMutated": false,
+    "privateRunRead": false,
+    "privateLogsXmlEnvJournalRead": false,
+    "downloadsPerformed": false
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+      "sha256": "05b96079a7e76f6b752889adb87de71edc4a82dfd40b6c1c88436a9b0026906d",
+      "bytes": 33531
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/pom.xml",
+      "sha256": "2f29deac3050233c7c057cbcb5dfbfa755e82cc61954fbe14216a506ee4ea627",
+      "bytes": 4599
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/a119-runtime.properties.template",
+      "sha256": "eb6a9570539cadbef51cdf2ef53ae81b18840eced500120c63618515859fda4b",
+      "bytes": 482
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/resources/application.properties",
+      "sha256": "bfc4688be0b2a926779160cee15916c55d5433d86e4b6b78ce273b919a843fc7",
+      "bytes": 276
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+      "sha256": "2f2389c2a78c69cd4e9d0a38476ee39e61aef93148c4f27d8c140cfa4b42589a",
+      "bytes": 2986
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.jar",
+      "sha256": "5fea3d2f0ad1d790717d66aa31d995c22ca528612316f8380d67c40367af3464",
+      "bytes": 46778
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/boot/spring-boot-starter-parent/3.5.15/spring-boot-starter-parent-3.5.15.pom",
+      "sha256": "b7ad5f27a85f82c1e48d569805694442e1ec954b76f744ec389e04f42033ef24",
+      "bytes": 13303
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/inputs/CLOSURE.json",
+      "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+      "bytes": 1131229
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/inputs/EXTERNAL.json",
+      "sha256": "d5ab4835cc7fffddb7f2f694d62b5b2d7c13b06218723e49f0b3cbd56710b144",
+      "bytes": 548834
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/inputs/NATIVE-TOOLS.json",
+      "sha256": "245d39ba1308f76a6deb9b6c8c03662c3be6a83ee9c896cff4762c054790ce2c",
+      "bytes": 1274
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/public_projection.py",
+      "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+      "bytes": 7250
+    }
+  ],
+  "testSourcePinsAndAnnotations": [
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+        "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507",
+        "bytes": 41840
+      },
+      "springBootTestLines": [
+        32
+      ],
+      "explicitExecutorLines": []
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+        "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd",
+        "bytes": 26602
+      },
+      "springBootTestLines": [
+        39
+      ],
+      "explicitExecutorLines": []
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+        "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+        "bytes": 16625
+      },
+      "springBootTestLines": [
+        34
+      ],
+      "explicitExecutorLines": []
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+        "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+        "bytes": 42605
+      },
+      "springBootTestLines": [
+        46
+      ],
+      "explicitExecutorLines": [
+        635,
+        680,
+        722,
+        757
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+        "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e",
+        "bytes": 90293
+      },
+      "springBootTestLines": [
+        53
+      ],
+      "explicitExecutorLines": [
+        1140,
+        1195
+      ]
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+        "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681",
+        "bytes": 30350
+      },
+      "springBootTestLines": [
+        41
+      ],
+      "explicitExecutorLines": []
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+        "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d",
+        "bytes": 36413
+      },
+      "springBootTestLines": [
+        42
+      ],
+      "explicitExecutorLines": []
+    },
+    {
+      "source": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+        "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900",
+        "bytes": 36257
+      },
+      "springBootTestLines": [
+        41
+      ],
+      "explicitExecutorLines": []
+    }
+  ],
+  "surefirePluginDescriptorPin": {
+    "archive": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.jar",
+    "member": "META-INF/maven/plugin.xml",
+    "sha256": "958578aebc512919a8a31dd834737107e594033edd3dc6cfef933f75297840ea",
+    "bytes": 72173
+  },
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/maven-exit-public-v2.json",
+      "sha256": "a6172ddecfd372eccc728915282fd276fe561dc326b8ab3c2a3cb661b94295e8",
+      "bytes": 922
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/maven-failure-diagnostic.json",
+      "sha256": "18c0237e8ab5cf60efe377058c1c792ed8f51903cb6b27d49fb4b5f1fc17d44d",
+      "bytes": 9507
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/retained-resource-state.json",
+      "sha256": "3c0b19579ca7d7d703974896d1cb89be35d9c7ba44cd252881e52b5a67234f2f",
+      "bytes": 1002
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/preflight-protection.json",
+      "sha256": "ce3984ef478b8f01a45c09ed09e707e78921685ed23e6616db8b7573404ea807",
+      "bytes": 652
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/live-native-preflight.json",
+      "sha256": "6ad1ac76a79bb6668a8e6380bb36afb87a3c7968f922ec11989b5a70c22ec5d7",
+      "bytes": 737
+    }
+  ],
+  "knownFailureState": {
+    "provenance": "Root-provided observations and already-public safe projections, not a new runtime inspection by this agent.",
+    "maven": {
+      "exitCode": 1,
+      "signal": null,
+      "childWaitCompleted": true,
+      "processGroupEmpty": true,
+      "outputDescriptorsClosed": true,
+      "originalBatchInvoked": true,
+      "all34Executed": false,
+      "cancelledOrTimedOut": false,
+      "reportedChildSeconds": 10.237,
+      "reportedLauncherSeconds": 75.576536
+    },
+    "diagnosticInterpretation": "Build/plugin/test/provider/connection markers and mentioned class names do not establish a missing dependency or successful execution of any of the 34 methods. Compiled classes are present. No XML was found in the custom a119-surefire-reports directory; that is not the configured default report directory.",
+    "resources": {
+      "baselineCounts": {
+        "containers": 8,
+        "volumes": 11,
+        "networks": 6
+      },
+      "retainedOwnedDelta": {
+        "containers": 2,
+        "volumes": 2,
+        "networks": 1
+      },
+      "original6343SourceFilesAndHeadStatusPreserved": true,
+      "cleanupAccepted": false,
+      "environmentEndedClaimPermitted": false
+    },
+    "networkObservation": "Root confirmed requested HostConfig loopback bindings 54278/63278, empty actual NetworkSettings.Ports, refused host TCP, and successful container-internal readiness.",
+    "oneRunBudget": "Original actual 1/1 is consumed. Any next real Maven attempt requires a new independent package and admission; no automatic retry or reuse of the old claim."
+  },
+  "reportsDirectory": {
+    "status": "DEFINITE_STATIC_BINDING_DEFECT",
+    "launcherReferences": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 402,
+        "endLine": 407
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 514,
+        "endLine": 522
+      }
+    ],
+    "pomReference": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/pom.xml",
+      "startLine": 141,
+      "endLine": 149
+    },
+    "descriptor": "test goal reportsDirectory has default ${project.build.directory}/surefire-reports and no user-property expression. The literal -Dsurefire.reportsDirectory does not configure this plugin parameter in the frozen 3.5.6 descriptor.",
+    "actualDefaultRelativePath": "backend/target/surefire-reports",
+    "failedRunDefaultPathForFuturePrivateHelperOnly": "/private/tmp/a119-agent.ce81d7bc90e54ab387bb1dfa79ffeb67/backend/target/surefire-reports",
+    "unconfiguredCustomRelativePath": "backend/target/a119-surefire-reports",
+    "minimumNextPackageChange": "Remove the ineffective -Dsurefire.reportsDirectory argument and point validated_projection at the plugin default target/surefire-reports. Preserve frozen business POM, original test methods, strict validator, report-private permissions and freshness/source checks.",
+    "oldEvidenceRule": "A new fixed private diagnostic may enumerate/hash/classify default reports, but must not copy raw XML/properties/system output into public evidence or alter old files. Their current presence/content was not inspected here.",
+    "officialSource": "https://maven.apache.org/surefire-archives/surefire-3.5.6/maven-surefire-plugin/test-mojo.html"
+  },
+  "fiveEnvironmentVariables": {
+    "status": "STATIC_EXPECTED_CHAIN_INTACT_ACTUAL_EFFECTIVE_VALUES_NOT_OBSERVED",
+    "mapping": [
+      {
+        "name": "JDY_DB_URL",
+        "property": "spring.datasource.url",
+        "templateLine": 2
+      },
+      {
+        "name": "JDY_DB_USERNAME",
+        "property": "spring.datasource.username",
+        "templateLine": 3
+      },
+      {
+        "name": "JDY_DB_PASSWORD",
+        "property": "spring.datasource.password",
+        "templateLine": 4
+      },
+      {
+        "name": "JDY_REDIS_HOST",
+        "property": "spring.data.redis.host",
+        "templateLine": 7
+      },
+      {
+        "name": "JDY_REDIS_PORT",
+        "property": "spring.data.redis.port",
+        "templateLine": 8
+      }
+    ],
+    "references": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 282,
+        "endLine": 287
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 403,
+        "endLine": 420
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 423,
+        "endLine": 434
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/a119-runtime.properties.template",
+        "startLine": 1,
+        "endLine": 12
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/pom.xml",
+        "startLine": 141,
+        "endLine": 149
+      }
+    ],
+    "chain": "provision returns exactly five generated private fields; maven_environment validates exact names/endpoints and adds them to a fresh explicit child environment; -Dspring.config.location points to the pinned private copy of the public template; Surefire defaults promote CLI user properties and inherit Maven process environment. The POM sets only spring.autoconfigure.exclude and does not overwrite config location or these five variables.",
+    "testAnnotations": "All eight classes use bare @SpringBootTest. Static inspection found no test property source, dynamic property source, active profile or programmatic System property override of these endpoints. No backend/src/test/resources directory exists in the frozen input.",
+    "poisonFallback": {
+      "reference": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/resources/application.properties",
+        "startLine": 1,
+        "endLine": 7
+      },
+      "meaning": "The public compile-only application properties deliberately use loopback port 9. If the explicit config location were lost, fallback would fail. This is a diagnostic discriminator, not evidence that it was lost in the failed run."
+    },
+    "tenantDatasourceReference": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+      "startLine": 22,
+      "endLine": 62
+    },
+    "tenantDatasourceMeaning": "Tenant datasource creation reuses configured username/password and JDBC host/port while replacing the database component; a working protocol transport must support all original tenant database connections.",
+    "freshEnvironmentPreserved": "MAVEN_SKIP_RC=true; explicit MAVEN_BASEDIR, private settings/local repository/user.home and wrapper-only .mvn checks remain. No inherited Maven/Java option variables or user settings should be introduced.",
+    "nextCheck": "If further diagnosis is needed, a fixed private helper may project only whitelisted property-presence and endpoint-match booleans; never return secret values or raw Surefire properties.",
+    "officialSource": "https://maven.apache.org/surefire-archives/surefire-3.5.6/maven-surefire-plugin/test-mojo.html"
+  },
+  "internalNetworkPublishing": {
+    "references": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 193,
+        "endLine": 203
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 275,
+        "endLine": 278
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 289,
+        "endLine": 318
+      }
+    ],
+    "staticGap": "Resource identity records requested HostConfig.PortBindings; readiness is checked inside each container. Neither establishes that the Mac host can reach a live published listener. The original launcher has no host reachability gate before Maven.",
+    "mechanismEvidence": "Moby libnetwork endpoint join source guards ProgramExternalConnectivity with !n.internal; Moby maintainers describe internal-network published-port inaccessibility as intentional. This supports the observed requested-versus-actual port mismatch. These public historical/master sources do not attest the exact installed daemon binary.",
+    "macBoundary": "Docker Desktop bridge container addresses reside behind its VM; replacing host JDBC/Redis endpoints with container IPs is not a demonstrated host transport.",
+    "officialSources": [
+      "https://github.com/moby/libnetwork/blob/master/endpoint.go",
+      "https://github.com/moby/moby/issues/36174",
+      "https://docs.docker.com/desktop/features/networking/networking-how-tos/"
+    ],
+    "preserve": "Keep the owned internal network, original images/authentication and approved host loopback ports; no global daemon change, host networking, disabling isolation, extra container or extra network is proposed."
+  },
+  "relayCandidate": {
+    "status": "DESIGN_CANDIDATE_ONLY_NOT_IMPLEMENTED_NOT_EMPIRICALLY_VERIFIED",
+    "preferredControlPlane": "Local bounded Python byte relay through the already-authorized Docker Unix socket. Exact owned PG container: Engine exec/create -> exec/start with TTY=false and hijacked attached binary streams -> exec/inspect using retained ExecID. Fixed Bash relay targets only identity-bound PG bridge IP:5432 or identity-bound Redis bridge IP:6379.",
+    "whyComparedWithCLI": "ExecID and inspect provide an explicit remote exec status to pair with local socket/descriptor drain. Killing or observing exit of the docker exec CLI alone does not prove remote Bash/cat termination.",
+    "binaryContract": "Demultiplex Engine stdout/stderr framing. Only stdout payload is database protocol; stderr is drained into a bounded non-exported sink or discarded without mixing or logging payload. No TTY, token export, credential argument or protocol recording. Do not treat an arbitrary HTTP 200, truncated frame, local EOF or client disconnect as remote success.",
+    "closeCandidate": "A fixed shell owns both cat children, uses wait -n and kills/waits the peer with traps for abnormal termination. Host input EOF/half-close, remote stream drain, both child waits and exec/inspect Running=false with accepted exit status are separate required proof steps. The exact normal EOF/half-close/ExitCode=0 behavior must be demonstrated offline and then under the next package preflight; it is not assumed from API availability.",
+    "unknownPolicy": "Timeout, cancellation, frame truncation, lost Engine connection, unknown ExecID outcome, failed inspect, remote child not proven closed, or uncertain local descriptor drain are sticky unknown. Retain owned resources; do not infer remote closure from host timeout or perform broad cleanup.",
+    "identityPolicy": "Bind Docker daemon identity, exact full PG/Redis container IDs/images/start identities and owned network endpoints before admission and recheck at use/close. The relay route allowlist must contain only the two fixed approved host ports and exact proven target IP/port pairs; no generic proxy or shell command parameter.",
+    "bashReadiness": "Current public image evidence proves only fixed image ID/linux/arm64. The official bookworm Dockerfile and Bash entrypoint suggest availability but do not prove this exact digest has Bash 5, cat, wait -n or /dev/tcp support. A future fixed read-only container probe must project only version/capability/path/identity booleans; do not install packages or print environment.",
+    "authenticationRisk": "Forwarding PG to its container loopback can match initdb localhost trust rules even if the client supplies a password. Prefer the identity-bound PG bridge IP and privately verify effective first-match pg_hba authentication remains password-based; no raw hba or credentials leave the helper. Bridge IP choice alone is not proof. Redis retains its original configured security/isolation; this report proposes no authentication change.",
+    "poolCapacity": {
+      "platformMaximum": 10,
+      "tenantMaximumPerDatabaseSchemaPool": 8,
+      "proposedTwelveConnectionLimitProvenSufficient": false,
+      "rootCandidateMaximumConcurrentConnections": 128,
+      "requiredBeforeAdoption": "Derive a bounded concurrent limit from original simultaneously live pools plus Redis/control connections, and separately bound cumulative accepted connections/time/bytes. A <=128 candidate is an upper budget proposal, not evidence of sufficiency. Queue/rejection behavior must not silently alter original business assertions. Do not shrink pools or change the original tests to fit relay capacity.",
+      "references": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/a119-runtime.properties.template",
+          "startLine": 5,
+          "endLine": 8
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+          "startLine": 16,
+          "endLine": 42
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+          "startLine": 73,
+          "endLine": 75
+        }
+      ]
+    },
+    "alternativesAssessment": "psql and redis-cli are command clients, not transparent JDBC/Redis protocol transports. Direct host-to-container bridge IP is not established on this Mac. A sidecar or containerized Maven would add resource/toolchain scope. No simpler existing authorized transport has been demonstrated; Engine-exec relay remains a candidate requiring its own bounded implementation and proof.",
+    "officialSources": [
+      "https://docs.docker.com/reference/api/engine/version/v1.45/#tag/Exec",
+      "https://docs.docker.com/reference/cli/docker/container/exec/",
+      "https://github.com/docker-library/postgres/blob/master/16/bookworm/Dockerfile",
+      "https://github.com/docker-library/postgres/blob/master/docker-entrypoint.sh",
+      "https://www.postgresql.org/docs/16/app-initdb.html",
+      "https://www.postgresql.org/docs/16/auth-pg-hba-conf.html"
+    ]
+  },
+  "retainedResourceRecovery": {
+    "journalSourceOnlyInspected": true,
+    "references": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 239,
+        "endLine": 252
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 275,
+        "endLine": 287
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 308,
+        "endLine": 328
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "startLine": 331,
+        "endLine": 372
+      }
+    ],
+    "persistedShape": "CREATE_INTENT holds resource kind and argument hash; CREATED holds exact resource identity; STARTED holds updated started identity; DATABASE_BOUND holds systemIdentifier/databaseOid/database/currentUser and Redis size. Full provision would produce 13 numbered records for five resources, two starts and database binding. This is a source-derived expectation, not a read of the retained private journal.",
+    "missingHistoricalProof": "Native.baseline resource-ID sets and Native.private_pins file identities exist only in memory and are not journal-persisted. Public baseline counts cannot recreate exact historical baseline IDs, and current credential file hashes cannot be described as their original identities.",
+    "adoptionRule": "Prefer a new independent package read-only state reconciliation before choosing resume or rebuild. A fixed private helper can validate the original exclusive journals/resource identities/database proof and establish a newly labeled adoption snapshot. It cannot fabricate absent original baseline/private-pin continuity.",
+    "minimumStateChecks": [
+      "Exact daemon/resources/labels/images/mounts/network/endpoints and foreign inventory unchanged; no unrelated or new client activity.",
+      "Database system identifier, OID, role, databases/schemas/relations/extensions/Flyway tables, active sessions and prepared transactions; Redis key count. No secrets or row payloads in public output.",
+      "The launcher creates pgcrypto before Maven. Current absence of business/Flyway objects would show current state only, not prove they were never touched historically.",
+      "Fresh source/cache/target/settings/runtime/log/report roots for any new admitted attempt; original failure artifacts and old private target/cache remain unchanged. Verify original frozen input bytes and selected new pins independently.",
+      "Explicit new ownership/adoption and exact cleanup proof must replace missing in-memory state honestly; unknown state retains resources. No mechanical rebuild or broad cleanup."
+    ],
+    "nextActualRunGate": "New one-use package only after static fixes and current retained-state checks decide adoption versus rebuild. Strict original 8-suite/34-method validator and approved fixture exceptions remain unchanged."
+  },
+  "conclusions": [
+    "The custom report directory is a proven launcher binding defect; use Surefire default target/surefire-reports in a later package.",
+    "Static five-variable/property wiring is intact; no evidence supports blaming POM systemPropertyVariables for dropping host JDBC configuration.",
+    "Internal-only networking plus absent actual published mappings explains why container readiness cannot establish host connectivity; no actual transport fix was performed.",
+    "A bridge-IP Engine-exec relay with ExecID closure proof is a conditional candidate. Bash capability, authentication, binary framing, capacity, half-close and timeout remote termination remain to be verified.",
+    "Maven is closed according to public evidence, but resources remain retained. Original failure is preserved; no new task activation or retry occurred."
+  ],
+  "officialPrimarySources": {
+    "surefire356": "https://maven.apache.org/surefire-archives/surefire-3.5.6/maven-surefire-plugin/test-mojo.html",
+    "mobyInternalIssue": "https://github.com/moby/moby/issues/36174",
+    "mobyExternalConnectivitySource": "https://github.com/moby/libnetwork/blob/master/endpoint.go",
+    "dockerDesktopNetworking": "https://docs.docker.com/desktop/features/networking/networking-how-tos/",
+    "dockerExec": "https://docs.docker.com/reference/cli/docker/container/exec/",
+    "dockerExecAPI": "https://docs.docker.com/reference/api/engine/version/v1.45/#tag/Exec",
+    "postgresImageSource": "https://github.com/docker-library/postgres/blob/master/16/bookworm/Dockerfile",
+    "postgresEntrypoint": "https://github.com/docker-library/postgres/blob/master/docker-entrypoint.sh",
+    "postgresInitdb": "https://www.postgresql.org/docs/16/app-initdb.html",
+    "postgresHba": "https://www.postgresql.org/docs/16/auth-pg-hba-conf.html"
+  }
+}

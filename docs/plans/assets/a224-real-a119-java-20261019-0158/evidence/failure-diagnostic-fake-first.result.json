@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/evidence/test_project_java_failure.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.213379,
+  "fakeOnly": true,
+  "actualModeExecuted": false,
+  "actualLogReads": 0
+}

@@ -1,0 +1,29 @@
+{
+  "createdAt": "2026-10-18T18:08:23.009937+00:00",
+  "kind": "FIXED_NONSECRET_EXIT_METADATA_ONLY",
+  "runId": "ce81d7bc90e54ab387bb1dfa79ffeb67",
+  "rawLogsOrCredentialsRead": false,
+  "exitReceiptPresent": true,
+  "exit": {
+    "exitCode": 1,
+    "signal": null,
+    "startedNs": 1792346798872558000,
+    "endedNs": 1792346809109816000,
+    "childWaitCompleted": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "originalBatchInvoked": true,
+    "all34Executed": false,
+    "cancelledOrTimedOut": false
+  },
+  "exitReceiptPin": {
+    "path": "/private/tmp/a119-agent.ce81d7bc90e54ab387bb1dfa79ffeb67/exit.json",
+    "sha256": "0dd63e6e76deb3e0eef3fc4671e4eef26bd6c6e8c8502ffe3c9e2037f59ef758",
+    "size": 292
+  },
+  "child.jsonPresent": true,
+  "cleanup.jsonPresent": false,
+  "validation.jsonPresent": false,
+  "result-manifest.jsonPresent": false,
+  "metadataProjectionComplete": true
+}

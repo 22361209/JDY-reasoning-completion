@@ -1,0 +1,7 @@
+{
+  "rawExitCode": 2,
+  "newImplementationWhitespaceFailures": 0,
+  "preservedImmutableEvidenceWarning": "preexisting blank line at EOF in pinned next-java106-execution-readiness.json",
+  "frozenEvidenceSha256": "e50c147702851c4761588e927e163f164109e254555c750b96e137ac186b5b8e",
+  "sourceBytesChanged": false
+}

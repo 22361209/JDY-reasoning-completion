@@ -1,0 +1,13 @@
+test_absent_reports_not_inferred_as_zero_methods (__main__.FakeDiagnosticTests.test_absent_reports_not_inferred_as_zero_methods) ... ok
+test_exit_pin_and_closed_proof_required_before_private_read (__main__.FakeDiagnosticTests.test_exit_pin_and_closed_proof_required_before_private_read) ... ok
+test_fixed_categories_known_coordinate_only_no_secret_line (__main__.FakeDiagnosticTests.test_fixed_categories_known_coordinate_only_no_secret_line) ... ok
+test_log_changes_during_classification_refuse_without_raw_error (__main__.FakeDiagnosticTests.test_log_changes_during_classification_refuse_without_raw_error) ... ok
+test_metadata_fixed_eight_xml_not_read_unknown_names_counted (__main__.FakeDiagnosticTests.test_metadata_fixed_eight_xml_not_read_unknown_names_counted) ... ok
+test_private_log_modes_symlink_size_and_owner_refused (__main__.FakeDiagnosticTests.test_private_log_modes_symlink_size_and_owner_refused) ... ok
+test_provider_fork_test_markers_and_unknown_only (__main__.FakeDiagnosticTests.test_provider_fork_test_markers_and_unknown_only) ... ok
+test_source_and_method_exact_allowlist_not_unknowns (__main__.FakeDiagnosticTests.test_source_and_method_exact_allowlist_not_unknowns) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.158s
+
+OK
