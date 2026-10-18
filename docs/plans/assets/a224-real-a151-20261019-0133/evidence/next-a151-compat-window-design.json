@@ -1,0 +1,133 @@
+{
+  "kind": "READ_ONLY_DESIGN_ADDENDUM",
+  "target": "A151",
+  "activePackage": "A147 r3 only; A151 remains unactivated",
+  "createdAt": "2026-10-18T17:29:56.443001+00:00",
+  "verdict": "Defensible minimal conservative retention fix for this exact frozen leaf. It avoids changing the leaf or compatibility helper/source registry. It must remain guarded by the A151-only driver, exact source SHA, exact database and native phase budget.",
+  "callSites": {
+    "processesClosed": {
+      "countInLeaf": 1,
+      "line": 202,
+      "note": "Line201 is assertRedisEmpty. Native method is synchronous and must remain so through wrapper."
+    },
+    "startBackend": [
+      {
+        "line": 198,
+        "purpose": "current",
+        "following": "await stopBackend before history/seed/Redis/process proof"
+      },
+      {
+        "line": 221,
+        "purpose": "restore",
+        "following": "manualProvider.acquire at222"
+      }
+    ],
+    "betweenWindowAndRestore": [
+      "203 inspect exact legacy backup state",
+      "204 prepare source-proof-bound allowlist",
+      "206 apply compatibility and durable success receipt",
+      "207 first-call ok/changed=true/manifest assertions",
+      "208 replay reads and validates durable receipt plus current state",
+      "209 replay ok/changed=false/manifest/poststate assertions",
+      "210-212 data-only backup scrap shape and empty shells",
+      "213-217 complete customer and related rows parity",
+      "218-219 tenant customer DELETE and absence proof",
+      "220 exact initialized admin/role/grant actorPin"
+    ],
+    "controlFlow": "This region has no catch, branch bypass, early restore call or intervening await other than the restore call at221 itself. Any throw before native restore success prevents the settlement path."
+  },
+  "stateRules": [
+    "Keep compatibilityWindowEntered/Unsettled/Settled in the driver closure, not as a caller-mutable source of authority.",
+    "Construct wrappers after ...native so spread cannot overwrite them. Capture/delegate to original native functions, never recurse through owner.",
+    "processesClosed wrapper calls original synchronously and returns its exact value; only result === true sets entered=true and unsettled=true. Do not turn it into an async function. A throw/false does not open or clear the window.",
+    "Current-phase startBackend delegates without clearing the window. Restore wrapper must require A151, exact admitted owned database, purpose restore and an entered/unsettled window, preserving original native phase-order/budget checks.",
+    "await original native.startBackend(database,restore); clear unsettled only on its successful return. Checking owner.active immediately before clearing is a permissible conservative cancellation guard. Never clear in finally/catch, on a failed start, during manual/native close, or based on table counts.",
+    "No subsequent action may reset owner.sqlOutcomeUnknown or provider HTTP unknown. Settlement means the compatibility interval completed through the frozen control-flow boundary, not general business success or all outcomes known.",
+    "First native.closeNative retainData expression must include compatibilityWindowUnsettled independently of business error and client/SQL/HTTP flags. Native close caches its promise; a later call cannot retroactively retain.",
+    "Expose nonsecret entered/settled/unsettled fields in public final receipt and require unsettled===false for business success. Do not log helper exception bodies, SQL or private files."
+  ],
+  "falseClearAnalysis": [
+    {
+      "path": "apply SQL returns but result parsing or durable success receipt fails",
+      "window": "remains true",
+      "why": "Frozen leaf throws before221; wrapper never reaches success clear."
+    },
+    {
+      "path": "durable receipt exists but replay reread/comparison/state assertion fails",
+      "window": "remains true",
+      "why": "Replay/209 failure cannot reach restore start."
+    },
+    {
+      "path": "pre-submit inspection/allowlist/assertion fails after202",
+      "window": "remains true",
+      "why": "Intentional over-retention accepted by the design; no success inferred or blind retry."
+    },
+    {
+      "path": "customer mutation or actorPin fails",
+      "window": "remains true",
+      "why": "Before221; SQL failures additionally retain through existing sticky owner.sqlOutcomeUnknown."
+    },
+    {
+      "path": "restore container start/identity/health throws or cancellation observed during start",
+      "window": "remains true",
+      "why": "Clear occurs after await successful native return only; native pending/unknown checks remain authoritative."
+    },
+    {
+      "path": "restore backend successfully returns and later login/API/normal-logout fails",
+      "window": "settled",
+      "why": "Compatibility was verified before221; independent original manual/HTTP/native cleanup contracts still decide retention. Settlement does not allow another restore/login or mark business success."
+    },
+    {
+      "path": "processesClosed original returns false",
+      "window": "not opened",
+      "why": "Leaf assertion stops before compatibility; original native process/ownership state and close policy still apply."
+    }
+  ],
+  "callIsolation": {
+    "driver": "r2 driver owner is a separate {...native,plan,...} object passed only to the frozen selected business leaf. Provider is created with nativeOwner:native, not owner. Preserve that construction in A151.",
+    "provider": "Accepted provider references nativeOwner.assertBackendBound and assertManualAdminReady; frontend and UI helper receive the original native identity checks. It has no processesClosed/startBackend call.",
+    "native": "Original startBackend/processesClosed/closeNative use lexical state and direct phase operations. Native close drains clients, closes CLI and directly stops phases; it does not call owner wrappers.",
+    "consequence": "The proposed window is opened/settled only by these frozen A151 leaf callsites. Do not expose wrapped owner to other leaves/providers or permit configurable delegates."
+  },
+  "residualBoundaries": [
+    "The state is an in-process conservative retention guard, not a crash-recovery or durable commit oracle. Abrupt process termination cannot be claimed handled by this design alone.",
+    "Safe under the pinned sequential A151 leaf and exact native phase budget; do not generalize to arbitrary caller-supplied leaves or use it to permit manual replay.",
+    "Future targeted tests should cover receipt failure before221, replay failure, restore start rejection, successful settlement, and retained independent SQL/HTTP unknown. No tests were run in this read-only check.",
+    "No source mutation, private credential/journal read, resource/API/browser use, Maven or Java invocation occurred."
+  ],
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a151-native-case.mjs",
+      "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+      "lines": "192-240"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "f84cf97a80a13517539cc6962f65f49584c13025a8c8b634529153e56d2ec36f",
+      "lines": "398-431"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-case-support.mjs",
+      "sha256": "2092861123acc36c1cca9181ffc9bbce0ada0570fc63b4dff9a355f2c253611f",
+      "lines": "18-23"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/migration-run.mjs",
+      "sha256": "46ddffe46636474e8c40a71b5b80b386e5d26b2fbbf5e0813d5c684ce862ab40",
+      "lines": "61-87"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "539d5f888087fa3fd019d2a04e48ab2f83be0e864cdbdb8745491749aebe953c",
+      "lines": "36-42,61,97-115,182-218"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-native.mjs",
+      "sha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+      "lines": "69,73-80"
+    }
+  ],
+  "implementationPerformed": false,
+  "testsRun": 0,
+  "stopState": "Only this evidence addendum written; stopped pending parent instructions."
+}

@@ -1,0 +1,90 @@
+TAP version 13
+# (node:76684) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: A151 rebind leaves r2 login safety body, DOM, logout and strict close byte-identical; leaf frozen
+ok 1 - A151 rebind leaves r2 login safety body, DOM, logout and strict close byte-identical; leaf frozen
+  ---
+  duration_ms: 2.715167
+  type: 'test'
+  ...
+# Subtest: real A151 login helper admits exact new identity and refuses old scope or credential/authority drift before IO
+ok 2 - real A151 login helper admits exact new identity and refuses old scope or credential/authority drift before IO
+  ---
+  duration_ms: 0.849
+  type: 'test'
+  ...
+# Subtest: A151 login reaches exact inherited private-file guard and refuses before secret read or submit
+ok 3 - A151 login reaches exact inherited private-file guard and refuses before secret read or submit
+  ---
+  duration_ms: 1.365125
+  type: 'test'
+  ...
+# Subtest: A151 fixed historical restore needs no create/allowance and yields exactly one normal logout
+ok 4 - A151 fixed historical restore needs no create/allowance and yields exactly one normal logout
+  ---
+  duration_ms: 8.551875
+  type: 'test'
+  ...
+# Subtest: A151 rejects old A147, foreign tenant/backup and broader scope before any client
+ok 5 - A151 rejects old A147, foreign tenant/backup and broader scope before any client
+  ---
+  duration_ms: 7.388667
+  type: 'test'
+  ...
+# Subtest: fixed restore rejects backup-create initialize foreign paths and body/header/getters without sending
+ok 6 - fixed restore rejects backup-create initialize foreign paths and body/header/getters without sending
+  ---
+  duration_ms: 1.88775
+  type: 'test'
+  ...
+# Subtest: A151 acquisition checks fixed backup and original native restore backend before login
+ok 7 - A151 acquisition checks fixed backup and original native restore backend before login
+  ---
+  duration_ms: 2.252292
+  type: 'test'
+  ...
+# Subtest: fixed restore reserves its one attempt before async native validation and waits complete response
+ok 8 - fixed restore reserves its one attempt before async native validation and waits complete response
+  ---
+  duration_ms: 1.373542
+  type: 'test'
+  ...
+# Subtest: restore transport/body/complete rejection uncertainty is sticky through normal logout with no second write
+ok 9 - restore transport/body/complete rejection uncertainty is sticky through normal logout with no second write
+  ---
+  duration_ms: 6.834083
+  type: 'test'
+  ...
+# Subtest: A151 checks native database before and after restore; post-response drift retains unknown
+ok 10 - A151 checks native database before and after restore; post-response drift retains unknown
+  ---
+  duration_ms: 3.129125
+  type: 'test'
+  ...
+# Subtest: closing an in-flight A151 restore refuses clean close and preserves pending/unknown evidence
+ok 11 - closing an in-flight A151 restore refuses clean close and preserves pending/unknown evidence
+  ---
+  duration_ms: 1.490583
+  type: 'test'
+  ...
+# Subtest: after fixed restore, logout receipt failure cannot be replayed or converted to clean closure
+ok 12 - after fixed restore, logout receipt failure cannot be replayed or converted to clean closure
+  ---
+  duration_ms: 1.483167
+  type: 'test'
+  ...
+# Subtest: successful A151 restore and logout do not hide runtime browser-close errors
+ok 13 - successful A151 restore and logout do not hide runtime browser-close errors
+  ---
+  duration_ms: 2.432958
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88.518291

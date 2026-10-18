@@ -1,0 +1,309 @@
+{
+  "task": "A151",
+  "ordinal": 134,
+  "runId": "a15110190133",
+  "planSha256": "19bdde83ace2a0f5e7ad8dd036ce8b702de4c45a057183b2b3042cff6d2f156a",
+  "execution": "ACTUAL_NATIVE_CODEX_NORMAL_UI",
+  "ok": true,
+  "businessPass": true,
+  "result": {
+    "task": "A151",
+    "ordinal": 134,
+    "ok": true,
+    "status": 200,
+    "restoredCustomer": "A151-C-A15110190133",
+    "scrapRows": 0,
+    "backupMetadataTableCount": 82,
+    "targetManagedTables": 92,
+    "sourceProof": {
+      "filePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/actual/a151-a15110190133/a151-legacy-backup-proof.json",
+      "sha256": "2509f567bb0d7894901564022c4dcbd19566b0a713794f0cf32dae6c43afd84f"
+    },
+    "compatibilityManifestSha256": "a2f2f3a8c0ced9cb4b26c774a81005c7458c0c30d87597626c021ebf106d8883",
+    "compatibilityReceipt": {
+      "ok": true,
+      "changed": true,
+      "manifestSha256": "a2f2f3a8c0ced9cb4b26c774a81005c7458c0c30d87597626c021ebf106d8883",
+      "before": [
+        {
+          "backupId": "b3cf5eb0-e113-4fc1-ac37-110848fb90da",
+          "schemaDigest": "4cc186fc3c83c32d1f18e7c2efa91d6bb9faa13f63f46836fbd1bc2307d7e904"
+        }
+      ],
+      "after": [
+        {
+          "backupId": "b3cf5eb0-e113-4fc1-ac37-110848fb90da",
+          "schemaDigest": "f86ba1ea6948bdae716a7b747fd3e66595453714d40b5e9ccfa0f74a1ba4f59c"
+        }
+      ],
+      "afterGuard": {
+        "database": {
+          "oid": "16384",
+          "name": "jdy_a151_mig_a15110190133",
+          "owner": "10",
+          "systemIdentifier": "7698065573162287142"
+        },
+        "historyDigest": "e772ab376ea965217704722d8ea5f4ebfb44627cd3f5cdbc189cdc8854429996",
+        "catalogDigest": "65d5bbbfff051062e26d9a53d17f77bed82492f526161cd0d34ebf850cdd2fb6",
+        "templatesDigest": "a21e144526943a1f8083237d5a78b20f6af25a5560b67e50841ec9936bc8642d",
+        "accountRegistryDigest": "b9521261e756b6cfe7e12d1a52ebff162c4fb3e8611ae73dbff230bce2078f10",
+        "targets": [
+          {
+            "backupId": "b3cf5eb0-e113-4fc1-ac37-110848fb90da",
+            "accountId": "fd2b0455-f68f-4853-ab89-cdd8378e1f0e",
+            "schema": "bk_a151_mig_a15110190133",
+            "schemaOid": "21323",
+            "backupDigest": "a93593b54052e0a43ca9d9a5d2536d139a74cf5e6da5728b42c8faaaeb67287f",
+            "schemaDigest": "f86ba1ea6948bdae716a7b747fd3e66595453714d40b5e9ccfa0f74a1ba4f59c"
+          }
+        ]
+      },
+      "receiptPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/actual/a151-a15110190133/a151-material-return-receipt.json"
+    },
+    "repeatUnchanged": true,
+    "customerBefore": "{\"id\": \"4f900fd2-62d9-4f47-9c4b-71bc859c5194\", \"code\": \"A151-C-A15110190133\", \"name\": \"A151 historical customer\", \"phone\": null, \"region\": null, \"remark\": null, \"tax_no\": null, \"address\": null, \"contact\": null, \"enabled\": true, \"version\": 0, \"system_no\": 200000004, \"created_at\": \"2026-10-18T17:46:09.394634+00:00\", \"owner_name\": null, \"short_name\": null, \"updated_at\": \"2026-10-18T17:46:09.394634+00:00\", \"audit_status\": \"AUDITED\", \"credit_limit\": null, \"customer_level\": \"普通客户\", \"settlement_method\": \"月结\"}",
+    "customerBackup": "{\"id\": \"4f900fd2-62d9-4f47-9c4b-71bc859c5194\", \"code\": \"A151-C-A15110190133\", \"name\": \"A151 historical customer\", \"phone\": null, \"region\": null, \"remark\": null, \"tax_no\": null, \"address\": null, \"contact\": null, \"enabled\": true, \"version\": 0, \"system_no\": 200000004, \"created_at\": \"2026-10-18T17:46:09.394634+00:00\", \"owner_name\": null, \"short_name\": null, \"updated_at\": \"2026-10-18T17:46:09.394634+00:00\", \"audit_status\": \"AUDITED\", \"credit_limit\": null, \"customer_level\": \"普通客户\", \"settlement_method\": \"月结\"}",
+    "customerAfter": "{\"id\": \"4f900fd2-62d9-4f47-9c4b-71bc859c5194\", \"code\": \"A151-C-A15110190133\", \"name\": \"A151 historical customer\", \"phone\": null, \"region\": null, \"remark\": null, \"tax_no\": null, \"address\": null, \"contact\": null, \"enabled\": true, \"version\": 0, \"system_no\": 200000004, \"created_at\": \"2026-10-18T17:46:09.394634+00:00\", \"owner_name\": null, \"short_name\": null, \"updated_at\": \"2026-10-18T17:46:09.394634+00:00\", \"audit_status\": \"AUDITED\", \"credit_limit\": null, \"customer_level\": \"普通客户\", \"settlement_method\": \"月结\"}",
+    "relatedBefore": {
+      "inv_stock_txn": [],
+      "inv_stock_balance": [],
+      "production_material_issue": [],
+      "production_material_issue_line": []
+    },
+    "relatedBackup": {
+      "inv_stock_txn": [],
+      "inv_stock_balance": [],
+      "production_material_issue": [],
+      "production_material_issue_line": []
+    },
+    "relatedAfter": {
+      "inv_stock_txn": [],
+      "inv_stock_balance": [],
+      "production_material_issue": [],
+      "production_material_issue_line": []
+    },
+    "actorTime": {
+      "at": "2026-10-18T17:46:48.877082+00:00",
+      "actor": "c9d35122-422e-4df6-bf79-53e96275715f",
+      "backupId": "b3cf5eb0-e113-4fc1-ac37-110848fb90da",
+      "tenantId": "fd2b0455-f68f-4853-ab89-cdd8378e1f0e",
+      "withinWindow": true
+    },
+    "historicalAssertionsRerun": 0,
+    "TEMPMatrixRerun": 0,
+    "F061": true,
+    "F058": "limited_trial",
+    "fullGate": 0
+  },
+  "failure": null,
+  "compatibilityWindow": {
+    "entered": true,
+    "settled": true,
+    "unsettled": false
+  },
+  "historicalPreparation": {
+    "kind": "A151_HISTORICAL_PREPARED",
+    "target": 107,
+    "copiedArtifacts": 36,
+    "privatePins": 38,
+    "offline": true
+  },
+  "manualClosed": true,
+  "manualCloseReceipt": {
+    "started": true,
+    "settled": true,
+    "clientsClosed": true,
+    "frontendClosed": true,
+    "drained": true,
+    "cancelled": false,
+    "errors": [],
+    "normalLogoutVerified": true,
+    "logoutAttempted": true,
+    "logoutPending": false,
+    "logoutFailureCode": null,
+    "pending": 0,
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "backupAttempts": 0,
+      "restoreAttempts": 1
+    }
+  },
+  "normalLogoutVerified": true,
+  "manualReceipts": [
+    {
+      "kind": "BROWSER_STARTED",
+      "headless": false
+    },
+    {
+      "kind": "CONTEXT_STARTED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "INITIAL_READY",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "AFTER_BINDING",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "BEFORE_PASSWORD_FILL",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "AFTER_PASSWORD_FILL",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "BEFORE_SUBMIT",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_LOGIN",
+      "operator": "codex",
+      "authenticationMethod": "normal-ui-password",
+      "receiptId": "codex-login-1",
+      "contextTrack": "context-1",
+      "contextKind": "API",
+      "loginKind": "initial-login",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionIdentity": {
+        "username": "admin",
+        "roleCode": "ADMIN",
+        "accountSetId": "fd2b0455-f68f-4853-ab89-cdd8378e1f0e",
+        "accountSetCode": "A151-MIG-A15110190133"
+      },
+      "actorUserId": "c9d35122-422e-4df6-bf79-53e96275715f",
+      "actorUserIdSource": "OWNER_SQL_PIN",
+      "userIdVerifiedBySession": false
+    },
+    {
+      "kind": "A151_HTTP_WRITE_OUTCOME",
+      "state": "PENDING",
+      "operation": "restore",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/BK-A151-A15110190133/restore",
+      "bodyFinished": false,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A151_HTTP_WRITE_OUTCOME",
+      "state": "COMPLETED",
+      "operation": "restore",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/BK-A151-A15110190133/restore",
+      "status": 200,
+      "bodyFinished": true,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "NORMAL_LOGOUT",
+      "task": "A151",
+      "runId": "a15110190133",
+      "operator": "codex",
+      "receiptId": "a151-normal-logout-a15110190133",
+      "method": "POST",
+      "path": "/api/system/logout",
+      "status": 200,
+      "bodyFinished": true,
+      "authenticated": false,
+      "sessionStatus": 200
+    },
+    {
+      "kind": "BROWSER_CLEANUP",
+      "resourcesRemaining": 0,
+      "errors": [],
+      "contextsStarted": 1,
+      "peakContexts": 1,
+      "manualLoginCount": 0,
+      "agentLoginCount": 1,
+      "agentLoginAttempts": 1,
+      "passwordAutomation": 1
+    }
+  ],
+  "sqlOutcomeUnknown": false,
+  "httpOutcomeUnknown": false,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 0,
+    "restoreAttempts": 1
+  },
+  "cleanup": {
+    "clientsClosed": true,
+    "retainData": false,
+    "cleanupComplete": true,
+    "errors": []
+  },
+  "actual": true
+}

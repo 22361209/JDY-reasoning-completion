@@ -1,0 +1,121 @@
+{
+  "schema": "A151_OPERATOR_PROVIDER_OFFLINE_DELIVERY_V1",
+  "createdAt": "2026-10-18T17:37:14.765628+00:00",
+  "task": "A151",
+  "runId": "a15110190133",
+  "status": "OFFLINE_TARGETED_PASS_FROZEN_FOR_REVIEW_NOT_ACTUAL_ACCEPTANCE",
+  "writtenRepositoryFiles": [
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a141-manual-provider.mjs",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/helpers/agent-ui-login.mjs",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/tests/a151-operator-provider.test.mjs"
+  ],
+  "interface": {
+    "provider": "createA141ManualProvider({plan,chromium,nativeOwner,signal,onPublicReceipt,frontendBinding})",
+    "scopeValidator": "validateMigrationManualScope(plan)",
+    "login": "createOwnedAgentLogin({plan,nativeOwner,signal,beforeLogin,onPublicReceipt,fsIO,timeoutMs}) -> async onLoginWaitReady",
+    "nativeOwner": "Original assertBackendBound/assertManualAdminReady directly; no owner wrapper",
+    "allowOwnedRestoreExport": false,
+    "publicOutcome": "{unknown,pending,reserved,backupAttempts:0,restoreAttempts}",
+    "businessAllowlist": [
+      {
+        "method": "GET",
+        "path": "/api/system/session"
+      },
+      {
+        "method": "POST",
+        "path": "/api/system/account-sets/current/backups/BK-A151-A15110190133/restore"
+      }
+    ],
+    "logout": "Existing exact owned-handle normal logout with single-flight promise, full response, anonymous session and strict close; no replay on failed receipt."
+  },
+  "changes": [
+    "A151-only identity/authority bindings in provider and helper; /private/tmp/a151-RUN, jdy_a151_mig_RUN, exact caseScope tenantId and backupName.",
+    "Provider removes backup-create, dynamic restore allowance, created-backup identity and allowOwnedRestore. Exactly one fixed restore remains.",
+    "One normal UI login, response-body/owner/sticky unknown, normalLogoutVerified and strict close behavior preserved."
+  ],
+  "byteProof": {
+    "helperEqualsR2WithOnlyTaskCaseSubstitution": true,
+    "helperSafetyFunctionUnchanged": true,
+    "helperSafetyBytes": 9624,
+    "helperSafetySha256": "15214609268fc9a3a0a2dcece16fd0f0e1f1c3603b7a284b9f5c13687eb8d516",
+    "providerLogoutUnchangedAfterTaskSubstitution": true,
+    "providerLogoutSha256": "785231ede9b45fbf7bc078c53f2cae40214a415bd8b20341d7f78fbb421b8cca",
+    "providerStrictCloseUnchangedAfterTaskSubstitution": true,
+    "providerStrictCloseSha256": "b56d213b24dd08161256ccd5a33844628ae2b4e0d2ca6b0cffaa0a5652fd2176",
+    "originalBusinessLeafSha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+    "originalBusinessLeafExpectedSha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d"
+  },
+  "validation": {
+    "command": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "--experimental-vm-modules",
+      "--test",
+      "--test-reporter=tap",
+      "tools/a224-real-a151/tests/a151-operator-provider.test.mjs"
+    ],
+    "attempts": 1,
+    "topLevelContracts": 13,
+    "pass": 13,
+    "fail": 0,
+    "durationMs": 88.518291,
+    "oldCopiedSuitesExecuted": false,
+    "firstFailure": null,
+    "model": "Production provider VM linked to real accepted runtime/session adapter; synthetic browser/HTTP/frontend/login hook. Real login helper admission and private-file refusal with fake filesystem; no credential content read."
+  },
+  "boundaries": {
+    "oldPackagesModified": false,
+    "leafModified": false,
+    "domModified": false,
+    "entryBuilderNativeModifiedByThisAgent": false,
+    "actualResources": 0,
+    "actualBrowserCalls": 0,
+    "actualApiCalls": 0,
+    "privateCredentialOrJournalReads": 0,
+    "fullRuns": 0,
+    "commits": 0,
+    "proposalBuiltByThisAgent": false
+  },
+  "sourcePins": {
+    "provider": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "2f5ba0aad6d935398ffb05800d88309ba48d950ca54e82c0cfb18d5417916e5c",
+      "bytes": 16470
+    },
+    "loginHelper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "e47b1e51646c644f4218bdaeac52ab9a3a4c43470b8f9b118b933e60e5305125",
+      "bytes": 12299
+    },
+    "newTests": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/tests/a151-operator-provider.test.mjs",
+      "sha256": "2f024cb89d37865271aeea5120f6ce3b2d8331d56b9ed4de9faac9da07cd8f72",
+      "bytes": 24593
+    },
+    "tap": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/a151-operator-provider-first.tap",
+      "sha256": "b6b016a688c500c3633defa9ba4a1eda218c31ec4055dff94b87af7dd8d332d1",
+      "bytes": 3639
+    },
+    "unchangedDom": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    "unchangedLeaf": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a151-native-case.mjs",
+      "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+      "bytes": 16690
+    },
+    "acceptedProvider": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "539d5f888087fa3fd019d2a04e48ab2f83be0e864cdbdb8745491749aebe953c",
+      "bytes": 17990
+    },
+    "acceptedLoginHelper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "f8a2cf825f1a6040569e96f74a5fcecbafd16f7f9532f0db46cbe221eff436bc",
+      "bytes": 12299
+    }
+  },
+  "stopState": "All delegated source and tests stopped. Root owns proposal/freeze/independent review/actual execution."
+}

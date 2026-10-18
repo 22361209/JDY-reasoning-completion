@@ -1,0 +1,608 @@
+{
+  "kind": "READ_ONLY_NEXT_PACKAGE_PREPARATION",
+  "target": "A151",
+  "ordinal": 134,
+  "createdAt": "2026-10-18T17:25:35.170920+00:00",
+  "authority": {
+    "activePackage": "A147 r3 only; A151 not activated",
+    "parentInstruction": "Read-only implementation preflight, evidence file only",
+    "operatorGrant": "user_authorized_20261018_codex_normal_ui_login",
+    "priorConcreteAuthorizationContext": "Parent confirmed REAL-EXECUTION-REQUIREMENTS.md line 64 and later direct completion/password instruction cover the previously enumerated Java exceptions; this preparation adds no execution authority."
+  },
+  "boundaries": {
+    "repositoryWrites": 0,
+    "testsRun": 0,
+    "mavenOrJavaInvocations": 0,
+    "resourcesStartedOrChanged": 0,
+    "apiOrBrowserCalls": 0,
+    "privateCredentialsOrJournalsRead": 0,
+    "newProposalOrApproval": false,
+    "priorAcceptedConclusionsChanged": false
+  },
+  "summary": {
+    "declaredHistoricalPins": {
+      "declared": 133,
+      "verified": 133,
+      "mismatches": []
+    },
+    "oldProposalPins": {
+      "declared": 665,
+      "verified": 665,
+      "mismatches": []
+    },
+    "acceptedR2ExternalPins": {
+      "declared": 512,
+      "verified": 512,
+      "mismatches": []
+    },
+    "externalUnion645": 645,
+    "extraLoginRequiredByOriginalLeaf": false,
+    "normalUiLogins": 1,
+    "normalLogouts": 1,
+    "mustFixBeforeA151Actual": [
+      "A151 exact plan/provider/helper scope and fixed restore only allowance",
+      "Restore private offline Maven target107 preparation, declared historical133 pins and copied artifact/settings binding",
+      "Make compatibility execution/receipt uncertainty sticky before the first native.closeNative"
+    ]
+  },
+  "sourceOrigins": {
+    "originalRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151",
+    "acceptedSafetyRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2",
+    "oldProposalFileSha256": "c461a922b40c72b652c1829616add82525e0c5d7103fcd474853a51701fca82d",
+    "oldPlanSha256": "3c57661396a0361391c543c5bcd2211ea071dc18bb81d5032f33819b35c27444",
+    "oldRunId": "a15120261014",
+    "original530VsR2": {
+      "byteIdentical": 527,
+      "changed": [
+        {
+          "relativePath": "scripts/a141-manual-provider.mjs",
+          "originalSha256": "41734a54200197562805574c3ad2aa7bbb9b49a9456d29dfc0167d308c45824f",
+          "r2Sha256": "539d5f888087fa3fd019d2a04e48ab2f83be0e864cdbdb8745491749aebe953c"
+        },
+        {
+          "relativePath": "scripts/migration-run.mjs",
+          "originalSha256": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9",
+          "r2Sha256": "46ddffe46636474e8c40a71b5b80b386e5d26b2fbbf5e0813d5c684ce862ab40"
+        },
+        {
+          "relativePath": "scripts/helpers/manual-browser-runtime.mjs",
+          "originalSha256": "2f26f786b3423dc44ae705fbdf0d7dab3f93d0854b6349329d45008f06bf29f5",
+          "r2Sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a"
+        }
+      ],
+      "added": [
+        "scripts/external-runtime-pins.json",
+        "scripts/helpers/login-dom-contract.mjs",
+        "scripts/helpers/agent-ui-login.mjs"
+      ]
+    }
+  },
+  "copyAndAdapt": [
+    {
+      "action": "Copy frozen original stage source layout (or r2 stage whose 527 original files are byte-identical); do not copy old runtime output/claims/private directories.",
+      "unchangedBusinessFiles": [
+        "scripts/a151-native-case.mjs",
+        "scripts/migration-case-support.mjs",
+        "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+        "scripts/helpers/current-migration-head.mjs",
+        "backend/src/main/resources/db/migration",
+        "backend/src/main/java/db/migration",
+        "frontend/dist"
+      ],
+      "reason": "A151 helper resolves sourceRoot from its own ../.. and verifies the leaf and reviewed migrations; moving scripts alone breaks source and proof binding."
+    },
+    {
+      "action": "Reuse r2 manual-browser-runtime, manual-api-sessions, frontend, pinned-browser loader, DOM contract and seed initializer unchanged. Rebind only task-specific agent-ui-login guards/documentation to A151, /private/tmp/a151-RUN and jdy_a151_mig_RUN; preserve all private file, owner, single-attempt, DOM readiness and public receipt behavior.",
+      "loginCallbacks": "onLoginWaitReady:createOwnedAgentLogin({plan,nativeOwner,signal,onPublicReceipt:emit,beforeLogin:ownBackend+active}); no human READY and no token/cookie export."
+    },
+    {
+      "action": "Adapt r2 provider to A151 only with caseScope(A151,runId); fixed GET /api/system/session plus POST /api/system/account-sets/current/backups/BK-A151-UPPER_RUN/restore. Fixed backupName is non-null.",
+      "requiredRemoval": "No backup-create, initialize, dynamic allowOwnedRestore or arbitrary request allowance. Original A151 leaf never calls allowOwnedRestore. Keep one restore attempt, no body/headers/getters, pending/reserved/sticky unknown and same normal logout/closeOutcome.",
+      "fixedExports": "createA141ManualProvider, validateMigrationManualScope may keep their names for frozen importer compatibility; receipt/error task prefix A151."
+    },
+    {
+      "action": "Adapt r2 migration-run entry and builder, using original A151 branches as the historical template.",
+      "deltas": [
+        "A151-only imports, task guards, ordinal134, new exact run/output; do not retain A147 execution branch",
+        "historicalTargets:[107], historicalMigrationCalls:1, nativeBackupCreateCalls:0; all other approved resource counts remain the r2 baseline",
+        "manualScope pins fixed backupName and exact restore path",
+        "Union accepted512 and verified historical133 external pins, plus complete new source and builder; require historicalMaven in input pins",
+        "Restore private maven-repository/settings/pom/plan.historical preparation before driver entry, with final private copy hashes matched to source pins",
+        "Pure builder must pin old A151 proposal c461a922b40c72b652c1829616add82525e0c5d7103fcd474853a51701fca82d, verify665 original pins and leaf3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+        "Keep exact approval/operatorScope, refuse manualLogin, in-memory and durable one-use claims, canonical/fresh directory checks, private evidenceIdentity and sanitized errors",
+        "Keep r2 manual.closeOutcome and HTTP retention before native.close; extend to compat uncertain state before its first call"
+      ]
+    },
+    {
+      "action": "If launcher environment tightening is required, change only the new A151 copy of a141-native.mjs historicalMigrate environment; retain exact PID/PGID/start/executable/cwd ownership, stage order and child close contract. No edits to accepted packages.",
+      "notNeeded": "Do not transplant A147 r3 index-contract changes into the A151 business leaf."
+    }
+  ],
+  "expectedIdentity": {
+    "algorithm": "Original migration-case-support caseScope; SHA256(task:runId:label), tenantId label tenantId, UUID fixed version4/variant a",
+    "runIdConstraint": "12 lowercase hexadecimal characters, new one-use value selected by future package",
+    "runDir": "/private/tmp/a151-RUN",
+    "database": "jdy_a151_mig_RUN",
+    "tenantSchema": "tenant_a151_mig_RUN",
+    "tenantCode": "A151-MIG-UPPER_RUN",
+    "backupName": "BK-A151-UPPER_RUN",
+    "backupSchema": "bk_a151_mig_RUN",
+    "credentialPath": "/private/tmp/a151-RUN/manual-admin.txt",
+    "frontend": "http://127.0.0.1:15280",
+    "backend": "http://127.0.0.1:18280"
+  },
+  "resourceContract": {
+    "originalBudget": {
+      "databaseCount": 1,
+      "userCount": 3,
+      "extraAdminGrants": 1,
+      "containerAllocations": 4,
+      "backendStarts": 2,
+      "peakContainers": 3,
+      "peakBackendMain": 1,
+      "volumeCount": 2,
+      "networkCount": 1,
+      "humanLoginCount": 1,
+      "browserCount": 1,
+      "contextCount": 1,
+      "frontendListenerCount": 1,
+      "adminCredentialInitializations": 1,
+      "historicalMigrationCalls": 1,
+      "nativeBackupCreateCalls": 0,
+      "nativeRestoreCalls": 1
+    },
+    "newBudgetDeltaFromR2": {
+      "historicalMigrationCalls": 1,
+      "nativeBackupCreateCalls": 0,
+      "agentLogins": 1,
+      "humanLoginCount": 0,
+      "normalLogoutCalls": 1,
+      "generatedDatabaseCredentials": 1,
+      "newApplicationCredentials": 1
+    },
+    "unchangedResources": {
+      "databaseCount": 1,
+      "userCount": 3,
+      "extraAdminGrants": 1,
+      "containerAllocations": 4,
+      "backendStarts": 2,
+      "peakContainers": 3,
+      "peakBackendMain": 1,
+      "volumeCount": 2,
+      "networkCount": 1,
+      "browserCount": 1,
+      "contextCount": 1,
+      "frontendListenerCount": 1,
+      "adminCredentialInitializations": 1,
+      "nativeRestoreCalls": 1
+    },
+    "ports": {
+      "pg": 54280,
+      "redis": 63280,
+      "backend": 18280,
+      "frontend": 15280
+    },
+    "imageIdentities": {
+      "pg": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "redis": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "jre": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5"
+    },
+    "historicalChild": "One bounded host Maven JVM process group, target107, completely closed before upgrade backend; it is not a third backend main.",
+    "phaseOrder": [
+      "owned PostgreSQL/Redis provision + create owned database",
+      "offline Maven Flyway11.7.2 target107 once",
+      "seed tenant/admin grant/customer and exact82-table historical backup; capture independent source proof",
+      "upgrade-current backend starts, reaches health, stops exactly; assert complete current SQL+Java history",
+      "initialize existing seed admin once; owned Redis DBSIZE0; no process active",
+      "exclusive compatibility application then receipt-bound unchanged replay",
+      "delete owned historical customer and pin actor, start restore backend",
+      "one normal UI admin login in A151 tenant; GET session; one fixed restore POST",
+      "full original SQL assertions, one verified normal logout, drain frontend/browser; native cleanup or retention"
+    ]
+  },
+  "historicalStaticClosure": {
+    "manifestPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/historical-cache-pins.json",
+    "manifestSha256": "223155a1ddb2035a57b1932701ea8361dd1128e7c9a101aade980c2ba54ce58d",
+    "counts": {
+      "mavenDistribution": 97,
+      "repositoryJars": 11,
+      "repositoryPoms": 25
+    },
+    "mavenDistribution": "/Users/linzhenyue/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f",
+    "mavenDistributionExtraFiles": [],
+    "repositoryInputSuffixes": [
+      ".jar",
+      ".pom"
+    ],
+    "pluginDescriptorDependencies": [
+      {
+        "groupId": "org.apache.commons",
+        "artifactId": "commons-lang3",
+        "type": "jar",
+        "version": "3.12.0"
+      },
+      {
+        "groupId": "org.flywaydb",
+        "artifactId": "flyway-core",
+        "type": "jar",
+        "version": "11.7.2"
+      },
+      {
+        "groupId": "com.fasterxml.jackson.datatype",
+        "artifactId": "jackson-datatype-jsr310",
+        "type": "jar",
+        "version": "2.15.2"
+      },
+      {
+        "groupId": "com.fasterxml.jackson.core",
+        "artifactId": "jackson-annotations",
+        "type": "jar",
+        "version": "2.15.2"
+      },
+      {
+        "groupId": "com.fasterxml.jackson.dataformat",
+        "artifactId": "jackson-dataformat-toml",
+        "type": "jar",
+        "version": "2.15.2"
+      },
+      {
+        "groupId": "com.fasterxml.jackson.core",
+        "artifactId": "jackson-databind",
+        "type": "jar",
+        "version": "2.15.2"
+      },
+      {
+        "groupId": "com.fasterxml.jackson.core",
+        "artifactId": "jackson-core",
+        "type": "jar",
+        "version": "2.15.2"
+      },
+      {
+        "groupId": "org.apache.commons",
+        "artifactId": "commons-text",
+        "type": "jar",
+        "version": "1.10.0"
+      }
+    ],
+    "runtimeJarSetExplanation": "8 plugin.xml runtime dependencies plus flyway-maven-plugin itself, flyway-database-postgresql11.7.2 and postgresql42.7.11 =11 pinned JARs. Lombok is inherited provided scope. Relevant parent POMs and imported JUnit BOMs are present; commons-text overrides commons-parent54 JUnit5.9.0 to pinned5.9.1.",
+    "conclusion": "No missing or changed declared artifact, plugin runtime dependency or relevant descriptor was found by static inspection. This is not a Maven resolver or migration execution result. No Maven/Java command was run.",
+    "privatePreparation": {
+      "repo": "RUN_DIR/maven-repository",
+      "settings": "RUN_DIR/maven-settings.xml: fixed offline=true and interactiveMode=false, passed as both --settings and --global-settings",
+      "project": "RUN_DIR/history-DATABASE-107/pom.xml: one plugin org.flywaydb:flyway-maven-plugin:11.7.2; plugin deps PG11.7.2/JDBC42.7.11; filesystem stage SQL path; target107; cleanDisabled=true",
+      "argv": [
+        "-o",
+        "--settings",
+        "PRIVATE_SETTINGS",
+        "--global-settings",
+        "PRIVATE_SETTINGS",
+        "-Dmaven.repo.local=PRIVATE_REPOSITORY",
+        "-f",
+        "pom.xml",
+        "org.flywaydb:flyway-maven-plugin:11.7.2:migrate"
+      ],
+      "secretHandling": "Generated DB password only in private0600 POM and phase properties under0700 owned runDir; no password/JDBC args, no public raw Maven logs; native log result redacts generated password. Do not print plan.privateInitialEnv or private POM."
+    }
+  },
+  "toolchainAndEnvironment": {
+    "declaredJdkPinBoundary": "The accepted512 and old665 pin the JDK bin/java executable only. Matching it is not a complete JDK closure. This statement does not alter prior accepted run results.",
+    "jdkStaticVersion": "Homebrew OpenJDK21.0.11 aarch64 from release metadata; no java -version invocation",
+    "selectedJdkContent": [
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+        "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+        "bytes": 69568,
+        "pinnedInAccepted512": true
+      },
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/release",
+        "sha256": "7befd86565133fbebfa54138e55ec5b03bb59649ea5dda35d9f9b95265226756",
+        "bytes": 1228,
+        "pinnedInAccepted512": false
+      },
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+        "sha256": "260cdb63fb9926b2d194f9df3f1fd6836687a0e40d9707a97ffff4ae196e5ff9",
+        "bytes": 140696357,
+        "pinnedInAccepted512": false
+      },
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+        "sha256": "7b93b74aec0a296db97fe380a97ce75a4dac7b8c5afbf4fee3d7397ebfb5c844",
+        "bytes": 15607920,
+        "pinnedInAccepted512": false
+      },
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjli.dylib",
+        "sha256": "5bd23b3af09e8ee38f060f66502c791c2f9ff0cfd5b94243f1b0eeed0354706a",
+        "bytes": 130384,
+        "pinnedInAccepted512": false
+      },
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/conf/security/java.security",
+        "sha256": "7b8e5863046539f79a3ff3acbede2eb6b37043a461da524259f015f1dd7c0d92",
+        "bytes": 70512,
+        "pinnedInAccepted512": false
+      }
+    ],
+    "historicalExplicitEnvKeys": [
+      "PATH",
+      "LANG",
+      "JAVA_HOME",
+      "HOME",
+      "MAVEN_OPTS"
+    ],
+    "inheritance": "nativeAdapter.launch uses spawn(executable,args,{...options,detached:true,stdio:...}); historicalMigrate passes a new env object with no ...process.env. Thus inherited MAVEN_ARGS/MAVEN_CONFIG/MAVEN_DEBUG_OPTS/MAVEN_BASEDIR/JDK_JAVA_OPTIONS/JAVA_TOOL_OPTIONS/_JAVA_OPTIONS are absent by construction, without reading any current environment values.",
+    "mavenSkipRc": "Original historical env omits MAVEN_SKIP_RC. Pinned launcher lines31-43 may source /usr/local/etc/mavenrc,/etc/mavenrc, and private HOME/.mavenrc; first two presently absent by metadata only. Future A151 should set MAVEN_SKIP_RC=1 in its own scoped launcher env.",
+    "mavenOpts": "Original sets only -Djava.io.tmpdir=ownedTmp. Launcher prepends .mvn/jvm.config and may add --enable-native-access=ALL-UNNAMED after its own Java capability probe. No inherited Java tool options are forwarded; do not reintroduce process.env.",
+    "mavenConfig": "Launcher references MAVEN_CONFIG in exported MAVEN_CMD_LINE_ARGS metadata, passes MAVEN_ARGS directly to Java classworlds arguments, and discovers .mvn through ancestors. Both ambient variables are absent in the explicit original env. New owned cwd/base .mvn state should be fixed/absent; explicitly bind MAVEN_BASEDIR to owned historical cwd or seal that empty private configuration scope.",
+    "ambientPathMetadataOnly": [
+      {
+        "path": "/usr/local/etc/mavenrc",
+        "exists": false,
+        "contentsRead": false
+      },
+      {
+        "path": "/etc/mavenrc",
+        "exists": false,
+        "contentsRead": false
+      },
+      {
+        "path": "/private/tmp/.mvn",
+        "exists": false,
+        "contentsRead": false
+      },
+      {
+        "path": "/private/.mvn",
+        "exists": false,
+        "contentsRead": false
+      },
+      {
+        "path": "/.mvn",
+        "exists": false,
+        "contentsRead": false
+      }
+    ],
+    "minimalFutureBindings": [
+      "Keep the133 Maven/cache pins and accepted512 unchanged manifests as baselines",
+      "Bind every copied private cache artifact to original expected SHA at copy and before launch; bind private settings and fixed POM hashes",
+      "Seal owned Maven base/.mvn configuration and set MAVEN_SKIP_RC=1; keep exact Java HOME/env allowlist and fixed MAVEN_OPTS; no user .m2/settings or RC",
+      "For stronger new A151 host-JDK evidence, append declared selected host JDK runtime content pins at least release/lib/modules/libjli/libjvm, and any chosen full-runtime manifest; label selected coverage honestly rather than claiming complete JDK closure from bin/java",
+      "Keep fixed Maven/JDK executable paths, current stage migration input set and private repo/settings CLI options in new proposal/admission"
+    ],
+    "notChecked": "OS dylib transitive closure, actual JVM startup and Maven resolution were not executed; no environment secret values were read."
+  },
+  "compatibilityAndCleanup": {
+    "sourceProof": "Capture after actual target107 and82-table fixture, before current upgrade. Bind owned created DB name/OID/system_identifier, exact backup IDs and schemaOID, sourceScript scripts/a151-native-case.mjs and current sourceSHA; proof file remains unchanged through restore.",
+    "allowlist": "Only A151 run-owned fixture exact backup ID; original helper validates registry/history/current reviewed source, 90 complete old table shapes missing exactly production_material_return pair; no inference from count alone.",
+    "maintenance": "Maven CLI and upgrade backend physically closed, Redis empty, native processesClosed=true, helper clientBackends.length0; transaction lock_timeout5s/statement_timeout120s, catalog/state guard and exact target locks.",
+    "repairAndReplay": "First changed=true with durable success receipt; replay requires caller receipt equal durable saved receipt, same manifest/proof/post-state, changed=false; never blind retry if SQL outcome or receipt saving is uncertain.",
+    "metadata": "Historical registered table_count stays82; upgraded/repaired backup contains92 target-managed tables; two new return shells data-only; original scrap shells are empty and have no live indexes.",
+    "criticalRetentionGap": {
+      "where": [
+        "a151-native-case.mjs:205-209",
+        "legacy-backup-material-return-compatibility.mjs:418-429",
+        "migration-case-support.mjs:18-21",
+        "r2 migration-run.mjs:76-82"
+      ],
+      "trigger": "Compatibility SQL commits and returns, then result parsing/construction or durable success receipt fails. A SQL throw sets owner.sqlOutcomeUnknown, but a later receipt/parse failure can bypass it. Directly reusing r2 entry can call closeNative(retainData:false) and delete DB/private data despite helper preservation instruction.",
+      "minimumAction": "Track compatibility submitted/verified state or conservatively retain data on an A151 case error after the compatibility submission window. Publicly distinguish receipt/durability uncertainty from proven SQL rollback. Set sticky retain before the first native.closeNative; do not depend on a later close because closeNative caches its promise. Preserve pending/proof artifacts, do not retry repair or invent success from92tables."
+    },
+    "http": "Reuse r2 sticky unknown from dispatch through complete200/oktrue and owner check; any transport/body/identity failure blocks subsequent writes and retains data. Single fixed restore attempt; close cannot clear unknown.",
+    "normalLogout": "Reuse successful native logout200+complete body/dispose+GETsession anonymous+exact context close before NORMAL_LOGOUT receipt. Failure, receipt-sink error, cancellation or nonempty close errors fails closed and retains. No second login or replay logout.",
+    "cleanup": "Caller must aggregate client closeOutcome, pending/reserved/httpunknown, owner.sqlOutcomeUnknown and compatibility sticky state before first closeNative. Native additionally protects unknown/pending ownership, exact process/group/container/DB identities and postabsence baseline; durable run claim stays outside deleted private runDir."
+  },
+  "findings": [
+    {
+      "id": "A151-REBIND",
+      "severity": "required adaptation",
+      "statement": "Unchanged r2 entry/provider/helper refuse A151 and do not prepare a historical spec. Rebind exact A151 only; restoring fixed original history branch avoids HISTORICAL_PRIVATE_SPEC_REQUIRED."
+    },
+    {
+      "id": "A151-COMPAT-RECEIPT-RETAIN",
+      "severity": "must address before actual",
+      "statement": "Receipt-after-commit failure is not automatically an SQL unknown; explicit retention before native first close is necessary."
+    },
+    {
+      "id": "A151-MAVEN-COPY-BINDING",
+      "severity": "preflight hardening",
+      "statement": "Original entry pins source cache files and generated POM but does not append copied private repo/settings to inputPins; compare copied bytes to their pinned source and verify private set before launch. Keep exact offline repository scope."
+    },
+    {
+      "id": "A151-ENV-SEAL",
+      "severity": "bounded preflight gap; no current ambient RC found",
+      "statement": "Explicit env already excludes inherited options, but sourceable system RC and ancestor .mvn must be sealed for the new actual command; no need to read user settings."
+    },
+    {
+      "id": "A151-JDK-COVERAGE",
+      "severity": "evidence coverage limit",
+      "statement": "Declared JDK executable matches; complete JDK/runtime transitive closure is not claimed. Additional selected runtime pins may be declared for the new Maven use without reclassifying prior results."
+    },
+    {
+      "id": "A151-CLI-EXEC-IDENTITY",
+      "severity": "existing conservative failure mode",
+      "statement": "captureHost runs immediately after spawning mvn shell. Shell may later exec java; an early cancellation/timeout could see executable identity change and refuse signalExact, retaining resources. Current safety correctly refuses broad process killing; if adapted, wait/capture exact expected JVM under same PID/start/PGID rather than relaxing identity. No runtime race was observed here."
+    },
+    {
+      "id": "A151-INDEX-CONTRACT",
+      "severity": "no static mismatch found",
+      "statement": "A151 six exact index names are explicitly created by V108 tenant sync; historical backup expects0. Do not carry A147 index-name workaround into this unchanged business leaf."
+    },
+    {
+      "id": "A151-LOGIN-BUDGET",
+      "severity": "confirmed static contract",
+      "statement": "One acquire call only after restore backend, no Java login in historical phase. Same owned admin context performs session/restore/logout; no extra login budget implied by compatibility or migration."
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/evidence/A151-PROPOSED-PLAN.json",
+      "sha256": "c461a922b40c72b652c1829616add82525e0c5d7103fcd474853a51701fca82d",
+      "lines": null,
+      "purpose": "Original not-approved A151 proposal, exact 665 original pins and resource contract"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a151-native-case.mjs",
+      "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+      "lines": "28-240",
+      "purpose": "Frozen A151 business leaf, ordinal 134, fixed historical restore"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-case-support.mjs",
+      "sha256": "2092861123acc36c1cca9181ffc9bbce0ada0570fc63b4dff9a355f2c253611f",
+      "lines": "10-45",
+      "purpose": "caseScope identities, frozen SQL unknown flag, current history and actor/time checks"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-run.mjs",
+      "sha256": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9",
+      "lines": "20-51,90-103",
+      "purpose": "Original A151 plan/admission and private offline Maven preparation to adapt"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-native-profiles.mjs",
+      "sha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+      "lines": "4-20",
+      "purpose": "A151 native phase order, owned database, target 107 and exact resource admission"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a141-native.mjs",
+      "sha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+      "lines": "61-80",
+      "purpose": "Owned DB, Maven child identity, backend phases and first close retention"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/local-runtime.mjs",
+      "sha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+      "lines": "19-28,61-84,119-128",
+      "purpose": "Exact child environment and ownership, private journal, runtime config constraints"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "f84cf97a80a13517539cc6962f65f49584c13025a8c8b634529153e56d2ec36f",
+      "lines": "10-32,225-240,243-349,398-431",
+      "purpose": "A151 source registration, proof/allowlist and compatibility pending/receipt contracts"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/helpers/current-migration-head.mjs",
+      "sha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+      "lines": null,
+      "purpose": "Current migration source/history closure"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/runtime-template.json",
+      "sha256": "1910501ccea42dd400951162c6ae56747e75f5cf45e6919552432b8c2449ebe2",
+      "lines": "1-114",
+      "purpose": "Frozen image identities, target ports, host Maven/JDK and accepted backend JAR"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/historical-cache-pins.json",
+      "sha256": "223155a1ddb2035a57b1932701ea8361dd1128e7c9a101aade980c2ba54ce58d",
+      "lines": null,
+      "purpose": "133 historical Maven/tool/cache pins"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/backend/src/main/resources/db/migration/V108__production_material_scrap.sql",
+      "sha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+      "lines": "140-150,208-245,252-315",
+      "purpose": "Explicit six named scrap indexes and data-only historical backup table evolution"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/migration-run.mjs",
+      "sha256": "46ddffe46636474e8c40a71b5b80b386e5d26b2fbbf5e0813d5c684ce862ab40",
+      "lines": "22-59,61-123",
+      "purpose": "Accepted safety entry; A147-only and historical preparation removed, needs exact A151 rebind"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/build-proposal.mjs",
+      "sha256": "4af8b30279997f1538b9f7036250dd748fab28842bcdb55040d6c94ad733746a",
+      "lines": "9-45",
+      "purpose": "Pure proposal wrapper shape, original pin replay and one-use output convention"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "539d5f888087fa3fd019d2a04e48ab2f83be0e864cdbdb8745491749aebe953c",
+      "lines": "24-218",
+      "purpose": "Accepted sticky HTTP outcome, single normal logout and closeOutcome implementation"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "f8a2cf825f1a6040569e96f74a5fcecbafd16f7f9532f0db46cbe221eff436bc",
+      "lines": "15-31,64-100",
+      "purpose": "Successful DOM helper with exact A147 validation to rebind to A151 only"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "lines": null,
+      "purpose": "Accepted DOM readiness safety, copy byte-identical"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "lines": null,
+      "purpose": "Accepted opaque browser/session runtime, copy byte-identical"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "lines": null,
+      "purpose": "Frozen owned session wrapper, copy byte-identical"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-frontend.mjs",
+      "sha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+      "lines": null,
+      "purpose": "Bound frontend/native backend identity, copy byte-identical"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-pinned-browser.mjs",
+      "sha256": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+      "lines": null,
+      "purpose": "Pinned opaque browser loader, copy byte-identical"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-seed-admin.mjs",
+      "sha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+      "lines": null,
+      "purpose": "One initialization of existing owned seed admin, private credential file"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/external-runtime-pins.json",
+      "sha256": "625255ee7ca44053f6bd6d3219b74436a3b5a5036500962fd77dc9673748a84c",
+      "lines": null,
+      "purpose": "Accepted declared external512 inputs, unchanged baseline"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/frontend-assets.json",
+      "sha256": "ff2b63aa5844ed0a1626609816667674a966ffca0fc1d496727dc86d81af0f7f",
+      "lines": null,
+      "purpose": "Frozen asset list"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/browser-pins.json",
+      "sha256": "fd2246669e672263529aee5e446403ab71f51cc4882645028b4c3935c0c4d5ba",
+      "lines": null,
+      "purpose": "Browser exact module/executable/files list"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f/bin/mvn",
+      "sha256": "f9381d0cb98abaaf9592dae421eddc497e84ed9bfb723b84c111d1350863c3a2",
+      "lines": "31-45,129-142,182-216",
+      "purpose": "Maven launcher RC/base directory/JVM and argument behavior"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/apache/commons/commons-text/1.10.0/commons-text-1.10.0.pom",
+      "sha256": "388dd52348ba1842aa38aeb897c91d270b14661eb875a20fd98031535ab27567",
+      "lines": "50",
+      "purpose": "Overrides inherited JUnit BOM to 5.9.1, which is pinned"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/flywaydb/flyway-parent/11.7.2/flyway-parent-11.7.2.pom",
+      "sha256": "3f1d1603d1ea1d876fbcd6570d054eb7f421bd2f61efdf8c459d859126d6b758",
+      "lines": "169,183,739-744",
+      "purpose": "Jackson version and Lombok provided scope; not a missing runtime JAR"
+    }
+  ],
+  "stopState": "Evidence written only; implementation/tests/proposal/resources/approval remain unstarted. Await parent activation after A147 r3 closes."
+}

@@ -1,0 +1,660 @@
+{
+  "status": "READ_ONLY_FUTURE_A135_OPERATOR_WIRING_DESIGN_NOT_ACTIVATED",
+  "currentActiveTask": "A151",
+  "ordinal": 111,
+  "scope": {
+    "newCodeOrTests": 0,
+    "testsRun": 0,
+    "apiCalls": 0,
+    "resourceProbesOrMutations": 0,
+    "browserRuns": 0,
+    "secretFilesRead": 0,
+    "privateJournalsRead": 0,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/next-a135-operator-wiring.json"
+  },
+  "conclusion": [
+    "A135 can use the accepted normal UI operator path, but cannot be made correct by four A147 task-name substitutions. It needs four context-bound attempts for three exact actors, the existing three-block credential format, and a first-native-close retention signal visible before the leaf returns.",
+    "The original companion closes native resources at line 473 before computing result.ok at line 476; the outer driver sees the failure only at lines 206-207. Therefore an outer-finally retainData flag is too late for a cached first close.",
+    "Keep all 22 original public/API/UI assertion positions and both actual screenshots. Change only operator admission/accounting and scoped safety adapters; keep the old 167 reset responses and three profile guards historical and do not rerun them.",
+    "No extra bootstrap login is required: the original three seed identities are initialized in one owned SQL transaction before frontend start; four normal UI submissions then create three API contexts and one WAREHOUSE UI context."
+  ],
+  "originalEntrypointsAndInterfaces": [
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+        "lineStart": 6,
+        "lineEnd": 25
+      },
+      "interface": "runHumanOnlyCli(argv) parses exactly --plan/--approval/--ready, imports pinned Playwright, calls executeHumanOnly with runPreparedHumanOnly; new scoped entry must replace truthful operator admission rather than forge READY_AT_MAC."
+    },
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+        "lineStart": 177,
+        "lineEnd": 219
+      },
+      "interface": "executeHumanOnly({plan,approval,ready,chromium,runBody,onHumanReady,onPublicRecord,bridgeOptions,fsIO}); owns preflight, one-use claim, private creation, native setup, actors, provider, leaf call, independent closeout, exact private-file cleanup."
+    },
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+        "lineStart": 4,
+        "lineEnd": 76
+      },
+      "interface": "createHumanOnlyOwner(plan,bridge,provider); leaf receives rootDir/runId/target/manual/actors, anonymousRequest, openUi, logoutUiPreservingPage, abort, closeNative and safe persistence. Preserve this narrow facade; do not give the leaf SQL/reset/native-creation capabilities."
+    },
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-manual-provider.mjs",
+        "lineStart": 7,
+        "lineEnd": 35
+      },
+      "interface": "createB4ManualProvider({plan,chromium,remainingWallMs,onLoginWaitReady,onPublicReceipt}); returns manual/openUi/logoutUiPreservingPage/startFrontend/waitMainHealth/abort/drain/coverage. Login callback currently receives no contextKind; exact lane identity must be attached from owned page/context creation rather than guessed from username."
+    },
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-native-bridge.mjs",
+        "lineStart": 6,
+        "lineEnd": 29
+      },
+      "interface": "createB4Bridge(plan,{mockExec,fsIO,manualBrowserOwner}); provision/sql/privateRuntime/closeNative/evidence are used by the driver/owner. local-runtime.mjs supplies native runtime, backend phases, exact identity, input pins and private journal adapters."
+    },
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-future-driver.mjs",
+        "lineStart": 1,
+        "lineEnd": 7
+      },
+      "interface": "The human-only driver imports only renderB4Properties and waitB4SubstrateReady from this module, but its static import closure also loads b4-owner-runtime.mjs and a135-owner.mjs. Preserve and pin the inert closure or review a narrow extraction; do not activate the old 55-user/reset/isolation driver."
+    }
+  ],
+  "originalStartupOrder": {
+    "source": {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+      "lineStart": 179,
+      "lineEnd": 206
+    },
+    "sequence": [
+      "Reconstruct exact plan and budget; validate preserved partial-history evidence, artifacts and source pins; prove empty owned output root.",
+      "Verify cached image/daemon and four-port preflight plus pinned browser executable and preexisting resource baseline before private allocation/random generation.",
+      "Validate admission and consume one-use claim; create 0700 run/private directories and 0600 wx owned private files.",
+      "Create provider and register its strict drain facade in plan.clientOwners before native creation.",
+      "Provision exact PG/Redis/volumes/network; wait substrate; bind jdy_erp database OID; start single main backend and verify exact identity/health.",
+      "Initialize the exact three seed actors once through owned frozen SQL; keep returned public IDs and commit proof.",
+      "Start fixed frontend; create narrow owner and only then execute the original companion."
+    ],
+    "originalBindings": {
+      "runDir": "/private/tmp/b4-human-${runId}",
+      "privateRoot": "${runDir}-credentials",
+      "sourceRoot": "workspaceRoot/a224-b4-human-only-single-actual-${runId}/project",
+      "database": "jdy_erp in exact owned container",
+      "ports": {
+        "pg": 54270,
+        "redis": 63270,
+        "backend": 18270,
+        "frontend": 15270
+      },
+      "frontendOrigin": "http://127.0.0.1:15270"
+    },
+    "futureRebinding": "Choose the new run ID/root/scope only in an activated A135 package. Rebuild every dependent path, resource name, owner/admission guard, approval digest, executable closure pin and evidence-root formula together; do not copy a consumed claim or an old proposal unchanged."
+  },
+  "credentialAndIdentityMetadata": {
+    "source": {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+      "lineStart": 150,
+      "lineEnd": 173
+    },
+    "readActualCredentialFile": false,
+    "credentialPathFormula": "${runDir}-credentials/login-credentials.txt",
+    "parentRelationship": "privateRoot is a sibling of runDir, not a child; A147 helper checks against runDir/manual-admin.txt cannot be reused unchanged.",
+    "format": {
+      "prefix": "Human-only isolated test; account set BLD-TEST\n\n",
+      "orderedBlocks": [
+        "ADMIN\nUsername: b4_${runId}_admin\nInitial password: <32 base64url characters>",
+        "WAREHOUSE\nUsername: b4_${runId}_warehouse\nInitial password: <32 base64url characters>",
+        "FINANCE\nUsername: b4_${runId}_finance\nInitial password: <32 base64url characters>"
+      ],
+      "blockSeparator": "\n\n",
+      "suffix": "\n",
+      "passwordGenerationMetadata": "randomBytes(24).toString(base64url), once for each of three roles; no password value was read"
+    },
+    "initialization": "One transaction locks sys_user/sys_user_role/sys_user_account_set, verifies each existing seed admin/warehouse/finance has the exact enabled role and BLD-TEST grant/default, then renames it and assigns the newly generated pbkdf2-sha256-v1 hash. Require COMMITTED receipt and three unique returned public user IDs/usernames; no new fourth actor or bootstrap authentication.",
+    "minimalNewReader": "Add an A135-only bounded exact-format parser (for example a 1024-byte maximum, three ordered blocks with exact current usernames and 32 base64url characters). Refuse duplicates, extra text, role/user drift, wrong run or tenant. Select only the context lane's role; never return, log, attach to diagnostics or hash the plaintext password.",
+    "privateFileGuards": [
+      "Current-user owned canonical nonsymlink privateRoot 0700 and credential ordinary file 0600, nlink=1.",
+      "Use O_NOFOLLOW/O_DIRECTORY, lstat/fstat identity equality and before/after identity/size checks from accepted helper; compare exact bound credential path and directory.",
+      "Bounded full DOM readiness and exact BLD-TEST option must precede the secret read.",
+      "Temporary byte buffers wiped and string references cleared in finally; password never read back from DOM.",
+      "Before each secret use, validate the public committed actor mapping, exact owned backend/database binding and current cancellation/deadline."
+    ],
+    "ownerAdaptation": "The A147 assertManualAdminReady contract hardcodes one admin in one migration tenant. A scoped A135 readiness contract must bind each role to the committed public actor row, expected credential path/algorithm/initializations=1 and exact native database/backend identity. Do not fabricate an A147 tenant or admin receipt."
+  },
+  "fourContextContract": {
+    "source": {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+      "lineStart": 319,
+      "lineEnd": 328
+    },
+    "lanes": [
+      {
+        "sequence": 1,
+        "lane": "ADMIN_API",
+        "actorRole": "ADMIN",
+        "username": "b4_${runId}_admin",
+        "contextKind": "API",
+        "accountSetCode": "BLD-TEST"
+      },
+      {
+        "sequence": 2,
+        "lane": "WAREHOUSE_API",
+        "actorRole": "WAREHOUSE",
+        "username": "b4_${runId}_warehouse",
+        "contextKind": "API",
+        "accountSetCode": "BLD-TEST"
+      },
+      {
+        "sequence": 3,
+        "lane": "FINANCE_API",
+        "actorRole": "FINANCE",
+        "username": "b4_${runId}_finance",
+        "contextKind": "API",
+        "accountSetCode": "BLD-TEST"
+      },
+      {
+        "sequence": 4,
+        "lane": "WAREHOUSE_UI",
+        "actorRole": "WAREHOUSE",
+        "username": "b4_${runId}_warehouse",
+        "contextKind": "UI",
+        "accountSetCode": "BLD-TEST"
+      }
+    ],
+    "budget": {
+      "agentLogins": 4,
+      "manualLogins": 0,
+      "distinctActorsInitialized": 3,
+      "bootstrapLogins": 0,
+      "browsers": 1,
+      "contextsStarted": 4,
+      "peakContextsMax": 4,
+      "screenshots": 2,
+      "resetRequests": 0,
+      "resetFixtures": 0,
+      "hostIsolationJvms": 0,
+      "dummyListeners": 0,
+      "mainPauseResumePairs": 0,
+      "fullRuns": 0,
+      "automaticRetries": 0
+    },
+    "binding": "Register each exact owned page/context with one fixed lane before login. API boundPage is explicit username based; UI openUi must remain unauthenticated for the first screenshot, with login only at the original manual.login call. Reserve each lane once before waiting or reading any secret; repeated WAREHOUSE username is two distinct lanes, not a permitted retry.",
+    "receipt": "Use AGENT_UI_LOGIN/operator=codex/authenticationMethod=normal-ui-password, four unique contextTrack values and exact ordered identities/roles/tenant. A submit receipt is not authentication: runtime must observe the actual POST login HTTP 200, full body completion, and independently verified public session.",
+    "reuse": {
+      "file": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "lineStart": 121,
+      "lineEnd": 145
+    },
+    "noSessionExport": "Keep opaque handles/context isolation; do not export cookies, tokens, storageState, authorization headers or request bodies."
+  },
+  "requestAndResponseContract": {
+    "sources": [
+      {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-manual-provider.mjs",
+        "lineStart": 10,
+        "lineEnd": 31
+      },
+      {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "lineStart": 120,
+        "lineEnd": 194
+      },
+      {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+        "lineStart": 413,
+        "lineEnd": 447
+      }
+    ],
+    "allowlist": [
+      "GET /api/system/session",
+      "GET /api/system/account-sets",
+      "GET /api/system/account-sets/manage",
+      "Normal UI POST /api/system/login",
+      "Normal POST /api/system/logout",
+      "Only the existing three exact frontend pending-todo GET query exceptions already in the frozen proxy; no expanded write routes"
+    ],
+    "bodyWaits": [
+      "Keep accepted r2 login waitForResponse registration before the password callback; await response.finished and verified public session before AGENT_UI_LOGIN.",
+      "API request adapter reads response.text completely and disposes it; normal logout requires response200/bodyFinished and anonymous public session.",
+      "UI tenant responses at original lines 418 and 446 are consumed through response.json before assertions. Keep both response observers armed before their triggering login/logout.",
+      "UI logout requires response200/finished, visible login page and anonymous public session but preserves page/context for the original postlogout account-set assertion."
+    ],
+    "unknownPolicy": "Track any in-flight auth mutation/response body, login/logout rejection, failed public persistence, external abort, pending client or failed closure as sticky before first native close. Never infer a known successful auth outcome from a completed click, closed socket, disposed context or later successful close. A complete non-200 response may be known HTTP outcome but still fails the required normal-login/logout proof."
+  },
+  "preservedBusinessAndScreenshotContract": {
+    "source": {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+      "lineStart": 331,
+      "lineEnd": 451
+    },
+    "requiredOriginalSourceLines": [
+      213,
+      216,
+      222,
+      254,
+      259,
+      262,
+      263,
+      266,
+      284,
+      293,
+      294,
+      296,
+      298,
+      1335,
+      1344,
+      1345,
+      1383,
+      1404,
+      1405,
+      1406,
+      1422,
+      1423
+    ],
+    "sourceMap": {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+      "lineStart": 510,
+      "lineEnd": 511
+    },
+    "keep": [
+      "Anonymous session authenticated=false with exact public shape; account-set payload has only public code/name and no forbidden routing/secret keys; anonymous manage401.",
+      "ADMIN includes enabled public sets; WAREHOUSE and FINANCE exactly BLD-TEST; ADMIN manage200, WAREHOUSE manage403; ADMIN BLD-TEST routing metadata remains present.",
+      "Public login account choices, exact WAREHOUSE tenant menu row BLD-TEST, no A119 entries, then postlogout public account-set shape.",
+      "No browser warning/error messages and no failed responses."
+    ],
+    "screenshots": {
+      "count": 2,
+      "phases": [
+        "public-login",
+        "warehouse-menu"
+      ],
+      "width": 1366,
+      "height": 768,
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+        "lineStart": 295,
+        "lineEnd": 317
+      },
+      "proof": "Actual PNG only: canonical owned output path, immutable file identity before/after O_NOFOLLOW read, PNG signature/IHDR dimensions, bounded size, SHA256 and exact UI contextTrack. Keep original screenshot capture positions at 409-411 and 435-437."
+    },
+    "allowedCompanionChanges": "Only truthful operator completion/accounting and any essential close-outcome plumbing in the new copy; preserve every business predicate and source-line attribution. If metadata edits move lines, mechanically verify/rebuild the companion-to-original map without dropping any of the 22 original positions. The legacy prepared source remains byte frozen."
+  },
+  "firstCloseOrderAndRequiredFixes": [
+    {
+      "finding": "The leaf performs browser logout before outer result handling and requires the still-live page afterwards.",
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+        "lineStart": 439,
+        "lineEnd": 447
+      },
+      "minimalAdaptation": "Singleflight UI logout keyed to its exact owned context/handle, sticky failure and awaited public receipt; do not close the UI context until the postlogout assertion completes."
+    },
+    {
+      "finding": "API logout attempts occur at 458-469; closeAll at470 can retry keys whose explicit logout failed. A failed UI logout leaves its adopted handle, which closeAll may also attempt as API logout.",
+      "sources": [
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+          "lineStart": 443,
+          "lineEnd": 471
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-api-sessions.mjs",
+          "lineStart": 57,
+          "lineEnd": 74
+        }
+      ],
+      "minimalAdaptation": "Memoize one terminal logout promise per exact context shared by both API and UI paths, preserving a rejected promise. API cleanup uses its existing normal POST path; UI uses its original UI click path. Do not retry or fall back to another logout transport after failure."
+    },
+    {
+      "finding": "The first owner.closeNative runs at473; result.ok is computed476; runBody errors arrive at driver206-207; outer retainData at212 cannot revise the cached close.",
+      "sources": [
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+          "lineStart": 470,
+          "lineEnd": 499
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+          "lineStart": 206,
+          "lineEnd": 216
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+          "lineStart": 63,
+          "lineEnd": 74
+        }
+      ],
+      "minimalAdaptation": "Before the first close, provider/owner must already expose sticky authentication/HTTP/persistence/cancellation/closure failures and pending work. Add a narrow client-close outcome notification if needed so leaf-local errors reach provider/owner before native cleanup. Do not rely on the eventual body.ok or an outer catch."
+    },
+    {
+      "finding": "Session closeAll collects direct context/browser errors, but runtime receipt.errors is ignored when resourcesRemaining=0. Provider drain sees only runtime cleanup and can miss earlier adapter-local errors.",
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-api-sessions.mjs",
+        "lineStart": 66,
+        "lineEnd": 99
+      },
+      "minimalAdaptation": "Preserve and propagate direct errors plus runtime.errors into an A135-only strict close receipt before first owner close. Success requires errors.length=0, resourcesRemaining=0, no pending creations/operations, exact contexts/browser closed and proxy drained; a later successful close cannot erase earlier failure."
+    },
+    {
+      "finding": "Provider drain asserts browser close success before starting proxy cleanup; early failure skips proxy socket/request cleanup. Owner/bridge use immediate async IIFEs with late promise assignment.",
+      "sources": [
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-manual-provider.mjs",
+          "lineStart": 33,
+          "lineEnd": 35
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+          "lineStart": 63,
+          "lineEnd": 74
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-native-bridge.mjs",
+          "lineStart": 28,
+          "lineEnd": 28
+        }
+      ],
+      "minimalAdaptation": "Prelock the close promise before side effects, attempt each independent client/proxy/backend closure once and aggregate failures. Preserve strict close failure even when all resources later appear closed; make close reentrant and stable."
+    },
+    {
+      "finding": "Owner retain expression covers runtime/phase/bridge unknown or pending and drain exceptions, but not an explicit provider sticky outcome or stopped flag. Bridge captures lockedRetain before its own drain.",
+      "sources": [
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+          "lineStart": 37,
+          "lineEnd": 37
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+          "lineStart": 65,
+          "lineEnd": 69
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-native-bridge.mjs",
+          "lineStart": 28,
+          "lineEnd": 28
+        }
+      ],
+      "minimalAdaptation": "Explicit external cancellation and provider sticky outcome must be part of the first owner retain decision. Re-read sticky/pending outcome after drains and immediately before destructive substrate cleanup; internal drain cancellation is not a new business failure. Cancellation of a live/uncertain operation must not be mistaken for successful cleanup."
+    },
+    {
+      "finding": "WAREHOUSE logs in twice by design, so older API session may already be invalidated by the later UI login depending on backend session policy.",
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+        "lineStart": 347,
+        "lineEnd": 417
+      },
+      "minimalAdaptation": "Require exact owned handle and genuine logout200/full body/anonymous postcheck; do not introduce a prelogout authenticated-current-session check that forbids cleanup of the older WAREHOUSE context, and never substitute already-anonymous status for the required actual logout response."
+    }
+  ],
+  "normalLogoutProofRequired": {
+    "acceptedPattern": {
+      "file": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-manual-provider.mjs",
+      "lineStart": 62,
+      "lineEnd": 88
+    },
+    "adaptation": "Generalize the accepted single-owned-handle state to four bounded context records; do not copy the A147 provider with one ownedHandle/global normalLogoutVerified or its backup/restore capabilities.",
+    "perContext": [
+      "Exact admitted contextTrack/lane/opaque handle; logoutAttempted at most once.",
+      "Complete real POST logout200 and public session200/authenticated=false; public receipt persistence awaited.",
+      "UI only: pagePreserved=true until original postlogout business assertion.",
+      "API only: exact context closure proven after normal logout.",
+      "Sticky attempted/pending/failure/receipt-failure state survives all close calls; errors and unknown must reach native retention."
+    ],
+    "aggregate": "All four successful auth contexts require four successful normal logout proofs for PASS, with no context merging and no retry. Firstclose cannot delete retained evidence because outer result has not yet been written."
+  },
+  "humanOnlyMarkersToReplaceTruthfully": [
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+        "lineStart": 66,
+        "lineEnd": 78
+      },
+      "change": "Replace READY_AT_MAC/userProvided/fresh-human-message and automaticPasswordLogin=false requirements with the existing exact Codex normal-UI grant, fixed operatorScope and one-run approved plan; do not fabricate human readiness."
+    },
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+        "lineStart": 26,
+        "lineEnd": 59
+      },
+      "change": "Scoped budget/admission: four Codex attempts and three actor initializations, preserve all resource ceilings and reset/full/retry zeros. Update matching guards in bridge/local-runtime/owner/provider consistently."
+    },
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+        "lineStart": 132,
+        "lineEnd": 141
+      },
+      "change": "Extend bounded public projection for true operator/agent attempt counts, fixed DOM diagnostics and per-context logout/strict-close outcomes; never dump raw callback objects, auth bodies or credentials."
+    },
+    {
+      "source": {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+        "lineStart": 198,
+        "lineEnd": 198
+      },
+      "change": "Replace bringToFront/HUMAN_LOGIN_READY wait callback with exact owned normal-UI helper. Wire native readiness after provisioning; no login during bootstrap or openUi."
+    },
+    {
+      "sources": [
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+          "lineStart": 319,
+          "lineEnd": 329
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+          "lineStart": 475,
+          "lineEnd": 482
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+          "lineStart": 218,
+          "lineEnd": 219
+        }
+      ],
+      "change": "Use AGENT_UI_LOGIN, actual agentLoginAttempts/count=4, manualLoginCount=0 and truthful passwordAutomation/applicationPasswordAutomation. Keep original login order/roles/status/body/context/screenshot/22-position requirements."
+    }
+  ],
+  "minimalFutureCopyAndPatchSet": [
+    {
+      "file": "human-only-run.mjs + human-only-driver.mjs",
+      "purpose": "New exact package entry/plan/approval/root rebinding and operator callback, preserved preflight/init/claims/history checks, truthful receipt projection and closeout."
+    },
+    {
+      "file": "b4-manual-provider.mjs",
+      "purpose": "A135-only role/context scope, four bounded attempts, public actor readiness callback, accepted r2 runtime hook, per-context logout singleflight/strict-close/sticky-outcome and proxy cleanup aggregation."
+    },
+    {
+      "file": "helpers/agent-ui-login.mjs + helpers/login-dom-contract.mjs",
+      "purpose": "Copy accepted DOM predicate/diagnostic/wait/single-click/private-file protections; replace only A135-specific plan/actor/lane/credential binding and strict three-block parsing. DOM module can remain byte identical."
+    },
+    {
+      "file": "helpers/manual-browser-runtime.mjs",
+      "purpose": "Use the accepted r2 operator support and synchronous response observer registration; preserve public response/session checks, API ownership and UI page-preserving logout."
+    },
+    {
+      "file": "helpers/manual-api-sessions.mjs",
+      "purpose": "Narrow new-copy changes only if required to surface accumulated direct/runtime close errors before the first owner.closeNative; do not claim unchanged old adapter already handles strict errors."
+    },
+    {
+      "file": "human-only-owner.mjs + b4-native-bridge.mjs + local-runtime.mjs",
+      "purpose": "Exact new operator admission guard, public actor/backend binding, prelocked close and sticky provider/cancel/pending propagation before first destructive cleanup. Keep original resource identity and SQL unknown semantics."
+    },
+    {
+      "file": "human-only-prepared.mjs",
+      "purpose": "Preserve all original business assertions/screenshots; update truthful operator accounting and only essential close-outcome plumbing/source-line mapping. Original historical prepared/companion files must remain untouched."
+    },
+    {
+      "file": "b4-future-driver.mjs + its static import closure",
+      "purpose": "Rebind/pin only as necessary for renderB4Properties/waitB4SubstrateReady imports; no enabling reset/isolation or unrelated legacy capabilities."
+    }
+  ],
+  "historicalEvidenceBoundary": {
+    "priorRunId": "63af78924118",
+    "preservedResetResponses": 167,
+    "preservedProfileGuardProbes": 3,
+    "newResetOrGuardRuns": 0,
+    "historicalWholeA135Accepted": false,
+    "oldRunResumable": false,
+    "proof": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-a135-single-actual-20261012-03/evidence/FINAL-REVIEW.json",
+    "oldLimits": [
+      "Raw CAS private-row snapshots were not archived; do not claim new raw-CAS proof.",
+      "Exact browser OS PID/raw browser cleanup receipt was not archived in the old run.",
+      "Old reset phase completed but manual login count and PNG count were zero; do not promote old whole-A135 status."
+    ],
+    "closure": "Future independent acceptance must join the preserved historical 167 responses/three guards and restored/closed partial run with the new 22 positions/four normal UI logins/two PNGs/strict independent closeout. No automatic old-run resume or full gate is implied."
+  },
+  "freezeAndEvidenceNotes": {
+    "acceptedArtifacts": "Original proposal declares six artifact pins, 375 frontend pins and 35 input pins. Preserve the accepted artifact identities but freeze the new entry/helper/transitive runtime closure explicitly; six artifacts alone do not pin every imported executable.",
+    "frontendStaticCompatibility": "The pinned c5e5160525d53c96884621874bf67b4d4a8b040ba6eab0122d9294a3360d182d main bundle contains login-page, tenant-switcher, tenant-switch-list, tenant-switch- and session-logout selectors. This excludes a static missing-selector mismatch, not a runtime/UI proof.",
+    "currentChecks": "Relevant source and public artifacts were read and source SHA256 values freshly computed. No test, gate, port/image/process query, browser, API, private directory, credential or journal was inspected.",
+    "futureOnly": "After A135 activation, add only meaningful new offline contracts for four lanes/three-block parser/admission, first-close sticky unknown, UI page preservation, failed logout no retry, strict closure errors, and original predicate/source-map/PNG preservation; then freeze/review before any authorized actual run. Nothing in this report activates it."
+  },
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+      "sha256": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9",
+      "bytes": 2793
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+      "sha256": "14133d46a9c1a699d6db636fd930811524c3d29434a5f90fcb0b3f0b96b71f1e",
+      "bytes": 36595
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+      "sha256": "078978e68460951ea3d53b61c7360998b1bd260580a136b80718e864b4972641",
+      "bytes": 5643
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+      "sha256": "95386ffc58e39a9345b9bb48bc48bd19cf6377a8d83b9f8757bc48e2a30c715e",
+      "bytes": 30565
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-manual-provider.mjs",
+      "sha256": "00672704991ca1de39168e31df7f17e6230774e6ece3a0b2414ad3bc47dc53a2",
+      "bytes": 6365
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-native-bridge.mjs",
+      "sha256": "d0ed331826b14e0c62b980865ae5b18de3c15b762fc8b9ed99e8b68530c41d8f",
+      "bytes": 6092
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/local-runtime.mjs",
+      "sha256": "fe0a33fd4931a2a63ae9b43a3253d4b81abb90c0d15c20bdea13a2ae75efc22e",
+      "bytes": 39989
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-future-driver.mjs",
+      "sha256": "79b3c36bf8f23172bca10e600911039c670659f49931dcc84391a21509bd65be",
+      "bytes": 18730
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-owner-runtime.mjs",
+      "sha256": "c20382f1a52c9226fb5121976a5a885213276f9f00fb84031b33679b09f05e5c",
+      "bytes": 15410
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/a135-owner.mjs",
+      "sha256": "18b96fa891e81c4c5f927eaad3633ec847649b16a8aeae8e0748c331fa95014a",
+      "bytes": 11649
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "2f26f786b3423dc44ae705fbdf0d7dab3f93d0854b6349329d45008f06bf29f5",
+      "bytes": 17839
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "539d5f888087fa3fd019d2a04e48ab2f83be0e864cdbdb8745491749aebe953c",
+      "bytes": 17990
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "f8a2cf825f1a6040569e96f74a5fcecbafd16f7f9532f0db46cbe221eff436bc",
+      "bytes": 12299
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/next-a119-a135-readiness.json",
+      "sha256": "d6419a4770d591a602a05d4599f64d4de208201d802d36e59576ea1c01ef8931",
+      "bytes": 37347
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+      "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883",
+      "bytes": 50399
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/evidence/PROPOSED-PLAN.json",
+      "sha256": "ed730fb82dca635526f674d97f3ea8ff2c6b071617ed70fa580c21bf1ddf261b",
+      "bytes": 80481
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/evidence/P03-ACCEPTED-ARTIFACTS.json",
+      "sha256": "f532d8fae9983fbdb8f5f5085f6aa56b86ebfcbf4b1a952e84ab5d879db4dad8",
+      "bytes": 58545
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-a135-single-actual-20261012-03/evidence/FINAL-REVIEW.json",
+      "sha256": "fdb3d9f8845cca08aa7555bd87d6082ae6d2429a71081fd7562d562487a82696",
+      "bytes": 5544
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-a135-single-actual-20261012-03/evidence/BUSINESS-RESTORATION.json",
+      "sha256": "7e3f687916705edae59d358dd66a402caae4c97b4414049f00886fead7bb2a3e",
+      "bytes": 1776
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-a135-single-actual-20261012-03/evidence/CLEANUP-RESULT.json",
+      "sha256": "3979430c867435b5252ad914fcbee9ce214ca8a8c7101bafb567ae0453c18fd4",
+      "bytes": 2103
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-a135-single-actual-20261012-03/evidence/FINAL-SEAL.json",
+      "sha256": "d1f97d3ff4065e0fa9c630ec73b0daccc668ff38f392c2b8b04dcedd0017c6ef",
+      "bytes": 80360
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-call-contract-offline-20261012-01/stage/scripts/a135-prepared.mjs",
+      "sha256": "947f37e81a888bc24d007f5c85dda7514dad65ec891bb66d76ceebf42b37057e",
+      "bytes": 74175
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/dist/assets/index-CX3mLb9B.js",
+      "sha256": "c5e5160525d53c96884621874bf67b4d4a8b040ba6eab0122d9294a3360d182d",
+      "bytes": 1283585
+    }
+  ]
+}

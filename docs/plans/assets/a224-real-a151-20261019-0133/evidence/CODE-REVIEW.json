@@ -1,0 +1,247 @@
+{
+  "schema": "A224_INDEPENDENT_CODE_REVIEW_V1",
+  "createdAt": "2026-10-18T17:42:07.512050+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A151 historical backup restore",
+  "ordinal": 134,
+  "runId": "a15110190133",
+  "decision": "CODE_REVIEW_ACCEPTED_FOR_ONE_APPROVED_ACTUAL_RUN",
+  "codeReviewPassed": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "sourceBinding": {
+    "baseCommit": "5c3b273c",
+    "sourceFreezeSha256": "76b2aceea8913801c44c3fd548f57d6a14741a6127576fc6ab23cea99608ed12",
+    "frozenFiles": 545,
+    "exactFileSetHashesSizesCanonicalPathsVerified": true,
+    "planSha256": "19bdde83ace2a0f5e7ad8dd036ce8b702de4c45a057183b2b3042cff6d2f156a",
+    "canonicalPlanHashVerified": true,
+    "proposalSha256": "644760b1a05e1bab45ce3fd737deca313c05e7f0d633c489b7ca009d836f3840",
+    "inputPins": 1181,
+    "currentPins": 536,
+    "externalRuntimePins": 512,
+    "historicalCachePins": 133,
+    "allInputHashesCanonicalPathsUniqueVerified": true,
+    "originalProposalSha256": "c461a922b40c72b652c1829616add82525e0c5d7103fcd474853a51701fca82d",
+    "originalProposalPinsIndependentlyRehashed": 665,
+    "priorA147R3FrozenFilesIndependentlyRehashed": 543,
+    "keySources": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/build-proposal.mjs",
+        "sha256": "1898c7ddfd56bd8dd03f44bfc9cf27ee7b5c1aedb9f919725263cbcf85a84400"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/migration-run.mjs",
+        "sha256": "aeddfb802e656f361d08e03cb4a74f613eb70de0c8dc35931981fd6d8649fd7b"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a141-native.mjs",
+        "sha256": "c7ad6bc0c34f894025501a31aca9052fc77298de4aa4749a0f41c3f0d7b1d008"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a141-manual-provider.mjs",
+        "sha256": "2f5ba0aad6d935398ffb05800d88309ba48d950ca54e82c0cfb18d5417916e5c"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "e47b1e51646c644f4218bdaeac52ab9a3a4c43470b8f9b118b933e60e5305125"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/helpers/a151-historical-preparation.mjs",
+        "sha256": "84fda24fdf5a5e3850ecf50291e387dd91839d85ed5895b9453c4e7f628fe5af"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/helpers/a151-public-diagnostics.mjs",
+        "sha256": "e3c7acecb1587e0887aee5463d5e06ceef6bbe028eefdf1aea86c72085342aa7"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a151-native-case.mjs",
+        "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+        "sha256": "f84cf97a80a13517539cc6962f65f49584c13025a8c8b634529153e56d2ec36f"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/tests/a151-driver-retention.test.mjs",
+        "sha256": "fcb99b4a041ee3df53f53e3bdf6bf7de6513328ea1cd7db314e5fb9d42ef43f9"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/tests/a151-operator-provider.test.mjs",
+        "sha256": "2f024cb89d37865271aeea5120f6ce3b2d8331d56b9ed4de9faac9da07cd8f72"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/tests/historical-preparation.test.mjs",
+        "sha256": "8a5523882231e0bc250695889191de8d005f0d0a855a83fa3df2204d31257b50"
+      }
+    ]
+  },
+  "scope": {
+    "changedExistingFiles": [
+      "build-proposal.mjs",
+      "stage/scripts/a141-manual-provider.mjs",
+      "stage/scripts/a141-native.mjs",
+      "stage/scripts/migration-run.mjs",
+      "stage/scripts/helpers/agent-ui-login.mjs"
+    ],
+    "newFiles": [
+      "stage/scripts/helpers/a151-historical-preparation.mjs",
+      "stage/scripts/helpers/a151-public-diagnostics.mjs",
+      "tests/a151-driver-retention.test.mjs",
+      "tests/a151-operator-provider.test.mjs",
+      "tests/historical-preparation.test.mjs"
+    ],
+    "deletedFiles": [],
+    "originalLeafAndCompatibilityAndSupportUnchanged": true,
+    "budget": {
+      "databaseCount": 1,
+      "userCount": 3,
+      "extraAdminGrants": 1,
+      "containerAllocations": 4,
+      "backendStarts": 2,
+      "peakContainers": 3,
+      "peakBackendMain": 1,
+      "volumeCount": 2,
+      "networkCount": 1,
+      "agentLogins": 1,
+      "humanLoginCount": 0,
+      "browserCount": 1,
+      "contextCount": 1,
+      "frontendListenerCount": 1,
+      "generatedDatabaseCredentials": 1,
+      "newApplicationCredentials": 1,
+      "adminCredentialInitializations": 1,
+      "historicalMigrationCalls": 1,
+      "nativeBackupCreateCalls": 0,
+      "nativeRestoreCalls": 1,
+      "normalLogoutCalls": 1
+    },
+    "operatorScope": {
+      "operator": "codex",
+      "normalUiPassword": true,
+      "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+    },
+    "manualScope": {
+      "task": "A151",
+      "tenantCode": "A151-MIG-A15110190133",
+      "tenantId": "fd2b0455-f68f-4853-ab89-cdd8378e1f0e",
+      "backupName": "BK-A151-A15110190133",
+      "requestAllowlist": [
+        {
+          "method": "GET",
+          "path": "/api/system/session"
+        },
+        {
+          "method": "POST",
+          "path": "/api/system/account-sets/current/backups/BK-A151-A15110190133/restore"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "entryAdmission": "固定A151 restore_only、新runId/输出路径、canonical重建计划和完整预算/操作者批准、持久单次claim；nativePreflight与browser加载早于私有目录/秘密生成。旧665pins及原leaf SHA先由builder核验，当前闭包含两leaf及共享模块、browser/JAR/JDK/Maven。",
+    "compatibilityRetention": "原leaf唯一同步processesClosed()===true才开启内部entered/unsettled；两次compat调用、durable receipt/replay、shape/full customer与related/mutation/actor检查后，唯一精确数据库restore native启动成功且未取消才settle。wrapper在...native之后，provider仍持原native，不会误触清零。首次closeNative即合并unsettled，SQL/HTTP unknown/pending/reserved独立保持；receipt/parse/replay/启动失败保守retain，最后ok还要求entered+settled+!unsettled。",
+    "historicalInputs": "固定133历史manifest与645外部并集；36个源jar/pom逐一SHA/常规文件/非alias核验后经entry guarded writers复制，私有settings和target107 POM与副本共38pins并入运行plan；旧叶子业务和compat registry字节保持。",
+    "historicalLaunch": "native实际调用a151HistoricalLaunchOptions→verifyInputPins(包括38私有pins)→live→原CLI_PENDING/persist→launch；固定Flyway11.7.2/PG11.7.2/JDBC42.7.11、-o、同一私有settings作为user/global、独立repo与cwd、cleanDisabled、target107。仅7个显式env，MAVEN_SKIP_RC=1/MAVEN_BASEDIR固定owned cwd，拒绝cwd及所有ancestor .mvn；不继承process.env/JAVA_TOOL_OPTIONS/MAVEN_ARGS等。原PID/PGID/start/executable/cwd、阶段/次数、unknown与关闭身份要求保持。",
+    "operatorAndHttp": "只允许精确session GET与固定BK-A151-A15110190133 restore POST；无backup-create/initialize/dynamic allowance；恢复前后原native数据库身份、发送前同步reserved、单次attempt、响应200+完整body+ok、未知结果sticky。正常UI helper仅身份重绑，DOM/私有文件/一次fill-submit/取消期限保护保持；logoutOnce与严格close保留，物理关闭不能替代正常注销。",
+    "diagnosticsAndPredicates": "公开失败只safe code及白名单3源码路径/行列/inputSHA/operator，不输出message/stack/actual/expected。原A151全部历史82→当前92、data-only backup、六live索引/约束、完整customer/related、actor/time、source-proof不可变等断言未改；A147新tenant索引参数修复没有移植。"
+  },
+  "offlineEvidence": {
+    "newDistinctPassingContracts": 35,
+    "providerAndOperator": 13,
+    "historicalPreparationAndNative": 11,
+    "driverRetention": 11,
+    "allFirstAttemptPassed": true,
+    "testsReadNotExecutedByReviewer": true,
+    "oldTestsNotRerun": true,
+    "scope": "真实provider/runtime/session、准备模块/native与entry源码配合内存FS/HTTP/进程替身；证明接线与拒绝/保留合同，不证明Maven解析、实际迁移或业务通过。"
+  },
+  "preflightProtection": {
+    "source": "root public evidence/preflight-protection.json",
+    "pass": true,
+    "sourceFilesVerified": 6343,
+    "originalHeadAndStatusPreserved": true,
+    "existingInventory": [
+      8,
+      11,
+      6
+    ],
+    "fixedPortsFree": [
+      54280,
+      63280,
+      18280,
+      15280
+    ],
+    "privateRunAbsent": true,
+    "reviewerResourceCommandsRun": false
+  },
+  "limits": [
+    "本结论只准入精确批准的一次新run；当前A151/ordinal134业务未接受。需实际原leaf全部通过、source proof/compat receipt/正常注销与独立cleanup/postflight证据后再审。",
+    "compatibilityWindow是固定顺序原leaf的进程内保守保留保护，不是durable commit或crash recovery证明；在尚未提交时失败也可能保留，不能盲重试或由92表推定提交。",
+    "绑定的是明确声明的运行输入与私有副本；JDK只沿用bin/java pin，不宣称完整JDK/OS dylib传递闭包。离线缓存依赖可解析和真实target107执行尚未验证。",
+    "原CLI shell exec java期间若捕获身份变化，现有exact signal可能拒绝并保留；没有放宽进程身份或宣称该既有保守失败模式已被消除。",
+    "旧A147 r1/r2失败和r3接受均保持原事实；旧测试只保留源追溯，不作为本包重跑。F061/F058 limited_trial不提升。",
+    "仅只读代码/公开证据及摘要重算；未跑测试/接口/浏览器/Maven/Java/资源命令，未读取任何秘密或privateRun/journal，未修改仓库。"
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/SOURCE-FREEZE.json",
+      "sha256": "76b2aceea8913801c44c3fd548f57d6a14741a6127576fc6ab23cea99608ed12"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/proposal/A151-PROPOSAL.json",
+      "sha256": "644760b1a05e1bab45ce3fd737deca313c05e7f0d633c489b7ca009d836f3840"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/preflight-protection.json",
+      "sha256": "37dc9f060efb3f867b278525ce563732fe9e0bc4fd53dc5abcf93aef7b48bd3a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/proposal-scope-check.json",
+      "sha256": "12829f38ee74f4cd6a7bac25923321eebdd7035d7b9eccc244329dfd6ff176e4"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/proposal-build-first.json",
+      "sha256": "27c974cc133f244e27283972e1e8b90716702a53d589acd15cf93373e7a8d424"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/proposal-build-first.stdout.txt",
+      "sha256": "b019a7b91d3e7ca88cede04f52f12d7b014a1943d123da6ca601f02a77402e7a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/a151-operator-provider-first.tap",
+      "sha256": "b6b016a688c500c3633defa9ba4a1eda218c31ec4055dff94b87af7dd8d332d1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/driver-retention-first.json",
+      "sha256": "05033584e734e081511b31b9a8d586afa3fe70d556273d9f36280bdae8e1e7bc"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/driver-retention-first.stdout.txt",
+      "sha256": "1a3717c35a79c736bc19d5024a8b6af0d0bd02a4ac808c5a2a076fd2145e3070"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/historical-preparation-attempt1.json",
+      "sha256": "caf902763d8dc4edb95706b685e9fe1cd0e3d8a2d2db4bc0c7f4c3473b493df9"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/historical-preparation-attempt1.stdout.txt",
+      "sha256": "839fa43508f02e879cc6130d53ecaa510902d7e21b60f6c110f6ed2eaa9dc037"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/historical-preparation-delivery.json",
+      "sha256": "960c7cb77552e8a77ce83c07ebe8a42374152ccaa482c86d0c787a5e5a0f82e5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/next-a151-dependency-preflight.json",
+      "sha256": "7b76bccd419684f5564fe6aaec4e0546af18cc999fffc0ffafcebafb7b36d9db"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/next-a151-compat-window-design.json",
+      "sha256": "fd18429cf6b4f2e961ec436ff3fd1244eed92d6d1dc7b1da7790c9b844a2c143"
+    }
+  ]
+}

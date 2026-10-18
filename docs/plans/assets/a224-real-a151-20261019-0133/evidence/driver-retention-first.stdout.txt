@@ -1,0 +1,21 @@
+(node:76650) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ completed compatibility window plus normal logout and known cleanup can accept leaf (2.425125ms)
+✔ first cleanup retains when receipt after commit fails (1.014125ms)
+✔ first cleanup retains when restore start fails (0.902375ms)
+✔ first cleanup retains when cancel during restore start (1.268542ms)
+✔ first cleanup retains when wrong database (0.996042ms)
+✔ first cleanup retains when window reentry (1.036125ms)
+✔ first cleanup retains when SQL unknown (0.832791ms)
+✔ false processesClosed preserves synchronous result without opening compatibility window (0.785166ms)
+✔ restore cannot bypass compatibility window (0.821792ms)
+✔ settled compatibility does not mask HTTP unknown or failed leaf (1.30825ms)
+✔ assertion failure keeps owned source frame without sensitive fields and retains window (0.999542ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.843375

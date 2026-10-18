@@ -1,0 +1,34 @@
+{
+  "frozenAt": "2026-10-18T17:39:11.346038+00:00",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a141-native.mjs",
+      "sha256": "c7ad6bc0c34f894025501a31aca9052fc77298de4aa4749a0f41c3f0d7b1d008",
+      "bytes": 20138
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/helpers/a151-historical-preparation.mjs",
+      "sha256": "84fda24fdf5a5e3850ecf50291e387dd91839d85ed5895b9453c4e7f628fe5af",
+      "bytes": 9839
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/tests/historical-preparation.test.mjs",
+      "sha256": "8a5523882231e0bc250695889191de8d005f0d0a855a83fa3df2204d31257b50",
+      "bytes": 17107
+    }
+  ],
+  "interface": "await prepareA151Historical(plan,{create,write,created,fsIO:fs}); returns public count summary; mutates plan.inputPins with38 private pins and plan.historical with exact A151 target107 spec",
+  "gate": {
+    "attempt": 1,
+    "passed": 11,
+    "failed": 0,
+    "evidence": "historical-preparation-attempt1.json",
+    "offline": true,
+    "realBuildArtifactReadsOnly": true,
+    "privateFilesystemAndNativeResources": "in-memory substitutes",
+    "realMavenOrJavaInvocations": 0
+  },
+  "nativeChange": "A151 exact launch options helper; explicit7-key env including MAVEN_SKIP_RC1/MAVEN_BASEDIR owned cwd; afterward verifyInputPins including private38; original exact process identity/unknown/close unchanged",
+  "jdkCoverage": "Declared bin/java pin only; no claim of complete JDK closure",
+  "status": "FROZEN_STOPPED_PENDING_INDEPENDENT_REVIEW"
+}

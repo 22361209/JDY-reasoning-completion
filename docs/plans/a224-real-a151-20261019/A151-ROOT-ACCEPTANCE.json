@@ -1,0 +1,103 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 134,
+  "task": "A151",
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+  "completedAt": "2026-10-18T17:55:16.171817+00:00",
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/actual/a151-a15110190133/result.json",
+    "sha256": "92b8297d0904ee2382a702ff3e5357244ad76a85a611ad49a61d7a6c6df33561",
+    "size": 10550
+  },
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "normalLogoutAccepted": true,
+  "resourceCleanupAccepted": true,
+  "runId": "a15110190133",
+  "planSha256": "19bdde83ace2a0f5e7ad8dd036ce8b702de4c45a057183b2b3042cff6d2f156a",
+  "baseCommit": "5c3b273c72b8209a3746b3d218ee1cc6ee83ab8a",
+  "implementationVersion": "Exact SOURCE-FREEZE and proposal pins; resulting local commit in DELIVERY-RECEIPT.json",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/SOURCE-FREEZE.json",
+    "sha256": "76b2aceea8913801c44c3fd548f57d6a14741a6127576fc6ab23cea99608ed12",
+    "size": 202253
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/CODE-REVIEW.json",
+    "sha256": "b663841a31ebfd014ea32667ad8baf98c92eaf8c82daa969a19c7efcf84607e7",
+    "size": 13848
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/ACTUAL-REVIEW.json",
+    "sha256": "9502a0b2165fd48f59f4d260f0100781608f2367219fe622cc6f4af91b0dccbd",
+    "size": 14631
+  },
+  "repositoryAndBaselineProtection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/postflight-protection.json",
+    "sha256": "74b43c963405eb543a6892127a56c19194f8630925b81bdbacac26df44b6d551",
+    "size": 604
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/proposal/A151-PROPOSAL.json",
+    "sha256": "644760b1a05e1bab45ce3fd737deca313c05e7f0d633c489b7ca009d836f3840",
+    "size": 871200
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/A151-APPROVAL.json",
+    "sha256": "137d923bfec85e17cc38a676cb67f0907455cf9b7740b26efa5c1ab11f0112f0",
+    "size": 2385
+  },
+  "nativeCleanup": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/actual/a151-a15110190133/native-cleanup.json",
+    "sha256": "822b87e9c16ddf189107efaee86a5279934c1adaf547c4cd1f1b0ec605b7728b",
+    "size": 395
+  },
+  "actualAgentLogins": 1,
+  "actualHumanLogins": 0,
+  "normalLogoutReceipts": 1,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 0,
+    "restoreAttempts": 1
+  },
+  "historicalPreparation": {
+    "kind": "A151_HISTORICAL_PREPARED",
+    "target": 107,
+    "copiedArtifacts": 36,
+    "privatePins": 38,
+    "offline": true
+  },
+  "compatibilityWindow": {
+    "entered": true,
+    "settled": true,
+    "unsettled": false
+  },
+  "sourceProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/actual/a151-a15110190133/a151-legacy-backup-proof.json",
+    "sha256": "2509f567bb0d7894901564022c4dcbd19566b0a713794f0cf32dae6c43afd84f",
+    "size": 768546
+  },
+  "compatibilityReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/actual/a151-a15110190133/a151-material-return-receipt.json",
+    "sha256": "bbd9e3dd7dbd23ec29724715da95e62a5a4d836192c3d8f58cf183580621ae26",
+    "size": 1362
+  },
+  "acceptanceScope": "ordinal134 original A151 historical target107 backup restore; historical metadata82 and current managed92; scoped compatibility receipt and unchanged replay; exact customer full row and four empty related sets; original scrap/index semantics and actor/time",
+  "historyBoundary": "Historical and TEMP assertion matrices not rerun; historical migration107 constructs the original fixture only. F061 true, F058 limited_trial unchanged.",
+  "evidenceLimits": [
+    "Four related table row sets are empty in this fixture; equality does not demonstrate nonempty inventory or source row restoration.",
+    "The historical source proof publishes105 migration history rows independently checked against frozen Flyway source CRC32. Upgraded current history and six live index SQL rows are not separately public; those findings bind completion of unchanged strong assertions.",
+    "Actor UUID is OWNER_SQL_PIN; session verifies admin/ADMIN and tenant, not a separately returned UUID.",
+    "Declared1181 runtime input pins plus38 generated private input pins verified; complete JDK/OS transitive contents are not claimed."
+  ],
+  "a224Closed": false,
+  "a153MayRun": false,
+  "openP1": 0,
+  "openP2": 0
+}

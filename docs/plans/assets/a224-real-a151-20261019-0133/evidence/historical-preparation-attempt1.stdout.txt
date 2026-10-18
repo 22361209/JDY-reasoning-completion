@@ -1,0 +1,21 @@
+(node:76925) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ preparation writes only 36 verified copies plus private offline settings/POM and 38 pins (27.561542ms)
+✔ wrong task/database/target and missing/extra cache pins fail before any private write (1.75775ms)
+✔ changed source bytes, source symlink and damaged copied bytes cannot establish a historical spec (1.058625ms)
+✔ untracked or failed guarded writes refuse; underlying error text never escapes (0.902792ms)
+✔ successful preparation is one-use and refuses concurrent preparation (9.230083ms)
+✔ ancestor .mvn rejects before preparation and any new local/ancestor .mvn rejects launch (22.979209ms)
+✔ launch accepts only exact spec/private pins and returns seven explicitly scoped environment variables (8.166166ms)
+✔ real native source validates launch options then all private pins before one synthetic launch and exact group closure (55.082125ms)
+✔ native blocks modified private settings and newly introduced .mvn before any launch (48.10025ms)
+✔ native failed launch/capture keeps unknown and retains without broad signaling (56.29575ms)
+✔ native timeout keeps exact signal identity refusal and retains instead of weakening cleanup (32.80575ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.702916

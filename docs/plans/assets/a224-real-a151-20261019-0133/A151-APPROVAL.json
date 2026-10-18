@@ -1,0 +1,69 @@
+{
+  "runId": "a15110190133",
+  "planSha256": "19bdde83ace2a0f5e7ad8dd036ce8b702de4c45a057183b2b3042cff6d2f156a",
+  "mode": "restore_only",
+  "budget": {
+    "databaseCount": 1,
+    "userCount": 3,
+    "extraAdminGrants": 1,
+    "containerAllocations": 4,
+    "backendStarts": 2,
+    "peakContainers": 3,
+    "peakBackendMain": 1,
+    "volumeCount": 2,
+    "networkCount": 1,
+    "agentLogins": 1,
+    "humanLoginCount": 0,
+    "browserCount": 1,
+    "contextCount": 1,
+    "frontendListenerCount": 1,
+    "generatedDatabaseCredentials": 1,
+    "newApplicationCredentials": 1,
+    "adminCredentialInitializations": 1,
+    "historicalMigrationCalls": 1,
+    "nativeBackupCreateCalls": 0,
+    "nativeRestoreCalls": 1,
+    "normalLogoutCalls": 1
+  },
+  "operatorScope": {
+    "operator": "codex",
+    "normalUiPassword": true,
+    "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+  },
+  "source": "A151",
+  "approved": true,
+  "ready": true,
+  "initializeSeedAdmin": true,
+  "futureApprovalId": "user_authorized_20261018_complete_a224_codex_operator",
+  "humanReadyClaim": false,
+  "recordedAt": "2026-10-18T17:40:38.867100+00:00",
+  "authorizationContext": {
+    "userInstructions": [
+      "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+      "按刚才说的把a224完成掉"
+    ],
+    "scopeDocument": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a151-20261019/TASK.md",
+    "previousConcreteResourceTable": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-takeover-20261018-1424/REAL-EXECUTION-REQUIREMENTS.md",
+    "newTaskScopedRun": true,
+    "businessLimits": {
+      "tenants": 1,
+      "backendPhases": [
+        "upgrade-current",
+        "restore"
+      ],
+      "historicalMigration": 1,
+      "initializeApi": 0,
+      "backupCreate": 0,
+      "restore": 1,
+      "normalLogout": 1,
+      "full": 0
+    },
+    "priorAttemptPreserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/DELIVERY-RECEIPT.json",
+    "priorResourcesVerifiedAbsent": true,
+    "historicalCompatibilityScope": "owned A151 source-proven historical82-table backup only; preserve metadata82, current managed92, reviewed two empty material return shells; receipt-bound unchanged replay",
+    "featureState": {
+      "F061": true,
+      "F058": "limited_trial"
+    }
+  }
+}

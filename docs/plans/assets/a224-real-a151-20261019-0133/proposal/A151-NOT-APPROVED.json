@@ -1,0 +1,38 @@
+{
+  "source": "A151",
+  "runId": "a15110190133",
+  "planSha256": "19bdde83ace2a0f5e7ad8dd036ce8b702de4c45a057183b2b3042cff6d2f156a",
+  "mode": "restore_only",
+  "budget": {
+    "databaseCount": 1,
+    "userCount": 3,
+    "extraAdminGrants": 1,
+    "containerAllocations": 4,
+    "backendStarts": 2,
+    "peakContainers": 3,
+    "peakBackendMain": 1,
+    "volumeCount": 2,
+    "networkCount": 1,
+    "agentLogins": 1,
+    "humanLoginCount": 0,
+    "browserCount": 1,
+    "contextCount": 1,
+    "frontendListenerCount": 1,
+    "generatedDatabaseCredentials": 1,
+    "newApplicationCredentials": 1,
+    "adminCredentialInitializations": 1,
+    "historicalMigrationCalls": 1,
+    "nativeBackupCreateCalls": 0,
+    "nativeRestoreCalls": 1,
+    "normalLogoutCalls": 1
+  },
+  "operatorScope": {
+    "operator": "codex",
+    "normalUiPassword": true,
+    "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+  },
+  "approved": false,
+  "ready": false,
+  "initializeSeedAdmin": false,
+  "futureApprovalId": null
+}

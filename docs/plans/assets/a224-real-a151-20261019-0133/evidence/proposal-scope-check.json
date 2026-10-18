@@ -1,0 +1,18 @@
+{
+  "planSha256": "19bdde83ace2a0f5e7ad8dd036ce8b702de4c45a057183b2b3042cff6d2f156a",
+  "inputPinsVerified": 1181,
+  "frozenSourceFiles": 545,
+  "sourceFreezeSha256": "76b2aceea8913801c44c3fd548f57d6a14741a6127576fc6ab23cea99608ed12",
+  "changedOriginalFiles": [
+    "build-proposal.mjs",
+    "stage/scripts/a141-manual-provider.mjs",
+    "stage/scripts/a141-native.mjs",
+    "stage/scripts/migration-run.mjs",
+    "stage/scripts/helpers/agent-ui-login.mjs"
+  ],
+  "originalA151LeafUnchanged": true,
+  "originalCompatibilityHelperUnchanged": true,
+  "budgetMatchesPriorConcreteA151Scope": true,
+  "fixedRestorePathBound": true,
+  "priorA147FrozenSourceFilesPreserved": 543
+}

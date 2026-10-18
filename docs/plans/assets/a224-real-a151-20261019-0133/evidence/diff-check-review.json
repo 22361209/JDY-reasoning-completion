@@ -1,0 +1,13 @@
+{
+  "fullExitCode": 2,
+  "warningLines": 83,
+  "warnings": [
+    "frozen PDF license whitespace",
+    "immutable Java106 readiness report one extra blank EOF line"
+  ],
+  "ownedImplementationAndEditedDocsClean": true,
+  "frozenAndReadinessBytesPreserved": true,
+  "initialClosureWhitelistCheckFailed": true,
+  "initialFailureReason": "whitelist omitted the immutable readiness report EOF whitespace; no business or docs-governance failure",
+  "readinessSha256": "e50c147702851c4761588e927e163f164109e254555c750b96e137ac186b5b8e"
+}

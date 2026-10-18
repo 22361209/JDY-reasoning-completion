@@ -1,0 +1,12 @@
+{
+  "task": "A151_HISTORICAL_BACKUP_REAL_ACCEPTANCE",
+  "startedAt": "2026-10-18T17:32:47.820306+00:00",
+  "baseCommit": "5c3b273c72b8209a3746b3d218ee1cc6ee83ab8a",
+  "goalTokens": 15000000,
+  "goalCumulativeAtActivation": 3110972,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "runId": "a15110190133"
+}

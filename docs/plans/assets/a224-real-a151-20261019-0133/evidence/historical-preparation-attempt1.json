@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "startedAt": "2026-10-18T17:38:45.444688+00:00",
+  "elapsedSeconds": 0.362,
+  "argv": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-real-a151/tests/historical-preparation.test.mjs"
+  ],
+  "exitCode": 0,
+  "offline": true,
+  "realPrivateWrites": false,
+  "actualMavenOrJavaRun": false
+}
