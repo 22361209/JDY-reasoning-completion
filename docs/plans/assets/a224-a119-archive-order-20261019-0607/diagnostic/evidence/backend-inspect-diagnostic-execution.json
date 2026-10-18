@@ -1,0 +1,49 @@
+{
+  "contractVersion": 1,
+  "runId": "916698aab03342a5af2d21d0d5d43df1",
+  "kind": "A119_BACKEND_INSPECT_DIAGNOSTIC_EXECUTION",
+  "startedAt": "2026-10-18T22:18:44.454756+00:00",
+  "finishedAt": "2026-10-18T22:18:44.910802+00:00",
+  "elapsedSeconds": 0.45593799999915063,
+  "binding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/DIAGNOSTIC-FREEZE.json",
+      "sha256": "c27553f96df355438a5600ba4d241b60cb127e52aafe787cdd4e7ffb04014271",
+      "bytes": 1193
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+      "sha256": "eef5f4a0e2bf4ca84cc9b2432307c1feede549613c4d8f6a17f18832507b73a5",
+      "bytes": 169
+    },
+    "reviewDetail": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/DIAGNOSTIC-REVIEW-DETAIL.json",
+      "sha256": "406f779397192811ea14186b8164cabf4d985a82620fb8ef49754aff1a9a26e6",
+      "bytes": 8075
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/execute-backend-inspect-once.py",
+      "sha256": "89d8474d758a089488989c6ffc8591d5c1edc345b05434cdea7e58085974e06a",
+      "bytes": 6988
+    }
+  },
+  "exitCode": 0,
+  "childWaitCompleted": true,
+  "cancelled": false,
+  "signals": [],
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "automaticRetry": false,
+  "cleanupAttempted": false,
+  "rawStdioRead": false,
+  "stdioMetadataOnly": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/.private-backend-inspect-stdio/stdout",
+      "bytes": 147
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/.private-backend-inspect-stdio/stderr",
+      "bytes": 0
+    }
+  ]
+}

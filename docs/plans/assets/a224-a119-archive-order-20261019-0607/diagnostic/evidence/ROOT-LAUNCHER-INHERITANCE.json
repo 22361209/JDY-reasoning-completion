@@ -1,0 +1,23 @@
+{
+  "kind": "LAUNCHER_INHERITED_CONTRACT_READINESS",
+  "createdAt": "2026-10-18T22:16:02.187644+00:00",
+  "priorLauncher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/execute-catalog-once.py",
+    "sha256": "f1ce9688cc827ebfb5f8a15ac9f2f6a8223f3c5cd41b0c48e8aa44cb2f01c188",
+    "bytes": 7158
+  },
+  "currentLauncher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/execute-backend-inspect-once.py",
+    "sha256": "89d8474d758a089488989c6ffc8591d5c1edc345b05434cdea7e58085974e06a",
+    "bytes": 6988
+  },
+  "identityStableReadPinWriteNewByteIdentical": true,
+  "changes": [
+    "fixed package and run bindings",
+    "requestSha256 replaces sqlSha256",
+    "two source pins replace three",
+    "diagnostic receipt and capture names"
+  ],
+  "priorTestsNotRerun": true,
+  "requiresIndependentReview": true
+}

@@ -1,0 +1,28 @@
+{
+  "gate": 2,
+  "scope": "Only three affected tests after exact-field-name safety assertion repair; production unchanged",
+  "firstGatePreserved": "compare-gate-01.json",
+  "exitCode": 0,
+  "elapsedSeconds": 0.08661345788277686,
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=^(four complete samples|every three-mount permutation|batch outcomes)",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs"
+  ],
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs",
+    "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44"
+  },
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs",
+    "sha256": "b72099b09cca62f8e78fe58fceeb214c7207ad772f53854b12872d12c4298d51"
+  },
+  "log": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/compare-gate-02.tap",
+    "sha256": "f6b45732e8bd77d979cd8e83ed77608194f0cf87e6f09219877e58fb06b0ca4c"
+  },
+  "actualResourcesAccessed": false,
+  "syntheticOnly": true
+}

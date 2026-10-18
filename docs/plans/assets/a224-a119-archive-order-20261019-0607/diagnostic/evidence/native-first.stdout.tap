@@ -1,0 +1,48 @@
+TAP version 13
+# (node:21968) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: four private mount permutations use the fixed eight-command plan and publish only the real bounded projector
+ok 1 - four private mount permutations use the fixed eight-command plan and publish only the real bounded projector
+  ---
+  duration_ms: 6.662084
+  type: 'test'
+  ...
+# Subtest: four identical inspections are explicitly NOT_REPRODUCED and do not assert a mount-order observation
+ok 2 - four identical inspections are explicitly NOT_REPRODUCED and do not assert a mount-order observation
+  ---
+  duration_ms: 4.356166
+  type: 'test'
+  ...
+# Subtest: Env array reordering or unknown-field changes are retained as unexplained drift, with no private values in output
+ok 3 - Env array reordering or unknown-field changes are retained as unexplained drift, with no private values in output
+  ---
+  duration_ms: 7.109583
+  type: 'test'
+  ...
+# Subtest: each sample must retain exact backend terminal, ID and mount source, and server version is independently bound
+ok 4 - each sample must retain exact backend terminal, ID and mount source, and server version is independently bound
+  ---
+  duration_ms: 7.076458
+  type: 'test'
+  ...
+# Subtest: cancellation in the third inspect prevents a four-sample claim and closes only that exact child
+ok 5 - cancellation in the third inspect prevents a four-sample claim and closes only that exact child
+  ---
+  duration_ms: 2.245458
+  type: 'test'
+  ...
+# Subtest: a changed request freeze is rejected before claim or process; direct identity reflection never evaluates private getters
+ok 6 - a changed request freeze is rejected before claim or process; direct identity reflection never evaluates private getters
+  ---
+  duration_ms: 1.37725
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75.090875

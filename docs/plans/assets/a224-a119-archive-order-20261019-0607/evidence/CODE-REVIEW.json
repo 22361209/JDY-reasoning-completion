@@ -1,0 +1,229 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BACKEND_ARCHIVE_ORDER_CONTRACT",
+  "runId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "baseCommit": "488b0e7df68e900a2e8972cbc1fc428daaaea083",
+  "reviewedAt": "2026-10-18T22:27:37.349945+00:00",
+  "reviewer": "independent a141_operator_review",
+  "decision": "APPROVED_FOR_ONE_FROZEN_BUSINESS_RUN",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "actualBusinessRunReviewed": false,
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/SOURCE-FREEZE.json",
+      "sha256": "8875bb3f5af76c525358c5c865be6a17edd7e1d40c14cd57216e1bdd4d14ef90",
+      "bytes": 563094
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/execute-once.py",
+      "sha256": "d70092e8145a94c18e4e761cfdf4847ec0a39137d01cb747e022cf8f714c0d6e",
+      "bytes": 6576
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/PROPOSAL.json",
+      "sha256": "a7e7bd6b72e939e0b448ac5049c417d81c2df6ec09af333b906486cf17afb645",
+      "bytes": 3542
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/APPROVAL.json",
+      "sha256": "273915b153bcc4439a6cd8379c748bee3f48e51f31ac3870158dfbb70926e5b5",
+      "bytes": 3685
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/RUNTIME-PINS.json",
+      "sha256": "cd41d8c07af4e2fe1b6dc7b4b3a2ec6868e29c879bb12bdef53c7f6b1f94117a",
+      "bytes": 11862
+    },
+    "retainedSubstrate": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-substrate.mjs",
+      "sha256": "a310c8f994153e8a62d0216f61f19f173a733255827ed32925608af88f89fdf2",
+      "bytes": 36046
+    },
+    "comparator": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs",
+      "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44",
+      "bytes": 11421
+    },
+    "integrationTests": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/retained-archive-order.test.mjs",
+      "sha256": "ed0bd424ebece8c83b1e72e0a9d3d524a35ad9c29d212c844f232620b7a1d89d",
+      "bytes": 14346
+    },
+    "diagnosticActualReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+      "sha256": "088c98d1ae885d0ffcd1e501e198d073857ed6daeb6225dcd85caaf5d066b6da",
+      "bytes": 6899
+    },
+    "diagnosticFreeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/DIAGNOSTIC-FREEZE.json",
+      "sha256": "c27553f96df355438a5600ba4d241b60cb127e52aafe787cdd4e7ffb04014271",
+      "bytes": 1193
+    },
+    "preflightProtection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/preflight-protection.json",
+      "sha256": "f83e508a0db080586214c22b4a7ccf3a99bc220a7aaab0d32444a36c078496cd",
+      "bytes": 3885
+    }
+  },
+  "evidence": {
+    "stage2Delivery": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/native-stage2-delivery.json",
+      "sha256": "ae0d1365bffc78437d894e7080e3cce80d455e81ecdcb06886c796725cdcdc44",
+      "bytes": 2144
+    },
+    "exactSourceProof": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/native-stage2-source-proof.json",
+      "sha256": "669cee48ac45cedf72aabf6eb1a7c1d45550210d635521298d9770f722d0a74c",
+      "bytes": 1791
+    },
+    "preciseDiff": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/native-stage2-source.diff",
+      "sha256": "b759e31f7a865b4e4dab1a7585dd47691a94a97407521f88bad9aafd74777b47",
+      "bytes": 4844
+    },
+    "stage2GateResult": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/native-stage2-first.result.json",
+      "sha256": "ada4e82f77e6f972779ec246bac6127e33344b12c2f2db6fa8a79918f2457127",
+      "bytes": 355
+    },
+    "stage2GateOutput": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/native-stage2-first.stdout.tap",
+      "sha256": "ad03d5fa61ff47173a4391edb476574196ce9620ba332405dc1393c9bf11cf63",
+      "bytes": 672
+    },
+    "inheritanceBaseline": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/inherited-stage-baseline.json",
+      "sha256": "7cf047e4dbb20a17c7717a0c147a3aacae7f5cd7bd07c39e3550a18393062999",
+      "bytes": 7031
+    },
+    "comparatorDelivery": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/compare-handoff.json",
+      "sha256": "2f7ffc8cfc6a7b94d3962c76fc75b5aa2274e511175cf89871c7f2b1f40f051a",
+      "bytes": 5124
+    }
+  },
+  "reviewedChanges": [
+    {
+      "file": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-substrate.mjs",
+      "line": 7,
+      "finding": "One import adds the exact comparator already used by the accepted current four-sample diagnostic."
+    },
+    {
+      "file": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-substrate.mjs",
+      "line": 338,
+      "finding": "Before private archive creation, archiveEquivalent compares complete raw backend objects and permits only top-level Mounts permutation by unique nonempty Destination. No fields are dropped and Env/Cmd/other arrays and object key order remain strict."
+    },
+    {
+      "file": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-substrate.mjs",
+      "line": 340,
+      "finding": "After durable archive and exact removal intent, a fresh resources result is compared in full against the archived raw object. Any non-permutation difference raises RETAINED_BACKEND_REMOVAL_DRIFT before rm and conservatively retains the archive, intent and resources."
+    }
+  ],
+  "preservedGuards": [
+    "The native diff is exactly the import and two comparison-site changes; the shared same helper, resource identity/security checks and all other native bytes are unchanged after the run binding.",
+    "Old backend logs and complete raw inspect remain confined to the existing private archive. wx/O_EXCL, file and directory fsync, private readback/hash/identity verification and exact removal intent remain prerequisites to rm.",
+    "New pre-removal full comparison supplements the existing fixed backend identity, terminal state and resource checks. active() still rejects cancellation, SQL/HTTP pending or unknown, client/receipt unknown and sticky retain before mutation.",
+    "The one-use capability is latched before archive/removal. Closed command response, exact backend absence, port absence, surviving resource identities and durable removed receipt remain required.",
+    "Two-stage DB proof, 129 migration baseline, exact functions/security objects/seeds, three private PBKDF2 verifications and PREPARE/CONSUME credential identity binding, positive/negative authentication and Redis emptiness are unchanged.",
+    "Original two UI cases, normal Codex form login/logout, actor SQL, first-cleanup shared barrier, strict independent closing and exact fixture/native cleanup remain byte-identical. Old private files and prior failed attempts remain retained."
+  ],
+  "independentBindingChecks": {
+    "ownFilesHashed": 28,
+    "auxiliaryFilesHashed": 2,
+    "proposalAndApprovalHashed": 2,
+    "externalFilesRehashedByReviewer": 0,
+    "externalFilesVerifiedByRootPreflight": 1210,
+    "declaredPinsVerifiedByRootPreflight": 1242,
+    "sourceProofThreeEditsReversedAndHashed": true,
+    "inheritedStageFilesByteIdentical": 17,
+    "inheritedStageFilesOnlyRunOrOutputBindings": 4,
+    "launcherAndProtectionOnlyPathBindings": true,
+    "comparatorPresentInRuntimePins": true,
+    "comparatorMatchesAcceptedDiagnostic": true
+  },
+  "offlineEvidence": {
+    "newDistinctContracts": 16,
+    "pureComparator": {
+      "distinct": 7,
+      "firstPass": 4,
+      "firstFail": 3,
+      "affectedPass": 3,
+      "productionChangedForFailures": false,
+      "failureReason": "Test marker substring false positives; original evidence preserved."
+    },
+    "diagnosticRunner": {
+      "distinct": 6,
+      "firstPass": 6
+    },
+    "stage2Integration": {
+      "distinct": 3,
+      "firstPass": 3,
+      "fail": 0,
+      "productionNativeAndComparatorExecutedInSameVMRealm": true,
+      "privateIOAndResourceCommandsWereMemoryFakes": true,
+      "covers": [
+        "Five Mounts permutations and exact unmodified raw archival before one rm, with fsync/readback and no repeat removal.",
+        "Mount unknown nested field, mount Mode, Config.Env order and unknown top-level nested drift rejected before archive or rm.",
+        "The same four drift variants after durable archive/intent rejected before rm, preserving immutable evidence and sticky retain."
+      ]
+    },
+    "testsRerunByReviewer": 0,
+    "oldSuitesRerun": false,
+    "offlineEvidenceIsBusinessAcceptance": false
+  },
+  "preflight": {
+    "sourceFilesVerifiedByRoot": 6343,
+    "originalHeadAndStatusPreserved": true,
+    "originalAndJavaRetainedInventoryPreserved": true,
+    "retainedUiInventoryUnchanged": true,
+    "inventoryCounts": {
+      "containers": 13,
+      "volumes": 15,
+      "networks": 8
+    },
+    "postgresAndRedisListening": true,
+    "backendAndFrontendPortsEmpty": true,
+    "newPrivateRunAndClaimAbsent": true,
+    "source": "Bound root preflight-protection.json; reviewer performed no resource commands."
+  },
+  "approvedScope": {
+    "ordinal": 105,
+    "runId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+    "oneUseClaim": true,
+    "automaticRetry": false,
+    "fullRuns": 0,
+    "resourceOwner": "a224-a119_ui-02a626b321de4470bc8be14029a14be3",
+    "newBaseResources": 0,
+    "replaceExactExitedBackendAtMost": 1,
+    "codexNormalFormLogins": 2,
+    "codexNormalLogouts": 2,
+    "humanReadyClaim": false,
+    "oldPrivateFiles": "RETAIN"
+  },
+  "conditions": [
+    "Execute only the bound launcher, proposal, approval and unchanged source freeze under the established isolated invocation. It must revalidate pins, review admission and unused run/claim before dispatch.",
+    "Any drift, cancellation, incomplete command, unsafe shared outcome or failed public/private receipt must fail and retain under the existing contract; do not reuse this claim or turn a partial result into acceptance.",
+    "Actual acceptance still requires original UI assertions and snapshots, both normal login/logout receipts, strict closes, exact fixture/native cleanup and postflight protection."
+  ],
+  "limits": [
+    "The accepted diagnostic observed only four current backend samples. It did not recover the earlier failed archive raw objects and does not reclassify that failure.",
+    "This review approves code admission for the concrete run only; no business result or resource cleanup has yet been reviewed. Offline fake tests and prior baseline proofs do not replace this run.",
+    "The comparator remains intentionally strict for object key order and all arrays other than top-level Mounts, and may conservatively reject future unexplained changes.",
+    "Inherited source was verified by exact byte/run/path comparison rather than rerunning unchanged suites or auditing unrelated history. External pins and native inventory are attributed to the bound root preflight."
+  ],
+  "reviewerActions": {
+    "resourceCommands": 0,
+    "businessCommands": 0,
+    "tests": 0,
+    "actualPrivateContentReads": 0,
+    "rawLogsOrStdioReads": 0,
+    "sourceEdits": 0,
+    "priorReviewEdits": 0
+  }
+}

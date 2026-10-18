@@ -1,0 +1,385 @@
+{
+  "kind": "NEXT_A119_UI_POST_FAILURE_STATE_READINESS",
+  "failedRunId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "actualDatabaseStateClaimed": false,
+  "implementationStarted": false,
+  "actualNativeSqlOrCleanupExecuted": false,
+  "privateCredentialsConfigLogsJournalRead": false,
+  "oldFailuresAndUnknownUnchanged": true,
+  "publicFacts": {
+    "preBusinessAdoptionOnly": {
+      "state": "COMPLETE_SEED_ONLY",
+      "flywayCount": 129,
+      "seedUsers": 3,
+      "businessRows": 0,
+      "credentialVerificationCount": 3,
+      "note": "Both PREPARE and CONSUME succeeded before backend startup and actor provisioning; these are not post-failure DB measurements"
+    },
+    "oldBackendRemoved": true,
+    "newBackendClosed": true,
+    "proxyClosed": true,
+    "nativeSubstrateCleanupAttempted": false,
+    "normalLoginAndLogoutSucceeded": true,
+    "normalCaseClientsClosed": true,
+    "normalFenceClosedAndActiveZero": true,
+    "draftPost": {
+      "attempts": 1,
+      "status": 400,
+      "bodyFinished": true
+    },
+    "accountSetCreateAttempts": 0,
+    "accountSetSwitchAttempts": 0,
+    "snapshotPsqlCalls": 0,
+    "screenshots": 0,
+    "faultCaseOpened": false,
+    "aggregateClientsClosed": false,
+    "finalSharedOutcome": {
+      "sqlUnknown": false,
+      "sqlPending": false,
+      "httpUnknown": false,
+      "httpPending": 0,
+      "clientUnknown": true,
+      "receiptUnknown": false,
+      "retainRequired": true
+    },
+    "privateCredentialFilesRemoved": false,
+    "postflight": {
+      "containers": 12,
+      "volumes": 15,
+      "networks": 8,
+      "originalInventoryPreserved": true,
+      "javaRetainedResourcesPreserved": true,
+      "hostTcpListening": {
+        "54276": true,
+        "63276": true,
+        "18276": false,
+        "15276": false
+      },
+      "newPrivateRunAbsent": false,
+      "newClaimAbsent": false
+    },
+    "resourceInterpretation": "At recorded postflight: original ten containers plus retained UI PostgreSQL and Redis; neither prior exited backend nor new backend remains. UI volumes and bridge remain. This corrects any earlier new-backend-retained inference."
+  },
+  "sourceRecordedOwnership": {
+    "normal": {
+      "username": "r_a119_normal_0f86beeba0ad445a89a1dff4f38ab3c3",
+      "id": "658b7de2-9618-47bc-b52a-d04a27545449",
+      "idProvenance": "operator-0006.json OWNER_SQL_PIN; repeated by business request-fence receipt",
+      "generation": 0,
+      "roleCode": "ADMIN",
+      "defaultAccountSetId": "00000000-0000-0000-0000-000000000001",
+      "defaultAccountSetCode": "BLD-TEST"
+    },
+    "fault": {
+      "username": "r_a119_fault_0f86beeba0ad445a89a1dff4f38ab3c3",
+      "id": null,
+      "idProvenance": "Generated randomUUID at runtime; no exact fault UUID found in the permitted public receipts. Do not invent or infer one from username.",
+      "generation": 0,
+      "roleCode": "ADMIN",
+      "defaultAccountSetId": "00000000-0000-0000-0000-000000000001",
+      "defaultAccountSetCode": "BLD-TEST"
+    },
+    "bootstrapRowKinds": {
+      "source": "stage/scripts/future-initializer.mjs:137-149,161-165",
+      "perActor": [
+        "sys_user with self created_by/updated_by, enabled=true, default base account, generation0, generated secure credential",
+        "one sys_user_role joined to enabled ADMIN",
+        "one enabled/default ADMIN sys_user_account_set grant to base tenant"
+      ],
+      "sourceCommitExpectation": "Both actors are inserted in one guarded COMMIT before createA119NativeOwner. Reaching normal login implies the entry accepted actorCount2; current existence and current row contents still need DB observation."
+    },
+    "orderMarker": "A119-OLD-0f86beeba0ad445a89a1dff4f38ab3c3",
+    "orderId": null,
+    "orderBillNo": null,
+    "normalPlannedAccount": {
+      "code": "A119-0F86BEEBA0AD445A-NORMAL",
+      "schema": "tenant_a119_0f86beeba0ad445a_normal"
+    },
+    "faultPlannedAccount": {
+      "code": "A119-0F86BEEBA0AD445A-FAULT",
+      "schema": "tenant_a119_0f86beeba0ad445a_fault",
+      "sourceOnlyNotExecuted": true
+    }
+  },
+  "failurePathImplications": [
+    {
+      "source": "stage/scripts/a119-owned-old-order.mjs:15-25",
+      "finding": "prepare first asserted globally empty sales_order/lines and fixed seed source; it set attempted=true before POST. HTTP400 fails the required201 assertion before assigning created/proof. cleanup therefore rejects proof&&created and cannot establish absence or exact row cleanup. HTTP400 alone is not DB rollback/absence proof."
+    },
+    {
+      "source": "stage/scripts/a119-native-owner.mjs:103-125",
+      "finding": "Old-order cleanup at108 precedes actor/grant/audit deletion at116-122. With no created/proof, this source path cannot reach those actor deletion statements. Earlier Redis checks may also reject; public ERR_ASSERTION does not identify the exact failed cleanup assertion."
+    },
+    {
+      "source": "stage/project/scripts/a119-account-set-switch-ui-regression.mjs:155-175,181-238",
+      "finding": "Old-order preparation precedes attempted=true for account creation. Source and HTTP counters explain zero create/switch/snapshots and no fault case; future DB projection must still prove absence rather than assume it."
+    },
+    {
+      "source": "stage/scripts/a119-native-owner.mjs:128-132; stage/scripts/assembled-entry.mjs:57",
+      "finding": "Aggregate drained requires exactly two cases plus clean sticky outcome; one executed normal case is insufficient even when its own clients closed. This explains why aggregate closeout can mark clientUnknown without contradicting the normal close receipt. Do not clear/reclassify the old sticky state; new independent evidence is required."
+    },
+    {
+      "source": "stage/scripts/a136-native-http.mjs:5; stage/scripts/future-initializer.mjs:151-152",
+      "finding": "Request-fence helper updates a private owner file and calls FenceControl against the backend. These sources do not identify a DB request-fence table. Preserve private owner/fence artifacts; do not invent a database fence row to remove."
+    }
+  ],
+  "minimumFixedReadOnlyProjectionPlan": {
+    "purpose": "Classify present state and determine whether a separately reviewed continuation contract is feasible; not a cleanup authorization or acceptance proof.",
+    "transport": "New one-use reviewed diagnostic under same exact retained PostgreSQL/Redis/volume/network identity; no backend start, migration/repair, application authentication/login, writes or cleanup. Use fixed SQL with explicit safe schema identifiers and no arbitrary caller-provided names.",
+    "transaction": "Metadata admission first if required to avoid referencing absent tables; data projection repeats metadata in one REPEATABLE READ READ ONLY transaction with fixed statement/lock timeouts and one JSON result. Command closure/exit/stderr/JSON/schema outcomes are separately projected; unknown stays sticky.",
+    "fixedSections": [
+      {
+        "name": "identityAndCatalog",
+        "fields": [
+          "databaseRoleIdentityMatches",
+          "databaseSystemAndOidBindingMatches",
+          "serverVersionNumber",
+          "readOnly",
+          "foreignClientCount",
+          "preparedTransactionCount",
+          "catalogBaselineMatches",
+          "flywayCount",
+          "flywayMismatchCount",
+          "securityObjectMismatchCount",
+          "unexpectedSchemaCount",
+          "unexpectedObjectCount"
+        ],
+        "rule": "Reuse frozen 129-migration/105-table/4-function/security-object baseline and reject any unknown/partial/drift; no migrate/repair."
+      },
+      {
+        "name": "actors",
+        "slots": [
+          "normal",
+          "fault"
+        ],
+        "fields": [
+          "usernameMatchCount",
+          "knownNormalIdMatchCount",
+          "uuidValidAndDistinct",
+          "selfOwnedCount",
+          "enabledCount",
+          "adminRoleLinkCount",
+          "unexpectedRoleLinkCount",
+          "baseDefaultGrantCount",
+          "extraGrantCount",
+          "defaultTenantMatches",
+          "sessionGeneration",
+          "activeSessionPresentCount",
+          "sessionScopeCount",
+          "lastLoginPresentCount",
+          "replacedSessionPresentCount",
+          "failedLoginCount",
+          "lockedUntilPresentCount",
+          "credentialFormatMatches"
+        ],
+        "rule": "Normal binds published UUID+username. Fault is only a fixed-username candidate until independently authorized provenance binds its random ID. Keep actual UUID/row/token/hash values inside helper; public booleans/counts cannot substitute for historical fault ownership."
+      },
+      {
+        "name": "remainingUsersAndSeed",
+        "fields": [
+          "totalUsers",
+          "originalSeedUserCount",
+          "thisRunActorCandidateCount",
+          "otherFixtureUserCount",
+          "unknownUserCount",
+          "seedNonActorMismatchCount",
+          "seedSecurityStateMismatchCount",
+          "seedCredentialVerificationStatus"
+        ],
+        "rule": "Keep original three seeds strict. Diagnostic may classify precisely two candidates; it must not call them seed users or make the existing COMPLETE_SEED_ONLY validator accept5. Original seed credential verification remains the restricted verifier prerequisite for any later reuse admission; no password/hash/credentialRows in public JSON."
+      },
+      {
+        "name": "auditAndActivity",
+        "fields": [
+          "normalLoginAuditCount",
+          "normalLogoutAuditCount",
+          "normalOtherAuditCount",
+          "faultAuditCount",
+          "foreignOrMismatchedActorAuditCount",
+          "unknownOperationLogCount",
+          "activeSessionUserCount",
+          "sessionScopeCount",
+          "documentLockCount",
+          "accountBackupCount"
+        ],
+        "rule": "Fixed action slots; return OTHER count instead of unknown action/target text. Do not assume exactly two logs without fixed backend-source proof; any unexplained event blocks destructive inference."
+      },
+      {
+        "name": "ordersAndBusiness",
+        "fields": [
+          "salesOrderCount",
+          "salesOrderLineCount",
+          "normalMarkerOwnedOrderCount",
+          "normalMarkerOwnedLineCount",
+          "unmatchedOrderCount",
+          "downstreamReferenceCount",
+          "otherNonSeedBusinessTableNonzeroCount",
+          "otherNonSeedBusinessRowCount",
+          "masterSequenceMismatchCount",
+          "documentNumberingResidueCount"
+        ],
+        "rule": "Read all fixed application business tables sufficiently to rule out foreign residue, with special handling only for separately classified audit/activity rows. Fixed marker+normalUUID is a classifier, not a substitute for missing create/readback/CAS proof. No order UUID/bill number or full row/hash goes public; no sequence rewind."
+      },
+      {
+        "name": "accountSetsAndSchemas",
+        "fields": [
+          "baseAccountSetCount",
+          "baseAccountSetMismatchCount",
+          "normalPlannedAccountCount",
+          "faultPlannedAccountCount",
+          "normalPlannedSchemaCount",
+          "faultPlannedSchemaCount",
+          "otherExtraAccountSetCount",
+          "otherExtraTenantSchemaCount"
+        ],
+        "rule": "Both planned identities are frozen literals derived from failed run. Zero expected from execution path must still be observed."
+      }
+    ],
+    "nonDbCompanions": [
+      "Exact resource/postflight identity and backend-name/full-ID absence proof; current path assumes an old backend exists and must be replaced by a separately reviewed absent-backend continuation branch",
+      "Redis fixed failed-run namespace and original seed/actor session-presence counts plus unexpected namespace count; no keys, values, session tokens or forced deletion. DB projection alone cannot prove Redis/session closure.",
+      "All future helper/native/socket/process operations must have closed terminal outcomes; preserve old case/clientUnknown and both old/new private/claim files unchanged."
+    ],
+    "privacy": "Only fixed booleans/nonnegative bounded counts/enums; no arbitrary strings, unknown field names, raw rows, SQL error messages, password/token values or private-row digests. Fault ownership gaps remain explicit."
+  },
+  "decisionBoundaries": [
+    {
+      "observedClassification": "Exact original seed-only state plus independent no-client/Redis proof and exact retained resource binding",
+      "possibleNextStep": "New separately activated run/claim can consider same-substrate continuation with an absent-backend branch. Old flags/evidence remain unchanged; no automatic replay of used claim or old backend removal."
+    },
+    {
+      "observedClassification": "Only fixed failed-run candidates/audit/activity residue; no business/foreign/catalog drift",
+      "possibleNextStep": "Candidate for separately reviewed recovery contract after resolving exact fault UUID ownership and any allowed audit/session effects. Read-only classification does not authorize deleting actors/logs or simply weakening seed-only acceptance."
+    },
+    {
+      "observedClassification": "Any unexpected actor, order/line/downstream, schema/catalog drift, live session/client, unknown/probe ambiguity or unresolved ownership",
+      "possibleNextStep": "Retain current substrate/private evidence. Do not repair/clean or silently admit it. Consider new isolated resources only in a separate explicit scope decision; do not default to rebuilding and never touch old unknown resources."
+    }
+  ],
+  "unresolved": [
+    "Current actor/role/grant/audit/session/order/sequence counts are not measured",
+    "Fault actor UUID has no permitted public historical pin",
+    "The exact HTTP400 backend validation cause is not established by these public receipts",
+    "Absence of business rows cannot be inferred from HTTP400 or zero snapshot count",
+    "No actual cleanup or new continuation has been attempted"
+  ],
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/result.json",
+      "sha256": "d092bc9b015d8c26ab0531cbb6840c11ab42e7ab28e9bbeedb6b968cc66660dd",
+      "bytes": 3911
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/business-result.json",
+      "sha256": "85c584256857f10c6c46dade5b69b2efd332bc5461f4ed9b8987481a3f7c024a",
+      "bytes": 1241
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/closeout.json",
+      "sha256": "c5dfbe50f0cc035081c0d6c2925d8df8beb907620403b932d2f6cf0e26e76311",
+      "bytes": 560
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/previous-backend-removal.json",
+      "sha256": "5b5ab05ae5703450d9c14852c729144fc9f47e2ae6a99a025874ed76e6898c00",
+      "bytes": 436
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/retained-substrate-proof.json",
+      "sha256": "c60d979782b27f8b527ec4b5f9ec36c40368563acdb01de76b0bc3a08480981e",
+      "bytes": 3023
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/retained-substrate-adopted.json",
+      "sha256": "cb5a463af31ad21e5729a1a0052583753c4b1e46deba4d75e86315008d161162",
+      "bytes": 4578
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0006.json",
+      "sha256": "a8b737c10c9c1093c08f2bd52058903bd065d52e8b87452fb1632201714ce92c",
+      "bytes": 540
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0007.json",
+      "sha256": "b3e0e1b3b6734a5908f41d1e749c73458d6ffac47b6ddde50b2db4a2766eb26e",
+      "bytes": 198
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0008.json",
+      "sha256": "7874bc1b9391a365c1b2c20c52201bc806089e76e018062e006226984394deb1",
+      "bytes": 197
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0009.json",
+      "sha256": "3013de9fecaacfac32c1ccce10db087233b1c9f97a319d0ce6a08871e2afee4e",
+      "bytes": 344
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0010.json",
+      "sha256": "ded0d58e870cf61871ec3f3c98a755d701f128b26f75fa1ccfee3c889e97fdc4",
+      "bytes": 158
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0011.json",
+      "sha256": "ded0d58e870cf61871ec3f3c98a755d701f128b26f75fa1ccfee3c889e97fdc4",
+      "bytes": 158
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0012.json",
+      "sha256": "3caaf357afc5d7799bcfa65e9140800a0ca7c211ee57c23d69cfcc51a24a5bde",
+      "bytes": 165
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/postflight-protection.json",
+      "sha256": "b72cbfd658e114410cfaf485a1c8be7b642c3547c8d798260ca3c84708d15e27",
+      "bytes": 3756
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/future-initializer.mjs",
+      "sha256": "fd57c436acfe57247a848961d036571da7cfb7a86ce2907e37a2da135812001c",
+      "bytes": 25170
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/assembled-entry.mjs",
+      "sha256": "51bbd46892963b3cb2ccd247a6dcff6fbea8e23a8652a100972086da5cf5976c",
+      "bytes": 19901
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-native-owner.mjs",
+      "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "bytes": 23531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "bytes": 7930
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-db-contract.mjs",
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+      "bytes": 87939
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    }
+  ]
+}

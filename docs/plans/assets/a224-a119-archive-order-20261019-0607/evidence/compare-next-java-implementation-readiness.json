@@ -1,0 +1,295 @@
+{
+  "kind": "NEXT_A119_JAVA_DIRECT_MINIMAL_IMPLEMENTATION_SEAMS",
+  "activePackageUnchanged": "A119_BACKEND_ARCHIVE_ORDER_CONTRACT",
+  "futurePackageActivated": false,
+  "priorReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/next-a119-java-direct-readiness.json",
+    "sha256": "31ba005f2c8b68a07e05cf1a95dbefb0ef45a1b0532aaa8639249478593d9e09",
+    "bytes": 3238
+  },
+  "priorSourcePinsCurrentReadOnlyChecks": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/docker_exec_relay.py",
+      "sha256Matches": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "sha256Matches": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/native_takeover.py",
+      "sha256Matches": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+      "sha256Matches": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/ORIGINAL-SOURCES.json",
+      "sha256Matches": true
+    }
+  ],
+  "conclusion": "Prior readiness is sufficient for direction and safety boundaries; this supplement adds source-line edit seams and the unresolved host authentication client choice only.",
+  "implementationStarted": false,
+  "testsExecuted": false,
+  "actualResourcesTouched": false,
+  "privateContentRead": false,
+  "pomOrActualXmlRead": false,
+  "mavenOrDockerOrJavaExecuted": false,
+  "recommendedBasis": {
+    "entry": "tools/a224-a119-host-transport/scripts/java106-recovery.py",
+    "reason": "Keep corrected default report path, existing source closure, strict private projection and exact Maven process-close proof. New package replaces retained takeover/relay orchestration with fresh ordinary-bridge provisioning and direct host transport proof. Do not modify any old package."
+  },
+  "minimalSeams": [
+    {
+      "purpose": "New independent identity/admission",
+      "source": "tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "lines": [
+        24,
+        40,
+        73,
+        99,
+        129,
+        146,
+        405,
+        420
+      ],
+      "changes": [
+        "Fresh run/owner/private directory/public directory/one-use claim; new owner must not equal either old failed run or retained owner",
+        "Update exact proposal/input pins/mode/resource budget from reused/internal/relay to exactly two new containers, two new volumes and one ordinary bridge; retain unchanged authentication exception flags and original counts",
+        "Select and freeze loopback host ports before execution; do not blindly reuse copied 54278/63278, and refuse any occupied port",
+        "Record old failed resources as preexisting baseline/forbidden cleanup ownership; never adopt their credentials, journal, relay capability or unknown state"
+      ]
+    },
+    {
+      "purpose": "Fresh resource provision with actual route proof",
+      "source": "tools/a224-real-a119-java106/scripts/java106-human.py",
+      "lines": [
+        193,
+        206,
+        243,
+        258,
+        268,
+        329
+      ],
+      "changes": [
+        "Reuse reviewed allocation-intent/exact-ID/new-owner/immutable-image/fixed-volume guards inside a new helper",
+        "Replace internal network creation at 277-278 with exact ordinary bridge Driver=bridge/Internal=false verification",
+        "Keep only loopback published bindings and pin actual started NetworkSettings.Ports in addition to requested HostConfig.PortBindings; created-state runtime bindings may be absent, but started-state absence must refuse",
+        "Snapshot baseline before creates and prove all new IDs absent from baseline; old resource sets remain unchanged",
+        "Use newly generated private credential in new owned files only; keep original isolated database/user and fixed test configuration semantics"
+      ]
+    },
+    {
+      "purpose": "Replace relay block with bounded direct host proof before Maven",
+      "source": "tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "lines": [
+        430,
+        458
+      ],
+      "changes": [
+        "Do not import or invoke native_takeover or RelayGroup in the future direct entry",
+        "One reviewed direct host PG positive authentication and one explicit wrong-password rejection against exactly 127.0.0.1:newPgPort, same isolated role/database",
+        "Positive result must bind system identifier/database OID/user to newly owned container proof; negative success means exact authentication failure, not timeout/refused socket/TLS/unknown exception",
+        "Host Redis PING must traverse exactly 127.0.0.1:newRedisPort and complete/drain; identity guards before and after",
+        "All helper sockets/processes close terminal before Maven; unknown/cancelled/drift forbids Maven and retains only new resources"
+      ]
+    },
+    {
+      "purpose": "Keep default Surefire path and exact original batch",
+      "source": "tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "lines": [
+        319,
+        338,
+        340,
+        388,
+        459,
+        472
+      ],
+      "changes": [
+        "Keep no reportsDirectory override: private backend/target/surefire-reports at line465",
+        "Keep exact eight class selections and unchanged original methods; forkCount=1/reuseForks=true/no JUnit parallel/no automatic reruns",
+        "Keep fresh target-absent check, pinned offline closure, exact child identity, process-group empty, output descriptors closed and exitCode0 before report validation",
+        "Do not restore old human.py:407/520 a119-surefire-reports override/path"
+      ]
+    },
+    {
+      "purpose": "Strict safe report projection remains unchanged",
+      "sources": [
+        {
+          "path": "tools/a224-a119-host-transport/scripts/surefire_reports.py",
+          "lines": [
+            5,
+            60
+          ]
+        },
+        {
+          "path": "tools/a224-a119-host-transport/scripts/public_projection.py",
+          "lines": [
+            14,
+            17,
+            46,
+            59,
+            63,
+            120
+          ]
+        }
+      ],
+      "changes": [
+        "Preserve fixed original manifest SHA, exact eight XML filenames/classes and exact 34 method names; reject failures/errors/skips/stale/duplicate/extra reports",
+        "Keep private directory/file permissions, stable no-follow reads and fixed public projection; no raw XML/log/properties in public artifacts",
+        "No broad refactor or unrelated validator changes"
+      ]
+    },
+    {
+      "purpose": "Cleanup only new owned resources after acceptance prerequisites",
+      "sources": [
+        {
+          "path": "tools/a224-real-a119-java106/scripts/java106-human.py",
+          "lines": [
+            341,
+            372
+          ]
+        },
+        {
+          "path": "tools/a224-a119-host-transport/scripts/java106-recovery.py",
+          "lines": [
+            467,
+            495
+          ]
+        }
+      ],
+      "changes": [
+        "Reuse exact new-resource cleanup order and baseline equality, guarded by strict34 plus child/helper/socket closure and no unknown",
+        "Replace relay_closed bookkeeping with truthful direct-preflight/helper-closure capability; do not set closure flags unconditionally",
+        "Preserve exact database binding, owned container/volume/network identities, absence checks and free-port checks",
+        "Remove only new credential files after success; retain all old failed private artifacts and old unknown relay resources without reading/cleaning them"
+      ]
+    }
+  ],
+  "hostClientChoice": {
+    "gap": "Existing NATIVE-TOOLS has Docker/Python/ps/pgrep/lsof but no pinned host psql. Old native_takeover authentication runs psql inside the container; old relay probe sends only SSLRequest and Redis PING. Neither establishes direct host PostgreSQL authentication.",
+    "sourceLocations": [
+      "tools/a224-a119-host-transport/inputs/NATIVE-TOOLS.json",
+      "tools/a224-a119-host-transport/scripts/native_takeover.py:285-301",
+      "tools/a224-a119-host-transport/scripts/docker_exec_relay.py:476-490"
+    ],
+    "minimalStandardClientCandidate": "A small separately pinned bounded host JVM preflight helper using the already closed/pinned PostgreSQL JDBC dependency and JDK21; positive read-only identity query and wrong-password SQLSTATE 28P01. Prefer standard driver over implementing PostgreSQL SCRAM framing. Exact helper implementation and process budget require next-package review.",
+    "existingClosureDriverPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar",
+      "sha256": "1981b31d3993c58702783c1cddf10a34e48c1f413d70ff1cb6def0a143484647",
+      "bytes": 1142677
+    },
+    "driverBinaryReadOrExecutedThisReview": false,
+    "credentialBoundary": "Private in-memory/env/input channel only; no password in command argv/public artifacts; public output only fixed booleans/counts/stages/error enum. Full protocol errors remain private and cannot be accepted by arbitrary message substring."
+  },
+  "unchangedAcceptance": {
+    "suiteMethodCounts": {
+      "com.jdy.erp.system.application.AccountSetManagementServiceTest": 6,
+      "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest": 4,
+      "com.jdy.erp.system.tenant.TenantInventoryIsolationTest": 3,
+      "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest": 2,
+      "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest": 3,
+      "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest": 10,
+      "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest": 5,
+      "com.jdy.erp.system.tenant.TenantReportingIsolationTest": 1
+    },
+    "suites": 8,
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "originalSourceManifestSha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+    "authFlags": [
+      "originalInternalPasswordCallsApproved",
+      "originalMockSessionAndTenantContextFixturesApproved",
+      "originalFixtureAccountCreationApproved"
+    ],
+    "browserCount": 0,
+    "automaticReruns": 0,
+    "businessConcurrencyPoolsTimeouts": "unchanged"
+  },
+  "smallestMeaningfulNextGatePlan": [
+    {
+      "gate": "Admission and route proof contract",
+      "scope": "Fake resources/socket/JDBC result transport only",
+      "cases": [
+        "Fresh owner/run/ports/claim and exact new budget accepted; inherited/duplicate owner refused",
+        "HostConfig-only mapping or wrong/missing/extra actual binding refuses before Maven",
+        "Exact positive identity + wrong password 28P01 + Redis protocol + closed resources accepted; timeout/ECONNREFUSED/other SQLSTATE/drift rejects and stays unknown"
+      ]
+    },
+    {
+      "gate": "Direct orchestration and ownership retention contract",
+      "scope": "Fake lifecycle with source-pinned dependencies",
+      "cases": [
+        "No import/call/read of old takeover/relay/private artifacts; original baseline resources excluded from owned list",
+        "Maven reached only once after complete direct proof; cancellation/pending helper forbids launch",
+        "Cleanup only after strict34 and all child/helper/client closure; failures retain new resources and baseline old resources remain untouched"
+      ]
+    },
+    {
+      "gate": "Default report binding and minimal affected projection checks",
+      "scope": "Synthetic private report fixtures only in next package",
+      "cases": [
+        "Exact args contain no reportsDirectory override; validation resolves default target/surefire-reports",
+        "One valid synthetic eight-suite/34-method fixture and one stale/missing/wrong-method counterexample exercise the new path binding, preserving unchanged validator code",
+        "No rerun of old relay/full suites; preserve first new-gate failure and rerun only affected checks after a necessary fix"
+      ]
+    }
+  ],
+  "stopBeforeActual": "Activate separate reviewed task with concrete fresh proposal, client/helper pins and one-use claim; current review authorizes no resources, credentials, SQL, Java, Maven, relay operations or cleanup.",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "sha256": "c328b0905986405d41fe5c9cbc100745fdf520666f734f0923c97de66708c8c4",
+      "bytes": 29303
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/native_takeover.py",
+      "sha256": "505cf46cfe1a9e0e483d46bfe0860f7bb51afc850bb50685b2dc93d667cab141",
+      "bytes": 26657
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/docker_exec_relay.py",
+      "sha256": "04be57927e02ad387be7cbbe264d425edb390caf87a60ea26e3c9dea977ed361",
+      "bytes": 26296
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+      "sha256": "05b96079a7e76f6b752889adb87de71edc4a82dfd40b6c1c88436a9b0026906d",
+      "bytes": 33531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/surefire_reports.py",
+      "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c",
+      "bytes": 3810
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/public_projection.py",
+      "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+      "bytes": 7250
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/CLOSURE.json",
+      "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+      "bytes": 1131229
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/NATIVE-TOOLS.json",
+      "sha256": "245d39ba1308f76a6deb9b6c8c03662c3be6a83ee9c896cff4762c054790ce2c",
+      "bytes": 1274
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/inputs/EXTERNAL.json",
+      "sha256": "d5ab4835cc7fffddb7f2f694d62b5b2d7c13b06218723e49f0b3cbd56710b144",
+      "bytes": 548834
+    }
+  ]
+}

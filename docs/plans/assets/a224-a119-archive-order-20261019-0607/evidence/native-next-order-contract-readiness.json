@@ -1,0 +1,259 @@
+{
+  "contractVersion": 1,
+  "generatedAt": "2026-10-18T22:34:01.612075+00:00",
+  "scope": "READ_ONLY_SALES_DRAFT_AND_OWNED_FIXTURE_READINESS",
+  "runId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "limits": {
+    "sourceOnly": true,
+    "productionEdits": 0,
+    "actualApiDbDockerBrowserCommands": 0,
+    "testsRun": 0,
+    "privateFilesLogsCredentialsOrV20Read": false,
+    "actual400ResponseBodyAvailable": false,
+    "actual400RootCauseEstablished": false
+  },
+  "actualPublicEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/result.json",
+    "bodyOk": false,
+    "bodyErrorIsErrAssertion": true,
+    "snapshotPsqlCalls": 0,
+    "screenshotsCount": 0,
+    "cancelled": false,
+    "reportedByParent": {
+      "createOldOrderStatus": 400,
+      "bodyFinished": true,
+      "operatorReceipt": "operator0008",
+      "createAccountSetDispatched": false,
+      "switchDispatched": false
+    }
+  },
+  "provenance": {
+    "backendRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend",
+    "acceptedJarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "jarBytesOrClassBytesReopened": false,
+    "bindingBasis": "Parent-designated accepted JAR provenance source; this audit pins the exact source files, not a new JAR equivalence claim."
+  },
+  "certainFindings": [
+    {
+      "id": "OWNED_ORDER_SEED_NOT_SALE_CAPABLE",
+      "classification": "SOURCE_PROVEN_FIXTURE_PREREQUISITE_MISMATCH",
+      "helper": "stage/scripts/a119-owned-old-order.mjs:10,14-16 checks unique enabled CP-001 only and submits that code",
+      "api": "SalesOrderAppService.java:117 requires ProductSnapshotService.Capability.SALE; ProductSnapshotService.java:106-120 requires enabled, AUDITED and is_sale=true",
+      "seed": "V2:29-40 inserts CP-001 before V56; V56:1-6 sets existing/new is_sale=false; excluding prohibited V20, is_sale search across the frozen migration directory finds only V56:3",
+      "retainedProof": "retained-db-contract.mjs:7 default is_sale=false, lines34-40 inherit it for CP-001, lines231-245 compare full seed rows excluding only declared identity/timestamp/reference-id fields. is_sale is not excluded. Both enabled seed products therefore fail this SALE prerequisite.",
+      "observedResponseInference": "This statically establishes incompatibility for the accepted seed baseline; it does not recover or identify the actual HTTP400 error body."
+    },
+    {
+      "id": "HELPER_SEED_ADMISSION_INCOMPLETE",
+      "classification": "SOURCE_PROVEN_GUARD_GAP_NOT_ADDITIONAL_ACTUAL_FAILURE",
+      "detail": "helper source and cleanup CAS project only id/code/enabled for customer/product/warehouse; they omit audit_status and product is_sale. Backend requires AUDITED for all three and SALE for product. V70 seed rows are AUDITED and V93 CK-001 is enabled/AUDITED, so those audit fields are guard gaps, not a demonstrated seed mismatch."
+    }
+  ],
+  "payloadContract": {
+    "route": "POST /api/sales-orders/draft",
+    "responseSuccess": 201,
+    "routeSource": "SalesOrderController.java:22,32-39",
+    "noCertainDtoNameOrTypeMismatchFound": true,
+    "fields": "customerCode/billDate/department/remark/lines and line productCode/warehouseCode/qty/unitPrice/taxRate/lineRemark/planDeliveryDate match records at SalesOrderAppService.java:397-440",
+    "optionalChecks": [
+      {
+        "field": "billNo",
+        "source": "NumberingService.java:160-164",
+        "behavior": "missing requests next generated number; DocumentLockService.java:144-146 returns for missing number"
+      },
+      {
+        "field": "ownerName",
+        "source": "SalesOrderAppService.java:73-74",
+        "behavior": "current authenticated display name/user id supply ownership"
+      },
+      {
+        "field": "currency",
+        "source": "SalesOrderAppService.java:446-449",
+        "behavior": "null defaults CNY"
+      },
+      {
+        "field": "productId",
+        "source": "ProductSnapshotService.java:88-102",
+        "behavior": "missing falls back to productCode"
+      },
+      {
+        "field": "qty/unitPrice/taxRate/date",
+        "source": "SalesOrderAppService.java:67,104,442-443; ValidationService.java:29-36; TaxAmountCalculator.java:13-22",
+        "behavior": "qty1 is nonnegative; price1/tax0 are supported; ISO dates parse; no past-date rejection in this path"
+      }
+    ]
+  },
+  "jsonForwarding": {
+    "confirmedByPinnedImplementation": true,
+    "chain": [
+      "manual-api-sessions.mjs:60-62 forwards original options",
+      "a119-native-owner.mjs:73-81 forwards same input through opaqueOrder",
+      "manual-browser-runtime.mjs:168-169 maps body object to request.fetch data",
+      "playwright-core/lib/coreBundle.js:58933-58942 JSON.stringify(object data); 58983-58990 forwards jsonData",
+      "coreBundle.js:25647-25651 sets content-type application/json and UTF-8 bytes"
+    ],
+    "externalRuntimePinsMatched": true,
+    "conclusion": "No omitted-body or missing-JSON-header defect is present in this static implementation chain; this is not a capture of the actual request/400 body."
+  },
+  "recommendedNextPackage": {
+    "priority": "Prefer one owned product through normal create/audit APIs after explicit package budget/allowlist and retained-state admission. Keep original A119 UI/business assertions and SALE/audit standards.",
+    "routeA": {
+      "kind": "NORMAL_API_OWNED_PRODUCT",
+      "preparationWrites": [
+        "POST /api/master-data/product once: unique run-owned code/name, category and unit referencing existing enabled/AUDITED masters, isSale=true, enabled status; retain exact returned id and full row proof",
+        "POST /api/master-data/product/{ownedCode}/audit once; independently verify AUDITED/enabled/is_sale=true before the sole sales draft POST"
+      ],
+      "sources": [
+        "MasterDataController.java:67-95,176-180,228-247",
+        "MasterDataCreateService.java:76-89,140-190,294-334,788-797"
+      ],
+      "cleanupOrder": [
+        "Close/fence clients and prove HTTP/SQL outcomes first",
+        "Delete only owned order/line and its own operation logs using exact CAS and no downstream references",
+        "POST /api/master-data/product/{ownedCode}/reverse then DELETE /api/master-data/product/{ownedCode}; both require no live references, AUDITED direct deletion is forbidden",
+        "Include precise actor/target-owned master operation logs in separate evidence/cleanup, preserve unrelated logs"
+      ],
+      "cleanupSources": [
+        "MasterDataController.java:183-198,322-367"
+      ],
+      "minimumAdditionalWriteRequests": 4,
+      "sequencePolicy": "Record product system_no high-water advance; do not rewind sequences or claim byte-identical original sequence state."
+    },
+    "routeB": {
+      "kind": "EXPLICITLY_AUTHORIZED_ISOLATED_OWNED_SQL_FIXTURE",
+      "authorizationRequired": "A new scoped package must explicitly budget this fixture; current active package is frozen and no preparation is executed by this report.",
+      "preparation": "After complete seed PREPARE/CONSUME succeeds, one transactional insert of a distinct run-owned product with exact existing approved category/unit references, enabled=true, AUDITED and is_sale=true; record full before/after inventory and precise ownership. Do not mutate the three original seed product rows.",
+      "cleanup": "After exact order/line cleanup and closure/fence, require full owned-row equality and absence of every product reference; delete exactly the owned product. Preserve unrelated rows/logs and sequence advance.",
+      "minimumAdditionalProductRowWrites": 2,
+      "boundary": "SQL fixture permission is not a relaxation of backend business admission; final sales draft remains a real authenticated POST and must pass Capability.SALE."
+    },
+    "doNotModifyCp001": {
+      "seedProofImpact": "Before PREPARE/CONSUME, changing is_sale contradicts exact seed expected=false and must reject; after consume it is an intentional baseline deviation needing new explicit evidence/cleanup, not proof continuity.",
+      "currentCleanupGap": "Current sourceSql/cleanup CAS omits is_sale/audit_status and cannot detect or restore a temporary capability change. It must not be treated as a safe existing mutation path."
+    },
+    "minimalNewOfflineContracts": [
+      "Frozen DTO/payload and selected product prerequisite require enabled/AUDITED/SALE before any draft write",
+      "Owned product create/audit exact request and bounded response completion",
+      "Four owned-product lifecycle writes and precise rollback/retain behavior, no CP-001 mutation",
+      "Old-order cleanup precedes owned-product cleanup; full-row/actor-log CAS and unknown/pending block the first deletion"
+    ],
+    "diagnosticImprovement": "If a future real POST is rejected, retain only allowlisted endpoint/status/body-finished/error-category projection; do not publish response text, arbitrary message, or infer mutation absence from status400."
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "bytes": 7930
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-native-owner.mjs",
+      "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "bytes": 23531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "bytes": 7145
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-db-contract.mjs",
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+      "bytes": 87939
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/sales/api/SalesOrderController.java",
+      "sha256": "8049d6edbe9d46de00c8e783877f024c2f051eb3267873cbf54de86c0428cb51",
+      "bytes": 3533
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+      "bytes": 22524
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/LookupService.java",
+      "sha256": "a45e594986ee890c0d40cbfd8776d6310949d2f8573912443d58e33db9da09b8",
+      "bytes": 2169
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+      "sha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2",
+      "bytes": 6866
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/TaxAmountCalculator.java",
+      "sha256": "f0fdf2e4eba7bda95770d4865afe4a332d0842533a66f8c0e1f618fd974ec61b",
+      "bytes": 1448
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java",
+      "sha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+      "bytes": 1301
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+      "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+      "bytes": 18855
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+      "sha256": "b40f6a21b61f41d4842d7d905c033c236d7630ecfd7dcd4868195910b6f4f69f",
+      "bytes": 10228
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java",
+      "sha256": "adc5cbc4b5bf945024919c5d10cb8820116405efa7108bd93dde3df13f62f9b2",
+      "bytes": 29074
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java",
+      "sha256": "6b9658de797eb8974bf9ac50ee8f3a61ff8da384131af762a20b89432f94c09f",
+      "bytes": 40119
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V2__master_data_seed.sql",
+      "sha256": "853faa0ec63636783bf6684ada7364013b0b0f587f5cf785f09d971496413fa0",
+      "bytes": 4290
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V56__product_material_facets.sql",
+      "sha256": "cc7362e81b5385c47bd3cbd0e77c67368248c255e3069af7f309bf51ee9fa66e",
+      "bytes": 824
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+      "sha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+      "bytes": 3829
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V93__rename_default_workshop_warehouses.sql",
+      "sha256": "699c3b83b41f14bee62614fda0ebfc6cfe89196a91897a762a6cb59a7bd0a31e",
+      "bytes": 2325
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+      "bytes": 3425603
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/result.json",
+      "sha256": "d092bc9b015d8c26ab0531cbb6840c11ab42e7ab28e9bbeedb6b968cc66660dd",
+      "bytes": 3911
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_BACKEND_INSPECT_DIAGNOSTIC_RESULT",
+  "runId": "916698aab03342a5af2d21d0d5d43df1",
+  "startedAt": "2026-10-18T22:18:44.519Z",
+  "finishedAt": "2026-10-18T22:18:44.903Z",
+  "durationMs": 384,
+  "ok": true,
+  "code": null,
+  "cancelled": false,
+  "acceptanceRequires": "CLOSED_ROOT_LAUNCHER_EXIT_ZERO",
+  "claimConsumed": true,
+  "claimDurable": true,
+  "freezeSha256": "c27553f96df355438a5600ba4d241b60cb127e52aafe787cdd4e7ffb04014271",
+  "reviewSha256": "eef5f4a0e2bf4ca84cc9b2432307c1feede549613c4d8f6a17f18832507b73a5",
+  "requestSha256": "3182701bed5b70d3d89e8e14bd5670d59caf652e216aef8dcc2c8314e8aaec8b",
+  "daemonBeforeVerified": true,
+  "daemonAfterVerified": true,
+  "versionBeforeVerified": true,
+  "versionAfterVerified": true,
+  "samplesVerified": 4,
+  "commands": [
+    {
+      "sequence": 1,
+      "phase": "BEFORE_DAEMON",
+      "dispatched": true,
+      "closed": true,
+      "exitObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "cancelled": false,
+      "spawnError": false,
+      "ioError": false,
+      "outputExceeded": false,
+      "stdoutBytes": 39,
+      "stderrBytes": 0
+    },
+    {
+      "sequence": 2,
+      "phase": "BEFORE_VERSION",
+      "dispatched": true,
+      "closed": true,
+      "exitObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "cancelled": false,
+      "spawnError": false,
+      "ioError": false,
+      "outputExceeded": false,
+      "stdoutBytes": 91,
+      "stderrBytes": 0
+    },
+    {
+      "sequence": 3,
+      "phase": "INSPECT_1",
+      "dispatched": true,
+      "closed": true,
+      "exitObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "cancelled": false,
+      "spawnError": false,
+      "ioError": false,
+      "outputExceeded": false,
+      "stdoutBytes": 12289,
+      "stderrBytes": 0
+    },
+    {
+      "sequence": 4,
+      "phase": "INSPECT_2",
+      "dispatched": true,
+      "closed": true,
+      "exitObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "cancelled": false,
+      "spawnError": false,
+      "ioError": false,
+      "outputExceeded": false,
+      "stdoutBytes": 12289,
+      "stderrBytes": 0
+    },
+    {
+      "sequence": 5,
+      "phase": "INSPECT_3",
+      "dispatched": true,
+      "closed": true,
+      "exitObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "cancelled": false,
+      "spawnError": false,
+      "ioError": false,
+      "outputExceeded": false,
+      "stdoutBytes": 12289,
+      "stderrBytes": 0
+    },
+    {
+      "sequence": 6,
+      "phase": "INSPECT_4",
+      "dispatched": true,
+      "closed": true,
+      "exitObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "cancelled": false,
+      "spawnError": false,
+      "ioError": false,
+      "outputExceeded": false,
+      "stdoutBytes": 12289,
+      "stderrBytes": 0
+    },
+    {
+      "sequence": 7,
+      "phase": "AFTER_VERSION",
+      "dispatched": true,
+      "closed": true,
+      "exitObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "cancelled": false,
+      "spawnError": false,
+      "ioError": false,
+      "outputExceeded": false,
+      "stdoutBytes": 91,
+      "stderrBytes": 0
+    },
+    {
+      "sequence": 8,
+      "phase": "AFTER_DAEMON",
+      "dispatched": true,
+      "closed": true,
+      "exitObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "cancelled": false,
+      "spawnError": false,
+      "ioError": false,
+      "outputExceeded": false,
+      "stdoutBytes": 39,
+      "stderrBytes": 0
+    }
+  ],
+  "projection": {
+    "contractVersion": 1,
+    "sampleCount": 4,
+    "comparisonCount": 3,
+    "comparisons": [
+      {
+        "sampleIndex": 2,
+        "comparison": {
+          "contractVersion": 1,
+          "rawEqual": false,
+          "mountPermutationOnlyEqual": true,
+          "mountOrderChanged": true,
+          "mountCount": {
+            "before": 5,
+            "after": 5
+          },
+          "mountDestinationsUnique": true,
+          "allOtherFieldsEqual": true,
+          "changedCount": 1,
+          "unknownChangedCount": 0,
+          "sectionEqual": {
+            "state": true,
+            "config": true,
+            "hostConfig": true,
+            "network": true,
+            "identity": true,
+            "mounts": false,
+            "other": true
+          }
+        }
+      },
+      {
+        "sampleIndex": 3,
+        "comparison": {
+          "contractVersion": 1,
+          "rawEqual": false,
+          "mountPermutationOnlyEqual": true,
+          "mountOrderChanged": true,
+          "mountCount": {
+            "before": 5,
+            "after": 5
+          },
+          "mountDestinationsUnique": true,
+          "allOtherFieldsEqual": true,
+          "changedCount": 1,
+          "unknownChangedCount": 0,
+          "sectionEqual": {
+            "state": true,
+            "config": true,
+            "hostConfig": true,
+            "network": true,
+            "identity": true,
+            "mounts": false,
+            "other": true
+          }
+        }
+      },
+      {
+        "sampleIndex": 4,
+        "comparison": {
+          "contractVersion": 1,
+          "rawEqual": false,
+          "mountPermutationOnlyEqual": true,
+          "mountOrderChanged": true,
+          "mountCount": {
+            "before": 5,
+            "after": 5
+          },
+          "mountDestinationsUnique": true,
+          "allOtherFieldsEqual": true,
+          "changedCount": 1,
+          "unknownChangedCount": 0,
+          "sectionEqual": {
+            "state": true,
+            "config": true,
+            "hostConfig": true,
+            "network": true,
+            "identity": true,
+            "mounts": false,
+            "other": true
+          }
+        }
+      }
+    ],
+    "allMountPermutationOnlyEqual": true,
+    "allOtherFieldsEqual": true,
+    "mountOrderChangeObserved": true,
+    "unknownChangedCount": 0,
+    "status": "MOUNT_ORDER_ONLY"
+  },
+  "contractFailure": null,
+  "resourcesCreated": 0,
+  "cleanupAttempted": false
+}

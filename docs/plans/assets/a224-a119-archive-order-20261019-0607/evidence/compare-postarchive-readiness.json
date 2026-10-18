@@ -1,0 +1,344 @@
+{
+  "package": "A119_BACKEND_ARCHIVE_ORDER_CONTRACT",
+  "scope": "Read-only static post-archive readiness review; current tool and inherited pinned public JAR/frontend only",
+  "runId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "conclusion": "NO_DETERMINISTIC_POST_ARCHIVE_EXECUTION_BLOCKER_IDENTIFIED_BY_THIS_STATIC_REVIEW",
+  "runtimeReadinessProven": false,
+  "productionOrTestsModified": false,
+  "actualResourcesAccessed": false,
+  "actualSqlDockerJavaAuthBrowserExecuted": false,
+  "privateCredentialsConfigLogsJournalRead": false,
+  "oldFailuresChanged": false,
+  "phaseOrder": {
+    "source": "stage/scripts/assembled-entry.mjs",
+    "lines": [
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88
+    ],
+    "sequence": [
+      "adopt verified substrate",
+      "archive and remove exact exited backend",
+      "start frontend proxy",
+      "write native owner",
+      "start backend container",
+      "wait anonymous session health",
+      "provision two actors",
+      "create client owner",
+      "run original business"
+    ]
+  },
+  "configuration": {
+    "source": "stage/scripts/required-properties.mjs",
+    "lines": [
+      6,
+      19,
+      20,
+      22,
+      33,
+      54
+    ],
+    "requiredCount": 17,
+    "requiredNames": [
+      "redis-key-prefix",
+      "redis-host",
+      "redis-port",
+      "redis-connect-timeout",
+      "redis-read-timeout",
+      "global-window",
+      "global-max-attempts",
+      "source-window",
+      "source-max-attempts",
+      "account-cooldown",
+      "account-max-attempts",
+      "max-pending",
+      "pending-expiry",
+      "history-retention",
+      "cleanup-batch-size",
+      "cleanup-fixed-delay-ms",
+      "cleanup-initial-delay-ms"
+    ],
+    "checks": "Exactly all 17 names, conservative 12 defaults, positive/ranged integers and duration syntax, exact isolated Redis endpoint/namespace, both cleanup delays 3600000 ms, same fixed JAR",
+    "renderAndPreclaimGate": {
+      "source": "stage/scripts/future-initializer.mjs",
+      "lines": [
+        85,
+        95,
+        141
+      ],
+      "note": "Pure placeholder render before claim; same render/assert called on generated private properties. Private properties were not read."
+    },
+    "jar": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+      "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1"
+    },
+    "manifestJarPinMatches": true,
+    "configurationPropertiesClass": {
+      "entry": "BOOT-INF/classes/com/jdy/erp/system/security/PasswordResetRequestProperties.class",
+      "sha256": "2928c1bb13b26b3be3e525dc3bf4ffee662577ef6bdb85c3bb0a5791741b409a",
+      "evidence": "Read-only class constant-pool name strings include the 17 corresponding camelCase property names; this is not Java execution or constructor/runtime binding proof"
+    }
+  },
+  "backendAndPorts": {
+    "fixedPorts": {
+      "postgres": 54276,
+      "redis": 63276,
+      "backend": 18276,
+      "frontend": 15276
+    },
+    "sources": [
+      {
+        "path": "stage/scripts/future-initializer.mjs",
+        "lines": [
+          15,
+          16,
+          136,
+          154,
+          160
+        ]
+      },
+      {
+        "path": "stage/scripts/local-runtime.mjs",
+        "lines": [
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          142,
+          147
+        ]
+      },
+      {
+        "path": "stage/scripts/assembled-entry.mjs",
+        "lines": [
+          32,
+          36,
+          78,
+          84
+        ]
+      }
+    ],
+    "checks": [
+      "Frontend/backend ports must be free before initialization and again before adoption",
+      "Frontend uses exclusive 127.0.0.1 listener and pinned static assets",
+      "Backend exposes fixed loopback 18276 to internal 8080, fixed JRE image, exact five bind mounts, UID/CPU/memory/pids/capability/read-only guards",
+      "All input pins, config digest and exact expected properties are verified before create/start",
+      "Backend identity is observed before each health request; readiness needs session HTTP 200 and authenticated=false"
+    ]
+  },
+  "normalOriginalFormLogin": {
+    "sources": [
+      {
+        "path": "stage/scripts/helpers/agent-ui-login.mjs",
+        "lines": [
+          26,
+          49,
+          119,
+          137,
+          139,
+          195
+        ]
+      },
+      {
+        "path": "stage/scripts/helpers/login-dom-contract.mjs",
+        "lines": [
+          2,
+          47
+        ]
+      },
+      {
+        "path": "stage/scripts/helpers/manual-browser-runtime.mjs",
+        "lines": [
+          122,
+          142
+        ]
+      },
+      {
+        "path": "stage/scripts/a119-native-owner.mjs",
+        "lines": [
+          58,
+          63,
+          88,
+          93
+        ]
+      }
+    ],
+    "checks": [
+      "Exact two ADMIN cases, fixed origins/ports/run/tenant and distinct actor UUIDs; owner SQL confirms actor/grants before password access and submit",
+      "Fresh headed Chromium context, one original login form, exact test IDs and visible/enabled native input/select/checkbox/submit controls",
+      "Remember unchecked, username and BLD-TEST bound; private producer file is read only inside reviewed helper with no-follow handles and identity checks",
+      "One normal button click only; response observer installed beforehand; HTTP 200 plus completed body and fresh session username/role/tenant proof required",
+      "User UUID is explicitly an OWNER_SQL_PIN; session payload does not claim to prove UUID"
+    ],
+    "pinnedFrontendBundle": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/dist/assets/index-CX3mLb9B.js",
+      "sha256": "c5e5160525d53c96884621874bf67b4d4a8b040ba6eab0122d9294a3360d182d"
+    },
+    "frontendManifestPinMatches": true,
+    "compiledFrontendOffsets": {
+      "loginPage": 1023507,
+      "username": 1024662,
+      "password": 1024931,
+      "accountSet": 1025194,
+      "remember": 1025514,
+      "submit": 1025709
+    },
+    "compiledFrontendFinding": "Native text input/password input/select/checkbox/submit button exist; submit has no disabled binding in its fixed render fragment. Static source does not prove rendered visibility, tenant response, browser availability or successful authentication."
+  },
+  "logoutAndCleanupOrder": {
+    "sources": [
+      {
+        "path": "stage/project/scripts/helpers/manual-api-sessions.mjs",
+        "lines": [
+          63,
+          124
+        ]
+      },
+      {
+        "path": "stage/scripts/helpers/manual-browser-runtime.mjs",
+        "lines": [
+          155,
+          178,
+          201,
+          216
+        ]
+      },
+      {
+        "path": "stage/scripts/a119-native-owner.mjs",
+        "lines": [
+          66,
+          68,
+          103,
+          125
+        ]
+      },
+      {
+        "path": "stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "lines": [
+          181,
+          238
+        ]
+      },
+      {
+        "path": "stage/scripts/assembled-entry.mjs",
+        "lines": [
+          54,
+          66,
+          124,
+          130
+        ]
+      },
+      {
+        "path": "stage/scripts/local-runtime.mjs",
+        "lines": [
+          59,
+          59
+        ]
+      }
+    ],
+    "sequence": [
+      "Normal session-handle POST logout, HTTP 200/body completion, anonymous-session proof, exact context close",
+      "Close/drain browsers and HTTP outcomes; record closure; close/drain actor request fence",
+      "Verify Redis absence, exact owned old-order cleanup, original role/grant CAS and allowed audit/dependency set; remove owned actor without CASCADE",
+      "Only with ownership and identity closure proven, remove owned tenant tables/schema/account under locks and RESTRICT; verify other account inventory/shared admin invariant",
+      "Require original normal+fault cases, exactly eight snapshot psql calls and two screenshots",
+      "Outer closeout closes clients, backend, proxy; substrate deletion only after body.ok and clean sticky outcome; prove removed exact resources and all fixed ports empty",
+      "Copy two screenshots and remove only newly generated credential/config files after native cleanup completion/receipt and clean outcome; historical private files remain"
+    ],
+    "failurePolicy": "Any body/closure/unknown/pending/cancelled failure retains substrate and sensitive artifacts; the static review did not exercise any cleanup."
+  },
+  "nonDeterministicRisksAndProofLimits": [
+    {
+      "id": "HEALTH_ATTEMPT_COUNT_IS_NOT_TOTAL_DEADLINE",
+      "source": "stage/scripts/future-initializer.mjs:160",
+      "detail": "90 loop iterations each include backend identity commands, a 1-second HTTP timeout and 1-second sleep. It is not a 90-second wall-clock bound. No observed startup latency was read or inferred.",
+      "changeMade": false
+    },
+    {
+      "id": "STOP_GRACE_EQUALS_COMMAND_TIMEOUT",
+      "sources": [
+        "stage/scripts/future-initializer.mjs:128",
+        "stage/scripts/local-runtime.mjs:121",
+        "stage/scripts/local-runtime.mjs:131",
+        "stage/scripts/local-runtime.mjs:59"
+      ],
+      "detail": "Inherited default docker stop --time 10 and commandTimeout 10000 ms have no grace-overhead margin. A slow graceful stop may produce sticky unknown/retention. This is a source-level timing risk, not proof the next run will fail.",
+      "changeMade": false
+    },
+    {
+      "id": "PROXY_OBSERVER_LISTENER_ASSERTION_LIMIT",
+      "source": "stage/scripts/local-runtime.mjs:108",
+      "detail": "observeExactProxy reads listener data but its predicate compares pid/pgid/start/executable/cwd only. Proxy creation itself binds the exclusive fixed loopback port; this observer alone is not an explicit listener ownership/address assertion. No foreign listener or concrete runtime failure was observed.",
+      "changeMade": false
+    }
+  ],
+  "boundaries": [
+    "No reproduction or test rerun was performed in this inspection",
+    "No code, comparator, native runner or tests were changed",
+    "Archive-order diagnosis and phase-2 integration remain separately reviewed/authorized",
+    "Source inspection is not backend/business/login/logout/cleanup acceptance"
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/assembled-entry.mjs",
+      "sha256": "51bbd46892963b3cb2ccd247a6dcff6fbea8e23a8652a100972086da5cf5976c"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/future-initializer.mjs",
+      "sha256": "fd57c436acfe57247a848961d036571da7cfb7a86ce2907e37a2da135812001c"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-native-owner.mjs",
+      "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs",
+      "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089"
+    }
+  ]
+}

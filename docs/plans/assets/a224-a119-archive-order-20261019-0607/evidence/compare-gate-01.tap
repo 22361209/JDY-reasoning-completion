@@ -1,0 +1,81 @@
+✖ four complete samples with three distinct nonempty permutations produce only safe order evidence without mutation (2.280875ms)
+✖ every three-mount permutation is equivalent but every retained mount field or unknown field drift rejects (2.564375ms)
+✔ all non-Mounts arrays, unknown fields, and object-key order stay strict (1.535667ms)
+✔ invalid mount destinations and hostile JSON trees reject without reading getters or proxy traps (2.366458ms)
+✔ fixed depth, node, string, key, object and array bounds fail closed (65.322875ms)
+✖ batch outcomes and exported schemas are fixed and unknown changes never qualify as order evidence (0.469709ms)
+✔ trusted failure projection rejects forged errors and never reads poisoned error properties (0.152167ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.336875
+
+✖ failing tests:
+
+test at tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:46:1
+✖ four complete samples with three distinct nonempty permutations produce only safe order evidence without mutation (2.280875ms)
+  AssertionError [ERR_ASSERTION]: Destination
+  
+  true !== false
+  
+      at safeProjection (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:35:133)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:73:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:82:1
+✖ every three-mount permutation is equivalent but every retained mount field or unknown field drift rejects (2.564375ms)
+  AssertionError [ERR_ASSERTION]: Destination
+  
+  true !== false
+  
+      at safeProjection (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:35:133)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:111:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:210:1
+✖ batch outcomes and exported schemas are fixed and unknown changes never qualify as order evidence (0.469709ms)
+  AssertionError [ERR_ASSERTION]: Destination
+  
+  true !== false
+  
+      at safeProjection (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:35:133)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs:219:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

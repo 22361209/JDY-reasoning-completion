@@ -1,0 +1,119 @@
+{
+  "contractVersion": 1,
+  "kind": "BACKEND_INSPECT_DIAGNOSTIC_NATIVE_DELIVERY",
+  "recordedAtUtc": "2026-10-18T22:14:30.688220+00:00",
+  "status": "SOURCE_STABLE_STOPPED_FOR_INDEPENDENT_REVIEW",
+  "pins": {
+    "runner": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-diagnostic.mjs",
+      "sha256": "420d1c061b3b78f44249e2a55f3d7ee4c3377b90ab539a2b3b94030a2a418c50",
+      "bytes": 20497
+    },
+    "contract": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs",
+      "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44",
+      "bytes": 11421
+    },
+    "tests": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-diagnostic.test.mjs",
+      "sha256": "1608918bec514373060fefc34900a82ee72cba15395d386a451f23c6abf4abd5",
+      "bytes": 12237
+    },
+    "inheritedRunner": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/catalog-diagnostic-r2/catalog-diagnostic-runner.mjs",
+      "sha256": "e2de359fe70f9c9624448e080c825fc97f6742e84fe39d6c571a6567c241da29",
+      "bytes": 18373
+    }
+  },
+  "inheritedByteProof": [
+    {
+      "section": "async function stableRead",
+      "bytes": 816,
+      "sha256": "83f9e1304065da55329769705c202f60a190cc938845cc177da64b3d623d4fe0",
+      "byteIdentical": true
+    },
+    {
+      "section": "async function writeNew",
+      "bytes": 1051,
+      "sha256": "695ffdec8a57c0087a0f102f74022fdb3cd757780046fb1d3e8ef5bf642a36fd",
+      "byteIdentical": true
+    },
+    {
+      "section": "async function command",
+      "bytes": 3075,
+      "sha256": "64cdf1338bec1dc7cafda84dda51507f2fdfe3aeb82b31276ecb90031c0176db",
+      "byteIdentical": true
+    }
+  ],
+  "requestSha256": "3182701bed5b70d3d89e8e14bd5670d59caf652e216aef8dcc2c8314e8aaec8b",
+  "fixedCommandCount": 8,
+  "fixedInspectSampleCount": 4,
+  "fixedComparisonCount": 3,
+  "protocol": {
+    "task": "A119_BACKEND_ARCHIVE_ORDER_CONTRACT",
+    "runId": "916698aab03342a5af2d21d0d5d43df1",
+    "mode": "READ_ONLY_BACKEND_INSPECT_DIAGNOSTIC",
+    "freezeKeys": [
+      "contractVersion",
+      "task",
+      "runId",
+      "mode",
+      "requestSha256",
+      "sources",
+      "tools"
+    ],
+    "reviewKeys": [
+      "contractVersion",
+      "decision",
+      "freezeSha256",
+      "openP1",
+      "openP2"
+    ],
+    "exactSources": [
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-diagnostic.mjs",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs"
+    ],
+    "exactTools": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "/opt/homebrew/Cellar/docker/29.6.0/bin/docker"
+    ],
+    "claim": "evidence/backend-inspect-diagnostic-claim.json",
+    "candidate": "evidence/backend-inspect-diagnostic-result.json",
+    "acceptanceRequires": "CLOSED_ROOT_LAUNCHER_EXIT_ZERO"
+  },
+  "classification": {
+    "MOUNT_ORDER_ONLY": "Successful diagnostic and observed order-only difference; not business acceptance.",
+    "NOT_REPRODUCED": "Successful bounded observation but no reproduction; not evidence of repaired original failure.",
+    "UNEXPLAINED_DRIFT": "Refused; bounded safe projection retained."
+  },
+  "tests": {
+    "count": 6,
+    "passed": 6,
+    "failed": 0,
+    "firstAttempt": true,
+    "stdout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/native-first.stdout.tap",
+      "sha256": "78f4136e9d62989cc1d91a6c30dde2ec1706f39fb614ba8c8fc87d43aca94dc3",
+      "bytes": 2012
+    },
+    "stderr": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/native-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/native-first.result.json",
+      "sha256": "38a869937b98e8207c0e8a3e2c9dc7aacc796e2777c60fea3b6ebc6f6d411d71",
+      "bytes": 569
+    },
+    "oldSuiteRerun": false
+  },
+  "actualDockerOrSqlRun": false,
+  "actualPrivateFilesRead": false,
+  "rawLogsRead": false,
+  "privateRawOutputOrHashPublished": false,
+  "productionFilesWritten": [
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-diagnostic.mjs"
+  ],
+  "otherStageFilesChanged": false
+}

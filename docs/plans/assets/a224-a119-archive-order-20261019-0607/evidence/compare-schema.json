@@ -1,0 +1,535 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "comparison": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractVersion",
+      "rawEqual",
+      "mountPermutationOnlyEqual",
+      "mountOrderChanged",
+      "mountCount",
+      "mountDestinationsUnique",
+      "allOtherFieldsEqual",
+      "changedCount",
+      "unknownChangedCount",
+      "sectionEqual"
+    ],
+    "properties": {
+      "contractVersion": {
+        "const": 1
+      },
+      "rawEqual": {
+        "type": "boolean"
+      },
+      "mountPermutationOnlyEqual": {
+        "type": "boolean"
+      },
+      "mountOrderChanged": {
+        "type": "boolean"
+      },
+      "mountCount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "before",
+          "after"
+        ],
+        "properties": {
+          "before": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "after": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "mountDestinationsUnique": {
+        "const": true
+      },
+      "allOtherFieldsEqual": {
+        "type": "boolean"
+      },
+      "changedCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "unknownChangedCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "sectionEqual": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "config",
+          "hostConfig",
+          "network",
+          "identity",
+          "mounts",
+          "other"
+        ],
+        "properties": {
+          "state": {
+            "type": "boolean"
+          },
+          "config": {
+            "type": "boolean"
+          },
+          "hostConfig": {
+            "type": "boolean"
+          },
+          "network": {
+            "type": "boolean"
+          },
+          "identity": {
+            "type": "boolean"
+          },
+          "mounts": {
+            "type": "boolean"
+          },
+          "other": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "samples": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractVersion",
+      "sampleCount",
+      "comparisonCount",
+      "comparisons",
+      "allMountPermutationOnlyEqual",
+      "allOtherFieldsEqual",
+      "mountOrderChangeObserved",
+      "unknownChangedCount",
+      "status"
+    ],
+    "properties": {
+      "contractVersion": {
+        "const": 1
+      },
+      "sampleCount": {
+        "const": 4
+      },
+      "comparisonCount": {
+        "const": 3
+      },
+      "comparisons": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "prefixItems": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sampleIndex",
+              "comparison"
+            ],
+            "properties": {
+              "sampleIndex": {
+                "const": 2
+              },
+              "comparison": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "contractVersion",
+                  "rawEqual",
+                  "mountPermutationOnlyEqual",
+                  "mountOrderChanged",
+                  "mountCount",
+                  "mountDestinationsUnique",
+                  "allOtherFieldsEqual",
+                  "changedCount",
+                  "unknownChangedCount",
+                  "sectionEqual"
+                ],
+                "properties": {
+                  "contractVersion": {
+                    "const": 1
+                  },
+                  "rawEqual": {
+                    "type": "boolean"
+                  },
+                  "mountPermutationOnlyEqual": {
+                    "type": "boolean"
+                  },
+                  "mountOrderChanged": {
+                    "type": "boolean"
+                  },
+                  "mountCount": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "before",
+                      "after"
+                    ],
+                    "properties": {
+                      "before": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "after": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "mountDestinationsUnique": {
+                    "const": true
+                  },
+                  "allOtherFieldsEqual": {
+                    "type": "boolean"
+                  },
+                  "changedCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "unknownChangedCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "sectionEqual": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "state",
+                      "config",
+                      "hostConfig",
+                      "network",
+                      "identity",
+                      "mounts",
+                      "other"
+                    ],
+                    "properties": {
+                      "state": {
+                        "type": "boolean"
+                      },
+                      "config": {
+                        "type": "boolean"
+                      },
+                      "hostConfig": {
+                        "type": "boolean"
+                      },
+                      "network": {
+                        "type": "boolean"
+                      },
+                      "identity": {
+                        "type": "boolean"
+                      },
+                      "mounts": {
+                        "type": "boolean"
+                      },
+                      "other": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sampleIndex",
+              "comparison"
+            ],
+            "properties": {
+              "sampleIndex": {
+                "const": 3
+              },
+              "comparison": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "contractVersion",
+                  "rawEqual",
+                  "mountPermutationOnlyEqual",
+                  "mountOrderChanged",
+                  "mountCount",
+                  "mountDestinationsUnique",
+                  "allOtherFieldsEqual",
+                  "changedCount",
+                  "unknownChangedCount",
+                  "sectionEqual"
+                ],
+                "properties": {
+                  "contractVersion": {
+                    "const": 1
+                  },
+                  "rawEqual": {
+                    "type": "boolean"
+                  },
+                  "mountPermutationOnlyEqual": {
+                    "type": "boolean"
+                  },
+                  "mountOrderChanged": {
+                    "type": "boolean"
+                  },
+                  "mountCount": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "before",
+                      "after"
+                    ],
+                    "properties": {
+                      "before": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "after": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "mountDestinationsUnique": {
+                    "const": true
+                  },
+                  "allOtherFieldsEqual": {
+                    "type": "boolean"
+                  },
+                  "changedCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "unknownChangedCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "sectionEqual": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "state",
+                      "config",
+                      "hostConfig",
+                      "network",
+                      "identity",
+                      "mounts",
+                      "other"
+                    ],
+                    "properties": {
+                      "state": {
+                        "type": "boolean"
+                      },
+                      "config": {
+                        "type": "boolean"
+                      },
+                      "hostConfig": {
+                        "type": "boolean"
+                      },
+                      "network": {
+                        "type": "boolean"
+                      },
+                      "identity": {
+                        "type": "boolean"
+                      },
+                      "mounts": {
+                        "type": "boolean"
+                      },
+                      "other": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sampleIndex",
+              "comparison"
+            ],
+            "properties": {
+              "sampleIndex": {
+                "const": 4
+              },
+              "comparison": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "contractVersion",
+                  "rawEqual",
+                  "mountPermutationOnlyEqual",
+                  "mountOrderChanged",
+                  "mountCount",
+                  "mountDestinationsUnique",
+                  "allOtherFieldsEqual",
+                  "changedCount",
+                  "unknownChangedCount",
+                  "sectionEqual"
+                ],
+                "properties": {
+                  "contractVersion": {
+                    "const": 1
+                  },
+                  "rawEqual": {
+                    "type": "boolean"
+                  },
+                  "mountPermutationOnlyEqual": {
+                    "type": "boolean"
+                  },
+                  "mountOrderChanged": {
+                    "type": "boolean"
+                  },
+                  "mountCount": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "before",
+                      "after"
+                    ],
+                    "properties": {
+                      "before": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "after": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "mountDestinationsUnique": {
+                    "const": true
+                  },
+                  "allOtherFieldsEqual": {
+                    "type": "boolean"
+                  },
+                  "changedCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "unknownChangedCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "sectionEqual": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "state",
+                      "config",
+                      "hostConfig",
+                      "network",
+                      "identity",
+                      "mounts",
+                      "other"
+                    ],
+                    "properties": {
+                      "state": {
+                        "type": "boolean"
+                      },
+                      "config": {
+                        "type": "boolean"
+                      },
+                      "hostConfig": {
+                        "type": "boolean"
+                      },
+                      "network": {
+                        "type": "boolean"
+                      },
+                      "identity": {
+                        "type": "boolean"
+                      },
+                      "mounts": {
+                        "type": "boolean"
+                      },
+                      "other": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "items": false
+      },
+      "allMountPermutationOnlyEqual": {
+        "type": "boolean"
+      },
+      "allOtherFieldsEqual": {
+        "type": "boolean"
+      },
+      "mountOrderChangeObserved": {
+        "type": "boolean"
+      },
+      "unknownChangedCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "status": {
+        "enum": [
+          "MOUNT_ORDER_ONLY",
+          "NOT_REPRODUCED",
+          "UNEXPLAINED_DRIFT"
+        ]
+      }
+    }
+  },
+  "failure": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractVersion",
+      "code"
+    ],
+    "properties": {
+      "contractVersion": {
+        "const": 1
+      },
+      "code": {
+        "enum": [
+          "BACKEND_INSPECT_INVALID_JSON",
+          "BACKEND_INSPECT_LIMIT",
+          "BACKEND_INSPECT_INVALID_MOUNTS",
+          "BACKEND_INSPECT_INVALID_SAMPLES"
+        ]
+      }
+    }
+  },
+  "limits": {
+    "maxDepth": 64,
+    "maxNodes": 200000,
+    "maxArrayLength": 32768,
+    "maxObjectKeys": 32768,
+    "maxStringCodeUnits": 1048576,
+    "maxTotalStringCodeUnits": 8388608,
+    "maxKeyCodeUnits": 1024
+  }
+}

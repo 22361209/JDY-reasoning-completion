@@ -1,0 +1,66 @@
+{
+  "contractVersion": 1,
+  "status": "OFFLINE_GATE_PASSED_STOPPED_FOR_REVIEW",
+  "pins": [
+    {
+      "path": "tools/a224-a119-archive-order/stage/scripts/retained-substrate.mjs",
+      "sha256": "a310c8f994153e8a62d0216f61f19f173a733255827ed32925608af88f89fdf2",
+      "bytes": 36046
+    },
+    {
+      "path": "tools/a224-a119-archive-order/tests/retained-archive-order.test.mjs",
+      "sha256": "ed0bd424ebece8c83b1e72e0a9d3d524a35ad9c29d212c844f232620b7a1d89d",
+      "bytes": 14346
+    },
+    {
+      "path": "tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs",
+      "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44",
+      "bytes": 11421
+    },
+    {
+      "path": "tools/a224-a119-archive-order/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856
+    }
+  ],
+  "sourceProof": "native-stage2-source-proof.json",
+  "preciseDiff": "native-stage2-source.diff",
+  "gate": {
+    "command": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "--experimental-vm-modules",
+      "--test",
+      "tools/a224-a119-archive-order/tests/retained-archive-order.test.mjs"
+    ],
+    "startedAt": "2026-10-18T22:24:43.641540+00:00",
+    "elapsedSeconds": 0.13082945789210498,
+    "exitCode": 0,
+    "actualResources": false,
+    "oldSuitesRun": false
+  },
+  "contracts": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "driftVariantsPerFailureStage": [
+      "mount unknown nested field",
+      "mount Mode",
+      "Config.Env order",
+      "unknown top-level nested value"
+    ],
+    "realComparatorSameVmRealm": true,
+    "realResourcesAndPrivateDurabilityGuards": true,
+    "fixturesMemoryOnly": true,
+    "productionCapabilityNotExposed": true
+  },
+  "evidence": [
+    "native-stage2-first.stdout.tap",
+    "native-stage2-first.stderr.txt",
+    "native-stage2-first.result.json"
+  ],
+  "outputFormat": "Node 26 default test reporter; original output preserved without re-run",
+  "actualResourceCommands": 0,
+  "oldSuitesRun": 0,
+  "privateSourceFilesRead": 0,
+  "productionEditsFrozen": true
+}

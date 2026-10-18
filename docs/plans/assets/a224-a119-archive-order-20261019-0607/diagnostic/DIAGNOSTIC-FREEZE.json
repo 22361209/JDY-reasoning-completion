@@ -1,0 +1,31 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BACKEND_ARCHIVE_ORDER_CONTRACT",
+  "runId": "916698aab03342a5af2d21d0d5d43df1",
+  "mode": "READ_ONLY_BACKEND_INSPECT_DIAGNOSTIC",
+  "requestSha256": "3182701bed5b70d3d89e8e14bd5670d59caf652e216aef8dcc2c8314e8aaec8b",
+  "sources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-diagnostic.mjs",
+      "sha256": "420d1c061b3b78f44249e2a55f3d7ee4c3377b90ab539a2b3b94030a2a418c50",
+      "bytes": 20497
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs",
+      "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44",
+      "bytes": 11421
+    }
+  ],
+  "tools": [
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    }
+  ]
+}

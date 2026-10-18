@@ -1,6 +1,6 @@
 ---
-reportCount: 328
-reportFileListSha256: cab4ca21bfec333b069a793e346cb875b27443c58e0a4691b87e1c68fb181781
+reportCount: 329
+reportFileListSha256: 1c2b0487a68a4837c186f650b82c55e13f03f594a3d11667a957982f004db7dc
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: cab4ca21bfec333b069a793e346cb875b27443c58e0a4691b87e1c68fb
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A119归档比较与真实登录检查点](验收报告-A224-A119归档比较与真实登录检查点-20261019.md)：归档与登录已实测，旧订单400仍阻塞。
 
 - [A224 A119 OID目录契约检查点](验收报告-A224-A119OID目录契约检查点-20261019.md)：真实目录及完整seed已验证，归档比较阻塞。
 

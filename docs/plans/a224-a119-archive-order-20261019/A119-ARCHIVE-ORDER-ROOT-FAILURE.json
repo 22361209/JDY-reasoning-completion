@@ -1,0 +1,128 @@
+{
+  "schema": "A224_REAL_RUNTIME_FAILED_RETAINED_V1",
+  "ordinal": 105,
+  "task": "A119_UI",
+  "accepted": false,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "outcome": "ARCHIVE_REPLACEMENT_AND_LOGIN_VERIFIED_OLD_ORDER_HTTP_400",
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "originalBusinessEntered": true,
+  "originalBusinessCompleted": false,
+  "originalAcceptanceSnapshots": 0,
+  "actualAgentLogins": 1,
+  "actualAgentNormalLogouts": 1,
+  "actualHumanLogins": 0,
+  "nativeCleanupAttempted": false,
+  "resourceCleanupAccepted": false,
+  "runId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "completedAt": "2026-10-18T22:34:16.927814+00:00",
+  "baseCommit": "488b0e7df68e900a2e8972cbc1fc428daaaea083",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/SOURCE-FREEZE.json",
+    "sha256": "8875bb3f5af76c525358c5c865be6a17edd7e1d40c14cd57216e1bdd4d14ef90",
+    "bytes": 563094
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/PROPOSAL.json",
+    "sha256": "a7e7bd6b72e939e0b448ac5049c417d81c2df6ec09af333b906486cf17afb645",
+    "bytes": 3542
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/APPROVAL.json",
+    "sha256": "273915b153bcc4439a6cd8379c748bee3f48e51f31ac3870158dfbb70926e5b5",
+    "bytes": 3685
+  },
+  "actualExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/actual-execution.json",
+    "sha256": "92f015775a7f1270da10b6660060100e255f0c4cc52105b54f975210ad7e82f3",
+    "bytes": 2253
+  },
+  "actualResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/result.json",
+    "sha256": "d092bc9b015d8c26ab0531cbb6840c11ab42e7ab28e9bbeedb6b968cc66660dd",
+    "bytes": 3911
+  },
+  "adoptedProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/retained-substrate-adopted.json",
+    "sha256": "cb5a463af31ad21e5729a1a0052583753c4b1e46deba4d75e86315008d161162",
+    "bytes": 4578
+  },
+  "previousBackendRemoval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/previous-backend-removal.json",
+    "sha256": "5b5ab05ae5703450d9c14852c729144fc9f47e2ae6a99a025874ed76e6898c00",
+    "bytes": 436
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/postflight-protection.json",
+    "sha256": "b72cbfd658e114410cfaf485a1c8be7b642c3547c8d798260ca3c84708d15e27",
+    "bytes": 3756
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/CODE-REVIEW.json",
+    "sha256": "548b2e5b0b0c3c6bc6a60bf95bf8c3b549b0f1b0396dc8fd55ba8775f9f65506",
+    "bytes": 12423
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/ACTUAL-REVIEW.json",
+    "sha256": "a081ab698fb753716295a98c39bbac0b3ef1114dc9d59142b446ce85d77d7ede",
+    "bytes": 18597
+  },
+  "actualBusinessAttemptCount": 1,
+  "readOnlyBackendInspectDiagnosticAttempts": 1,
+  "readOnlyBackendInspectDiagnosticAccepted": 1,
+  "automaticRetry": false,
+  "fullRuns": 0,
+  "retainedResources": {
+    "containers": 2,
+    "volumes": 2,
+    "nonInternalNetworks": 1
+  },
+  "globalPostflightInventory": {
+    "containers": 12,
+    "volumes": 15,
+    "networks": 8
+  },
+  "newBaseResourcesCreated": 0,
+  "oldBackendRemovedWithArchivedEvidence": true,
+  "newBackendClosedAndAbsentInPostflight": true,
+  "frontendProxyClosed": true,
+  "newPrivateRunCreated": true,
+  "newClaimConsumed": true,
+  "oldFailurePreserved": true,
+  "privateFailureArtifactsRetained": true,
+  "privateCredentialFilesRemoved": false,
+  "allPrivateSecretsErased": false,
+  "rawPrivateContentExported": false,
+  "a153EligibleReceipt": false,
+  "a224Closed": false,
+  "distinctTargetedContracts": 16,
+  "affectedContractRechecks": 3,
+  "firstComparatorTestAssertionFailurePreserved": true,
+  "databaseBaselineVerifiedBeforeBusiness": true,
+  "diagnosticReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+    "sha256": "088c98d1ae885d0ffcd1e501e198d073857ed6daeb6225dcd85caaf5d066b6da",
+    "bytes": 6899
+  },
+  "nextOrderReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/native-next-order-contract-readiness.json",
+    "sha256": "7ef550cde5801b5f64651928bb3fcce6deb0b22efb28ad2ac5777452bdce55a5",
+    "bytes": 15601
+  },
+  "nextStateReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/compare-next-state-readiness.json",
+    "sha256": "ac3b467de2ba06cfdc556c1d001a161b000a906dda3f466ff9d23e6d062c2ba5",
+    "bytes": 20382
+  },
+  "limits": [
+    "One successful login and logout are not whole A119 acceptance.",
+    "CREATE_OLD_ORDER HTTP400 body completed; actual response body is not public evidence, so the exact server rejection is not proven.",
+    "Static seed sale-capability mismatch is separate evidence and does not retroactively reconstruct the 400 response.",
+    "No account-set create/switch or original snapshots/screenshots completed.",
+    "Old and new backend absence is not substrate or database cleanup acceptance.",
+    "Per-case native clients closed, but final clientUnknown and retainRequired remain; no historical unknown was cleared.",
+    "Postfailure actor, business and log row counts require a new fixed read-only state projection before continuation/rebuild decisions."
+  ]
+}

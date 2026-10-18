@@ -1,0 +1,140 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BACKEND_ARCHIVE_ORDER_CONTRACT",
+  "runId": "916698aab03342a5af2d21d0d5d43df1",
+  "reviewedAt": "2026-10-18T22:22:01.709887+00:00",
+  "reviewer": "independent a141_operator_review",
+  "decision": "ACCEPTED_FOR_MOUNT_ORDER_EVIDENCE",
+  "diagnosticAccepted": true,
+  "acceptedForMountOrderEvidence": true,
+  "stage2MayProceed": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "businessAccepted": false,
+  "dbTakeoverAccepted": false,
+  "resourceCleanupAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "futureProductionImplementationApproved": false,
+  "actual": {
+    "actualRuns": 1,
+    "fullRuns": 0,
+    "elapsedSeconds": 0.45593799999915063,
+    "candidateDurationMs": 384,
+    "nodeExitCode": 0,
+    "childWaitCompleted": true,
+    "cancelled": false,
+    "automaticRetry": false,
+    "outerLauncherExitCode": 0,
+    "outerLauncherEvidence": "Root execution report of outer exit 0, corroborated by ROOT-DIAGNOSTIC-PROJECTION.closedOuterLauncher and the bound closed Node execution receipt. Reviewer did not run the launcher.",
+    "resourcesCreated": 0,
+    "cleanupAttempted": false
+  },
+  "verified": {
+    "commandCount": 8,
+    "commandPhases": [
+      "BEFORE_DAEMON",
+      "BEFORE_VERSION",
+      "INSPECT_1",
+      "INSPECT_2",
+      "INSPECT_3",
+      "INSPECT_4",
+      "AFTER_VERSION",
+      "AFTER_DAEMON"
+    ],
+    "allCommandsClosedZeroNoStderr": true,
+    "allCommandFailureFlagsFalse": true,
+    "beforeAfterDaemonAndVersionVerified": true,
+    "fixedBackendIdentitySamples": 4,
+    "comparisonCount": 3,
+    "mountCountEachSample": 5,
+    "eachRawEqual": false,
+    "eachMountPermutationOnlyEqual": true,
+    "eachMountOrderChanged": true,
+    "uniqueMountDestinations": true,
+    "allOtherFieldsEqual": true,
+    "unknownChangedCount": 0,
+    "status": "MOUNT_ORDER_ONLY",
+    "oneUseClaimConsumedAndDurable": true,
+    "publicProjectionConsistency": true,
+    "sourceAndLauncherPinsMatched": true,
+    "priorCodeReviewBytesUnchanged": true
+  },
+  "pins": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/backend-inspect-diagnostic-result.json",
+      "sha256": "2974a4b278236f292b789904630b5dc9bbe15270d7b94a24ff4379078f29acfd",
+      "bytes": 6214
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/backend-inspect-diagnostic-execution.json",
+      "sha256": "5aebd7ec75f298bcb67ff3521689e2a80401dc148030692a30ba4e21f0dd4b43",
+      "bytes": 2004
+    },
+    "rootProjection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/ROOT-DIAGNOSTIC-PROJECTION.json",
+      "sha256": "be8f9b6adc6b25a9ae71074a2480d4be43301c0e9c52fb7b69020fc319b8e602",
+      "bytes": 4776
+    },
+    "claim": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/backend-inspect-diagnostic-claim.json",
+      "sha256": "315b39067446f63a3a25864ba9d9cb1d8b75d71f5a9d8030f54b89c715da3055",
+      "bytes": 427
+    },
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/DIAGNOSTIC-FREEZE.json",
+      "sha256": "c27553f96df355438a5600ba4d241b60cb127e52aafe787cdd4e7ffb04014271",
+      "bytes": 1193
+    },
+    "codeReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+      "sha256": "eef5f4a0e2bf4ca84cc9b2432307c1feede549613c4d8f6a17f18832507b73a5",
+      "bytes": 169
+    },
+    "reviewDetail": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/DIAGNOSTIC-REVIEW-DETAIL.json",
+      "sha256": "406f779397192811ea14186b8164cabf4d985a82620fb8ef49754aff1a9a26e6",
+      "bytes": 8075
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/execute-backend-inspect-once.py",
+      "sha256": "89d8474d758a089488989c6ffc8591d5c1edc345b05434cdea7e58085974e06a",
+      "bytes": 6988
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-diagnostic.mjs",
+      "sha256": "420d1c061b3b78f44249e2a55f3d7ee4c3377b90ab539a2b3b94030a2a418c50",
+      "bytes": 20497
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs",
+      "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44",
+      "bytes": 11421
+    }
+  ],
+  "requestSha256": "3182701bed5b70d3d89e8e14bd5670d59caf652e216aef8dcc2c8314e8aaec8b",
+  "scope": [
+    "This diagnostic provides sufficient current evidence to continue stage 2 development of the reviewed full-object comparison that permits only a unique-Destination Mounts permutation.",
+    "All non-Mounts values, arrays and object key order remain strict; all mount fields, including unknown fields, remain compared.",
+    "Stage 2 production integration, any additional pre-removal guard and the business launcher require their own frozen-source review before actual business execution. This receipt does not approve future implementation."
+  ],
+  "limits": [
+    "Four current samples and three comparisons against the first sample establish this observed Mounts permutation only. Earlier failed archive raw values were not recovered; the previous failed attempt remains failed and its exact prior difference is not proven.",
+    "The independent reviewer checked public receipts, public projections, source/freeze bindings and the already reviewed frozen comparator. Raw inspect JSON and private stdio were not read, and no private sample comparisons were independently rerun.",
+    "The outer launcher exit 0 is evidenced by the root execution report and its public projection; the independently read execution receipt proves the Node child closed with exit 0 and no cancellation.",
+    "No database adoption, authentication, UI business, archive mutation, removal, resource cleanup or whole-ordinal acceptance follows from this diagnostic. Existing protections and cleanup conditions remain required.",
+    "Elapsed time is the execution receipt value 0.45593799999915063 seconds, rather than the outer tool wall-time report."
+  ],
+  "reviewerActions": {
+    "publicEvidenceRead": true,
+    "scopedPublicSourceHashesVerified": true,
+    "testsRun": 0,
+    "resourceCommandsRun": 0,
+    "privateContentRead": false,
+    "rawStdioRead": false,
+    "sourceModified": false,
+    "priorReviewModified": false
+  }
+}

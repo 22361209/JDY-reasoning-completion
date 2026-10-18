@@ -1,0 +1,18 @@
+{
+  "createdAt": "2026-10-18T22:34:53.316615+00:00",
+  "unfilteredDiffCheckExitCode": 2,
+  "onlyFindings": "Six whitespace-only lines in immutable original failed test stdout",
+  "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/compare-gate-01.tap",
+  "sha256": "7a629177e6f6235e7503fcf1f3e1cb60174effb7e4a699a02000178c184a9985",
+  "lines": [
+    22,
+    24,
+    42,
+    44,
+    64,
+    66
+  ],
+  "rawEvidenceModified": false,
+  "remainingStagedFilesDiffCheckExitCode": 0,
+  "exceptionAppliesOnlyToRawEvidence": true
+}

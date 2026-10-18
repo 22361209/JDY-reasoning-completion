@@ -1,0 +1,377 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BACKEND_ARCHIVE_ORDER_CONTRACT",
+  "ordinal": 105,
+  "runId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "reviewer": "independent a141_operator_review",
+  "reviewedAt": "2026-10-18T22:31:33.461084+00:00",
+  "decision": "FAILED_CHECKPOINT_ACCEPTED_BUSINESS_AND_CLEANUP_NOT_ACCEPTED",
+  "checkpointAccepted": true,
+  "failureCheckpointAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "openP1": 0,
+  "openP2": 1,
+  "findings": [
+    {
+      "id": "A119_CREATE_OLD_ORDER_HTTP_400_UNLOCATED",
+      "priority": "P2",
+      "status": "OPEN",
+      "evidence": [
+        "operator-0007.json",
+        "operator-0008.json",
+        "business-result.json"
+      ],
+      "sourceLocation": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "line": 166
+      },
+      "finding": "The normal case sent CREATE_OLD_ORDER once and received a fully finished HTTP 400 response. The unchanged leaf returned ERR_ASSERTION before account-set creation/switch, snapshots or screenshots. Current public evidence does not identify the response-body cause or prove the draft/business-data outcome.",
+      "nextBoundary": "Preserve this one-use failed run and retained evidence. Diagnose the fixed request/response contract with scoped public source and reviewed non-sensitive projections; do not loosen original assertions, infer a cause from status alone, or retry this consumed claim."
+    }
+  ],
+  "execution": {
+    "elapsedSeconds": 45.04519354086369,
+    "startedAt": "2026-10-18T22:27:48.189979+00:00",
+    "finishedAt": "2026-10-18T22:28:33.235439+00:00",
+    "exitCode": 1,
+    "childWaitCompleted": true,
+    "startReceiptComplete": true,
+    "cancelled": false,
+    "automaticRetry": false,
+    "actualRuns": 1,
+    "fullRuns": 0
+  },
+  "verifiedProgress": {
+    "retainedBaseline": {
+      "prepareAndConsumeCompleted": true,
+      "closedSuccessfulSqlCommands": 6,
+      "sqlStderrBytes": 0,
+      "jsonParseSuccessfulAllSix": true,
+      "flywayCount": 129,
+      "privateSeedCredentialMismatchCount": 0,
+      "privateSeedCredentialFormatValidCount": 3,
+      "privateSeedCredentialVerifiedCount": 3,
+      "businessRowsAtTakeover": 0,
+      "redisEmptyAtTakeover": true,
+      "positiveAuthentications": 1,
+      "negativeAuthentications": 1,
+      "snapshotKind": "TAKEOVER_TIME_SNAPSHOT",
+      "originalCreationContinuityClaimed": false,
+      "databaseFingerprint": "a0fd8062d31132977d2e9e377de9f190cb3b4a2176973725a83f284deceecb1a",
+      "note": "Each round is supported by the frozen predicates and safe public proof. Credentials, password hashes, salts and private SQL results were not read by the reviewer; these counts do not prove final post-business database emptiness."
+    },
+    "oldBackend": {
+      "id": "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228",
+      "removed": true,
+      "exactAbsenceReceipt": true,
+      "postflightAbsent": true,
+      "archiveSha256": "6238244a9bb2ae680c1e5a18de0e4460f8a04348c814d3b9d9355dd4c0a40ecb",
+      "archiveBytes": 57661,
+      "privateArchiveAndIntentDurableBeforeRemoval": "Supported by the frozen control flow that emits previous-backend-removal.json only after both durable writes, fresh full-object guard and exact removal/absence checks. Private archive and intent were not opened by the reviewer.",
+      "originalFailurePreserved": true
+    },
+    "normalCase": {
+      "loginCount": 1,
+      "humanLoginCount": 0,
+      "readyDomPhases": 5,
+      "loginStatus": 200,
+      "loginBodyFinished": true,
+      "username": "r_a119_normal_0f86beeba0ad445a89a1dff4f38ab3c3",
+      "roleCode": "ADMIN",
+      "accountSetId": "00000000-0000-0000-0000-000000000001",
+      "accountSetCode": "BLD-TEST",
+      "actorUserId": "658b7de2-9618-47bc-b52a-d04a27545449",
+      "actorUserIdSource": "OWNER_SQL_PIN",
+      "userIdVerifiedBySession": false,
+      "normalLogoutCount": 1,
+      "logoutStatus": 200,
+      "logoutBodyFinished": true,
+      "sessionStatus": 200,
+      "authenticatedAfterLogout": false,
+      "sameContextTrack": "context-1",
+      "contextClosed": true,
+      "ownedHandleVerified": true,
+      "perCaseClientsClosed": true,
+      "perCaseCloseErrors": 0,
+      "requestFenceClosedAndActiveCountZero": true
+    },
+    "businessBoundary": {
+      "caseLabelsReached": [
+        "normal"
+      ],
+      "normalCasePassed": false,
+      "faultCaseReached": false,
+      "createOldOrderAttempts": 1,
+      "createOldOrderStatus": 400,
+      "createOldOrderBodyFinished": true,
+      "createAccountSetAttempts": 0,
+      "switchAccountSetAttempts": 0,
+      "snapshotPsqlCalls": 0,
+      "screenshots": 0,
+      "httpPending": 0,
+      "httpUnknown": false
+    }
+  },
+  "closure": {
+    "perCaseClientClosureDoesNotEqualWholeOwnerClosure": true,
+    "wholeOwnerClientsClosed": false,
+    "wholeOwnerReason": "The frozen owner.drained predicate requires both cases and a clean shared outcome; only normal ran and the rejected HTTP operation set retention. The final strict aggregate is preserved as failed even though that case logged out and closed.",
+    "backendClosed": true,
+    "proxyClosed": true,
+    "nativeCleanupAttempted": false,
+    "nativeCleanupCompleted": false,
+    "nativeCleanupReceiptPublished": false,
+    "retentionRequired": true,
+    "retentionRecorded": true,
+    "finalSharedOutcome": {
+      "sqlUnknown": false,
+      "sqlPending": false,
+      "httpUnknown": false,
+      "httpPending": 0,
+      "clientUnknown": true,
+      "receiptUnknown": false,
+      "retainRequired": true
+    },
+    "privateCredentialFilesRemoved": false,
+    "privateArtifactsRetained": true,
+    "allPrivateSecretsErased": false
+  },
+  "postflight": {
+    "protectionAccepted": true,
+    "resourceCleanupAccepted": false,
+    "sourceFilesVerifiedByRoot": 6343,
+    "declaredPinsVerifiedByRoot": 1242,
+    "originalHeadAndStatusPreserved": true,
+    "originalInventoryPreserved": true,
+    "javaRetainedResourcesPreserved": true,
+    "retainedUiInventoryUnchanged": false,
+    "inventoryCounts": {
+      "containers": 12,
+      "volumes": 15,
+      "networks": 8
+    },
+    "containerDelta": {
+      "removed": [
+        "fe02759e85ffbd120bac76faca51fb23c5a691077593cb6f198921b54fd72228 a224-a119_ui-02a626b321de4470bc8be14029a14be3-a119-ui exited"
+      ],
+      "added": []
+    },
+    "volumesUnchanged": true,
+    "networksUnchanged": true,
+    "retainedUiSubstrate": {
+      "containers": [
+        "206db98752433f4e1eacf7b49cd5cfd5acba77157f564ec43a5434412a269ecf a224-a119_ui-02a626b321de4470bc8be14029a14be3-redis running",
+        "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1 a224-a119_ui-02a626b321de4470bc8be14029a14be3-pg running"
+      ],
+      "volumes": [
+        "a224-a119_ui-02a626b321de4470bc8be14029a14be3-pg",
+        "a224-a119_ui-02a626b321de4470bc8be14029a14be3-redis"
+      ],
+      "network": [
+        "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a a224-a119_ui-02a626b321de4470bc8be14029a14be3-network"
+      ]
+    },
+    "hostTcpListening": {
+      "54276": true,
+      "63276": true,
+      "18276": false,
+      "15276": false
+    },
+    "newPrivateRunAbsent": false,
+    "newClaimAbsent": false,
+    "newBackendRetained": false,
+    "newBackendId": null,
+    "newBackendIdentityLimit": "Public closeout reports backendClosed=true and frozen stopExactBackendContainer stops/removes the current exact backend. Postflight has no added/new backend. Its transient full CID is not exposed in the reviewed public evidence, so none is invented."
+  },
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/SOURCE-FREEZE.json",
+      "sha256": "8875bb3f5af76c525358c5c865be6a17edd7e1d40c14cd57216e1bdd4d14ef90",
+      "bytes": 563094
+    },
+    "codeReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/CODE-REVIEW.json",
+      "sha256": "548b2e5b0b0c3c6bc6a60bf95bf8c3b549b0f1b0396dc8fd55ba8775f9f65506",
+      "bytes": 12423
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/RUNTIME-PINS.json",
+      "sha256": "cd41d8c07af4e2fe1b6dc7b4b3a2ec6868e29c879bb12bdef53c7f6b1f94117a",
+      "bytes": 11862
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/execute-once.py",
+      "sha256": "d70092e8145a94c18e4e761cfdf4847ec0a39137d01cb747e022cf8f714c0d6e",
+      "bytes": 6576
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/PROPOSAL.json",
+      "sha256": "a7e7bd6b72e939e0b448ac5049c417d81c2df6ec09af333b906486cf17afb645",
+      "bytes": 3542
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/APPROVAL.json",
+      "sha256": "273915b153bcc4439a6cd8379c748bee3f48e51f31ac3870158dfbb70926e5b5",
+      "bytes": 3685
+    },
+    "retainedSubstrate": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-substrate.mjs",
+      "sha256": "a310c8f994153e8a62d0216f61f19f173a733255827ed32925608af88f89fdf2",
+      "bytes": 36046
+    },
+    "entry": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/assembled-entry.mjs",
+      "sha256": "51bbd46892963b3cb2ccd247a6dcff6fbea8e23a8652a100972086da5cf5976c",
+      "bytes": 19901
+    },
+    "nativeOwner": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/a119-native-owner.mjs",
+      "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "bytes": 23531
+    },
+    "localRuntime": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/local-runtime.mjs",
+      "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "bytes": 45856
+    },
+    "originalLeaf": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    }
+  },
+  "evidence": {
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/actual-execution.json",
+      "sha256": "92f015775a7f1270da10b6660060100e255f0c4cc52105b54f975210ad7e82f3",
+      "bytes": 2253
+    },
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/result.json",
+      "sha256": "d092bc9b015d8c26ab0531cbb6840c11ab42e7ab28e9bbeedb6b968cc66660dd",
+      "bytes": 3911
+    },
+    "businessResult": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/business-result.json",
+      "sha256": "85c584256857f10c6c46dade5b69b2efd332bc5461f4ed9b8987481a3f7c024a",
+      "bytes": 1241
+    },
+    "closeout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/closeout.json",
+      "sha256": "c5dfbe50f0cc035081c0d6c2925d8df8beb907620403b932d2f6cf0e26e76311",
+      "bytes": 560
+    },
+    "prepareProof": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/retained-substrate-proof.json",
+      "sha256": "c60d979782b27f8b527ec4b5f9ec36c40368563acdb01de76b0bc3a08480981e",
+      "bytes": 3023
+    },
+    "consumeProof": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/retained-substrate-adopted.json",
+      "sha256": "cb5a463af31ad21e5729a1a0052583753c4b1e46deba4d75e86315008d161162",
+      "bytes": 4578
+    },
+    "oldBackendRemoval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/previous-backend-removal.json",
+      "sha256": "5b5ab05ae5703450d9c14852c729144fc9f47e2ae6a99a025874ed76e6898c00",
+      "bytes": 436
+    },
+    "preflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/preflight-protection.json",
+      "sha256": "f83e508a0db080586214c22b4a7ccf3a99bc220a7aaab0d32444a36c078496cd",
+      "bytes": 3885
+    },
+    "postflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/postflight-protection.json",
+      "sha256": "b72cbfd658e114410cfaf485a1c8be7b642c3547c8d798260ca3c84708d15e27",
+      "bytes": 3756
+    },
+    "diagnosticActualReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+      "sha256": "088c98d1ae885d0ffcd1e501e198d073857ed6daeb6225dcd85caaf5d066b6da",
+      "bytes": 6899
+    }
+  },
+  "operatorReceiptPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0001.json",
+      "sha256": "330fd7734f39535d0209b1804075f800a7783f515b79c9411b79c06bb8c8d298",
+      "bytes": 372
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0002.json",
+      "sha256": "f74705622850fa196871540bf0c1d6382650ace04874e747d5ea9ee5e3add0ba",
+      "bytes": 372
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0003.json",
+      "sha256": "3e8b8cd3020f8884bb3fe6c762099e49a01540be40db4dabe40c35d624ead9bf",
+      "bytes": 379
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0004.json",
+      "sha256": "50626dfb0343ed67428f3f96dc052c9527d06b4ff65f3e49fc2ba4ada00f60e2",
+      "bytes": 378
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0005.json",
+      "sha256": "720433f07bec8805058b104057df4ceb8812fc40a134d84ebf3e35cf08455044",
+      "bytes": 372
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0006.json",
+      "sha256": "a8b737c10c9c1093c08f2bd52058903bd065d52e8b87452fb1632201714ce92c",
+      "bytes": 540
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0007.json",
+      "sha256": "b3e0e1b3b6734a5908f41d1e749c73458d6ffac47b6ddde50b2db4a2766eb26e",
+      "bytes": 198
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0008.json",
+      "sha256": "7874bc1b9391a365c1b2c20c52201bc806089e76e018062e006226984394deb1",
+      "bytes": 197
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0009.json",
+      "sha256": "3013de9fecaacfac32c1ccce10db087233b1c9f97a319d0ce6a08871e2afee4e",
+      "bytes": 344
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0010.json",
+      "sha256": "ded0d58e870cf61871ec3f3c98a755d701f128b26f75fa1ccfee3c889e97fdc4",
+      "bytes": 158
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0011.json",
+      "sha256": "ded0d58e870cf61871ec3f3c98a755d701f128b26f75fa1ccfee3c889e97fdc4",
+      "bytes": 158
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/actual/a119-ui-0f86beeba0ad445a89a1dff4f38ab3c3/operator-0012.json",
+      "sha256": "3caaf357afc5d7799bcfa65e9140800a0ca7c211ee57c23d69cfcc51a24a5bde",
+      "bytes": 165
+    }
+  ],
+  "limits": [
+    "A finished HTTP 400 with no HTTP unknown establishes a rejected response, not its cause, absence of all side effects or successful business behavior. No private response body/log was read.",
+    "The takeover seed-only/Redis-empty proof predates actor provisioning and login. It must not be promoted to a post-run cleanliness claim; native and fixture cleanup were not accepted.",
+    "The public old-backend removal receipt and frozen durable-write control flow support successful archival/removal; the reviewer did not independently open the private archive, intent, journal or credentials.",
+    "The aggregate clientUnknown flag remains true. Successful normal-case logout/close does not waive the two-case requirement or authorize destructive substrate cleanup.",
+    "Postflight pass is original-environment protection only. Retained UI inventory changed as expected by old backend removal, and PG/Redis with two volumes and one network remain. No new-backend retained-ID claim is made.",
+    "The former failed attempts and their unknown states remain unchanged. This checkpoint does not accept ordinal 105 or provide A153 readiness."
+  ],
+  "reviewerActions": {
+    "resourceCommands": 0,
+    "tests": 0,
+    "businessRetries": 0,
+    "actualPrivateReads": 0,
+    "rawLogsOrStdioReads": 0,
+    "sourceEdits": 0,
+    "fullExternalClosureRehash": false,
+    "publicEvidenceAndDirectlyRelatedFrozenSourcesOnly": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "contractVersion": 1,
+  "kind": "BACKEND_INSPECT_DIAGNOSTIC_OFFLINE_GATE",
+  "startedAtUtc": "2026-10-18T22:13:40.263025+00:00",
+  "finishedAtUtc": "2026-10-18T22:13:40.404357+00:00",
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-diagnostic.test.mjs"
+  ],
+  "exitCode": 0,
+  "oldSuiteRerun": false,
+  "liveResources": false,
+  "actualPrivateReads": false
+}

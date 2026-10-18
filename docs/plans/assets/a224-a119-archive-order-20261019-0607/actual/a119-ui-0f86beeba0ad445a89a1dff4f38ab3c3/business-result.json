@@ -1,0 +1,44 @@
+{
+  "runId": "0f86beeba0ad445a89a1dff4f38ab3c3",
+  "ok": false,
+  "startedAt": "2026-10-18T22:28:16.550Z",
+  "snapshotPsqlCalls": 0,
+  "cases": [
+    {
+      "label": "normal",
+      "plan": {
+        "code": "A119-0F86BEEBA0AD445A-NORMAL",
+        "schemaName": "tenant_a119_0f86beeba0ad445a_normal",
+        "name": "A119 隔离切换 0f86beeba0ad445a_normal",
+        "environment": "A119 owned 0f86beeba0ad445a_normal"
+      },
+      "ok": false,
+      "cleanup": {
+        "manualClients": {
+          "clientsClosed": true,
+          "directClosed": true,
+          "runtimeClosed": true,
+          "errors": []
+        },
+        "clientsClosed": true,
+        "requestFence": {
+          "actorUserId": "658b7de2-9618-47bc-b52a-d04a27545449",
+          "generation": 0,
+          "state": "CLOSED",
+          "activeCount": 0,
+          "bodyFinished": true
+        },
+        "requestsDrained": true,
+        "ownershipVerified": true,
+        "errors": [
+          "ERR_ASSERTION",
+          "A119_OUTCOME_RETAIN"
+        ]
+      },
+      "ownershipPath": "verification/a119-0f86beeba0ad445a_normal-ownership.json",
+      "error": "ERR_ASSERTION"
+    }
+  ],
+  "error": "ERR_ASSERTION",
+  "finishedAt": "2026-10-18T22:28:32.377Z"
+}

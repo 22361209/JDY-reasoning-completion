@@ -1,0 +1,9 @@
+{
+  "contractVersion": 1,
+  "kind": "A119_BACKEND_INSPECT_DIAGNOSTIC_CLAIM",
+  "runId": "916698aab03342a5af2d21d0d5d43df1",
+  "status": "CONSUMED_NO_AUTOMATIC_RETRY",
+  "freezeSha256": "c27553f96df355438a5600ba4d241b60cb127e52aafe787cdd4e7ffb04014271",
+  "reviewSha256": "eef5f4a0e2bf4ca84cc9b2432307c1feede549613c4d8f6a17f18832507b73a5",
+  "requestSha256": "3182701bed5b70d3d89e8e14bd5670d59caf652e216aef8dcc2c8314e8aaec8b"
+}

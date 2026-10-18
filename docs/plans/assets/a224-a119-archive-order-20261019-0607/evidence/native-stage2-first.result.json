@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-a119-archive-order/tests/retained-archive-order.test.mjs"
+  ],
+  "startedAt": "2026-10-18T22:24:43.641540+00:00",
+  "elapsedSeconds": 0.13082945789210498,
+  "exitCode": 0,
+  "actualResources": false,
+  "oldSuitesRun": false
+}

@@ -1,0 +1,38 @@
+{
+  "contractVersion": 1,
+  "generatedAt": "2026-10-18T22:25:20.021710+00:00",
+  "before": {
+    "sha256": "756525dcbb54b7a6038bf30e22218a026fb7169f2d975551d06c43738296cd9b",
+    "bytes": 35847
+  },
+  "after": {
+    "path": "tools/a224-a119-archive-order/stage/scripts/retained-substrate.mjs",
+    "sha256": "a310c8f994153e8a62d0216f61f19f173a733255827ed32925608af88f89fdf2",
+    "bytes": 36046
+  },
+  "exactThreeChangesOnly": true,
+  "changes": [
+    {
+      "old": "import {verifySeedCredentials,assertSameSeedCredentials,projectSeedCredentialFailure} from './seed-credential-verifier.mjs';\n",
+      "new": "import {verifySeedCredentials,assertSameSeedCredentials,projectSeedCredentialFailure} from './seed-credential-verifier.mjs';\nimport {archiveEquivalent} from './backend-inspect-contract.mjs';\n"
+    },
+    {
+      "old": "need(same(before.rawBackend,after.rawBackend),'RETAINED_BACKEND_ARCHIVE_DRIFT')",
+      "new": "need(archiveEquivalent(before.rawBackend,after.rawBackend),'RETAINED_BACKEND_ARCHIVE_DRIFT')"
+    },
+    {
+      "old": "originalFailurePreserved:true});await resources(c);active(c);c.phase='REMOVE';",
+      "new": "originalFailurePreserved:true});const beforeRemoval=await resources(c);need(archiveEquivalent(after.rawBackend,beforeRemoval.rawBackend),'RETAINED_BACKEND_REMOVAL_DRIFT');active(c);c.phase='REMOVE';"
+    }
+  ],
+  "preservedByteForByteOutsideThreeEdits": true,
+  "unchangedAreas": [
+    "shared same helper",
+    "resource identities and normalized checks",
+    "private reads and stable pins",
+    "DB/auth/PBKDF2/prepare/consume",
+    "archive raw payload and durable writeClaim",
+    "post-removal closure/absence/port/resource checks"
+  ],
+  "diagnosticActualReviewSha256": "088c98d1ae885d0ffcd1e501e198d073857ed6daeb6225dcd85caaf5d066b6da"
+}

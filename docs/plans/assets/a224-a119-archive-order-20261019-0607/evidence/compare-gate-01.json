@@ -1,0 +1,24 @@
+{
+  "gate": 1,
+  "exitCode": 1,
+  "elapsedSeconds": 0.1660508750937879,
+  "command": [
+    "node",
+    "--test",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs"
+  ],
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/backend-inspect-contract.mjs",
+    "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44"
+  },
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/tests/backend-inspect-contract.test.mjs",
+    "sha256": "18d066f3d4fa1719035a64f289dac2d5933b8fc51bd06ebe2f8ad902c62cc80d"
+  },
+  "log": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/compare-gate-01.tap",
+    "sha256": "7a629177e6f6235e7503fcf1f3e1cb60174effb7e4a699a02000178c184a9985"
+  },
+  "actualResourcesAccessed": false,
+  "syntheticOnly": true
+}

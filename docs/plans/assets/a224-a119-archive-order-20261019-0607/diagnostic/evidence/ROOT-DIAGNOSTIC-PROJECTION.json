@@ -1,0 +1,140 @@
+{
+  "kind": "A119_BACKEND_INSPECT_ROOT_DIAGNOSTIC_PROJECTION",
+  "createdAt": "2026-10-18T22:18:51.961239+00:00",
+  "runId": "916698aab03342a5af2d21d0d5d43df1",
+  "diagnosticAcceptedForMountOrderEvidence": true,
+  "businessAccepted": false,
+  "productionIntegrationPermittedByThisEvidence": true,
+  "closedOuterLauncher": true,
+  "allEightCommandsClosedZeroAndNoStderr": true,
+  "fixedIdentityGuards": true,
+  "observedMountPermutationOnly": true,
+  "status": "MOUNT_ORDER_ONLY",
+  "projection": {
+    "contractVersion": 1,
+    "sampleCount": 4,
+    "comparisonCount": 3,
+    "comparisons": [
+      {
+        "sampleIndex": 2,
+        "comparison": {
+          "contractVersion": 1,
+          "rawEqual": false,
+          "mountPermutationOnlyEqual": true,
+          "mountOrderChanged": true,
+          "mountCount": {
+            "before": 5,
+            "after": 5
+          },
+          "mountDestinationsUnique": true,
+          "allOtherFieldsEqual": true,
+          "changedCount": 1,
+          "unknownChangedCount": 0,
+          "sectionEqual": {
+            "state": true,
+            "config": true,
+            "hostConfig": true,
+            "network": true,
+            "identity": true,
+            "mounts": false,
+            "other": true
+          }
+        }
+      },
+      {
+        "sampleIndex": 3,
+        "comparison": {
+          "contractVersion": 1,
+          "rawEqual": false,
+          "mountPermutationOnlyEqual": true,
+          "mountOrderChanged": true,
+          "mountCount": {
+            "before": 5,
+            "after": 5
+          },
+          "mountDestinationsUnique": true,
+          "allOtherFieldsEqual": true,
+          "changedCount": 1,
+          "unknownChangedCount": 0,
+          "sectionEqual": {
+            "state": true,
+            "config": true,
+            "hostConfig": true,
+            "network": true,
+            "identity": true,
+            "mounts": false,
+            "other": true
+          }
+        }
+      },
+      {
+        "sampleIndex": 4,
+        "comparison": {
+          "contractVersion": 1,
+          "rawEqual": false,
+          "mountPermutationOnlyEqual": true,
+          "mountOrderChanged": true,
+          "mountCount": {
+            "before": 5,
+            "after": 5
+          },
+          "mountDestinationsUnique": true,
+          "allOtherFieldsEqual": true,
+          "changedCount": 1,
+          "unknownChangedCount": 0,
+          "sectionEqual": {
+            "state": true,
+            "config": true,
+            "hostConfig": true,
+            "network": true,
+            "identity": true,
+            "mounts": false,
+            "other": true
+          }
+        }
+      }
+    ],
+    "allMountPermutationOnlyEqual": true,
+    "allOtherFieldsEqual": true,
+    "mountOrderChangeObserved": true,
+    "unknownChangedCount": 0,
+    "status": "MOUNT_ORDER_ONLY"
+  },
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "resourcesCreated": 0,
+  "cleanupAttempted": false,
+  "privateRawDataReadByModel": false,
+  "limits": [
+    "Four current samples describe this diagnostic only; earlier failed archive raw values were not recovered.",
+    "Pure Mounts permutation only does not waive any identity, database, authentication, archive durability or cleanup requirement.",
+    "Business execution and acceptance have not occurred in this package."
+  ],
+  "bindings": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/backend-inspect-diagnostic-result.json",
+      "sha256": "2974a4b278236f292b789904630b5dc9bbe15270d7b94a24ff4379078f29acfd",
+      "bytes": 6214
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/backend-inspect-diagnostic-execution.json",
+      "sha256": "5aebd7ec75f298bcb67ff3521689e2a80401dc148030692a30ba4e21f0dd4b43",
+      "bytes": 2004
+    },
+    "claim": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/backend-inspect-diagnostic-claim.json",
+      "sha256": "315b39067446f63a3a25864ba9d9cb1d8b75d71f5a9d8030f54b89c715da3055",
+      "bytes": 427
+    },
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/DIAGNOSTIC-FREEZE.json",
+      "sha256": "c27553f96df355438a5600ba4d241b60cb127e52aafe787cdd4e7ffb04014271",
+      "bytes": 1193
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/diagnostic/evidence/DIAGNOSTIC-CODE-REVIEW.json",
+      "sha256": "eef5f4a0e2bf4ca84cc9b2432307c1feede549613c4d8f6a17f18832507b73a5",
+      "bytes": 169
+    }
+  }
+}
