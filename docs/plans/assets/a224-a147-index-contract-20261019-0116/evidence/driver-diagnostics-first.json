@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/opt/homebrew/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-real-a147-r3/tests/r3-driver-diagnostics.test.mjs"
+  ],
+  "startedAt": "2026-10-18T17:21:27.692699+00:00",
+  "finishedAt": "2026-10-18T17:21:27.788979+00:00",
+  "exitCode": 0,
+  "leafSha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2"
+}

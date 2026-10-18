@@ -1,0 +1,12 @@
+{
+  "task": "A147_NEW_TENANT_INDEX_CONTRACT_REAL_R3",
+  "startedAt": "2026-10-18T17:16:49.261018+00:00",
+  "baseCommit": "6fbfd92023f9a26a37c5c2b2ffd92479f591847e",
+  "goalTokens": 15000000,
+  "goalCumulativeAtActivation": 2623192,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "runId": "a14710190116"
+}

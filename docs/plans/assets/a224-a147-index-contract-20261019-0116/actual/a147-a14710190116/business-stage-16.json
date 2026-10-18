@@ -1,0 +1,25 @@
+{
+  "kind": "A147_BUSINESS_STAGE",
+  "task": "A147",
+  "runId": "a14710190116",
+  "sequence": 16,
+  "stage": "DELETE_OWNED_FIXTURE",
+  "fixture": {
+    "trace": {
+      "count": 3,
+      "sha256": "d9bcf26a31d26949ac312405fa9ea7d6aa9232ff4f9c4ee252ddc39e81e6e35f"
+    },
+    "header": {
+      "count": 1,
+      "sha256": "cabb2e03a0f88560074d57f1c66ee4343bb508ae05729a94d4caa57018a68119"
+    },
+    "lines": {
+      "count": 1,
+      "sha256": "da0f3e32552242de53656fe3263f70e7ae8bd578d37f86a3d00b21d9d99c48a4"
+    },
+    "balance": {
+      "count": 1,
+      "sha256": "0e56c2437d7f47cd3a85c693a73687d66b8f830507e38b38eed7620b19e2ed8f"
+    }
+  }
+}

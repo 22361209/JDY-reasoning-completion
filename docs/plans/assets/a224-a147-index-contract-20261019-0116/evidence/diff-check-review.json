@@ -1,0 +1,6 @@
+{
+  "fullExit": 2,
+  "ownedChangedCodeExit": 0,
+  "warningCount": 42,
+  "decision": "Only frozen upstream PDF license whitespace retained unchanged; owned changes clean"
+}

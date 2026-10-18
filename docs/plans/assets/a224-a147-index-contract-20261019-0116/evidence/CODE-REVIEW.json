@@ -1,0 +1,170 @@
+{
+  "schema": "A224_INDEPENDENT_CODE_REVIEW_V1",
+  "createdAt": "2026-10-18T17:25:14.013236+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A147 new-tenant index contract r3",
+  "ordinal": 129,
+  "runId": "a14710190116",
+  "decision": "CODE_REVIEW_ACCEPTED_FOR_ONE_APPROVED_ACTUAL_RUN",
+  "codeReviewPassed": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "sourceBinding": {
+    "baseCommit": "6fbfd920",
+    "sourceFreezeFiles": 543,
+    "allFrozenHashesSizesCanonicalPathsAndExactFileSetVerified": true,
+    "sourceFreezeSha256": "a743620b29df88ebb4de08f358316d0aebe178ec7a526c29fe58d5a1dc491063",
+    "inputPins": 1047,
+    "currentPins": 535,
+    "externalPins": 512,
+    "allInputHashesAndCanonicalPathsVerified": true,
+    "planSha256": "a087f7d9711109653707ab3576ce87ad1a461856527cc42a58ccb9d880339d8b",
+    "canonicalPlanHashVerified": true,
+    "proposalSha256": "779ae095770661807e58963fa462177667b3b6de552e0e04ebc69917230c140f",
+    "keySources": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/build-proposal.mjs",
+        "sha256": "70db2ae4372be7c2d1092fbe2303621c7df4d6a76c3a6c0633e0d5aa1540b3a6"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/migration-run.mjs",
+        "sha256": "7dc630a4634e840a3d91091d57cf1296583c06738a088dde39aa0c9ae7fa0eb7"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/a147-native-case.mjs",
+        "sha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/helpers/a147-public-diagnostics.mjs",
+        "sha256": "a3c33444d4919df566dfcbdf5528d3f5aa3d994c8b7b1fb4db3e408660dec2fa"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/tests/postrestore-contract.test.mjs",
+        "sha256": "a6c623bb3d8fabc029784f69cbd2f1c03cdb400aa365c944f80e86e92e7fe0c6"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/tests/r3-driver-diagnostics.test.mjs",
+        "sha256": "6268b84d45d3c853a8349080851821bdd098f132e66b57a39c5382bdfa5dc22b"
+      }
+    ]
+  },
+  "indexContractRationale": {
+    "confirmed": "原A147回归脚本859–864行对current-head后新建tenant明确使用assertIndexes(newTenantSchema,false)。当前leaf也是完成全部迁移后再建tenant；V106/V107固定名称只覆盖迁移时已有登记schema，restore不重命名库存索引。因此切回原new-tenant定义合同有原标准依据。",
+    "originalRegression": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "sha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686"
+    },
+    "preserved": "只改调用参数为false；assertIndexes/ExactPosting/Columns实现不变，四种定义、exact-fact恰一且非唯一、旧unique索引禁用均保留。全行、trace、数量/日期/反向关联、actor/time及迁移历史断言不删除或放宽。",
+    "historicalLimit": "这确认静态移植合同错误，不恢复r2实际失败frame；r2哪一断言失败仍未知。"
+  },
+  "diagnosticSafety": [
+    "仅27固定stage，runId/sequence/stage精确对应；fixture只允许traceProjection或trace/header/lines/balance的count与SHA。字段精确、无getter、数量和单行长度有界；不公开SQL或原行内容。",
+    "trace/full digest在对应原断言前形成，DELETE_OWNED_FIXTURE摘要完成持久化后才删除。stage仅证明到达该处，不能单独当断言通过；成功仍必须leaf.ok和所有最终门禁。",
+    "onProgress经validator生成新白名单对象，按顺序fresh wx写入独立公开stage文件后才push。回调拒绝/1s未完成均失败；不继续删除/恢复。",
+    "assertion仅保留固定operator和两份允许源码的相对file、line/column、input pin SHA；stack只在内部有界解析，完整stack/message/actual/expected不输出。解析失败/自身异常返回空诊断，原finally不被诊断取代。",
+    "entry原claim、nativePreflight时序、owner.sqlOutcomeUnknown、HTTPunknown/pending/reserved保留、normalLogout及strictclose/cleanup接受条件不变。原helper、DOMmodule、provider、native与所有旧测试字节保持。"
+  ],
+  "scopeDiff": {
+    "changedExistingFiles": [
+      "build-proposal.mjs",
+      "stage/scripts/a147-native-case.mjs",
+      "stage/scripts/migration-run.mjs"
+    ],
+    "newFiles": [
+      "stage/scripts/helpers/a147-public-diagnostics.mjs",
+      "tests/postrestore-contract.test.mjs",
+      "tests/r3-driver-diagnostics.test.mjs"
+    ],
+    "missingPriorFiles": []
+  },
+  "offlineEvidence": {
+    "newDistinctPassingContracts": 15,
+    "postrestore": 12,
+    "driverIntegration": 3,
+    "firstAttemptPassed": true,
+    "oldContractsRerun": false,
+    "businessPassInferred": false,
+    "scope": "真实leaf主体+安全diagnostic模块的合成SQL合同，缺索引/unique/旧unique/trace-full-mutation/actor-time失败仍硬拒绝；driver验证提前持久化、敏感字段不输出、非法记录/EIO与unknown仍失败及保留。"
+  },
+  "preflightProtection": {
+    "source": "root public evidence/preflight-protection.json",
+    "pass": true,
+    "originalFilesVerified": 6343,
+    "originalHeadStatusPreserved": true,
+    "existingResourcesPreserved": [
+      8,
+      11,
+      6
+    ],
+    "fixedPortsFree": [
+      54280,
+      63280,
+      18280,
+      15280
+    ],
+    "privateRunAbsent": true,
+    "resourceCommandsRunByReviewer": false
+  },
+  "priorEvidence": [
+    {
+      "runId": "a14710190038",
+      "rawSha256": "5f725ef52c676e636143c7316d796943c71eebe312ac9667960d0dc88099cc5c",
+      "reviewSha256": "ca0e28da4423da6db84124d9fae83ef0d4cbb4de56601fce9a8ea1497084e38b",
+      "unchanged": true,
+      "businessAccepted": false
+    },
+    {
+      "runId": "a14710190057",
+      "rawSha256": "9e03b92783a1c5de77d33ada93d9748b2759bcd9a588ed004051c3693543a315",
+      "reviewSha256": "0c0849573506c43f73fec4b3566ef85bf10bf514089b58954f11a6ebdf4eeb91",
+      "unchanged": true,
+      "businessAccepted": false
+    }
+  ],
+  "limits": [
+    "这是代码准入和已有证据review，不是资源批准或真实业务验收；仅精确批准的新run单次真实结果与独立actual review可接纳ordinal129，当前A224仍3/14。",
+    "r1/r2原始失败及review未改变，不用r3静态修正或未来成功反推旧失败行/原因；原V104历史分支/full不重跑。",
+    "本review未执行测试、接口、浏览器、Docker/lsof或真实资源，未读取秘密/privateRun/journal，未修改仓库；仅写本review。"
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/SOURCE-FREEZE.json",
+      "sha256": "a743620b29df88ebb4de08f358316d0aebe178ec7a526c29fe58d5a1dc491063"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/proposal/A147-PROPOSAL.json",
+      "sha256": "779ae095770661807e58963fa462177667b3b6de552e0e04ebc69917230c140f"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/postrestore-contract-first.tap",
+      "sha256": "8810e722997cabec003915c900bc9190006cac5815a890fe1ea98694551ff76b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/driver-diagnostics-first.json",
+      "sha256": "e648cbb9933f8a73f71deaf68129747ea369a69daad0028e6f1bf067def9fef5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/driver-diagnostics-first.stdout.txt",
+      "sha256": "29fdd004d0412a8c7874a04650060f12f3bd20b30dc14829d06f616cd8152ab5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/proposal-scope-check.json",
+      "sha256": "c87323b5ad59d66aa90d446117d640639c9f29b0c80b8d71d5e18933bd800dab"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/prior-postrestore-contract-diagnosis.json",
+      "sha256": "5265594c4d01542ca40bfa66843820ab308767cd9ac3752577171a9932241b8e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/prior-failures-preserved.json",
+      "sha256": "5bb40c8fc5175ac45c5859999bdd9fb53b3ec92913b888a2ece3d68841ba755a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/preflight-protection.json",
+      "sha256": "a9897fb769987833c7b89f58902a8f8a6c2942432bb14d19b9fe5517dd5aad63"
+    }
+  ]
+}

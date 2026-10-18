@@ -1,6 +1,6 @@
 ---
-reportCount: 318
-reportFileListSha256: 7926aae7131e72678318bdf3592cd8cb18ac38b5e256317f54023c3037c5024d
+reportCount: 319
+reportFileListSha256: d66792e4586fb86cf7d8750a40295396b65ae3ed084d537a0032046c083a8a5f
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 7926aae7131e72678318bdf3592cd8cb18ac38b5e256317f54023c3037
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A147库存来源恢复真实验收](验收报告-A224-A147库存来源恢复真实验收-20261019.md)：真实业务、正常注销及清理通过，A224完成4/14。
 
 - [A224 A147登录修复与第二次真实验收检查点](验收报告-A224-A147登录修复与第二次真实验收检查点-20261019.md)：认证与清理接受，业务ERR_ASSERTION未接纳，A224仍3/14。
 

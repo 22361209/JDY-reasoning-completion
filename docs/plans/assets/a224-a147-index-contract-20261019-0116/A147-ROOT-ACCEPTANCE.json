@@ -1,0 +1,95 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 129,
+  "task": "A147",
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2",
+  "completedAt": "2026-10-18T17:30:47.538120+00:00",
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/result.json",
+    "sha256": "a33efbf0d3fad18b244ad7780e42685b4d2eb1b114dd79bb0e443d59ede59b00",
+    "size": 30687
+  },
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "normalLogoutAccepted": true,
+  "resourceCleanupAccepted": true,
+  "runId": "a14710190116",
+  "planSha256": "a087f7d9711109653707ab3576ce87ad1a461856527cc42a58ccb9d880339d8b",
+  "baseCommit": "6fbfd92023f9a26a37c5c2b2ffd92479f591847e",
+  "implementationVersion": "Exact SOURCE-FREEZE and proposal pins; resulting local commit in DELIVERY-RECEIPT.json",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/SOURCE-FREEZE.json",
+    "sha256": "a743620b29df88ebb4de08f358316d0aebe178ec7a526c29fe58d5a1dc491063",
+    "size": 204812
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/CODE-REVIEW.json",
+    "sha256": "2d276f1005008c45227f7622f4e679f844b6b779b6d9570ee80221bdd704eeb4",
+    "size": 9192
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/ACTUAL-REVIEW.json",
+    "sha256": "0ca1e28cd265a563dfb2871446218eecca16d271f7ec6b246bc02bf8a3070556",
+    "size": 19447
+  },
+  "repositoryAndBaselineProtection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/postflight-protection.json",
+    "sha256": "7833065a3b079040228b1781e2ea4d9f80430b2d58439472541601bcbfc7aced",
+    "size": 604
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/proposal/A147-PROPOSAL.json",
+    "sha256": "779ae095770661807e58963fa462177667b3b6de552e0e04ebc69917230c140f",
+    "size": 830772
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-APPROVAL.json",
+    "sha256": "bbb0025f821a1fcbde3b293f6793855a1c989b8852ee193899a2e5fbf1051194",
+    "size": 2105
+  },
+  "nativeCleanup": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/native-cleanup.json",
+    "sha256": "c8fe4767bcd262a52a7921e2949386974672da4fa8c806ed1ab3861f0df90023",
+    "size": 395
+  },
+  "actualAgentLogins": 1,
+  "actualHumanLogins": 0,
+  "normalLogoutReceipts": 1,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 1,
+    "restoreAttempts": 1
+  },
+  "businessStageReceipts": 27,
+  "acceptanceScope": "ordinal129 current native A147 restore:92-table backup, exact full trace/header/line/balance restore, original new-tenant index definitions and actor/time",
+  "historyBoundary": "Historical date/TEMP/repeat/fresh suites not rerun. r1 DOM failure and r2 unlocated ERR_ASSERTION remain failed; r3 success does not reconstruct their missing observations.",
+  "evidenceLimits": [
+    "Stage receipts record arrival before assertions, not 27 standalone assertion passes; completed frozen leaf proves the subsequent checks.",
+    "Index definitions/history/actor SQL query rows not separately persisted; acceptance binds completed unchanged strong assertions,27stage files and full public fixture snapshots.",
+    "Actor UUID is OWNER_SQL_PIN; session verifies admin/ADMIN and tenant, not a separately returned UUID.",
+    "Backend CID not separately public in cleanup; exact native cleanup plus full baseline/ports absence provide corroboration.",
+    "Declared1047 runtime input pins verified; complete JDK transitive contents are not claimed."
+  ],
+  "a224Closed": false,
+  "a153MayRun": false,
+  "openP1": 0,
+  "openP2": 0,
+  "failedAttemptsPreserved": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/A147-ROOT-ATTEMPT-REVIEW.json",
+      "sha256": "2c7cdee8a554da2139d5ca78abe85086094e956f893b7b5614077083ba5576f4",
+      "size": 3220
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/A147-ROOT-ATTEMPT-REVIEW.json",
+      "sha256": "c359b229a537a4042a87140059194fa2e4861fc3970a91178f993c29f4ad473d",
+      "size": 3749
+    }
+  ]
+}

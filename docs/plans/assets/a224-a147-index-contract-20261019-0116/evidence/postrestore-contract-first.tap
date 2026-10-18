@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: original fixture, snapshot and index assertion implementations remain byte-identical
+ok 1 - original fixture, snapshot and index assertion implementations remain byte-identical
+  ---
+  duration_ms: 1.600875
+  type: 'test'
+  ...
+# Subtest: current-head new tenant uses all four semantic definitions and retains 27 public stages
+ok 2 - current-head new tenant uses all four semantic definitions and retains 27 public stages
+  ---
+  duration_ms: 3.668167
+  type: 'test'
+  ...
+# Subtest: missing semantic index still rejects and retains exact source location
+ok 3 - missing semantic index still rejects and retains exact source location
+  ---
+  duration_ms: 2.124292
+  type: 'test'
+  ...
+# Subtest: exact-fact multiplicity, uniqueness and published old unique index remain hard failures
+ok 4 - exact-fact multiplicity, uniqueness and published old unique index remain hard failures
+  ---
+  duration_ms: 3.03075
+  type: 'test'
+  ...
+# Subtest: restored trace digest is preserved before its unchanged equality assertion fails
+ok 5 - restored trace digest is preserved before its unchanged equality assertion fails
+  ---
+  duration_ms: 1.047291
+  type: 'test'
+  ...
+# Subtest: restored full-row digest locates drift without leaking the changed cell
+ok 6 - restored full-row digest locates drift without leaking the changed cell
+  ---
+  duration_ms: 0.909083
+  type: 'test'
+  ...
+# Subtest: mutation failure retains its observed trace digest and does not call restore
+ok 7 - mutation failure retains its observed trace digest and does not call restore
+  ---
+  duration_ms: 0.682667
+  type: 'test'
+  ...
+# Subtest: restored metadata, exact actor grant and database-clock time assertions are preserved
+ok 8 - restored metadata, exact actor grant and database-clock time assertions are preserved
+  ---
+  duration_ms: 3.033625
+  type: 'test'
+  ...
+# Subtest: assertion sanitizer uses exact pinned paths and fixed fields, never sensitive getters
+ok 9 - assertion sanitizer uses exact pinned paths and fixed fields, never sensitive getters
+  ---
+  duration_ms: 0.127459
+  type: 'test'
+  ...
+# Subtest: progress validator returns a fresh whitelist-only bounded row and refuses added data
+ok 10 - progress validator returns a fresh whitelist-only bounded row and refuses added data
+  ---
+  duration_ms: 0.218959
+  type: 'test'
+  ...
+# Subtest: failed or pending progress persistence prevents the destructive fixture mutation
+ok 11 - failed or pending progress persistence prevents the destructive fixture mutation
+  ---
+  duration_ms: 1005.086542
+  type: 'test'
+  ...
+# Subtest: absent optional progress callback keeps existing leaf invocation compatible
+ok 12 - absent optional progress callback keeps existing leaf invocation compatible
+  ---
+  duration_ms: 4.242625
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1079.764708

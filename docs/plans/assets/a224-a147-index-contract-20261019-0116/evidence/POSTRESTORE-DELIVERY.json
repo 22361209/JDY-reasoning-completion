@@ -1,0 +1,122 @@
+{
+  "task": "A147 r3 index contract and public diagnostics delivery",
+  "runId": "a14710190116",
+  "status": "SOURCE_FROZEN_OFFLINE_TARGETED_PASS",
+  "writeScope": [
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/a147-native-case.mjs",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/helpers/a147-public-diagnostics.mjs",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/tests/postrestore-contract.test.mjs"
+  ],
+  "sourceAndTestPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/a147-native-case.mjs",
+      "bytes": 17647,
+      "sha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/helpers/a147-public-diagnostics.mjs",
+      "bytes": 5515,
+      "sha256": "a3c33444d4919df566dfcbdf5528d3f5aa3d994c8b7b1fb4db3e408660dec2fa"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/tests/postrestore-contract.test.mjs",
+      "bytes": 15090,
+      "sha256": "a6c623bb3d8fabc029784f69cbd2f1c03cdb400aa365c944f80e86e92e7fe0c6"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/postrestore-contract-first.tap",
+      "bytes": 2908,
+      "sha256": "8810e722997cabec003915c900bc9190006cac5815a890fe1ea98694551ff76b"
+    }
+  ],
+  "interface": {
+    "leaf": "runA147NativeRestore(owner, {onProgress} = {})",
+    "callback": "await onProgress({kind:\"A147_BUSINESS_STAGE\",task:\"A147\",runId,sequence,stage,fixture}); default callback absent preserves existing invocation; each call bounded at 1000 ms and failure rejects before subsequent mutation.",
+    "validator": "validateA147Progress(row, runId) returns a NEW plain whitelist-only row. Fixed sequence/stage mapping; fixture only per-table/trace projection {count,sha256}. Counts 0..64; SHA256 lowercase hex; no actual rows/SQL/auth data.",
+    "sanitizer": "sanitizeA147Assertion(error, inputPins) returns {operator,location}. Non-ERR_ASSERTION => null fields. Operator fixed allowlist. Location only exact pinned current scripts/a147-native-case.mjs or scripts/migration-case-support.mjs with exact path/realpath, positive bounded line/column and sourceSha256; uncertain => null. No generic message/raw stack/actual/expected output.",
+    "stageCount": 27,
+    "stages": [
+      "CREATE_DATABASE",
+      "CURRENT_MIGRATIONS",
+      "INITIALIZE_ACTOR",
+      "SEED_TENANT",
+      "CHECK_TRACE_BEFORE",
+      "CHECK_FULL_BEFORE",
+      "CHECK_ACTOR_BEFORE",
+      "LOGIN_SESSION",
+      "CHECK_SESSION",
+      "CREATE_BACKUP",
+      "CHECK_BACKUP_RESPONSE",
+      "CHECK_BACKUP_REGISTRATION",
+      "CHECK_BACKUP_COLUMNS",
+      "CHECK_BACKUP_TRACE",
+      "CHECK_BACKUP_FULL",
+      "DELETE_OWNED_FIXTURE",
+      "CHECK_MUTATED_TRACE",
+      "CHECK_MUTATED_FULL",
+      "RESTORE_BACKUP",
+      "CHECK_RESTORE_RESPONSE",
+      "CHECK_RESTORED_TRACE",
+      "CHECK_RESTORED_FULL",
+      "CHECK_RESTORED_INDEXES",
+      "CHECK_RESTORE_METADATA",
+      "CHECK_ACTOR_AFTER",
+      "CHECK_ACTOR_TIME",
+      "COMPLETE"
+    ],
+    "digestEncoding": "SHA256 of JSON.stringify(ordered row strings) plus count; retains original full-row/trace ordering and byte comparisons without publishing field contents.",
+    "sourcePositionLimit": "The failure location is derived from allowlisted error frames and current frozen input pins; it does not reconstruct the prior r2 failure frame."
+  },
+  "businessChange": "Only post-current-head new tenant index selection changes from assertIndexes(tenantSchema) to assertIndexes(tenantSchema,false), matching the original A147 newTenant contract. All four semantic definitions and exact multiplicity/non-unique/no-old-unique checks remain. All full-row, trace, fixture, actor/time and response assertions remain.",
+  "bytePreservation": [
+    {
+      "name": "public fixture snapshot and assertions",
+      "byteIdentical": true,
+      "bytes": 2070,
+      "sha256": "03d83358f78608b6eee4d788dff6644c3d36169d04f10d31a066a230663f35c6"
+    },
+    {
+      "name": "columns indexes seed and trace helpers",
+      "byteIdentical": true,
+      "bytes": 6792,
+      "sha256": "814630457788c781b78c074440999d44c7ef70715cc931aa3d96b2f7f9a899c8"
+    }
+  ],
+  "evidenceOrdering": "Each comparison stage is awaited after its existing observation but before the assertion. DELETE_OWNED_FIXTURE persists the already verified backup fixture summary before deletion. Mutated and restored trace/full-row summaries are persisted before equality checks; no extra SQL/API calls were added.",
+  "offlineVerification": {
+    "runs": 1,
+    "testFile": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/tests/postrestore-contract.test.mjs",
+    "pass": 12,
+    "fail": 0,
+    "durationMs": 1079.764708,
+    "log": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/postrestore-contract-first.tap",
+    "firstAttemptPreserved": true,
+    "oldSuitesRun": false,
+    "cases": [
+      "byte preservation and new-tenant branch",
+      "all four semantic index shapes and 27 stages",
+      "missing shape rejection with source location",
+      "exact index multiplicity/unique/old-unique refusal",
+      "trace drift evidence before comparison",
+      "full-row drift evidence without cell leakage",
+      "mutation failure prevents restore",
+      "metadata actor and database-clock assertions",
+      "exact source sanitizer and sensitive getters",
+      "strict fresh-row whitelist validator",
+      "rejected/pending progress persistence blocks mutation",
+      "optional callback compatibility"
+    ]
+  },
+  "executionScope": {
+    "realRuns": 0,
+    "resourceCalls": 0,
+    "apiCalls": 0,
+    "browserCalls": 0,
+    "secretReads": 0,
+    "privateJournalReads": 0,
+    "commits": 0,
+    "productionFilesOutsideAuthorizedScope": 0
+  },
+  "remaining": "Independent source review and root-controlled frozen proposal/admission precede any separately authorized actual run; targeted offline pass is not A147 business acceptance.",
+  "stopState": "All three owned source/test files frozen; no further edits planned."
+}

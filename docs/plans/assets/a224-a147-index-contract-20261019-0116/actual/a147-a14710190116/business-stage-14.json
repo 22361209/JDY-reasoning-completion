@@ -1,0 +1,13 @@
+{
+  "kind": "A147_BUSINESS_STAGE",
+  "task": "A147",
+  "runId": "a14710190116",
+  "sequence": 14,
+  "stage": "CHECK_BACKUP_TRACE",
+  "fixture": {
+    "traceProjection": {
+      "count": 3,
+      "sha256": "fc03d0cce58cff0ec5b1462f46952c9aad4fe0a88fc12f86c83ec7bd071e1eee"
+    }
+  }
+}

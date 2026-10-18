@@ -1,0 +1,639 @@
+{
+  "task": "A147",
+  "ordinal": 129,
+  "runId": "a14710190116",
+  "planSha256": "a087f7d9711109653707ab3576ce87ad1a461856527cc42a58ccb9d880339d8b",
+  "execution": "ACTUAL_NATIVE_CODEX_NORMAL_UI",
+  "ok": true,
+  "businessPass": true,
+  "result": {
+    "task": "A147",
+    "ordinal": 129,
+    "ok": true,
+    "formalBackup": {
+      "id": "7ed321f3-7817-4617-9418-9cd553ebc440",
+      "backupName": "BK-A147-MIG-A14710190116-20261018172606",
+      "backupSchemaName": "bk_a147_mig_a14710190116_20261018172606",
+      "accountSetCode": "A147-MIG-A14710190116",
+      "accountSetName": "A147-MIG-A14710190116",
+      "attachmentPrefix": "account-sets/A147-MIG-A14710190116",
+      "tableCount": 92,
+      "rowCount": 32,
+      "createdAt": "2026-10-18 17:26:06",
+      "restoredAt": ""
+    },
+    "traceBeforeBackup": [
+      "2d948d4a-d2f0-485b-a59c-d9f9e73bd381|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|AUDIT|7.0000|7.0000|NULL|EXACT",
+      "bf050317-ca43-4f51-ae5b-604445ec5c6d|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|REVERSE|-7.0000|0.0000|2d948d4a-d2f0-485b-a59c-d9f9e73bd381|EXACT",
+      "4b976f5d-fb65-44d0-a6f1-cddf562b6cac|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|AUDIT|7.0000|7.0000|NULL|EXACT"
+    ],
+    "traceInBackup": [
+      "2d948d4a-d2f0-485b-a59c-d9f9e73bd381|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|AUDIT|7.0000|7.0000|NULL|EXACT",
+      "bf050317-ca43-4f51-ae5b-604445ec5c6d|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|REVERSE|-7.0000|0.0000|2d948d4a-d2f0-485b-a59c-d9f9e73bd381|EXACT",
+      "4b976f5d-fb65-44d0-a6f1-cddf562b6cac|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|AUDIT|7.0000|7.0000|NULL|EXACT"
+    ],
+    "traceAfterRestore": [
+      "2d948d4a-d2f0-485b-a59c-d9f9e73bd381|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|AUDIT|7.0000|7.0000|NULL|EXACT",
+      "bf050317-ca43-4f51-ae5b-604445ec5c6d|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|REVERSE|-7.0000|0.0000|2d948d4a-d2f0-485b-a59c-d9f9e73bd381|EXACT",
+      "4b976f5d-fb65-44d0-a6f1-cddf562b6cac|OTHER_STOCK_IN|e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b|f4e139c3-facd-4545-aa7c-bc337229c119|QTRK-A147-BR-A14710190116|2026-07-14|AUDIT|7.0000|7.0000|NULL|EXACT"
+    ],
+    "fullBefore": {
+      "trace": [
+        "{\"id\": \"2d948d4a-d2f0-485b-a59c-d9f9e73bd381\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN\", \"qty_delta\": 7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:00+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"AUDIT\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 7.0000, \"reversal_of_txn_id\": null, \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}",
+        "{\"id\": \"bf050317-ca43-4f51-ae5b-604445ec5c6d\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN_REVERSE\", \"qty_delta\": -7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:01+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"REVERSE\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 0.0000, \"reversal_of_txn_id\": \"2d948d4a-d2f0-485b-a59c-d9f9e73bd381\", \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}",
+        "{\"id\": \"4b976f5d-fb65-44d0-a6f1-cddf562b6cac\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN\", \"qty_delta\": 7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:02+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"AUDIT\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 7.0000, \"reversal_of_txn_id\": null, \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}"
+      ],
+      "header": [
+        "{\"id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"remark\": null, \"status\": \"AUDITED\", \"bill_no\": \"QTRK-A147-BR-A14710190116\", \"version\": 0, \"bill_date\": \"2026-07-14\", \"closed_at\": null, \"closed_by\": null, \"frozen_at\": null, \"frozen_by\": null, \"voided_at\": null, \"created_at\": \"2026-10-18T17:25:50.620505+00:00\", \"created_by\": null, \"department\": null, \"owner_name\": null, \"updated_at\": \"2026-10-18T17:25:50.620505+00:00\", \"updated_by\": null, \"reversed_at\": null, \"void_reason\": null, \"close_reason\": null, \"close_status\": \"OPEN\", \"total_amount\": 7.00, \"business_type\": \"其他入库\", \"frozen_reason\": null, \"frozen_status\": \"NORMAL\", \"void_verified_at\": null, \"void_verified_username\": null}"
+      ],
+      "lines": [
+        "{\"id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\", \"qty\": 7.0000, \"amount\": 7.00, \"bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"line_no\": 1, \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"unit_price\": 1.000000, \"line_remark\": null, \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"line_close_reason\": null, \"line_close_status\": \"OPEN\", \"line_frozen_reason\": null, \"line_frozen_status\": \"NORMAL\", \"net_weight_snapshot\": null, \"gross_weight_snapshot\": null, \"product_code_snapshot\": null, \"product_name_snapshot\": null, \"product_spec_snapshot\": null, \"product_unit_snapshot\": null}"
+      ],
+      "balance": [
+        "{\"id\": \"494ce8cd-cb9a-4a03-80f6-acc0f9a9e1a8\", \"amount\": null, \"version\": 0, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.622869+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"updated_at\": \"2026-10-18T17:25:50.622869+00:00\", \"qty_on_hand\": 7.0000, \"qty_reserved\": 0.0000, \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"qty_available\": 7.0000, \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\"}"
+      ]
+    },
+    "fullBackup": {
+      "trace": [
+        "{\"id\": \"2d948d4a-d2f0-485b-a59c-d9f9e73bd381\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN\", \"qty_delta\": 7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:00+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"AUDIT\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 7.0000, \"reversal_of_txn_id\": null, \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}",
+        "{\"id\": \"bf050317-ca43-4f51-ae5b-604445ec5c6d\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN_REVERSE\", \"qty_delta\": -7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:01+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"REVERSE\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 0.0000, \"reversal_of_txn_id\": \"2d948d4a-d2f0-485b-a59c-d9f9e73bd381\", \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}",
+        "{\"id\": \"4b976f5d-fb65-44d0-a6f1-cddf562b6cac\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN\", \"qty_delta\": 7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:02+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"AUDIT\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 7.0000, \"reversal_of_txn_id\": null, \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}"
+      ],
+      "header": [
+        "{\"id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"remark\": null, \"status\": \"AUDITED\", \"bill_no\": \"QTRK-A147-BR-A14710190116\", \"version\": 0, \"bill_date\": \"2026-07-14\", \"closed_at\": null, \"closed_by\": null, \"frozen_at\": null, \"frozen_by\": null, \"voided_at\": null, \"created_at\": \"2026-10-18T17:25:50.620505+00:00\", \"created_by\": null, \"department\": null, \"owner_name\": null, \"updated_at\": \"2026-10-18T17:25:50.620505+00:00\", \"updated_by\": null, \"reversed_at\": null, \"void_reason\": null, \"close_reason\": null, \"close_status\": \"OPEN\", \"total_amount\": 7.00, \"business_type\": \"其他入库\", \"frozen_reason\": null, \"frozen_status\": \"NORMAL\", \"void_verified_at\": null, \"void_verified_username\": null}"
+      ],
+      "lines": [
+        "{\"id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\", \"qty\": 7.0000, \"amount\": 7.00, \"bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"line_no\": 1, \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"unit_price\": 1.000000, \"line_remark\": null, \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"line_close_reason\": null, \"line_close_status\": \"OPEN\", \"line_frozen_reason\": null, \"line_frozen_status\": \"NORMAL\", \"net_weight_snapshot\": null, \"gross_weight_snapshot\": null, \"product_code_snapshot\": null, \"product_name_snapshot\": null, \"product_spec_snapshot\": null, \"product_unit_snapshot\": null}"
+      ],
+      "balance": [
+        "{\"id\": \"494ce8cd-cb9a-4a03-80f6-acc0f9a9e1a8\", \"amount\": null, \"version\": 0, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.622869+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"updated_at\": \"2026-10-18T17:25:50.622869+00:00\", \"qty_on_hand\": 7.0000, \"qty_reserved\": 0.0000, \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"qty_available\": 7.0000, \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\"}"
+      ]
+    },
+    "fullAfter": {
+      "trace": [
+        "{\"id\": \"2d948d4a-d2f0-485b-a59c-d9f9e73bd381\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN\", \"qty_delta\": 7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:00+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"AUDIT\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 7.0000, \"reversal_of_txn_id\": null, \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}",
+        "{\"id\": \"bf050317-ca43-4f51-ae5b-604445ec5c6d\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN_REVERSE\", \"qty_delta\": -7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:01+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"REVERSE\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 0.0000, \"reversal_of_txn_id\": \"2d948d4a-d2f0-485b-a59c-d9f9e73bd381\", \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}",
+        "{\"id\": \"4b976f5d-fb65-44d0-a6f1-cddf562b6cac\", \"amount\": 0.00, \"txn_type\": \"OTHER_STOCK_IN\", \"qty_delta\": 7.0000, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.62341+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"occurred_at\": \"2026-07-14T01:00:02+00:00\", \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"trace_quality\": \"EXACT\", \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\", \"posting_action\": \"AUDIT\", \"source_bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"source_bill_no\": \"QTRK-A147-BR-A14710190116\", \"source_bill_date\": \"2026-07-14\", \"source_bill_type\": \"OTHER_STOCK_IN\", \"qty_on_hand_after\": 7.0000, \"reversal_of_txn_id\": null, \"source_bill_line_id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\"}"
+      ],
+      "header": [
+        "{\"id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"remark\": null, \"status\": \"AUDITED\", \"bill_no\": \"QTRK-A147-BR-A14710190116\", \"version\": 0, \"bill_date\": \"2026-07-14\", \"closed_at\": null, \"closed_by\": null, \"frozen_at\": null, \"frozen_by\": null, \"voided_at\": null, \"created_at\": \"2026-10-18T17:25:50.620505+00:00\", \"created_by\": null, \"department\": null, \"owner_name\": null, \"updated_at\": \"2026-10-18T17:25:50.620505+00:00\", \"updated_by\": null, \"reversed_at\": null, \"void_reason\": null, \"close_reason\": null, \"close_status\": \"OPEN\", \"total_amount\": 7.00, \"business_type\": \"其他入库\", \"frozen_reason\": null, \"frozen_status\": \"NORMAL\", \"void_verified_at\": null, \"void_verified_username\": null}"
+      ],
+      "lines": [
+        "{\"id\": \"f4e139c3-facd-4545-aa7c-bc337229c119\", \"qty\": 7.0000, \"amount\": 7.00, \"bill_id\": \"e2bf443a-7b5d-46fe-a1a5-470cbfa61c1b\", \"line_no\": 1, \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"unit_price\": 1.000000, \"line_remark\": null, \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"line_close_reason\": null, \"line_close_status\": \"OPEN\", \"line_frozen_reason\": null, \"line_frozen_status\": \"NORMAL\", \"net_weight_snapshot\": null, \"gross_weight_snapshot\": null, \"product_code_snapshot\": null, \"product_name_snapshot\": null, \"product_spec_snapshot\": null, \"product_unit_snapshot\": null}"
+      ],
+      "balance": [
+        "{\"id\": \"494ce8cd-cb9a-4a03-80f6-acc0f9a9e1a8\", \"amount\": null, \"version\": 0, \"unit_cost\": null, \"created_at\": \"2026-10-18T17:25:50.622869+00:00\", \"product_id\": \"07ed28de-2412-46bb-a09d-4e7a18a3b078\", \"updated_at\": \"2026-10-18T17:25:50.622869+00:00\", \"qty_on_hand\": 7.0000, \"qty_reserved\": 0.0000, \"warehouse_id\": \"c4be4436-1525-4931-acc6-447c2643b677\", \"qty_available\": 7.0000, \"account_set_id\": \"56838186-d516-4053-a6f0-dcf6c28e2445\"}"
+      ]
+    },
+    "actorTime": {
+      "at": "2026-10-18T17:26:14.541559+00:00",
+      "actor": "6ef5a802-6813-475e-96ce-1e8445410713",
+      "backupId": "7ed321f3-7817-4617-9418-9cd553ebc440",
+      "tenantId": "56838186-d516-4053-a6f0-dcf6c28e2445",
+      "withinWindow": true
+    },
+    "historicalAssertionsRerun": 0,
+    "fullGate": 0
+  },
+  "failure": null,
+  "businessProgress": [
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 1,
+      "stage": "CREATE_DATABASE",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 2,
+      "stage": "CURRENT_MIGRATIONS",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 3,
+      "stage": "INITIALIZE_ACTOR",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 4,
+      "stage": "SEED_TENANT",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 5,
+      "stage": "CHECK_TRACE_BEFORE",
+      "fixture": {
+        "traceProjection": {
+          "count": 3,
+          "sha256": "fc03d0cce58cff0ec5b1462f46952c9aad4fe0a88fc12f86c83ec7bd071e1eee"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 6,
+      "stage": "CHECK_FULL_BEFORE",
+      "fixture": {
+        "trace": {
+          "count": 3,
+          "sha256": "d9bcf26a31d26949ac312405fa9ea7d6aa9232ff4f9c4ee252ddc39e81e6e35f"
+        },
+        "header": {
+          "count": 1,
+          "sha256": "cabb2e03a0f88560074d57f1c66ee4343bb508ae05729a94d4caa57018a68119"
+        },
+        "lines": {
+          "count": 1,
+          "sha256": "da0f3e32552242de53656fe3263f70e7ae8bd578d37f86a3d00b21d9d99c48a4"
+        },
+        "balance": {
+          "count": 1,
+          "sha256": "0e56c2437d7f47cd3a85c693a73687d66b8f830507e38b38eed7620b19e2ed8f"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 7,
+      "stage": "CHECK_ACTOR_BEFORE",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 8,
+      "stage": "LOGIN_SESSION",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 9,
+      "stage": "CHECK_SESSION",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 10,
+      "stage": "CREATE_BACKUP",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 11,
+      "stage": "CHECK_BACKUP_RESPONSE",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 12,
+      "stage": "CHECK_BACKUP_REGISTRATION",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 13,
+      "stage": "CHECK_BACKUP_COLUMNS",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 14,
+      "stage": "CHECK_BACKUP_TRACE",
+      "fixture": {
+        "traceProjection": {
+          "count": 3,
+          "sha256": "fc03d0cce58cff0ec5b1462f46952c9aad4fe0a88fc12f86c83ec7bd071e1eee"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 15,
+      "stage": "CHECK_BACKUP_FULL",
+      "fixture": {
+        "trace": {
+          "count": 3,
+          "sha256": "d9bcf26a31d26949ac312405fa9ea7d6aa9232ff4f9c4ee252ddc39e81e6e35f"
+        },
+        "header": {
+          "count": 1,
+          "sha256": "cabb2e03a0f88560074d57f1c66ee4343bb508ae05729a94d4caa57018a68119"
+        },
+        "lines": {
+          "count": 1,
+          "sha256": "da0f3e32552242de53656fe3263f70e7ae8bd578d37f86a3d00b21d9d99c48a4"
+        },
+        "balance": {
+          "count": 1,
+          "sha256": "0e56c2437d7f47cd3a85c693a73687d66b8f830507e38b38eed7620b19e2ed8f"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 16,
+      "stage": "DELETE_OWNED_FIXTURE",
+      "fixture": {
+        "trace": {
+          "count": 3,
+          "sha256": "d9bcf26a31d26949ac312405fa9ea7d6aa9232ff4f9c4ee252ddc39e81e6e35f"
+        },
+        "header": {
+          "count": 1,
+          "sha256": "cabb2e03a0f88560074d57f1c66ee4343bb508ae05729a94d4caa57018a68119"
+        },
+        "lines": {
+          "count": 1,
+          "sha256": "da0f3e32552242de53656fe3263f70e7ae8bd578d37f86a3d00b21d9d99c48a4"
+        },
+        "balance": {
+          "count": 1,
+          "sha256": "0e56c2437d7f47cd3a85c693a73687d66b8f830507e38b38eed7620b19e2ed8f"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 17,
+      "stage": "CHECK_MUTATED_TRACE",
+      "fixture": {
+        "traceProjection": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 18,
+      "stage": "CHECK_MUTATED_FULL",
+      "fixture": {
+        "trace": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "header": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "lines": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "balance": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 19,
+      "stage": "RESTORE_BACKUP",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 20,
+      "stage": "CHECK_RESTORE_RESPONSE",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 21,
+      "stage": "CHECK_RESTORED_TRACE",
+      "fixture": {
+        "traceProjection": {
+          "count": 3,
+          "sha256": "fc03d0cce58cff0ec5b1462f46952c9aad4fe0a88fc12f86c83ec7bd071e1eee"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 22,
+      "stage": "CHECK_RESTORED_FULL",
+      "fixture": {
+        "trace": {
+          "count": 3,
+          "sha256": "d9bcf26a31d26949ac312405fa9ea7d6aa9232ff4f9c4ee252ddc39e81e6e35f"
+        },
+        "header": {
+          "count": 1,
+          "sha256": "cabb2e03a0f88560074d57f1c66ee4343bb508ae05729a94d4caa57018a68119"
+        },
+        "lines": {
+          "count": 1,
+          "sha256": "da0f3e32552242de53656fe3263f70e7ae8bd578d37f86a3d00b21d9d99c48a4"
+        },
+        "balance": {
+          "count": 1,
+          "sha256": "0e56c2437d7f47cd3a85c693a73687d66b8f830507e38b38eed7620b19e2ed8f"
+        }
+      }
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 23,
+      "stage": "CHECK_RESTORED_INDEXES",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 24,
+      "stage": "CHECK_RESTORE_METADATA",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 25,
+      "stage": "CHECK_ACTOR_AFTER",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 26,
+      "stage": "CHECK_ACTOR_TIME",
+      "fixture": {}
+    },
+    {
+      "kind": "A147_BUSINESS_STAGE",
+      "task": "A147",
+      "runId": "a14710190116",
+      "sequence": 27,
+      "stage": "COMPLETE",
+      "fixture": {}
+    }
+  ],
+  "manualClosed": true,
+  "manualCloseReceipt": {
+    "started": true,
+    "settled": true,
+    "clientsClosed": true,
+    "frontendClosed": true,
+    "drained": true,
+    "cancelled": false,
+    "errors": [],
+    "normalLogoutVerified": true,
+    "logoutAttempted": true,
+    "logoutPending": false,
+    "logoutFailureCode": null,
+    "pending": 0,
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "backupAttempts": 1,
+      "restoreAttempts": 1
+    }
+  },
+  "normalLogoutVerified": true,
+  "manualReceipts": [
+    {
+      "kind": "BROWSER_STARTED",
+      "headless": false
+    },
+    {
+      "kind": "CONTEXT_STARTED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "INITIAL_READY",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "AFTER_BINDING",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "BEFORE_PASSWORD_FILL",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "AFTER_PASSWORD_FILL",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "BEFORE_SUBMIT",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_LOGIN",
+      "operator": "codex",
+      "authenticationMethod": "normal-ui-password",
+      "receiptId": "codex-login-1",
+      "contextTrack": "context-1",
+      "contextKind": "API",
+      "loginKind": "initial-login",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionIdentity": {
+        "username": "admin",
+        "roleCode": "ADMIN",
+        "accountSetId": "56838186-d516-4053-a6f0-dcf6c28e2445",
+        "accountSetCode": "A147-MIG-A14710190116"
+      },
+      "actorUserId": "6ef5a802-6813-475e-96ce-1e8445410713",
+      "actorUserIdSource": "OWNER_SQL_PIN",
+      "userIdVerifiedBySession": false
+    },
+    {
+      "kind": "A147_HTTP_WRITE_OUTCOME",
+      "state": "PENDING",
+      "operation": "backup-create",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups",
+      "bodyFinished": false,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A147_HTTP_WRITE_OUTCOME",
+      "state": "COMPLETED",
+      "operation": "backup-create",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups",
+      "status": 200,
+      "bodyFinished": true,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A147_HTTP_WRITE_OUTCOME",
+      "state": "PENDING",
+      "operation": "restore",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/BK-A147-MIG-A14710190116-20261018172606/restore",
+      "bodyFinished": false,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A147_HTTP_WRITE_OUTCOME",
+      "state": "COMPLETED",
+      "operation": "restore",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/BK-A147-MIG-A14710190116-20261018172606/restore",
+      "status": 200,
+      "bodyFinished": true,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "NORMAL_LOGOUT",
+      "task": "A147",
+      "runId": "a14710190116",
+      "operator": "codex",
+      "receiptId": "a147-normal-logout-a14710190116",
+      "method": "POST",
+      "path": "/api/system/logout",
+      "status": 200,
+      "bodyFinished": true,
+      "authenticated": false,
+      "sessionStatus": 200
+    },
+    {
+      "kind": "BROWSER_CLEANUP",
+      "resourcesRemaining": 0,
+      "errors": [],
+      "contextsStarted": 1,
+      "peakContexts": 1,
+      "manualLoginCount": 0,
+      "agentLoginCount": 1,
+      "agentLoginAttempts": 1,
+      "passwordAutomation": 1
+    }
+  ],
+  "sqlOutcomeUnknown": false,
+  "httpOutcomeUnknown": false,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 1,
+    "restoreAttempts": 1
+  },
+  "cleanup": {
+    "clientsClosed": true,
+    "retainData": false,
+    "cleanupComplete": true,
+    "errors": []
+  },
+  "actual": true
+}

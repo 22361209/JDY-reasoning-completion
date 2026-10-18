@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/opt/homebrew/bin/node",
+    "tools/a224-real-a147-r3/stage/scripts/migration-run.mjs",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/proposal/A147-PROPOSAL.json",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-APPROVAL.json"
+  ],
+  "startedAt": "2026-10-18T17:25:28.856504+00:00",
+  "finishedAt": "2026-10-18T17:26:26.054475+00:00",
+  "elapsedSeconds": 57.197971,
+  "exitCode": 0,
+  "actualRunCount": 1
+}

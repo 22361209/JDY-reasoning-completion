@@ -1,0 +1,15 @@
+{
+  "runId": "a14710190116",
+  "planSha256": "a087f7d9711109653707ab3576ce87ad1a461856527cc42a58ccb9d880339d8b",
+  "inputPinsVerified": 1047,
+  "newIdentityBound": true,
+  "priorBudgetPreserved": true,
+  "oldSourceChangedOnly": [
+    "build-proposal.mjs",
+    "stage/scripts/a147-native-case.mjs",
+    "stage/scripts/migration-run.mjs"
+  ],
+  "oldAuthenticationNativeProviderUnchanged": true,
+  "noActualAuthorizationInProposal": true,
+  "comparisonDoesNotProveRealAcceptance": true
+}

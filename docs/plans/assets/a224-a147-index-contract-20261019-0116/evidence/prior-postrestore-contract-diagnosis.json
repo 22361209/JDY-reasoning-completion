@@ -1,0 +1,288 @@
+{
+  "task": "A147 r2 post-restore contract read-only diagnosis",
+  "runId": "a14710190057",
+  "scope": {
+    "runtimeExecutions": 0,
+    "resources": 0,
+    "apiCalls": 0,
+    "browserCalls": 0,
+    "testsOrGates": 0,
+    "secretReads": 0,
+    "privateDirectoryOrJournalReads": 0,
+    "repositoryWrites": 0
+  },
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/actual/a147-a14710190057/result.json",
+    "sha256": "9e03b92783a1c5de77d33ada93d9748b2759bcd9a588ed004051c3693543a315",
+    "lines": {
+      "resultAndFailure": "9-12",
+      "completedRestore": "174-182",
+      "cleanup": "223-229"
+    },
+    "observed": {
+      "ok": false,
+      "businessPass": false,
+      "result": null,
+      "failureCode": "ERR_ASSERTION",
+      "domReadyPhases": 5,
+      "loginStatus": 200,
+      "backupAttempts": 1,
+      "restoreAttempts": 1,
+      "completedRestoreStatus": 200,
+      "completedRestoreBodyFinished": true,
+      "normalLogoutVerified": true,
+      "cleanupComplete": true,
+      "sqlOutcomeUnknown": false,
+      "httpOutcomeUnknown": false
+    }
+  },
+  "summary": {
+    "runtimeFailedLine": "UNDETERMINED",
+    "definiteStaticContractMismatch": "The new current-head-only leaf creates its tenant after all migrations, but reuses the stable-name index assertion intended for a tenant that existed before V106/V107. The original A147 regression explicitly uses definition-based assertIndexes(newTenantSchema, false) for post-migration newly provisioned tenants.",
+    "doNotConflate": "This source-level context mismatch is proven; it is not a recovered stack frame. The current raw receipt does not prove that trace/full-row assertions completed, and does not identify the actual failed line.",
+    "fixtureAccountIdRebindHypothesis": "Not supported by frozen source: other_stock_in and other_stock_in_line have no account_set_id column in the inspected migration closure, and the accepted restore service has no all-row account_set_id rebinding step."
+  },
+  "sourcePins": {
+    "leaf": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a147-native-case.mjs",
+      "sha256": "720c5c48a11eef1ecb5b678f2f99319209617ca4c4814b9b62291345a85163ed"
+    },
+    "support": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/migration-case-support.mjs",
+      "sha256": "2092861123acc36c1cca9181ffc9bbce0ada0570fc63b4dff9a355f2c253611f"
+    },
+    "entry": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/migration-run.mjs",
+      "sha256": "46ddffe46636474e8c40a71b5b80b386e5d26b2fbbf5e0813d5c684ce862ab40"
+    },
+    "provider": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "539d5f888087fa3fd019d2a04e48ab2f83be0e864cdbdb8745491749aebe953c"
+    },
+    "originalRegression": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "sha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686"
+    },
+    "maintenance": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/AccountSetMaintenanceService.java",
+      "sha256": "c1c92fea5bc7b855157e321c38e92938cd63661e47a80a0d8a5539326d80fc63"
+    },
+    "provisioner": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/tenant/TenantSchemaProvisioner.java",
+      "sha256": "6fe4e1bc74977102a9f5301d49e574fb243ac9e9f1e13b767191d1f3d5e4e476"
+    },
+    "sessionService": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823"
+    },
+    "V32": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V32__other_stock_in_document.sql",
+      "sha256": "ee8000d02e444bec6ffe7850e0cf071673bf69d8bbf1ec3827078aae4fa2042a"
+    },
+    "V69": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V69__product_unit_weight_snapshots.sql",
+      "sha256": "87311073492eac3204b69d4ab997d85299f8998774bfc935f1589b7e3161a083"
+    },
+    "V75": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V75__account_sets_opening_stock_numbering_rules.sql",
+      "sha256": "db79ba66077817645f8e83c91baeddc097c46ea45989d8c6d8bb90a4bddd3ebc"
+    },
+    "V98": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V98__tenant_schema_constraint_parity.sql",
+      "sha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02"
+    },
+    "V99": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V99__tenant_schema_exemption_runtime_guard.sql",
+      "sha256": "aa1628b6776e00b1ce5fe6546d24c833ad27347a505d1d1db50720ddb9fd33a7"
+    },
+    "V106": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V106__inventory_source_trace.sql",
+      "sha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53"
+    },
+    "V107": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V107__inventory_source_trace_reaudit_fix.sql",
+      "sha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c"
+    },
+    "V111": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V111__multilevel_production_purchase_planning.sql",
+      "sha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157"
+    },
+    "V125": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V125__production_material_return.sql",
+      "sha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63"
+    }
+  },
+  "acceptedBackendProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+    "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "maintenanceClass": {
+      "entry": "BOOT-INF/classes/com/jdy/erp/system/application/AccountSetMaintenanceService.class",
+      "sha256": "0d43de5ec7b3967da751c20993e5e7cbd29246807f122d0c3d5aa310a84d1eb0"
+    },
+    "sourceMatches": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/application/AccountSetMaintenanceService.java",
+        "repositoryBytesEqual": true
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/tenant/TenantSchemaProvisioner.java",
+        "repositoryBytesEqual": true
+      }
+    ],
+    "migrationMatches": [
+      {
+        "entry": "BOOT-INF/classes/db/migration/V32__other_stock_in_document.sql",
+        "sha256": "ee8000d02e444bec6ffe7850e0cf071673bf69d8bbf1ec3827078aae4fa2042a",
+        "stageBytesEqual": true,
+        "repositoryBytesEqual": true
+      },
+      {
+        "entry": "BOOT-INF/classes/db/migration/V75__account_sets_opening_stock_numbering_rules.sql",
+        "sha256": "db79ba66077817645f8e83c91baeddc097c46ea45989d8c6d8bb90a4bddd3ebc",
+        "stageBytesEqual": true,
+        "repositoryBytesEqual": true
+      },
+      {
+        "entry": "BOOT-INF/classes/db/migration/V98__tenant_schema_constraint_parity.sql",
+        "sha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+        "stageBytesEqual": true,
+        "repositoryBytesEqual": true
+      },
+      {
+        "entry": "BOOT-INF/classes/db/migration/V99__tenant_schema_exemption_runtime_guard.sql",
+        "sha256": "aa1628b6776e00b1ce5fe6546d24c833ad27347a505d1d1db50720ddb9fd33a7",
+        "stageBytesEqual": true,
+        "repositoryBytesEqual": true
+      },
+      {
+        "entry": "BOOT-INF/classes/db/migration/V106__inventory_source_trace.sql",
+        "sha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+        "stageBytesEqual": true,
+        "repositoryBytesEqual": true
+      },
+      {
+        "entry": "BOOT-INF/classes/db/migration/V107__inventory_source_trace_reaudit_fix.sql",
+        "sha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+        "stageBytesEqual": true,
+        "repositoryBytesEqual": true
+      },
+      {
+        "entry": "BOOT-INF/classes/db/migration/V111__multilevel_production_purchase_planning.sql",
+        "sha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157",
+        "stageBytesEqual": true,
+        "repositoryBytesEqual": true
+      },
+      {
+        "entry": "BOOT-INF/classes/db/migration/V125__production_material_return.sql",
+        "sha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63",
+        "stageBytesEqual": true,
+        "repositoryBytesEqual": true
+      }
+    ]
+  },
+  "restoreAssertionSequence": [
+    {
+      "ref": "leaf:220-221",
+      "check": "Completed restore response status=200 and data.ok=true",
+      "evidence": "Provider records COMPLETED only after response body, status, data.ok and owned backend validation; provider:149-167. This supports successful restore response validation, not subsequent SQL assertions."
+    },
+    {
+      "ref": "leaf:222",
+      "check": "Trace projection byte-for-byte equals backup",
+      "runtimeOutcome": "not persisted"
+    },
+    {
+      "ref": "leaf:223",
+      "check": "Full trace/header/line/balance rows equal backup; full fixture semantics",
+      "runtimeOutcome": "not persisted"
+    },
+    {
+      "ref": "leaf:224 and 40-84",
+      "check": "Four exact stable index names, then exactly one non-unique EXACT posting definition and absence of old unique name",
+      "runtimeOutcome": "not persisted"
+    },
+    {
+      "ref": "leaf:225",
+      "check": "Backup row has non-null restored_at/restored_by",
+      "runtimeOutcome": "not persisted"
+    },
+    {
+      "ref": "leaf:226 and support:29-38",
+      "check": "Owned admin, role and tenant grant unchanged",
+      "runtimeOutcome": "not persisted"
+    },
+    {
+      "ref": "leaf:227 and support:24-26",
+      "check": "Backup/tenant/actor exact identity and restore timestamp within database-clock interval",
+      "runtimeOutcome": "not persisted"
+    }
+  ],
+  "findings": [
+    {
+      "id": "INDEX_CONTEXT_MISMATCH",
+      "certainty": "STATIC_CONTRACT_DEFECT_CONFIRMED_RUNTIME_FAILURE_LOCATION_UNPROVEN",
+      "priority": 1,
+      "evidence": [
+        "leaf:177-182 completes current migration history before inserting the tenant; insertAccountSet invokes jdy_sync_tenant_schema(schema, TRUE) at 87-99.",
+        "V98:396-405 creates missing tables LIKE public INCLUDING ALL. V111:222-229 excludes indexes only for purchase_plan and purchase_plan_line; inv_stock_txn remains on INCLUDING ALL.",
+        "V106:184-214 creates the three fixed non-unique index names and old exact unique index only for tenants registered during that migration; V107:10-45 visits then-registered schemas and installs the stable non-unique exact posting index. These blocks do not extend the synchronizer.",
+        "The synchronizer repairs column/constraint parity (V98:417-564,566-760); later explicit index additions in V111:231-246 and V125:86-90 concern other tables. No subsequent inventory stable-index-name creation was found in the migration closure.",
+        "originalRegression:759-812 creates the original restore tenant at V104 before applying current migrations, so originalRegression:816,879,959 uses stable names. In contrast originalRegression:859-864 explicitly calls assertIndexes(newTenantSchema, false) before and after synchronizing a tenant created at current head.",
+        "maintenance:161-183 synchronizes an existing tenant then truncates/reinserts rows; it neither drops/recreates the tenant tables nor renames these inventory indexes."
+      ],
+      "implication": "The new leaf copied the original restore assertion while changing its tenant lifecycle to the original newTenant case. Cloned index definitions are the relevant existing new-tenant contract; fixed V106/V107 names are not established for this lifecycle.",
+      "limits": "No pg_indexes rows from this real run were retained/read. Do not report an observed index-name count or mark line 224 as the actual failure. Review the future repair against the existing historical newTenant contract, preserving all four semantic index shapes and exact non-unique checks; no change is made here."
+    },
+    {
+      "id": "HEADER_TENANT_ID_REBIND_HYPOTHESIS_EXCLUDED",
+      "certainty": "SOURCE_CONTRADICTION_TO_PROPOSED_CHAIN",
+      "evidence": [
+        "V32:1-30 defines other_stock_in/header and line without account_set_id. The complete relevant ADD COLUMN account_set_id references are V75 inventory/numbering and V79 operation logs; no corresponding header/line column or default was found.",
+        "V75:85-114 does define BLD-TEST fallback account_set_id for inv_stock_balance and inv_stock_txn, but leaf:118-157 explicitly supplies tenantId for both.",
+        "maintenance:161-198 copies common columns unchanged and only recalculates purchase planning, expires import batches and records backup metadata/logging. No generic target-row account_set_id rewrite exists in the accepted service/class.",
+        "maintenance and provisioner sources at the frozen backend path match repository bytes; JAR constants confirm the same INSERT SELECT restore SQL."
+      ],
+      "implication": "Do not add nonexistent account_set_id columns to header/line fixtures or relax full-row equality based on this hypothesis. Their ownership is schema plus header/line/product/warehouse relationships. A future stronger fixture precondition may validate those explicit relationships, but this read-only pass does not identify a violation."
+    },
+    {
+      "id": "FULL_ROW_AND_TRACE",
+      "certainty": "UNRESOLVED_WITH_NO_STATIC_EXPECTED_DRIFT_FOUND",
+      "evidence": [
+        "leaf:4-10 snapshots all columns with SET TIME ZONE UTC, fixed owned-row filters and stable order; 163-173 trace projection orders by occurred_at,id.",
+        "maintenance:72-98 creates data-only backup tables using CREATE TABLE AS TABLE; restore:166-183 uses common column names for INSERT SELECT. restorePlans:294-346 excludes only sys_operation_log and checks missing required/common columns.",
+        "The explicit restore postprocessing at maintenance:184-239 changes purchase_requisition_line and md_import_batch, not the four A147 snapshot relations.",
+        "V69:49,80-87 defines a material snapshot trigger on public.other_stock_in_line; no synchronizer attachment of that trigger to the newly created tenant was found. This does not prove a runtime row difference and must not be assumed to explain one."
+      ],
+      "implication": "Preserve current byte/full-row and audit/reverse/re-audit assertions. Actual before/backup/after snapshots and changed-column evidence are missing because result assignment occurs only after the leaf returns."
+    },
+    {
+      "id": "ACTOR_AND_TIME",
+      "certainty": "NO_STATIC_TYPE_OR_CLOCK_MISMATCH_FOUND",
+      "evidence": [
+        "support:35-38 returns pin.userId, not username, as actor; CurrentSessionService:174-175 returns userIdByUsername(currentUsername()).",
+        "maintenance:186-191 writes restored_by=currentUserId UUID and restored_at=now() within restore transaction; support:24-26 compares the same actor UUID and backup/tenant identifiers.",
+        "leaf:219 takes clock_timestamp immediately before the restore request; support:25 casts its timezone-bearing value to timestamptz and compares against database clock_timestamp, avoiding a client/server wall-clock comparison.",
+        "restore touches tenant managed tables plus sys_account_set_backup metadata; no role/grant mutation is present in this path."
+      ],
+      "implication": "No basis to change actor identity or time-window requirements. They remain unverified in this run because no per-assertion checkpoint was retained."
+    },
+    {
+      "id": "DIAGNOSTIC_LOSS",
+      "certainty": "DEFINITE_OBSERVABILITY_DEFECT",
+      "evidence": [
+        "entry:71 assigns result only after successful leaf return; 72 reduces every assertion to safe code ERR_ASSERTION.",
+        "entry:87 serializes result ?? null; the leaf returns its snapshots only at 228. Therefore all partial snapshots and assertion frame/phase are lost on any earlier assertion failure."
+      ],
+      "implication": "The raw result proves transport completion and cleanup, not business acceptance or a particular failing post-restore condition."
+    }
+  ],
+  "minimumFutureActions": [
+    "Keep this failed run and result immutable; do not rerun or reconstruct missing snapshots/frame from guesses.",
+    "In a separately activated package, preserve all business row/trace/index-semantic/actor assertions and first add bounded public checkpoint evidence around restore response, trace comparison, full-row comparison, index checks, metadata, actor and time checks.",
+    "For ERR_ASSERTION retain only an allowlisted frozen source-relative file plus line/column and source SHA, a fixed stage/check ID, safe operator and public fixture digest/count/different-column metadata. Do not emit error.message, complete stack, actual/expected generic values, SQL text, credentials or unknown response bodies.",
+    "Persist public owned-fixture snapshots or their complete canonical hashes/counts before each destructive mutation and after restore, before evaluating equality, so a failed assertion retains reviewable evidence. Keep all data bounded to this run fixture IDs and explicit public table/column projections.",
+    "Resolve the static new-tenant/stable-index-name mismatch against the original newTenant assertIndexes(...,false) contract through review; do not use an unproved row ownership hypothesis or weaken restore equality to make a run pass.",
+    "Any subsequent real run requires the separate package authorization and new one-use identity; this diagnosis uses zero runtime calls/tests/resources."
+  ],
+  "stopState": "Read-only analysis complete; only this evidence JSON was written."
+}

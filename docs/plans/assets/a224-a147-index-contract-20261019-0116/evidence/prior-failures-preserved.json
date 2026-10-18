@@ -1,0 +1,59 @@
+{
+  "createdAt": "2026-10-18T17:19:54.155166+00:00",
+  "checks": [
+    {
+      "package": "a224-real-a147-20261019-0038",
+      "sourceFilesVerified": 537,
+      "changed": [],
+      "references": {
+        "DELIVERY-RECEIPT.json": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/DELIVERY-RECEIPT.json",
+          "sha256": "20191f87ca782c03d98c65cce02f20479a8b2da358b15b10fafdf173ea86b8fa",
+          "bytes": 1571
+        },
+        "A147-ROOT-ATTEMPT-REVIEW.json": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/A147-ROOT-ATTEMPT-REVIEW.json",
+          "sha256": "2c7cdee8a554da2139d5ca78abe85086094e956f893b7b5614077083ba5576f4",
+          "bytes": 3220
+        },
+        "SOURCE-FREEZE.json": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/SOURCE-FREEZE.json",
+          "sha256": "d38c82687114b658c5d2cf1efe988bdfff93f494da0b56dfd6e95734752c4711",
+          "bytes": 199748
+        },
+        "evidence/postflight-protection.json": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/postflight-protection.json",
+          "sha256": "4b65be7c33c0d1a09499b1b9ca79046524c81a8997a82e90ae0b3dcb1cc8058a",
+          "bytes": 604
+        }
+      }
+    },
+    {
+      "package": "a224-a147-dom-readiness-20261019-0057",
+      "sourceFilesVerified": 540,
+      "changed": [],
+      "references": {
+        "DELIVERY-RECEIPT.json": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/DELIVERY-RECEIPT.json",
+          "sha256": "64105bb2815289a7ddcdee0abcf0126a19e59009240edf28ae73c76bb100579f",
+          "bytes": 1326
+        },
+        "A147-ROOT-ATTEMPT-REVIEW.json": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/A147-ROOT-ATTEMPT-REVIEW.json",
+          "sha256": "c359b229a537a4042a87140059194fa2e4861fc3970a91178f993c29f4ad473d",
+          "bytes": 3749
+        },
+        "SOURCE-FREEZE.json": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/SOURCE-FREEZE.json",
+          "sha256": "3232bf9d1a202ca742de5e45b037fc9bca2e8e4a69ec34c1be95d945c07de39c",
+          "bytes": 203875
+        },
+        "evidence/postflight-protection.json": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/postflight-protection.json",
+          "sha256": "c0b72a74c457598a56608c1f91706d614d21c447169e3b31149657f151548ab1",
+          "bytes": 604
+        }
+      }
+    }
+  ]
+}

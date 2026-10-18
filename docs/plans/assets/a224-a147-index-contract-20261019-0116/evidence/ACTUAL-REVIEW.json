@@ -1,0 +1,401 @@
+{
+  "schema": "A224_INDEPENDENT_ACTUAL_REVIEW_V1",
+  "createdAt": "2026-10-18T17:29:50.712221+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A147 new-tenant index contract r3",
+  "ordinal": 129,
+  "runId": "a14710190116",
+  "decision": "ACTUAL_BUSINESS_AUTHENTICATION_AND_RESOURCE_CLEANUP_ACCEPTED",
+  "businessAccepted": true,
+  "authenticationAccepted": true,
+  "cleanupAccepted": true,
+  "wholeOrdinalAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "acceptanceScope": "支持parent接纳ordinal129当前剩余实际范围：当前原生库存来源备份/恢复、完整fixture行与余额、actor/time。原历史迁移结果只保留既有验收，不作为本次新运行通过；27是阶段数，不是独立业务断言位置数。",
+  "execution": {
+    "command": [
+      "/opt/homebrew/bin/node",
+      "tools/a224-real-a147-r3/stage/scripts/migration-run.mjs",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/proposal/A147-PROPOSAL.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-APPROVAL.json"
+    ],
+    "startedAt": "2026-10-18T17:25:28.856504+00:00",
+    "finishedAt": "2026-10-18T17:26:26.054475+00:00",
+    "elapsedSeconds": 57.197971,
+    "exitCode": 0,
+    "actualRunCount": 1
+  },
+  "sourceBinding": {
+    "sourceFreezeSha256": "a743620b29df88ebb4de08f358316d0aebe178ec7a526c29fe58d5a1dc491063",
+    "frozenFilesRehashed": 543,
+    "inputPinsRehashed": 1047,
+    "allMatched": true,
+    "planSha256": "a087f7d9711109653707ab3576ce87ad1a461856527cc42a58ccb9d880339d8b",
+    "proposalSha256": "779ae095770661807e58963fa462177667b3b6de552e0e04ebc69917230c140f",
+    "approvalAndClaimBound": true,
+    "leafSha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2",
+    "codeReviewSha256": "2d276f1005008c45227f7622f4e679f844b6b779b6d9570ee80221bdd704eeb4"
+  },
+  "businessEvidence": {
+    "rawOk": true,
+    "leafOk": true,
+    "failure": null,
+    "stageFiles": 27,
+    "exactSequenceAndRawEquality": true,
+    "lastStage": "COMPLETE",
+    "digestBearingStages": 9,
+    "independentlyRecomputedCountShaPairs": 24,
+    "allStageFixturesMatched": true,
+    "snapshotRowsPerCopy": {
+      "trace": 3,
+      "header": 1,
+      "lines": 1,
+      "balance": 1
+    },
+    "fullBeforeBackupAfterByteEqual": true,
+    "trace11FieldProjectionMatchesFullRows": true,
+    "fixtureSemantics": "三个确定UUID的AUDIT(+7,after7)/REVERSE(-7,after0,关联首次AUDIT)/AUDIT(+7,after7)，EXACT、日期2026-07-14、来源单/行/单号、tenant/product/warehouse、occurred_at与amount均与固定fixture一致；header AUDITED、line数量7、balance现存/可用/预留7/7/0。",
+    "mutationEvidence": "CHECK_MUTATED_TRACE与CHECK_MUTATED_FULL五个摘要均为count0和SHA256(JSON.stringify([]))；原断言在恢复调用前要求四关系均空。DELETE阶段保存的是删除前完整backup摘要。",
+    "formalBackup": {
+      "id": "7ed321f3-7817-4617-9418-9cd553ebc440",
+      "backupName": "BK-A147-MIG-A14710190116-20261018172606",
+      "backupSchemaName": "bk_a147_mig_a14710190116_20261018172606",
+      "accountSetCode": "A147-MIG-A14710190116",
+      "accountSetName": "A147-MIG-A14710190116",
+      "attachmentPrefix": "account-sets/A147-MIG-A14710190116",
+      "tableCount": 92,
+      "rowCount": 32,
+      "createdAt": "2026-10-18 17:26:06",
+      "restoredAt": ""
+    },
+    "actorTime": {
+      "at": "2026-10-18T17:26:14.541559+00:00",
+      "actor": "6ef5a802-6813-475e-96ce-1e8445410713",
+      "backupId": "7ed321f3-7817-4617-9418-9cd553ebc440",
+      "tenantId": "56838186-d516-4053-a6f0-dcf6c28e2445",
+      "withinWindow": true
+    },
+    "actorMatchesSqlPinAndWithinExecutionWindow": true,
+    "executedFrozenChecks": "逐行复核leaf/support：完整当前SQL+Java迁移历史与发布checksum、Redis空、admin/角色/tenant授权前后不变、session身份、backup/restore完整200与ok、backup登记与92表、六追踪列、所有全行/11字段相等、恢复后原new-tenant索引定义计数4、exact posting恰1且非unique且无旧unique索引、metadata与actor时间窗口均为未捕获失败即中断的原断言；实际leaf.ok/COMPLETE证明路径完成。",
+    "historicalAssertionsRerun": 0,
+    "fullGate": 0
+  },
+  "authentication": {
+    "domReadyPhases": [
+      "INITIAL_READY",
+      "AFTER_BINDING",
+      "BEFORE_PASSWORD_FILL",
+      "AFTER_PASSWORD_FILL",
+      "BEFORE_SUBMIT"
+    ],
+    "codexNormalUiLoginCount": 1,
+    "humanLoginCount": 0,
+    "login": {
+      "kind": "AGENT_UI_LOGIN",
+      "operator": "codex",
+      "authenticationMethod": "normal-ui-password",
+      "receiptId": "codex-login-1",
+      "contextTrack": "context-1",
+      "contextKind": "API",
+      "loginKind": "initial-login",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionIdentity": {
+        "username": "admin",
+        "roleCode": "ADMIN",
+        "accountSetId": "56838186-d516-4053-a6f0-dcf6c28e2445",
+        "accountSetCode": "A147-MIG-A14710190116"
+      },
+      "actorUserId": "6ef5a802-6813-475e-96ce-1e8445410713",
+      "actorUserIdSource": "OWNER_SQL_PIN",
+      "userIdVerifiedBySession": false
+    },
+    "normalLogoutCount": 1,
+    "normalLogout": {
+      "kind": "NORMAL_LOGOUT",
+      "task": "A147",
+      "runId": "a14710190116",
+      "operator": "codex",
+      "receiptId": "a147-normal-logout-a14710190116",
+      "method": "POST",
+      "path": "/api/system/logout",
+      "status": 200,
+      "bodyFinished": true,
+      "authenticated": false,
+      "sessionStatus": 200
+    },
+    "strictClose": {
+      "started": true,
+      "settled": true,
+      "clientsClosed": true,
+      "frontendClosed": true,
+      "drained": true,
+      "cancelled": false,
+      "errors": [],
+      "normalLogoutVerified": true,
+      "logoutAttempted": true,
+      "logoutPending": false,
+      "logoutFailureCode": null,
+      "pending": 0,
+      "httpOutcome": {
+        "unknown": false,
+        "pending": false,
+        "reserved": false,
+        "backupAttempts": 1,
+        "restoreAttempts": 1
+      }
+    },
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "backupAttempts": 1,
+      "restoreAttempts": 1
+    },
+    "sqlOutcomeUnknown": false,
+    "httpOutcomeUnknown": false
+  },
+  "cleanup": {
+    "raw": {
+      "clientsClosed": true,
+      "retainData": false,
+      "cleanupComplete": true,
+      "errors": []
+    },
+    "native": {
+      "runId": "a14710190116",
+      "exactIds": {
+        "containers": [
+          "242a1b4f8aa3a61eaf09c5cdad72fe87c4591c61102b0ba2f8b8969197958aa6",
+          "5db8206d8bd685211d375dd58c442bad51a18c5a87c3a298dc80c1ba7e6ee694"
+        ],
+        "volumes": [
+          "a147-a14710190116-pg",
+          "a147-a14710190116-redis"
+        ],
+        "network": "f5afa2eb4d971adc8ce2ae645a37d4194b50954ad6dd6c6e7ed01a9c7d1fd967"
+      },
+      "postAbsent": true,
+      "baselinePreserved": true,
+      "privateFilesDeleted": true
+    },
+    "postflight": {
+      "createdAt": "2026-10-18T17:26:36.924111+00:00",
+      "phase": "postflight",
+      "sourceFilesVerified": 6343,
+      "sourceFilesChanged": [],
+      "originalHeadPreserved": true,
+      "originalStatusPreserved": true,
+      "containersBefore": {
+        "count": 8,
+        "preserved": true
+      },
+      "volumesBefore": {
+        "count": 11,
+        "preserved": true
+      },
+      "networksBefore": {
+        "count": 6,
+        "preserved": true
+      },
+      "fixedPortsFree": {
+        "54280": true,
+        "63280": true,
+        "18280": true,
+        "15280": true
+      },
+      "privateRunAbsent": true,
+      "inputPinsVerified": 1047,
+      "inputPinsChanged": [],
+      "pass": true
+    },
+    "reviewerResourceCommandsRun": false
+  },
+  "priorAttempts": [
+    {
+      "runId": "a14710190038",
+      "rawSha256": "5f725ef52c676e636143c7316d796943c71eebe312ac9667960d0dc88099cc5c",
+      "reviewSha256": "ca0e28da4423da6db84124d9fae83ef0d4cbb4de56601fce9a8ea1497084e38b",
+      "rawAndReviewUnchanged": true,
+      "businessAccepted": false,
+      "failure": {
+        "code": "AGENT_LOGIN_DOM_BINDING"
+      }
+    },
+    {
+      "runId": "a14710190057",
+      "rawSha256": "9e03b92783a1c5de77d33ada93d9748b2759bcd9a588ed004051c3693543a315",
+      "reviewSha256": "0c0849573506c43f73fec4b3566ef85bf10bf514089b58954f11a6ebdf4eeb91",
+      "rawAndReviewUnchanged": true,
+      "businessAccepted": false,
+      "failure": {
+        "code": "ERR_ASSERTION"
+      }
+    }
+  ],
+  "evidenceLimits": [
+    "27阶段只表示已到达/快照已持久化；接受结论同时依赖冻结的连续强断言路径、非空完整leaf结果和最终strictclose/cleanup，不能由阶段或HTTP200单独推出。",
+    "原始pg_indexes行、完整migration history、actor授权pin以及backup登记SQL行未各自公开持久化；其通过依据是已复核并SHA绑定的未吞异常断言执行完成。原new-tenant索引定义合同未改为按旧tenant固定名称。",
+    "备份API报告92表/32行；独立逐字比较的是本包owned fixture的trace3/header1/line1/balance1六行，不宣称独立逐行复核其余备份数据。",
+    "actor UUID来自OWNER_SQL_PIN，session仅核验admin/ADMIN/tenant且userIdVerifiedBySession=false。精确恢复时间窗口来自数据库withinWindow布尔；上下界未单独公开，但时间另独立位于实际进程起止之间。",
+    "native-cleanup公开精确PG/Redis两个CID、两卷和network；两个顺序backend的CID未在该回执单独公开，结束依据为冻结stop/cleanup路径加root现有8/11/6库存无漂移、四端口free与privateRunAbsent。reviewer没有重新查询资源。",
+    "r1与r2失败raw/review的SHA再次核对未变；本次成功不恢复r2缺失的失败frame，也不证明r1是DOM race。旧ledger不改写。",
+    "review只读公开文件和源码、重算摘要；未运行测试/接口/浏览器/真实资源，未读取秘密/privateRun/journal，未修改仓库。"
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/SOURCE-FREEZE.json",
+      "sha256": "a743620b29df88ebb4de08f358316d0aebe178ec7a526c29fe58d5a1dc491063"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/proposal/A147-PROPOSAL.json",
+      "sha256": "779ae095770661807e58963fa462177667b3b6de552e0e04ebc69917230c140f"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-APPROVAL.json",
+      "sha256": "bbb0025f821a1fcbde3b293f6793855a1c989b8852ee193899a2e5fbf1051194"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/claims/a147-a14710190116.json",
+      "sha256": "c450caf8b4f7cf68e9a38fc54562b644bb29e1c2845313d07b94e728ead98ae2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/CODE-REVIEW.json",
+      "sha256": "2d276f1005008c45227f7622f4e679f844b6b779b6d9570ee80221bdd704eeb4"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/actual-execution.json",
+      "sha256": "88e9adf3cdb6d8b421d390c0c80876b4a1a283863409501bccdab891e88ef25b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/postflight-protection.json",
+      "sha256": "7833065a3b079040228b1781e2ea4d9f80430b2d58439472541601bcbfc7aced"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/result.json",
+      "sha256": "a33efbf0d3fad18b244ad7780e42685b4d2eb1b114dd79bb0e443d59ede59b00"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/native-preflight.json",
+      "sha256": "b81631e6f03978ca8531e0e62347e8e46c027b95feb2adf55ea1823018d43ad2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/pg-readiness.json",
+      "sha256": "1dc94d24b1c31e6782e57da76ae06880c5f830d0402e49bbea5e3731f895f465"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/native-cleanup.json",
+      "sha256": "c8fe4767bcd262a52a7921e2949386974672da4fa8c806ed1ab3861f0df90023"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-01.json",
+      "sha256": "855917f6dc1433ceae583bbc2da0cabeb1b2befcb3c0dfb94d756ea8fef94814"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-02.json",
+      "sha256": "a7ee7db07826e92e1fbebf397a41fe90039b8df41b4321b66cc6e7e6822ef46b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-03.json",
+      "sha256": "0454d626ecf524de76de931459563cd51583564438ad954699a3ee4ab1444197"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-04.json",
+      "sha256": "430e753f93837ed92c2e2d7be123bc91d97f23ddc05c4cfd39add0f58d8988ea"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-05.json",
+      "sha256": "e4bbc2c85916350d61b17a08785ad246892d1df7b40b623556bcf8645eaaee9b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-06.json",
+      "sha256": "7a94c15d347aabeca37b87c42339634d4278fe16035fbb9cb82d40b947e1c2c6"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-07.json",
+      "sha256": "514a7b6fbfbe60fd8d2e6962cdb1ce284453d13cccc4d8116c07ab879c086a5c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-08.json",
+      "sha256": "3f5acc3f7c3fc2e280d2ce648a8f5d2ecdb5d735326ffb5dd5531ebe263201b5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-09.json",
+      "sha256": "0f664f03904b32b961cf04befe291a1b6b053684626b8654c2826e954817dd1d"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-10.json",
+      "sha256": "888efc58fa19b5f68fcf6e9d92bae7517710c9688576d2bc4b9b8407b5284c25"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-11.json",
+      "sha256": "b1d33219f02ef892d78fc95f5213d74add1c6ec1fc70cbe77ae33a384a30e338"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-12.json",
+      "sha256": "0a4b02784296b87cb182a40c830a8c41cf135318206848742ad66c2695596423"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-13.json",
+      "sha256": "b6c7587c14ad5fa452093d6152d69caa5ecde414e962a9233e2ca165b76df06d"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-14.json",
+      "sha256": "7fdc9f1760876f9c70549fa69e7b9b9cd82612c273f72167d8c5130a3e9a0db2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-15.json",
+      "sha256": "17958a275b65bcfc544166ad4c18153116f38b4a39a7297c5c7c77d5af10704e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-16.json",
+      "sha256": "f20173ff2513cfa7bce04ec9a022bcce6e299e422d2d28723ab8ebbd95105439"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-17.json",
+      "sha256": "a1b1460986c5009a1e81f0aa0e3333f87db6f27cd9c4d1f864068c708e50027c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-18.json",
+      "sha256": "5d662fbd490dd4ac35e7a560f27d01c0ee2ef3760ae55d1595cdf1154c1fb2a4"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-19.json",
+      "sha256": "03be16e7480c285b58be9184631e679f64ba39bbf182f1c2228c2e486446e45b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-20.json",
+      "sha256": "6932d994faca27f248a7de2bafd384962188fc0cba3a9143c36a2e0600f50661"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-21.json",
+      "sha256": "27d0bb017ecf5b763fc1c1cbdeeab4e9113bca6b7c925f4c2a85c96be9162dac"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-22.json",
+      "sha256": "6fce04e19abdf16688efa1d4c24257493f62359f89860ca2576ed2c14b34a4fa"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-23.json",
+      "sha256": "beed08eb5183c60fe729c8a461d0616ab4354de68a867efb2b29c3e68821633b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-24.json",
+      "sha256": "11158d062d92477769d7c865485f6af0edf5821ef97f253a2d2b0071a193106a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-25.json",
+      "sha256": "13246a8fb9fab93babc220516327337095efe8604ccc95545d35d6e91ea1d08a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-26.json",
+      "sha256": "72647f6472aac0083ec165741d45327eeb7119be98476848038141597a321299"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/business-stage-27.json",
+      "sha256": "9d99ae2d3746e7cbbd4790dc5f0bb4234d0b076d548b6c2409f4d277d00dcef3"
+    }
+  ]
+}
