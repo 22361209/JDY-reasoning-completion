@@ -1,0 +1,120 @@
+{
+  "schema": "A224_INDEPENDENT_CODE_REVIEW_V1",
+  "createdAt": "2026-10-18T17:06:13.006147+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A147 DOM readiness r2",
+  "ordinal": 129,
+  "runId": "a14710190057",
+  "decision": "CODE_REVIEW_ACCEPTED_FOR_ONE_APPROVED_ACTUAL_RUN",
+  "codeReviewPassed": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "sourceBinding": {
+    "baseCommit": "0cdccb31",
+    "frozenFiles": 540,
+    "freezeSha256": "3232bf9d1a202ca742de5e45b037fc9bca2e8e4a69ec34c1be95d945c07de39c",
+    "allFrozenHashesSizesCanonicalPathsAndFileListingVerified": true,
+    "inputPins": 1046,
+    "currentSourcePins": 534,
+    "externalPins": 512,
+    "allInputPinsIndependentlyVerified": true,
+    "planSha256": "f88468323bd76f46396c26ac94bca56f6a5586d090baeacc9257675afa32036f",
+    "canonicalPlanHashVerified": true,
+    "proposalSha256": "b551d187f42be354f826b2c311cb4796aa49226c24a76bbf5efe28352dbf221b",
+    "keySources": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "f8a2cf825f1a6040569e96f74a5fcecbafd16f7f9532f0db46cbe221eff436bc"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/login-dom-contract.mjs",
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-manual-provider.mjs",
+        "sha256": "539d5f888087fa3fd019d2a04e48ab2f83be0e864cdbdb8745491749aebe953c"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/migration-run.mjs",
+        "sha256": "46ddffe46636474e8c40a71b5b80b386e5d26b2fbbf5e0813d5c684ce862ab40"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/build-proposal.mjs",
+        "sha256": "4af8b30279997f1538b9f7036250dd748fab28842bcdb55040d6c94ad733746a"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/tests/dom-readiness.test.mjs",
+        "sha256": "b1b8ca4a697dfe4b1a4cfea6216f0026359b0c72b095e3ce9d77dc976f24c9e6"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/tests/r2-binding.test.mjs",
+        "sha256": "378396e9ec231fd2ffebf16a187fd7ddb183f3898ad4ed72b0eeb8bd3c14fb63"
+      }
+    ]
+  },
+  "verifiedDelta": [
+    "inspectLoginDom 保留旧唯一控件/单form/归属可见启用/控件类型/exact enabled tenant option/绑定值全部谓词。只有 INITIAL_READY 可以在原 absolute deadline 内50ms轮询；永久失败有界拒绝。",
+    "首次等待与其 ready 回执在任何私有文件操作前完成。AFTER_BINDING、BEFORE_PASSWORD_FILL、AFTER_PASSWORD_FILL、BEFORE_SUBMIT 均单次检查；失败不补填、不重新选择账套、不重发登录或API。",
+    "诊断仅包含固定phase/status/code、允许的reason/detail及6个布尔。detail仅固定控件/谓词枚举；不输出字段值、DOM文本/HTML、选项列表、password.value、storage、cookie、token、请求或响应体。",
+    "provider仅增加 onPublicReceipt:emit。ready回调在后续动作前等待，reject或1s未完成导致安全失败；terminal refusal回调失败也不能变为成功。新增catch设置cancelled并清零，迟到的work经active()无法继续秘密操作。",
+    "pinnedPlan、active/step与完整私有文件校验块和r1字节相同；owner/输入/page/deadline/abort复核、O_NOFOLLOW/权限/inode/元数据文件身份验证、buffer清零、单次submit.click保持。",
+    "entry仅改变输出目录，builder仅固定新runId；provider除诊断回调接线外相同。原业务leaf、native共享模块、正常注销单次promise、HTTP未知保留、strict close及原38合同源码保持。新增DOM模块包含在完整stage/runtime pins。"
+  ],
+  "offlineEvidence": {
+    "newDistinctPassingContracts": 15,
+    "domReadiness": 12,
+    "r2Binding": 3,
+    "allFirstAttemptPassed": true,
+    "old38Repeated": false,
+    "businessPassInferred": false,
+    "coverage": "真实helper和DOM函数+合成DOM/文件边界；原29组谓词分别bound=false/true对照，初始未就绪/永久缺失/截止时间/取消、填前后漂移、回调拒绝与未完成、单次登录和新pins接线。"
+  },
+  "priorFailure": {
+    "runId": "a14710190038",
+    "accepted": false,
+    "failureCode": "AGENT_LOGIN_DOM_BINDING",
+    "rootCause": "UNDETERMINED",
+    "raceProven": false,
+    "unchanged": true,
+    "reviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/ACTUAL-REVIEW.json",
+    "reviewSha256": "ca0e28da4423da6db84124d9fae83ef0d4cbb4de56601fce9a8ea1497084e38b"
+  },
+  "limits": [
+    "代码准入不代表上次根因已定位或新真实登录必然成功；静态诊断未证明race，永久空选项或其他不满足仍应失败，不得放宽DOM守卫。",
+    "只有精确批准的本run一次真实执行及独立实际review才能接纳ordinal129；A224目前3/14。原失败不改写，原V104/历史分支不重跑。",
+    "本review只读源码、公开证据并校验hash，没有运行测试、接口、浏览器或资源，没有读取秘密或修改仓库；仅写此回执。"
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/SOURCE-FREEZE.json",
+      "sha256": "3232bf9d1a202ca742de5e45b037fc9bca2e8e4a69ec34c1be95d945c07de39c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/proposal/A147-PROPOSAL.json",
+      "sha256": "b551d187f42be354f826b2c311cb4796aa49226c24a76bbf5efe28352dbf221b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/dom-readiness-first.tap",
+      "sha256": "a72c377743b373d54276d9ec1e5ce8738b90c18abc665af1e66217efb75b692a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/r2-binding-attempt1.json",
+      "sha256": "7b2448704fb7d01a26a131bbe3d8ddeb302fcaa48127e749c67ff5a36e7554c1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/r2-binding-attempt1.stdout.txt",
+      "sha256": "4b54bd8e24c8c87fe4fa97b5db25248385782dcd72b32f8c08c65ccb25cd2d41"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/prior-dom-contract-diagnosis.json",
+      "sha256": "372dd817024bf07af164e1f33107b34c6b4af94b6da308a28d7d977822690eab"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/prior-failure-preserved.json",
+      "sha256": "c8a4f688a65d75ee144774692bbd87f634058ffe207df76ee4e13b744fef4447"
+    }
+  ]
+}

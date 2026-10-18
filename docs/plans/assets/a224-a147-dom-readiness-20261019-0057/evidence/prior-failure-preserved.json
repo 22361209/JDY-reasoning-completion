@@ -1,0 +1,9 @@
+{
+  "previousSourceFreeze": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/SOURCE-FREEZE.json",
+  "previousSourceFreezeSha256": "d38c82687114b658c5d2cf1efe988bdfff93f494da0b56dfd6e95734752c4711",
+  "filesVerifiedUnchanged": 537,
+  "previousRawResultSha256": "5f725ef52c676e636143c7316d796943c71eebe312ac9667960d0dc88099cc5c",
+  "previousPostflight": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/postflight-protection.json",
+  "previousCleanupComplete": true,
+  "newRunReason": "Previous single run failed before submit and has already cleaned its exact resources. Fresh run will follow an independently frozen and reviewed tool change; old claim/evidence stay unchanged."
+}

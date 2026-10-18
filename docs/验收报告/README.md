@@ -1,6 +1,6 @@
 ---
-reportCount: 317
-reportFileListSha256: 94f7d4a7d2278a85fea59ddbf95d0221a0a83ee0f1a9c38b0528779d9b820402
+reportCount: 318
+reportFileListSha256: 7926aae7131e72678318bdf3592cd8cb18ac38b5e256317f54023c3037c5024d
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 94f7d4a7d2278a85fea59ddbf95d0221a0a83ee0f1a9c38b0528779d9b
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A147登录修复与第二次真实验收检查点](验收报告-A224-A147登录修复与第二次真实验收检查点-20261019.md)：认证与清理接受，业务ERR_ASSERTION未接纳，A224仍3/14。
 
 - [A224 A147首次真实验收失败检查点](验收报告-A224-A147首次真实验收失败检查点-20261019.md)：登录DOM绑定失败、业务未接纳，资源清理通过，A224仍3/14。
 

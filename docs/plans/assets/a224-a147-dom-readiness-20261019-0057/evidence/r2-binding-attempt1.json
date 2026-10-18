@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "command": [
+    "node",
+    "--test",
+    "tools/a224-real-a147-r2/tests/r2-binding.test.mjs"
+  ],
+  "cwd": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "startedAt": "2026-10-18T17:04:39.775849+00:00",
+  "finishedAt": "2026-10-18T17:04:40.724744+00:00",
+  "elapsedSeconds": 0.949,
+  "exitCode": 0,
+  "scope": "Three new read-only r2 binding contracts; no old38 gate, admission, resource or private credential execution",
+  "testSha256": "378396e9ec231fd2ffebf16a187fd7ddb183f3898ad4ed72b0eeb8bd3c14fb63"
+}

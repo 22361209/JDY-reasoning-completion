@@ -1,0 +1,113 @@
+{
+  "docker": {
+    "socket": "unix:///Users/linzhenyue/.docker/run/docker.sock",
+    "daemonId": "1bce7378-0b88-44f3-b830-75868814963a"
+  },
+  "toolPath": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+  "pg": {
+    "user": "jdy",
+    "database": "postgres",
+    "hostPort": 54280,
+    "jdbcUrl": "jdbc:postgresql://a141-a14120261013-pg:5432/postgres"
+  },
+  "redis": {
+    "host": "a141-a14120261013-redis",
+    "port": 6379,
+    "exactKeys": []
+  },
+  "containers": [
+    {
+      "role": "pg",
+      "name": "a141-a14120261013-pg",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "ports": [
+        {
+          "host": "127.0.0.1",
+          "port": 54280,
+          "containerPort": 5432
+        }
+      ],
+      "mounts": [
+        {
+          "volume": "a141-a14120261013-pg",
+          "target": "/var/lib/postgresql/data"
+        }
+      ],
+      "initialEnvNames": [
+        "POSTGRES_USER",
+        "POSTGRES_PASSWORD",
+        "POSTGRES_DB"
+      ],
+      "args": []
+    },
+    {
+      "role": "redis",
+      "name": "a141-a14120261013-redis",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "ports": [
+        {
+          "host": "127.0.0.1",
+          "port": 63280,
+          "containerPort": 6379
+        }
+      ],
+      "mounts": [
+        {
+          "volume": "a141-a14120261013-redis",
+          "target": "/data"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "volumes": [
+    {
+      "name": "a141-a14120261013-pg"
+    },
+    {
+      "name": "a141-a14120261013-redis"
+    }
+  ],
+  "network": {
+    "name": "a141-a14120261013-network"
+  },
+  "backend": {
+    "port": 18280,
+    "jdk21": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+    "jar": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+    "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "sourceIsolated": true,
+    "noFormalWrites": true,
+    "jreImage": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+    "hostUid": 501,
+    "controlPath": "/private/tmp/a141-a14120261013/control",
+    "tmpPath": "/private/tmp/a141-a14120261013/tmp",
+    "phaseConfigs": {
+      "upgrade-current": {
+        "database": "jdy_a141_mig_a14120261013",
+        "port": 18280,
+        "configPath": "/private/tmp/a141-a14120261013/upgrade-current/backend.properties",
+        "expectedProperties": "jdy.dev-auth.enabled=false\njdy.inventory.test-adjustment-api.enabled=false\njdy.security.dev-open-api=false\njdy.security.password-reset.account-cooldown=15m\njdy.security.password-reset.account-max-attempts=1\njdy.security.password-reset.cleanup-batch-size=500\njdy.security.password-reset.cleanup-fixed-delay-ms=3600000\njdy.security.password-reset.cleanup-initial-delay-ms=3600000\njdy.security.password-reset.global-max-attempts=100\njdy.security.password-reset.global-window=1m\njdy.security.password-reset.history-retention=90d\njdy.security.password-reset.max-pending=50\njdy.security.password-reset.pending-expiry=72h\njdy.security.password-reset.redis-connect-timeout=200ms\njdy.security.password-reset.redis-host=a141-a14120261013-redis\njdy.security.password-reset.redis-key-prefix=jdy:a141:{a14120261013-reset}\njdy.security.password-reset.redis-port=6379\njdy.security.password-reset.redis-read-timeout=200ms\njdy.security.password-reset.source-max-attempts=10\njdy.security.password-reset.source-window=10m\nmybatis.configuration.map-underscore-to-camel-case=true\nserver.address=0.0.0.0\nserver.port=8080\nserver.servlet.session.timeout=30m\nspring.data.redis.database=0\nspring.data.redis.host=a141-a14120261013-redis\nspring.data.redis.port=6379\nspring.datasource.hikari.maximum-pool-size=10\nspring.datasource.hikari.minimum-idle=0\nspring.datasource.hikari.pool-name=platform\nspring.datasource.password=@@A141_DB_PASSWORD@@\nspring.datasource.url=jdbc:postgresql://host.docker.internal:54280/jdy_a141_mig_a14120261013\nspring.datasource.username=jdy\nspring.flyway.enabled=true\nspring.flyway.locations=classpath:db/migration\nspring.profiles.active=local\nspring.session.redis.namespace=jdy:a141:a14120261013:session\nspring.session.store-type=redis\n",
+        "sha256": "613425b43acf63aa8e40ee4e404002a4b43db81ce50e24867730b3ff471bcd94"
+      }
+    },
+    "controlDirectory": {
+      "path": "/private/tmp/a141-a14120261013/control",
+      "realpath": "/private/tmp/a141-a14120261013/control",
+      "files": [],
+      "noFence": true
+    }
+  },
+  "historicalMaven": "/Users/linzhenyue/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f/bin/mvn",
+  "images": {
+    "pg": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+    "redis": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+    "jre": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5"
+  },
+  "ports": {
+    "pg": 54280,
+    "redis": 63280,
+    "backend": 18280,
+    "frontend": 15280
+  }
+}

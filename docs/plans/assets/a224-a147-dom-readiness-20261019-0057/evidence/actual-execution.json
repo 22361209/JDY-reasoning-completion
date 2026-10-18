@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/opt/homebrew/bin/node",
+    "tools/a224-real-a147-r2/stage/scripts/migration-run.mjs",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/proposal/A147-PROPOSAL.json",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/A147-APPROVAL.json"
+  ],
+  "startedAt": "2026-10-18T17:06:37.693214+00:00",
+  "finishedAt": "2026-10-18T17:07:32.535448+00:00",
+  "elapsedSeconds": 54.842234,
+  "exitCode": 1,
+  "actualRunCount": 1
+}

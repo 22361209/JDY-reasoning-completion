@@ -1,0 +1,741 @@
+{
+  "schemaVersion": 1,
+  "status": "READ_ONLY_FUTURE_AUTH_WIRING_PREPARATION_NOT_ACTIVATED",
+  "checkedAt": "2026-10-18T17:10:59.785812+00:00",
+  "scope": {
+    "ordinals": [
+      93,
+      112
+    ],
+    "currentOnlyActivePackage": "A224 A147 DOM readiness r2",
+    "outputOnly": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/next-a105-a136-auth-readiness.json",
+    "sourceIndex": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+    "authorizationContext": "User authorized Codex normal UI login/password operation and enumerated original sensitive scope. Rebind truthful Codex grant and exact scope in each future package; do not fabricate HUMAN READY, export tokens or mechanically ask again solely due old human-only fields.",
+    "performed": {
+      "sourceReads": true,
+      "tests": 0,
+      "resourceQueries": 0,
+      "processStarts": 0,
+      "applicationRequests": 0,
+      "browserActions": 0,
+      "secretReads": 0,
+      "repoWrites": 0,
+      "oldToolWrites": 0,
+      "evidenceWrites": 1
+    }
+  },
+  "summary": [
+    "A105: one owned ADMIN successful login, one browser/context, three additional password-bearing submissions (wrong VOID401, normal product VOID200, downstream-blocked VOID409), then one normal logout. Same live native context is intended for all original checks.",
+    "A136: ten successful logins plus one intentionally wrong login401; three browser lifetimes, eleven contexts, peak four; four sensitive original forms. Login reduction would remove original rename/session-invalidation or backend-restart semantics.",
+    "A136 currently has only bootstrap logout and pre-rename renewal logout; phase closeClients just closes contexts. Seven still-valid phase handles need verified normal logout under new close contract. One successful pre-change WAREHOUSE session is intentionally invalidated by own password change and must be recorded as invalidated closure, not claimed as normal logout.",
+    "A105 existing request/recovery unknown is sticky and guards restoration/native cleanup. A136 ordinary requests expose uncertain IDs and batch failure retains resources, but sensitive-form/logout paths need explicit sticky outcomes available before first phase close and first fixture/substrate cleanup."
+  ],
+  "sharedEntry": {
+    "entry": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+    "cli": [
+      "node",
+      "assembled-entry.mjs",
+      "--execute-approved-once",
+      "PROPOSAL_PATH",
+      "APPROVAL_FILE",
+      "READY_PATH"
+    ],
+    "dispatch": {
+      "A105": "runAssembledCandidate L39-43 -> createA105NativeDriver.run -> adapter.runPrepared -> isolated VM original runPreparedA105; finally driver.cleanup",
+      "A136": "runAssembledCandidate L45-61 -> runtime/proxy/bootstrap backend -> provisionAssemblyActors -> stop bootstrap -> createA136ManualProvider -> createA136NativeAdapter.run -> runA136CurrentBatch -> original clauses -> phase close/drain/exact stop -> full CAS fixture cleanup -> outer substrate cleanup"
+    },
+    "oldHumanGate": "admitAssemblyProposal checks old automaticPasswordLogin=false/passwordSubmissionByTool=false and fresh userProvided READY (120 seconds). Replace in new exact package with current Codex authority and explicit successful/sensitive counters, never manufacture an old ready record.",
+    "onHumanReadyLimit": "executeAssemblyFuture onHumanReady L78 is a single metadata notification before native driver entry; it is not a live page/DOM/password submission hook and cannot perform any login by itself.",
+    "runtimeHook": "createManualBrowserRuntime login L125-135 arms exact POST login response, then awaits onLoginWaitReady({page,username,expectedRole,accountSetCode,waitMs,waitStartedAt,waitDeadlineAt}), verifies complete200 plus public session and emits safe receipt. Every runtime constructor must receive a scoped helper and receipt sink.",
+    "newProposalBindings": [
+      "Fresh run/claim/output and current source pins without rewriting frozen old packages.",
+      "Preserve old ports and exact task budget until independently reviewed scope change.",
+      "Bind all new helper/private credential selector/form helper imports and accepted native/frontend/runtime closure.",
+      "A105 actual Node process additionally needs --experimental-vm-modules: loadLeaf explicitly requires vm.SourceTextModule.",
+      "Archive first body outcome, pending/unknown and closeOutcome before cleanup; cleanup success cannot replace original failed or unknown business result."
+    ]
+  },
+  "privateCredentialSchema": {
+    "file": "<runDir>/private/login-credentials.json",
+    "mode": "0600 single-link owned canonical file, original initializer source only was read",
+    "shape": {
+      "accountSet": "BLD-TEST",
+      "actors": "array of {role,username,initialPassword}; A136 also a separate WAREHOUSE_ORIGINAL_CHANGE record with newPassword and wrongLoginRule"
+    },
+    "A105": {
+      "roleLabel": "admin",
+      "username": "r_a105_<32hex runId>",
+      "roleCode": "ADMIN",
+      "accountSet": "BLD-TEST",
+      "privateHashFile": "<runDir>/private/a105-initial-hash.json",
+      "hashUse": "Owner bootstrap SQL only; login helper must use initial password row, not hash/session/token."
+    },
+    "A136": {
+      "roleLabels": [
+        "ADMIN",
+        "WAREHOUSE",
+        "FINANCE",
+        "TENANT_ADMIN",
+        "TENANT_USER"
+      ],
+      "usernames": "r_a136_<roleLabel.toLowerCase()>_<32hex runId>",
+      "roleCodes": {
+        "ADMIN": "ADMIN",
+        "WAREHOUSE": "WAREHOUSE",
+        "FINANCE": "FINANCE",
+        "TENANT_ADMIN": "ADMIN",
+        "TENANT_USER": "WAREHOUSE"
+      },
+      "accountSets": {
+        "ADMIN": "BLD-TEST",
+        "WAREHOUSE": "BLD-TEST",
+        "FINANCE": "BLD-TEST",
+        "TENANT_ADMIN": "A136-<RUNID uppercase>",
+        "TENANT_USER": "A136-<RUNID uppercase>"
+      },
+      "newPasswordLabel": "WAREHOUSE_ORIGINAL_CHANGE.newPassword",
+      "privateScannerFile": "<runDir>/private/original-three-test-values.json",
+      "scannerOrder": [
+        "WAREHOUSE.initialPassword",
+        "WAREHOUSE_ORIGINAL_CHANGE.newPassword",
+        "TENANT_USER.initialPassword"
+      ],
+      "selectorRequirement": "Match task/run, exact actor username/id owner pin, role label and account set. ADMIN/TENANT_ADMIN and WAREHOUSE/TENANT_USER share roleCode; roleCode-only credential lookup is ambiguous. Top-level accountSet is BLD-TEST even for tenant actors, so use live exact actor binding, not that field for every login.",
+      "passwordTransition": "Original password before verified own-change200; new value only after exact generation+1 SQL proof. Keep file immutable; no guessing old/new password or retry after unknown change."
+    }
+  },
+  "A105": {
+    "ordinal": 93,
+    "oldProposal": {
+      "runId": "c105c105c105c105c105c105c105c105",
+      "runDir": "/private/tmp/a224-a105-c105c105c105c105c105c105c105c105",
+      "ports": {
+        "pg": 54275,
+        "redis": 63275,
+        "backend": 18275,
+        "frontend": 15275
+      },
+      "manualOriginalClauses": [
+        "wrong-void-api-401",
+        "downstream-void-api-409"
+      ],
+      "budget": {
+        "pgContainers": 1,
+        "redisContainers": 1,
+        "volumes": 2,
+        "networks": 1,
+        "frontendProxy": 1,
+        "backendContainers": 1,
+        "backendPeak": 1,
+        "fixtureUsers": 1,
+        "migrationSeedUsers": 3,
+        "browserLaunches": 1,
+        "browserPeak": 1,
+        "browserContexts": 1,
+        "contextPeak": 1,
+        "humanSuccessfulLogins": 1,
+        "humanAdditionalSensitiveSubmissions": 3,
+        "a119OwnedOldSalesOrders": 0,
+        "a119OwnedOldSalesOrderLines": 0,
+        "a119OrderCleanup": null,
+        "a119NumberingSequenceRewind": false,
+        "initialCredentialGeneration": true,
+        "automaticPasswordLogin": false,
+        "passwordSubmissionByTool": false,
+        "formalWrites": false,
+        "fullRegressionRuns": 0,
+        "commits": 0,
+        "automaticReruns": 0,
+        "temporaryRequestFenceCapability": {
+          "activeProfile": "local",
+          "inventoryTestAdjustmentEnabled": true,
+          "allowedAccountSetCodes": [
+            "BLD-TEST"
+          ],
+          "inventoryAdjustmentRequests": "original-A105-only"
+        }
+      }
+    },
+    "loginBudget": {
+      "successfulNormalUi": 1,
+      "additionalSensitiveSubmissions": 3,
+      "normalLogoutExpected": 1,
+      "browsers": 1,
+      "contexts": 1,
+      "peakContexts": 1,
+      "fixtureUsers": 1,
+      "migrationSeedUsers": 3
+    },
+    "callbacks": [
+      {
+        "stage": "login",
+        "source": "a105Driver L79-82; a105Leaf L450; manualRuntime L141-147",
+        "call": "createManualApiSessions.open(admin,{roleCode:ADMIN},BLD-TEST) -> continuation.boundPage -> native boundPage(role-only) -> native login -> onLoginWaitReady",
+        "requiredWiring": "Add strict owned agent login helper and safe receipt sink at driver runtime construction; preserve beforeContextUse:adapter.attachContext before any login request."
+      },
+      {
+        "stage": "negative401 and409",
+        "source": "a105Driver L47-55; originalForm L17-25; a105Leaf L312,L322",
+        "call": "manual.voidNegative(page,salesOrder,billNo,status) -> showOriginalManualForm(spec) -> runtime.observeHumanRequest({onArmed}) -> fixed same-origin page",
+        "requiredWiring": "Add exact actor+owned document+assertion-ID submission callback after observer armed and page.goto DOM ready. Bind one input[name=password] and one trusted native submit; no arbitrary path/body/header."
+      },
+      {
+        "stage": "normal200 product VOID",
+        "source": "a105Driver L45; a105Void L2-8; a105Leaf L314-318",
+        "call": "open exact owned sales order in real UI -> waitForA105HumanVoid arms exact POST response -> clicks void-document -> waits response",
+        "requiredWiring": "Insert scoped callback after void-document opens product dialog and before awaiting response. Verify lifecycle-action-dialog, void-username, void-password, exact bill number; fill own actor and correct password then native confirm once. Final confirm locator/reason controls must be checked in frozen rendered frontend at implementation; current helper exposes no callback."
+      }
+    ],
+    "sensitiveOperations": [
+      {
+        "id": "wrong-void-api-401",
+        "path": "POST /api/document-lifecycle/salesOrder/<owned voidNo>/void",
+        "credential": "Determinate incorrect value derived from owned initial password; fixed original form does NOT append -wrong for VOID (only A136 wrong-login form does).",
+        "expected": 401,
+        "bodyContract": "Fixed form supplies exact username and reason A105 original manual negative; no alternate endpoint or unauthenticated request."
+      },
+      {
+        "id": "normal-product-void",
+        "path": "POST /api/document-lifecycle/salesOrder/<same owned voidNo>/void",
+        "credential": "Owned correct initial password with exact owned actor username",
+        "expected": 200,
+        "semantic": "Use product dangerous-operation dialog; complete response data.status=VOID and independent GET stored order status=VOID."
+      },
+      {
+        "id": "downstream-void-api-409",
+        "path": "POST /api/document-lifecycle/salesOrder/<owned downstreamNo>/void",
+        "credential": "Owned correct initial password",
+        "expected": 409,
+        "semantic": "Actual audited downstream document remains; fixed manual original form is required because product UI is disabled. Do not bypass UI disabled state to call generic API or substitute wrong password401."
+      }
+    ],
+    "contextReuse": "Keep one native ADMIN context/page/opaque handle through API lifecycle, both fixed negative forms, real product VOID, UI locks/cancel/batch checks and final logout. No re-login or token copy. Return from fixed form via page.goto frontend as original driver does.",
+    "mustPreserve": [
+      "Original UI visibility/cancel test at leaf L360-367 opens the danger dialog and masks password controls in its screenshot; it is not an extra password submission.",
+      "Two original negative assertion IDs must remain in manualOriginalClauses and admitted approval.",
+      "Exact observer must be armed before submitting; attachContext mutation routing must retain durable SQL before-snapshot and body completion/identity/after-snapshot receipts.",
+      "Sensitive login/VOID bodies never enter postData or request JSON inspection. Normal nonsecret lifecycle behavior, audit, inventory delta and document ownership remain unchanged.",
+      "Original fixed-form GET is same-origin, trusted submit, one busy attempt and disabled-after-terminal; never script event dispatch or direct HTTP password API."
+    ],
+    "cleanupPropagation": [
+      "A105 owner L108-139 has sticky unknown, active count, pending browser jobs; sensitive browser mutation is journaled before route.continue. Body incomplete/requestfailed/scope failure sets unknown and later requests/drain refuse.",
+      "Leaf wraps login and three VOID operations in createA105OwnedRecovery.recordPublicBoundary. Callback throw/body failure sets recovery unknown. closeAll returns errors; recovery.cleanup requires clientsClosed AND errors0 AND pending0 AND !unknown before CLOSE_AND_DRAIN fence and one SQL commit.",
+      "Restoration gate requires all intent receipts complete, exact full-row before/after, COMMIT protecting105 tables, numbering preserved, commitAttempts1 and postverification. Driver cleanup checks request unknown/active and restore/native/backend state before stopping/removing resources.",
+      "Add per-handle sticky normal-logout receipt only after native200/full-body/anonymous session/context closure; keep captureAPI wrapping so logout tail receipt enters original CAS registry. Do not bypass adapter with an independent duplicate logout.",
+      "Normal close must be singleflight/prelocked, archive errors/pending/cancel/outcome even on throw. Unchanged contextsClosed or later backend cleanup must never clear body/helper unknown or turn failed business result into pass.",
+      "driver.cleanup can throw before backend/frontend closure; future entry should independently preserve close outcomes and exact safe shutdown attempts while retaining uncertain data. Do not weaken existing restore gate to force deletion."
+    ]
+  },
+  "A136": {
+    "ordinal": 112,
+    "oldProposal": {
+      "runId": "c136c136c136c136c136c136c136c136",
+      "runDir": "/private/tmp/a224-a136-c136c136c136c136c136c136c136c136",
+      "ports": {
+        "pg": 54277,
+        "redis": 63277,
+        "backend": 18277,
+        "frontend": 15277
+      },
+      "originalClauses": true,
+      "budget": {
+        "pgContainers": 1,
+        "redisContainers": 1,
+        "volumes": 2,
+        "networks": 1,
+        "frontendProxy": 1,
+        "backendContainers": 3,
+        "backendPeak": 1,
+        "fixtureUsers": 5,
+        "migrationSeedUsers": 3,
+        "browserLaunches": 3,
+        "browserPeak": 1,
+        "browserContexts": 11,
+        "contextPeak": 4,
+        "humanSuccessfulLogins": 10,
+        "humanAdditionalSensitiveSubmissions": 4,
+        "a119OwnedOldSalesOrders": 0,
+        "a119OwnedOldSalesOrderLines": 0,
+        "a119OrderCleanup": null,
+        "a119NumberingSequenceRewind": false,
+        "initialCredentialGeneration": true,
+        "automaticPasswordLogin": false,
+        "passwordSubmissionByTool": false,
+        "formalWrites": false,
+        "fullRegressionRuns": 0,
+        "commits": 0,
+        "automaticReruns": 0,
+        "temporaryRequestFenceCapability": {
+          "activeProfile": "local",
+          "inventoryTestAdjustmentEnabled": true,
+          "allowedAccountSetCodes": [
+            "BLD-TEST"
+          ],
+          "inventoryAdjustmentRequests": 0
+        }
+      }
+    },
+    "loginBudget": {
+      "successfulNormalUi": 10,
+      "intentionallyFailedLogin": 1,
+      "additionalSensitiveSubmissions": 4,
+      "browsers": 3,
+      "contexts": 11,
+      "peakContexts": 4,
+      "fixtureUsers": 5,
+      "migrationSeedUsers": 3,
+      "normalLogoutEligible": 9,
+      "explicitNormalLogoutPresent": 2,
+      "missingNormalPhaseLogouts": 7,
+      "passwordChangeInvalidatedSessionClosures": 1,
+      "anonymousFailedLoginContextClosures": 1
+    },
+    "loginSequence": [
+      {
+        "phase": "bootstrap",
+        "role": "ADMIN",
+        "count": 1,
+        "credential": "ADMIN initial",
+        "context": "API",
+        "purpose": "Create exact owned second account set; same owner then normal logout and context/fence closure."
+      },
+      {
+        "phase": "actor-write",
+        "roles": [
+          "WAREHOUSE",
+          "TENANT_USER",
+          "ADMIN"
+        ],
+        "count": 3,
+        "credential": "Each own initial",
+        "context": "API",
+        "purpose": "Original lifecycle writes, renamed actor and old login snapshot."
+      },
+      {
+        "phase": "actor-write/afterRename",
+        "role": "WAREHOUSE",
+        "count": 1,
+        "credential": "WAREHOUSE initial",
+        "context": "new API",
+        "purpose": "Explicit logout old handle then new normal login proves two USER login records retain old/new display names."
+      },
+      {
+        "phase": "actor-write/afterOwnChange",
+        "role": "WAREHOUSE",
+        "count": 1,
+        "credential": "WAREHOUSE_ORIGINAL_CHANGE new",
+        "context": "new API",
+        "purpose": "After own change200, exact generation+1 invalidates prior session; close invalidated handle, no fake logout, then login with new password."
+      },
+      {
+        "phase": "restart-read",
+        "roles": [
+          "WAREHOUSE",
+          "FINANCE",
+          "ADMIN",
+          "TENANT_ADMIN"
+        ],
+        "count": 4,
+        "credential": "WAREHOUSE new; others own initial",
+        "context": [
+          "API",
+          "API",
+          "API",
+          "UI"
+        ],
+        "purpose": "Fresh contexts after real backend restart; role/scope list/CSV/details and owned tenant backup/restore."
+      }
+    ],
+    "callbacks": [
+      {
+        "stage": "bootstrap login",
+        "source": "initializer L93-99",
+        "requiredWiring": "Separate runtime inside provisionAssemblyActors must receive Codex login helper and public receipt sink. It is not provider.beginPhase. Freeze actor ADMIN/Bld and current native backend before login; preserve exact tenant create and one normal logout."
+      },
+      {
+        "stage": "phase login",
+        "source": "a136Provider L8-14,L24-25",
+        "requiredWiring": "Construct helper on beginPhase native runtime. session opens exact role/accountSet and calls runtime.login. Route credential version by explicit original-clause state, actor identity, phase and generation; renew warehouse is an expected new attempt, never an automatic retry."
+      },
+      {
+        "stage": "sensitive original forms",
+        "source": "a136Provider L15-23; originalForm L6-12,L17-25",
+        "requiredWiring": "Use exact spec.id/method/path/status/username callback after observer arms and same-origin page DOM ready. Preserve authenticated WAREHOUSE context for three change/reset forms; distinct anonymous context only for wrong login. Expose metadata-only safe outcome and sticky sent/pending/unknown before cleanup."
+      }
+    ],
+    "sensitiveOperations": [
+      {
+        "id": "wrong-login-api-401-anonymous-log",
+        "method": "POST",
+        "path": "/api/system/login",
+        "fields": [
+          "password"
+        ],
+        "input": "WAREHOUSE initial password; fixed form appends -wrong exactly once",
+        "expected": 401,
+        "context": "new anonymous API context, then close",
+        "preserve": "ANONYMOUS failed LOGIN, exact owned target userId, operatedBy/actor names null, platform scope; no normal-login success receipt."
+      },
+      {
+        "id": "same-password-400-private-row-unchanged-and-failed-log",
+        "method": "PUT",
+        "path": "/api/system/password",
+        "fields": [
+          "currentPassword"
+        ],
+        "input": "WAREHOUSE current initial; fixed form sets newPassword to same exact value",
+        "expected": 400,
+        "context": "existing WAREHOUSE API",
+        "preserve": "Private passwordHash/version/failedLoginCount before/after equal and exact failed CHANGE_OWN_PASSWORD log."
+      },
+      {
+        "id": "own-change-200-user-log-and-no-password-leak",
+        "method": "PUT",
+        "path": "/api/system/password",
+        "fields": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "input": "WAREHOUSE initial plus distinct WAREHOUSE_ORIGINAL_CHANGE.newPassword",
+        "expected": 200,
+        "context": "renewed WAREHOUSE API after rename",
+        "preserve": "USER success log with renamed display snapshot; exact session_generation old+1 owner/fence/provider pin update; old context invalidated and new normal login uses new value. Unknown change forbids guessing or retry."
+      },
+      {
+        "id": "denied-reset-403-exact-security-log",
+        "method": "PUT",
+        "path": "/api/system/managed-users/<exact WAREHOUSE username>/password",
+        "fields": [
+          "password"
+        ],
+        "input": "WAREHOUSE_ORIGINAL_CHANGE.newPassword",
+        "expected": 403,
+        "context": "new WAREHOUSE API after own-change",
+        "preserve": "No ADMIN substitution: same WAREHOUSE performs reset on own username; exact WRITE_DENIED http_endpoint target_no template and null targetId, USER renamed snapshot."
+      }
+    ],
+    "contextReuse": "Reuse cached role handle only within its admitted phase. Preserve mandatory warehouse renewals and close old phase browser before next backend phase. Do not merge bootstrap with actor-write, share ADMIN/TENANT_ADMIN tokens, or carry contexts across restart. Failed wrong-login context is separate and never binds a session.",
+    "originalSemantics": [
+      "Nine current cases alone are insufficient; originalClauses=true drives seven additional technical clauses. Final report still originalCoverageComplete=false/fullPass=false until root reconciles original scope; do not label nine-case success whole original pass.",
+      "Preserve exact two pre-change WAREHOUSE successful LOGIN actor snapshots when afterRename queries them; planned third successful login happens only after that two-row assertion.",
+      "Private three-value scanner remains owned native subprocess: old/new warehouse plus tenant-user passwords, scans exact fixture log JSON privately, only booleans/count leave; do not use model/console to read values/hashes or logs.",
+      "Keep exact tenant backup creation/dynamic restore grant, one successful restore plus intentional missing-backup404, actor audit preservation, list/CSV18-field parity and scope404/401/403 negatives.",
+      "Adding normal logout may produce lifecycle records; ensure extra cleanup log records are captured by owned audit/CAS cleanup without changing original business counts or falsely adopting unrelated rows."
+    ],
+    "cleanupPropagation": [
+      "Ordinary requestOwned L26 registers id/active before request; catch retains uncertain id; finally removes pending and decrements active. observeRequests returns sticky uncertain IDs; drainRequests requires them empty. Keep original conservative GET-failure semantics unless separately scoped change is justified.",
+      "observeOriginal/login/renew/logout bypass requestOwned accounting. Future helper must publish sticky per-attempt pending/unknown and logout outcomes into provider.observeRequests/close state before first owner.closeClients, drain, stopExactBackend or cleanupFixtures; outer-only retain flag is too late.",
+      "phase closeClients currently calls runtime.closeContexts directly, so no normal logout occurs for three final actor-write handles or four restart-read handles. Add per-owned-handle singleflight logout BEFORE closing contexts. Verify native200+complete body+anonymous session and publish safe normal receipt; errors remain sticky even if context/browser eventually closes.",
+      "Expected eligible normal logout total9 = bootstrap1 + pre-rename warehouse1 + actor-write terminal3 + restart terminal4. Successful pre-own-change warehouse is invalidated rather than normally logged out; anonymous failed-login context never owns authenticated logout.",
+      "Current batch catches body failure, sets retainResources=true, independently tries closeClients/drain and exact backend abort, then returns failed report. beforeAbort allows exact terminal backend closure with retained data; it must not imply business or request outcome known.",
+      "Adapter SQL uncertainty is sticky; fixture cleanup requires report.ok&&!report.retainResources, clientsClosed/drained, terminal proof, no backend/SQL uncertainty, full raw-row CAS and backup content/metadata proof. New auth unknown must join this gate, not be erased by browser closure.",
+      "Outer assembled entry currently uses body.ok&&!retainResources as clientsClosed and destroys substrate only when that is true. Preserve report failure/retain even when nested cleanup succeeds; archive phase normal-logout/unknown closeOutcome independently.",
+      "Bootstrap create/login/logout failure has no completed body so outer entry retains substrate. Add explicit bootstrap outcome receipt/unknown for review and exact cleanup; do not treat its finally closeContexts/fence as normal logout proof.",
+      "Set close promises before side effects; preserve cancellation and pending waits; collect safe allowlisted codes rather than raw error.message or private SQL/credential text."
+    ]
+  },
+  "minimumPackageChanges": [
+    "One future package at a time, frozen original driver/leaf/CAS and source provenance; no current r2 changes from this report.",
+    "New scoped Codex normal login and fixed sensitive-form helper with DOM readiness before credential read, strict owned private-file parser, actor/account/phase binding, one attempt and safe stage receipts.",
+    "Wire all runtime constructors (A105 native, A136 bootstrap and both phase runtimes), plus showOriginalManualForm ready callback and normal A105 product-VOID dialog callback. Keep existing response observer and owner request capture; never replace them with direct password HTTP.",
+    "Aggregate normal logout, invalidated closure, pending, unknown, cancellation and all close errors before first destructive restore/fixture/substrate cleanup. Preserve old unknown retention and first failure evidence.",
+    "Rebind proposal/grant/readiness/source paths to truthful Codex execution and explicit counts; no new user approval inferred necessary solely from frozen HUMAN naming because parent confirmed existing enumerated authorization."
+  ],
+  "evidenceLimits": [
+    "Only static direct source paths and current index/proposals inspected. No actual credentials, password hashes, token/session storage, HTTP/browser/SQL/runtime inventories or tests read/executed.",
+    "Existing entry evidence says A105/A136 native business drivers were not traversed in lifecycle offline model; current actual whole acceptance remains pending.",
+    "Success/login/logout totals are source-derived expected budgets, not observed executions.",
+    "Exact final product VOID confirm selector still needs frozen frontend DOM verification during the authorized implementation; no invented selector is asserted here."
+  ],
+  "sources": [
+    {
+      "id": "assembledEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "sha256": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+      "bytes": 9899,
+      "relevantLineRanges": [
+        [
+          35,
+          62
+        ],
+        [
+          65,
+          85
+        ],
+        [
+          88,
+          96
+        ]
+      ]
+    },
+    {
+      "id": "initializer",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+      "sha256": "c3763a50e0dd2738929e31a4a679c47469ad7fc6ade13e22c99abfd02d6bf6be",
+      "bytes": 23916,
+      "relevantLineRanges": [
+        [
+          16,
+          28
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          62,
+          69
+        ],
+        [
+          87,
+          101
+        ]
+      ]
+    },
+    {
+      "id": "a105Driver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-native-driver.mjs",
+      "sha256": "902d57cbeb493ec312198311d7cbb047e09811ff028b6357f18951fa4374bd37",
+      "bytes": 22991,
+      "relevantLineRanges": [
+        [
+          28,
+          34
+        ],
+        [
+          45,
+          57
+        ],
+        [
+          58,
+          63
+        ],
+        [
+          70,
+          85
+        ]
+      ]
+    },
+    {
+      "id": "a105Void",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-human-void.mjs",
+      "sha256": "938089099713078aba0d22b1f563afd5885b15977b00ff5f20efecc9cd14102a",
+      "bytes": 1265,
+      "relevantLineRanges": [
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    {
+      "id": "a105Owner",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-owner.mjs",
+      "sha256": "7a3676811dfb1b47cb73d125c536fd87271f5d85cd5f808f7ed81e1af04ab1f7",
+      "bytes": 31399,
+      "relevantLineRanges": [
+        [
+          26,
+          35
+        ],
+        [
+          75,
+          91
+        ],
+        [
+          106,
+          154
+        ]
+      ]
+    },
+    {
+      "id": "a105Leaf",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+      "bytes": 33390,
+      "relevantLineRanges": [
+        [
+          302,
+          323
+        ],
+        [
+          360,
+          367
+        ],
+        [
+          439,
+          500
+        ]
+      ]
+    },
+    {
+      "id": "a105Recovery",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311,
+      "relevantLineRanges": [
+        [
+          268,
+          310
+        ]
+      ]
+    },
+    {
+      "id": "apiSessions",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597,
+      "relevantLineRanges": [
+        [
+          39,
+          47
+        ],
+        [
+          54,
+          104
+        ]
+      ]
+    },
+    {
+      "id": "a136Provider",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-manual-provider.mjs",
+      "sha256": "2e570c769d9be94edb26139c855ba8fc6ae35347ea3bf6d0963821d69d282660",
+      "bytes": 8774,
+      "relevantLineRanges": [
+        [
+          6,
+          30
+        ]
+      ]
+    },
+    {
+      "id": "a136Adapter",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "21c817c73e3159c498189bfc1cd71e0f644b7c53d23b566f2620beadfacafd3a",
+      "bytes": 22769,
+      "relevantLineRanges": [
+        [
+          13,
+          47
+        ],
+        [
+          51,
+          65
+        ]
+      ]
+    },
+    {
+      "id": "a136Batch",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-current-batch.mjs",
+      "sha256": "42cd6fece3cca0b576f562480c66c04c6fbd26e41a1c8dcdda68b120907e08ad",
+      "bytes": 18716,
+      "relevantLineRanges": [
+        [
+          6,
+          14
+        ],
+        [
+          88,
+          123
+        ]
+      ]
+    },
+    {
+      "id": "a136Original",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-original-clauses.mjs",
+      "sha256": "eaa33f65a9ba10607eda197aab17cbd89192ddfef3db914047421542014d9e09",
+      "bytes": 5994,
+      "relevantLineRanges": [
+        [
+          6,
+          54
+        ]
+      ]
+    },
+    {
+      "id": "originalForm",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "990622de67b227f2c62fc996f35bd3ffceedc5d1d5b2f37f4228221aa91d8018",
+      "bytes": 5280,
+      "relevantLineRanges": [
+        [
+          3,
+          25
+        ]
+      ]
+    },
+    {
+      "id": "manualRuntime",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9ff03fde204e8d1d9b37ecce0d5445934e0ac5226ee413bb1f5025f39c40305a",
+      "bytes": 20802,
+      "relevantLineRanges": [
+        [
+          120,
+          147
+        ],
+        [
+          150,
+          173
+        ],
+        [
+          196,
+          223
+        ],
+        [
+          239,
+          266
+        ]
+      ]
+    },
+    {
+      "id": "a136Phases",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/a136-fixed-proxy-phases.mjs",
+      "sha256": "0625770dfa352e38af694d90501d549fe3101f0194f0bed6ead63b3509449f9a",
+      "bytes": 9748,
+      "relevantLineRanges": [
+        [
+          54,
+          59
+        ],
+        [
+          106,
+          119
+        ]
+      ]
+    },
+    {
+      "id": "privateScanner",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-private-password-scan.py",
+      "sha256": "cd374899e5aead6639f90854fa98f881622e7f16dfa71bddfe9a40d2e07bae13",
+      "bytes": 2518,
+      "relevantLineRanges": [
+        [
+          1,
+          44
+        ]
+      ]
+    },
+    {
+      "id": "a105Proposal",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/proposals/A105.json",
+      "sha256": "cd53cb08d7ec41588271d14167d4aabb22bed5ff52b9c8e0c3cbcd29ef5247b2",
+      "bytes": 2038,
+      "relevantLineRanges": null
+    },
+    {
+      "id": "a136Proposal",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/proposals/A136.json",
+      "sha256": "d5a55893e3c941b094ddc28e1983b842459c2f0012fece421a72fbc99ca0fe9b",
+      "bytes": 1961,
+      "relevantLineRanges": null
+    },
+    {
+      "id": "currentIndex",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+      "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883",
+      "bytes": 50399,
+      "relevantLineRanges": null
+    }
+  ]
+}

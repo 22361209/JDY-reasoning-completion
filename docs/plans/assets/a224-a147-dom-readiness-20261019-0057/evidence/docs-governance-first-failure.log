@@ -1,0 +1,5 @@
+Documentation governance check failed:
+- report index count must equal 318
+- report index filename hash is stale
+- docs/12-当前批次验收清单.md:32 links to missing A147-ROOT-ATTEMPT-REVIEW.json
+- docs/12-当前批次验收清单.md:33 links to missing CURRENT-14-STATUS.json

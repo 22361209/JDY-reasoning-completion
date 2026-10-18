@@ -1,0 +1,210 @@
+{
+  "task": "A147 first-run DOM contract read-only diagnosis",
+  "scope": {
+    "resources": 0,
+    "apiCalls": 0,
+    "browserCalls": 0,
+    "testsOrGates": 0,
+    "privateRunDirectoriesRead": false,
+    "credentialsRead": false,
+    "journalsRead": false,
+    "repositoryWrites": 0
+  },
+  "conclusion": {
+    "constantA147TenantContractMismatchFound": false,
+    "actualFailedPredicate": "UNDETERMINED",
+    "raceProven": false,
+    "summary": "No static mismatch was found between the frozen LoginPage controls, anonymous enabled-account-set listing and A147 enabled tenant fixture. The definite gap is an immediate full-DOM assertion plus a single undifferentiated error across five phases. Request failure can leave the option list empty permanently; networkidle is not a successful-option receipt. This report does not identify the actual failed phase or predicate."
+  },
+  "pins": {
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "17e1f32f2ce81e712ce96c0f2ca5c6b233d26225293d9c44842a610285b8d2ee"
+    },
+    "runtime": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a"
+    },
+    "frontendProxy": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-frontend.mjs",
+      "sha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58"
+    },
+    "case": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a147-native-case.mjs",
+      "sha256": "720c5c48a11eef1ecb5b678f2f99319209617ca4c4814b9b62291345a85163ed"
+    },
+    "scope": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/migration-case-support.mjs",
+      "sha256": "2092861123acc36c1cca9181ffc9bbce0ada0570fc63b4dff9a355f2c253611f"
+    },
+    "plan": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/migration-run.mjs",
+      "sha256": "7a087ddd919a3bd1cc23c388523f3e448429e5d57835a4fcfdb865d247f5e072"
+    },
+    "loginVue": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/LoginPage.vue",
+      "sha256": "f176681f7db4dee86f7a09ddd6a33aaf60864c0575fbd577f6bc62e45b80796b"
+    },
+    "authForms": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/useAuthForms.ts",
+      "sha256": "39c7cfd5721618818700f5c9ff0cfce593a2028ced47c3f996b94e41332b0776"
+    },
+    "shell": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/useShellSession.ts",
+      "sha256": "291297ec0e3aa40cf7fecc260dfb1e677ff9647fd39fecdf81051823620660f0"
+    },
+    "api": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/systemApi.ts",
+      "sha256": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e"
+    },
+    "controller": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/api/SystemShellController.java",
+      "sha256": "f0a2c0abd842f6c8f70a1efa9efa872011e5978a8ad0b2116ba09fcb9788c377"
+    },
+    "sessionService": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823"
+    },
+    "publicPolicy": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PublicSessionEndpointPolicy.java",
+      "sha256": "e0f74f3af062c8b372dec47d8b8f9760674cb90c1299e9e349f23bc89aca693c"
+    },
+    "tenantInterceptor": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/tenant/TenantContextInterceptor.java",
+      "sha256": "c209eed32bf274413887e8dce6b074fdd580398378cce43e5764545ed5128e96"
+    },
+    "securityConfig": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+      "sha256": "64e1987ca3d90a71db711c102b8a430a24f0662f4bfbaff70c45ae0965ce3f36"
+    },
+    "frozenJs": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/frontend/dist/assets/index-CX3mLb9B.js",
+      "sha256": "c5e5160525d53c96884621874bf67b4d4a8b040ba6eab0122d9294a3360d182d"
+    }
+  },
+  "frozenProof": {
+    "frontendA141SameBytes": true,
+    "frontendBundleBytes": 1283585,
+    "frontendBundleSha256": "c5e5160525d53c96884621874bf67b4d4a8b040ba6eab0122d9294a3360d182d",
+    "frontendFragments": [
+      {
+        "line": 3,
+        "byteOffset": 1075283,
+        "meaning": "KB public fetch: non-2xx/catch -> []; successful accountSets maps only code/name"
+      },
+      {
+        "line": 3,
+        "byteOffset": 1091787,
+        "meaning": "LoginPage compiled render and conditional empty-model account-set watcher"
+      },
+      {
+        "line": 3,
+        "byteOffset": 1093881,
+        "meaning": "checkbox remember and normal submit button"
+      }
+    ],
+    "backendJarPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+    "backendJarExpectedAndActualSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "backendClassPins": {
+      "CurrentSessionService.class": "141531a500a1a8d3a2e55c11f5b229129eeda7e780a2eed23fbd040f53bc9278",
+      "PublicSessionEndpointPolicy.class": "444faed112693904c7ea97473cee20b36602b3a86d56babf26e3ccf1ad276da9",
+      "SystemShellController.class": "0a5f7dd726ea3102394b4e9216a57b05acd25f5b2dccdccd943451bd82ad1870"
+    },
+    "backendEvidenceMethod": "Read-only ZIP class constant inspection confirms enabled-account-set SQL and anonymous route string; corresponding frozen project Java sources are byte-identical to the four repository Java sources below. No JAR/class executed.",
+    "frozenBackendSourceMatches": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+        "matchesRepositoryBytes": true
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/api/SystemShellController.java",
+        "matchesRepositoryBytes": true
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/security/PublicSessionEndpointPolicy.java",
+        "matchesRepositoryBytes": true
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/system/tenant/TenantContextInterceptor.java",
+        "matchesRepositoryBytes": true
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "certainty": "SOURCE_CONFIRMED",
+      "claim": "Anonymous GET account-sets is explicitly public and platform-scoped, returns only code/name of all enabled rows; no A147 environment, initialization or user-grant filter exists in that branch.",
+      "refs": [
+        "publicPolicy:10-25",
+        "securityConfig:41-50",
+        "tenantInterceptor:18-27,46-57",
+        "controller:87-100",
+        "sessionService:178-207"
+      ]
+    },
+    {
+      "id": "F2",
+      "certainty": "SOURCE_CONFIRMED_NOT_A_FRESH_DB_OBSERVATION",
+      "claim": "caseScope, manualScope and helper all derive A147-MIG-${runId.toUpperCase()}. The leaf inserts target enabled=true, initialized=true and its enabled ADMIN grant before restore backend/acquire; actor pin checks target code/schema/enabled identity before acquire. The reported run reaching helper implies these preceding assertions returned, but this diagnosis does not re-read the DB.",
+      "refs": [
+        "scope:10-16,29-33",
+        "case:87-99,177-198",
+        "plan:24-35",
+        "helper:21-23,57"
+      ]
+    },
+    {
+      "id": "F3",
+      "certainty": "SOURCE_AND_FROZEN_BUNDLE_CONFIRMED",
+      "claim": "Normal login markup supplies the required unique IDs, input/select/checkbox/button types, one normal form without action/target and options with exact code values. Account-set watcher only assigns first option when model is empty; default BLD-TEST does not unconditionally overwrite a later explicit A147 selection. Remember starts true and is explicitly unchecked by helper. Reset dialog adds another form only when opened; initial flag false, no normal mount/helper action opens it.",
+      "refs": [
+        "loginVue:2-32,78-85",
+        "authForms:28-37,61-70,91-96",
+        "helper:91-95",
+        "frozenJs:3@1091787,3@1093881"
+      ]
+    },
+    {
+      "id": "F4",
+      "certainty": "SOURCE_AND_FROZEN_BUNDLE_CONFIRMED",
+      "claim": "Public account choices start [], await session fetch then public account-set fetch, and apply only to the current session context. Fetch returns [] on non-2xx, missing accountSets, parse/shape failure or network exception. Thus an empty select can be persistent after transport goes idle; adding wait alone cannot repair such a failure. Focus verification exits while unauthenticated, so it is not a normal first-mount account-set overwrite path.",
+      "refs": [
+        "shell:54-78,142-145,223-236",
+        "api:295-308",
+        "frozenJs:3@1075283"
+      ]
+    },
+    {
+      "id": "F5",
+      "certainty": "SOURCE_CONFIRMED",
+      "claim": "Frontend proxy permits exact GET /api/system/account-sets and forwards it to the owned backend; it can return 403 on routing/backend-identity/proxy errors. Such a non-2xx becomes [] in the frontend. No source evidence proves one occurred in the failed run.",
+      "refs": [
+        "frontendProxy:14,26-33,49-61"
+      ]
+    },
+    {
+      "id": "F6",
+      "certainty": "SOURCE_CONFIRMED",
+      "claim": "Fresh context then goto(networkidle) precedes login helper. The helper evaluates full structure and exact option immediately even in dom(false), then repeats bound checks four times. All false predicates become AGENT_LOGIN_DOM_BINDING; current raw code cannot locate initial structure/options versus later value drift.",
+      "refs": [
+        "runtime:100-116,122-140",
+        "helper:74-95,125-132"
+      ]
+    }
+  ],
+  "notEstablished": [
+    "Which of the five DOM check phases failed",
+    "Which specific structural, option or bound-value predicate failed",
+    "Whether public account-set GET succeeded and its complete response included the target",
+    "Whether the failure was transient readiness, persistent list failure, unexpected DOM state, or a post-binding drift"
+  ],
+  "minimumSafeNextPackage": [
+    "Keep every existing full-DOM predicate verbatim in meaning. Before private-file access and password fill, wait within the existing absolute deadline/cancellation guard for the complete required DOM and exactly one enabled target option; do not substitute networkidle or a generic page-ready flag.",
+    "Return only a closed, primitive public diagnostic schema: phase enum, predicate reason enum, safe counts and booleans. Never inspect/return password.value, any field value, DOM HTML/text, local/session storage, cookies, tokens, headers or request bodies.",
+    "Label each existing check: initial readiness, after non-secret form binding, immediately before password fill, after password fill, before submit. Preserve owner checks, plan/input pinning, private-file guards, one password fill and one normal click, with no automatic login retry.",
+    "If needed in the newly authorized package, observe the page existing exact public account-sets GET response from before navigation and record only completion/status metadata; do not issue another request. A failed completed public response should remain distinguishable from readiness timeout. Target membership may be determined from DOM only.",
+    "Do not claim the bounded-wait change explains or fixes the first run until the new public phase/predicate receipt identifies the relevant condition; a persistent empty option list must end in bounded refusal."
+  ],
+  "stopState": "Read-only diagnosis complete; no implementation or runtime rerun performed."
+}

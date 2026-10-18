@@ -1,0 +1,64 @@
+{
+  "runId": "a14710190057",
+  "planSha256": "f88468323bd76f46396c26ac94bca56f6a5586d090baeacc9257675afa32036f",
+  "mode": "restore_only",
+  "budget": {
+    "databaseCount": 1,
+    "userCount": 3,
+    "extraAdminGrants": 1,
+    "containerAllocations": 4,
+    "backendStarts": 2,
+    "peakContainers": 3,
+    "peakBackendMain": 1,
+    "volumeCount": 2,
+    "networkCount": 1,
+    "agentLogins": 1,
+    "humanLoginCount": 0,
+    "browserCount": 1,
+    "contextCount": 1,
+    "frontendListenerCount": 1,
+    "generatedDatabaseCredentials": 1,
+    "newApplicationCredentials": 1,
+    "adminCredentialInitializations": 1,
+    "historicalMigrationCalls": 0,
+    "nativeBackupCreateCalls": 1,
+    "nativeRestoreCalls": 1,
+    "normalLogoutCalls": 1
+  },
+  "operatorScope": {
+    "operator": "codex",
+    "normalUiPassword": true,
+    "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+  },
+  "source": "A147",
+  "approved": true,
+  "ready": true,
+  "initializeSeedAdmin": true,
+  "futureApprovalId": "user_authorized_20261018_complete_a224_codex_operator",
+  "humanReadyClaim": false,
+  "recordedAt": "2026-10-18T17:05:17.043358+00:00",
+  "authorizationContext": {
+    "userInstructions": [
+      "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+      "按刚才说的把a224完成掉"
+    ],
+    "scopeDocument": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a147-dom-readiness-20261019/TASK.md",
+    "previousConcreteResourceTable": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-takeover-20261018-1424/REAL-EXECUTION-REQUIREMENTS.md",
+    "newTaskScopedRun": true,
+    "businessLimits": {
+      "tenants": 1,
+      "backendPhases": [
+        "upgrade-current",
+        "restore"
+      ],
+      "historicalMigration": 0,
+      "initializeApi": 0,
+      "backupCreate": 1,
+      "restore": 1,
+      "normalLogout": 1,
+      "full": 0
+    },
+    "priorAttemptPreserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/DELIVERY-RECEIPT.json",
+    "priorResourcesVerifiedAbsent": true
+  }
+}

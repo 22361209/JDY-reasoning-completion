@@ -1,0 +1,230 @@
+{
+  "task": "A147",
+  "ordinal": 129,
+  "runId": "a14710190057",
+  "planSha256": "f88468323bd76f46396c26ac94bca56f6a5586d090baeacc9257675afa32036f",
+  "execution": "ACTUAL_NATIVE_CODEX_NORMAL_UI",
+  "ok": false,
+  "businessPass": false,
+  "result": null,
+  "failure": {
+    "code": "ERR_ASSERTION"
+  },
+  "manualClosed": true,
+  "manualCloseReceipt": {
+    "started": true,
+    "settled": true,
+    "clientsClosed": true,
+    "frontendClosed": true,
+    "drained": true,
+    "cancelled": false,
+    "errors": [],
+    "normalLogoutVerified": true,
+    "logoutAttempted": true,
+    "logoutPending": false,
+    "logoutFailureCode": null,
+    "pending": 0,
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "backupAttempts": 1,
+      "restoreAttempts": 1
+    }
+  },
+  "normalLogoutVerified": true,
+  "manualReceipts": [
+    {
+      "kind": "BROWSER_STARTED",
+      "headless": false
+    },
+    {
+      "kind": "CONTEXT_STARTED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "INITIAL_READY",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "AFTER_BINDING",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "BEFORE_PASSWORD_FILL",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "AFTER_PASSWORD_FILL",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_DOM_CHECK",
+      "phase": "BEFORE_SUBMIT",
+      "status": "ready",
+      "code": null,
+      "diagnostic": {
+        "reason": "READY",
+        "detail": "none",
+        "unique": true,
+        "oneForm": true,
+        "ownedVisibleEnabled": true,
+        "types": true,
+        "exactOption": true,
+        "bound": true
+      }
+    },
+    {
+      "kind": "AGENT_UI_LOGIN",
+      "operator": "codex",
+      "authenticationMethod": "normal-ui-password",
+      "receiptId": "codex-login-1",
+      "contextTrack": "context-1",
+      "contextKind": "API",
+      "loginKind": "initial-login",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionIdentity": {
+        "username": "admin",
+        "roleCode": "ADMIN",
+        "accountSetId": "150fc823-4d35-4e7d-a69c-ff2dfe96236f",
+        "accountSetCode": "A147-MIG-A14710190057"
+      },
+      "actorUserId": "e6f3cca9-9ec1-40eb-8dcc-63931975726e",
+      "actorUserIdSource": "OWNER_SQL_PIN",
+      "userIdVerifiedBySession": false
+    },
+    {
+      "kind": "A147_HTTP_WRITE_OUTCOME",
+      "state": "PENDING",
+      "operation": "backup-create",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups",
+      "bodyFinished": false,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A147_HTTP_WRITE_OUTCOME",
+      "state": "COMPLETED",
+      "operation": "backup-create",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups",
+      "status": 200,
+      "bodyFinished": true,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A147_HTTP_WRITE_OUTCOME",
+      "state": "PENDING",
+      "operation": "restore",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/BK-A147-MIG-A14710190057-20261018170715/restore",
+      "bodyFinished": false,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "A147_HTTP_WRITE_OUTCOME",
+      "state": "COMPLETED",
+      "operation": "restore",
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/BK-A147-MIG-A14710190057-20261018170715/restore",
+      "status": 200,
+      "bodyFinished": true,
+      "httpOutcomeUnknown": false
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "NORMAL_LOGOUT",
+      "task": "A147",
+      "runId": "a14710190057",
+      "operator": "codex",
+      "receiptId": "a147-normal-logout-a14710190057",
+      "method": "POST",
+      "path": "/api/system/logout",
+      "status": 200,
+      "bodyFinished": true,
+      "authenticated": false,
+      "sessionStatus": 200
+    },
+    {
+      "kind": "BROWSER_CLEANUP",
+      "resourcesRemaining": 0,
+      "errors": [],
+      "contextsStarted": 1,
+      "peakContexts": 1,
+      "manualLoginCount": 0,
+      "agentLoginCount": 1,
+      "agentLoginAttempts": 1,
+      "passwordAutomation": 1
+    }
+  ],
+  "sqlOutcomeUnknown": false,
+  "httpOutcomeUnknown": false,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 1,
+    "restoreAttempts": 1
+  },
+  "cleanup": {
+    "clientsClosed": true,
+    "retainData": false,
+    "cleanupComplete": true,
+    "errors": []
+  },
+  "actual": true
+}

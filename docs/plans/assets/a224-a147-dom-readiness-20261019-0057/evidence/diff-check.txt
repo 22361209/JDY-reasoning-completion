@@ -1,0 +1,82 @@
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/cmaps/LICENSE:16: trailing whitespace.
++%%Copyright: provided with the distribution. 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/cmaps/LICENSE:21: trailing whitespace.
++%%Copyright: written permission. 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/cmaps/LICENSE 2:16: trailing whitespace.
++%%Copyright: provided with the distribution. 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/cmaps/LICENSE 2:21: trailing whitespace.
++%%Copyright: written permission. 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION:29: trailing whitespace.
++ 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION:86: trailing whitespace.
++ 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION:90: trailing whitespace.
++ 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION:102: new blank line at EOF.
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION 2:29: trailing whitespace.
++ 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION 2:86: trailing whitespace.
++ 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION 2:90: trailing whitespace.
++ 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION 2:102: new blank line at EOF.
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG:2: trailing whitespace.
++ * The copyright in this software is being made available under the 2-clauses 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG:3: trailing whitespace.
++ * BSD License, included below. This software may be subject to other third 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG:14: trailing whitespace.
++ * Copyright (c) 2011-2012, Centre National d'Etudes Spatiales (CNES), France 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG 2:2: trailing whitespace.
++ * The copyright in this software is being made available under the 2-clauses 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG 2:3: trailing whitespace.
++ * BSD License, included below. This software may be subject to other third 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG 2:14: trailing whitespace.
++ * Copyright (c) 2011-2012, Centre National d'Etudes Spatiales (CNES), France 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:5: trailing whitespace.
++Permission is hereby granted, free of charge, to any person obtaining 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:6: trailing whitespace.
++a copy of this software and associated documentation files (the "Software"), 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:7: trailing whitespace.
++to deal in the Software without restriction, including without limitation 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:8: trailing whitespace.
++the rights to use, copy, modify, merge, publish, distribute, sublicense, 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:9: trailing whitespace.
++and/or sell copies of the Software, and to permit persons to whom the Software 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:12: trailing whitespace.
++The above copyright notice and this permission notice shall be included in 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:15: trailing whitespace.
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:16: trailing whitespace.
++EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:17: trailing whitespace.
++THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:18: trailing whitespace.
++NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:19: trailing whitespace.
++LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS:20: trailing whitespace.
++OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:5: trailing whitespace.
++Permission is hereby granted, free of charge, to any person obtaining 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:6: trailing whitespace.
++a copy of this software and associated documentation files (the "Software"), 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:7: trailing whitespace.
++to deal in the Software without restriction, including without limitation 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:8: trailing whitespace.
++the rights to use, copy, modify, merge, publish, distribute, sublicense, 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:9: trailing whitespace.
++and/or sell copies of the Software, and to permit persons to whom the Software 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:12: trailing whitespace.
++The above copyright notice and this permission notice shall be included in 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:15: trailing whitespace.
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:16: trailing whitespace.
++EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:17: trailing whitespace.
++THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:18: trailing whitespace.
++NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:19: trailing whitespace.
++LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION 
+tools/a224-real-a147-r2/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2:20: trailing whitespace.
++OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION 

@@ -1,0 +1,6 @@
+{
+  "fullExit": 2,
+  "ownedChangedCodeExit": 0,
+  "diagnosticsPreserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/diff-check.txt",
+  "decision": "preserve frozen upstream vendor license bytes; own changed code clean"
+}

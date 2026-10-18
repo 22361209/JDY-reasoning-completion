@@ -1,0 +1,87 @@
+{
+  "schema": "A224_FAILED_ACTUAL_ATTEMPT_REVIEW_V1",
+  "task": "A147",
+  "ordinal": 129,
+  "reviewer": "root",
+  "accepted": false,
+  "wholeOrdinalAccepted": false,
+  "actualRuntimeExecuted": true,
+  "completedAt": "2026-10-18T17:15:10.181566+00:00",
+  "outcome": "AUTHENTICATION_AND_RESOURCE_CLEANUP_ACCEPTED_BUSINESS_ASSERTION_UNLOCATED",
+  "runId": "a14710190057",
+  "planSha256": "f88468323bd76f46396c26ac94bca56f6a5586d090baeacc9257675afa32036f",
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/actual/a147-a14710190057/result.json",
+    "sha256": "9e03b92783a1c5de77d33ada93d9748b2759bcd9a588ed004051c3693543a315",
+    "size": 5796
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/SOURCE-FREEZE.json",
+    "sha256": "3232bf9d1a202ca742de5e45b037fc9bca2e8e4a69ec34c1be95d945c07de39c",
+    "size": 203875
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/CODE-REVIEW.json",
+    "sha256": "9b009e924ff9cd05fd2036595bdf66a7c6e64ef34433894428c07fc0d5fb44dc",
+    "size": 7261
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/ACTUAL-REVIEW.json",
+    "sha256": "0c0849573506c43f73fec4b3566ef85bf10bf514089b58954f11a6ebdf4eeb91",
+    "size": 9067
+  },
+  "repositoryAndBaselineProtection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/postflight-protection.json",
+    "sha256": "c0b72a74c457598a56608c1f91706d614d21c447169e3b31149657f151548ab1",
+    "size": 604
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/proposal/A147-PROPOSAL.json",
+    "sha256": "b551d187f42be354f826b2c311cb4796aa49226c24a76bbf5efe28352dbf221b",
+    "size": 830370
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/A147-APPROVAL.json",
+    "sha256": "6fa87111eb1ecbf2df46e9f531128ca5bf68e61fd46743cec708180337a73580",
+    "size": 2095
+  },
+  "cleanupAccepted": true,
+  "cleanup": {
+    "clientsClosed": true,
+    "retainData": false,
+    "cleanupComplete": true,
+    "errors": []
+  },
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 1,
+    "restoreAttempts": 1
+  },
+  "successfulAgentLogins": 1,
+  "helperEntryAttempts": 1,
+  "actualHumanLogins": 0,
+  "normalLogoutReceipts": 1,
+  "businessResultProduced": false,
+  "openP1": 0,
+  "openP2": 1,
+  "blocker": "ERR_ASSERTION after completed restore; exact assertion unknown; index contract mismatch diagnosed statically",
+  "sensitiveEvidenceBoundary": "No private credentials/journal inspected. Five fixed DOM readiness receipts, normal login and logout verified. Successful backup/restore responses do not prove business assertions.",
+  "nextStep": "Separate package: apply original new-tenant index semantics and safe assertion location/progress evidence; retain full-row/actor-time assertions and both failed attempts.",
+  "a153Eligible": false,
+  "a224Closed": false,
+  "authenticationAccepted": true,
+  "domReadyPhases": [
+    "INITIAL_READY",
+    "AFTER_BINDING",
+    "BEFORE_PASSWORD_FILL",
+    "AFTER_PASSWORD_FILL",
+    "BEFORE_SUBMIT"
+  ],
+  "postRestoreDiagnosis": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/postrestore-contract-diagnosis.json",
+    "sha256": "5265594c4d01542ca40bfa66843820ab308767cd9ac3752577171a9932241b8e",
+    "size": 18888
+  }
+}

@@ -1,0 +1,20 @@
+✔ initial exact option becomes ready before any private-file access, then submits once (55.675291ms)
+✔ permanently absent option reaches bounded refusal with zero credential reads (81.753667ms)
+✔ abort while awaiting initial readiness records refusal before returning (0.816583ms)
+✔ the runtime absolute deadline bounds initial wait independently of helper timeout (25.479875ms)
+✔ binding drift immediately after selection refuses without private-file access (1.561083ms)
+✔ DOM change after credential read is refused before password fill and buffer is wiped (2.009917ms)
+✔ DOM change after the single password fill refuses before submit (2.765083ms)
+✔ final owner check cannot hide a subsequent unsafe form target (2.535416ms)
+✔ new browser diagnostic preserves every original strict predicate without sensitive reads (32.252625ms)
+✔ receipt rejection is a safe failure for both readiness and terminal refusal (26.190709ms)
+✔ pending receipt sink is bounded even when the login deadline has elapsed (1023.683709ms)
+✔ safe receipts never read secrets, original private-file refusal remains and no second login is allowed (9.988333ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1317.002083

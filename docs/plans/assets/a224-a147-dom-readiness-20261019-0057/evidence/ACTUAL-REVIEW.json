@@ -1,0 +1,234 @@
+{
+  "schema": "A224_INDEPENDENT_ACTUAL_REVIEW_V1",
+  "createdAt": "2026-10-18T17:11:36.094831+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A147 DOM readiness r2",
+  "ordinal": 129,
+  "runId": "a14710190057",
+  "decision": "AUTHENTICATION_AND_RESOURCE_CLEANUP_ACCEPTED_BUSINESS_ASSERTION_UNLOCATED",
+  "accepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "authenticationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "openP1": 0,
+  "openP2": 1,
+  "findings": [
+    {
+      "id": "A147-R2-BUSINESS-ASSERTION-UNLOCATED",
+      "priority": "P2",
+      "status": "OPEN_SEPARATE_DEPENDENCY_REQUIRED",
+      "summary": "备份与恢复请求完成后，业务叶子以 ERR_ASSERTION 失败，最终 result:null；公开证据没有失败文件行或部分业务快照，不能定位具体断言并接纳完整恢复业务。",
+      "rootCause": "UNDETERMINED_FROM_PUBLIC_EVIDENCE",
+      "nextStep": "先保留本失败检查点；独立包提供非敏感源码位置/阶段与自有业务快照诊断，再以新runId及独立额度验证，不放宽原断言。"
+    }
+  ],
+  "execution": {
+    "actualRunCount": 1,
+    "actualRunBudget": 1,
+    "elapsedSeconds": 54.842234,
+    "exitCode": 1,
+    "rawOk": false,
+    "rawBusinessPass": false,
+    "rawResult": null,
+    "rawFailure": {
+      "code": "ERR_ASSERTION"
+    }
+  },
+  "authentication": {
+    "domPhases": [
+      "INITIAL_READY",
+      "AFTER_BINDING",
+      "BEFORE_PASSWORD_FILL",
+      "AFTER_PASSWORD_FILL",
+      "BEFORE_SUBMIT"
+    ],
+    "domExactlyOneReadyPerPhase": true,
+    "domDetailsAllNoneAndAllSixPredicatesTrue": true,
+    "domFailureReceipts": 0,
+    "verifiedAgentLogins": 1,
+    "verifiedHumanLogins": 0,
+    "agentLoginAttempts": 1,
+    "browserCount": 1,
+    "contextCount": 1,
+    "login": {
+      "kind": "AGENT_UI_LOGIN",
+      "operator": "codex",
+      "authenticationMethod": "normal-ui-password",
+      "receiptId": "codex-login-1",
+      "contextTrack": "context-1",
+      "contextKind": "API",
+      "loginKind": "initial-login",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionIdentity": {
+        "username": "admin",
+        "roleCode": "ADMIN",
+        "accountSetId": "150fc823-4d35-4e7d-a69c-ff2dfe96236f",
+        "accountSetCode": "A147-MIG-A14710190057"
+      },
+      "actorUserId": "e6f3cca9-9ec1-40eb-8dcc-63931975726e",
+      "actorUserIdSource": "OWNER_SQL_PIN",
+      "userIdVerifiedBySession": false
+    },
+    "sessionTenantMatchesFrozenProposal": true,
+    "normalLogoutCount": 1,
+    "logout": {
+      "kind": "NORMAL_LOGOUT",
+      "task": "A147",
+      "runId": "a14710190057",
+      "operator": "codex",
+      "receiptId": "a147-normal-logout-a14710190057",
+      "method": "POST",
+      "path": "/api/system/logout",
+      "status": 200,
+      "bodyFinished": true,
+      "authenticated": false,
+      "sessionStatus": 200
+    },
+    "strictClose": {
+      "started": true,
+      "settled": true,
+      "clientsClosed": true,
+      "frontendClosed": true,
+      "drained": true,
+      "cancelled": false,
+      "errors": [],
+      "normalLogoutVerified": true,
+      "logoutAttempted": true,
+      "logoutPending": false,
+      "logoutFailureCode": null,
+      "pending": 0,
+      "httpOutcome": {
+        "unknown": false,
+        "pending": false,
+        "reserved": false,
+        "backupAttempts": 1,
+        "restoreAttempts": 1
+      }
+    },
+    "conclusion": "新helper在真实环境完成五阶段严格检查、唯一正常UI登录、完整200和绑定admin/ADMIN/本轮tenant，以及唯一正常注销200、完整正文和匿名session。注销与物理关闭分别有回执。",
+    "identityLimit": "actorUserId来自OWNER_SQL_PIN；公共session不验证用户UUID，userIdVerifiedBySession:false。",
+    "priorCauseLimit": "本轮认证成功不能反推r1失败阶段、谓词或根因，也不能证明r1是race；旧失败及review保持。"
+  },
+  "business": {
+    "backupAttempts": 1,
+    "restoreAttempts": 1,
+    "completedWriteReceipts": [
+      {
+        "operation": "backup-create",
+        "status": 200,
+        "bodyFinished": true
+      },
+      {
+        "operation": "restore",
+        "status": 200,
+        "bodyFinished": true
+      }
+    ],
+    "sqlOutcomeUnknown": false,
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "backupAttempts": 1,
+      "restoreAttempts": 1
+    },
+    "fullRowsTraceBalanceActorTimeAccepted": false,
+    "evidenceLimit": "HTTP成功只证明一次备份和一次恢复请求完整完成。公开result缺少fullBefore/fullBackup/fullAfter、11字段trace与actorTime，不能独立复核逐行语义、索引或actor时间，更不能据此补造业务PASS。",
+    "historicalV104Rerun": false,
+    "fullGateExecuted": false
+  },
+  "cleanup": {
+    "native": {
+      "clientsClosed": true,
+      "retainData": false,
+      "cleanupComplete": true,
+      "errors": []
+    },
+    "publicReceipt": {
+      "postAbsent": true,
+      "baselinePreserved": true,
+      "privateFilesDeleted": true,
+      "exactContainersListed": 2,
+      "exactVolumesListed": 2,
+      "exactNetworkListed": true
+    },
+    "rootPostflight": {
+      "pass": true,
+      "originalSourceFilesVerified": 6343,
+      "originalHeadAndStatusPreserved": true,
+      "existingResourceCounts": [
+        8,
+        11,
+        6
+      ],
+      "existingResourcesPreserved": true,
+      "fixedPortsFree": {
+        "54280": true,
+        "63280": true,
+        "18280": true,
+        "15280": true
+      },
+      "privateRunAbsent": true
+    },
+    "limit": "原生公开精确ID包含PG/Redis、两卷、一网，未列两阶段backend CID；后端退出由冻结原生关闭流程及root全量库存/端口postflight支持。本review未调用资源命令或补造CID。"
+  },
+  "sourceBinding": {
+    "planSha256": "f88468323bd76f46396c26ac94bca56f6a5586d090baeacc9257675afa32036f",
+    "sourceFreezeFiles": 540,
+    "inputPins": 1046,
+    "allCurrentSourceAndInputHashesIndependentlyRechecked": true,
+    "changed": []
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/SOURCE-FREEZE.json",
+      "sha256": "3232bf9d1a202ca742de5e45b037fc9bca2e8e4a69ec34c1be95d945c07de39c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/proposal/A147-PROPOSAL.json",
+      "sha256": "b551d187f42be354f826b2c311cb4796aa49226c24a76bbf5efe28352dbf221b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/A147-APPROVAL.json",
+      "sha256": "6fa87111eb1ecbf2df46e9f531128ca5bf68e61fd46743cec708180337a73580"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/claims/a147-a14710190057.json",
+      "sha256": "bc8b64f3e4ab6cd779f8af937efed44aa7cc00591996e717289ba91aca8487c8"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/CODE-REVIEW.json",
+      "sha256": "9b009e924ff9cd05fd2036595bdf66a7c6e64ef34433894428c07fc0d5fb44dc"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/actual-execution.json",
+      "sha256": "7f4aaaff9eb702306de518b52d6e9fb5d66c27ba962704efa58b54b1b8d2c5c1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/actual/a147-a14710190057/result.json",
+      "sha256": "9e03b92783a1c5de77d33ada93d9748b2759bcd9a588ed004051c3693543a315"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/actual/a147-a14710190057/native-preflight.json",
+      "sha256": "5691908f84340acedc1999bb4986a7ae1b8c0cd74ba1cde5f91db3a5e4817e16"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/actual/a147-a14710190057/pg-readiness.json",
+      "sha256": "d526ed27067d1035b4a0d6cb4865a3448274d535025ed81d8e04db52f8abaedc"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/actual/a147-a14710190057/native-cleanup.json",
+      "sha256": "3592ecff4cfa442f33e3ce91b80dcbe747832557c19f3638704964a216af047c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/postflight-protection.json",
+      "sha256": "c0b72a74c457598a56608c1f91706d614d21c447169e3b31149657f151548ab1"
+    }
+  ],
+  "limits": [
+    "本轮真实额度1/1耗尽，不重试当前run。认证依赖实测成立，ordinal129整体仍未接纳，A224保持3/14。",
+    "原r1失败、r2 raw ok=false和所有已冻结业务断言保持；本review没有读取privateRun/password/journal、秘密、storage/cookie/token，没有运行测试/接口/资源或修改仓库，仅写此回执。"
+  ]
+}

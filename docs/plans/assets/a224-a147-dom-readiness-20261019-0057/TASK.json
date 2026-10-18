@@ -1,0 +1,12 @@
+{
+  "task": "A147_DOM_READINESS_AND_REAL_ACCEPTANCE_R2",
+  "startedAt": "2026-10-18T16:57:18.596612+00:00",
+  "baseCommit": "0cdccb3105b31792f3771b25763e263f2e613f57",
+  "goalTokens": 15000000,
+  "goalCumulativeAtActivation": 2143477,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "runId": "a14710190057"
+}
