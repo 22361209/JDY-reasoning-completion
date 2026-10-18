@@ -1,0 +1,2 @@
+{"status":"CODEX_NORMAL_UI_LOGIN","username":"admin","tenantCode":"A142-MIG-A14210190004","credentialFile":"/private/tmp/a142-a14210190004/manual-admin.txt","url":"http://127.0.0.1:15280","automaticPasswordSubmission":true,"operator":"codex","humanReadyClaim":false}
+{"task":"A142","ok":true,"businessPass":true,"cleanup":{"clientsClosed":true,"retainData":false,"cleanupComplete":true,"errors":[]}}

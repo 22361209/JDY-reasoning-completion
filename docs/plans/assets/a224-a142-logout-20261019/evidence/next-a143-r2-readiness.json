@@ -1,0 +1,590 @@
+{
+  "task": "A143 next package readiness against active A142 r2",
+  "status": "READ_ONLY_NOT_ACTIVATED",
+  "generatedAt": "2026-10-18T16:17:23.604Z",
+  "currentActiveTask": "A142 r2 only",
+  "scope": {
+    "onlyWrittenPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/next-a143-r2-readiness.json",
+    "implementationWrites": 0,
+    "testRuns": 0,
+    "resourceOperations": 0,
+    "apiCalls": 0,
+    "passwordReadsOrGeneration": 0,
+    "browserLaunches": 0,
+    "databaseOperations": 0,
+    "subagentsSpawned": 0,
+    "commits": 0
+  },
+  "conclusion": {
+    "helper": "是。A143登录helper只需在新副本改变A142精确身份限定的3条guard与1条注释，共4行；current_tenant_only、admin/ADMIN、授权grant、一次登录预算和全部私有凭据/UI安全逻辑保持。",
+    "credentialInitialization": "共享seed-admin初始化器与native profile已经支持按计划绑定A143，无需修改密码算法、生成次数、普通UI步骤或增加用户。",
+    "runner": "整个运行器不能只改A142字样：A143多一次initialize({clearBusinessData:false})，其请求体、顺序与sticky未知结果需单独纳入provider；必须继承r2正常注销/失败传播，且保持A143叶子与原业务断言字节。",
+    "snapshotCaveat": "A142 r2仍处活动验证阶段，本报告仅记录当前读取源码SHA，不代表r2已接受；未来激活A143前需重新核对r2最终来源。"
+  },
+  "previousReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/next-a143-readiness.json",
+    "sha256": "8c675399ea77459f54e2d94debe089a5ee1170cd80ef031e4ca9924443ee41ff",
+    "relationship": "保留其A143操作顺序/API body/恢复证据合同；本记录补r2来源与最小路径重绑定。"
+  },
+  "sourceCatalog": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196",
+      "bytes": 12511,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-plan.mjs",
+      "sha256": "1e46f88393b125c9f0d91288950e03c638826a58fd7017ea6d0bebc2f34422b5",
+      "bytes": 7187,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/build-proposal.mjs",
+      "sha256": "729a9d7ee95a8c2db9186caafee20d1e90eeb03295a0dd08e20baaf9def8b8ce",
+      "bytes": 3128,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/agent-provider.mjs",
+      "sha256": "7bdafa9b6647ef7b264b1b63e72004e20b19b2ee973b7267c2df3a300225564d",
+      "bytes": 17444,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-run.mjs",
+      "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+      "bytes": 8873,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a142-case.mjs",
+      "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "bytes": 36968,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "bytes": 21031,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "bytes": 3234,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "bytes": 1814,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-native.mjs",
+      "sha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+      "bytes": 20171,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+      "sha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+      "bytes": 3945,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/migration-native-profiles.mjs",
+      "sha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+      "bytes": 2087,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-frontend.mjs",
+      "sha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+      "bytes": 8362,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-pinned-browser.mjs",
+      "sha256": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+      "bytes": 1531,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779,
+      "verification": "current file bytes read; code not imported or executed"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/local-runtime.mjs",
+      "sha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+      "bytes": 40323,
+      "verification": "current file bytes read; code not imported or executed"
+    }
+  ],
+  "legacyA143Proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/evidence/A143-PROPOSAL.json",
+    "fileSha256": "33aafdf6debd39661ed3259df282e9edb9255ac8759e96b96c52f355896b05be",
+    "planSha256": "0104fe7bfdade0a3aab20607518c3f01ea4defa03c3712ea9aa277899ccdf3cb",
+    "canonicalBodySha256": "0104fe7bfdade0a3aab20607518c3f01ea4defa03c3712ea9aa277899ccdf3cb",
+    "canonicalDigestMatches": true,
+    "runId": "a14320261014",
+    "mode": "current_tenant_only",
+    "inputPinCount": 902,
+    "frontendFiles": 375,
+    "manualScope": {
+      "task": "A143",
+      "tenantCode": "A143-MIG-A14320261014",
+      "tenantId": "377ca7b7-cd0f-4244-b530-0d283efc5dda",
+      "backupName": null,
+      "requestAllowlist": [
+        {
+          "method": "GET",
+          "path": "/api/system/session"
+        },
+        {
+          "method": "POST",
+          "path": "/api/system/account-sets/current/backups"
+        },
+        {
+          "method": "POST",
+          "path": "/api/system/account-sets/current/initialize"
+        }
+      ]
+    },
+    "budget": {
+      "databaseCount": 1,
+      "userCount": 3,
+      "extraAdminGrants": 1,
+      "containerAllocations": 3,
+      "backendStarts": 1,
+      "peakContainers": 3,
+      "peakBackendMain": 1,
+      "volumeCount": 2,
+      "networkCount": 1,
+      "manualLoginCount": 1,
+      "generatedDatabaseCredentials": 1,
+      "newApplicationCredentials": 1,
+      "adminCredentialInitializations": 1
+    },
+    "warning": "旧proposal仅为来源；不复用旧runId、旧plan digest、旧批准/claim或manualLoginCount授权文字。"
+  },
+  "staleResourceIndex": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/RESOURCE-SCOPE.json",
+    "fileSha256": "6a3458a8a7c9224b2cc4c7440139fef0460a0b718f6fcb51bf96c41464560b21",
+    "recordedA143PlanSha256": "aaa701754e9e33f1a2f652ccf51ad2cc354ae8c9e88dd339afc750400c6a113b",
+    "actualProposalPlanSha256": "0104fe7bfdade0a3aab20607518c3f01ea4defa03c3712ea9aa277899ccdf3cb",
+    "matches": false,
+    "handling": "RESOURCE-SCOPE旧快照摘要aaa701…与现存proposal的0104fe…不同；不改旧文件，不以旧resource摘要替代读取的proposal；新任务重建提案/预算/来源说明。"
+  },
+  "frozenBusiness": [
+    {
+      "sourcePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a142-case.mjs",
+      "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "r2Path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a142-case.mjs",
+      "r2Sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "byteIdentical": true,
+      "mustRemainUnmodified": true
+    },
+    {
+      "sourcePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "r2Path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a143-case.mjs",
+      "r2Sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "byteIdentical": true,
+      "mustRemainUnmodified": true
+    },
+    {
+      "sourcePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "r2Path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/case-common.mjs",
+      "r2Sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "byteIdentical": true,
+      "mustRemainUnmodified": true
+    },
+    {
+      "sourcePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "r2Path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/BACKEND-TEMPLATE.properties",
+      "r2Sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "byteIdentical": true,
+      "mustRemainUnmodified": true
+    }
+  ],
+  "minimalHelperAdaptation": {
+    "sourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/helpers/agent-ui-login.mjs",
+    "sourceSha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196",
+    "sameBytesAsA142R1": true,
+    "candidatePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/helpers/agent-ui-login.mjs",
+    "candidatePathIsRecommendationOnly": true,
+    "substitutions": [
+      {
+        "line": 16,
+        "from": "plan?.task === 'A142'",
+        "to": "plan?.task === 'A143'"
+      },
+      {
+        "line": 21,
+        "from": "`/private/tmp/a142-${plan.runId}`",
+        "to": "`/private/tmp/a143-${plan.runId}`"
+      },
+      {
+        "line": 21,
+        "from": "`jdy_a142_current_${plan.runId}`",
+        "to": "`jdy_a143_current_${plan.runId}`"
+      },
+      {
+        "line": 22,
+        "from": "s?.task === 'A142'",
+        "to": "s?.task === 'A143'"
+      },
+      {
+        "line": 22,
+        "from": "`A142-MIG-${plan.runId.toUpperCase()}`",
+        "to": "`A143-MIG-${plan.runId.toUpperCase()}`"
+      },
+      {
+        "line": 29,
+        "from": "owned A142 seed admin.",
+        "to": "owned A143 seed admin."
+      }
+    ],
+    "changedLines": [
+      16,
+      21,
+      22,
+      29
+    ],
+    "hypotheticalTransformedSha256": "b2bc5471f009d29c8188cfd8a07e09970874b7a6961cc25d9b9e72067f6d741c",
+    "hypotheticalSourceWritten": false,
+    "unchangedSafetyBody": {
+      "byteIdentical": true,
+      "bytes": 9904,
+      "sha256": "7b19646f20371a08fe439f3f9f8424d37ef82f558d0558296d8770c95550c39e"
+    },
+    "unchangedFields": [
+      "mode=current_tenant_only",
+      "operator=codex",
+      "normalUiPassword=true",
+      "userGrant=user_authorized_20261018_codex_normal_ui_login",
+      "budget.agentLogins=1",
+      "frontend=http://127.0.0.1:15280",
+      "username=admin / role=ADMIN",
+      "manualAdminBootstrap.kind=initialize-existing-seed-admin-once",
+      "manualAdminBootstrap.algorithm=pbkdf2-sha256-v1",
+      "credentialPath=runDir+/manual-admin.txt"
+    ],
+    "preciseIdentityBoundary": "helper固定A143 runId派生路径/库/tenant code，并钉住plan.manualScope.tenantId；其tenantId只验证UUID格式。确定tenantA ID和全部scope对象仍必须由provider caseIdentity(A143,runId)+manualScope(A143,runId)精确对照以及叶子SQL assertAuthority共同保证，不能把helper单独说成已验证全部tenant授权。"
+  },
+  "initializationAndCredentialLogic": {
+    "seedInitializer": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+      "sha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+      "changeRequired": false,
+      "binding": "spec.database===plan.databases[0]；credentialPath===plan.runDir+/manual-admin.txt；existing seed admin严格3用户、ADMIN单角色、enabled且无active session；exact userId一次更新并复核。"
+    },
+    "nativeProfile": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/migration-native-profiles.mjs",
+      "sha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+      "changeRequired": false,
+      "existingA143Profile": {
+        "mode": "current_tenant_only",
+        "database": "jdy_a143_current_${runId}",
+        "phases": [
+          "current-tenant"
+        ],
+        "historicalTargets": [],
+        "users": 3
+      }
+    },
+    "credentialReader": "新A143 helper仍只读当前用户owned普通0600单链接文件、0700目录、O_NOFOLLOW、lstat/fstat与realpath身份、<=256字节；异常脱敏、缓冲清零、取消/timeout/漂移拒绝与一次submit保持。",
+    "counts": {
+      "generatedDatabaseCredentials": 1,
+      "newApplicationCredentials": 1,
+      "seedAdminCredentialInitializations": 1,
+      "normalUiLogins": 1,
+      "passwordSubmissions": 1,
+      "resetApiCalls": 0,
+      "newUsers": 0
+    },
+    "distinction": "seed admin口令初始化与A143账套initialize(false)是两项不同动作；后者不能触发第二次密码初始化或登录。"
+  },
+  "minimalPlanAdaptation": {
+    "sourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-plan.mjs",
+    "sourceSha256": "1e46f88393b125c9f0d91288950e03c638826a58fd7017ea6d0bebc2f34422b5",
+    "candidatePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/migration-plan.mjs",
+    "requiredChanges": [
+      "仅在新副本把defineMigrationPlan.task guard改为A143；不放宽现有A142包。",
+      "evidenceBase改为未来明确激活A143包的独立输出目录；当前未选择runId或生成目录。",
+      "保持packageRoot基于import.meta.url；若使用同级tools/a224-real-a143，sharedRoot仍精确指向tools/a224-real-a141/stage，外部JDK/JAR/browser路径可保留但真实运行前重新验pin。",
+      "caseIdentity(task,runId)和manualScope(task,runId)已支持A143；自动派生owner=a143-${runId}、runDir、唯一current数据库、A/B IDs、A143-MIG账套与initialize allowlist。",
+      "manualAdminBootstrap动态引用scope.database/runDir，因此不改算法或额外造账号。",
+      "保留已新增的完整调用链required pins：builder、两叶子、seed initializer、pinned browser、manual browser/api helpers、JDK和browser executable等；不要为简化删去仍被静态import的叶子。",
+      "budget仍为DB1/users3/grant1/container3/backend1/volume2/network1/agentLogins1/DB凭据1/app凭据1/admin初始化1；新任务和provider必须显式体现A143 tenant2、importRows7、initialize1、backup1、restore1、logout1。"
+    ],
+    "admission": "保留proposal从完整依赖重建、canonical equality、planSha、operatorScope、initializeSeedAdmin、精确budget和one-use task:runId；新的授权source必须A143，拒旧manualLogin字段。"
+  },
+  "minimalBuilderAdaptation": {
+    "sourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/build-proposal.mjs",
+    "sourceSha256": "729a9d7ee95a8c2db9186caafee20d1e90eeb03295a0dd08e20baaf9def8b8ce",
+    "candidatePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/build-proposal.mjs",
+    "oldInputProposalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/evidence/A143-PROPOSAL.json",
+    "requiredInputFileSha256": "33aafdf6debd39661ed3259df282e9edb9255ac8759e96b96c52f355896b05be",
+    "sourceRebindings": [
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-frontend.mjs",
+        "oldExpectedSha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+        "oldCurrentSha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-frontend.mjs",
+        "r2CurrentSha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-frontend.mjs",
+        "futureTargetCreated": false,
+        "action": "reuse pinned shared source without edits"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-manual-provider.mjs",
+        "oldExpectedSha256": "41734a54200197562805574c3ad2aa7bbb9b49a9456d29dfc0167d308c45824f",
+        "oldCurrentSha256": "41734a54200197562805574c3ad2aa7bbb9b49a9456d29dfc0167d308c45824f",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/agent-provider.mjs",
+        "r2CurrentSha256": "7bdafa9b6647ef7b264b1b63e72004e20b19b2ee973b7267c2df3a300225564d",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/agent-provider.mjs",
+        "futureTargetCreated": false,
+        "action": "copy r2 mechanics then adapt A143 admission/operator/initialize receipts; compute final new SHA after independent review"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-native.mjs",
+        "oldExpectedSha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+        "oldCurrentSha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-native.mjs",
+        "r2CurrentSha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-native.mjs",
+        "futureTargetCreated": false,
+        "action": "reuse pinned shared source without edits"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-pinned-browser.mjs",
+        "oldExpectedSha256": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+        "oldCurrentSha256": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-pinned-browser.mjs",
+        "r2CurrentSha256": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-pinned-browser.mjs",
+        "futureTargetCreated": false,
+        "action": "reuse pinned shared source without edits"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-seed-admin.mjs",
+        "oldExpectedSha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+        "oldCurrentSha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+        "r2CurrentSha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+        "futureTargetCreated": false,
+        "action": "reuse pinned shared source without edits"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/helpers/manual-api-sessions.mjs",
+        "oldExpectedSha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "oldCurrentSha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+        "r2CurrentSha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+        "futureTargetCreated": false,
+        "action": "reuse pinned shared source without edits"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "oldExpectedSha256": "2f26f786b3423dc44ae705fbdf0d7dab3f93d0854b6349329d45008f06bf29f5",
+        "oldCurrentSha256": "2f26f786b3423dc44ae705fbdf0d7dab3f93d0854b6349329d45008f06bf29f5",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "r2CurrentSha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "futureTargetCreated": false,
+        "action": "reuse pinned shared source without edits"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/local-runtime.mjs",
+        "oldExpectedSha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+        "oldCurrentSha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/local-runtime.mjs",
+        "r2CurrentSha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/local-runtime.mjs",
+        "futureTargetCreated": false,
+        "action": "reuse pinned shared source without edits"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/migration-native-profiles.mjs",
+        "oldExpectedSha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+        "oldCurrentSha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/migration-native-profiles.mjs",
+        "r2CurrentSha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/migration-native-profiles.mjs",
+        "futureTargetCreated": false,
+        "action": "reuse pinned shared source without edits"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a142-case.mjs",
+        "oldExpectedSha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "oldCurrentSha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a142-case.mjs",
+        "r2CurrentSha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/a142-case.mjs",
+        "futureTargetCreated": false,
+        "action": "copy exact frozen bytes"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a143-case.mjs",
+        "oldExpectedSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "oldCurrentSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a143-case.mjs",
+        "r2CurrentSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/a143-case.mjs",
+        "futureTargetCreated": false,
+        "action": "copy exact frozen bytes"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/BACKEND-TEMPLATE.properties",
+        "oldExpectedSha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+        "oldCurrentSha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/BACKEND-TEMPLATE.properties",
+        "r2CurrentSha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/BACKEND-TEMPLATE.properties",
+        "futureTargetCreated": false,
+        "action": "copy exact frozen bytes"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/case-common.mjs",
+        "oldExpectedSha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+        "oldCurrentSha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/case-common.mjs",
+        "r2CurrentSha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/case-common.mjs",
+        "futureTargetCreated": false,
+        "action": "copy exact frozen bytes"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/migration-plan.mjs",
+        "oldExpectedSha256": "07a2d65955b286549c441cc0b65c94d8b7bcc6058adf23fb6b8de3c1d0d2d90d",
+        "oldCurrentSha256": "07a2d65955b286549c441cc0b65c94d8b7bcc6058adf23fb6b8de3c1d0d2d90d",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-plan.mjs",
+        "r2CurrentSha256": "1e46f88393b125c9f0d91288950e03c638826a58fd7017ea6d0bebc2f34422b5",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/migration-plan.mjs",
+        "futureTargetCreated": false,
+        "action": "copy r2 mechanics then adapt A143 admission/operator/initialize receipts; compute final new SHA after independent review"
+      },
+      {
+        "oldPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/migration-run.mjs",
+        "oldExpectedSha256": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7",
+        "oldCurrentSha256": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7",
+        "oldPinStillMatches": true,
+        "r2SourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-run.mjs",
+        "r2CurrentSha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+        "futureTargetPathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/migration-run.mjs",
+        "futureTargetCreated": false,
+        "action": "copy r2 mechanics then adapt A143 admission/operator/initialize receipts; compute final new SHA after independent review"
+      }
+    ],
+    "extraPins": [
+      {
+        "pathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/build-proposal.mjs",
+        "sha256": "compute after approved implementation; no candidate written"
+      },
+      {
+        "pathCandidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/helpers/agent-ui-login.mjs",
+        "sha256IfOnlyListedHelperSubstitutions": "b2bc5471f009d29c8188cfd8a07e09970874b7a6961cc25d9b9e72067f6d741c"
+      }
+    ],
+    "requiredChanges": [
+      "读取旧A143-PROPOSAL.json，固定位于本记录的33aafdf6…文件摘要；不能继续读取A142的d61a2de5…提案。",
+      "新runId待未来包选定，拒复用旧a14320261014或A142 r2的a14210190004；不在本准备调用buildProposal或main。",
+      "继续先验证全部旧inputPins，再重绑定原a141/stage为sharedRoot、原migration142143为新packageRoot；原a141-manual-provider单独映射新agent-provider，保留其余路径来源。",
+      "每个新source都读取canonical realpath、regular nonsymlink和新SHA；不能沿用旧provider/manual-runtime摘要。",
+      "保留a142-case/a143-case/case-common/BACKEND-TEMPLATE对原件字节相同检查。",
+      "defineMigrationPlan调用task=A143，生成文件名A143-PROPOSAL.json/A143-NOT-APPROVED.json，未批准样板source=A143且approved/ready/initializeSeedAdmin均false。",
+      "frontend.assetRoot仍指shared frontend/dist；browser对象继承旧A143 source，再由现存执行前守卫核验本机依赖。"
+    ],
+    "anticipatedPinCountIfOldClosureUnchanged": 904,
+    "anticipatedPinCountIsNotExecutedEvidence": true,
+    "coreArtifactsNotRehashed": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+        "expectedSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+        "verification": "expected digest read from old A143 proposal only; binary not rehashed in this read-only scope"
+      },
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+        "expectedSha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+        "verification": "expected digest read from old A143 proposal only; binary not rehashed in this read-only scope"
+      },
+      {
+        "path": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs",
+        "expectedSha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+        "verification": "expected digest read from old A143 proposal only; binary not rehashed in this read-only scope"
+      },
+      {
+        "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+        "expectedSha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+        "verification": "expected digest read from old A143 proposal only; binary not rehashed in this read-only scope"
+      }
+    ]
+  },
+  "r2MechanicsThatMustSurvive": {
+    "providerPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/agent-provider.mjs",
+    "providerSha256": "7bdafa9b6647ef7b264b1b63e72004e20b19b2ee973b7267c2df3a300225564d",
+    "entryPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-run.mjs",
+    "entrySha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+    "requirements": [
+      "只有一次owned handle正常logout；200/完整body/匿名session/context关闭全部成立后记录NORMAL_LOGOUT；receipt sink失败也不重复POST。",
+      "保留closePromise先锁定再abort的重入保护，closeAll.errors不得被clientsClosed覆盖，完整manualCloseReceipt归档。",
+      "entry ok必须同时要求normalLogoutVerified、manualClosed、无close errors、SQL/HTTP已知及精确cleanup。",
+      "A143适配provider receipt task、receiptId和操作标签；不得继续产生标称A142的成功回执。",
+      "继承sticky SQL/HTTP未知保留和write锁；A143 initialize也纳入发送前计次、完整200/ok确认、unknown后禁写及cleanup保留。"
+    ],
+    "a143ProviderStillRequiresMoreThanRebinding": "r2 request options只许method/timeoutMs且mutation仅create||restore。A143需只对initialize开放严格自有字段{clearBusinessData:false}，冻结安全body并限制一次；在initialize完成且叶子全列保留验证之后才backup，再自有ID删除、restore，最终一次正常logout。"
+  },
+  "mandatoryA143BusinessUnchanged": {
+    "leafPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a143-case.mjs",
+    "leafSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+    "sequence": [
+      "create exact A/B tenants + A-only ADMIN grant",
+      "seed A six states and B one VALIDATED; public zero",
+      "one normal UI admin login and exact session/SQL authority",
+      "initialize clearBusinessData=false once; preserve every A/B/public column",
+      "one owned backup; 92 data-only tables / zero constraints / six exact import rows",
+      "delete only six owned A IDs; database clock timestamp",
+      "one exact backup restore; four unsubmitted states expire, COMMITTED and old EXPIRED unchanged",
+      "full B/public isolation + exact restoredBy/tenant/backup/time evidence",
+      "r2 normal logout proof + exact native cleanup"
+    ],
+    "originalAssertionLocations": 21,
+    "reference": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/next-a143-readiness.json",
+    "newPassClaim": false
+  },
+  "futureVerificationSuggestionOnly": [
+    "只对A143精确scope/mode/db/path/tenant及seed身份关联做离线变化集，helper安全体通过字节相同继承原合同；不盲重跑A14166或A142安全全套。",
+    "provider需针对initialize false body、顺序/预算、跨三类写并发、unknown保留及r2正常注销组合验证；本准备不运行这些测试。",
+    "A143激活前根负责人重新确认r2最终接受源码和本报告SHA，重建/审查精确新proposal及source closure；此记录不创建任务包，不授权资源或密码。"
+  ],
+  "stopState": "Only this JSON written; implementation/tests/resources/passwords untouched; stopped writing."
+}

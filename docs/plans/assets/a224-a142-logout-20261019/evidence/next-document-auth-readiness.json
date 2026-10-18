@@ -1,0 +1,858 @@
+{
+  "schema": "A224_NEXT_DOCUMENT_AUTH_READINESS_V1",
+  "recordedAt": "2026-10-18T16:16:24.007597+00:00",
+  "status": "READ_ONLY_PREPARATION_NOT_ACTIVATED",
+  "repository": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "contextAtAssignment": {
+    "source": "parent delegation",
+    "activeTask": "A142 migration normal logout evidence and error propagation repair",
+    "acceptedA224WholeItems": 1,
+    "totalA224Items": 14,
+    "preserveAdminReuseCommit": "3d7cb913"
+  },
+  "execution": {
+    "onlyOutputFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/next-document-auth-readiness.json",
+    "codeOrDocsEdits": 0,
+    "testsRun": 0,
+    "realResourceOperations": 0,
+    "apiCalls": 0,
+    "databaseOperations": 0,
+    "browserOperations": 0,
+    "secretFilesRead": 0,
+    "newTaskPackageActivated": false,
+    "newSubagentsDuringEvidenceWrite": 0,
+    "priorReadOnlyAuditUsedOneA126Subagent": true,
+    "firstEvidenceAttempt": "Source line-range validation rejected a nonessential docs12 reference before any file was created.",
+    "stopWritingAfterThisFile": true
+  },
+  "countSummary": {
+    "createdOwnedIdentities": 15,
+    "normalUiLogins": 38,
+    "additionalPasswordConfirmations": 9,
+    "totalPasswordFormSubmissions": 47,
+    "intentionallyIncorrectInputs": 1,
+    "basis": "Static normal successful paths for these three document adapters only; not measured actual counts or retry maxima."
+  },
+  "adapters": [
+    {
+      "task": "A126",
+      "variant": "document_adapter",
+      "identities": {
+        "createdOwned": 2,
+        "labels": [
+          "a126_admin",
+          "a126_warehouse"
+        ],
+        "seed": 3,
+        "peakIncludingSeed": 5,
+        "customRoles": 0,
+        "newOwnedTenants": 0,
+        "sources": [
+          "a126.document-owned-actors",
+          "a126.document-proposal"
+        ]
+      },
+      "passwordFlows": {
+        "normalUiLogins": 2,
+        "additionalPasswordConfirmations": 5,
+        "intentionallyIncorrectInputs": 1,
+        "totalPasswordFormSubmissions": 7,
+        "basis": "Static normal successful path; not observed runtime counts, all-14 totals or failure/retry maxima.",
+        "sources": [
+          "countBasis",
+          "a126.document-proposal",
+          "a126.leaf"
+        ]
+      },
+      "credentialBoundary": {
+        "description": "Exact approval, input pins and one-use claim precede per-actor generation. Only newly created owned identities receive these credentials. Private directory 0700 and files 0600, same uid, non-symlink and exclusive creation.",
+        "privateFileRelativeToRunRoot": "private/login-credentials.txt",
+        "auditReadSecretValues": false,
+        "sources": [
+          "a126.initialize-document-run",
+          "a126.document-owned-actors"
+        ]
+      },
+      "loginPause": {
+        "lines": "55-65",
+        "source": "a126.document-manual-sessions",
+        "change": "After response wait registration, the same-process authorized Codex operator fills login-password and clicks login-submit on the owned original page. Preserve complete response, identity, role and tenant verification."
+      },
+      "confirmationPause": {
+        "lines": "77-84",
+        "source": "a126.document-manual-sessions",
+        "formSources": [
+          "a126.form"
+        ],
+        "change": "Use the current verified actor own credential in the existing password form. A126 must preserve fixed endpoint, reason, expected status and correct/incorrect mode, trusted submit, actual page user activation, one submission and input clearing. A142/A220 fill lifecycle-reason, void-username, void-password and click lifecycle-action-confirm. Do not replace normal form submission with direct sensitive API calls."
+      },
+      "preserve": [
+        "Existing actor/tenant identity checks",
+        "Original native context and opaque session handle",
+        "Existing request fence, unknown-result and cleanup gates",
+        "Existing ADMIN reuse helpers where applicable"
+      ]
+    },
+    {
+      "task": "A142",
+      "variant": "business_document_adapter",
+      "identities": {
+        "createdOwned": 5,
+        "labels": [
+          "a142_create",
+          "a142_admin",
+          "a142_warehouse",
+          "a142_low",
+          "a142_replayAdmin"
+        ],
+        "seed": 3,
+        "peakIncludingSeed": 8,
+        "customRoles": 1,
+        "newOwnedTenants": 1,
+        "sources": [
+          "a142.document-owned-actors",
+          "a142.document-proposal"
+        ]
+      },
+      "passwordFlows": {
+        "normalUiLogins": 10,
+        "additionalPasswordConfirmations": 1,
+        "intentionallyIncorrectInputs": 0,
+        "totalPasswordFormSubmissions": 11,
+        "basis": "Static normal successful path; not observed runtime counts, all-14 totals or failure/retry maxima.",
+        "sources": [
+          "countBasis",
+          "a142.document-proposal",
+          "a142.leaf"
+        ]
+      },
+      "credentialBoundary": {
+        "description": "Exact approval, input pins and one-use claim precede per-actor generation. Only newly created owned identities receive these credentials. Private directory 0700 and files 0600, same uid, non-symlink and exclusive creation.",
+        "privateFileRelativeToRunRoot": "private/login-credentials.txt",
+        "auditReadSecretValues": false,
+        "sources": [
+          "a142.initialize-document-run",
+          "a142.document-owned-actors"
+        ]
+      },
+      "loginPause": {
+        "lines": "54-64",
+        "source": "a142.document-manual-sessions",
+        "change": "After response wait registration, the same-process authorized Codex operator fills login-password and clicks login-submit on the owned original page. Preserve complete response, identity, role and tenant verification."
+      },
+      "confirmationPause": {
+        "lines": "73-75",
+        "source": "a142.document-manual-sessions",
+        "formSources": [
+          "voidUi"
+        ],
+        "change": "Use the current verified actor own credential in the existing password form. A126 must preserve fixed endpoint, reason, expected status and correct/incorrect mode, trusted submit, actual page user activation, one submission and input clearing. A142/A220 fill lifecycle-reason, void-username, void-password and click lifecycle-action-confirm. Do not replace normal form submission with direct sensitive API calls."
+      },
+      "preserve": [
+        "Existing actor/tenant identity checks",
+        "Original native context and opaque session handle",
+        "Existing request fence, unknown-result and cleanup gates",
+        "Existing ADMIN reuse helpers where applicable"
+      ]
+    },
+    {
+      "task": "A220",
+      "variant": "document_adapter",
+      "identities": {
+        "createdOwned": 8,
+        "labels": [
+          "a220_main_create",
+          "a220_main_admin",
+          "a220_roles_r",
+          "a220_roles_rc",
+          "a220_roles_ra",
+          "a220_roles_rv",
+          "a220_roles_rd",
+          "a220_roles_empty"
+        ],
+        "seed": 3,
+        "peakIncludingSeed": 11,
+        "customRoles": 6,
+        "newOwnedTenants": 1,
+        "sources": [
+          "a220.document-owned-actors",
+          "a220.document-proposal"
+        ]
+      },
+      "passwordFlows": {
+        "normalUiLogins": 26,
+        "additionalPasswordConfirmations": 3,
+        "intentionallyIncorrectInputs": 0,
+        "totalPasswordFormSubmissions": 29,
+        "basis": "Static normal successful path; not observed runtime counts, all-14 totals or failure/retry maxima.",
+        "sources": [
+          "countBasis",
+          "a220.document-proposal",
+          "a220.leaf"
+        ]
+      },
+      "credentialBoundary": {
+        "description": "Exact approval, input pins and one-use claim precede per-actor generation. Only newly created owned identities receive these credentials. Private directory 0700 and files 0600, same uid, non-symlink and exclusive creation.",
+        "privateFileRelativeToRunRoot": "private/login-credentials.txt",
+        "auditReadSecretValues": false,
+        "sources": [
+          "a220.initialize-document-run",
+          "a220.document-owned-actors"
+        ]
+      },
+      "loginPause": {
+        "lines": "54-64",
+        "source": "a220.document-manual-sessions",
+        "change": "After response wait registration, the same-process authorized Codex operator fills login-password and clicks login-submit on the owned original page. Preserve complete response, identity, role and tenant verification."
+      },
+      "confirmationPause": {
+        "lines": "73-75",
+        "source": "a220.document-manual-sessions",
+        "formSources": [
+          "voidUi"
+        ],
+        "change": "Use the current verified actor own credential in the existing password form. A126 must preserve fixed endpoint, reason, expected status and correct/incorrect mode, trusted submit, actual page user activation, one submission and input clearing. A142/A220 fill lifecycle-reason, void-username, void-password and click lifecycle-action-confirm. Do not replace normal form submission with direct sensitive API calls."
+      },
+      "preserve": [
+        "Existing actor/tenant identity checks",
+        "Original native context and opaque session handle",
+        "Existing request fence, unknown-result and cleanup gates",
+        "Existing ADMIN reuse helpers where applicable"
+      ]
+    }
+  ],
+  "sameProcessCredentialAdaptation": {
+    "current": "The initializer writes an owned plaintext handoff file. The native driver currently reads only actor-hashes.json. No plaintext reader is wired into normal UI actions.",
+    "minimumFlow": [
+      "Within the original runApprovedDocument process, locate the exact initialization-returned privateCleanup pin for this run credential file. Verify canonical path, uid, mode, regular/non-symlink file, identity and content pin, and exact expected actor set before use.",
+      "Expose a private callback scoped to runId, label, username and userId, and pass it through runDocumentPlan/createDocumentNativeDriver to manual sessions. Do not add credential values/maps to public plans, VM leaf, receipts or output.",
+      "Use the current verified actor own credential only for the existing login/confirmation UI. Preserve original page/context/session and existing response, identity, tenant and permission checks.",
+      "Preserve private-file cleanup only after successful complete closure and retention for unknown outcomes. Retain current safeguards for screenshots and sensitive request metadata."
+    ],
+    "sources": [
+      "a126.initialize-document-run",
+      "a126.run-approved-document",
+      "a126.run-document-native",
+      "a126.document-native-driver",
+      "a126.document-manual-sessions",
+      "a142.initialize-document-run",
+      "a142.run-approved-document",
+      "a142.run-document-native",
+      "a142.document-native-driver",
+      "a142.document-manual-sessions",
+      "a220.initialize-document-run",
+      "a220.run-approved-document",
+      "a220.run-document-native",
+      "a220.document-native-driver",
+      "a220.document-manual-sessions"
+    ],
+    "exportOrCopySessionCookieTokenNeeded": false,
+    "authBypassNeeded": false,
+    "overwriteAdminReuseNeeded": false
+  },
+  "operatorContractChanges": {
+    "finding": "The latest user delegation supersedes the human-only division of work. Old human/TTY/readiness claims must not be fabricated.",
+    "fieldsToChange": [
+      "humanActions and A126 humanLogins/humanPasswordConfirmations labels",
+      "automaticPasswordLogin=false checks in proposal and duplicate native admission",
+      "READY_AT_MAC/userProvided and artificial fresh-human readiness claims",
+      "Human-only private-file label and onHumanHandoff/automaticPasswordUse=false",
+      "HUMAN/MANUAL receipts and fixed passwordAutomation=0"
+    ],
+    "requiredTruth": "Record Codex as actual operator and normal UI as mechanism; distinguish planned/budgeted, attempted and completed operations. Rebuild fresh proposal/approval templates, source pins, proposal digest and scope digest in the applicable future package.",
+    "sources": [
+      "a126.document-proposal",
+      "a126.document-native-driver",
+      "a126.initialize-document-run",
+      "a126.run-approved-document",
+      "a126.document-manual-sessions",
+      "a126.build-document-proposals",
+      "a142.document-proposal",
+      "a142.document-native-driver",
+      "a142.initialize-document-run",
+      "a142.run-approved-document",
+      "a142.document-manual-sessions",
+      "a142.build-document-proposals",
+      "a220.document-proposal",
+      "a220.document-native-driver",
+      "a220.initialize-document-run",
+      "a220.run-approved-document",
+      "a220.document-manual-sessions",
+      "a220.build-document-proposals"
+    ]
+  },
+  "existingLogoutGuards": [
+    {
+      "task": "A126",
+      "classification": "existing protection",
+      "detail": "Cleanup-order requires HTTP 200, bodyFinished=true and alreadyClientClosed not true. Failed logout remains in phaseErrors and blocks business recovery/identity deletion even if clients close. Candidate/native propagate failure.",
+      "sources": [
+        "a126.cleanup",
+        "a126.leaf",
+        "a126.document-native-driver"
+      ]
+    },
+    {
+      "task": "A142_BUSINESS",
+      "classification": "existing protection",
+      "detail": "SessionCloser keeps uncertainActors sticky, refuses retry, verifies completed logout and drained handles before browser close. Leaf requires sessionClosureProven before identity deletion. ADMIN reuse requires same handle/public identity and refuses unknown state.",
+      "sources": [
+        "a142.logout",
+        "a142.leaf",
+        "a142.reuse"
+      ]
+    },
+    {
+      "task": "A220",
+      "classification": "existing protection",
+      "detail": "ADMIN helper retains the original page/context/handle and permits one sticky logout attempt only. Leaf records logout errors as unknown/failure and does not let client closure clear them.",
+      "sources": [
+        "a220.reuse",
+        "a220.leaf"
+      ]
+    }
+  ],
+  "confirmedGaps": [
+    {
+      "id": "PRELOGIN_LOGOUT_ERROR_SWALLOWED",
+      "classification": "confirmed local error swallowing; real false PASS not demonstrated",
+      "detail": "document-owned-actors.mjs:27 catches prior logout failure, clears local handle and continues another login. Current A126 normal path logs each identity once, so that branch is not shown to participate there.",
+      "minimumChange": "Make failure sticky and reject further login for that actor; preserve current ADMIN guards.",
+      "sources": [
+        "a126.document-owned-actors",
+        "a142.document-owned-actors",
+        "a220.document-owned-actors"
+      ]
+    },
+    {
+      "id": "CLIENT_CLOSURE_NOT_NORMAL_LOGOUT",
+      "classification": "confirmed evidence limitation; not confirmed migration-style false acceptance",
+      "detail": "closeAll closes clients and throws collected client-close errors, but never performs normal logout. Promise.allSettled pending/activeRequests rejection reasons are discarded. resourcesRemaining=0 cannot prove successful logout or all request success. Existing leaf gates separately reject known logout failures.",
+      "minimumChange": "Preserve independent normal-logout completion, anonymous-session and context-closure evidence plus sticky errors; do not infer successful logout from resource closure.",
+      "sources": [
+        "a126.document-manual-sessions",
+        "a142.document-manual-sessions",
+        "a220.document-manual-sessions"
+      ]
+    },
+    {
+      "id": "SECONDARY_CLEANUP_ERROR_DETAIL_LOST",
+      "classification": "confirmed diagnostic loss; failure remains failure",
+      "detail": "run-document-native.mjs:9 uses error??=cleanupError. If the run already failed, later cleanup failure detail is omitted, while ok remains false.",
+      "minimumChange": "Retain separate sanitized primary and cleanup outcomes.",
+      "sources": [
+        "a126.run-document-native",
+        "a142.run-document-native",
+        "a220.run-document-native"
+      ]
+    }
+  ],
+  "notEstablished": [
+    "No real execution was performed during this review.",
+    "No document closeAll false PASS analogue was demonstrated.",
+    "A126 alternate voidDocument pause is present but not called by its current candidate."
+  ],
+  "authorizationBoundary": "This evidence implements no task activation or approval. Latest operator delegation covers Codex typing/submitting authorized normal password UI; existing exact resource, identity, credential-initialization, grant, tenant, restore/business-write and single-run scope boundaries remain. No approval is fabricated by this evidence.",
+  "sourceCatalog": {
+    "a126.document-proposal": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-proposal.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/document-proposal.mjs",
+      "sha256": "c0996b5c1fddecd447fb5513eaabb7b53133706333ae3476682b8fba3d21cf45",
+      "lineRanges": [
+        {
+          "start": 9,
+          "end": 15
+        }
+      ],
+      "lineCount": 22
+    },
+    "a126.initialize-document-run": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/initialize-document-run.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/initialize-document-run.mjs",
+      "sha256": "9eb957ca1788c77d6d3c6ca4432c8c31770ed87b490e0ab8740898977cf1038c",
+      "lineRanges": [
+        {
+          "start": 17,
+          "end": 38
+        }
+      ],
+      "lineCount": 40
+    },
+    "a126.run-approved-document": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/run-approved-document.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/run-approved-document.mjs",
+      "sha256": "85f8bd65016fe71aa25077bd3a972c4648f688942e7d8e13844c9d8881caf417",
+      "lineRanges": [
+        {
+          "start": 16,
+          "end": 29
+        }
+      ],
+      "lineCount": 36
+    },
+    "a126.run-document-native": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/run-document-native.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/run-document-native.mjs",
+      "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7",
+      "lineRanges": [
+        {
+          "start": 9,
+          "end": 9
+        }
+      ],
+      "lineCount": 13
+    },
+    "a126.document-native-driver": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-native-driver.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/document-native-driver.mjs",
+      "sha256": "52729ce118e1c8d03a8ef45b478b59032aa5ab5148fe3a3fb4e3df27c0e2db9b",
+      "lineRanges": [
+        {
+          "start": 25,
+          "end": 35
+        },
+        {
+          "start": 49,
+          "end": 53
+        }
+      ],
+      "lineCount": 74
+    },
+    "a126.document-owned-actors": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-owned-actors.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/document-owned-actors.mjs",
+      "sha256": "618d71ee9d6ad7b30f96051f7f4f988cf76a424079bbf2097f76bd683f7c153c",
+      "lineRanges": [
+        {
+          "start": 6,
+          "end": 18
+        },
+        {
+          "start": 23,
+          "end": 46
+        }
+      ],
+      "lineCount": 47
+    },
+    "a126.document-manual-sessions": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-manual-sessions.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/document-manual-sessions.mjs",
+      "sha256": "89c1893330cb2ad6b4526c365fea1a879d31b94ce9c68d780212a130feaa53f4",
+      "lineRanges": [
+        {
+          "start": 55,
+          "end": 71
+        },
+        {
+          "start": 77,
+          "end": 96
+        }
+      ],
+      "lineCount": 97
+    },
+    "a126.build-document-proposals": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/build-document-proposals.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/build-document-proposals.mjs",
+      "sha256": "be49e09f5897bf40bad504e534b5a4dce633d7dc1e13eea90ae33f0b7e172362",
+      "lineRanges": [
+        {
+          "start": 1,
+          "end": 28
+        }
+      ],
+      "lineCount": 33
+    },
+    "a142.document-proposal": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/document-proposal.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/scripts/document-proposal.mjs",
+      "sha256": "240180519c9ab8b3735c12ec01d686107c8b273eec4c1edbdcd92eeaa3320254",
+      "lineRanges": [
+        {
+          "start": 9,
+          "end": 15
+        }
+      ],
+      "lineCount": 22
+    },
+    "a142.initialize-document-run": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/initialize-document-run.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/scripts/initialize-document-run.mjs",
+      "sha256": "9eb957ca1788c77d6d3c6ca4432c8c31770ed87b490e0ab8740898977cf1038c",
+      "lineRanges": [
+        {
+          "start": 17,
+          "end": 38
+        }
+      ],
+      "lineCount": 40
+    },
+    "a142.run-approved-document": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/run-approved-document.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/scripts/run-approved-document.mjs",
+      "sha256": "6431fb22036261e5eef50e530daa42afd7d1fe0d3d243949cbf54727eca7cb11",
+      "lineRanges": [
+        {
+          "start": 16,
+          "end": 29
+        }
+      ],
+      "lineCount": 34
+    },
+    "a142.run-document-native": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/run-document-native.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/scripts/run-document-native.mjs",
+      "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7",
+      "lineRanges": [
+        {
+          "start": 9,
+          "end": 9
+        }
+      ],
+      "lineCount": 13
+    },
+    "a142.document-native-driver": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/document-native-driver.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/scripts/document-native-driver.mjs",
+      "sha256": "096b5b63bcbf26794ade35f89527a4a0b6a1233a9f07c37e467145cf5789b55c",
+      "lineRanges": [
+        {
+          "start": 25,
+          "end": 35
+        },
+        {
+          "start": 49,
+          "end": 53
+        }
+      ],
+      "lineCount": 88
+    },
+    "a142.document-owned-actors": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "lineRanges": [
+        {
+          "start": 6,
+          "end": 18
+        },
+        {
+          "start": 23,
+          "end": 46
+        }
+      ],
+      "lineCount": 47
+    },
+    "a142.document-manual-sessions": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs",
+      "sha256": "b9d4ab854bec7ab761d4f51c777e8ebf6968616710844e2c26c6d7973e8fa2cd",
+      "lineRanges": [
+        {
+          "start": 54,
+          "end": 69
+        },
+        {
+          "start": 73,
+          "end": 86
+        }
+      ],
+      "lineCount": 87
+    },
+    "a142.build-document-proposals": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/build-document-proposals.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/scripts/build-document-proposals.mjs",
+      "sha256": "396c9ea70227c4d843e1807b53563d285b40d2346c51a0f30713801b076c2c45",
+      "lineRanges": [
+        {
+          "start": 1,
+          "end": 28
+        }
+      ],
+      "lineCount": 28
+    },
+    "a220.document-proposal": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/document-proposal.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/scripts/document-proposal.mjs",
+      "sha256": "240180519c9ab8b3735c12ec01d686107c8b273eec4c1edbdcd92eeaa3320254",
+      "lineRanges": [
+        {
+          "start": 9,
+          "end": 15
+        }
+      ],
+      "lineCount": 22
+    },
+    "a220.initialize-document-run": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/initialize-document-run.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/scripts/initialize-document-run.mjs",
+      "sha256": "9eb957ca1788c77d6d3c6ca4432c8c31770ed87b490e0ab8740898977cf1038c",
+      "lineRanges": [
+        {
+          "start": 17,
+          "end": 38
+        }
+      ],
+      "lineCount": 40
+    },
+    "a220.run-approved-document": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/run-approved-document.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/scripts/run-approved-document.mjs",
+      "sha256": "6431fb22036261e5eef50e530daa42afd7d1fe0d3d243949cbf54727eca7cb11",
+      "lineRanges": [
+        {
+          "start": 16,
+          "end": 29
+        }
+      ],
+      "lineCount": 34
+    },
+    "a220.run-document-native": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/run-document-native.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/scripts/run-document-native.mjs",
+      "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7",
+      "lineRanges": [
+        {
+          "start": 9,
+          "end": 9
+        }
+      ],
+      "lineCount": 13
+    },
+    "a220.document-native-driver": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/document-native-driver.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/scripts/document-native-driver.mjs",
+      "sha256": "096b5b63bcbf26794ade35f89527a4a0b6a1233a9f07c37e467145cf5789b55c",
+      "lineRanges": [
+        {
+          "start": 25,
+          "end": 35
+        },
+        {
+          "start": 49,
+          "end": 53
+        }
+      ],
+      "lineCount": 88
+    },
+    "a220.document-owned-actors": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/document-owned-actors.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "lineRanges": [
+        {
+          "start": 6,
+          "end": 18
+        },
+        {
+          "start": 23,
+          "end": 46
+        }
+      ],
+      "lineCount": 47
+    },
+    "a220.document-manual-sessions": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/document-manual-sessions.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/scripts/document-manual-sessions.mjs",
+      "sha256": "b9d4ab854bec7ab761d4f51c777e8ebf6968616710844e2c26c6d7973e8fa2cd",
+      "lineRanges": [
+        {
+          "start": 54,
+          "end": 69
+        },
+        {
+          "start": 73,
+          "end": 86
+        }
+      ],
+      "lineCount": 87
+    },
+    "a220.build-document-proposals": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/build-document-proposals.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/scripts/build-document-proposals.mjs",
+      "sha256": "225bdf826fc6cb5cb30be18569e5a3b16ab39769e0c65777390ee182b221e401",
+      "lineRanges": [
+        {
+          "start": 1,
+          "end": 28
+        }
+      ],
+      "lineCount": 28
+    },
+    "a126.form": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/a126-human-form.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/scripts/a126-human-form.mjs",
+      "sha256": "16a22e7e3b135d260bde092310c12a5aad7597691dcf8d1ec8f7178c56c724b6",
+      "lineRanges": [
+        {
+          "start": 3,
+          "end": 8
+        }
+      ],
+      "lineCount": 9
+    },
+    "a126.cleanup": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-cleanup-order.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-cleanup-order.mjs",
+      "sha256": "ffb34ed52ca53f10cec64799355db11b7f9abd1a6f66612704cae12ee87f2d63",
+      "lineRanges": [
+        {
+          "start": 16,
+          "end": 38
+        },
+        {
+          "start": 54,
+          "end": 81
+        }
+      ],
+      "lineCount": 82
+    },
+    "a126.leaf": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "relativePath": "tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "57681a20adbcb0612d04659b06323a5f412e9ef49a4d33a1ee7ee262aaa25ff7",
+      "lineRanges": [
+        {
+          "start": 165,
+          "end": 174
+        },
+        {
+          "start": 779,
+          "end": 804
+        },
+        {
+          "start": 905,
+          "end": 907
+        },
+        {
+          "start": 925,
+          "end": 954
+        }
+      ],
+      "lineCount": 964
+    },
+    "a142.reuse": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+      "lineRanges": [
+        {
+          "start": 14,
+          "end": 39
+        },
+        {
+          "start": 43,
+          "end": 56
+        }
+      ],
+      "lineCount": 59
+    },
+    "a142.logout": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-session-close.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-session-close.mjs",
+      "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+      "lineRanges": [
+        {
+          "start": 8,
+          "end": 20
+        },
+        {
+          "start": 40,
+          "end": 67
+        }
+      ],
+      "lineCount": 71
+    },
+    "a142.leaf": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs",
+      "relativePath": "tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "d7835998f26892fe5143b055a918d3db533d00cde054ffdc475fafb523f1b3b4",
+      "lineRanges": [
+        {
+          "start": 1559,
+          "end": 1570
+        },
+        {
+          "start": 2463,
+          "end": 2506
+        },
+        {
+          "start": 2567,
+          "end": 2567
+        }
+      ],
+      "lineCount": 2613
+    },
+    "a220.reuse": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+      "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+      "lineRanges": [
+        {
+          "start": 9,
+          "end": 23
+        },
+        {
+          "start": 65,
+          "end": 85
+        }
+      ],
+      "lineCount": 88
+    },
+    "a220.leaf": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs",
+      "relativePath": "tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+      "lineRanges": [
+        {
+          "start": 33,
+          "end": 36
+        },
+        {
+          "start": 686,
+          "end": 696
+        },
+        {
+          "start": 930,
+          "end": 950
+        }
+      ],
+      "lineCount": 957
+    },
+    "countBasis": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-admin-reuse-20261018/RESULT.md",
+      "relativePath": "docs/plans/a224-admin-reuse-20261018/RESULT.md",
+      "sha256": "a1f3e9977e79fc3d4c4d02210e45faa856087236d03aa611016165b08f127444",
+      "lineRanges": [
+        {
+          "start": 7,
+          "end": 11
+        }
+      ],
+      "lineCount": 33
+    },
+    "loginUi": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/LoginPage.vue",
+      "relativePath": "frontend/src/modules/system/auth/LoginPage.vue",
+      "sha256": "f176681f7db4dee86f7a09ddd6a33aaf60864c0575fbd577f6bc62e45b80796b",
+      "lineRanges": [
+        {
+          "start": 10,
+          "end": 27
+        }
+      ],
+      "lineCount": 100
+    },
+    "voidUi": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DocumentDialogs.vue",
+      "relativePath": "frontend/src/components/DocumentDialogs.vue",
+      "sha256": "e6842032ebb20723cecfe36355f79718ada8bc6c5b492c85a529c3f599f29662",
+      "lineRanges": [
+        {
+          "start": 123,
+          "end": 147
+        }
+      ],
+      "lineCount": 286
+    }
+  }
+}

@@ -1,0 +1,11 @@
+✔ r2 binds a new one-use run and exact revised source files (1.113875ms)
+✔ the consumed r1 approval cannot admit r2 (8.863209ms)
+✔ new source-scoped approval is admissible exactly once without executing (15.38775ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 999.897834

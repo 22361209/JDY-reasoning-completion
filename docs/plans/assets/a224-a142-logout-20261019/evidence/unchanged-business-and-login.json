@@ -1,0 +1,25 @@
+{
+  "unchanged": [
+    {
+      "relative": "a142-case.mjs",
+      "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d"
+    },
+    {
+      "relative": "a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531"
+    },
+    {
+      "relative": "case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e"
+    },
+    {
+      "relative": "BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d"
+    },
+    {
+      "relative": "helpers/agent-ui-login.mjs",
+      "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196"
+    }
+  ],
+  "historicalR1SourceProtected": true
+}

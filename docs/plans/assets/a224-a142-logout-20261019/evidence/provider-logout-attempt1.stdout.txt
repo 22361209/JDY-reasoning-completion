@@ -1,0 +1,32 @@
+(node:28006) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real frozen modules prove one logout after abort, anonymous session and context closure (13.679958ms)
+✔ explicit logout then close never sends a second logout (1.889334ms)
+✔ concurrent explicit logout requests share the owned singleflight (1.567959ms)
+✔ 401 logout cannot be hidden by real closeAll clientsClosed true (1.824083ms)
+✔ 200 with still authenticated session fails closed (1.61475ms)
+✔ transport failure is sanitized and explicit failure is not retried at close (1.357917ms)
+✔ incomplete logout body is disposed and never accepted (1.249292ms)
+✔ logout response dispose failure never establishes normal logout (2.232958ms)
+✔ anonymous session body and disposal failures both fail closed (2.605375ms)
+✔ anonymous session must itself return 200 (1.288917ms)
+✔ runtime context receipt failure after server logout is sticky without retry (1.46275ms)
+✔ NORMAL_LOGOUT receipt delivery failure rejects despite completed server logout (1.445333ms)
+✔ runtime cleanup receipt failure keeps clients closure unproven (1.097666ms)
+✔ abort and frontend close synchronous reentry return the already latched promise (1.01825ms)
+✔ frontend close failure is retained even when normal logout succeeded (1.035458ms)
+✔ external cancellation permits cleanup logout but cannot produce an accepted close (1.2815ms)
+✔ external cancellation arriving during normal close remains visible after logout (0.985625ms)
+✔ close during in-flight business request drains clients without inventing logout proof (1.198375ms)
+✔ close during login acquisition cancels and drains without a forged logout (0.93925ms)
+✔ runtime cleanup inner errors are retained even if real closeAll ignores them (1.112792ms)
+✔ before-send ownership failure sends no logout and remains sticky (1.05ms)
+✔ unused provider can drain but cannot claim a verified normal logout (0.747083ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.629208

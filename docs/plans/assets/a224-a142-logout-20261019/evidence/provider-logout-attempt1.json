@@ -1,0 +1,36 @@
+{
+  "kind": "OFFLINE_A142_LOGOUT_INTEGRATION",
+  "attempt": 1,
+  "command": [
+    "/opt/homebrew/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-timeout=15000",
+    "tools/a224-real-a142-r2/tests/logout-integration.test.mjs"
+  ],
+  "cwd": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "startedAt": "2026-10-18T16:11:10.823667+00:00",
+  "finishedAt": "2026-10-18T16:11:10.966028+00:00",
+  "durationSeconds": 0.142,
+  "exitCode": 0,
+  "actualModules": [
+    "A142 r2 provider (unchanged VM source)",
+    "frozen manual-api-sessions (real import)",
+    "frozen manual-browser-runtime (real import)"
+  ],
+  "syntheticBoundaries": [
+    "browser objects",
+    "HTTP response objects",
+    "frontend binding",
+    "agent private login input"
+  ],
+  "realResourcesUsed": false,
+  "sha256": {
+    "tools/a224-real-a142-r2/scripts/agent-provider.mjs": "7bdafa9b6647ef7b264b1b63e72004e20b19b2ee973b7267c2df3a300225564d",
+    "tools/a224-real-a142-r2/tests/logout-integration.test.mjs": "868b677e25178d16bc985ca3ea96299c635c914ab3230dbce707a20813a1d65d",
+    "tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+    "tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a"
+  },
+  "stdout": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/provider-logout-attempt1.stdout.txt",
+  "stderr": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/provider-logout-attempt1.stderr.txt"
+}

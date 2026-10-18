@@ -1,0 +1,3 @@
+Documentation governance check failed:
+- docs/12-当前批次验收清单.md:32 links to missing A142-ROOT-ACCEPTANCE.json
+- docs/12-当前批次验收清单.md:33 links to missing CURRENT-14-STATUS.json

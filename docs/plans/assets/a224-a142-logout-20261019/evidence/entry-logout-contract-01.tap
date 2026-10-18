@@ -1,0 +1,19 @@
+(node:27299) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual entry retains owned data on HTTP unknown (3.981125ms)
+✔ actual entry retains owned data on HTTP pending (1.262708ms)
+✔ actual entry retains owned data on SQL unknown (1.075917ms)
+✔ actual entry retains owned data on browser close failed (1.074042ms)
+✔ actual entry retains owned data on swallowed logout errors with clientsClosed true (1.244292ms)
+✔ actual entry retains owned data on unsettled cleanup (0.82475ms)
+✔ actual entry retains owned data on frontend still open (0.8345ms)
+✔ actual entry completes only after drained browser and known request outcomes (0.821125ms)
+✔ physical cleanup alone cannot accept a missing normal logout proof (1.1525ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.365542

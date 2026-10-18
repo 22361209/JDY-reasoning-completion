@@ -1,0 +1,90 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 122,
+  "task": "A142",
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+  "completedAt": "2026-10-18T16:20:25.218752+00:00",
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/result.json",
+    "sha256": "b6c18d8aed9bc931853ca08b8ac94d95e08a3248ee09f82c866c940256206a77",
+    "size": 31612
+  },
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "normalLogoutAccepted": true,
+  "resourceCleanupAccepted": true,
+  "runId": "a14210190004",
+  "planSha256": "25667bcf018857c5fe57f7d6aac98507f61fe702e57c5e305e6526f81a470f68",
+  "baseCommit": "397622b03fae2b0e6cadb561bb17fb147b95a075",
+  "implementationVersion": "Exact SOURCE-FREEZE and proposal pins; resulting commit in DELIVERY-RECEIPT.json",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/SOURCE-FREEZE.json",
+    "sha256": "cadf04fbbc3cce88c85de5b50178b97c7248def91d6e6804431337d6e5df38b0",
+    "size": 3977
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/CODE-REVIEW.json",
+    "sha256": "0dfb2e415157c222cbd00a41b4edd8970f03e2521c40b61960e80d2728f1b1f6",
+    "size": 15121
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/ACTUAL-REVIEW.json",
+    "sha256": "64606d29af0529376f07496acaea7cf81b80ffcf2fb27ae27abec506b3cd09b8",
+    "size": 12471
+  },
+  "repositoryAndBaselineProtection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/postflight-protection.json",
+    "sha256": "4ac726c4a25338bc7d6720b44af60750749a594efa9980382b6e58fbf2a0c0b8",
+    "size": 589
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/proposal/A142-PROPOSAL.json",
+    "sha256": "9e4184619138e47a9068f7e1c1ba6c911abbcb583a99c302b8c374a5da78622c",
+    "size": 759524
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/A142-APPROVAL.json",
+    "sha256": "5d1802e39e606c732a367214f4793340823181a0c895ddbcb920423eb29e1923",
+    "size": 1532
+  },
+  "nativeCleanup": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/native-cleanup.json",
+    "sha256": "2c2f5102db54462d356682d8cc8911cc21fcb947d1b34e5cc4f1806a91cf91be",
+    "size": 395
+  },
+  "assertionInvocations": 82,
+  "originalBusinessLocations": 26,
+  "ownedRedisPreconditionLocations": 1,
+  "distinctOriginalCountNot82": true,
+  "actualAgentLogins": 1,
+  "actualHumanLogins": 0,
+  "normalLogoutReceipts": 1,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 1,
+    "restoreAttempts": 1
+  },
+  "priorAttempt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/PARENT-ATTEMPT-REVIEW.json",
+    "sha256": "2e72febc6483fd76e3e124c4a8730dd9b4edbfb0e639d8e2060874c96eb98844",
+    "size": 1669
+  },
+  "priorAttemptConclusionPreserved": "Business/resource cleanup accepted; normal logout unproven; whole not accepted in that run",
+  "evidenceLimits": [
+    "本 review 没有重新运行测试、业务接口、浏览器、数据库或 Docker/lsof；资源/端口全量状态采用原生清理回执及 root 独立 postflight，reviewer另直接检查private runDir不存在。",
+    "原生清理公开列出PG/Redis两个容器ID、2卷及1网；backend CID未单独外存，其关闭由native cleanup与root完整8/11/6库存相同/端口free共同支持。",
+    "全量6343源文件、904输入pins和既有8/11/6库存由root在postflight复核；reviewer独立重验12冻结源/测试文件并绑定全部公开证据SHA。",
+    "完整原始行业务快照未外存；全行相等依赖冻结代码与成功断言，公开保留语义摘要/关键业务事实。不能对已清理DB再独立查询。",
+    "restoreStartedAt下界未公共归档；完整数据库观测时间范围由冻结代码及本次成功断言支撑，公开上界与actor/tenant/backup元数据已独立比对。",
+    "tenantIsolation为空；仅接受A142当前owned tenant恢复范围，不扩展为跨租户隔离或A143验收。",
+    "动作次数/峰值由冻结控制与运行回执证明，无独立连续监控或网络抓包；34离线合同不是本次业务PASS依据。"
+  ],
+  "a224Closed": false,
+  "a153MayRun": false
+}

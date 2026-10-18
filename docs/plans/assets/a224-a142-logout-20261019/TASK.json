@@ -1,0 +1,10 @@
+{
+  "startedAt": "2026-10-18T16:04:22.420566+00:00",
+  "baseCommit": "397622b03fae2b0e6cadb561bb17fb147b95a075",
+  "task": "A142_LOGOUT_DEPENDENCY_AND_TARGETED_REVALIDATION",
+  "goalTokens": 15000000,
+  "maxCommits": 10,
+  "maxFullRuns": 0,
+  "maxRealRuns": 1,
+  "priorAttempt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550"
+}

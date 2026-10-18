@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "task": "A224_A142_LOGOUT_R2",
+  "reviewer": "independent a141_operator_review",
+  "reviewedAt": "2026-10-18T16:14:19.786360+00:00",
+  "decision": "CODE_REVIEW_ACCEPTED_FOR_ONE_FROZEN_RUN",
+  "codeReviewPassed": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "realBusinessPassClaimed": false,
+  "wholeOrdinalAccepted": false,
+  "historicalActualLogoutGapClosed": false,
+  "scope": {
+    "readOnlyReview": true,
+    "reviewerTestsRun": 0,
+    "realResourcesCreated": 0,
+    "secretsRead": false,
+    "repositoryFilesModified": false,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/CODE-REVIEW.json"
+  },
+  "frozenRun": {
+    "runId": "a14210190004",
+    "planSha256": "25667bcf018857c5fe57f7d6aac98507f61fe702e57c5e305e6526f81a470f68",
+    "proposalFileSha256": "9e4184619138e47a9068f7e1c1ba6c911abbcb583a99c302b8c374a5da78622c",
+    "evidenceRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004",
+    "sourceFreezeSha256": "cadf04fbbc3cce88c85de5b50178b97c7248def91d6e6804431337d6e5df38b0",
+    "sourceFreezeFilesIndependentlyVerified": 12,
+    "inputPinCount": 904,
+    "runtimeSourcePinsIndependentlyMatched": 11,
+    "all904DependencyPinsVerifiedBy": "root before review; reviewer matched frozen runtime source pins and checked required-pin closure statically",
+    "realRunAllowance": "本任务已经限定最多一次新 runId 的真实 A142 定向验证；本报告只满足代码审查前置条件，不替代精确提案授权或真实验收。"
+  },
+  "sourceBinding": {
+    "baseCommit": "397622b03fae2b0e6cadb561bb17fb147b95a075",
+    "oldA142AndA141TrackedDiffEmpty": true,
+    "sourceFiles": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/build-proposal.mjs",
+        "relative": "tools/a224-real-a142-r2/build-proposal.mjs",
+        "sha256": "729a9d7ee95a8c2db9186caafee20d1e90eeb03295a0dd08e20baaf9def8b8ce",
+        "size": 3128
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/BACKEND-TEMPLATE.properties",
+        "relative": "tools/a224-real-a142-r2/scripts/BACKEND-TEMPLATE.properties",
+        "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+        "size": 1814
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a142-case.mjs",
+        "relative": "tools/a224-real-a142-r2/scripts/a142-case.mjs",
+        "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "size": 36968
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a143-case.mjs",
+        "relative": "tools/a224-real-a142-r2/scripts/a143-case.mjs",
+        "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "size": 21031
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/agent-provider.mjs",
+        "relative": "tools/a224-real-a142-r2/scripts/agent-provider.mjs",
+        "sha256": "7bdafa9b6647ef7b264b1b63e72004e20b19b2ee973b7267c2df3a300225564d",
+        "size": 17444
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/case-common.mjs",
+        "relative": "tools/a224-real-a142-r2/scripts/case-common.mjs",
+        "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+        "size": 3234
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/helpers/agent-ui-login.mjs",
+        "relative": "tools/a224-real-a142-r2/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196",
+        "size": 12511
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-plan.mjs",
+        "relative": "tools/a224-real-a142-r2/scripts/migration-plan.mjs",
+        "sha256": "1e46f88393b125c9f0d91288950e03c638826a58fd7017ea6d0bebc2f34422b5",
+        "size": 7187
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-run.mjs",
+        "relative": "tools/a224-real-a142-r2/scripts/migration-run.mjs",
+        "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+        "size": 8873
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/tests/entry-lifecycle.test.mjs",
+        "relative": "tools/a224-real-a142-r2/tests/entry-lifecycle.test.mjs",
+        "sha256": "ff8d4d4b13638b9f285adbc43585e182b60239d8932d676298ac17d9377b2943",
+        "size": 7007
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/tests/logout-integration.test.mjs",
+        "relative": "tools/a224-real-a142-r2/tests/logout-integration.test.mjs",
+        "sha256": "868b677e25178d16bc985ca3ea96299c635c914ab3230dbce707a20813a1d65d",
+        "size": 19274
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/tests/proposal-revision.test.mjs",
+        "relative": "tools/a224-real-a142-r2/tests/proposal-revision.test.mjs",
+        "sha256": "c416e4393d76959ad026256619dfaeccbf2c80d3931b2e5bf332eae7e9181540",
+        "size": 1620
+      }
+    ],
+    "frozenRuntimeModules": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a"
+      }
+    ],
+    "unchangedBusinessAndLogin": [
+      {
+        "relative": "a142-case.mjs",
+        "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d"
+      },
+      {
+        "relative": "a143-case.mjs",
+        "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531"
+      },
+      {
+        "relative": "case-common.mjs",
+        "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e"
+      },
+      {
+        "relative": "BACKEND-TEMPLATE.properties",
+        "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d"
+      },
+      {
+        "relative": "helpers/agent-ui-login.mjs",
+        "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196"
+      }
+    ]
+  },
+  "reviewChecks": [
+    {
+      "check": "single_logout_post",
+      "result": "PASS",
+      "evidence": "provider 在 opaque request-with-session/cleanup.request-with-session 两路径统一拦截 exact owned handle 的 POST /api/system/logout；发送前锁定 logoutPromise，成功/失败均缓存。显式请求、并发显式请求、closeAll 与重复 close 不重发。"
+    },
+    {
+      "check": "normal_receipt_provenance",
+      "result": "PASS",
+      "evidence": "NORMAL_LOGOUT 只在冻结 runtime.opaqueOwnership 成功返回、status200/bodyFinishedtrue 后产生。冻结 runtime 先读完并dispose响应，核对 session HTTP200/authenticatedfalse，再完成 exact context.close/CONTEXT_CLOSED。没有另补发 logout，也没有仅凭物理关闭伪填正常注销。"
+    },
+    {
+      "check": "receipt_failure_sticky",
+      "result": "PASS",
+      "evidence": "公共 NORMAL_LOGOUT sink 失败时不把该成功回执加入 provider 可归档数组，normalLogoutVerified=false，产生安全失败码；后续 close 复用失败 promise，不重试 POST。"
+    },
+    {
+      "check": "close_reentrancy",
+      "result": "PASS",
+      "evidence": "closePromise 在 controller.abort 和 frontend close 触发前赋值；重入/重复调用返回同一 promise。"
+    },
+    {
+      "check": "error_propagation",
+      "result": "PASS",
+      "evidence": "closeAll.errors、runtime BROWSER_CLEANUP 内部 errors、frontend 关闭失败和 client drain 缺口汇总至 closeOutcome，先保存 settled 诊断再抛 A142_MANUAL_CLOSE_FAILED。clientsClosed=true 不再覆盖注销失败。"
+    },
+    {
+      "check": "external_cancel",
+      "result": "PASS",
+      "evidence": "独立 externalCancelled sticky 状态与 close 主动 abort 分开，并在最终 outcome 合并；注销等待中外部取消即使最终正常注销成功也令 close 失败，不能接受整项。"
+    },
+    {
+      "check": "entry_gate",
+      "result": "PASS",
+      "evidence": "migration-run 在 close 成功/异常两路径读取安全 closeOutcome 归档；manualClosed 要求 settled/clientsClosed/frontendClosed/drained/errors0/provider.drained，整体验收还要求 normalLogoutVerified。未排空/注销错误保留 owned data；HTTP/SQL unknown 守卫保持。"
+    },
+    {
+      "check": "new_claim_and_paths",
+      "result": "PASS",
+      "evidence": "新 evidenceBase/default runId 与 r2 源 pins；旧 r1 approval 无法重构匹配新提案，新 approval 只可 admit 一次。nativePreflight 仍早于证据目录、私有文件和资源分配。"
+    },
+    {
+      "check": "no_secret_export",
+      "result": "PASS",
+      "evidence": "新增 outcome/回执只含计数、布尔、公开运行标识和白名单错误码，不复制 transport error 消息、正文、headers、密码或 token；新 normal receipt 不含任何秘密。"
+    },
+    {
+      "check": "business_and_history_preserved",
+      "result": "PASS",
+      "evidence": "a142-case/a143-case/case-common/template/login helper 与 r1 字节相同；26原业务源位置+1 owned Redis前置标准不变；旧真实82调用与raw结果/部分验收结论未改。"
+    }
+  ],
+  "resolvedDuringReview": [
+    {
+      "severity": "P2",
+      "code": "EXTERNAL_CANCEL_DURING_LOGOUT_CLOSE_MUST_STAY_VISIBLE",
+      "status": "RESOLVED_BEFORE_FIRST_PROVIDER_GATE",
+      "resolution": "review指出close入口快照可能漏掉注销等待中外部取消；provider 增加 externalCancelled sticky 并在收尾合并，新合同随首次22合同门禁一次通过。"
+    }
+  ],
+  "offlineEvidence": {
+    "distinctContractTests": 34,
+    "entryAffected": {
+      "passed": 9,
+      "failed": 0,
+      "attempts": 1,
+      "priorPreflightTestNotRerun": true
+    },
+    "providerIntegration": {
+      "passed": 22,
+      "failed": 0,
+      "attempts": 1,
+      "actualImports": [
+        "frozen manual-api-sessions.mjs",
+        "frozen manual-browser-runtime.mjs"
+      ],
+      "syntheticBoundaries": [
+        "browser objects",
+        "HTTP response objects",
+        "frontend binding",
+        "agent private login helper"
+      ]
+    },
+    "proposalRevision": {
+      "passed": 3,
+      "failed": 0,
+      "attempts": 1
+    },
+    "historical65Contracts": "原65离线证据保留；本轮不重跑未受影响合同，也不与本轮34相加冒充业务断言。",
+    "interpretation": "只证明工具接线、生命周期与失败处理合同；不证明真实登录、业务备份恢复或注销已经完成。"
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/SOURCE-FREEZE.json",
+      "sha256": "cadf04fbbc3cce88c85de5b50178b97c7248def91d6e6804431337d6e5df38b0",
+      "bytes": 3977
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/proposal/A142-PROPOSAL.json",
+      "sha256": "9e4184619138e47a9068f7e1c1ba6c911abbcb583a99c302b8c374a5da78622c",
+      "bytes": 759524
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/entry-logout-contract-01.tap",
+      "sha256": "ff70ff3e7d0122bd0d1855abfad76ef5d6d6caaf8baddaf8d0020c3edb99cc20",
+      "bytes": 969
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/provider-logout-attempt1.json",
+      "sha256": "0fddb29f4ca2b9b7c6f91f2aedf0c1ad593cd620e4a789a28a41eeadd111d3aa",
+      "bytes": 1658
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/provider-logout-attempt1.stdout.txt",
+      "sha256": "07d9ccd91c87015f339c4607d504e3770555718b4f3968b735aecbab533a2b22",
+      "bytes": 2172
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/provider-logout-attempt1.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/proposal-revision-01.tap",
+      "sha256": "7dc2c7ac0fc661aeb844ff71b6a3c6c5a86cae4c4137be964116db58b21f717b",
+      "bytes": 337
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/unchanged-business-and-login.json",
+      "sha256": "f96c3d2c7272e75b2ad9f0497d15f94bd41ffbe59120c0191b92043e1e155e9e",
+      "bytes": 747
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a142-logout-20261019/TASK.md",
+      "sha256": "a4eb1fec794130c3c76b80ad93e7918dde06a4ea88d81160d549b5abdccf7373",
+      "bytes": 2532
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/ACTUAL-REVIEW.json",
+      "sha256": "eb3e6c2861d6b73dfb4c1d6366389c50321b902d123ff9a7d4aca29cdb06cf2d",
+      "bytes": 35978
+    }
+  ],
+  "remainingAcceptance": {
+    "required": "对同一冻结版本的新 runId，真实业务断言、NORMAL_LOGOUT status200/body完成/匿名session/context关闭、严格 closeOutcome 与精确资源清理必须同时成立，并进行独立实际结果 review。",
+    "previousRun": "a14210181550 仍是 BUSINESS_AND_RESOURCE_CLEANUP_ACCEPTED_LOGOUT_EVIDENCE_GAP；原 raw ok/businessPass=true、82调用证据和 wholeOrdinalAccepted=false 均保持。",
+    "A224": "当前保持1/14，不能从34离线合同或本报告增加整项通过数。"
+  },
+  "evidenceLimits": [
+    "本审查没有实际发送 HTTP、打开浏览器、读取秘密、分配或清理资源。",
+    "NORMAL_LOGOUT 的 sessionStatus/authenticated 字段是受冻结 runtime 成功返回约束的派生回执；必须在新真实运行中出现，当前没有补写旧运行回执。",
+    "全部904输入摘要由root预先逐一核验；reviewer独立核验12冻结文件以及9运行源+2关键共享模块的提案摘要，未重复读取全部依赖。"
+  ]
+}

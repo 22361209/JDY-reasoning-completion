@@ -1,0 +1,41 @@
+{
+  "runId": "a14210190004",
+  "planSha256": "25667bcf018857c5fe57f7d6aac98507f61fe702e57c5e305e6526f81a470f68",
+  "mode": "current_tenant_only",
+  "budget": {
+    "databaseCount": 1,
+    "userCount": 3,
+    "extraAdminGrants": 1,
+    "containerAllocations": 3,
+    "backendStarts": 1,
+    "peakContainers": 3,
+    "peakBackendMain": 1,
+    "volumeCount": 2,
+    "networkCount": 1,
+    "agentLogins": 1,
+    "generatedDatabaseCredentials": 1,
+    "newApplicationCredentials": 1,
+    "adminCredentialInitializations": 1
+  },
+  "operatorScope": {
+    "operator": "codex",
+    "normalUiPassword": true,
+    "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+  },
+  "source": "A142",
+  "approved": true,
+  "ready": true,
+  "initializeSeedAdmin": true,
+  "futureApprovalId": "user_authorized_20261018_complete_a224_codex_operator",
+  "humanReadyClaim": false,
+  "recordedAt": "2026-10-18T16:14:45.462297+00:00",
+  "authorizationContext": {
+    "userInstructions": [
+      "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+      "按刚才说的把a224完成掉"
+    ],
+    "scopeDocument": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a142-logout-20261019/TASK.md",
+    "previousConcreteResourceTable": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-takeover-20261018-1424/REAL-EXECUTION-REQUIREMENTS.md",
+    "reasonForFreshRun": "r1 owned resources confirmed absent; preserve first attempt and use new one-use claim to validate reviewed logout fix"
+  }
+}

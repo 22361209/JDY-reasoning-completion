@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 122,
+  "runId": "a14210190004",
+  "reviewer": "independent a141_operator_review",
+  "reviewedAt": "2026-10-18T16:18:15.708962+00:00",
+  "decision": "BUSINESS_NORMAL_LOGOUT_AND_RESOURCE_CLEANUP_ACCEPTED",
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "normalLogoutVerified": true,
+  "resourceCleanupAccepted": true,
+  "parentRecommendation": "可以由 parent 接纳 A142 ordinal 122 整项；本次真实运行同时满足原业务断言、正常注销与精确清理。A224 可由 1/14 增至 2/14；本 review 不直接修改任务总表。",
+  "scope": {
+    "readOnlyReview": true,
+    "testsRun": 0,
+    "businessInterfacesCalled": 0,
+    "newResourcesCreated": 0,
+    "secretsRead": false,
+    "repositoryFilesModified": false,
+    "rawEvidenceModified": false,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/ACTUAL-REVIEW.json"
+  },
+  "sourceBinding": {
+    "baseCommit": "397622b03fae2b0e6cadb561bb17fb147b95a075",
+    "planSha256": "25667bcf018857c5fe57f7d6aac98507f61fe702e57c5e305e6526f81a470f68",
+    "sourceFreezeFilesVerified": 12,
+    "codeReviewSha256": "0dfb2e415157c222cbd00a41b4edd8970f03e2521c40b61960e80d2728f1b1f6",
+    "proposalPins": 904,
+    "postflightInputPinDrift": [],
+    "a142LeafSha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d"
+  },
+  "businessEvidence": {
+    "originalBusinessLocations": 26,
+    "ownedRedisReplacementLocations": 1,
+    "actualAssertInvocations": 82,
+    "mappingVerification": "复用已冻结r1 ACTUAL-REVIEW中的26+1映射；r2 leaf SHA相同，本次逐项核对27个对应调用及82总调用，动态值之外断言名一致。26原调用经去空白匹配仍在r2叶子。82不是独立源位置数。",
+    "mappingReference": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/ACTUAL-REVIEW.json",
+    "backupStatus": 200,
+    "restoreStatus": 200,
+    "tableCount": 92,
+    "rowCount": 35,
+    "beforeBackupRestoredDigest": "b95c0d49d049a823a873a012e28391c0fbca6e6f567fc03cc40882689652f26b",
+    "mutatedDigest": "a2d4eb63bfb15ad92a3fb90e88f4c6e583c18938d34ac6f0490996bea44c10a4",
+    "exactSemanticBackup": true,
+    "exactSemanticRestore": true,
+    "facts": "退货AUDITED/USD，金额70/数量7；应收100、已收40、退货抵扣60、SETTLED；分配待退款10；来源销售100。变更销毁退货事实后，完整业务行恢复相等。",
+    "fullRows": "本次备份全行/导入全行相等、恢复11表选定记录全列相等成功调用均存在；冻结 assertImportDelta 完整行约束保持。",
+    "imports": "VALIDATED批次恢复后EXPIRED/payload空/version0→1/committedRows0；COMMITTED批次全部公共字段保持且完整行合同成功。",
+    "metadata": {
+      "rowCount": 35,
+      "serverNow": "2026-10-18T16:15:27.795293+00:00",
+      "backupName": "BK-A142-MIG-A14210190004-20261018161515",
+      "restoredAt": "2026-10-18T16:15:23.578721+00:00",
+      "restoredBy": "744a9fbd-752a-4b76-88d8-796a21de71fd",
+      "tableCount": 92,
+      "accountSetId": "90998c31-1424-49a7-8dff-6dda1fb369d0",
+      "backupSchema": "bk_a142_mig_a14210190004_20261018161515",
+      "expectedActor": "744a9fbd-752a-4b76-88d8-796a21de71fd",
+      "restoredAtSet": true,
+      "restoredBySet": true
+    },
+    "actorAndTime": "restoredBy=expectedActor=login OWNER_SQL_PIN，owned tenant/backup完全相同；公开restoredAt<=serverNow；完整数据库起止范围有本次冻结assertRestoreTrace成功记录。"
+  },
+  "normalLogoutEvidence": {
+    "count": 1,
+    "receipt": {
+      "kind": "NORMAL_LOGOUT",
+      "task": "A142",
+      "runId": "a14210190004",
+      "operator": "codex",
+      "receiptId": "a142-normal-logout-a14210190004",
+      "method": "POST",
+      "path": "/api/system/logout",
+      "status": 200,
+      "bodyFinished": true,
+      "authenticated": false,
+      "sessionStatus": 200
+    },
+    "receiptOrder": [
+      "CONTEXT_CLOSED",
+      "NORMAL_LOGOUT",
+      "BROWSER_CLEANUP"
+    ],
+    "failureReceipts": 0,
+    "provenance": "已冻结 r2 provider 仅在同一 opaque handle 的 runtime logout 成功返回后生成该回执；冻结 runtime 实际读取完整HTTP200响应并dispose，执行session HTTP200/authenticated=false验证，再关闭该context。不是由物理清理回执推断正常注销。",
+    "singlePostBoundary": "唯一 receipt 与 logoutAttempted=true、无失败/重试，加上已审 singleflight 源支持仅一次 POST；没有独立网络抓包计数。"
+  },
+  "operatorEvidence": {
+    "codexNormalUiLogins": 1,
+    "humanLogins": 0,
+    "loginStatus": 200,
+    "loginBodyFinished": true,
+    "authenticationMethod": "normal-ui-password",
+    "sessionIdentity": {
+      "username": "admin",
+      "roleCode": "ADMIN",
+      "accountSetId": "90998c31-1424-49a7-8dff-6dda1fb369d0",
+      "accountSetCode": "A142-MIG-A14210190004"
+    },
+    "actorUserId": "744a9fbd-752a-4b76-88d8-796a21de71fd",
+    "actorUserIdSource": "OWNER_SQL_PIN",
+    "userIdVerifiedBySession": false,
+    "contextsStarted": 1,
+    "peakContexts": 1,
+    "resourcesRemaining": 0
+  },
+  "closeAndWriteOutcome": {
+    "manualClosed": true,
+    "manualCloseReceipt": {
+      "started": true,
+      "settled": true,
+      "clientsClosed": true,
+      "frontendClosed": true,
+      "drained": true,
+      "cancelled": false,
+      "errors": [],
+      "normalLogoutVerified": true,
+      "logoutAttempted": true,
+      "logoutPending": false,
+      "logoutFailureCode": null,
+      "pending": 0,
+      "httpOutcome": {
+        "unknown": false,
+        "pending": false,
+        "reserved": false,
+        "backupAttempts": 1,
+        "restoreAttempts": 1
+      }
+    },
+    "normalLogoutVerified": true,
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "backupAttempts": 1,
+      "restoreAttempts": 1
+    },
+    "sqlOutcomeUnknown": false,
+    "httpOutcomeUnknown": false,
+    "cleanup": {
+      "clientsClosed": true,
+      "retainData": false,
+      "cleanupComplete": true,
+      "errors": []
+    },
+    "error": null,
+    "backupAndRestoreReceiptCounts": {
+      "backupCreatePending": 1,
+      "backupCreateCompleted200": 1,
+      "restorePending": 1,
+      "restoreCompleted200": 1
+    }
+  },
+  "runtimeEvidence": {
+    "nativeCleanup": {
+      "runId": "a14210190004",
+      "exactIds": {
+        "containers": [
+          "ebfe1f24c2b8ca644c40d929647d53d69ae94e9697a0e8df3977459bb833166c",
+          "c1a89547faf32292489ca89b296dc63734d781a968f4de7477b8c9a8a4badf65"
+        ],
+        "volumes": [
+          "a142-a14210190004-pg",
+          "a142-a14210190004-redis"
+        ],
+        "network": "5e45b1a490c3b9c11d8ab4e0d1d3ce315a3b67d5fb66732e241d491447f87c2d"
+      },
+      "postAbsent": true,
+      "baselinePreserved": true,
+      "privateFilesDeleted": true
+    },
+    "pgReady": true,
+    "pgProbeAttempts": 1,
+    "preflightPinsJdkImagesVerified": true,
+    "oneUseClaimRunIdAndPlanMatched": true,
+    "parentPostflightPass": true,
+    "parentPostflightBaselineCounts": {
+      "containers": 8,
+      "volumes": 11,
+      "networks": 6
+    },
+    "parentPostflightInputPins": 904,
+    "parentPostflightOriginalFiles": 6343,
+    "parentPostflightDrift": [],
+    "parentPostflightHeadStatusUnchanged": true,
+    "portsFree": [
+      54280,
+      63280,
+      18280,
+      15280
+    ],
+    "privateRunDirectoryAbsentIndependentlyChecked": true,
+    "processExitCode": 0,
+    "processExitProvenance": "parent observed exit 0; reviewer verified persisted result/cleanup evidence"
+  },
+  "historicalPreservation": {
+    "runId": "a14210181550",
+    "rawAndReviewHashesUnchanged": true,
+    "rawOkRemainsTrue": true,
+    "reviewDecisionRemains": "BUSINESS_AND_RESOURCE_CLEANUP_ACCEPTED_LOGOUT_EVIDENCE_GAP",
+    "wholeOrdinalAcceptedInOldReview": false,
+    "boundary": "不改写旧 raw 82调用或旧正常注销未证实的事实。旧缺口通过新 runId 的独立成功证据补足整项接纳条件；不是给旧运行追填成功回执。"
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/result.json",
+      "sha256": "b6c18d8aed9bc931853ca08b8ac94d95e08a3248ee09f82c866c940256206a77",
+      "bytes": 31612
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/native-cleanup.json",
+      "sha256": "2c2f5102db54462d356682d8cc8911cc21fcb947d1b34e5cc4f1806a91cf91be",
+      "bytes": 395
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/native-preflight.json",
+      "sha256": "5a15cb93894e07f190bd8b81fc73d1db3f2c6fdfca4fd9f438b99fe3c86ad0f6",
+      "bytes": 187
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/pg-readiness.json",
+      "sha256": "89e90fbcb44543d9e5ed2a3e534a809344712f10ed4e82263cbc2df278bc01d3",
+      "bytes": 131
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/one-use-claim.json",
+      "sha256": "e5ac19bfc55e1d1ac1214478423d1ffd1a3e25fbbf376cd491e8108801d06e7e",
+      "bytes": 194
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/SOURCE-FREEZE.json",
+      "sha256": "cadf04fbbc3cce88c85de5b50178b97c7248def91d6e6804431337d6e5df38b0",
+      "bytes": 3977
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/proposal/A142-PROPOSAL.json",
+      "sha256": "9e4184619138e47a9068f7e1c1ba6c911abbcb583a99c302b8c374a5da78622c",
+      "bytes": 759524
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/CODE-REVIEW.json",
+      "sha256": "0dfb2e415157c222cbd00a41b4edd8970f03e2521c40b61960e80d2728f1b1f6",
+      "bytes": 15121
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/postflight-protection.json",
+      "sha256": "4ac726c4a25338bc7d6720b44af60750749a594efa9980382b6e58fbf2a0c0b8",
+      "bytes": 589
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/evidence/ACTUAL-REVIEW.json",
+      "sha256": "eb3e6c2861d6b73dfb4c1d6366389c50321b902d123ff9a7d4aca29cdb06cf2d",
+      "bytes": 35978
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/actual/a142-a14210181550/result.json",
+      "sha256": "0d912dd9466b6ed111d46833d409cd10b8f44dbb39bcc30b9711e69b05687b4b",
+      "bytes": 30751
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/ASSERTION-MAP.json",
+      "sha256": "df6775fb38e25a029ee1359a27ae152666b80576b69901b49f2e82d8e2e7588c",
+      "bytes": 20950
+    }
+  ],
+  "evidenceLimits": [
+    "本 review 没有重新运行测试、业务接口、浏览器、数据库或 Docker/lsof；资源/端口全量状态采用原生清理回执及 root 独立 postflight，reviewer另直接检查private runDir不存在。",
+    "原生清理公开列出PG/Redis两个容器ID、2卷及1网；backend CID未单独外存，其关闭由native cleanup与root完整8/11/6库存相同/端口free共同支持。",
+    "全量6343源文件、904输入pins和既有8/11/6库存由root在postflight复核；reviewer独立重验12冻结源/测试文件并绑定全部公开证据SHA。",
+    "完整原始行业务快照未外存；全行相等依赖冻结代码与成功断言，公开保留语义摘要/关键业务事实。不能对已清理DB再独立查询。",
+    "restoreStartedAt下界未公共归档；完整数据库观测时间范围由冻结代码及本次成功断言支撑，公开上界与actor/tenant/backup元数据已独立比对。",
+    "tenantIsolation为空；仅接受A142当前owned tenant恢复范围，不扩展为跨租户隔离或A143验收。",
+    "动作次数/峰值由冻结控制与运行回执证明，无独立连续监控或网络抓包；34离线合同不是本次业务PASS依据。"
+  ]
+}
