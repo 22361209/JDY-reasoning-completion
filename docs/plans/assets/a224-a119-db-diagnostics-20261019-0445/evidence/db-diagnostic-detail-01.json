@@ -1,0 +1,234 @@
+{
+  "scope": "Synthetic inputs and pure module calls only; no SQL/parser/DB/Docker/auth/private IO",
+  "diagnosticCases": [
+    {
+      "code": "RETAINED_DB_METADATA_SHAPE",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_METADATA_COUNT",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_METADATA_BOOLEAN",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_METADATA_CONTRACT",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_READ_ONLY_IDENTITY",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_PUBLIC_SCHEMA",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_PLPGSQL_EXTENSION",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_FOREIGNCLIENTS",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_PREPAREDTRANSACTIONS",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_UNEXPECTEDSCHEMAS",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_TEMPORARYOBJECTS",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_UNEXPECTEDEXTENSIONS",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_UNEXPECTEDTABLES",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_UNSAFETABLES",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_UNEXPECTEDSEQUENCES",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_UNEXPECTEDFUNCTIONS",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_UNEXPECTEDTYPES",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_OTHEROBJECTS",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_NOT_EMPTY_PRE_FLYWAY",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_PARTIAL_SCHEMA",
+      "stage": "BUILD_DATA_PROBE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_EVIDENCE_SHAPE",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_EMPTY_WITH_DATA",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_DATA_SHAPE",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_CATALOG_DRIFT",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_DATA_COUNT",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_DATA_COUNTS",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_FLYWAYMISMATCHCOUNT",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_FLYWAYINVALIDCOUNT",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_SEEDCREDENTIALMISMATCHCOUNT",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_FIXTUREUSERS",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_ACTIVESESSIONUSERS",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_BUSINESSROWS",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_SALESORDERS",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_SALESORDERLINES",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_SESSIONSCOPES",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_DOCUMENTLOCKS",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_ACCOUNTBACKUPS",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_SEQUENCEMISMATCHCOUNT",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_SEED_SHAPE",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_SEED_MISMATCH",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    },
+    {
+      "code": "RETAINED_DB_DATA_FINGERPRINT",
+      "stage": "VALIDATE_EVIDENCE",
+      "frozenRejectsSame": true
+    }
+  ],
+  "getterReads": 0,
+  "identity": {
+    "frozenSourceSha256": "d238987835270f58428ca74c7ca7bfe2184c2bb8d6971a3cff2fc8e6c33a89ff",
+    "currentSourceSha256": "2628db32994a74c55d2c7da54415e6e9928b5a49b360c820c16228d0427f1a3e",
+    "metadataSqlSha256": "d896086fef2523224eb53e054661cb508d76efe3880183f688c2ee4dbc4fd9af",
+    "completeSqlSha256": "71df415129473e2b7d34a504ec995eaed8619bb497f89e94b4d21c1a787ced7d",
+    "manifestSha256": "a31e11418ce29949d9758e0adb0721fb032d3a31727d2a0ffeda5d5beecbc45b",
+    "seedSha256": "82b5c0f4180f4ab81227c0e34646421cc06a498313c049061e684691f88dfb64",
+    "metadataByteIdentical": true,
+    "completeOnlyRunSubstitution": true,
+    "oldParserGateRerun": false
+  },
+  "errorPropertyReads": 0,
+  "metadataProjection": {
+    "fixedCountKeys": 21,
+    "fixedBooleanKeys": 4,
+    "unknownNamesAndValuesExposed": false,
+    "fingerprintValueExposed": false
+  },
+  "allowedStates": [
+    "EMPTY_PRE_FLYWAY",
+    "COMPLETE_SEED_ONLY"
+  ],
+  "fingerprintHardening": "Require the existing contract type (32-character lowercase MD5 string); arrays/objects no longer undergo implicit coercion"
+}

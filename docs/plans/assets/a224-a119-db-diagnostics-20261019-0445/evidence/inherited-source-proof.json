@@ -1,0 +1,187 @@
+{
+  "createdAt": "2026-10-18T20:46:55.871540+00:00",
+  "checks": [
+    {
+      "relative": "stage/control/classes/FenceControl.class",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/control/classes/FenceControl.class",
+        "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+        "bytes": 7111
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+        "bytes": 22448
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a119-late-read.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/project/scripts/helpers/a119-late-read.mjs",
+        "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+        "bytes": 5224
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+        "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+        "bytes": 10070
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/project/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+        "bytes": 7145
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/a119-native-owner.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/a119-native-owner.mjs",
+        "sha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+        "bytes": 23531
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/a119-owned-old-order.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/a119-owned-old-order.mjs",
+        "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+        "bytes": 7930
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/a119-private-redis-proof.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/a119-private-redis-proof.mjs",
+        "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+        "bytes": 1778
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/a136-native-http.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/a136-native-http.mjs",
+        "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+        "bytes": 3853
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/assembled-entry.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/assembled-entry.mjs",
+        "sha256": "5be1790e49babeda827f8732b4425282d62654fbe9e226abeb38a7b8c44f31a6",
+        "bytes": 19902
+      },
+      "comparison": "path/run only"
+    },
+    {
+      "relative": "stage/scripts/assembly-substrate-ready.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/assembly-substrate-ready.mjs",
+        "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+        "bytes": 5849
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/future-initializer.mjs",
+        "sha256": "85d8b5ac2d541d9c12d55c65a824653e29f75199526babd3bd9b80e539079fb2",
+        "bytes": 25170
+      },
+      "comparison": "path/run only"
+    },
+    {
+      "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+        "bytes": 16233
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/helpers/login-dom-contract.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/helpers/login-dom-contract.mjs",
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+        "bytes": 5122
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/helpers/manual-browser-runtime.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+        "bytes": 18779
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/helpers/owned-frontend.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/helpers/owned-frontend.mjs",
+        "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+        "bytes": 5109
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/local-runtime.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/local-runtime.mjs",
+        "sha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+        "bytes": 45856
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "stage/scripts/required-properties.mjs",
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/required-properties.mjs",
+        "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+        "bytes": 3898
+      },
+      "comparison": "byte identical"
+    },
+    {
+      "relative": "execute-once.py",
+      "new": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/execute-once.py",
+        "sha256": "0fa616a27fa930c13d8c67471bd8eb0431a108387c5a4caa00dca412adbab22e",
+        "bytes": 6578
+      },
+      "comparison": "paths only"
+    },
+    {
+      "relative": "verify-protection.py",
+      "new": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/verify-protection.py",
+        "sha256": "e30a2deeb0e8e958fbab01303fec3d04e5d436889772623e9de3ee64373b5c66",
+        "bytes": 3706
+      },
+      "comparison": "paths only"
+    }
+  ],
+  "retestsRun": 0,
+  "privateReads": false
+}

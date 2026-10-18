@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "status": "COMPLETE_SOURCE_FROZEN",
+  "gateRuns": 1,
+  "testsPassed": 6,
+  "testsFailed": 0,
+  "existingRejectionEnumsCovered": 41,
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/retained-db-contract.mjs",
+      "bytes": 76704,
+      "sha256": "2628db32994a74c55d2c7da54415e6e9928b5a49b360c820c16228d0427f1a3e"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/tests/db-diagnostic-contract.test.mjs",
+      "bytes": 13249,
+      "sha256": "033b4a30c85bc48f6617977921f9808f908fa3d6fee14bc595a96d77c85d4d3e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/evidence/db-diagnostic-gate-01.tap",
+      "bytes": 1614,
+      "sha256": "e425cf094b0b03c91f5f1a0586095bd782f1a71672fa9c3b6ee922cb7b5f59a0"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/evidence/db-diagnostic-result-01.json",
+      "bytes": 670,
+      "sha256": "bf94f281e00d4c59f56d7b4dd5e5c65e1a0d6e8972e86796cc0e58b7e3567c0c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/evidence/db-diagnostic-detail-01.json",
+      "bytes": 6406,
+      "sha256": "498787d4a515a0633ca8fc3cb6d448ef13c28744bd5ff155e932906d0189d4f6"
+    }
+  ],
+  "sqlAndManifestIdentity": {
+    "frozenSourceSha256": "d238987835270f58428ca74c7ca7bfe2184c2bb8d6971a3cff2fc8e6c33a89ff",
+    "currentSourceSha256": "2628db32994a74c55d2c7da54415e6e9928b5a49b360c820c16228d0427f1a3e",
+    "metadataSqlSha256": "d896086fef2523224eb53e054661cb508d76efe3880183f688c2ee4dbc4fd9af",
+    "completeSqlSha256": "71df415129473e2b7d34a504ec995eaed8619bb497f89e94b4d21c1a787ced7d",
+    "manifestSha256": "a31e11418ce29949d9758e0adb0721fb032d3a31727d2a0ffeda5d5beecbc45b",
+    "seedSha256": "82b5c0f4180f4ab81227c0e34646421cc06a498313c049061e684691f88dfb64",
+    "metadataByteIdentical": true,
+    "completeOnlyRunSubstitution": true,
+    "oldParserGateRerun": false
+  },
+  "changes": [
+    "Private WeakMap identity for all 41 existing fixed rejection codes",
+    "projectRetainedDbFailure returns detached fixed-stage and safe-count/boolean metadata projection; arbitrary error properties never read",
+    "Required object accessors rejected before reading; fingerprint must be its existing required string type, preventing array/object coercion",
+    "NEW_RUN bound to d153b44a087f43ae99fce6b434a37607; both SQL expansions otherwise unchanged"
+  ],
+  "sensitiveProjection": {
+    "rawFingerprint": false,
+    "unknownKeyNamesOrValues": false,
+    "sqlOrRows": false,
+    "gettersRead": 0
+  },
+  "oldParserGateRerun": false,
+  "realResourceOrPrivateAccess": false,
+  "nativeSourceShaConfirmed": "2628db32994a74c55d2c7da54415e6e9928b5a49b360c820c16228d0427f1a3e"
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "FAKE_NATIVE_REAL_DB_CONTRACT_BRIDGE_GATE",
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-db-diagnostics/tests/native-db-diagnostic-contract.test.mjs"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 0.135508,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/retained-substrate.mjs",
+      "sha256": "a73609afcb3626132ace507f60ad3ae3a9ded8628db2895be8fa179c7ffc7624",
+      "bytes": 33924
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/retained-db-contract.mjs",
+      "sha256": "2628db32994a74c55d2c7da54415e6e9928b5a49b360c820c16228d0427f1a3e",
+      "bytes": 76704
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/tests/native-db-diagnostic-contract.test.mjs",
+      "sha256": "b2ef5e5ecb0943b652b157413c263bab2350269ff9fafc47e3c718d130b10064",
+      "bytes": 10382
+    }
+  ],
+  "actualPrivateReads": 0,
+  "actualResourceCalls": 0,
+  "actualDatabaseCalls": 0,
+  "oldSuitesRerun": false
+}

@@ -1,0 +1,90 @@
+{
+  "kind": "A119_NATIVE_DB_DIAGNOSTIC_DELIVERY",
+  "runId": "d153b44a087f43ae99fce6b434a37607",
+  "resourceOwnerRunId": "02a626b321de4470bc8be14029a14be3",
+  "productionAndTestWritesStopped": true,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/retained-substrate.mjs",
+      "sha256": "a73609afcb3626132ace507f60ad3ae3a9ded8628db2895be8fa179c7ffc7624",
+      "bytes": 33924
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/retained-db-contract.mjs",
+      "sha256": "2628db32994a74c55d2c7da54415e6e9928b5a49b360c820c16228d0427f1a3e",
+      "bytes": 76704
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/tests/native-db-diagnostic-contract.test.mjs",
+      "sha256": "b2ef5e5ecb0943b652b157413c263bab2350269ff9fafc47e3c718d130b10064",
+      "bytes": 10382
+    }
+  ],
+  "previousNativePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-sql-probe/stage/scripts/retained-substrate.mjs",
+    "sha256": "a20fe8468ee81a18f877482ed94275a326f9fba25af7609f1868faaefaed594d"
+  },
+  "unchangedRegions": [
+    {
+      "name": "private_files_resources_journal_credentials",
+      "byteIdentical": true,
+      "bytes": 12132,
+      "sha256": "7f44329eff69900f52d01bb3b5214fb149034bcbbe2f37d746deaecd1d709503"
+    },
+    {
+      "name": "sql_command_and_projection",
+      "byteIdentical": true,
+      "bytes": 4791,
+      "sha256": "8b1346076bb030e834ede128919dbad2e627e079ee7f80176a4aa013aed8cce9"
+    },
+    {
+      "name": "authentication_and_all_remaining_lifecycle",
+      "byteIdentical": true,
+      "bytes": 8395,
+      "sha256": "d157f5bbc4703a0585742eb8862c48ae694b5beea0d0ebe6505b4842d9ccdcda"
+    }
+  ],
+  "gate": {
+    "firstRunResult": "native-db-diagnostic-first-result.json",
+    "stdout": "native-db-diagnostic-first-stdout.tap",
+    "stderr": "native-db-diagnostic-first-stderr.log",
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "reruns": 0,
+    "durationSeconds": 0.135508,
+    "old11SqlProbeTestsRerun": false,
+    "realContractModuleLoadedInSameVm": true,
+    "realSourceErrorIdentityUsed": true
+  },
+  "interface": {
+    "exportsUnchanged": true,
+    "projectRetainedFailure": "null for unknown error identity; otherwise prior {code,phase,round,sqlProbes} plus dbContract:null|fullTrustedContractProjection",
+    "dbContractShape": {
+      "contractVersion": 1,
+      "code": "finite trusted RETAINED_DB_* code",
+      "stage": "BUILD_DATA_PROBE|VALIDATE_EVIDENCE",
+      "metadata": "unchanged safe descriptor-only counts/booleans from projectRetainedDbFailure"
+    },
+    "bridgeCode": "RETAINED_DB_CONTRACT_REJECTED",
+    "identity": "New native private WeakMap binds native wrapper Error to the original contract Error instance. Only frozen projectRetainedDbFailure recognizes and projects that source. Native never reads error.message/code/stack/cause/actual/expected/toString/toJSON.",
+    "stageGuard": "Only a trusted projection whose internal stage matches the native call site can create bridge code; mismatch remains unknown.",
+    "closedSqlSemanticRefusal": "sqlUnknown=false and sqlPending=false remain unchanged after known successful SQL; retainRequired=true. No subsequent probe or mutation is attempted after refusal.",
+    "preexistingFailure": "No existing pending/unknown value is cleared.",
+    "projectionCopies": "Fresh detached public projection; mutations cannot change stored failure snapshot."
+  },
+  "scope": {
+    "changed": [
+      "RECOVERY_RUN",
+      "trusted projector import",
+      "private bridge WeakMap",
+      "safeFailure dbContract projection",
+      "two fixed dbState validation boundaries"
+    ],
+    "actualPrivateReads": 0,
+    "actualResources": 0,
+    "actualSqlOrAuth": 0,
+    "businessTests": 0,
+    "originalSourcesChanged": false
+  }
+}

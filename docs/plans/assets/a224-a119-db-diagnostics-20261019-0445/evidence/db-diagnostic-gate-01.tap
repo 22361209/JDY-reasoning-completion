@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: SQL is byte-identical except the new fixture run and all frozen business manifests are unchanged
+ok 1 - SQL is byte-identical except the new fixture run and all frozen business manifests are unchanged
+  ---
+  duration_ms: 1.533792
+  type: 'test'
+  ...
+# Subtest: all 41 existing rejection codes retain their exact identity and fixed validation stage
+ok 2 - all 41 existing rejection codes retain their exact identity and fixed validation stage
+  ---
+  duration_ms: 4.168334
+  type: 'test'
+  ...
+# Subtest: projector requires private error identity and ignores forged or poisoned error properties
+ok 3 - projector requires private error identity and ignores forged or poisoned error properties
+  ---
+  duration_ms: 0.1685
+  type: 'test'
+  ...
+# Subtest: metadata, evidence, seed and fingerprint getters are never invoked
+ok 4 - metadata, evidence, seed and fingerprint getters are never invoked
+  ---
+  duration_ms: 0.248584
+  type: 'test'
+  ...
+# Subtest: unknown keys only yield counts; fixed typed projection redacts malformed values and fingerprint bytes
+ok 5 - unknown keys only yield counts; fixed typed projection redacts malformed values and fingerprint bytes
+  ---
+  duration_ms: 3.273833
+  type: 'test'
+  ...
+# Subtest: inner metadata rejection identifies its own counts and both valid database states remain unchanged
+ok 6 - inner metadata rejection identifies its own counts and both valid database states remain unchanged
+  ---
+  duration_ms: 0.616959
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.851875

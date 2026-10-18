@@ -1,0 +1,44 @@
+{
+  "reviewer": "/root/a141_operator_review",
+  "recordedBy": "root",
+  "createdAt": "2026-10-18T21:13:16.845898+00:00",
+  "checkpointAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "openP1": 0,
+  "openP2": 1,
+  "findings": [
+    "Trusted projection identifies RETAINED_DB_UNEXPECTEDFUNCTIONS: functionCount4/unexpectedFunctions1; source baseline must be audited, no extra function accepted.",
+    "No initialization, replacement backend, browser, login, original business or cleanup entered.",
+    "This run SQL unknown/pending false does not alter prior run unknown; retainRequired remains true."
+  ],
+  "bindings": {
+    "failure": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/actual/a119-ui-d153b44a087f43ae99fce6b434a37607/failure.json",
+      "sha256": "4883f18cc22512658230db38403c1a256cee020a2e4905307aab09ae0db84d91",
+      "bytes": 2491
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/evidence/actual-execution.json",
+      "sha256": "b6cc6654bf95cedcadcb5b872873f4ecb1fa39c64ea292f5595983664cdec820",
+      "bytes": 2259
+    },
+    "postflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/evidence/postflight-protection.json",
+      "sha256": "af79a0592d1efdc672581fb89a6573eb4aac88dd03bdfac1fcd17aba0980d119",
+      "bytes": 3887
+    },
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/SOURCE-FREEZE.json",
+      "sha256": "df7fe93bcf78508142d5a1b3b7eb8094bda777b5bba38c3107eb9019b248922f",
+      "bytes": 561026
+    }
+  },
+  "reviewerNativeOperations": 0,
+  "reviewerPrivateContentRead": false,
+  "limits": [
+    "Positive/negative authentication guards returning is control-flow inference, not a complete takeover receipt.",
+    "Postflight inventory preservation is not resource cleanup acceptance."
+  ]
+}

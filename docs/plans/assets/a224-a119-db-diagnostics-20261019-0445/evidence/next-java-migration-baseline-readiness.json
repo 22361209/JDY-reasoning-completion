@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Read-only public-source readiness audit for a separately authorized Java-migration baseline correction; not retained-DB acceptance",
+  "createdAt": "2026-10-18T21:08:59.427307+00:00",
+  "package": "a224-a119-db-diagnostics-20261019-0445",
+  "reportedFailedRun": "d153b44a087f43ae99fce6b434a37607",
+  "scope": {
+    "writes": [
+      "this audit JSON only"
+    ],
+    "productionAndTestsFrozen": true,
+    "jarExecuted": false,
+    "javaMavenExecuted": false,
+    "databaseOrDockerOrAuthenticationAccessed": false,
+    "privateFilesRead": false,
+    "actualSqlExecuted": false,
+    "gatesRerun": false
+  },
+  "reportedRuntimeObservation": {
+    "source": "Parent-provided safe failure projection; not independently read from runtime or private output",
+    "metadataBeforeCommandSucceeded": true,
+    "failureCode": "RETAINED_DB_UNEXPECTEDFUNCTIONS",
+    "functionCount": 4,
+    "unexpectedFunctions": 1,
+    "tableCount": 105,
+    "sequenceCount": 7,
+    "extensionCount": 2,
+    "applicationObjectCount": 700,
+    "conclusion": "Consistent with an omitted source-defined function, but actual fourth function identity, signature and definition remain unverified; current run remains failed."
+  },
+  "publicPins": {
+    "jar": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+      "bytes": 72390195,
+      "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1"
+    },
+    "v124Sources": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+        "bytes": 6459,
+        "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+        "bytes": 6459,
+        "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+      }
+    ],
+    "migrationClasses": [
+      {
+        "jarEntry": "BOOT-INF/classes/db/migration/V124__secure_user_passwords$Credential.class",
+        "bytes": 1732,
+        "sha256": "f18d87b340ad8bc476e34d6049ddb86655e3f0e8ad295be4d6e18502e30ffa92"
+      },
+      {
+        "jarEntry": "BOOT-INF/classes/db/migration/V124__secure_user_passwords.class",
+        "bytes": 8205,
+        "sha256": "6f9b8ea4cc69a0f24caa743d4ef83b6085628a5a4d20e0cf29b1d63655e848a6"
+      }
+    ],
+    "seedSource": {
+      "jarEntry": "BOOT-INF/classes/db/migration/V20__local_login_users.sql",
+      "bytes": 745,
+      "sha256": "c5c59351c223e7c3fe67e1c44db3369db0a85e9f8641581d5c390f3381d6841f"
+    },
+    "libraries": [
+      {
+        "jarEntry": "BOOT-INF/lib/flyway-core-11.7.2.jar",
+        "bytes": 698198,
+        "sha256": "ff01fab3bcfd79e9345df191ecf82cbe1f9f65a757266158bd691564b1c1282c",
+        "classPins": [
+          {
+            "entry": "org/flywaydb/core/api/migration/JavaMigration.class",
+            "bytes": 2009,
+            "sha256": "2a2e426be05fdaacb74b018847e1adbd6df4a23b20e8744a142957888c9f85fd"
+          },
+          {
+            "entry": "org/flywaydb/core/api/migration/BaseJavaMigration.class",
+            "bytes": 2921,
+            "sha256": "2a881e45d2d30cb6d7b14885824f6a74c2a6a774bc757ae893df8be9bb7776f4"
+          },
+          {
+            "entry": "org/flywaydb/core/internal/resolver/java/ScanningJavaMigrationResolver.class",
+            "bytes": 3223,
+            "sha256": "fd1c19fb1e09729c9951ca421dc829fb15b2860fd1641c9c98298dc4991c742d"
+          },
+          {
+            "entry": "org/flywaydb/core/internal/schemahistory/SchemaHistory.class",
+            "bytes": 7360,
+            "sha256": "d904c8c6644e752cf4cf74f1d9220ffb6723c6e41d00c2616bc823ffaa6f2c9b"
+          },
+          {
+            "entry": "org/flywaydb/core/internal/schemahistory/JdbcTableSchemaHistory.class",
+            "bytes": 17931,
+            "sha256": "7cfafe1e83c25f5bf3043cfcf25a31ac5abe9cc6c91df206f39c8d32508fc7b8"
+          }
+        ]
+      },
+      {
+        "jarEntry": "BOOT-INF/lib/spring-security-crypto-6.5.11.jar",
+        "bytes": 104854,
+        "sha256": "dcdd2f3b2d5d2bb1531986b5cc1737b464a76d8b5831f93fc8da9cdd67e6797f",
+        "classPins": [
+          {
+            "entry": "org/springframework/security/crypto/password/Pbkdf2PasswordEncoder.class",
+            "bytes": 6402,
+            "sha256": "45c03893f194e4dd480f50388a8820f3fea8ed9ca8be4579e84415ad492498b8"
+          }
+        ]
+      }
+    ],
+    "frozenContract": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-db-diagnostics/stage/scripts/retained-db-contract.mjs",
+      "bytes": 76704,
+      "sha256": "2628db32994a74c55d2c7da54415e6e9928b5a49b360c820c16228d0427f1a3e"
+    },
+    "v124DdlClassLiteralPins": [
+      {
+        "kind": "function",
+        "classUtf8LiteralBytes": 438,
+        "classUtf8LiteralSha256": "63252b688fefc3325b4ec1b9b95c9ac0e2c0b3f05c16e3250aa2d949a13cf9e5",
+        "origin": "V124 class constant pool; no Java execution"
+      },
+      {
+        "kind": "trigger",
+        "classUtf8LiteralBytes": 176,
+        "classUtf8LiteralSha256": "6b7d28c1e13f46d3c18ee505dccbb292f13fa03ab792881311cd38052f12fb6a",
+        "origin": "V124 class constant pool; no Java execution"
+      },
+      {
+        "kind": "table",
+        "classUtf8LiteralBytes": 225,
+        "classUtf8LiteralSha256": "cf446aa7f849d317f620d51c60c9299208f4a80ee4f016034b8bcba707dc2421",
+        "origin": "V124 class constant pool; no Java execution"
+      }
+    ]
+  },
+  "inventoryCorrection": {
+    "oldConclusionRetracted": "The SQL-only scan correctly found three surviving SQL-defined functions but incorrectly treated 128 SQL migrations as the complete JAR migration baseline. V124 Java was omitted. Versions 90 and 91 are absent, not Java migrations.",
+    "sqlMigrationCount": 128,
+    "topLevelJavaMigrationCount": 1,
+    "nestedRecordClassIsMigration": false,
+    "completeMigrationCount": 129,
+    "sqlOnlyMissingVersions": [
+      90,
+      91,
+      124
+    ],
+    "completeMissingVersions": [
+      90,
+      91
+    ],
+    "maximumVersion": 131,
+    "javaMigrationVersion": 124,
+    "sqlVersions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131
+    ],
+    "sqlResourceInventorySha256": "d6c397749bd9f282df24e9885c802c9c22aaedeb2e0d3d477685680bf5dfb476",
+    "sqlInventoryDigestEncoding": "UTF-8 canonical JSON array of {jarEntry,bytes,sha256}, version-sorted; not the former SQL-only Flyway manifest digest",
+    "jarLocation": "classpath:db/migration",
+    "completeManifestProposal": "Merge the pinned SQL resource/checksum inventory with the exact V124 JDBC entry, then sort by numeric migration version. Reject missing, additional, duplicate, failed, unknown, baseline, repair/deleted or unexpected history records."
+  },
+  "flywayRecord": {
+    "version": "124",
+    "description": "secure user passwords",
+    "type": "JDBC",
+    "script": "db.migration.V124__secure_user_passwords",
+    "checksum": 124196001,
+    "success": true,
+    "checksumProvenance": "V124 source getChecksum returns 124_196_001. Class getChecksum bytecode 1207b80008b0 loads integer constant pool #7=124196001 and boxes it. This explicit value is neither SQL CRC32 nor class/source SHA.",
+    "typeScriptProvenance": "Pinned Flyway 11.7.2 JavaMigration defaults resolve script via getClass().getName(), type via CoreMigrationType.JDBC, and checksum via getChecksum. BaseJavaMigration parses the V124 class simple name into version and underscored description.",
+    "transactionDefault": true,
+    "installedRankRule": "Flyway SchemaHistory uses 1 for the first ordinary migration (0 for a schema marker), then the last applied installed_rank + 1. Rank is actual execution order and must not be equated to version.",
+    "strictFreshBaselineProjection": {
+      "preconditions": [
+        "Initial empty schema",
+        "No schema/baseline marker",
+        "No prior or out-of-order history",
+        "All 129 pinned migrations applied in numeric version order"
+      ],
+      "rankRange": [
+        1,
+        129
+      ],
+      "v123Rank": 121,
+      "v124Rank": 122,
+      "v125Rank": 123,
+      "v131Rank": 129
+    },
+    "historicalOrderBoundary": "A different installed_rank history must not be silently normalized or accepted. Establish permitted provenance separately; current strict complete-seed proposal remains the exact fresh version-sorted baseline."
+  },
+  "officialSourceReferences": [
+    {
+      "url": "https://raw.githubusercontent.com/flyway/flyway/flyway-11.7.2/flyway-core/src/main/java/org/flywaydb/core/api/migration/JavaMigration.java",
+      "supports": [
+        "JDBC type",
+        "class-name script",
+        "getChecksum resolution"
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/flyway/flyway/flyway-11.7.2/flyway-core/src/main/java/org/flywaydb/core/api/migration/BaseJavaMigration.java",
+      "supports": [
+        "version/description parsing",
+        "transaction default"
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/flyway/flyway/flyway-11.7.2/flyway-core/src/main/java/org/flywaydb/core/internal/resolver/java/ScanningJavaMigrationResolver.java",
+      "supports": [
+        "top-level migration resolution and version comparison"
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/flyway/flyway/flyway-11.7.2/flyway-core/src/main/java/org/flywaydb/core/internal/schemahistory/SchemaHistory.java",
+      "supports": [
+        "installed_rank sequence"
+      ],
+      "relevantLines": [
+        185,
+        209
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/flyway/flyway/flyway-11.7.2/flyway-core/src/main/java/org/flywaydb/core/internal/schemahistory/JdbcTableSchemaHistory.java",
+      "supports": [
+        "type.name and supplied fields written to history"
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/spring-projects/spring-security/6.5.11/crypto/src/main/java/org/springframework/security/crypto/password/Pbkdf2PasswordEncoder.java",
+      "supports": [
+        "salt and key encoding",
+        "hash width",
+        "PBKDF2 algorithm and constant-time comparison"
+      ]
+    }
+  ],
+  "functionLineage": {
+    "sqlOnlySurvivors": [
+      "public.fill_product_material_snapshot_attrs()",
+      "public.jdy_sync_tenant_schema(text,boolean)",
+      "public.jdy_sync_tenant_schema_v98(text,boolean)"
+    ],
+    "sqlOrigins": [
+      "V69 creates fill_product_material_snapshot_attrs",
+      "V98 creates jdy_sync_tenant_schema",
+      "V99 renames the V98 function to jdy_sync_tenant_schema_v98 and creates the wrapper under the original name",
+      "V100/V102/V103/V104/V105/V108/V109/V110/V111/V114/V118/V125 modify the existing _v98 definition without adding identities",
+      "V120 asserts invariants without replacing the function",
+      "V102 temporary jdy_v102_migrate_settlement_schema(text,boolean) is dropped by the same migration"
+    ],
+    "javaAddition": {
+      "migration": "V124",
+      "function": "public.jdy_require_secure_user_password()",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "sourceLines": [
+        101,
+        112
+      ],
+      "securityDefiner": false,
+      "configuration": [
+        "search_path=pg_catalog"
+      ]
+    },
+    "expectedTotalAfterAll129Migrations": 4,
+    "notSufficientForAcceptance": [
+      "Only changing functionCount from 3 to 4",
+      "Only whitelisting the fourth function name",
+      "Treating reported unknown function as proven V124 identity"
+    ]
+  },
+  "seedEffects": {
+    "seedIdentityCount": 3,
+    "seedPlaintextIncludedInAudit": false,
+    "seedSource": "BOOT-INF/classes/db/migration/V20__local_login_users.sql",
+    "credentialTransition": "Each exact nonempty V20 seed credential is converted by V124 to a random-salt PBKDF2 value. No fixed stored hash or old MD5 comparison can represent the expected post-V124 state.",
+    "parameters": {
+      "prefix": "{pbkdf2-sha256-v1}",
+      "algorithm": "PBKDF2WithHmacSHA256",
+      "iterations": 600000,
+      "saltBytes": 16,
+      "derivedKeyBytes": 32,
+      "pepper": "empty string",
+      "encoding": "lowercase hexadecimal of salt concatenated with derived key",
+      "hexCharacterCount": 96
+    },
+    "sysUserVersion": {
+      "before": 0,
+      "after": 1,
+      "operation": "version = version + 1 for converted credentials"
+    },
+    "updatedAt": "Set to migration execution time; already excluded from deterministic seed-row comparison.",
+    "normalSeedSessionEffects": "For the exact three nonempty source seeds, V124 does not revoke sessions or increment session_generation. Initial session tokens/times/replacement time remain null and session_generation remains 0; account-scope session rows remain absent.",
+    "disabledCredentialBranch": "Only credentials converted to disabled clear active session token/start, set last_session_replaced_at, increment session_generation and delete session account scopes. This branch does not justify relaxing the normal three-seed contract.",
+    "otherSeedState": "V124 adds no users, roles, account sets or business rows. sys_user_account_set version effects from V78 are separate and unchanged. Original three inventory samples and two safety-stock rows remain exact migration seeds; COMPLETE_SEED_ONLY is not zero inventory.",
+    "currentContractDefectsToCorrectInNextPackage": [
+      "SQL-only 128-row migration manifest omits JDBC V124",
+      "Three-function inventory omits the V124 secure-password trigger function",
+      "sys_user seed version 0 is outdated after V124 conversion",
+      "Old fixed MD5 checks cannot validate random-salt PBKDF2 seed credentials"
+    ]
+  },
+  "nextPackageVerificationProposal": {
+    "credentialVerification": {
+      "scope": "A narrowly scoped trusted helper reads only the exact three source-defined seed identities and their credential values into private memory. No arbitrary username, table, SQL or caller-supplied seed secret.",
+      "sourceBinding": "Pin the JAR and V20 resource before deriving the original three seed secrets internally. Do not copy plaintext, actual stored hash, salt or derived key into public output.",
+      "checks": [
+        "Require exactly the three expected identity rows and no duplicate/extra/nonseed users",
+        "Require the exact supported prefix and exactly 96 lowercase hex characters",
+        "Decode the first 16 bytes as salt and the following 32 bytes as expected derived key",
+        "Derive the key from the internally obtained fixed seed secret with SHA256 and 600000 iterations and compare in constant time",
+        "Count format or credential mismatch honestly; never hardcode zero or accept syntax alone",
+        "Privately bind exact identities and credential values across prepare and consume to reject drift"
+      ],
+      "publicOutput": "Only fixed status/format-valid count/matching-seed count/mismatch count and trusted failure code; no credential-derived reusable values."
+    },
+    "functionVerification": {
+      "identity": [
+        "Exact public schema and function name",
+        "Exactly zero arguments and no overload",
+        "prokind=f, returns trigger, language plpgsql",
+        "Expected fixed owner and SECURITY INVOKER",
+        "Exact search_path=pg_catalog configuration"
+      ],
+      "definition": "Compare the complete expected definition/body and relevant catalog attributes to a fixed descriptor derived from the pinned V124 class SQL literal. Use an explicit deterministic representation; do not assume raw pg_get_functiondef formatting equals source text. Reject altered logic, extra configuration, signatures, ownership, procedures or unknown functions.",
+      "publicOutput": "Fixed descriptor-match booleans/counts and a permitted public catalog fingerprint; no arbitrary function definitions or unknown names."
+    },
+    "triggerVerification": {
+      "identity": "public.sys_user.trg_sys_user_secure_password",
+      "events": "BEFORE INSERT OR UPDATE OF password_hash, FOR EACH ROW",
+      "target": "Exact verified V124 function OID via catalog relationship",
+      "attributes": "Enabled normally, non-internal, no unexpected WHEN clause, arguments or transition tables; exact column/event attributes and definition. Name/count alone are insufficient."
+    },
+    "checkVerification": {
+      "table": "public.sys_user",
+      "column": "password_hash",
+      "notNull": true,
+      "constraint": "ck_sys_user_secure_password",
+      "validated": true,
+      "predicate": "Exact disabled-marker OR exact PBKDF2 prefix/96-lowercase-hex expression from the pinned class SQL literal; compare semantic/catalog representation strictly, not only name/count."
+    },
+    "unchangedStrictCriteria": [
+      "EMPTY_PRE_FLYWAY remains fully empty",
+      "COMPLETE_SEED_ONLY requires all 129 expected successful migrations",
+      "Exactly the original seed identities/default account-set and fixed seed data",
+      "No extra or r_a119 fixture users of any run",
+      "No business orders/lines, owned tenant/schema data, sessions, locks or other clients/prepared transactions",
+      "Partial, failed or unknown migration histories reject without migrate/repair",
+      "Credential/session/catalog drift rejects before consume"
+    ],
+    "evidenceBoundary": "These are source-grounded proposals only. Actual fourth function, complete Flyway rows, seed versions, PBKDF2 contents, trigger/check definition and prepare/consume binding have not been read or verified in this audit."
+  },
+  "handoff": "Frozen failure is preserved. Implement and validate corrections only under the next separately activated dependency package; do not rerun the failed package or reinterpret its failure as success."
+}

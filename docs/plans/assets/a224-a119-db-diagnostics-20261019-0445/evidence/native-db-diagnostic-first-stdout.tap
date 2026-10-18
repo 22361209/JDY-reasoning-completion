@@ -1,0 +1,54 @@
+TAP version 13
+# (node:12523) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real BUILD_DATA_PROBE error identity bridges precise metadata rejection after one known SQL success
+ok 1 - real BUILD_DATA_PROBE error identity bridges precise metadata rejection after one known SQL success
+  ---
+  duration_ms: 10.982459
+  type: 'test'
+  ...
+# Subtest: real VALIDATE_EVIDENCE data refusal bridges separately and preserves completed probe receipts
+ok 2 - real VALIDATE_EVIDENCE data refusal bridges separately and preserves completed probe receipts
+  ---
+  duration_ms: 5.17825
+  type: 'test'
+  ...
+# Subtest: poisoned getters on the actual contract Error are never read by either bridge or public projection
+ok 3 - poisoned getters on the actual contract Error are never read by either bridge or public projection
+  ---
+  duration_ms: 4.467375
+  type: 'test'
+  ...
+# Subtest: forged unknown errors with private getters remain UNKNOWN and never obtain a dbContract receipt
+ok 4 - forged unknown errors with private getters remain UNKNOWN and never obtain a dbContract receipt
+  ---
+  duration_ms: 4.096542
+  type: 'test'
+  ...
+# Subtest: owned DB error from the wrong validation stage is refused instead of mislabeled
+ok 5 - owned DB error from the wrong validation stage is refused instead of mislabeled
+  ---
+  duration_ms: 4.526042
+  type: 'test'
+  ...
+# Subtest: valid EMPTY_PRE_FLYWAY result still crosses both real validators with no diagnostic or retention
+ok 6 - valid EMPTY_PRE_FLYWAY result still crosses both real validators with no diagnostic or retention
+  ---
+  duration_ms: 4.291625
+  type: 'test'
+  ...
+# Subtest: preexisting SQL unknown or pending prevents validators and stays sticky
+ok 7 - preexisting SQL unknown or pending prevents validators and stays sticky
+  ---
+  duration_ms: 8.703209
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90.697333

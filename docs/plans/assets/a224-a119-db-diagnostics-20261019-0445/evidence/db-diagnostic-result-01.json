@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/opt/homebrew/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-db-diagnostics/tests/db-diagnostic-contract.test.mjs"
+  ],
+  "cwd": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "exitCode": 0,
+  "elapsedSeconds": 0.1107892501167953,
+  "stdoutBytes": 1614,
+  "stderrBytes": 0,
+  "gateLog": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-db-diagnostics-20261019-0445/evidence/db-diagnostic-gate-01.tap",
+  "gateLogSha256": "e425cf094b0b03c91f5f1a0586095bd782f1a71672fa9c3b6ee922cb7b5f59a0",
+  "scope": "One new synthetic contract gate; no real SQL/parser/Docker/DB/auth/private or old suites"
+}
