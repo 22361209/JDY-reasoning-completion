@@ -1,0 +1,30 @@
+{
+  "source": "A142",
+  "runId": "a14210181550",
+  "planSha256": "242ff6661e1cce82bf582b943d19ce158e4d695879ffa443aa18bbc34aa3763c",
+  "mode": "current_tenant_only",
+  "budget": {
+    "databaseCount": 1,
+    "userCount": 3,
+    "extraAdminGrants": 1,
+    "containerAllocations": 3,
+    "backendStarts": 1,
+    "peakContainers": 3,
+    "peakBackendMain": 1,
+    "volumeCount": 2,
+    "networkCount": 1,
+    "agentLogins": 1,
+    "generatedDatabaseCredentials": 1,
+    "newApplicationCredentials": 1,
+    "adminCredentialInitializations": 1
+  },
+  "operatorScope": {
+    "operator": "codex",
+    "normalUiPassword": true,
+    "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+  },
+  "approved": false,
+  "ready": false,
+  "initializeSeedAdmin": false,
+  "futureApprovalId": null
+}

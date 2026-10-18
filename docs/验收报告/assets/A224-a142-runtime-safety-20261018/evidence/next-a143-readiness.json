@@ -1,0 +1,872 @@
+{
+  "task": "A143 ordinal 124 next-item read-only readiness",
+  "status": "NOT_ACTIVATED_READ_ONLY_PREPARATION",
+  "generatedAt": "2026-10-18T15:53:47.649Z",
+  "summary": "A143旧业务夹具可按源码适用性继续保留，但A142当前准入、登录helper和provider均限定A142，且provider拒绝initialize请求体，不能直接运行A143。未来只需在独立A143包适配精确身份和initialize(false)的第三类写操作，同时继承HTTP未知结果保留；本记录不实施或授权执行。",
+  "activity": {
+    "codeChanges": 0,
+    "testRuns": 0,
+    "realResources": 0,
+    "apiCalls": 0,
+    "credentialReadsOrGeneration": 0,
+    "browserRuns": 0,
+    "databaseRuns": 0,
+    "commits": 0,
+    "writtenArtifacts": [
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/next-a143-readiness.json"
+    ],
+    "readOnlyInspectionNote": "一次只读JSON索引命令因误判ASSERTION-MAP嵌套结构报TypeError，改为递归只读定位后成功；不是门禁或业务失败。"
+  },
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "bytes": 21031
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "bytes": 3234
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "bytes": 1814
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/migration-run.mjs",
+      "sha256": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7",
+      "bytes": 7777
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/RESOURCE-SCOPE.json",
+      "sha256": "6a3458a8a7c9224b2cc4c7440139fef0460a0b718f6fcb51bf96c41464560b21",
+      "bytes": 2683
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/ASSERTION-MAP.json",
+      "sha256": "df6775fb38e25a029ee1359a27ae152666b80576b69901b49f2e82d8e2e7588c",
+      "bytes": 20950
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/evidence/A143-PROPOSAL.json",
+      "sha256": "33aafdf6debd39661ed3259df282e9edb9255ac8759e96b96c52f355896b05be",
+      "bytes": 774563
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "41734a54200197562805574c3ad2aa7bbb9b49a9456d29dfc0167d308c45824f",
+      "bytes": 9722
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "bytes": 21031
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "bytes": 3234
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/agent-provider.mjs",
+      "sha256": "2bdb7a0055b8c72f51085cee40657ff1915af3aec12518c9c268dfe771eae3fb",
+      "bytes": 11648
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs",
+      "sha256": "f6de5da28227ae8320d42f343798b8682b231c00cefc09781664dcbd8449e2d0",
+      "bytes": 8312
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-plan.mjs",
+      "sha256": "556498c63a4f275e2e93c728806ef30b91822c1c7bb7868fb3d8a83dcf504981",
+      "bytes": 7185
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196",
+      "bytes": 12511
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/build-proposal.mjs",
+      "sha256": "6c0ceed2d866ae2c7945b8d22f5f9f9371d31934e028fecce7dc154e0c37f7e9",
+      "bytes": 3128
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/migration-native-profiles.mjs",
+      "sha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+      "bytes": 2087
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-native.mjs",
+      "sha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+      "bytes": 20171
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+      "sha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+      "bytes": 3945
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    }
+  ],
+  "businessByteProof": [
+    {
+      "file": "a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "oldAndCurrentCopyByteIdentical": true
+    },
+    {
+      "file": "case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "oldAndCurrentCopyByteIdentical": true
+    },
+    {
+      "file": "BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "oldAndCurrentCopyByteIdentical": true
+    }
+  ],
+  "originalAssertionApplicability": {
+    "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a143-master-data-import-migration-regression.mjs",
+    "pinnedSha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+    "currentSha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+    "currentSourceMatchesPinned": true,
+    "originalAssertionLocations": 21,
+    "notes": [
+      "21为原assert位置数，不是本次执行或PASS数。",
+      "其中四种未提交状态由循环断言覆盖，不能以一个位置冒充一个状态。",
+      "原Redis命名空间空检查已映射为owned CID的DBSIZE=0，必须在后端启动前执行并保留前后身份复核回执。"
+    ],
+    "assertionReceivers": [
+      {
+        "id": "A143-NATIVE-01",
+        "sourceLine": 968,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 172
+      },
+      {
+        "id": "A143-NATIVE-02",
+        "sourceLine": 969,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 173
+      },
+      {
+        "id": "A143-NATIVE-03",
+        "sourceLine": 970,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 174
+      },
+      {
+        "id": "A143-NATIVE-04",
+        "sourceLine": 971,
+        "disposition": "OWNED_CID_DBSIZE_ZERO_BEFORE_BACKEND",
+        "receiverFile": "scripts/migration-run.mjs",
+        "receiverLine": null
+      },
+      {
+        "id": "A143-NATIVE-05",
+        "sourceLine": 978,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 183
+      },
+      {
+        "id": "A143-NATIVE-06",
+        "sourceLine": 985,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 193
+      },
+      {
+        "id": "A143-NATIVE-07",
+        "sourceLine": 987,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 195
+      },
+      {
+        "id": "A143-NATIVE-08",
+        "sourceLine": 998,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 207
+      },
+      {
+        "id": "A143-NATIVE-09",
+        "sourceLine": 1000,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 209
+      },
+      {
+        "id": "A143-NATIVE-10",
+        "sourceLine": 1001,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 210
+      },
+      {
+        "id": "A143-NATIVE-11",
+        "sourceLine": 1004,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 215
+      },
+      {
+        "id": "A143-NATIVE-12",
+        "sourceLine": 1013,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 224
+      },
+      {
+        "id": "A143-NATIVE-13",
+        "sourceLine": 1016,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 228
+      },
+      {
+        "id": "A143-NATIVE-14",
+        "sourceLine": 1023,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 236
+      },
+      {
+        "id": "A143-NATIVE-15",
+        "sourceLine": 1025,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 238
+      },
+      {
+        "id": "A143-NATIVE-16",
+        "sourceLine": 1028,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 241
+      },
+      {
+        "id": "A143-NATIVE-17",
+        "sourceLine": 1040,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 253
+      },
+      {
+        "id": "A143-NATIVE-18",
+        "sourceLine": 1051,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 264
+      },
+      {
+        "id": "A143-NATIVE-19",
+        "sourceLine": 1062,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 277
+      },
+      {
+        "id": "A143-NATIVE-20",
+        "sourceLine": 1063,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 278
+      },
+      {
+        "id": "A143-NATIVE-21",
+        "sourceLine": 1076,
+        "disposition": "RETAINED",
+        "receiverFile": "scripts/a143-case.mjs",
+        "receiverLine": 294
+      }
+    ]
+  },
+  "futureExactScope": {
+    "task": "A143",
+    "ordinal": 124,
+    "mode": "current_tenant_only",
+    "runDir": "/private/tmp/a143-${runId}",
+    "database": "jdy_a143_current_${runId}",
+    "primaryTenant": "A143-MIG-${runId.toUpperCase()}",
+    "otherTenant": "A143-OTHER-${runId.toUpperCase()}",
+    "primarySchema": "tenant_a143_mig_${runId}",
+    "otherSchema": "tenant_a143_other_${runId}",
+    "tenantIds": "caseIdentity(A143, runId) deterministic tenantA / tenantB IDs",
+    "frontendOrigin": "http://127.0.0.1:15280",
+    "backendOrigin": "http://127.0.0.1:18280",
+    "ports": {
+      "pg": 54280,
+      "redis": 63280,
+      "backend": 18280,
+      "frontend": 15280
+    },
+    "counts": {
+      "databases": 1,
+      "tenants": 2,
+      "seedUsers": 3,
+      "newUsers": 0,
+      "extraAdminGrants": 1,
+      "pgContainers": 1,
+      "redisContainers": 1,
+      "backendStarts": 1,
+      "peakContainers": 3,
+      "volumes": 2,
+      "networks": 1,
+      "backendPhases": 1,
+      "historicalMigrationRuns": 0,
+      "backupCreates": 1,
+      "tenantInitializations": 1,
+      "restores": 1
+    },
+    "differencesFromA142": [
+      "A143账套2个，A142账套1个；ADMIN只需对A账套新增1条grant，不给B增加grant或另造账号。",
+      "A143导入夹具共7行：A中6状态，B中1 VALIDATED，public为0；A142是销售退货语义夹具及2条导入状态。",
+      "A143增加一次保留业务数据的账套初始化API，不能把它与种子管理员密码初始化混为一项。"
+    ],
+    "refs": [
+      {
+        "file": "tools/a224-real-a142/scripts/case-common.mjs",
+        "lines": [
+          8,
+          11
+        ]
+      },
+      {
+        "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+        "lines": [
+          157,
+          174
+        ]
+      },
+      {
+        "file": "tools/a224-real-a141/stage/scripts/migration-native-profiles.mjs",
+        "lines": [
+          7,
+          19
+        ]
+      },
+      {
+        "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/RESOURCE-SCOPE.json",
+        "lines": [
+          "A143 resource record"
+        ]
+      }
+    ]
+  },
+  "passwordAndSessionBudget": {
+    "generatedDatabaseCredentials": 1,
+    "newApplicationCredentials": 1,
+    "seedAdminCredentialInitializations": 1,
+    "normalUiLogins": 1,
+    "passwordSubmissions": 1,
+    "passwordResetsOrChangesAfterBootstrap": 0,
+    "additionalLoginAfterInitializeOrRestore": 0,
+    "newFourthUser": 0,
+    "actor": "existing seed admin with ADMIN role and exact A tenant grant",
+    "operatorScope": {
+      "operator": "codex",
+      "normalUiPassword": true,
+      "userGrant": "user_authorized_20261018_codex_normal_ui_login"
+    },
+    "credentialFile": "/private/tmp/a143-${runId}/manual-admin.txt",
+    "constraints": [
+      "继续使用随机本轮密码，正常UI表单单次提交；只读取本轮0700目录/0600普通owned文件。",
+      "一套opaque会话贯穿session、initialize、backup、restore；不读取token/cookie/storage，不增加登录次数。",
+      "UI提交回执不等于认证成功，保留真实HTTP200、完整响应及公开session身份检查。",
+      "旧proposal的manualLoginCount:1及人工口令文字属于旧快照；新的operator receipt必须如实为Codex，不伪填HUMAN_READY。"
+    ],
+    "refs": [
+      {
+        "file": "tools/a224-real-a142/scripts/migration-run.mjs",
+        "lines": [
+          39,
+          48
+        ]
+      },
+      {
+        "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+        "lines": [
+          178,
+          190
+        ]
+      },
+      {
+        "file": "tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+        "lines": [
+          15,
+          27
+        ]
+      }
+    ]
+  },
+  "mandatorySequence": [
+    {
+      "order": 1,
+      "action": "先完成独立A143准入及冻结来源重建，nativePreflight必须在任何私有文件/随机秘密/Docker/HTTP/Chromium实际启动前；不得绕过A142_ONLY_PACKAGE。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/migration-run.mjs",
+          "lines": [
+            17,
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "action": "provision自有PG/Redis，创建唯一current库，owned Redis DBSIZE=0，然后仅启动current-tenant后端一次到V131；3个seed用户中的admin口令初始化一次。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/migration-run.mjs",
+          "lines": [
+            45,
+            46
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            161,
+            166
+          ]
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "action": "创建A/B两个tenant schema并同步92表，仅向A授予现有admin ADMIN grant；建立A六状态和B一VALIDATED，证明public零记录。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            115,
+            134
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            157,
+            174
+          ]
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "action": "SQL冻结admin userId/启用状态/ADMIN role/精确tenant grant，核对管理权限与tenant/database；正常UI登录一次并读取公开session匹配A。保存A/B/public摘要及完整行快照。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            29,
+            42
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            178,
+            186
+          ]
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "action": "POST initialize({clearBusinessData:false})一次；HTTP200、ok:true、完整body后，摘要及每列完整行证明A/B/public全部不变，再置initializationPreservedData。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            187,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "action": "POST backups无body一次；校验HTTP200/ok、backup id/name/schema、92表与自有tenant SQL元数据，再根据已完成创建receipt开放该backup的唯一restore路径。验证data-only快照92表/0约束/6导入行，摘要及完整行等于初始化前。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            201,
+            226
+          ]
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "action": "只DELETE A账套本轮自有六个确定ID（排除OTHER_VALIDATED），确认A为空；读取数据库clock_timestamp作为restoreStartedAt。不得TRUNCATE、清B/public或删除其他ID。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            227,
+            229
+          ]
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "action": "POST仅本轮backupName对应restore，无body，一次；完整HTTP200/ok后验证六行恢复、四未提交状态失效与payload清理、COMMITTED/原EXPIRED完整保留、B/public完整隔离。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            230,
+            278
+          ]
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "action": "按backup id读取SQL恢复metadata：冻结actor、A tenant、精确backup name/schema；restoredAt在数据库请求开始和serverNow之间。记录digest、状态、完整摘要与隔离回执。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            38,
+            42
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            279,
+            320
+          ]
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "action": "关闭并验证会话/浏览器/前端drained；只在SQL和HTTP结果均已知且无pending、精确owner身份可靠时清理本轮资源；未知结果保留现场。实际父receipt必须同时满足case ok、无error、manualClosed、cleanupComplete且retainData=false。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/migration-run.mjs",
+          "lines": [
+            50,
+            57
+          ]
+        },
+        {
+          "file": "tools/a224-real-a141/stage/scripts/a141-native.mjs",
+          "lines": [
+            79,
+            79
+          ]
+        }
+      ]
+    }
+  ],
+  "exactApis": [
+    {
+      "method": "GET",
+      "path": "/api/system/session",
+      "body": "absent",
+      "count": "case once plus runtime identity checks",
+      "expected": "200; authenticated true; user admin/ADMIN; tenant id and code exactly A"
+    },
+    {
+      "method": "POST",
+      "path": "/api/system/account-sets/current/initialize",
+      "body": {
+        "clearBusinessData": false
+      },
+      "count": 1,
+      "timeoutMs": 120000,
+      "expected": "200; ok:true; complete body; all A/B/public rows unchanged",
+      "bodyAdmission": "仅一个自有data字段clearBusinessData且严格false；拒缺失、true、额外键、数组、getter/setter及其他方法。复制/冻结安全body后再异步owner检查，不能验证一个对象后发送被修改对象。",
+      "transportNote": "旧case传Content-Type表意信息，但apiRequest只转method/body/timeoutMs；JSON字符串被解析为对象交给opaque runtime的data传输。不得为此增加任意headers透传。"
+    },
+    {
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups",
+      "body": "absent",
+      "count": 1,
+      "timeoutMs": 120000,
+      "expected": "200; ok:true; exact created owned backup identity"
+    },
+    {
+      "method": "POST",
+      "path": "/api/system/account-sets/current/backups/${exactCreatedBackupName}/restore",
+      "body": "absent",
+      "count": 1,
+      "timeoutMs": 120000,
+      "expected": "200; ok:true; only dynamically allowed by verified completed owned backup receipt"
+    },
+    {
+      "method": "POST",
+      "path": "/api/system/logout",
+      "body": "absent",
+      "count": "owned session cleanup",
+      "expected": "runtime confirms anonymous session and closes owned context"
+    }
+  ],
+  "sqlUnknownContract": {
+    "case": "psql仅允许唯一run-bound database；每条SQL先按owner A143、privateOwnerCapability和SHA注册；native.sqlSync异常立即设置plan.sqlOutcomeUnknown=true并抛出。",
+    "native": "sqlSync原生执行异常置native unknown，live()阻止后续工作；closeNative即使外部retainData=false也把native unknown/pending/identity/close错误纳入保留。",
+    "entry": "必须保留A142新入口的retainData=!manualClosed || sqlOutcomeUnknown || httpOutcome.unknown || httpOutcome.pending；会话成功关闭不得抹掉此前未知。",
+    "boundary": "case的sqlJson JSON.parse位于psql异常捕获之外；仅解析读取返回值失败并不由该函数直接设置sqlOutcomeUnknown。此处报告既有真实语义，不声称全部SQL格式异常已有sticky标志，也不在本只读准备修改业务夹具。",
+    "refs": [
+      {
+        "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+        "lines": [
+          11,
+          20
+        ]
+      },
+      {
+        "file": "tools/a224-real-a141/stage/scripts/a141-native.mjs",
+        "lines": [
+          61,
+          66
+        ]
+      },
+      {
+        "file": "tools/a224-real-a142/scripts/migration-run.mjs",
+        "lines": [
+          50,
+          56
+        ]
+      }
+    ]
+  },
+  "requiredProviderAdaptations": [
+    {
+      "issue": "A142精确准入不能接A143",
+      "current": "migration-plan仅task A142；helper/provider仅A142、A142路径/数据库/tenant；build-proposal从旧A142 proposal重绑定。",
+      "future": "新独立A143包限定A143/current_tenant_only、A143 runDir/database/tenant/ordinal124，以旧A143提案为来源重建新摘要和one-use claim；不放宽或修改已接受A142。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/migration-plan.mjs",
+          "lines": [
+            11,
+            18
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/agent-provider.mjs",
+          "lines": [
+            12,
+            20
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs",
+          "lines": [
+            14,
+            23
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/build-proposal.mjs",
+          "lines": [
+            7,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "issue": "A142完全禁止body且没有initialize路径",
+      "current": "options只许method/timeoutMs，路径只许create/restore/logout/session；直接传A143 body即MIGRATION_MANUAL_OPTIONS拒绝。",
+      "future": "仅A143 initialize path放行严格{clearBusinessData:false}；保留旧provider逐字段无getter规则及one initialize attempt；其他请求仍无body，不能广泛开放任意JSON。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/agent-provider.mjs",
+          "lines": [
+            59,
+            70
+          ]
+        },
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-manual-provider.mjs",
+          "lines": [
+            62,
+            73
+          ]
+        }
+      ]
+    },
+    {
+      "issue": "HTTP sticky未知处理必须扩为三类写操作",
+      "current": "mutation=create||restore；pending/attempt计数和HTTP_WRITE_OUTCOME只描述backup-create/restore。",
+      "future": "initialize也进入相同writeReserved/writePending互斥、发送前计次、完整响应和owner复核、sticky unknown与后续写阻断；初始化调用一旦发出，即同步throw/超时/取消/不完整body/非200/ok非true/身份未知都保留。增加initializeAttempts和真实A143操作回执；成功close不得清除unknown。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/agent-provider.mjs",
+          "lines": [
+            28,
+            34
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/agent-provider.mjs",
+          "lines": [
+            65,
+            111
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/migration-run.mjs",
+          "lines": [
+            50,
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "issue": "初始化必须先于备份",
+      "current": "A142 case直接backup→mutation→restore，provider没有initialize完成状态。",
+      "future": "A143保留case已有initialize→全列保留证明→backup顺序；新适配器的状态/定向合同应拒绝初始化未完成便backup、重复initialize、并发三类写和unknown后继续写，不能仅添加endpoint字符串。",
+      "refs": [
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            187,
+            227
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/a142-case.mjs",
+          "lines": [
+            462,
+            475
+          ]
+        }
+      ]
+    },
+    {
+      "issue": "资源与证据不能沿用A142单tenant和两状态",
+      "future": "A143明确tenant2/importRows7、初始化API1、备份1/恢复1；保留A六状态+B/public隔离、完整列增量检查及精确restore actor/time。source pins与报告不能把A142业务PASS记到A143。",
+      "refs": [
+        {
+          "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/RESOURCE-SCOPE.json",
+          "lines": [
+            "A143"
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            169,
+            174
+          ]
+        },
+        {
+          "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+          "lines": [
+            237,
+            320
+          ]
+        }
+      ]
+    }
+  ],
+  "restorationEvidenceContract": {
+    "backup": {
+      "managedTables": 92,
+      "baseTables": 92,
+      "constraints": 0,
+      "importRows": 6,
+      "fullRowsEqualPreInitialize": true,
+      "identity": "UUID and exact public.sys_account_set_backup tenant/id/name/schema mapping"
+    },
+    "unsubmittedStatuses": [
+      "VALIDATED",
+      "INVALID",
+      "STALE",
+      "FAILED"
+    ],
+    "unsubmittedPostRestore": {
+      "status": "EXPIRED",
+      "committed_rows": 0,
+      "committed_at": null,
+      "rows_payload": [],
+      "versionDelta": 1,
+      "payloadClearedAt": "finite and >= created_at",
+      "updatedAt": "equals payload_cleared_at"
+    },
+    "onlyMutableColumns": [
+      "status",
+      "committed_rows",
+      "committed_at",
+      "rows_payload",
+      "payload_cleared_at",
+      "updated_at",
+      "version"
+    ],
+    "committedAndPreviouslyExpired": "每列完全不变；COMMITTED committedRows=1/version0；原EXPIRED version0，不重复失效处理。",
+    "tenantIsolation": "B一行VALIDATED和public零行的摘要及完整列同时前后相等。",
+    "metadata": "restored_by === frozen admin id === expectedActor；accountSetId===A；name/schema===created backup；DB restoreStartedAt <= restoredAt <= serverNow。",
+    "requiredPublicResultFields": [
+      "initializationPreservedData",
+      "backupStatus",
+      "restoreStatus",
+      "backupId",
+      "backupName",
+      "backupSchema",
+      "tableCount",
+      "rowCount",
+      "shape",
+      "beforeDigest",
+      "backupDigest",
+      "restoredDigest",
+      "unsubmittedExpired",
+      "committedPreserved",
+      "expiredPreserved",
+      "batchesAfterRestore",
+      "metadata",
+      "tenantIsolation",
+      "manualReceipts",
+      "sqlOutcomeUnknown",
+      "httpOutcomeUnknown",
+      "httpOutcome",
+      "cleanup"
+    ],
+    "refs": [
+      {
+        "file": "tools/a224-real-a142/scripts/case-common.mjs",
+        "lines": [
+          13,
+          25
+        ]
+      },
+      {
+        "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+        "lines": [
+          210,
+          226
+        ]
+      },
+      {
+        "file": "tools/a224-real-a142/scripts/a143-case.mjs",
+        "lines": [
+          237,
+          320
+        ]
+      }
+    ]
+  },
+  "nextStepWhenActivated": "先由根负责人按既有A224连续授权和串行包规则激活独立A143准备/执行包，冻结上述资源/请求/口令次数，完成仅变化范围离线适配与独立review，再核验真实来源/资源后执行一次；当前仅就绪评估，actualReady=false。"
+}

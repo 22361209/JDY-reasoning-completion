@@ -1,0 +1,399 @@
+{
+  "kind": "A224_A142_RUNTIME_SAFETY_INDEPENDENT_REVIEW",
+  "reviewedAt": "2026-10-18T15:53:22.693390+00:00",
+  "reviewer": "a141_operator_review",
+  "decision": "ACCEPT_OFFLINE_DEPENDENCY_PACKAGE_ONLY",
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "scope": "A142-only normal UI operator admission, private credential helper rebinding, source-pin closure, native preflight/real API interface wiring and sticky unknown HTTP cleanup policy. No business assertions or frozen A141 source modified.",
+  "resolvedFindings": [
+    {
+      "priority": "P2",
+      "code": "EXECUTED_DEPENDENCY_PINS_NOT_REQUIRED",
+      "location": "tools/a224-real-a142/scripts/migration-plan.mjs:30",
+      "problem": "Initial reconstruction allowed caller dependencies to omit several directly executed shared modules even though the normal builder inherited them.",
+      "resolution": "Required-pin closure now covers shared browser loader, seed initializer, browser runtime and API sessions, statically imported A143 case, JDK and browser executable, and builder; 8 omission cases plus complete reconstruction pass.",
+      "status": "RESOLVED"
+    }
+  ],
+  "checks": [
+    {
+      "id": "task-and-operator-scope",
+      "passed": true,
+      "evidence": "defineMigrationPlan admits A142 current_tenant_only only; proposal reconstructs exactly; exact codex normal-ui grant, ready approval and seed initialization required; legacy manualLogin field refused; budget/user/tenant/source paths fixed."
+    },
+    {
+      "id": "preflight-before-effects",
+      "passed": true,
+      "evidence": "migration-run.mjs calls verifyInputPins, frozen frontend verification and nativePreflight before evidence/run directories, random secrets, native resource allocation or browser launch. Chromium loader import is pinned and does not launch until provider acquire."
+    },
+    {
+      "id": "actual-native-interface",
+      "passed": true,
+      "evidence": "Frozen migrationNativeProfile explicitly supports A142 current_tenant_only / jdy_a142_current_<runId> / current-tenant phase. Entry supplies expected admission, phaseConfigs, evidenceIdentity, clientOwners and private initializer fields; provision/createDatabase/assertRedisEmpty/startBackend/initializeManualAdmin/closeNative signatures align."
+    },
+    {
+      "id": "actual-browser-provider-interface",
+      "passed": true,
+      "evidence": "Provider imports the frozen A141 browser runtime/API session/frontend and A142 helper; frontend assetRoot matches sharedRoot. Runtime receives codex operator, normal form callback and exact admin/tenant identifiers. Real API methods use method/timeoutMs and no secret transport body exposure."
+    },
+    {
+      "id": "private-helper-binding",
+      "passed": true,
+      "evidence": "Only A142 task/mode/database/run/tenant binding and comment differ from reviewed A141 helper; private-file identity/mode/no-follow controls, time/abort guards, single normal submit, secret wipe and sanitized failures remain byte-equivalent."
+    },
+    {
+      "id": "sticky-http-unknown",
+      "passed": true,
+      "evidence": "Provider reserves the sole business write before await, marks sent immediately before opaque transport, requires complete successful response and owner/backup identity, and retains unknown state after transport/incomplete/malformed/rejected response. Further backup/restore writes and new restore allowances are refused; close does not erase unknown."
+    },
+    {
+      "id": "unknown-retention-in-entry",
+      "passed": true,
+      "evidence": "Entry closes clients first, then passes native.closeNative retainData for failed client drain, SQL unknown, provider unknown or pending write. httpOutcome getter includes the internal flag and plan.httpOutcomeUnknown; public receipt reports both outcome and cleanup."
+    },
+    {
+      "id": "business-source-preserved",
+      "passed": true,
+      "evidence": "A142 case, A143 case, case-common and backend template match original byte SHA; accepted A141 tracked source has no diff from HEAD. A143 remains unreachable via A142-only admission."
+    },
+    {
+      "id": "source-freeze",
+      "passed": true,
+      "evidence": "Frozen proposal digest independently recomputed; all listed new/shared executable source pins compared to actual bytes; provider hash matches its offline test evidence."
+    }
+  ],
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/proposal/A142-PROPOSAL.json",
+    "fileSha256": "1bfd96d98199043a8ed5ef43d876ef1bfdf8282612c0f8fe1d20f977c9ff2d2d",
+    "runId": "a14210181550",
+    "planSha256": "242ff6661e1cce82bf582b943d19ce158e4d695879ffa443aa18bbc34aa3763c",
+    "pinCount": 904,
+    "runDirectoryAbsent": true,
+    "actualEvidenceDirectoryAbsent": true,
+    "approved": false,
+    "actualRun": false
+  },
+  "validation": {
+    "differentOfflineContractsAccepted": 65,
+    "breakdown": {
+      "helper": 23,
+      "provider": 16,
+      "admission": 11,
+      "entryLifecycle": 6,
+      "pinClosure": 9
+    },
+    "attemptSummaries": [
+      {
+        "file": "agent-login.tap",
+        "tests": 23,
+        "pass": 23,
+        "fail": 0
+      },
+      {
+        "file": "entry-contract-01.tap",
+        "tests": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      {
+        "file": "entry-lifecycle-01.tap",
+        "tests": 6,
+        "pass": 1,
+        "fail": 5
+      },
+      {
+        "file": "entry-lifecycle-repair-01.tap",
+        "tests": 5,
+        "pass": 5,
+        "fail": 0
+      },
+      {
+        "file": "pin-closure-01.tap",
+        "tests": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      {
+        "file": "provider-outcome-attempt1.stdout.txt",
+        "tests": 16,
+        "pass": 16,
+        "fail": 0
+      }
+    ],
+    "firstLifecycleFailureRetained": true,
+    "firstLifecycleFailureCause": "VM fixture cross-realm Array identity; only five failed lifecycle cases rerun after fixture correction.",
+    "reviewerReranTests": false,
+    "unitBoundaries": "Provider VM uses synthetic runtime/API sessions/frontend/seed helper; entry lifecycle VM uses synthetic native/provider/fs. These tests validate real control flow against explicit boundaries, not live resource or business success."
+  },
+  "reviewedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-frontend.mjs",
+      "sha256": "3638efc64c60dc05b2090f4876ee010bab8aa9a92a68cf76c4be921725146d58",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-native.mjs",
+      "sha256": "f766f83e5cbf4abba62a148630a8d254448530b3321fdd8ba1db46d131fd091f",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-pinned-browser.mjs",
+      "sha256": "171c744d0b3aa58bb4024772c7cf5138815220b2b0dfc82b0678d1a0f608442d",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-seed-admin.mjs",
+      "sha256": "203ab0cc66b4533e6c2ae041bf6d8b9b065e4e5272d30835e7d7e3c290542d1f",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/local-runtime.mjs",
+      "sha256": "e9aabf200e1cccb5103dd846319d0ff149b023bd753013f6be9eb2c6db82a221",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/migration-native-profiles.mjs",
+      "sha256": "6e9cbd5c48f23d0b34ce9d1eb607f89539ee2d6b741b721fab1a1067cf1ac40e",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/build-proposal.mjs",
+      "sha256": "6c0ceed2d866ae2c7945b8d22f5f9f9371d31934e028fecce7dc154e0c37f7e9",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a142-case.mjs",
+      "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/agent-provider.mjs",
+      "sha256": "2bdb7a0055b8c72f51085cee40657ff1915af3aec12518c9c268dfe771eae3fb",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-plan.mjs",
+      "sha256": "556498c63a4f275e2e93c728806ef30b91822c1c7bb7868fb3d8a83dcf504981",
+      "matchesFrozenProposal": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs",
+      "sha256": "f6de5da28227ae8320d42f343798b8682b231c00cefc09781664dcbd8449e2d0",
+      "matchesFrozenProposal": true
+    }
+  ],
+  "unchangedBusinessSources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a142-case.mjs",
+      "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "matchesOriginalBytes": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "matchesOriginalBytes": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "matchesOriginalBytes": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "matchesOriginalBytes": true
+    }
+  ],
+  "testSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/agent-ui-login.test.mjs",
+      "sha256": "d140b71b772349b066468461b16288e0449c9eb520403f134c77db2a28f0bb23"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/provider-outcome.test.mjs",
+      "sha256": "aa3f41afd08fc36dc4484bcdc48739ef2fd6eda0f15d63e4e7a9d09b6a596ef9"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-contract.test.mjs",
+      "sha256": "e9d2048bceff0ec9f2ca5d6c5b1947a834c2a42678d25d9e5e47c8d1ed797c6d"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-lifecycle.test.mjs",
+      "sha256": "02efabcbf9c6ca75c699d6ae5ef3271f161e120108a60726062dd3b884d257c6"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/pin-closure.test.mjs",
+      "sha256": "ed30aa69ec49b5160f73c549743ae1298ef1be25e91df5c9dab23d2f43e08598"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/agent-login.tap",
+      "sha256": "66b4239e90f678097ad8aafdfbb42eade8b836c04292dd08f778b56786fdc9fe"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/entry-contract-01.tap",
+      "sha256": "b34638fa1801dc8635eaa187d16f6a39168efcb2b1440c92c53a7cac50f2330b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/entry-lifecycle-01.tap",
+      "sha256": "225d51124f030fb0a1573cab3ddad72fa0cd764cd25c21774aa5e66de2f6dd9b"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/entry-lifecycle-repair-01.tap",
+      "sha256": "0e94a012c8390cf3230b0e615f5fe58c447ea82a75fe9926681b36b9d6162a1a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/pin-closure-01.tap",
+      "sha256": "1e0f9d25b8be2af96dff870608012df7ab177a32c3adf6bdc7b0f394790a7947"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/provider-outcome-attempt1.json",
+      "sha256": "30d791bb007801ae5c5b6a96e5a91e8f7b37e5464f286a91a8544c7c63b07de0"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/provider-outcome-attempt1.stdout.txt",
+      "sha256": "8381f02ad980434f8864e913cc2767ad8c19390740649feada324eaf1729a10c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/provider-outcome-attempt1.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/AGENT-LOGIN-DELIVERY.json",
+      "sha256": "2c9e30de43e814103eab53ca52eadc7c6a6fff5473c2f69eabeb7accfff7f246"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/SOURCE-FREEZE.json",
+      "sha256": "4cd62badbfb3babe17ff937f2fd37307288b06242873d31ee5bd0e13f60d43b4"
+    }
+  ],
+  "limits": [
+    "Offline dependency package only: no A142 business acceptance and no change to A224 completed-item count.",
+    "Real API/SQL/native ownership/frontend/browser normal login and backup/restore behavior must be verified in a separately activated single-run A142 package.",
+    "This reviewer did not read credentials, run tests, contact database/API endpoints or inspect/allocate/start/stop real resources.",
+    "904 external input pins were not all independently rehashed by this reviewer; the builder verifies 902 inherited original pins before rebinding, and real entry must reverify the complete frozen proposal. Reviewed executable source pins were independently rehashed.",
+    "Normal close can prove clients drained; business write unknown remains sticky and must retain owned data for reconciliation.",
+    "No full regression, push, merge, deployment or release acceptance is claimed."
+  ],
+  "reviewerActions": {
+    "testRuns": 0,
+    "secretsRead": 0,
+    "databaseCalls": 0,
+    "apiCalls": 0,
+    "realResources": 0,
+    "repositoryWrites": 0,
+    "writes": "Only this REVIEW.json evidence file."
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/SOURCE-FREEZE.json",
+    "sha256": "4cd62badbfb3babe17ff937f2fd37307288b06242873d31ee5bd0e13f60d43b4",
+    "baseCommit": "88393d72c3aa11af5895e69bbd08e66ca2fe6036",
+    "fileCount": 14,
+    "allCurrentShaAndSizesMatch": true,
+    "files": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/build-proposal.mjs",
+        "sha256": "6c0ceed2d866ae2c7945b8d22f5f9f9371d31934e028fecce7dc154e0c37f7e9",
+        "bytes": 3128
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/BACKEND-TEMPLATE.properties",
+        "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+        "bytes": 1814
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a142-case.mjs",
+        "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "bytes": 36968
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a143-case.mjs",
+        "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "bytes": 21031
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/agent-provider.mjs",
+        "sha256": "2bdb7a0055b8c72f51085cee40657ff1915af3aec12518c9c268dfe771eae3fb",
+        "bytes": 11648
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/case-common.mjs",
+        "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+        "bytes": 3234
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196",
+        "bytes": 12511
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-plan.mjs",
+        "sha256": "556498c63a4f275e2e93c728806ef30b91822c1c7bb7868fb3d8a83dcf504981",
+        "bytes": 7185
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs",
+        "sha256": "f6de5da28227ae8320d42f343798b8682b231c00cefc09781664dcbd8449e2d0",
+        "bytes": 8312
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/agent-ui-login.test.mjs",
+        "sha256": "d140b71b772349b066468461b16288e0449c9eb520403f134c77db2a28f0bb23",
+        "bytes": 9370
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-contract.test.mjs",
+        "sha256": "e9d2048bceff0ec9f2ca5d6c5b1947a834c2a42678d25d9e5e47c8d1ed797c6d",
+        "bytes": 2671
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-lifecycle.test.mjs",
+        "sha256": "02efabcbf9c6ca75c699d6ae5ef3271f161e120108a60726062dd3b884d257c6",
+        "bytes": 6055
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/pin-closure.test.mjs",
+        "sha256": "ed30aa69ec49b5160f73c549743ae1298ef1be25e91df5c9dab23d2f43e08598",
+        "bytes": 1177
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/provider-outcome.test.mjs",
+        "sha256": "aa3f41afd08fc36dc4484bcdc48739ef2fd6eda0f15d63e4e7a9d09b6a596ef9",
+        "bytes": 14559
+      }
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+(node:17210) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual entry runs native preflight before files, credentials or resources (2.946791ms)
+✖ actual entry retains owned data on HTTP unknown (1.818958ms)
+✖ actual entry retains owned data on HTTP pending (1.115875ms)
+✖ actual entry retains owned data on SQL unknown (1.06425ms)
+✖ actual entry retains owned data on browser close failed (0.938416ms)
+✖ actual entry completes only after drained browser and known request outcomes (1.209209ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.579709
+
+✖ failing tests:
+
+test at tools/a224-real-a142/tests/entry-lifecycle.test.mjs:47:2
+✖ actual entry retains owned data on HTTP unknown (1.818958ms)
+  AssertionError [ERR_ASSERTION]: private directory acquired unknown files
+  
+  [
+    'claim.json',
+    'control',
+    'current-tenant',
+    'journal',
+    'tmp'
+  ]
+  
+      at verifyCreated (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:25:353)
+      at async Module.executeMigration (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:63:34)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-lifecycle.test.mjs:48:36)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    expected: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a142/tests/entry-lifecycle.test.mjs:47:2
+✖ actual entry retains owned data on HTTP pending (1.115875ms)
+  AssertionError [ERR_ASSERTION]: private directory acquired unknown files
+  
+  [
+    'claim.json',
+    'control',
+    'current-tenant',
+    'journal',
+    'tmp'
+  ]
+  
+      at verifyCreated (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:25:353)
+      at async Module.executeMigration (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:63:34)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-lifecycle.test.mjs:48:36)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    expected: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a142/tests/entry-lifecycle.test.mjs:47:2
+✖ actual entry retains owned data on SQL unknown (1.06425ms)
+  AssertionError [ERR_ASSERTION]: private directory acquired unknown files
+  
+  [
+    'claim.json',
+    'control',
+    'current-tenant',
+    'journal',
+    'tmp'
+  ]
+  
+      at verifyCreated (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:25:353)
+      at async Module.executeMigration (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:63:34)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-lifecycle.test.mjs:48:36)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    expected: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a142/tests/entry-lifecycle.test.mjs:47:2
+✖ actual entry retains owned data on browser close failed (0.938416ms)
+  AssertionError [ERR_ASSERTION]: private directory acquired unknown files
+  
+  [
+    'claim.json',
+    'control',
+    'current-tenant',
+    'journal',
+    'tmp'
+  ]
+  
+      at verifyCreated (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:25:353)
+      at async Module.executeMigration (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:63:34)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-lifecycle.test.mjs:48:36)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    expected: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a142/tests/entry-lifecycle.test.mjs:50:1
+✖ actual entry completes only after drained browser and known request outcomes (1.209209ms)
+  AssertionError [ERR_ASSERTION]: private directory acquired unknown files
+  
+  [
+    'claim.json',
+    'control',
+    'current-tenant',
+    'journal',
+    'tmp'
+  ]
+  
+      at verifyCreated (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:25:353)
+      at async Module.executeMigration (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs:63:34)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-lifecycle.test.mjs:51:31)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    expected: [ 'claim.json', 'control', 'current-tenant', 'journal', 'tmp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

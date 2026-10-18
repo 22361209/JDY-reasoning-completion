@@ -1,0 +1,26 @@
+(node:17568) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real provider normal backup and receipt-bound restore complete once (7.258167ms)
+✔ mutating transport failure retains sticky unknown through normal close (1.487166ms)
+✔ incomplete mutating response body is unknown despite status 200 (0.938291ms)
+✔ backup identity mismatch after complete response remains unknown (0.871375ms)
+✔ backend identity loss after response is unknown (0.869375ms)
+✔ before-send backend guard failure neither sends nor consumes write attempt (0.798292ms)
+✔ foreign write path and accessor options reject before send without unknown (0.746958ms)
+✔ GET failure does not mark a business mutation unknown (1.1425ms)
+✔ complete HTTP rejection is distinguished and conservatively retained (1.000875ms)
+✔ malformed success body cannot establish a successful write (1.231791ms)
+✔ single-write reservation blocks concurrency before transport begins (3.363375ms)
+✔ close during in-flight mutation drains clients but keeps unknown pending (1.068416ms)
+✔ restore transport failure retains earlier backup and refuses further writes (0.984208ms)
+✔ successful backup cannot be replayed or authorize another backup identity (0.797417ms)
+✔ provider is limited to exact A142 task mode and deterministic tenant (2.273833ms)
+✔ public outcome snapshots cannot clear internal sticky state (0.686ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.703625

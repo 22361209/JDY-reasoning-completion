@@ -1,0 +1,76 @@
+{
+  "frozenAt": "2026-10-18T15:52:53.325567+00:00",
+  "baseCommit": "88393d72c3aa11af5895e69bbd08e66ca2fe6036",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/build-proposal.mjs",
+      "sha256": "6c0ceed2d866ae2c7945b8d22f5f9f9371d31934e028fecce7dc154e0c37f7e9",
+      "bytes": 3128
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/BACKEND-TEMPLATE.properties",
+      "sha256": "330493ffbee33d7de2e860593ec6050667a001e9baab0ec5674ae9e79ce8b62d",
+      "bytes": 1814
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a142-case.mjs",
+      "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "bytes": 36968
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/a143-case.mjs",
+      "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "bytes": 21031
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/agent-provider.mjs",
+      "sha256": "2bdb7a0055b8c72f51085cee40657ff1915af3aec12518c9c268dfe771eae3fb",
+      "bytes": 11648
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/case-common.mjs",
+      "sha256": "72a7f716ef4e5392124887f33fb4407d6351e48ad733c6ec179a2b024096b43e",
+      "bytes": 3234
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196",
+      "bytes": 12511
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-plan.mjs",
+      "sha256": "556498c63a4f275e2e93c728806ef30b91822c1c7bb7868fb3d8a83dcf504981",
+      "bytes": 7185
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/scripts/migration-run.mjs",
+      "sha256": "f6de5da28227ae8320d42f343798b8682b231c00cefc09781664dcbd8449e2d0",
+      "bytes": 8312
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/agent-ui-login.test.mjs",
+      "sha256": "d140b71b772349b066468461b16288e0449c9eb520403f134c77db2a28f0bb23",
+      "bytes": 9370
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-contract.test.mjs",
+      "sha256": "e9d2048bceff0ec9f2ca5d6c5b1947a834c2a42678d25d9e5e47c8d1ed797c6d",
+      "bytes": 2671
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/entry-lifecycle.test.mjs",
+      "sha256": "02efabcbf9c6ca75c699d6ae5ef3271f161e120108a60726062dd3b884d257c6",
+      "bytes": 6055
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/pin-closure.test.mjs",
+      "sha256": "ed30aa69ec49b5160f73c549743ae1298ef1be25e91df5c9dab23d2f43e08598",
+      "bytes": 1177
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142/tests/provider-outcome.test.mjs",
+      "sha256": "aa3f41afd08fc36dc4484bcdc48739ef2fd6eda0f15d63e4e7a9d09b6a596ef9",
+      "bytes": 14559
+    }
+  ]
+}

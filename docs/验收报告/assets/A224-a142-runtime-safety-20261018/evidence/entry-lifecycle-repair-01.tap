@@ -1,0 +1,15 @@
+(node:17258) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual entry retains owned data on HTTP unknown (3.21325ms)
+✔ actual entry retains owned data on HTTP pending (1.216875ms)
+✔ actual entry retains owned data on SQL unknown (1.050375ms)
+✔ actual entry retains owned data on browser close failed (1.026ms)
+✔ actual entry completes only after drained browser and known request outcomes (1.2935ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.984209

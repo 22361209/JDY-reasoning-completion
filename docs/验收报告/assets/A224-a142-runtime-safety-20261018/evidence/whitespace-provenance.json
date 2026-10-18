@@ -1,0 +1,7 @@
+{
+  "newEditedCodeWhitespacePassed": true,
+  "unchangedRawEvidenceOrBusinessSource": [
+    "docs/验收报告/assets/A224-a142-runtime-safety-20261018/evidence/agent-login-scope.diff",
+    "docs/验收报告/assets/A224-a142-runtime-safety-20261018/evidence/entry-lifecycle-01.tap"
+  ]
+}

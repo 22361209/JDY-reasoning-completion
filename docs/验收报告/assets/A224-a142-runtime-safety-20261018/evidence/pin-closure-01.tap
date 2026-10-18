@@ -1,0 +1,17 @@
+✔ refuses omitted dependency bin/java (4.326041ms)
+✔ refuses omitted dependency MacOS/Google Chrome for Testing (3.341666ms)
+✔ refuses omitted dependency a224-real-a142/build-proposal.mjs (2.864ms)
+✔ refuses omitted dependency scripts/a143-case.mjs (2.939916ms)
+✔ refuses omitted dependency scripts/a141-pinned-browser.mjs (3.002083ms)
+✔ refuses omitted dependency scripts/a141-seed-admin.mjs (4.412917ms)
+✔ refuses omitted dependency helpers/manual-browser-runtime.mjs (4.1155ms)
+✔ refuses omitted dependency helpers/manual-api-sessions.mjs (2.608166ms)
+✔ complete frozen proposal still reconstructs exactly (6.178167ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 803.670542

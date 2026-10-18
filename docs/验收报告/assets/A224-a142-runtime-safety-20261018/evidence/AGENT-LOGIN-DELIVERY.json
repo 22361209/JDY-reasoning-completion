@@ -1,0 +1,49 @@
+{
+  "task": "A224 A142 runtime safety dependency",
+  "scope": "offline agent login scope adaptation",
+  "status": "targeted offline PASS",
+  "changedFiles": [
+    "tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs",
+    "tools/a224-real-a142/tests/agent-ui-login.test.mjs"
+  ],
+  "acceptedA141Source": {
+    "path": "tools/a224-real-a141/stage/scripts/helpers/agent-ui-login.mjs",
+    "sha256": "2414f0859df535578e0401fabcb74654e313443e6ab58dc6c247dce3bcbcb97e",
+    "modified": false
+  },
+  "a142Source": {
+    "path": "tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs",
+    "sha256": "e41c0a7b384a695bc9419630d2f6beb55375333a38e4d3cd4914209cb30c5196"
+  },
+  "testSourceSha256": "d140b71b772349b066468461b16288e0449c9eb520403f134c77db2a28f0bb23",
+  "sourceProof": {
+    "changedLineNumbers": [
+      16,
+      21,
+      22,
+      29
+    ],
+    "safetyBodyByteIdentical": true,
+    "safetyBodyBytes": 9904,
+    "safetyBodySha256": "7b19646f20371a08fe439f3f9f8424d37ef82f558d0558296d8770c95550c39e"
+  },
+  "targetedGate": {
+    "runs": 1,
+    "tests": 23,
+    "pass": 23,
+    "fail": 0,
+    "log": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-runtime-safety-20261018-1547/evidence/agent-login.tap",
+    "logSha256": "66b4239e90f678097ad8aafdfbb42eade8b836c04292dd08f778b56786fdc9fe"
+  },
+  "priorA141SafetyContracts": {
+    "count": 66,
+    "rerun": 0,
+    "applicability": "unchanged safety implementation proven byte-identical; only A142 scope and identity delta executed"
+  },
+  "realResources": 0,
+  "realCredentials": 0,
+  "browserRuns": 0,
+  "databaseRuns": 0,
+  "fullRuns": 0,
+  "commits": 0
+}

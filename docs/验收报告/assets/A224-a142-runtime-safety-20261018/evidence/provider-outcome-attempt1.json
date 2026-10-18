@@ -1,0 +1,15 @@
+{
+  "kind": "OFFLINE_REAL_PROVIDER_WITH_EXPLICIT_SYNTHETIC_BOUNDARIES",
+  "startedAt": "2026-10-18T15:50:34.492997+00:00",
+  "finishedAt": "2026-10-18T15:50:34.609174+00:00",
+  "exitCode": 0,
+  "realResources": 0,
+  "apiCalls": 0,
+  "databaseCalls": 0,
+  "browserProcesses": 0,
+  "secretsRead": 0,
+  "sourceSha256": "2bdb7a0055b8c72f51085cee40657ff1915af3aec12518c9c268dfe771eae3fb",
+  "testSha256": "aa3f41afd08fc36dc4484bcdc48739ef2fd6eda0f15d63e4e7a9d09b6a596ef9",
+  "stdout": "provider-outcome-attempt1.stdout.txt",
+  "stderr": "provider-outcome-attempt1.stderr.txt"
+}

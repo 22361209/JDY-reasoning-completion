@@ -1,0 +1,29 @@
+diff --git a/tools/a224-real-a141/stage/scripts/helpers/agent-ui-login.mjs b/tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs
+index caa37488..b6e87d46 100644
+--- a/tools/a224-real-a141/stage/scripts/helpers/agent-ui-login.mjs
++++ b/tools/a224-real-a142/scripts/helpers/agent-ui-login.mjs
+@@ -13,20 +13,20 @@ const sameDirectory = (a, b) => ['dev', 'ino', 'uid', 'gid', 'mode'].every(k =>
+ 
+ function pinnedPlan(plan) {
+   const a = plan?.authorization, s = plan?.manualScope, c = plan?.manualAdminBootstrap;
+-  check(plan?.task === 'A141' && plan.mode === 'restore_only' && /^[a-f0-9]{12}$/.test(plan.runId), 'AGENT_LOGIN_SCOPE');
++  check(plan?.task === 'A142' && plan.mode === 'current_tenant_only' && /^[a-f0-9]{12}$/.test(plan.runId), 'AGENT_LOGIN_SCOPE');
+   check(a?.ready === true && a.operator === 'codex' && a.normalUiPassword === true && a.userGrant === GRANT, 'AGENT_LOGIN_AUTHORIZATION');
+   const o = plan.operatorScope;
+   check(o && Object.keys(o).sort().join(',') === 'normalUiPassword,operator,userGrant' && o.operator === 'codex' && o.normalUiPassword === true && o.userGrant === GRANT, 'AGENT_LOGIN_OPERATOR_SCOPE');
+   check(plan.budget?.agentLogins === 1 && plan.ports?.frontend === 15280 && plan.frontend?.origin === ORIGIN, 'AGENT_LOGIN_BUDGET_OR_ORIGIN');
+-  check(plan.runDir === `/private/tmp/a141-${plan.runId}` && Array.isArray(plan.databases) && plan.databases.length === 1 && plan.databases[0] === `jdy_a141_mig_${plan.runId}`, 'AGENT_LOGIN_RUN_BINDING');
+-  check(s?.task === 'A141' && s.tenantCode === `A141-MIG-${plan.runId.toUpperCase()}` && UUID.test(s.tenantId), 'AGENT_LOGIN_TENANT');
++  check(plan.runDir === `/private/tmp/a142-${plan.runId}` && Array.isArray(plan.databases) && plan.databases.length === 1 && plan.databases[0] === `jdy_a142_current_${plan.runId}`, 'AGENT_LOGIN_RUN_BINDING');
++  check(s?.task === 'A142' && s.tenantCode === `A142-MIG-${plan.runId.toUpperCase()}` && UUID.test(s.tenantId), 'AGENT_LOGIN_TENANT');
+   check(c?.kind === 'initialize-existing-seed-admin-once' && c.username === 'admin' && c.database === plan.databases[0] && c.algorithm === 'pbkdf2-sha256-v1' && c.credentialPath === `${plan.runDir}/manual-admin.txt`, 'AGENT_LOGIN_CREDENTIAL_BINDING');
+   // Only public binding data is retained; the full plan may contain private environment data.
+   return JSON.stringify({runId:plan.runId, runDir:plan.runDir, authorization:a, operatorScope:o, budget:plan.budget.agentLogins,
+     frontend:plan.frontend.origin, port:plan.ports.frontend, tenant:s, credential:c, database:plan.databases[0]});
+ }
+ 
+-/** One normal UI submission for the admitted, owned A141 seed admin. Authentication remains the runtime's responsibility. */
++/** One normal UI submission for the admitted, owned A142 seed admin. Authentication remains the runtime's responsibility. */
+ export function createOwnedAgentLogin({plan, nativeOwner, signal, beforeLogin, fsIO = fs, timeoutMs = 30000}) {
+   let pin;
+   try {

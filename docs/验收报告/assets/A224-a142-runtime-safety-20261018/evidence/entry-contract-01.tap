@@ -1,0 +1,19 @@
+✔ entry rejects unapproved before native allocation (11.292917ms)
+✔ entry rejects not ready before native allocation (9.240209ms)
+✔ entry rejects missing seed initialization before native allocation (6.160041ms)
+✔ entry rejects old human field before native allocation (6.518292ms)
+✔ entry rejects wrong operator before native allocation (9.408917ms)
+✔ entry rejects missing operator grant before native allocation (7.441958ms)
+✔ entry rejects budget expansion before native allocation (7.529375ms)
+✔ entry rejects foreign source before native allocation (7.967791ms)
+✔ entry rejects wrong digest before native allocation (6.066542ms)
+✔ exact A142 reconstruction cannot broaden task, tenant or operator (69.181625ms)
+✔ pure admission records Codex and cannot be reused (14.955458ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1102.411417
