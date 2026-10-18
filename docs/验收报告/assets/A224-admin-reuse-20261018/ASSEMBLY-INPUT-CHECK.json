@@ -1,0 +1,39 @@
+{
+  "runtimeManifestHash": "81c4617a7ffd8c51c474b4ea4f94d82ee5965cb4c998bb56c5764190734981d8",
+  "externalInputsHash": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+  "checked": 1260,
+  "mismatches": [],
+  "aliases": [
+    {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Resources",
+      "ok": true
+    },
+    {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Libraries",
+      "ok": true
+    },
+    {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Helpers",
+      "ok": true
+    },
+    {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Google Chrome for Testing Framework",
+      "ok": true
+    },
+    {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/Current",
+      "ok": true
+    },
+    {
+      "path": "/opt/homebrew/bin/docker",
+      "ok": true
+    },
+    {
+      "path": "/opt/homebrew/bin/node",
+      "ok": true
+    }
+  ],
+  "requiredNode": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+  "currentNode": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+  "nodeMatches": true
+}

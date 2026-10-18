@@ -1,0 +1,246 @@
+{
+  "schema": "A224_ADMIN_REUSE_INDEPENDENT_REVIEW_V1",
+  "recordedAt": "2026-10-18T14:34:59.593886+00:00",
+  "reviewer": "/root/admin_reuse_review",
+  "repository": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "baseCommit": "162e3fc6",
+  "freezeSource": "Parent explicitly declared A142, A220 and root tool implementation frozen before final source pin capture.",
+  "status": "ACCEPTED_OFFLINE_IMPLEMENTATION_ONLY",
+  "unresolvedFindings": [],
+  "unresolvedP1": 0,
+  "unresolvedP2": 0,
+  "scope": "A142/A220 ADMIN native session/context reuse, source preparation and revision proposal isolation; code and stored offline evidence review only.",
+  "conclusion": "冻结实现中未发现尚未解决的明确 P1/P2。仅接受本包工具实现的离线代码与合同证据；不构成 A224 整项、14 项/6 批或真实 ERP 验收。",
+  "reviewedSourcePins": [
+    {
+      "path": "tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "d7835998f26892fe5143b055a918d3db533d00cde054ffdc475fafb523f1b3b4",
+      "bytes": 144300
+    },
+    {
+      "path": "tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+      "bytes": 3057
+    },
+    {
+      "path": "tools/a224-document-adapters/a142/scripts/prepare-document-inputs.mjs",
+      "sha256": "3b2e65b8ae3c1e5d83cd5b1e417f6a682205dda5e252f8b9dd7cdcddaf655188",
+      "bytes": 6296
+    },
+    {
+      "path": "tools/a224-document-adapters/a142/scripts/build-document-proposals.mjs",
+      "sha256": "396c9ea70227c4d843e1807b53563d285b40d2346c51a0f30713801b076c2c45",
+      "bytes": 5970
+    },
+    {
+      "path": "tools/a224-document-adapters/a142/scripts/document-proposal.mjs",
+      "sha256": "240180519c9ab8b3735c12ec01d686107c8b273eec4c1edbdcd92eeaa3320254",
+      "bytes": 8531
+    },
+    {
+      "path": "tools/a224-document-adapters/a142/tests/admin-session-reuse.test.mjs",
+      "sha256": "e221984cfbe7fc59f441b3cbd78ee902211fbd759136375e86471381e011f2ab",
+      "bytes": 11815
+    },
+    {
+      "path": "tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+      "bytes": 91337
+    },
+    {
+      "path": "tools/a224-document-adapters/a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+      "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+      "bytes": 5787
+    },
+    {
+      "path": "tools/a224-document-adapters/a220/scripts/prepare-document-inputs.mjs",
+      "sha256": "a2f3fb57795040e74e9c402a131b9712741ee996e31b9722988a282df47b034f",
+      "bytes": 6307
+    },
+    {
+      "path": "tools/a224-document-adapters/a220/scripts/build-document-proposals.mjs",
+      "sha256": "225bdf826fc6cb5cb30be18569e5a3b16ab39769e0c65777390ee182b221e401",
+      "bytes": 6293
+    },
+    {
+      "path": "tools/a224-document-adapters/a220/scripts/document-proposal.mjs",
+      "sha256": "240180519c9ab8b3735c12ec01d686107c8b273eec4c1edbdcd92eeaa3320254",
+      "bytes": 8531
+    },
+    {
+      "path": "tools/a224-document-adapters/a220/tests/admin-context-reuse.test.mjs",
+      "sha256": "ed907dbd381a00bd612e7797821613bbfe1efaf0b3bdc01811e6a52b74211025",
+      "bytes": 23325
+    },
+    {
+      "path": "scripts/tests/a224-admin-proposal-revision.test.mjs",
+      "sha256": "48f6a5a4808d5e18276022f3fa84ce5fae5d4bb92c3fa66d31947d76a1f886f3",
+      "bytes": 2838
+    }
+  ],
+  "reviewedEvidencePins": [
+    {
+      "path": "a142/targeted-offline-01.tap",
+      "sha256": "3e725d3d7df21e977e6d39af1825d9ec470ae2c88f7842be35dd9e038d1acbd6",
+      "bytes": 3969
+    },
+    {
+      "path": "a142/DELIVERY.json",
+      "sha256": "4cb27ff32410d5d09d95ba694f727d1bae53188f776c6653fca02e6ede62bad5",
+      "bytes": 2530
+    },
+    {
+      "path": "a220/targeted-first.tap",
+      "sha256": "b127116ed46c2becd5ca3e6ff889f44647310cd15dadca0caa933c78643fcd34",
+      "bytes": 3485
+    },
+    {
+      "path": "a220/targeted-logout-body-repair.tap",
+      "sha256": "6f63c2ee147a66b875ed817e57e825c1f8489a862305fa4c167a09ade02a7775",
+      "bytes": 187
+    },
+    {
+      "path": "a220/targeted-vm-realm.tap",
+      "sha256": "49498ff89c8b2a91534c4e3a9ecfb331975b760ce065c9b6a482b9a1937f8e73",
+      "bytes": 403
+    },
+    {
+      "path": "a220/targeted-handoff-evidence.tap",
+      "sha256": "ebcb26e14b3127a7279749f787ec3a1abcc85bf5b734687efd6273576826408b",
+      "bytes": 316
+    },
+    {
+      "path": "a220/DELIVERY.json",
+      "sha256": "0fe84a671900f04ac73e79e60b1c2b4ee0ff3f3d5502b41ed8ba3db3ec5f562e",
+      "bytes": 4393
+    },
+    {
+      "path": "root-targeted-01.tap",
+      "sha256": "68ed53bb5ebe794d0cb37f0c1d8c90fa865d6c2d2c54753e2f63b90a51d7e606",
+      "bytes": 2453
+    }
+  ],
+  "verifiedAuthorSourcePinsMatch": true,
+  "reviewObservations": [
+    {
+      "area": "A142",
+      "result": "Recovery replaces exactly one redundant ADMIN login with the original opaque-handle reuse. Both necessary ADMIN login sites establish a fresh baseline; reuse checks provider handle ownership and live identity, ADMIN role, tenant id/code/schema/database and permission equality. Failure sets existing unknown outcome protection and retains business rows/stock. The post-browser and replay recovery logins remain.",
+      "source": [
+        "tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-admin-session-reuse.mjs:14-56",
+        "tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs:808-809",
+        "tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs:1866-1867",
+        "tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs:2210-2257"
+      ]
+    },
+    {
+      "area": "A220 stage reuse",
+      "result": "The same ADMIN page/context/opaque handle is retained across stages. Parking drains requests, destroys the old document with about:blank, drains again, invokes unchanged actor-scoped exact releaseLocks, then observes the session. Resume reloads the frontend in the same page, validates content/session and does not create replacement credentials or context. Context listeners are attached once. The four-context provider and proposal limits remain unchanged.",
+      "source": [
+        "tools/a224-document-adapters/a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs:9-72",
+        "tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs:412-453",
+        "tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs:763-790",
+        "tools/a224-document-adapters/a220/scripts/document-manual-sessions.mjs:34-50"
+      ]
+    },
+    {
+      "area": "A220 cleanup and unknown outcomes",
+      "result": "Final logout remains a normal provider request; the existing provider proves session=false before context closure. The helper marks a logout attempt terminal, refuses retry after unknown results and exposes HANDOFF_REQUIRED. Failed logout leaves leaf handles unclosed, and existing unknown/clientsClosed/business cleanup gates prevent destructive business/schema cleanup. No original business assertions or six-role paths are removed.",
+      "source": [
+        "tools/a224-document-adapters/a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs:74-85",
+        "tools/a224-document-adapters/a220/scripts/document-manual-sessions.mjs:66-70",
+        "tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs:413-415",
+        "tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs:879-890",
+        "tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs:925-948"
+      ]
+    },
+    {
+      "area": "Candidate source and revision boundary",
+      "result": "Both prepare paths copy their pinned helper. A220 excludes its candidate helper from formal source copying and the root builder applies the matching exclusion. Builders require a fresh child admin-reuse revision directory and nonrecursive mkdir; old evidence cannot be chosen as output. proposalPath enters runId, separating identities/claims between revisions. Old approval and readiness records are not authorized for the new proposal. Budgets remain unchanged.",
+      "source": [
+        "tools/a224-document-adapters/a142/scripts/prepare-document-inputs.mjs:20-22",
+        "tools/a224-document-adapters/a220/scripts/prepare-document-inputs.mjs:20-25",
+        "tools/a224-document-adapters/a142/scripts/build-document-proposals.mjs:8-28",
+        "tools/a224-document-adapters/a220/scripts/build-document-proposals.mjs:8-28",
+        "tools/a224-document-adapters/a142/scripts/document-proposal.mjs:9-15",
+        "tools/a224-document-adapters/a220/scripts/document-proposal.mjs:9-15",
+        "scripts/tests/a224-admin-proposal-revision.test.mjs"
+      ]
+    }
+  ],
+  "resolvedDuringReview": [
+    {
+      "priority": "P2",
+      "title": "Cross-realm page array equality rejects a valid native ADMIN context",
+      "initialEvidence": "An intermediate helper used assert.deepEqual(context.pages(), [page]); real leaf helpers execute in vm.SourceTextModule while native Playwright pages() returns a host-realm Array. The existing bridge does not materialize pages() arrays in the leaf realm.",
+      "resolution": "Frozen helper lines 14-16 now compare page count and page object identity. A new actual SourceTextModule test explicitly proves differing Array prototypes and successfully runs remember/park/resume, while permission drift still fails closed.",
+      "verificationEvidence": "a220/targeted-vm-realm.tap",
+      "currentStatus": "RESOLVED_BEFORE_FINAL_FREEZE",
+      "note": "Reported from an intermediate read; not an unresolved finding against the frozen implementation."
+    }
+  ],
+  "storedOfflineEvidenceAssessment": {
+    "a142": {
+      "total": 42,
+      "pass": 42,
+      "fail": 0,
+      "newTests": 31,
+      "existingSessionCloseTests": 11,
+      "reviewerReran": false
+    },
+    "a220": {
+      "firstGate": {
+        "total": 26,
+        "pass": 25,
+        "fail": 1
+      },
+      "firstFailureRetained": true,
+      "failureExplanation": "Fault model applied logout-body failure to the preceding session GET; the revised model applies it only to the logout response. The affected case passed a single targeted followup.",
+      "targetedFollowups": {
+        "logoutBodyCase": "1/1",
+        "newVmRealmCase": "1/1",
+        "affectedHandoffCases": "2/2"
+      },
+      "distinctTestsAccepted": 27,
+      "reviewerReran": false
+    },
+    "root": {
+      "total": 25,
+      "pass": 25,
+      "fail": 0,
+      "revisionCases": 6,
+      "reviewerReran": false
+    },
+    "staticLoginExpectations": {
+      "a142": "11 -> 10",
+      "a220": "34 -> 26",
+      "liveObserved": false
+    },
+    "limitations": [
+      "Mock business HTTP/browser/lock operations do not establish real ERP behavior.",
+      "linkOnly resolves the real entry dependency graph without executing the real business leaf.",
+      "The added VM helper test executes the actual helper under SourceTextModule against host model objects, not Chromium.",
+      "No complete suite rerun was requested or performed by the reviewer."
+    ]
+  },
+  "reviewerActions": {
+    "repositoryWrites": 0,
+    "testsRun": 0,
+    "realHttp": 0,
+    "realBrowser": 0,
+    "database": 0,
+    "containers": 0,
+    "credentialOperations": 0,
+    "full": 0,
+    "commits": 0,
+    "subdelegations": 0,
+    "writes": [
+      "independent-review/REVIEW.json"
+    ]
+  },
+  "remainingRootWork": [
+    "Finalize governance documentation.",
+    "Generate and check new revision proposal/source pin artifacts without overwriting prior evidence.",
+    "Complete package archive/source recovery checks and authorized local commit.",
+    "Keep real 14-item/6-batch acceptance unverified until separately executed with required resources and authorization."
+  ]
+}

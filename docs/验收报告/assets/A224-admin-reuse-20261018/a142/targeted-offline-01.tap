@@ -1,0 +1,52 @@
+✔ completed logout and session=false precede each context and final browser close; no new login (3.824417ms)
+✔ logout http failure retains the context and does not close or reopen the browser (0.801833ms)
+✔ logout body failure retains the context and does not close or reopen the browser (0.342042ms)
+✔ logout session failure retains the context and does not close or reopen the browser (0.390292ms)
+✔ context lost before logout remains unproven; CLOSED rejects the attempted old recovery strategy (0.336292ms)
+✔ partial logout preserves the failed actor, completes independent observed sessions, and never closes the browser (0.684292ms)
+✔ fence model is source-bound to the current terminal-CLOSED product contract (3.086958ms)
+✔ real leaf cleanup blocks destructive work after final API logout http failure (1.880625ms)
+✔ real leaf cleanup blocks destructive work after final API logout body failure (0.897458ms)
+✔ real leaf cleanup blocks destructive work after final API logout session failure (0.912333ms)
+✔ real leaf cleanup preserves recovery, logout, drain and destructive cleanup order after proof (1.162666ms)
+✔ normal recovery reuses the same opaque handle after a fresh public session read (1.037416ms)
+✔ expired requires explicit handoff and never logs in (0.309625ms)
+✔ disconnected requires explicit handoff and never logs in (0.126375ms)
+✔ http requires explicit handoff and never logs in (0.086292ms)
+✔ unfinished requires explicit handoff and never logs in (0.102542ms)
+✔ malformed requires explicit handoff and never logs in (0.322875ms)
+✔ identity requires explicit handoff and never logs in (0.710083ms)
+✔ role requires explicit handoff and never logs in (0.332959ms)
+✔ displayName requires explicit handoff and never logs in (0.23825ms)
+✔ roleName requires explicit handoff and never logs in (0.169542ms)
+✔ tenantId requires explicit handoff and never logs in (0.125792ms)
+✔ tenantCode requires explicit handoff and never logs in (0.109375ms)
+✔ tenantSchema requires explicit handoff and never logs in (0.079458ms)
+✔ tenantDatabase requires explicit handoff and never logs in (0.081208ms)
+✔ permissionRemoved requires explicit handoff and never logs in (0.086708ms)
+✔ permissionAdded requires explicit handoff and never logs in (0.473291ms)
+✔ permissionsMalformed requires explicit handoff and never logs in (0.071583ms)
+✔ handleLost requires explicit handoff and never logs in (0.055ms)
+✔ handleReplaced requires explicit handoff and never logs in (0.044583ms)
+✔ handleLostDuringRead requires explicit handoff and never logs in (0.053833ms)
+✔ no baseline or a different opaque input is refused before a session read (0.078708ms)
+✔ the real session closer logs out the reused handle once and invalidates further reuse (0.199834ms)
+✔ real leaf recovery reuses admin and retains the replay login required after browser closure (0.733125ms)
+✔ real leaf expired failure preserves business rows and stock for handoff (0.395083ms)
+✔ real leaf disconnected failure preserves business rows and stock for handoff (0.349083ms)
+✔ real leaf role failure preserves business rows and stock for handoff (0.346458ms)
+✔ real leaf tenantSchema failure preserves business rows and stock for handoff (0.301584ms)
+✔ real leaf permissionRemoved failure preserves business rows and stock for handoff (0.276417ms)
+✔ real leaf handleLost failure preserves business rows and stock for handoff (0.267292ms)
+✔ real initial and post-browser admin login sites both establish the reuse baseline (0.403541ms)
+(node:841) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual candidate linker includes the pinned reuse helper and preparation copies it (9.754959ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.383083

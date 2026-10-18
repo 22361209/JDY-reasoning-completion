@@ -1,0 +1,38 @@
+{
+  "at": "2026-10-18T14:26:01.340040+00:00",
+  "originalFiles": {
+    "checked": 6343,
+    "drift": []
+  },
+  "productSources": {
+    "checked": 447,
+    "drift": []
+  },
+  "artifacts": {
+    "checked": 6,
+    "drift": []
+  },
+  "frontendAssets": {
+    "checked": 375,
+    "drift": []
+  },
+  "sanitizedMigrations": {
+    "checked": 128,
+    "drift": []
+  },
+  "browserPins": {
+    "checked": 505,
+    "drift": []
+  },
+  "explicitJavaPath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+  "explicitJavaVersion": "openjdk version \"21.0.11\" 2026-04-21\nOpenJDK Runtime Environment Homebrew (build 21.0.11)\nOpenJDK 64-Bit Server VM Homebrew (build 21.0.11, mixed mode, sharing)\n",
+  "dockerDaemonMatches": true,
+  "dockerImagesMatch": true,
+  "vmModulesAvailable": {
+    "exit": 0,
+    "output": "function",
+    "error": ""
+  },
+  "uiCapability": "CUA inventory successful, Chrome/Edge/native apps; no app interaction or browser launch",
+  "codexThreadTools": "list_threads and list_artifacts unavailable; previous saved paused checkpoint verified instead"
+}

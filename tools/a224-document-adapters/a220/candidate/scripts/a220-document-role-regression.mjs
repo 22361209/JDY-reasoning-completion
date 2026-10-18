@@ -11,6 +11,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { createIsolatedAdminSessionFixture, createIsolatedRoleSessionFixture } from './helpers/regression-auth.mjs';
 import { createOwnedAccountSetFixture } from './helpers/regression-owned-account-set-fixture.mjs';
+import { createA220AdminContextReuse } from './helpers/a220-admin-context-reuse.mjs';
 
 // Standard runner only: owned credential ledger, exact SQL capability and request fences.
 // No substituted permissions, HTTP responses or browser download implementation.
@@ -139,6 +140,7 @@ function validateMetadata(fixture, metadata) {
 function track(promise) { requests.add(promise); promise.finally(() => requests.delete(promise)).catch(() => {}); return promise; }
 async function api(actor, pathname, { method = 'GET', body, status = 200 } = {}) {
   if(!sessionHandles.has(actor))await openActorSession(actor);
+  if(adminReuse.has(actor))await adminReuse.verify(actor);
   const write = !['GET', 'HEAD', 'OPTIONS'].includes(method);
   const intent = { transport: 'api', actorId: actor.userId, method, pathname, body, sentAt: new Date().toISOString() };
   if (write) { receipts.push({ ...intent, state: 'INTENT' }); await persist('api-intent'); }
@@ -408,26 +410,44 @@ async function matrixRA(fixture, config) {
   await capture(fixture, `matrix-${config.documentType}-RA`, fixture.admin, ['read', 'audit']);
 }
 const actorPages=new Map(),trackedContexts=new WeakSet();
+const adminReuse=createA220AdminContextReuse({manual,apiBase,frontend,drain:drainClients,releaseLocks,
+  isUnsafe:()=>unknown||recoveryFailed,onFailure:()=>{unknown=true;
+    result.adminReuse={status:'HANDOFF_REQUIRED',code:'A220_ADMIN_REUSE_OR_STAGE_CLEANUP_UNPROVEN',automaticRelogin:false};}});
 async function openActorSession(actor) {
+  if(adminReuse.has(actor)){
+    const binding=await adminReuse.verify(actor);
+    assert.equal(sessionHandles.get(actor),binding.handle,'A220 ADMIN original handle changed');
+    assert.equal(actorPages.get(actor),binding.page,'A220 ADMIN original page changed');return binding.page;
+  }
   if(sessionHandles.has(actor))await logoutActor(actor);
   const boundPage=await manual.boundPage({username:actor.username,accountSetCode:actor.defaultAccountSetCode});
   actorPages.set(actor,boundPage);await manual.login(boundPage,actor.username,actor.expectedRole);
   const handle=await manual.opaqueOwnership('bind-browser-session',{actor:{username:actor.username,roleCode:actor.roleCode},context:boundPage.context(),accountSetCode:actor.defaultAccountSetCode});
-  sessionHandles.set(actor,handle);return boundPage;
+  sessionHandles.set(actor,handle);
+  if(fixtures.some(fixture=>fixture.admin===actor))await adminReuse.remember(actor,boundPage,handle);
+  return boundPage;
 }
 async function logoutActor(actor,{cleanup=false}={}) {
   const handle=sessionHandles.get(actor);if(!handle)return;
+  if(adminReuse.has(actor)){
+    await adminReuse.logout(actor,{cleanup});sessionHandles.delete(actor);actorPages.delete(actor);return;
+  }
   const response=await manual.opaqueOwnership(cleanup?'cleanup.request-with-session':'request-with-session',
     {sessionHandle:handle,baseUrl:apiBase,pathname:'/api/system/logout',options:{method:'POST'}});
   assert.equal(response.status,200,'A220 real owned context logout');sessionHandles.delete(actor);actorPages.delete(actor);
 }
 async function browserSetup(actor) {
-  page=actorPages.get(actor);if(!page||page.isClosed())page=await openActorSession(actor);
+  if(adminReuse.has(actor)){
+    const binding=await adminReuse.resume(actor);
+    assert.equal(sessionHandles.get(actor),binding.handle,'A220 ADMIN original handle changed');
+    assert.equal(actorPages.get(actor),binding.page,'A220 ADMIN original page changed');page=binding.page;
+  }else {page=actorPages.get(actor);if(!page||page.isClosed())page=await openActorSession(actor);}
   context=page.context();if(!trackedContexts.has(context)){await trackBrowser(context,actor);trackedContexts.add(context);}
   page.setDefaultTimeout(20000);page.setDefaultNavigationTimeout(20000);
   await page.getByTestId('content-area').waitFor();await drainClients();
 }
 async function closeContext(fixture, actor) {
+  if(adminReuse.has(actor)) {await adminReuse.park(fixture,actor);context=null;page=null;return;}
   await drainClients();await releaseLocks(fixture,actor);await logoutActor(actor);
   if(context&&!context.browser()?.isConnected()){context=null;page=null;}else if(context){await context.close();context=null;page=null;}
   await drainClients();
@@ -869,7 +889,7 @@ async function cleanupFixture(fixture) {
   fixture.cleanup.errors = errors; fixture.cleanup.ok = !errors.length; result.cleanup.push({ ...fixture.cleanup, controller: fixture.controller.evidence() }); await persist('cleanup-complete');
   if (errors.length) throw new Error('A220 cleanup incomplete; owned recovery preserved');
 }
-const sourcePaths = ['scripts/a220-document-role-regression.mjs', 'scripts/helpers/regression-auth.mjs', 'scripts/helpers/regression-owned-account-set-fixture.mjs', 'scripts/helpers/regression-preflight.mjs',
+const sourcePaths = ['scripts/a220-document-role-regression.mjs', 'scripts/helpers/a220-admin-context-reuse.mjs', 'scripts/helpers/regression-auth.mjs', 'scripts/helpers/regression-owned-account-set-fixture.mjs', 'scripts/helpers/regression-preflight.mjs',
   'frontend/src/app/documentPermissions.ts', 'frontend/src/app/App.vue', 'frontend/src/components/StandardDocument.vue', 'frontend/src/components/DocumentForm.vue',
   'frontend/src/components/DataListPage.vue', 'frontend/src/modules/documents/useDocumentModule.ts', 'frontend/src/modules/shell/useShellSession.ts',
   'frontend/src/modules/system/permission/PermissionMatrixPage.vue', 'frontend/src/modules/system/permission/usePermissionMatrixPage.ts', 'frontend/src/services/documentApi.ts',

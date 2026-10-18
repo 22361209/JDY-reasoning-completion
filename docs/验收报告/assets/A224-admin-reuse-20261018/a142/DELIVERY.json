@@ -1,0 +1,68 @@
+{
+  "task": "A224 admin reuse / A142",
+  "completedAt": "2026-10-18T14:29:16.508Z",
+  "status": "IMPLEMENTED_OFFLINE_VERIFIED_PENDING_INDEPENDENT_REVIEW",
+  "files": [
+    {
+      "relative": "tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "d7835998f26892fe5143b055a918d3db533d00cde054ffdc475fafb523f1b3b4"
+    },
+    {
+      "relative": "tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec"
+    },
+    {
+      "relative": "tools/a224-document-adapters/a142/scripts/prepare-document-inputs.mjs",
+      "sha256": "3b2e65b8ae3c1e5d83cd5b1e417f6a682205dda5e252f8b9dd7cdcddaf655188"
+    },
+    {
+      "relative": "tools/a224-document-adapters/a142/tests/admin-session-reuse.test.mjs",
+      "sha256": "e221984cfbe7fc59f441b3cbd78ee902211fbd759136375e86471381e011f2ab"
+    }
+  ],
+  "behavior": [
+    "Retain both required admin login sites; capture the existing opaque handle and public session identity after each",
+    "Recovery reuses the exact handle only after fresh authenticated identity, role, tenant ID/code/schema/database and permission-set equality checks",
+    "Unproven, expired or drifted sessions produce a controlled HANDOFF_REQUIRED error, no login fallback, and preserve business rows and stock",
+    "Necessary replayAdmin recovery login and all business password confirmations remain unchanged"
+  ],
+  "verification": {
+    "command": "node --experimental-vm-modules --test tools/a224-document-adapters/a142/tests/admin-session-reuse.test.mjs scripts/tests/a224-a142-session-close.test.mjs",
+    "runs": 1,
+    "total": 42,
+    "passed": 42,
+    "failed": 0,
+    "newContracts": 31,
+    "existingCloseContracts": 11,
+    "durationMs": 78.383083,
+    "log": "targeted-offline-01.tap",
+    "diffCheck": "PASS"
+  },
+  "staticNormalPathHumanLogins": {
+    "before": 11,
+    "after": 10,
+    "owner": 1,
+    "initialActors": 4,
+    "uiActors": 3,
+    "adminAfterBrowserClosed": 1,
+    "replayAdminRecovery": 1,
+    "voidExistingWarehouseSession": 0,
+    "realObserved": false
+  },
+  "limits": {
+    "realHttp": 0,
+    "realBrowser": 0,
+    "database": 0,
+    "containers": 0,
+    "credentials": 0,
+    "full": 0,
+    "commitsByThisAgent": 0,
+    "productChanges": 0,
+    "a126Changes": 0
+  },
+  "remaining": [
+    "Independent review",
+    "Root proposal/source pin refresh",
+    "Real 14-item / 6-batch acceptance remains unverified"
+  ]
+}

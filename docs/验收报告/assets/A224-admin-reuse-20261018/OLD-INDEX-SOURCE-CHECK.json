@@ -1,0 +1,275 @@
+[
+  {
+    "ordinal": 105,
+    "batch": "B3-A119",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/stage/scripts/assembled-entry.mjs",
+        "exists": true,
+        "sha256": "2a0086ada68159d0119c43b903687b46f5b3ea92ff619bb0e54194b6af4c0ca5",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "exists": true,
+        "sha256": "86c8fe1898a40c2abbac7a531e553fbc9b5ffda8ee15d74579475d745f30d835",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 106,
+    "batch": "B3-A119",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/java106-human.py",
+        "exists": true,
+        "sha256": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/java106-human.py",
+        "exists": true,
+        "sha256": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 111,
+    "batch": "B4-A135",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+        "exists": true,
+        "sha256": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+        "exists": true,
+        "sha256": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 119,
+    "batch": "B5-TENANT-MIGRATION",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-run.mjs",
+        "exists": true,
+        "sha256": "8d42a7e13b5bda89b50b5aa0d298e95ca27140556b5152c8af9fd443b7e88688",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-restore-only.mjs",
+        "exists": true,
+        "sha256": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 122,
+    "batch": "B5-TENANT-MIGRATION",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/migration-run.mjs",
+        "exists": true,
+        "sha256": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a142-case.mjs",
+        "exists": true,
+        "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 124,
+    "batch": "B5-TENANT-MIGRATION",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/migration-run.mjs",
+        "exists": true,
+        "sha256": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a143-case.mjs",
+        "exists": true,
+        "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 129,
+    "batch": "B5-TENANT-MIGRATION",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-run.mjs",
+        "exists": true,
+        "sha256": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a147-native-case.mjs",
+        "exists": true,
+        "sha256": "720c5c48a11eef1ecb5b678f2f99319209617ca4c4814b9b62291345a85163ed",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 134,
+    "batch": "B5-TENANT-MIGRATION",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-run.mjs",
+        "exists": true,
+        "sha256": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a151-native-case.mjs",
+        "exists": true,
+        "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 93,
+    "batch": "B6-LIFECYCLE-ACTOR",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/stage/scripts/assembled-entry.mjs",
+        "exists": true,
+        "sha256": "2a0086ada68159d0119c43b903687b46f5b3ea92ff619bb0e54194b6af4c0ca5",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "exists": true,
+        "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 107,
+    "batch": "B6-LIFECYCLE-ACTOR",
+    "checks": [
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/return_roles_archive/source-readonly/a126-sales-daily-usability-regression.mjs",
+        "exists": true,
+        "sha256": "33343e388796d034298ba0d6e4a075d0c2b5e039c09eae7a74893d4fa498cbec",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 112,
+    "batch": "B6-LIFECYCLE-ACTOR",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/stage/scripts/assembled-entry.mjs",
+        "exists": true,
+        "sha256": "2a0086ada68159d0119c43b903687b46f5b3ea92ff619bb0e54194b6af4c0ca5",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/stage/scripts/a136-current-batch.mjs",
+        "exists": true,
+        "sha256": "42cd6fece3cca0b576f562480c66c04c6fbd26e41a1c8dcdda68b120907e08ad",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 121,
+    "batch": "B7-RETURN-ROLE",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/return_roles_archive/scripts/run-approved-document.mjs",
+        "exists": true,
+        "sha256": "bf05131380dd161b1c8866aaf63531d70820a7b17d0f77b734f291006535dde0",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/return_roles_archive/candidate/scripts/a142-sales-return-regression.mjs",
+        "exists": true,
+        "sha256": "34602e3907f3ea1ed743ed4aa62a1c3add8c5c26a18c71579998edb6f81de5b1",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 172,
+    "batch": "B7-RETURN-ROLE",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/return_roles_archive/scripts/run-approved-document.mjs",
+        "exists": true,
+        "sha256": "bf05131380dd161b1c8866aaf63531d70820a7b17d0f77b734f291006535dde0",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/return_roles_archive/candidate/scripts/a220-document-role-regression.mjs",
+        "exists": true,
+        "sha256": "db7dd26ec772898a5a0efac847ac50df646fe8f3108680e57dc2de434aed8c4e",
+        "matchesOldIndex": true
+      }
+    ]
+  },
+  {
+    "ordinal": 136,
+    "batch": "B8-A153",
+    "checks": [
+      {
+        "kind": "currentEntry",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/scripts/a153-6e-closure-regression.mjs",
+        "exists": true,
+        "sha256": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a",
+        "matchesOldIndex": true
+      },
+      {
+        "kind": "currentReceiver",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/scripts/a153-6e-closure-regression.mjs",
+        "exists": true,
+        "sha256": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a",
+        "matchesOldIndex": true
+      }
+    ]
+  }
+]

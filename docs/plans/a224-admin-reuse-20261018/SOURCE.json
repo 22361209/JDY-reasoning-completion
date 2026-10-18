@@ -1,0 +1,10 @@
+{
+  "task": "A224-ADMIN-REUSE-20261018-1412",
+  "startedAt": "2026-10-18T14:12:24Z",
+  "source": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository",
+  "sourceHead": "162e3fc657b39ea72883ec7521de531311b6ba3f",
+  "sourceClean": true,
+  "cloneMode": "git clone --no-hardlinks; exact clean current 162e3fc6, including prior captured original dirty A224 baseline",
+  "originalProject": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "priorProvenance": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-document-adapter-corrections-20261018-1333/SOURCE-MANIFEST.json"
+}

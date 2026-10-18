@@ -1,0 +1,206 @@
+[
+  {
+    "ordinal": 93,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/proposals/A105.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a224-a105-c105c105c105c105c105c105c105c105",
+        "exists": false,
+        "isSymlink": false
+      },
+      {
+        "key": "$.claimDirectory",
+        "path": "/private/tmp/a224-a105-c105c105c105c105c105c105c105c105-approval",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 105,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/proposals/A119_UI.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a224-a119_ui-c119c119c119c119c119c119c119c119",
+        "exists": false,
+        "isSymlink": false
+      },
+      {
+        "key": "$.claimDirectory",
+        "path": "/private/tmp/a224-a119_ui-c119c119c119c119c119c119c119c119-approval",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 106,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/PROPOSED-PLAN.json",
+    "checks": [
+      {
+        "key": "$.claimDirectory",
+        "path": "/private/tmp/a119-human.a1191060a1191060a1191060a119106001-approval",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 111,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/evidence/PROPOSED-PLAN.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/b4-human-c22300122300",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 112,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/proposals/A136.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a224-a136-c136c136c136c136c136c136c136c136",
+        "exists": false,
+        "isSymlink": false
+      },
+      {
+        "key": "$.claimDirectory",
+        "path": "/private/tmp/a224-a136-c136c136c136c136c136c136c136c136-approval",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 119,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/evidence/RESTORE-ONLY-PLAN.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a141-a14120261014",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 122,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/evidence/A142-PROPOSAL.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a142-a14220261014",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 124,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/evidence/A143-PROPOSAL.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a143-a14320261014",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 129,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/evidence/A147-PROPOSED-PLAN.json",
+    "checks": [
+      {
+        "key": "$.claimPath",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/claims/a147-a14720261014.json",
+        "exists": false,
+        "isSymlink": false
+      },
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a147-a14720261014",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 134,
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/evidence/A151-PROPOSED-PLAN.json",
+    "checks": [
+      {
+        "key": "$.claimPath",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/claims/a151-a15120261014.json",
+        "exists": false,
+        "isSymlink": false
+      },
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a151-a15120261014",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 121,
+    "proposal": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/evidence/admin-reuse-final-20261018/A142-PROPOSAL.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a142-4bf02110c759eaf8cd8b512f387eafd5",
+        "exists": false,
+        "isSymlink": false
+      },
+      {
+        "key": "$.claimDirectory",
+        "path": "/private/tmp/a142-4bf02110c759eaf8cd8b512f387eafd5-approval",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 172,
+    "proposal": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/evidence/admin-reuse-final-20261018/A220-PROPOSAL.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a220-fb4b62258ccf0da2e6a1a2dba3e64b9a",
+        "exists": false,
+        "isSymlink": false
+      },
+      {
+        "key": "$.claimDirectory",
+        "path": "/private/tmp/a220-fb4b62258ccf0da2e6a1a2dba3e64b9a-approval",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  },
+  {
+    "ordinal": 107,
+    "proposal": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/evidence/A126-PROPOSAL.json",
+    "checks": [
+      {
+        "key": "$.runDir",
+        "path": "/private/tmp/a126-7126ff06e47df70115a406d3c9c183f7",
+        "exists": false,
+        "isSymlink": false
+      },
+      {
+        "key": "$.claimDirectory",
+        "path": "/private/tmp/a126-7126ff06e47df70115a406d3c9c183f7-approval",
+        "exists": false,
+        "isSymlink": false
+      }
+    ]
+  }
+]

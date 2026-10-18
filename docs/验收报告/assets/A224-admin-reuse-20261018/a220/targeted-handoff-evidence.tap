@@ -1,0 +1,10 @@
+✔ real leaf cannot reopen an expired ADMIN from api, browser setup or direct open (4.010375ms)
+✔ real leaf cleanup keeps unknown logout unproven and blocks destructive fixture deletion (1.643125ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.171625

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { captureA142Finance, buildA142FinancialGuards, captureA142Void, buildA142VoidAssertions } from "./helpers/a142-financial-restore.mjs";
 import { createA142SessionCloser } from "./helpers/a142-session-close.mjs";
+import { createA142AdminSessionReuse } from "./helpers/a142-admin-session-reuse.mjs";
 import { regressionTarget } from "./helpers/regression-target-binding.mjs";
 import { createManualContinuation, isManualSensitiveRequest } from "./helpers/regression-manual-continuation.mjs";
 const manual = createManualContinuation("scripts/a142-sales-return-regression.mjs");
@@ -122,6 +123,7 @@ const sessionCloser = createA142SessionCloser({
   settleBrowserWrites,
   trackLogout: trackLogoutRequest
 });
+const adminSessionReuse = createA142AdminSessionReuse({ manual });
 
 function trackRequest(operation) {
   pendingRequests.add(operation);
@@ -804,6 +806,7 @@ async function setupFixtures() {
 
 async function loginFixtures() {
   cookies.admin = await trackRequest(actorFixtures.admin.login("BLD-TEST"));
+  await trackRequest(adminSessionReuse.remember({ actor: actorFixtures.admin, handle: cookies.admin, accountSetCode: "BLD-TEST" }));
   cookies.warehouse = await trackRequest(actorFixtures.warehouse.login("BLD-TEST"));
   cookies.low = await trackRequest(actorFixtures.low.login("BLD-TEST"));
   cookies.replayAdmin = await trackRequest(actorFixtures.replayAdmin.login(replayTenant.code));
@@ -1858,9 +1861,10 @@ async function verifyBrowser(source) {
   assert(await lowPage.getByTestId("entry-sales-return-form").count() === 0 && await lowPage.getByTestId("query-sales-return-form").count() === 0, "无 sales.out.audit 角色必须隐藏销售退货新增和查询入口");
   await closeBrowserContext(lowContext);
   await closeBrowserClients();
-  // Browser login rotates the same user's single active session. Refresh the
-  // API cookie before lifecycle closure and failure-safe cleanup.
+  // The UI browser and its sessions were closed. This required manual login
+  // establishes the new API session used by lifecycle closure and recovery.
   cookies.admin = await trackRequest(actorFixtures.admin.login("BLD-TEST"));
+  await trackRequest(adminSessionReuse.remember({ actor: actorFixtures.admin, handle: cookies.admin, accountSetCode: "BLD-TEST" }));
   evidence.browser = [
     { viewport: "1366x768", billNo, saveBody, secondSaveBody, overflow: overflow1366, screenshot: path.relative(rootDir, path.join(screenshotDir, formScreenshot)) },
     { viewport: "1920x1080", billNo: mainReturn.billNo, toggleBefore, toggleAfter, overflow: overflow1920, screenshot: path.relative(rootDir, path.join(screenshotDir, listScreenshot)) },
@@ -2207,7 +2211,7 @@ async function recoverFailureSafeState() {
   evidence.cleanup.recovery.attempted = true;
   try {
     if (cookies.admin) {
-      cookies.admin = await trackRequest(actorFixtures.admin.login("BLD-TEST"));
+      cookies.admin = await trackRequest(adminSessionReuse.reuse({ actor: actorFixtures.admin, handle: cookies.admin, accountSetCode: "BLD-TEST" }));
     }
     if (cookies.replayAdmin && replayTenant?.code) {
       cookies.replayAdmin = await trackRequest(actorFixtures.replayAdmin.login(replayTenant.code));

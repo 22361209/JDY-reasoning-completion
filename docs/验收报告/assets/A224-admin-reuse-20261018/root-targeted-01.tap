@@ -1,0 +1,35 @@
+✔ A142 distinct revisions cannot reuse a prior run identity or claim (0.985334ms)
+✔ A142 an approval for another revision cannot admit the new proposal (7.371875ms)
+✔ A142 the builder refuses the frozen evidence directory before writing (36.012208ms)
+✔ A220 distinct revisions cannot reuse a prior run identity or claim (0.384208ms)
+✔ A220 an approval for another revision cannot admit the new proposal (6.841292ms)
+✔ A220 the builder refuses the frozen evidence directory before writing (36.364625ms)
+✔ all approved/native entries reject missing VM before reading approval or creating anything (54.420875ms)
+(node:1595) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a126 actual native linker resolves frozen business leaf without evaluation (15.353333ms)
+✔ a126 changed business source digest refuses linkage (1.051917ms)
+✔ a126 real native entry preserves none outcome and performs one cleanup (1.096ms)
+✔ a126 real native entry preserves run outcome and performs one cleanup (0.6385ms)
+✔ a126 real native entry preserves cleanup outcome and performs one cleanup (0.585208ms)
+✔ a126 real native entry preserves both outcome and performs one cleanup (0.666709ms)
+✔ a142 actual native linker resolves frozen business leaf without evaluation (6.510542ms)
+✔ a142 changed business source digest refuses linkage (1.038291ms)
+✔ a142 real native entry preserves none outcome and performs one cleanup (0.730666ms)
+✔ a142 real native entry preserves run outcome and performs one cleanup (1.224083ms)
+✔ a142 real native entry preserves cleanup outcome and performs one cleanup (0.520833ms)
+✔ a142 real native entry preserves both outcome and performs one cleanup (0.487583ms)
+✔ a220 actual native linker resolves frozen business leaf without evaluation (6.038834ms)
+✔ a220 changed business source digest refuses linkage (1.161917ms)
+✔ a220 real native entry preserves none outcome and performs one cleanup (0.597084ms)
+✔ a220 real native entry preserves run outcome and performs one cleanup (0.660208ms)
+✔ a220 real native entry preserves cleanup outcome and performs one cleanup (1.079125ms)
+✔ a220 real native entry preserves both outcome and performs one cleanup (0.532541ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.345458

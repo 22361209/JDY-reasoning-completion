@@ -1,0 +1,10 @@
+{
+  "proposal": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/evidence/A126-PROPOSAL.json",
+  "proposalFileSha256": "0d7b74d9aeac1842bf055aac73d881bc3170d1da235eb64cbc44fc12fb164ce4",
+  "approvalProposalSha256": "f8a07732ae85338d991901daa0c3d4f974fa83c5b51fe56d2b2305ff63f18628",
+  "runId": "7126ff06e47df70115a406d3c9c183f7",
+  "checkedPins": 1490,
+  "mismatches": [],
+  "approvalStatus": "NOT_APPROVED",
+  "actualRuns": 0
+}

@@ -1,0 +1,206 @@
+{
+  "index": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+    "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883"
+  },
+  "checked": 28,
+  "mismatches": [],
+  "rows": [
+    {
+      "ordinal": 93,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "expected": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+      "actual": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c"
+    },
+    {
+      "ordinal": 93,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "expected": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+      "actual": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382"
+    },
+    {
+      "ordinal": 105,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "expected": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+      "actual": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c"
+    },
+    {
+      "ordinal": 105,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "expected": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "actual": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67"
+    },
+    {
+      "ordinal": 106,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/java106-human.py",
+      "expected": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab",
+      "actual": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab"
+    },
+    {
+      "ordinal": 106,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/java106-human.py",
+      "expected": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab",
+      "actual": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab"
+    },
+    {
+      "ordinal": 107,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/documents/a126/scripts/run-approved-document.mjs",
+      "expected": "172830db089c979f8da7f98bf02e0a3963f5367c5553ac7e43a3e0a807bcca3d",
+      "actual": "172830db089c979f8da7f98bf02e0a3963f5367c5553ac7e43a3e0a807bcca3d"
+    },
+    {
+      "ordinal": 107,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/documents/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "expected": "077a4bf78599786a007efdf7c9dd0d046713955c67326935c515c3cc9a356cc0",
+      "actual": "077a4bf78599786a007efdf7c9dd0d046713955c67326935c515c3cc9a356cc0"
+    },
+    {
+      "ordinal": 111,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+      "expected": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9",
+      "actual": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9"
+    },
+    {
+      "ordinal": 111,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+      "expected": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9",
+      "actual": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9"
+    },
+    {
+      "ordinal": 112,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "expected": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+      "actual": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c"
+    },
+    {
+      "ordinal": 112,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-current-batch.mjs",
+      "expected": "42cd6fece3cca0b576f562480c66c04c6fbd26e41a1c8dcdda68b120907e08ad",
+      "actual": "42cd6fece3cca0b576f562480c66c04c6fbd26e41a1c8dcdda68b120907e08ad"
+    },
+    {
+      "ordinal": 119,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-run.mjs",
+      "expected": "8d42a7e13b5bda89b50b5aa0d298e95ca27140556b5152c8af9fd443b7e88688",
+      "actual": "8d42a7e13b5bda89b50b5aa0d298e95ca27140556b5152c8af9fd443b7e88688"
+    },
+    {
+      "ordinal": 119,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/stage/scripts/a141-restore-only.mjs",
+      "expected": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+      "actual": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce"
+    },
+    {
+      "ordinal": 121,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/documents/a142/scripts/run-approved-document.mjs",
+      "expected": "f8053ae4eb4f9c0d441dc14f3727fc301a219690175f5931f0e82226da8bdae7",
+      "actual": "f8053ae4eb4f9c0d441dc14f3727fc301a219690175f5931f0e82226da8bdae7"
+    },
+    {
+      "ordinal": 121,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/documents/a142/candidate/scripts/a142-sales-return-regression.mjs",
+      "expected": "e318ae69d2f149bb0fd032bf9757ff6080fdca97b922120f850eee983fe928b8",
+      "actual": "e318ae69d2f149bb0fd032bf9757ff6080fdca97b922120f850eee983fe928b8"
+    },
+    {
+      "ordinal": 122,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/migration-run.mjs",
+      "expected": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7",
+      "actual": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7"
+    },
+    {
+      "ordinal": 122,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a142-case.mjs",
+      "expected": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+      "actual": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d"
+    },
+    {
+      "ordinal": 124,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/migration-run.mjs",
+      "expected": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7",
+      "actual": "4e39139b0764a9644bb73a89a8b5ef3c4af49ce72022230dca25259e287a4bb7"
+    },
+    {
+      "ordinal": 124,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration142143/scripts/a143-case.mjs",
+      "expected": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+      "actual": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531"
+    },
+    {
+      "ordinal": 129,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-run.mjs",
+      "expected": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9",
+      "actual": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9"
+    },
+    {
+      "ordinal": 129,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a147-native-case.mjs",
+      "expected": "720c5c48a11eef1ecb5b678f2f99319209617ca4c4814b9b62291345a85163ed",
+      "actual": "720c5c48a11eef1ecb5b678f2f99319209617ca4c4814b9b62291345a85163ed"
+    },
+    {
+      "ordinal": 134,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/migration-run.mjs",
+      "expected": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9",
+      "actual": "76a3a850ba4a120e4c6960aab5b39cb3459e7afdf4d27e29e11064abd13579d9"
+    },
+    {
+      "ordinal": 134,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/stage/scripts/a151-native-case.mjs",
+      "expected": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+      "actual": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d"
+    },
+    {
+      "ordinal": 136,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "expected": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a",
+      "actual": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a"
+    },
+    {
+      "ordinal": 136,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "expected": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a",
+      "actual": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a"
+    },
+    {
+      "ordinal": 172,
+      "kind": "currentEntry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/documents/a220/scripts/run-approved-document.mjs",
+      "expected": "f8053ae4eb4f9c0d441dc14f3727fc301a219690175f5931f0e82226da8bdae7",
+      "actual": "f8053ae4eb4f9c0d441dc14f3727fc301a219690175f5931f0e82226da8bdae7"
+    },
+    {
+      "ordinal": 172,
+      "kind": "currentReceiver",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/documents/a220/candidate/scripts/a220-document-role-regression.mjs",
+      "expected": "db7dd26ec772898a5a0efac847ac50df646fe8f3108680e57dc2de434aed8c4e",
+      "actual": "db7dd26ec772898a5a0efac847ac50df646fe8f3108680e57dc2de434aed8c4e"
+    }
+  ]
+}

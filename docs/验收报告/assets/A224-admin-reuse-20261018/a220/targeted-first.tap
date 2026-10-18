@@ -1,0 +1,55 @@
+✔ same ADMIN page, handle and context survive nine stages with no stale page callbacks; logout is final and normal (4.098083ms)
+✔ ADMIN role drift fails permanently without replacement login or context (0.892583ms)
+✔ ADMIN roleName drift fails permanently without replacement login or context (0.428583ms)
+✔ ADMIN username drift fails permanently without replacement login or context (0.382916ms)
+✔ ADMIN displayName drift fails permanently without replacement login or context (0.354917ms)
+✔ ADMIN permissions drift fails permanently without replacement login or context (0.486917ms)
+✔ ADMIN accountId drift fails permanently without replacement login or context (0.389ms)
+✔ ADMIN accountCode drift fails permanently without replacement login or context (0.307ms)
+✔ ADMIN schema drift fails permanently without replacement login or context (0.331084ms)
+✔ ADMIN database drift fails permanently without replacement login or context (0.543375ms)
+✔ ADMIN expired drift fails permanently without replacement login or context (0.339834ms)
+✔ ADMIN disconnected drift fails permanently without replacement login or context (0.33875ms)
+✔ ADMIN closed drift fails permanently without replacement login or context (0.682459ms)
+✔ ADMIN popup drift fails permanently without replacement login or context (0.293792ms)
+✔ ADMIN actorRole drift fails permanently without replacement login or context (0.235667ms)
+✔ ADMIN actorAccount drift fails permanently without replacement login or context (0.199792ms)
+✔ stage drain and page shutdown precede precise actor lock release; lock failure stops reuse (0.201166ms)
+✔ unknown logout http is never retried or reported closed (0.18775ms)
+✖ unknown logout body is never retried or reported closed (0.200083ms)
+✔ unknown logout session is never retried or reported closed (0.172459ms)
+✔ unknown writes forbid further ADMIN reuse or logout (0.168041ms)
+✔ real leaf four-domain orchestration proves 26 logins, six roles x four logins, one ADMIN context and context cap <= 4 (10.401625ms)
+✔ real leaf cannot reopen an expired ADMIN from api, browser setup or direct open (0.807375ms)
+✔ real leaf cleanup keeps unknown logout unproven and blocks destructive fixture deletion (0.934791ms)
+(node:1721) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real native linker loads the pinned helper without evaluating leaf or starting native resources (7.600333ms)
+✔ existing three VOID password boundaries and six-role lifecycle remain intact (0.16325ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.928959
+
+✖ failing tests:
+
+test at tools/a224-document-adapters/a220/tests/admin-context-reuse.test.mjs:152:50
+✖ unknown logout body is never retried or reported closed (0.200083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/tests/admin-context-reuse.test.mjs:157:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

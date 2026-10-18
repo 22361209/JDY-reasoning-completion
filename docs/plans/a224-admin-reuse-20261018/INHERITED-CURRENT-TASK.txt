@@ -1,0 +1,20 @@
+---
+taskKind: governance
+roadmapItemIds: []
+roadmapGateId: null
+taskState: idle
+taskId: null
+title: A224 文档适配器离线修复已交付，真实验收待授权
+timeBudgetMinutes: unbounded
+goalTokenBudget: 15000000
+maxCommits: 10
+maxConcurrentSubagents: 3
+maxTotalSubagents: unbounded
+maxFullGateRuns: 0
+outOfScopePolicy: record-and-package
+outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
+---
+
+本隔离包已完成确证工具修复及独立 review，77 个不同离线合同通过，14 项 / 6 批真实验收保持未执行。没有活动的真实验证或 full 任务。实际 runDocumentPlan 业务链原本已存在，旧 stub 判断撤回。
+
+见[结果](plans/a224-document-adapters-20261018/RESULT.md)、[更正](plans/a224-document-adapters-20261018/ERRATUM.md)、[人工和真实条件](plans/a224-document-adapters-20261018/HUMAN-AND-REAL-REQUIREMENTS.md)、[任务预算](plans/a224-document-adapters-20261018/TASK.md)。原项目的当前任务保留在[继承快照](plans/a224-document-adapters-20261018/INHERITED-CURRENT-TASK.txt)，不在本副本擅自激活或关闭。

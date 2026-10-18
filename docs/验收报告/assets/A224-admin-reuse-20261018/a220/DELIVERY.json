@@ -1,0 +1,115 @@
+{
+  "recordedAt": "2026-10-18T14:33:42.775973+00:00",
+  "task": "A220 ADMIN native context reuse",
+  "status": "OFFLINE_VERIFIED_REAL_ACCEPTANCE_NOT_RUN",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+      "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/scripts/prepare-document-inputs.mjs",
+      "sha256": "a2f3fb57795040e74e9c402a131b9712741ee996e31b9722988a282df47b034f"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/tests/admin-context-reuse.test.mjs",
+      "sha256": "ed907dbd381a00bd612e7797821613bbfe1efaf0b3bdc01811e6a52b74211025"
+    }
+  ],
+  "staticLoginCount": {
+    "before": 34,
+    "after": 26,
+    "creator": 1,
+    "admin": 1,
+    "otherRoles": 6,
+    "domains": 4,
+    "otherRoleLogins": 24
+  },
+  "contextLimit": 4,
+  "adminStageClosures": 9,
+  "matrixGroups": 28,
+  "a220VoidPasswordConfirmationsUnchanged": 3,
+  "fullPackagePasswordConfirmationsChanged": false,
+  "uniqueOfflineTestsPassed": 27,
+  "firstGate": {
+    "tests": 26,
+    "pass": 25,
+    "fail": 1,
+    "reason": "Model logout body fault also affected prior session GET; model corrected to target logout response only.",
+    "evidence": "targeted-first.tap"
+  },
+  "necessaryFollowups": [
+    {
+      "evidence": "targeted-logout-body-repair.tap",
+      "tests": 1,
+      "pass": 1,
+      "reason": "Only failed model case after correction"
+    },
+    {
+      "evidence": "targeted-vm-realm.tap",
+      "tests": 1,
+      "pass": 1,
+      "reason": "New actual VM SourceTextModule helper execution coverage"
+    },
+    {
+      "evidence": "targeted-handoff-evidence.tap",
+      "tests": 2,
+      "pass": 2,
+      "reason": "Only impacted failure/cleanup cases after explicit HANDOFF_REQUIRED evidence added"
+    }
+  ],
+  "realHttp": 0,
+  "realBrowser": 0,
+  "database": 0,
+  "containers": 0,
+  "credentialOperations": 0,
+  "full": 0,
+  "commits": 0,
+  "notes": [
+    "Helper keeps the original ADMIN page/context/opaque handle only.",
+    "Stage parking destroys old document callbacks before drain and existing precise actor lock release.",
+    "Existing manual session boundary verifies session=false before normal final context close.",
+    "Session/role/tenant/permission/context loss fails closed and never opens a replacement login.",
+    "Unknown logout is terminal; failed state retains cleanup evidence and blocks business/schema deletion.",
+    "Business UI/HTTP and locks are modeled in these offline tests; no actual 14-item acceptance is claimed."
+  ],
+  "commands": [
+    {
+      "command": "node --experimental-vm-modules --test tools/a224-document-adapters/a220/tests/admin-context-reuse.test.mjs",
+      "stdoutAndStderr": "targeted-first.tap",
+      "exitCode": 1,
+      "tests": 26,
+      "pass": 25,
+      "fail": 1
+    },
+    {
+      "command": "node --experimental-vm-modules --test --test-name-pattern='unknown logout body' tools/a224-document-adapters/a220/tests/admin-context-reuse.test.mjs",
+      "stdoutAndStderr": "targeted-logout-body-repair.tap",
+      "exitCode": 0,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "command": "node --experimental-vm-modules --test --test-name-pattern='actual SourceTextModule helper' tools/a224-document-adapters/a220/tests/admin-context-reuse.test.mjs",
+      "stdoutAndStderr": "targeted-vm-realm.tap",
+      "exitCode": 0,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "command": "node --experimental-vm-modules --test --test-name-pattern='real leaf cannot reopen|real leaf cleanup keeps unknown' tools/a224-document-adapters/a220/tests/admin-context-reuse.test.mjs",
+      "stdoutAndStderr": "targeted-handoff-evidence.tap",
+      "exitCode": 0,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0
+    }
+  ],
+  "stopState": "IMPLEMENTATION_FROZEN_NO_FURTHER_WRITES"
+}
