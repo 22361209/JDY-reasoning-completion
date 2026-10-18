@@ -1,0 +1,182 @@
+{
+  "schema": "A224_INDEPENDENT_ACTUAL_REVIEW_V1",
+  "createdAt": "2026-10-18T16:54:33.180056+00:00",
+  "reviewer": "a141_operator_review",
+  "task": "A147",
+  "ordinal": 129,
+  "runId": "a14710190038",
+  "decision": "ACTUAL_FAILED_LOGIN_DOM_BINDING_RESOURCES_CLEANED",
+  "accepted": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": true,
+  "openP1": 0,
+  "openP2": 1,
+  "findings": [
+    {
+      "id": "A147-ACTUAL-LOGIN-DOM-BINDING",
+      "priority": "P2",
+      "kind": "CURRENT_ACCEPTANCE_BLOCKER",
+      "status": "OPEN_SEPARATE_DEPENDENCY_REQUIRED",
+      "summary": "唯一真实运行在正常登录 DOM 守卫失败，未进入备份/恢复，ordinal129 当前范围未完成。",
+      "failureCode": "AGENT_LOGIN_DOM_BINDING",
+      "rootCause": "UNDETERMINED_FROM_PUBLIC_EVIDENCE",
+      "nextStep": "保留本失败与原源码，独立依赖包补非敏感 DOM 阶段证据及有界 readiness；不得降低身份/DOM 守卫，必须新 runId 和独立额度。"
+    }
+  ],
+  "execution": {
+    "actualRunCount": 1,
+    "actualRunBudget": 1,
+    "elapsedSeconds": 44.948078,
+    "exitCode": 1,
+    "rawOk": false,
+    "rawBusinessPass": false,
+    "rawResult": null,
+    "rawFailure": {
+      "code": "AGENT_LOGIN_DOM_BINDING"
+    }
+  },
+  "authentication": {
+    "agentHelperAttempts": 1,
+    "verifiedAgentLogins": 0,
+    "verifiedHumanLogins": 0,
+    "verifiedNormalLogouts": 0,
+    "normalLogoutVerified": false,
+    "logoutAttempted": false,
+    "submitReached": false,
+    "submitConclusionBasis": "冻结 helper 中 AGENT_LOGIN_DOM_BINDING 仅由 dom() 校验产生；所有 dom() 调用均在唯一 controls.submit.click 之前，且此错传播终止 helper。因此这是绑定源码的未到提交推断，并非独立网络请求计数。",
+    "passwordReadOrFilled": "UNKNOWN",
+    "failedDomCheckOrdinal": "UNKNOWN",
+    "counterMeaning": "agentLoginAttempts/passwordAutomation=1 表示 runtime 进入一次 helper，不证明密码已填、登录 POST 已发出或认证已成功。",
+    "logoutAssessment": "未建立已验证登录，未调用注销且不伪造成功回执；本失败不是已经登录后的正常注销证据缺口。"
+  },
+  "business": {
+    "backupAttempts": 0,
+    "restoreAttempts": 0,
+    "httpUnknown": false,
+    "httpPending": false,
+    "httpReserved": false,
+    "sqlOutcomeUnknown": false,
+    "fullRowsTraceBalanceActorTimeAccepted": false,
+    "reason": "result:null，无 fullBefore/fullBackup/fullAfter、trace 或 actorTime 的最终公开业务回执；不得把已执行的前置步骤、历史结果或离线合同补作当前原生恢复通过。",
+    "historicalV104Rerun": false,
+    "a151Executed": false,
+    "fullGateExecuted": false
+  },
+  "cleanup": {
+    "manual": {
+      "started": true,
+      "settled": true,
+      "clientsClosed": true,
+      "frontendClosed": true,
+      "drained": true,
+      "cancelled": false,
+      "errors": [],
+      "normalLogoutVerified": false,
+      "logoutAttempted": false,
+      "logoutPending": false,
+      "logoutFailureCode": null,
+      "pending": 0,
+      "httpOutcome": {
+        "unknown": false,
+        "pending": false,
+        "reserved": false,
+        "backupAttempts": 0,
+        "restoreAttempts": 0
+      }
+    },
+    "native": {
+      "clientsClosed": true,
+      "retainData": false,
+      "cleanupComplete": true,
+      "errors": []
+    },
+    "publicNativeReceipt": {
+      "postAbsent": true,
+      "baselinePreserved": true,
+      "privateFilesDeleted": true,
+      "exactContainersListed": 2,
+      "exactVolumesListed": 2,
+      "exactNetworkListed": true
+    },
+    "rootPostflight": {
+      "pass": true,
+      "originalSourceFilesVerified": 6343,
+      "originalHeadAndStatusPreserved": true,
+      "existingContainers": 8,
+      "existingVolumes": 11,
+      "existingNetworks": 6,
+      "allExistingResourcesPreserved": true,
+      "portsFree": [
+        54280,
+        63280,
+        18280,
+        15280
+      ],
+      "privateRunAbsent": true
+    },
+    "limit": "native-cleanup 公开精确 ID 为 PG/Redis、两卷、一网；未公开两阶段 backend CID。后端退出由冻结原生关闭流程和 root 的全量库存/端口 postflight 支持，本 review 未调用 Docker/lsof 或补造独立后端 CID 证据。"
+  },
+  "sourceBinding": {
+    "planSha256": "5294d931f58d8d779e4492765662b50785d6475a12a3b963d649f9a9b04c3c1b",
+    "freezeFiles": 537,
+    "inputPins": 1045,
+    "independentlyRehashedAfterRun": true,
+    "changed": [],
+    "helperSha256": "17e1f32f2ce81e712ce96c0f2ca5c6b233d26225293d9c44842a610285b8d2ee",
+    "runtimeSha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+    "entrySha256": "7a087ddd919a3bd1cc23c388523f3e448429e5d57835a4fcfdb865d247f5e072",
+    "originalBusinessLeafSha256": "720c5c48a11eef1ecb5b678f2f99319209617ca4c4814b9b62291345a85163ed",
+    "publicEvidence": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/SOURCE-FREEZE.json",
+        "sha256": "d38c82687114b658c5d2cf1efe988bdfff93f494da0b56dfd6e95734752c4711"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/proposal/A147-PROPOSAL.json",
+        "sha256": "275aa4849c69127174103ab203d5f62f4e39f741ab1edb1e277f4f3ae0397a65"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/A147-APPROVAL.json",
+        "sha256": "7be10c572e4d61045eae486e25fee1e183bea774ae07ffd6ed40f3dc61a826ad"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/claims/a147-a14710190038.json",
+        "sha256": "0997c0b0b82c67da0a23cb4a0b2aadee4dd35236f50ecf09da6c41603ba61059"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/CODE-REVIEW.json",
+        "sha256": "16b4b4c80f3d6d4fbbf146e4f3452314804456cb9afb81c9c214d0f28c17cd02"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/actual-execution.json",
+        "sha256": "5d572f9dbd9627a673755f6a93226103de0d205b779075495e382323ec358db9"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/actual/a147-a14710190038/result.json",
+        "sha256": "5f725ef52c676e636143c7316d796943c71eebe312ac9667960d0dc88099cc5c"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/actual/a147-a14710190038/native-preflight.json",
+        "sha256": "3c50be0149115419173a07b64bfd213cb40bc01436be46bff329785ac8a528ad"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/actual/a147-a14710190038/pg-readiness.json",
+        "sha256": "68a3036c3d42ab0e75c94a64731b8e6a3b73e8d32ececdd9a85f3cba8af311f3"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/actual/a147-a14710190038/native-cleanup.json",
+        "sha256": "74bc20bfd555982bdd2c83042a29ae522b72ebbeb621a6ad90c6beede333d45c"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/postflight-protection.json",
+        "sha256": "4b65be7c33c0d1a09499b1b9ca79046524c81a8997a82e90ae0b3dcb1cc8058a"
+      }
+    ]
+  },
+  "failureAnalysisLimits": [
+    "只读冻结 helper/runtime/frontdist：静态登录元素及 form 类型与守卫相容；tenant options 来自 accountSets props，runtime 使用 goto(networkidle)。这些事实不能证明本次失败一定是 race、首次 dom(false)、option 缺失或接口过滤。",
+    "没有读取私有 runDir、密码、journal、存储、cookie 或 token；没有重跑测试、调用接口、创建资源或修改仓库。仅写此 review。",
+    "单次真实额度已耗尽，本 run 不重试；保留 raw ok=false、code review 和初次离线失败证据。A224 接纳保持3/14，ordinal129未完成。"
+  ]
+}

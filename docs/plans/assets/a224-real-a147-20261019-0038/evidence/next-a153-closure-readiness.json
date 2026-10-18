@@ -1,0 +1,322 @@
+{
+  "status": "READ_ONLY_CLOSURE_CONTRACT_ANALYSIS_NOT_ACTIVATED",
+  "createdAt": "2026-10-18T16:53:29.829322+00:00",
+  "activeTaskAtAssignment": "A147; A153 remains inactive",
+  "decision": {
+    "newFullRequiredByCurrentA153Entry": false,
+    "newFullAuthorizedByThisAnalysis": false,
+    "current14ClosureFormula": "13 current-source root-accepted REAL_RUNTIME predecessor receipts + fresh source/build/policy binding + one accepted A153 current fault/formal native/browser/cleanup/publication execution + independent acceptance. No new full invocation is a hidden prerequisite of this concrete path.",
+    "insufficientFormula": "13 receipts plus historical full or offline targeted gates alone do not finish A153: its fresh current runtime evidence is still required.",
+    "historicalFullRole": "Preserve historical full evidence and its original applicability. The archived 134/134 assertion is not invoked by the current CLI and is not consumed as a new-run admission field. Do not relabel historical full or the 14-item completion as a fresh whole-project full/172 same-run pass.",
+    "scopeLimit": "Conclusion is for the currently selected CURRENT-14/A153 closure contract, not a new waiver of unrelated release/full obligations. Do not run unapproved full; if a later explicit task changes that requirement, handle it separately."
+  },
+  "codeEvidence": [
+    {
+      "source": "runner",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "lines": [
+        17,
+        24
+      ],
+      "claim": "runHistoricalClosure begins at20; the historic report path is fixed to the July 6E acceptance report."
+    },
+    {
+      "source": "runner",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "lines": [
+        1098,
+        1139
+      ],
+      "claim": "full/backend report wording and smoke10/full134 evidence requirements are inside runHistoricalClosure (ends1191); browser runId is the historic A153-FINAL-20260715-01. These describe that archived evidence."
+    },
+    {
+      "source": "runner",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "lines": [
+        1191,
+        1202
+      ],
+      "claim": "Historic function ends1191. Current runtime constants/22 screenshots begin1193; current and historical branches are separate."
+    },
+    {
+      "source": "runner",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "lines": [
+        1501,
+        1522
+      ],
+      "claim": "runCurrentClosure prepares the admitted plan, provisions, runs owned phases, requires cleanupComplete&&!retainData, delivers evidence and emits actualRuntimeExecuted/businessAccepted."
+    },
+    {
+      "source": "runner",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "lines": [
+        1525,
+        1549
+      ],
+      "claim": "Current path runs fault then formal, verifies unchanged source identity/current semantics, closes exact owner, publishes/verifies bundle. CLI accepts only --execute-approved-plan and calls runCurrentClosure; it never calls runHistoricalClosure."
+    },
+    {
+      "source": "sourceFreeze",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-source-freeze.mjs",
+      "lines": [
+        134,
+        144
+      ],
+      "claim": "requirePriorExecutions requires exactly13 distinct receipts excluding ordinal136, each matching frozen current source SHA, accepted root REAL_RUNTIME envelope, completed before this run, and a pinned real raw result."
+    },
+    {
+      "source": "nativeOwner",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-native-owner.mjs",
+      "lines": [
+        23,
+        46
+      ],
+      "claim": "Exact approval + sourceFreeze(requirePriorExecutions:true) + build applicability precede permanent claim/private allocation; no full field/check/call appears in admission."
+    },
+    {
+      "source": "sourceFreeze",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-source-freeze.mjs",
+      "lines": [
+        26,
+        44
+      ],
+      "claim": "Accepted build applicability pins447 current/accepted product sources,375 frontend assets, migrations/JAR; raw evidence rejects synthetic/unexecuted/static-source-contract values. This is not a full rerun."
+    },
+    {
+      "source": "sourceFreeze",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-source-freeze.mjs",
+      "lines": [
+        112,
+        133
+      ],
+      "claim": "Exact14 set, executing A153 path and complete local/browser/frontend dependency closure required. Separate A143 569 static proof and A126 existing-scope exception remain additional pins; static569 does not replace runtime ordinal124."
+    },
+    {
+      "source": "sourceFreeze",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-source-freeze.mjs",
+      "lines": [
+        97,
+        104
+      ],
+      "claim": "A126 ordinal107 requires scoped acceptance excluding F021 only and its own actual runtime approval evidence; no new F021 business choice or reused A112 runtime approval."
+    },
+    {
+      "source": "current14Index",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+      "lines": [
+        792,
+        816
+      ],
+      "claim": "Selected A153 remaining scope is exact run approval,13 current real predecessor receipts and final current business/cleanup/publication acceptance; no new full requirement listed."
+    },
+    {
+      "source": "current14Index",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+      "lines": [
+        825,
+        827
+      ],
+      "claim": "Ordinal172 is A220 document-role regression;172 is not a full-run count or full invocation."
+    },
+    {
+      "source": "currentExecutionRequirements",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-admin-reuse-20261018/REAL-EXECUTION-REQUIREMENTS.md",
+      "lines": [
+        28,
+        33
+      ],
+      "claim": "Current orchestration explicitly says collect13 root receipts, freeze/execute A153 last, and full remains0."
+    },
+    {
+      "source": "delivery",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-evidence-delivery.mjs",
+      "lines": [
+        22,
+        45
+      ],
+      "claim": "Final current delivery verifies28 nonsecret files: fault/formal diagnostics, native cleanup, formal/fault JSON,22 screenshots and commit marker; copied bundle hashes are reverified before temporary evidence removal."
+    }
+  ],
+  "staticCallSearch": {
+    "directories": [
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts"
+    ],
+    "searchedTerms": [
+      "run-regression-tier",
+      "--tier",
+      "fullGate",
+      "runHistoricalClosure",
+      "manifest.full",
+      "evidence.full"
+    ],
+    "result": "No full runner/--tier invocation in the A153 script dependency directory. runHistoricalClosure occurs once at its definition; manifest/full assertions are confined to that function. validate-regression-manifest only validates metadata; no runtime full launch was found.",
+    "method": "text inspection only; no module import or function/gate execution"
+  },
+  "requiredPredecessors": {
+    "ordinals": [
+      93,
+      105,
+      106,
+      107,
+      111,
+      112,
+      119,
+      121,
+      122,
+      124,
+      129,
+      134,
+      172
+    ],
+    "commonReceiptFields": {
+      "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+      "reviewer": "root",
+      "accepted": true,
+      "actualRuntimeExecuted": true,
+      "rawEvidenceKind": "REAL_RUNTIME",
+      "sourceSha256": "exact matching frozen receiver SHA",
+      "completedAt": "finite timestamp no later than A153 start",
+      "rawResult": "pinned regular-file real runtime result",
+      "outcome": "BUSINESS_ACCEPTED except exact A126 scoped variant",
+      "businessAccepted": true
+    },
+    "falseOrPartialEvidence": "Offline contracts, static569, source-only proposals, historic/partial raw outcomes without root whole/scoped acceptance cannot fill a missing prior ordinal."
+  },
+  "observedReadiness": {
+    "statusSnapshotCounts": {
+      "items": 14,
+      "batches": 6,
+      "wholeItemsNewlyAccepted": 3,
+      "newRealRuns": 4,
+      "pendingWholeItems": 11
+    },
+    "acceptedPublicReceiptEnvelopes": [
+      {
+        "ordinal": 119,
+        "pin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-ROOT-ACCEPTANCE.json",
+          "sha256": "e4e6306fd25d3b672db9a2dd5dec7f54956c98c7dd4ed9dc050a71c2c7d61d16",
+          "bytes": 5938
+        },
+        "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+        "sourceSha256": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+        "matchesReceiverSha": true,
+        "outcome": "BUSINESS_ACCEPTED",
+        "rawResultPinPresent": true,
+        "note": "Public acceptance envelope inspected only; raw runtime contents and complete dependency pin validation not re-executed."
+      },
+      {
+        "ordinal": 122,
+        "pin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/A142-ROOT-ACCEPTANCE.json",
+          "sha256": "79bbdbd65a6247a25648773e30cef70abe659bafc52d075af619ad123f7ec57d",
+          "bytes": 4787
+        },
+        "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+        "sourceSha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "matchesReceiverSha": true,
+        "outcome": "BUSINESS_ACCEPTED",
+        "rawResultPinPresent": true,
+        "note": "Public acceptance envelope inspected only; raw runtime contents and complete dependency pin validation not re-executed."
+      },
+      {
+        "ordinal": 124,
+        "pin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/A143-ROOT-ACCEPTANCE.json",
+          "sha256": "546f84a4f82bce556164d0014726e696e869987d8a8caa781df4a962105a9a64",
+          "bytes": 4392
+        },
+        "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+        "sourceSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "matchesReceiverSha": true,
+        "outcome": "BUSINESS_ACCEPTED",
+        "rawResultPinPresent": true,
+        "note": "Public acceptance envelope inspected only; raw runtime contents and complete dependency pin validation not re-executed."
+      }
+    ],
+    "note": "Snapshot through accepted A143 contains3 accepted predecessor envelopes (119/122/124), all already use required schema and receiver SHA. This inspection does not claim all13 available or count concurrent later work.",
+    "oldFrozenPriorExecutionCount": 0,
+    "oldFreezeGitHead": "05f87f6f3bac6d91d6f3fb4186606aa06955c03c",
+    "oldProposalReady": false,
+    "existingFalseProposalReusableAsApproval": false,
+    "oldA143StaticProofRole": "freeze.a143 points to master-data-import source SHA4203faf9... and MAIN-GATE-RESULT.json static569. It is independent of current migration A143 ordinal124; retain both distinct contracts.",
+    "operatorBindingStillToAdapt": "Current nativeOwner approval line25 still requires manualLogin=true and preparation line91 describes human-only bootstrap. Under the existing Codex-password authorization, a future activated A153 package must explicitly rebind its normal-UI operator/credentials and source pins; do not pretend this old false proposal already supports the new operator."
+  },
+  "minimumFutureActions": [
+    "Finish and independently accept all13 predecessors in their own active packages. Preserve receiver bytes and root receipt/raw evidence pins; do not activate A153 early.",
+    "When A153 is the sole active package, perform only necessary operator/runtime rebinding and changed-contract checks. Preserve current semantic leaf, fault/formal order, exact resource/identity budgets, normal authentication, cleanup and publication contracts.",
+    "Build a new current14 source freeze binding the final receiver SHAs, full A153 imports/frontend/Playwright dependency set, accepted build-applicability pins, separate A143 static569 proof, A126 exact F021 applicability and all13 root REAL_RUNTIME receipts. Replace no historical record; old freeze has0 prior receipts.",
+    "Freeze the concrete final A153 proposal/run identity and satisfy its exact approved scope using the applicable existing authorization or final required approval. Source-only proposal construction is not runtime approval.",
+    "Run the single authorized current A153 fault→formal acceptance, verify22 fresh screenshots/28-file bundle, logout/session and native absence/cleanup evidence, obtain independent acceptance, then update CURRENT-14/A224 closure status. New full remains0; historical full is referenced within its original scope."
+  ],
+  "sourcePins": {
+    "runner": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "sha256": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a",
+      "bytes": 93050
+    },
+    "sourceFreeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-source-freeze.mjs",
+      "sha256": "cf718a41f856d9abaee463b74b804184a83daf2c08d4da69532e32cef4360bf5",
+      "bytes": 17733
+    },
+    "nativeOwner": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-native-owner.mjs",
+      "sha256": "f802caa2cd8b71649ef3ef85028c07e71ee447965979dfc0e4e7b63b4dd18c8b",
+      "bytes": 26148
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-proposal.mjs",
+      "sha256": "8419363422564dee9255af717cb09e1f3ca67bf051340be41bf8dd6cadd4fd8b",
+      "bytes": 2434
+    },
+    "delivery": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-evidence-delivery.mjs",
+      "sha256": "2aa625e1fe9c6c5e98ec5e6d9a146bfc4bc1c13610beb18406b9f1efa81935a4",
+      "bytes": 6453
+    },
+    "current14Index": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+      "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883",
+      "bytes": 50399
+    },
+    "oldSourceFreeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-SOURCE-FREEZE.json",
+      "sha256": "eb3bd96cb8716ccc9de5a51f50d9e6fbc4dfa81f27e83e42f5df1a4f31dc3b12",
+      "bytes": 2392992
+    },
+    "falseProposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/A153-FINAL-PROPOSAL-NOT-APPROVED.json",
+      "sha256": "1e00713a6694714c84bfed6335f95eae2d2d0578ae1552a31df290981d11b2c7",
+      "bytes": 270317
+    },
+    "scopeReceiver": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/SCOPE-RECEIVER.md",
+      "sha256": "2a88a74ad4397c79301c3199af2be24828b5ddf07ae8e9c6f907243b63fed468",
+      "bytes": 3198
+    },
+    "currentExecutionRequirements": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-admin-reuse-20261018/REAL-EXECUTION-REQUIREMENTS.md",
+      "sha256": "1d4cfe5041384c1c5f9f33953279fabfd2eedbe969098585b6c3fdd9a2f41820",
+      "bytes": 16426
+    },
+    "acceptedStatusSnapshot": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a143-20261019/CURRENT-14-STATUS.json",
+      "sha256": "69168d2ec310a9ce83bdc1363611e7b32b4d26238c01b99c088dcd82b4bbc029",
+      "bytes": 22328
+    }
+  },
+  "execution": {
+    "gates": 0,
+    "full": 0,
+    "api": 0,
+    "browser": 0,
+    "realResources": 0,
+    "secretReads": 0,
+    "moduleImports": 0,
+    "repoWrites": 0,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/next-a153-closure-readiness.json"
+  },
+  "stopState": "Readiness report only; no implementation/activation. Stop writing."
+}

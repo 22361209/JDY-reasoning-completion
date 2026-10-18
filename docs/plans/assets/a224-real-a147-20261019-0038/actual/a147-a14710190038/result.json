@@ -1,0 +1,79 @@
+{
+  "task": "A147",
+  "ordinal": 129,
+  "runId": "a14710190038",
+  "planSha256": "5294d931f58d8d779e4492765662b50785d6475a12a3b963d649f9a9b04c3c1b",
+  "execution": "ACTUAL_NATIVE_CODEX_NORMAL_UI",
+  "ok": false,
+  "businessPass": false,
+  "result": null,
+  "failure": {
+    "code": "AGENT_LOGIN_DOM_BINDING"
+  },
+  "manualClosed": true,
+  "manualCloseReceipt": {
+    "started": true,
+    "settled": true,
+    "clientsClosed": true,
+    "frontendClosed": true,
+    "drained": true,
+    "cancelled": false,
+    "errors": [],
+    "normalLogoutVerified": false,
+    "logoutAttempted": false,
+    "logoutPending": false,
+    "logoutFailureCode": null,
+    "pending": 0,
+    "httpOutcome": {
+      "unknown": false,
+      "pending": false,
+      "reserved": false,
+      "backupAttempts": 0,
+      "restoreAttempts": 0
+    }
+  },
+  "normalLogoutVerified": false,
+  "manualReceipts": [
+    {
+      "kind": "BROWSER_STARTED",
+      "headless": false
+    },
+    {
+      "kind": "CONTEXT_STARTED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-1",
+      "contextKind": "API"
+    },
+    {
+      "kind": "BROWSER_CLEANUP",
+      "resourcesRemaining": 0,
+      "errors": [],
+      "contextsStarted": 1,
+      "peakContexts": 1,
+      "manualLoginCount": 0,
+      "agentLoginCount": 0,
+      "agentLoginAttempts": 1,
+      "passwordAutomation": 1
+    }
+  ],
+  "sqlOutcomeUnknown": false,
+  "httpOutcomeUnknown": false,
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 0,
+    "restoreAttempts": 0
+  },
+  "cleanup": {
+    "clientsClosed": true,
+    "retainData": false,
+    "cleanupComplete": true,
+    "errors": []
+  },
+  "actual": true
+}

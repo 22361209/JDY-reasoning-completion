@@ -1,0 +1,20 @@
+{
+  "fullDiffCheckExit": 2,
+  "frozenOnlyWarnings": [
+    "docs/plans/assets/a224-real-a147-20261019-0038/evidence/provider-contract-attempt1.stdout.txt",
+    "tools/a224-real-a147/stage/frontend/dist/pdfjs/cmaps/LICENSE",
+    "tools/a224-real-a147/stage/frontend/dist/pdfjs/cmaps/LICENSE 2",
+    "tools/a224-real-a147/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION",
+    "tools/a224-real-a147/stage/frontend/dist/pdfjs/standard_fonts/LICENSE_LIBERATION 2",
+    "tools/a224-real-a147/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG",
+    "tools/a224-real-a147/stage/frontend/dist/pdfjs/wasm/LICENSE_OPENJPEG 2",
+    "tools/a224-real-a147/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS",
+    "tools/a224-real-a147/stage/frontend/dist/pdfjs/wasm/LICENSE_QCMS 2"
+  ],
+  "unchangedRuntimeSourcesAndRawFailureOutputPreserved": true,
+  "scopedDiffCheckExit": 0,
+  "scopeExclusions": [
+    ":(exclude)tools/a224-real-a147/stage/frontend/dist/pdfjs/**",
+    ":(exclude)docs/plans/assets/a224-real-a147-20261019-0038/evidence/provider-contract-attempt1.stdout.txt"
+  ]
+}

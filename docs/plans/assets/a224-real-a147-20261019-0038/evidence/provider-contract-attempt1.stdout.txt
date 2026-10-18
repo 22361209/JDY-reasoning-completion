@@ -1,0 +1,337 @@
+(node:47133) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ A147 uses the unchanged legacy caseScope tenantId algorithm (8.233583ms)
+✔ A147 rejects A151 current-tenant legacy human and altered identity scopes (10.001ms)
+✖ only the restore-phase backend with exact native owned database may acquire (1.049041ms)
+✖ A147 rejects initialize foreign restore bodies headers and getters before sending (0.739375ms)
+✖ one owned create dynamically authorizes only its restore and normal A147 logout (0.725708ms)
+✖ write reservation excludes concurrent create and restore operations (0.671958ms)
+✖ failed create transport or incomplete body blocks all later writes and survives close (0.866292ms)
+✖ foreign backup response identity never creates restore authority (1.361833ms)
+✖ failed restore remains unknown after successful owned create (0.678959ms)
+✖ native database ownership is checked before and after each write (0.700458ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 1
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.63825
+
+✖ failing tests:
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:158:1
+✖ A147 uses the unchanged legacy caseScope tenantId algorithm (8.233583ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:159:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:179:1
+✖ only the restore-phase backend with exact native owned database may acquire (1.049041ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:180:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:187:1
+✖ A147 rejects initialize foreign restore bodies headers and getters before sending (0.739375ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:188:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:197:1
+✖ one owned create dynamically authorizes only its restore and normal A147 logout (0.725708ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:198:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:211:1
+✖ write reservation excludes concurrent create and restore operations (0.671958ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:212:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:220:1
+✖ failed create transport or incomplete body blocks all later writes and survives close (0.866292ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:222:11)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:226:1
+✖ foreign backup response identity never creates restore authority (1.361833ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:227:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:231:1
+✖ failed restore remains unknown after successful owned create (0.678959ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:232:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-real-a147/tests/provider-contract.test.mjs:236:1
+✖ native database ownership is checked before and after each write (0.700458ms)
+  AssertionError [ERR_ASSERTION]: A147_EXACT_MANUAL_SCOPE
+  
+  {
+    backupName: null,
+    requestAllowlist: [
+      {
+        method: 'GET',
+        path: '/api/system/session'
+      },
+      {
+        method: 'POST',
+        path: '/api/system/account-sets/current/backups'
+      }
+    ],
+    task: 'A147',
+    tenantCode: 'A147-MIG-A14710190038',
+    tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889'
+  }
+  
+      at validateMigrationManualScope (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:28:9)
+      at Module.createA141ManualProvider (/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/stage/scripts/a141-manual-provider.mjs:37:14)
+      at harness (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:133:28)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147/tests/provider-contract.test.mjs:237:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    expected: { task: 'A147', tenantCode: 'A147-MIG-A14710190038', tenantId: '7a97f84c-2c37-4414-a286-e05879ae1889', backupName: null, requestAllowlist: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

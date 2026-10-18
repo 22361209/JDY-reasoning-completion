@@ -1,0 +1,28 @@
+{
+  "createdAt": "2026-10-18T16:47:28.674155+00:00",
+  "phase": "preflight",
+  "sourceFilesVerified": 6343,
+  "sourceFilesChanged": [],
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "containersBefore": {
+    "count": 8,
+    "preserved": true
+  },
+  "volumesBefore": {
+    "count": 11,
+    "preserved": true
+  },
+  "networksBefore": {
+    "count": 6,
+    "preserved": true
+  },
+  "fixedPortsFree": {
+    "54280": true,
+    "63280": true,
+    "18280": true,
+    "15280": true
+  },
+  "privateRunAbsent": true,
+  "pass": true
+}

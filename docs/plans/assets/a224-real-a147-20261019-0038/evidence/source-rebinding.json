@@ -1,0 +1,16 @@
+{
+  "oldProposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/migration147151/evidence/A147-PROPOSED-PLAN.json",
+    "sha256": "f66dec59b7754229e2dbcfcdcbb3594bcf31b77b83611e3f37504b012f61c3f6",
+    "pinsVerified": 532
+  },
+  "copiedStageFiles": 530,
+  "businessLeafSha256": "720c5c48a11eef1ecb5b678f2f99319209617ca4c4814b9b62291345a85163ed",
+  "acceptedBrowserRuntimeSha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+  "externalPinAuthority": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/proposal/A143-PROPOSAL.json",
+    "sha256": "603d6b9cac6825fc3ccde8709ffd567aa0e21a1627d853fb6d4ca2bee4e193d2",
+    "pinsVerified": 512
+  },
+  "legacyStageTestsCopiedForSourceProvenanceOnly": true
+}

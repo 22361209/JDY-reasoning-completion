@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: only four A147 scope lines differ; complete private-file and UI safety body is frozen
+ok 1 - only four A147 scope lines differ; complete private-file and UI safety body is frozen
+  ---
+  duration_ms: 2.975333
+  type: 'test'
+  ...
+# Subtest: authorized A147 restore-only plan uses the current run identity without resources
+ok 2 - authorized A147 restore-only plan uses the current run identity without resources
+  ---
+  duration_ms: 0.743125
+  type: 'test'
+  ...
+# Subtest: complete prior A141 plan, adjacent A151 plan and current-tenant mode are refused
+ok 3 - complete prior A141 plan, adjacent A151 plan and current-tenant mode are refused
+  ---
+  duration_ms: 0.265125
+  type: 'test'
+  ...
+# Subtest: A147 run directory is exact and cannot alias A141 or a different run
+ok 4 - A147 run directory is exact and cannot alias A141 or a different run
+  ---
+  duration_ms: 0.121667
+  type: 'test'
+  ...
+# Subtest: A147 owns exactly its migration database
+ok 5 - A147 owns exactly its migration database
+  ---
+  duration_ms: 0.145125
+  type: 'test'
+  ...
+# Subtest: A147 manual scope and tenant code stay bound to the selected run
+ok 6 - A147 manual scope and tenant code stay bound to the selected run
+  ---
+  duration_ms: 0.2135
+  type: 'test'
+  ...
+# Subtest: the original explicit Codex user grant and readiness remain required
+ok 7 - the original explicit Codex user grant and readiness remain required
+  ---
+  duration_ms: 0.191875
+  type: 'test'
+  ...
+# Subtest: one login budget and exact seed-admin credential binding remain required
+ok 8 - one login budget and exact seed-admin credential binding remain required
+  ---
+  duration_ms: 0.161292
+  type: 'test'
+  ...
+# Subtest: A147 identity reaches inherited private directory guard without reading any credential
+ok 9 - A147 identity reaches inherited private directory guard without reading any credential
+  ---
+  duration_ms: 0.882417
+  type: 'test'
+  ...
+# Subtest: A147 identity reaches inherited private file guard without reading any credential
+ok 10 - A147 identity reaches inherited private file guard without reading any credential
+  ---
+  duration_ms: 0.472917
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54.782834

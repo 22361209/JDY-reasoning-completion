@@ -1,0 +1,14 @@
+✔ A147 proposal fixes exact scope budgets Codex operator and both backend phases (1.763541ms)
+✔ builder and entry reject A151 while builder refuses another run identity (1.350041ms)
+✔ every external runtime pin and required new source is included in the proposal (3.243083ms)
+✔ proposal drift and removed external pin are refused before admission (600.884459ms)
+✔ old manualLogin or changed Codex authority and budgets cannot admit the plan (1064.843292ms)
+✔ pure admission is one-use and returns only the exact A147 Codex authority (586.889083ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2980.394209

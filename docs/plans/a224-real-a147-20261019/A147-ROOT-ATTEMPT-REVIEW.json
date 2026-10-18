@@ -1,0 +1,74 @@
+{
+  "schema": "A224_FAILED_ACTUAL_ATTEMPT_REVIEW_V1",
+  "task": "A147",
+  "ordinal": 129,
+  "reviewer": "root",
+  "accepted": false,
+  "wholeOrdinalAccepted": false,
+  "actualRuntimeExecuted": true,
+  "completedAt": "2026-10-18T16:55:38.747606+00:00",
+  "outcome": "LOGIN_DOM_BINDING_FAILED_BEFORE_SUBMIT",
+  "runId": "a14710190038",
+  "planSha256": "5294d931f58d8d779e4492765662b50785d6475a12a3b963d649f9a9b04c3c1b",
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/actual/a147-a14710190038/result.json",
+    "sha256": "5f725ef52c676e636143c7316d796943c71eebe312ac9667960d0dc88099cc5c",
+    "size": 1775
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/SOURCE-FREEZE.json",
+    "sha256": "d38c82687114b658c5d2cf1efe988bdfff93f494da0b56dfd6e95734752c4711",
+    "size": 199748
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/CODE-REVIEW.json",
+    "sha256": "16b4b4c80f3d6d4fbbf146e4f3452314804456cb9afb81c9c214d0f28c17cd02",
+    "size": 9970
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/ACTUAL-REVIEW.json",
+    "sha256": "ca0e28da4423da6db84124d9fae83ef0d4cbb4de56601fce9a8ea1497084e38b",
+    "size": 8155
+  },
+  "repositoryAndBaselineProtection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/postflight-protection.json",
+    "sha256": "4b65be7c33c0d1a09499b1b9ca79046524c81a8997a82e90ae0b3dcb1cc8058a",
+    "size": 604
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/proposal/A147-PROPOSAL.json",
+    "sha256": "275aa4849c69127174103ab203d5f62f4e39f741ab1edb1e277f4f3ae0397a65",
+    "size": 826758
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/A147-APPROVAL.json",
+    "sha256": "7be10c572e4d61045eae486e25fee1e183bea774ae07ffd6ed40f3dc61a826ad",
+    "size": 1911
+  },
+  "cleanupAccepted": true,
+  "cleanup": {
+    "clientsClosed": true,
+    "retainData": false,
+    "cleanupComplete": true,
+    "errors": []
+  },
+  "httpOutcome": {
+    "unknown": false,
+    "pending": false,
+    "reserved": false,
+    "backupAttempts": 0,
+    "restoreAttempts": 0
+  },
+  "successfulAgentLogins": 0,
+  "helperEntryAttempts": 1,
+  "actualHumanLogins": 0,
+  "normalLogoutReceipts": 0,
+  "businessResultProduced": false,
+  "openP1": 0,
+  "openP2": 1,
+  "blocker": "AGENT_LOGIN_DOM_BINDING; specific DOM check and cause not determined",
+  "sensitiveEvidenceBoundary": "Frozen path proves submit.click was not reached. Public evidence cannot locate which DOM check failed or prove whether password file read/fill had already occurred. No private credential or journal was read by reviewer/root.",
+  "nextStep": "Close this 1/1 real-attempt package, preserve all evidence, then independently diagnose and repair DOM readiness without weakening guards; environment confirmed absent before choosing a new run.",
+  "a153Eligible": false,
+  "a224Closed": false
+}

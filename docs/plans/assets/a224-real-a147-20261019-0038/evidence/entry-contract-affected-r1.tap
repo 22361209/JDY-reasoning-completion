@@ -1,0 +1,84 @@
+TAP version 13
+# (node:47901) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: production entry accepts only successful leaf/logout/strict close/known HTTP/cleanup and registers manual owner
+ok 1 - production entry accepts only successful leaf/logout/strict close/known HTTP/cleanup and registers manual owner
+  ---
+  duration_ms: 22.998708
+  type: 'test'
+  ...
+# Subtest: leaf ok=false cannot be accepted even when logout and physical cleanup succeed
+ok 2 - leaf ok=false cannot be accepted even when logout and physical cleanup succeed
+  ---
+  duration_ms: 13.42025
+  type: 'test'
+  ...
+# Subtest: physical closure without a normal logout proof cannot be accepted
+ok 3 - physical closure without a normal logout proof cannot be accepted
+  ---
+  duration_ms: 12.63775
+  type: 'test'
+  ...
+# Subtest: production entry retains data on close throws
+ok 4 - production entry retains data on close throws
+  ---
+  duration_ms: 11.974666
+  type: 'test'
+  ...
+# Subtest: production entry retains data on close.errors despite clientsClosed=true
+ok 5 - production entry retains data on close.errors despite clientsClosed=true
+  ---
+  duration_ms: 13.645792
+  type: 'test'
+  ...
+# Subtest: production entry retains data on sticky HTTP unknown after a passing leaf
+ok 6 - production entry retains data on sticky HTTP unknown after a passing leaf
+  ---
+  duration_ms: 18.111375
+  type: 'test'
+  ...
+# Subtest: production entry retains data on HTTP pending
+ok 7 - production entry retains data on HTTP pending
+  ---
+  duration_ms: 12.769084
+  type: 'test'
+  ...
+# Subtest: production entry retains data on HTTP reserved
+ok 8 - production entry retains data on HTTP reserved
+  ---
+  duration_ms: 12.742167
+  type: 'test'
+  ...
+# Subtest: production entry retains data on owner.sqlOutcomeUnknown
+ok 9 - production entry retains data on owner.sqlOutcomeUnknown
+  ---
+  duration_ms: 11.148833
+  type: 'test'
+  ...
+# Subtest: native cleanup throw produces public failure with unknown retention rather than claiming completed retention
+ok 10 - native cleanup throw produces public failure with unknown retention rather than claiming completed retention
+  ---
+  duration_ms: 12.106541
+  type: 'test'
+  ...
+# Subtest: failed production native preflight precedes private allocation, entropy, browser and native construction
+ok 11 - failed production native preflight precedes private allocation, entropy, browser and native construction
+  ---
+  duration_ms: 11.5235
+  type: 'test'
+  ...
+# Subtest: each strict close and cleanup predicate independently prevents acceptance
+ok 12 - each strict close and cleanup predicate independently prevents acceptance
+  ---
+  duration_ms: 95.979583
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 318.425167

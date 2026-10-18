@@ -1,0 +1,20 @@
+{
+  "kind": "A147_UNAPPROVED_PROPOSAL_BUILD",
+  "command": [
+    "/opt/homebrew/bin/node",
+    "tools/a224-real-a147/build-proposal.mjs",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/proposed"
+  ],
+  "at": "2026-10-18T16:48:22.483960+00:00",
+  "exitCode": 0,
+  "stdout": "{\"planSha256\":\"5294d931f58d8d779e4492765662b50785d6475a12a3b963d649f9a9b04c3c1b\",\"pins\":1045,\"approved\":false}\n",
+  "stderr": "",
+  "autoApproved": false,
+  "planSha256": "5294d931f58d8d779e4492765662b50785d6475a12a3b963d649f9a9b04c3c1b",
+  "inputPinCount": 1045,
+  "files": {
+    "A147-PROPOSAL.json": "275aa4849c69127174103ab203d5f62f4e39f741ab1edb1e277f4f3ae0397a65",
+    "A147-NOT-APPROVED.json": "4c4cabc83d25f4b2c69780442414cbbc22c319fc875aa1ce2bcc22456de8f39b"
+  },
+  "outputDirectory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/evidence/proposed"
+}

@@ -1,0 +1,20 @@
+(node:47220) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A147 uses the unchanged legacy caseScope tenantId algorithm (10.330541ms)
+✔ A147 rejects A151 current-tenant legacy human and altered identity scopes (10.860125ms)
+✔ only the restore-phase backend with exact native owned database may acquire (3.321875ms)
+✔ A147 rejects initialize foreign restore bodies headers and getters before sending (2.623375ms)
+✔ one owned create dynamically authorizes only its restore and normal A147 logout (2.23625ms)
+✔ write reservation excludes concurrent create and restore operations (1.664ms)
+✔ failed create transport or incomplete body blocks all later writes and survives close (4.295458ms)
+✔ foreign backup response identity never creates restore authority (1.951917ms)
+✔ failed restore remains unknown after successful owned create (1.860625ms)
+✔ native database ownership is checked before and after each write (3.49275ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.297958
