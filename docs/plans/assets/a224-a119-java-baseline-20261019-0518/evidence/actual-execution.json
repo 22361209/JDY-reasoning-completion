@@ -1,0 +1,55 @@
+{
+  "startedAt": "2026-10-18T21:29:10.800435+00:00",
+  "finishedAt": "2026-10-18T21:29:14.091535+00:00",
+  "elapsedSeconds": 3.2910238751210272,
+  "exitCode": 1,
+  "runId": "869ed1a2aa8e460c806f87f20d931f91",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/SOURCE-FREEZE.json",
+    "sha256": "4b0993f24b548b9f2c19f18d6ce1fe9d285a6f0c060be79e21482edaebba328c",
+    "bytes": 562244
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/PROPOSAL.json",
+    "sha256": "0f7bc1a29edf6c55cb325b6deb5e67162b96272acb676219bb81d32abddddfe6",
+    "bytes": 3542
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/APPROVAL.json",
+    "sha256": "9aaabc74545db0144b7a997eb8fe0794bf7cb99f1a8ec74ffae3c918de901b2f",
+    "bytes": 3685
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/CODE-REVIEW.json",
+    "sha256": "a589f8117d67fd83c5f51846c0ced7756c4b09a9413d002df77a826b191d95f3",
+    "bytes": 3530
+  },
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/execute-once.py",
+    "sha256": "0f69e549fcfbcb90ac209d4bc62efdb8798c5b9b1958579f37948c43f988c4be",
+    "bytes": 6576
+  },
+  "stdioMetadataOnly": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/.private-actual-stdio/stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/.private-actual-stdio/stderr",
+      "sha256": "a563a0ddf12cc76620fbf40f05cac75d065d19f12b796880759867d37dac4ea9",
+      "bytes": 119
+    }
+  ],
+  "stdioContentReadByModel": false,
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "automaticRetry": false,
+  "childWaitCompleted": true,
+  "startReceiptComplete": true,
+  "cleanupAttempted": false,
+  "cancelled": false,
+  "signals": [],
+  "signalReceiptsComplete": true,
+  "signalForwardingComplete": true
+}

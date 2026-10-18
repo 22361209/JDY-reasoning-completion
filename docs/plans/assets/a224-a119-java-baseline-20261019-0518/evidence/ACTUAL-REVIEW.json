@@ -1,0 +1,44 @@
+{
+  "reviewer": "/root/a141_operator_review",
+  "recordedBy": "root",
+  "createdAt": "2026-10-18T21:33:08.883168+00:00",
+  "checkpointAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "openP1": 0,
+  "openP2": 1,
+  "findings": [
+    "Trusted projection identifies RETAINED_DB_UNEXPECTEDFUNCTIONS: functionCount4/unexpectedFunctions4/securityObjectMismatchCount2; exact actual field mismatch remains unlocated. OID JSON source-type defect does not prove actual catalog acceptance.",
+    "No initialization, replacement backend, browser, login, original business or cleanup entered.",
+    "This run SQL unknown/pending false does not alter prior run unknown; retainRequired remains true."
+  ],
+  "bindings": {
+    "failure": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/actual/a119-ui-869ed1a2aa8e460c806f87f20d931f91/failure.json",
+      "sha256": "84dfa6936a0ca99064331c11a4c1ede83f4206726f08865f79a28a0265c49a61",
+      "bytes": 2563
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/actual-execution.json",
+      "sha256": "2d75a9eaca0ce9ee5dcc789dafa7924582a509a2ea0f268f1953a654844f2d34",
+      "bytes": 2253
+    },
+    "postflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/postflight-protection.json",
+      "sha256": "d82af73c87e92395b72221f7fd8efd82415de13277d8885e0ac31fec3e7b8118",
+      "bytes": 3887
+    },
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/SOURCE-FREEZE.json",
+      "sha256": "4b0993f24b548b9f2c19f18d6ce1fe9d285a6f0c060be79e21482edaebba328c",
+      "bytes": 562244
+    }
+  },
+  "reviewerNativeOperations": 0,
+  "reviewerPrivateContentRead": false,
+  "limits": [
+    "Positive/negative authentication guards returning is control-flow inference, not a complete takeover receipt.",
+    "Postflight inventory preservation is not resource cleanup acceptance."
+  ]
+}

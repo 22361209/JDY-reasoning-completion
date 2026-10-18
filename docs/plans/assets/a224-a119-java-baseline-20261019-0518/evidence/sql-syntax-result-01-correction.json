@@ -1,0 +1,20 @@
+{
+  "status": "TEST_SUMMARY_ACCEPTED_COLLECTOR_FORMAT_CORRECTED",
+  "counts": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "testsReportedPassed": true,
+  "nodeExitCode": null,
+  "nodeExitCodeSeparatelyCaptured": false,
+  "collectorCommandExitCode": 1,
+  "collectorFailure": "Initial collector assumed TAP # pass syntax, but Node automatic reporter emitted unicode summary. The tests themselves reported 2 passed, 0 failed. Initial collector receipt preserved.",
+  "testReruns": 0,
+  "rawSummarySha256": "bccd70a616eb162edfba87f9a9073f7149ec4118b0f93a97e27f3b26c00dde53",
+  "stderrBytes": 0,
+  "originalCollectorReceiptSha256": "f8fbdb3176f2bc1fa928439b9a5958942d510685e5ef4a5f64afe29fc608732f",
+  "actualSqlExecuted": false
+}

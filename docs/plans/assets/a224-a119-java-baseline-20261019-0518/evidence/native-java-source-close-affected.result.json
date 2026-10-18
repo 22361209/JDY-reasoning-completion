@@ -1,0 +1,15 @@
+{
+  "exitCode": 0,
+  "seconds": 0.427,
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=^real PBKDF2|^source pin|^source close",
+    "tools/a224-a119-java-baseline/tests/native-java-baseline-contract.test.mjs"
+  ],
+  "scope": "2 affected plus 1 new source-close contract",
+  "legacySuitesRun": 0,
+  "actualResources": 0
+}

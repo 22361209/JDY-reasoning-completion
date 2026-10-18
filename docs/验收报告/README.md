@@ -1,6 +1,6 @@
 ---
-reportCount: 326
-reportFileListSha256: a76ff946083e25759bfc402fdb4d74572063fa616cf6dbc3b6492672d671c617
+reportCount: 327
+reportFileListSha256: a5a64f362f350e1e89a6aaae6cc7541e913b8fcb95939da6b446891921c808bb
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: a76ff946083e25759bfc402fdb4d74572063fa616cf6dbc3b6492672d6
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A119 Java迁移基线检查点](验收报告-A224-A119Java迁移基线检查点-20261019.md)：完整迁移基线仍被目录descriptor拒绝、OID JSON表示待纠正。
 
 - [A224 A119数据库校验诊断检查点](验收报告-A224-A119数据库校验诊断检查点-20261019.md)：安全诊断定位函数集合不匹配、V124基线待纠正。
 

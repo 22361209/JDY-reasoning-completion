@@ -1,0 +1,90 @@
+{
+  "status": "FAILED_OR_RETAINED",
+  "code": "A119_ENTRY_OPERATION_FAILED",
+  "phase": "VERIFY_RETAINED_SUBSTRATE",
+  "retainedFailure": {
+    "code": "RETAINED_DB_CONTRACT_REJECTED",
+    "phase": "DB_CONTRACT",
+    "round": "PREPARE",
+    "sqlProbes": [
+      {
+        "round": "PREPARE",
+        "probeLabel": "METADATA_BEFORE",
+        "sequence": 1,
+        "statementSha256": "feb27a3fc2598f8b6ca7f87f75e6f18dd4ffa3c53432cd503030cd18d581f5a5",
+        "commandDispatched": true,
+        "closed": true,
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "stdoutBytes": 669,
+        "stderrBytes": 0,
+        "jsonParseReached": true,
+        "jsonParseSucceeded": true,
+        "category": "SUCCESS",
+        "sqlStateUnrecognized": false,
+        "sqlStates": []
+      }
+    ],
+    "dbContract": {
+      "contractVersion": 1,
+      "code": "RETAINED_DB_UNEXPECTEDFUNCTIONS",
+      "stage": "BUILD_DATA_PROBE",
+      "metadata": {
+        "available": true,
+        "shapeValid": true,
+        "unknownKeyCount": 0,
+        "missingFields": [],
+        "invalidFields": [],
+        "counts": {
+          "contractVersion": 1,
+          "foreignClients": 0,
+          "preparedTransactions": 0,
+          "publicSchemaCount": 1,
+          "unexpectedSchemas": 0,
+          "temporaryObjects": 0,
+          "plpgsqlExtensionCount": 1,
+          "extensionCount": 2,
+          "unexpectedExtensions": 0,
+          "cryptoExtensionCount": 1,
+          "tableCount": 105,
+          "missingTables": 0,
+          "unexpectedTables": 0,
+          "unsafeTables": 0,
+          "sequenceCount": 7,
+          "unexpectedSequences": 0,
+          "functionCount": 4,
+          "unexpectedFunctions": 4,
+          "securityObjectMismatchCount": 2,
+          "unexpectedTypes": 0,
+          "otherObjects": 0,
+          "applicationObjectCount": 700
+        },
+        "booleans": {
+          "databaseMatches": true,
+          "roleMatches": true,
+          "readOnly": true,
+          "flywayPresent": true
+        },
+        "fingerprintValid": true
+      }
+    },
+    "seedCredential": null
+  },
+  "runId": "869ed1a2aa8e460c806f87f20d931f91",
+  "nativeEntered": false,
+  "initializationReturned": false,
+  "cancelled": false,
+  "sharedOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": false,
+    "receiptUnknown": false,
+    "retainRequired": true
+  },
+  "oldFailurePreserved": true,
+  "oldPrivateFilesRetained": true,
+  "originalWholeAccepted": false
+}

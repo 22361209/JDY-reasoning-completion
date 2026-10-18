@@ -1,0 +1,153 @@
+{
+  "checks": [
+    {
+      "relative": "EXTERNAL-INPUTS.json",
+      "priorSha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "currentSha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/control/classes/FenceControl.class",
+      "priorSha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "currentSha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "priorSha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "currentSha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a119-late-read.mjs",
+      "priorSha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "currentSha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "priorSha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "currentSha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "priorSha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "currentSha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/a119-native-owner.mjs",
+      "priorSha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "currentSha256": "7839a2e190a2e3b10f4200e40df5eb5a8c27a51b6ca764de2629489dcf4c663e",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/a119-owned-old-order.mjs",
+      "priorSha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "currentSha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/a119-private-redis-proof.mjs",
+      "priorSha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "currentSha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/a136-native-http.mjs",
+      "priorSha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "currentSha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/assembled-entry.mjs",
+      "priorSha256": "5be1790e49babeda827f8732b4425282d62654fbe9e226abeb38a7b8c44f31a6",
+      "currentSha256": "7b718a6d8c8bdf7e1c6cfeaa357035723df0da0aacc56d7d354b1d47e788a971",
+      "identical": false,
+      "onlyNewRunOrOutputPath": true
+    },
+    {
+      "relative": "stage/scripts/assembly-substrate-ready.mjs",
+      "priorSha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "currentSha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "priorSha256": "85d8b5ac2d541d9c12d55c65a824653e29f75199526babd3bd9b80e539079fb2",
+      "currentSha256": "1178dd5a943e4bcbcea08ed87331574ef5197957a49bfab2edee5a93dbbaa3d0",
+      "identical": false,
+      "onlyNewRunOrOutputPath": true
+    },
+    {
+      "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+      "priorSha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+      "currentSha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/helpers/login-dom-contract.mjs",
+      "priorSha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "currentSha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/helpers/manual-browser-runtime.mjs",
+      "priorSha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "currentSha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/helpers/owned-frontend.mjs",
+      "priorSha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "currentSha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/local-runtime.mjs",
+      "priorSha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "currentSha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "stage/scripts/required-properties.mjs",
+      "priorSha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "currentSha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "identical": true,
+      "onlyNewRunOrOutputPath": false
+    },
+    {
+      "relative": "execute-once.py",
+      "priorSha256": "0fa616a27fa930c13d8c67471bd8eb0431a108387c5a4caa00dca412adbab22e",
+      "currentSha256": "0f69e549fcfbcb90ac209d4bc62efdb8798c5b9b1958579f37948c43f988c4be",
+      "identical": false,
+      "onlyNewRunOrOutputPath": true
+    },
+    {
+      "relative": "verify-protection.py",
+      "priorSha256": "e30a2deeb0e8e958fbab01303fec3d04e5d436889772623e9de3ee64373b5c66",
+      "currentSha256": "303a66cd7baf916a84482268ad750fb812b3dec8614383af9119b2549b4c8c94",
+      "identical": false,
+      "onlyNewRunOrOutputPath": true
+    }
+  ],
+  "count": 21,
+  "inheritedTestsRerun": 0
+}

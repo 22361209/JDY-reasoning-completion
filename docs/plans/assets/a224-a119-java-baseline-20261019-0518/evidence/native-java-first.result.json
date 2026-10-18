@@ -1,0 +1,14 @@
+{
+  "exitCode": 0,
+  "seconds": 1.837,
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-a119-java-baseline/tests/native-java-baseline-contract.test.mjs"
+  ],
+  "fakeOnly": true,
+  "actualResources": 0,
+  "actualCredentialReads": 0,
+  "legacySuitesRun": 0
+}

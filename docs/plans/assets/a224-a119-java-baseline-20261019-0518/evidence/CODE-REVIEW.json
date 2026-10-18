@@ -1,0 +1,68 @@
+{
+  "reviewer": "/root/a141_operator_review",
+  "recordedBy": "root",
+  "createdAt": "2026-10-18T21:29:10.774837+00:00",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "distinctNewContracts": 23,
+  "gateBreakdown": {
+    "db": 8,
+    "native": 13,
+    "sqlParser": 2
+  },
+  "affectedContractRechecks": 2,
+  "realBusinessAccepted": false,
+  "wholeItemAccepted": false,
+  "resourceCleanupAccepted": false,
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/SOURCE-FREEZE.json",
+      "sha256": "4b0993f24b548b9f2c19f18d6ce1fe9d285a6f0c060be79e21482edaebba328c",
+      "bytes": 562244
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/execute-once.py",
+      "sha256": "0f69e549fcfbcb90ac209d4bc62efdb8798c5b9b1958579f37948c43f988c4be",
+      "bytes": 6576
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/RUNTIME-PINS.json",
+      "sha256": "3e97239e2adaaf740e25a79a76dc233b9fc44c6b236933def2f9fdfc98203d8e",
+      "bytes": 11019
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/PROPOSAL.json",
+      "sha256": "0f7bc1a29edf6c55cb325b6deb5e67162b96272acb676219bb81d32abddddfe6",
+      "bytes": 3542
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/APPROVAL.json",
+      "sha256": "9aaabc74545db0144b7a997eb8fe0794bf7cb99f1a8ec74ffae3c918de901b2f",
+      "bytes": 3685
+    },
+    "preflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/preflight-protection.json",
+      "sha256": "45cabac842bf76068bac9b12fc4336a99443afe2e13cd1a6dcaee8ccbf4c178d",
+      "bytes": 3885
+    }
+  },
+  "checks": [
+    "129 exact migration rows including V124 JDBC checksum/type/script/rank",
+    "Four exact function signatures plus V124 exact body/owner/security/config, trigger/check/notnull",
+    "Only three sys_user seed versions changed to1; other seed, no-business, sessions remain strict",
+    "Credential rows and complete data are from the same read-only SELECT snapshot",
+    "Real PBKDF2 600000 SHA256 salt16/key32; safe counts only after verification",
+    "Private WeakMap UUID/username/encoded credential binding rejects salt/identity drift",
+    "Raw credential rows stripped before pure validator and excluded from public fingerprint/sort/snapshot",
+    "Original private/resource/auth/SQL/archive guards unchanged; failure retains and never clears old unknown"
+  ],
+  "evidencePolicy": "26 own +2 auxiliary + proposal/approval independently hash/realpath/size verified;1210 external and6343 original files root preflight verified. DB8 and native13 distinct contracts pass;2 SQL parser checks reported pass and both parser subprocesses exit0. Node total exit code not separately captured; original collector failure and correction preserved; no repeat required by reviewer.",
+  "reviewerActualOperations": 0,
+  "reviewerPrivateContentRead": false,
+  "limits": [
+    "Actual catalog deparse, credentials and business/cleanup still require live execution.",
+    "SQL parser Node total exit code not independently captured; both parser child exit codes and complete AST recorded.",
+    "No old failed or unknown result is reclassified."
+  ]
+}

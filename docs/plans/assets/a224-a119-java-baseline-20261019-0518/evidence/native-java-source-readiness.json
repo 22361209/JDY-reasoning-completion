@@ -1,0 +1,11 @@
+{
+  "kind": "FIXED_V20_SOURCE_PARSER_READINESS",
+  "sourceSha256": "c5c59351c223e7c3fe67e1c44db3369db0a85e9f8641581d5c390f3381d6841f",
+  "verifierSha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+  "matchedUsernameCount": 3,
+  "expectedUsernameCount": 3,
+  "totalUsernameCount": 3,
+  "ready": true,
+  "databaseAccessed": false,
+  "privateBuffersCleared": true
+}

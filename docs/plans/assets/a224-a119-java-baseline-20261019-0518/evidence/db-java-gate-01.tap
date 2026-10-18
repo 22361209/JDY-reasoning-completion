@@ -1,0 +1,16 @@
+✔ complete manifest binds all 128 actual SQL resources and the pinned V124 class without Java execution (59.582792ms)
+✔ exact history projection rejects omitted, extra, duplicate, failed and wrong V124 type/checksum/script/description/rank (2.787125ms)
+✔ all four function identities use exact descriptors, and every signature/security property mutation rejects in the synthetic projection (3.53875ms)
+✔ V124 body, enabled BEFORE ROW trigger, validated check and non-null varchar attributes are fixed catalog predicates (0.468208ms)
+✔ only sys_user seed version changes; all other 21 seeded table expectations, inventory and 83 zero-business tables remain exact (3.13375ms)
+✔ single snapshot credential rows are username-limited, private transport is rejected by pure validator and no credential-derived public fingerprint remains (0.349083ms)
+✔ real-verifier count contract is 0/3/3 and missing, forged shape or inconsistent counts cannot pass (1.12675ms)
+✔ empty and full seed-only states remain valid, catalog drift and hostile diagnostic input remain fail closed (0.372875ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.648375

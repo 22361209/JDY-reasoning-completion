@@ -1,0 +1,8 @@
+{
+  "tests": 2,
+  "pass_": false,
+  "actualSqlExecuted": false,
+  "parserVersion": 160001,
+  "stdoutSha256": "bccd70a616eb162edfba87f9a9073f7149ec4118b0f93a97e27f3b26c00dde53",
+  "stderrBytes": 0
+}

@@ -1,0 +1,22 @@
+(node:15477) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real PBKDF2 verifies three source-bound seeds and exports only fixed counts plus opaque capability (141.7075ms)
+✔ wrong password and format-valid wrong derived key are rejected by cryptographic comparison (140.524333ms)
+✔ username swaps, missing or duplicate identities and unknown users cannot become verified seeds (48.132042ms)
+✔ noop, disabled, null and uppercase encodings are refused before source or PBKDF2 access (0.904208ms)
+✔ source pin, canonical path, symlink and stable file identity are required (2.259833ms)
+✔ same password re-salted and exchanged UUID bindings are rejected across verified capabilities (466.464208ms)
+✔ row getters and arbitrary error fields are never read or publicly projected (1.533083ms)
+✔ native uses one complete snapshot per round, strips credentials before real validator and keeps exactly six SQL probes (293.431291ms)
+✔ native bridges verified credential drift safely before metadata-after or any backend operation (337.739917ms)
+✔ native checks cancellation and sticky unsafe outcomes after private verification and before validator acceptance (150.65575ms)
+✔ native data getters cannot reach verifier or leak through a forged failure (4.619417ms)
+✔ inherited private reads, resource/auth/SQL guards, preparation, consumption and exact backend removal remain byte-identical (0.915875ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1774.217042

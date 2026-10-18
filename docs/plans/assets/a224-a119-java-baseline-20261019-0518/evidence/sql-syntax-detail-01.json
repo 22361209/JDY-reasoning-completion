@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "scope": "new complete Java migration probes; offline grammar/AST only, no SQL or DB execution",
+  "sourceSha256": "c54b2da1e5d841773898ee9fe72bace2cdaaca33f04d1899e9274b85f2243a5d",
+  "parserBinary": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-sql-probe-20261019-0421/parser-runtime/sql-parser",
+  "parserBinarySha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+  "probes": [
+    {
+      "label": "JAVA_BASELINE_METADATA",
+      "inputSha256": "feb27a3fc2598f8b6ca7f87f75e6f18dd4ffa3c53432cd503030cd18d581f5a5",
+      "inputBytes": 14479,
+      "exitCode": 0,
+      "postgresVersion": 160001,
+      "accepted": true,
+      "statementKinds": [
+        "TransactionStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "SelectStmt",
+        "TransactionStmt"
+      ],
+      "readOnlyTransaction": true,
+      "repeatableRead": true,
+      "localSettings": {
+        "search_path": "pg_catalog",
+        "statement_timeout": "15s",
+        "lock_timeout": "5s"
+      },
+      "selectNodes": 61,
+      "cteNodes": 11,
+      "functionNames": [
+        "count",
+        "current_database",
+        "current_setting",
+        "jsonb_agg",
+        "jsonb_build_array",
+        "jsonb_build_object",
+        "md5",
+        "pg_catalog.pg_backend_pid",
+        "pg_catalog.pg_get_constraintdef",
+        "pg_catalog.pg_get_expr",
+        "to_jsonb"
+      ],
+      "nestedWrites": false
+    },
+    {
+      "label": "JAVA_BASELINE_COMPLETE",
+      "inputSha256": "b7c309ba85a0fd6a61b0aca44b94a6973d0f1d29032415b2ae8fe63bc4225ee3",
+      "inputBytes": 101443,
+      "exitCode": 0,
+      "postgresVersion": 160001,
+      "accepted": true,
+      "statementKinds": [
+        "TransactionStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "VariableSetStmt",
+        "SelectStmt",
+        "TransactionStmt"
+      ],
+      "readOnlyTransaction": true,
+      "repeatableRead": true,
+      "localSettings": {
+        "search_path": "pg_catalog",
+        "statement_timeout": "15s",
+        "lock_timeout": "5s"
+      },
+      "selectNodes": 194,
+      "cteNodes": 78,
+      "functionNames": [
+        "count",
+        "current_database",
+        "current_setting",
+        "jsonb_agg",
+        "jsonb_array_elements",
+        "jsonb_build_array",
+        "jsonb_build_object",
+        "md5",
+        "pg_catalog.pg_backend_pid",
+        "pg_catalog.pg_get_constraintdef",
+        "pg_catalog.pg_get_expr",
+        "sum",
+        "to_jsonb"
+      ],
+      "nestedWrites": false
+    }
+  ]
+}

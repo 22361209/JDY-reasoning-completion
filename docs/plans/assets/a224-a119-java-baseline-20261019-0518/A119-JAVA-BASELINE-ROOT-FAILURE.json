@@ -1,0 +1,97 @@
+{
+  "schema": "A224_REAL_RUNTIME_FAILED_RETAINED_V1",
+  "ordinal": 105,
+  "task": "A119_UI",
+  "reviewer": "root",
+  "accepted": false,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "outcome": "METADATA_DESCRIPTOR_SET_MISMATCH_RESOURCES_UNCHANGED",
+  "businessAccepted": false,
+  "originalBusinessExecuted": false,
+  "actualAgentLogins": 0,
+  "actualHumanLogins": 0,
+  "nativeCleanupAttempted": false,
+  "resourceCleanupAccepted": false,
+  "runId": "869ed1a2aa8e460c806f87f20d931f91",
+  "completedAt": "2026-10-18T21:33:08.883168+00:00",
+  "baseCommit": "ad210263a2e2b69f3d4dac98418abff618e1861c",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/SOURCE-FREEZE.json",
+    "sha256": "4b0993f24b548b9f2c19f18d6ce1fe9d285a6f0c060be79e21482edaebba328c",
+    "bytes": 562244
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/PROPOSAL.json",
+    "sha256": "0f7bc1a29edf6c55cb325b6deb5e67162b96272acb676219bb81d32abddddfe6",
+    "bytes": 3542
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/APPROVAL.json",
+    "sha256": "9aaabc74545db0144b7a997eb8fe0794bf7cb99f1a8ec74ffae3c918de901b2f",
+    "bytes": 3685
+  },
+  "actualExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/actual-execution.json",
+    "sha256": "2d75a9eaca0ce9ee5dcc789dafa7924582a509a2ea0f268f1953a654844f2d34",
+    "bytes": 2253
+  },
+  "rawFailure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/actual/a119-ui-869ed1a2aa8e460c806f87f20d931f91/failure.json",
+    "sha256": "84dfa6936a0ca99064331c11a4c1ede83f4206726f08865f79a28a0265c49a61",
+    "bytes": 2563
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/postflight-protection.json",
+    "sha256": "d82af73c87e92395b72221f7fd8efd82415de13277d8885e0ac31fec3e7b8118",
+    "bytes": 3887
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/CODE-REVIEW.json",
+    "sha256": "a589f8117d67fd83c5f51846c0ced7756c4b09a9413d002df77a826b191d95f3",
+    "bytes": 3530
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/ACTUAL-REVIEW.json",
+    "sha256": "414e4f4029890d50aa9760ddbf39d6bf302d0fa6fd9124caa490235ce20ee9cb",
+    "bytes": 2148
+  },
+  "actualRunCount": 1,
+  "automaticRetry": false,
+  "fullRuns": 0,
+  "originalBusinessSourcesModified": false,
+  "retainedResources": {
+    "containers": 3,
+    "volumes": 2,
+    "nonInternalNetworks": 1
+  },
+  "newBaseResourcesCreated": 0,
+  "newPrivateRunCreated": false,
+  "newClaimConsumed": true,
+  "oldFailurePreserved": true,
+  "privateFailureArtifactsRetained": true,
+  "privateCredentialFilesRemoved": false,
+  "rawPrivateContentExported": false,
+  "a153EligibleReceipt": false,
+  "a224Closed": false,
+  "distinctTargetedContracts": 23,
+  "newContracts": 23,
+  "affectedInheritedContracts": 2,
+  "limits": [
+    "PG16 grammar/AST and real first query succeed; full descriptor set does not match and complete retained DB state is not accepted.",
+    "Only metadata query ran; complete seed query and postmetadata verification did not run.",
+    "No login/business/cleanup occurred. Old unknown remains unchanged.",
+    "The corrected 129-migration and PBKDF2 baseline has not reached live complete-seed validation. Native PostgreSQL OID JSON representation must be verified against descriptor expectations."
+  ],
+  "sourceBaselineReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/next-pg16-oid-json-readiness.json",
+    "sha256": "208086848896b3962ce11e26ce1bf3a147d88b452e1b6b8d6c2fdca96f6f55a7",
+    "bytes": 10733
+  },
+  "sqlParserCollectorCorrection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/sql-syntax-result-01-correction.json",
+    "sha256": "c2768cf752c6173a5858835c408bafb611a0b1b3d1f0049476784a4c33362d2e",
+    "bytes": 772
+  },
+  "sqlParserNodeExitCodeSeparatelyCaptured": false
+}

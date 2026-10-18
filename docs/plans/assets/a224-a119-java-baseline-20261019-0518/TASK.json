@@ -1,0 +1,17 @@
+{
+  "task": "A119_JAVA_MIGRATION_BASELINE",
+  "ordinal": 105,
+  "startedAt": "2026-10-18T21:14:57.524489+00:00",
+  "baseCommit": "ad210263a2e2b69f3d4dac98418abff618e1861c",
+  "runId": "869ed1a2aa8e460c806f87f20d931f91",
+  "resourceOwnerRunId": "02a626b321de4470bc8be14029a14be3",
+  "priorFailedRunId": "d153b44a087f43ae99fce6b434a37607",
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxFullRuns": 0,
+  "plannedRealRuns": 1,
+  "maxConcurrentChildren": 3,
+  "goalCumulativeAtActivation": 7970654,
+  "continuationAuthorization": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/CONTINUATION-AUTHORIZATION.json"
+}

@@ -1,0 +1,91 @@
+{
+  "task": "A119_JAVA_MIGRATION_BASELINE",
+  "runId": "869ed1a2aa8e460c806f87f20d931f91",
+  "status": "OFFLINE_NATIVE_DELIVERED_WAITING_INDEPENDENT_REVIEW",
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/stage/scripts/retained-substrate.mjs",
+      "sha256": "2b883e6a5615c385a3b1efb219ef9792d464be9a9de80d4f1499551268174bec",
+      "bytes": 35847
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/stage/scripts/seed-credential-verifier.mjs",
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "bytes": 6342
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/tests/native-java-baseline-contract.test.mjs",
+      "sha256": "87aed3cafc8cddad5b7aa93d137b6a1c8f7599d10195940ef0ef15282bc880ec",
+      "bytes": 15498
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/stage/scripts/retained-db-contract.mjs",
+      "sha256": "c54b2da1e5d841773898ee9fe72bace2cdaaca33f04d1899e9274b85f2243a5d",
+      "bytes": 87903
+    }
+  ],
+  "tests": {
+    "first": {
+      "passed": 12,
+      "failed": 0,
+      "result": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/native-java-first.result.json"
+    },
+    "sourceCloseAffected": {
+      "passed": 3,
+      "failed": 0,
+      "affectedExisting": 2,
+      "new": 1,
+      "result": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/native-java-source-close-affected.result.json"
+    },
+    "uniqueNewContracts": 13,
+    "oldSuitesRun": 0,
+    "realResourcesRun": 0
+  },
+  "interfaces": {
+    "verifySeedCredentials": "verifySeedCredentials(rows,{fsIO}) -> {capability,counts}; PBKDF2 SHA256 / 600000 / salt16 / key32 / empty pepper; constant-time key comparison",
+    "assertSameSeedCredentials": "assertSameSeedCredentials(previous,current); exact private UUID/username/encoded credential binding including salt",
+    "projectSeedCredentialFailure": "null or {code: fixed RETAINED_SEED_*}; WeakMap identity only",
+    "projectRetainedFailure": "adds seedCredential:null|{code}; top-level trusted rejection RETAINED_SEED_CREDENTIAL_REJECTED",
+    "sqlScope": "3 probes per complete PREPARE/CONSUME round, 6 total; credentialRows only in COMPLETE_SEED; removed before pure validator",
+    "publicCounts": {
+      "seedCredentialMismatchCount": 0,
+      "seedCredentialFormatValidCount": 3,
+      "seedCredentialVerifiedCount": 3
+    }
+  },
+  "sourceBinding": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V20__local_login_users.sql",
+    "sha256": "c5c59351c223e7c3fe67e1c44db3369db0a85e9f8641581d5c390f3381d6841f",
+    "pinnedSourceValidatedPrivately": true,
+    "sourceContentsNotCopied": true,
+    "seedIdentityRule": "fixed admin/finance/warehouse with three canonical unique UUIDs; source has no fixed UUID; exact private binding across rounds"
+  },
+  "inheritedByteIdentity": [
+    {
+      "start": "async function directory(",
+      "end": "const PROBE_LABELS=",
+      "byteIdentical": true,
+      "bytes": 12132,
+      "sha256": "7f44329eff69900f52d01bb3b5214fb149034bcbbe2f37d746deaecd1d709503"
+    },
+    {
+      "start": "async function sql(",
+      "end": "function dbContract(",
+      "byteIdentical": true,
+      "bytes": 2873,
+      "sha256": "75ac163f0824eb7146c2839dadb1e4c4a4cd7270c19be61bd040f5e530c9dc87"
+    },
+    {
+      "start": "async function redisEmpty(",
+      "end": null,
+      "byteIdentical": true,
+      "bytes": 8395,
+      "sha256": "d157f5bbc4703a0585742eb8862c48ae694b5beea0d0ebe6505b4842d9ccdcda"
+    }
+  ],
+  "privateMaterialInPublicSnapshot": false,
+  "privateCredentialDigestsInPublicSnapshot": false,
+  "realPrivateDirectoryReads": 0,
+  "sourceCloseChange": "Close the source FD before returning parsed private password buffers; failed close rejects and wipes buffers; targeted affected rerun only",
+  "stoppedWriting": true
+}
