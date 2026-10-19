@@ -1,0 +1,120 @@
+{
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "stage": 2,
+  "component": "late-response-gate",
+  "status": "TARGETED_FAKE_STREAM_CONTRACT_PASSED",
+  "productionTestsAndEvidenceStopped": true,
+  "realServicesStarted": 0,
+  "realHttpRequests": 0,
+  "realBrowserRequests": 0,
+  "actualPrivateDataOrCredentialAccess": false,
+  "productionRuntimeEnabled": false,
+  "exports": {
+    "createA119LateResponseGate": "({frontendOrigin,apiOrigin,signal,httpIO}) -> {open,handles,handle,close,drained,state}",
+    "projectA119LateResponseGateFailure": "WeakMap-owned errors -> fresh fixed {code}; unrelated errors -> null"
+  },
+  "api": {
+    "open": "single use open({expectedBillNumbers:[oneBill]}) -> {bindRequest,ready,release,close,drained,state}",
+    "bindRequest": "single GET exact frontend origin/path /api/lists/sales-order-form-list with exactly one view=header; returns absolute URL with random one-use __a119_hold suffix",
+    "ready": "complete upstream status200 plus valid bounded JSON rows exactly one matching owned bill; returns only {status:200,rows:[{billNo:expected}]}",
+    "handles": "detects presence of __a119_hold even when nonce unknown; caller must dispatch every controlled request to handle and must not fall back to normal proxy",
+    "handle": "({req,res,url,target,headers,track:{upstream,response,socket}}); track callbacks object=>object; returns lifecycle Promise through release/real closure or rejects",
+    "release": "single use after ready; naturally cancelled client gets no response write; otherwise writes stored original response headers/body and requires actual response finish/close plus upstream stream/socket closes",
+    "close": "immediately releases pending internal wait via sticky rejection, destroys own streams, clears buffers, waits actual close; if any sticky failure, throws it after drain",
+    "drained": "resource closure only: closed && streamsPending===0 && bufferBytes===0; does not establish operation success"
+  },
+  "safety": {
+    "frontendAndApi": "distinct explicit-port http://127.0.0.1 origins",
+    "nonce": "24 random bytes, hex48, non-auth control only, never exported in state/proof",
+    "upstreamControlRemoved": true,
+    "originalQueryBytesPreserved": true,
+    "opaqueRequestHeadersPassedOnlyToNormalHttpRequest": true,
+    "responseHeadersAndBodyHeldInMemoryUntilRelease": true,
+    "credentialsCreatedOrReadOrLogged": false,
+    "bodyLimitBytes": 1048576,
+    "responseMaxHeaderBytes": 16384,
+    "originalUrlLimitCharacters": 8192,
+    "expectedBillLimitCharacters": 128,
+    "fixedOverallDeadlineMs": 15000,
+    "usesRealRequestTerminalAsExternalOracle": true,
+    "gateProofBrowserRequestTerminalProven": false,
+    "activeDestroyNeverNaturalCancellationSuccess": true,
+    "noFallbackOnUnknownDuplicateOrWrongControl": true
+  },
+  "releaseProofFields": [
+    "released",
+    "upstreamValidated",
+    "status",
+    "oldBillCount",
+    "responseFinished",
+    "clientClosed",
+    "naturalClientClose",
+    "bufferCleared",
+    "streamsClosed",
+    "browserRequestTerminalProven"
+  ],
+  "stateFields": [
+    "phase",
+    "opened",
+    "bound",
+    "accepted",
+    "upstreamComplete",
+    "ready",
+    "releaseRequested",
+    "responseStarted",
+    "responseFinished",
+    "clientClosed",
+    "naturalClientClose",
+    "bufferBytes",
+    "streamsPending",
+    "failed",
+    "closed"
+  ],
+  "targetedGate": {
+    "command": "node --experimental-vm-modules --no-warnings --test tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs",
+    "firstRun": true,
+    "passed": 5,
+    "failed": 0,
+    "retries": 0,
+    "sourceRewrittenForVm": false,
+    "oldSuitesRerun": 0
+  },
+  "limitations": [
+    "All transport streams, clock expiry and HTTP objects in this gate were explicit fakes; there was no socket listener or real service execution.",
+    "No claim that a browser Request finished or was cancelled: the original Playwright Request terminal remains mandatory in the caller.",
+    "This module is not enabled in the real ERP runtime; only the separately reviewed synthetic frontend/probe may connect it in this package.",
+    "The old route.fetch/fulfill experiment failure and all actual failed business evidence remain unchanged."
+  ],
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "6bdefbba52b4a2330d2218b49c0a3eeac5bad469e76498551a29940598146ece",
+      "bytes": 10148
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs",
+      "sha256": "1046f7e00195fedd3e81fa8cd21b69179894da2f8121832ab9d6adf932eb60f3",
+      "bytes": 10648
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-first.result.json",
+      "sha256": "4f2afd40c08481e5c7a91ec8b5033d685ee8a2e75da337b679d070ce68644a79",
+      "bytes": 375
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-first.stdout",
+      "sha256": "ccddbaa7c9ab2fa8b2e320a65d67b70d912a181f1a7cef986901aec7e315af56",
+      "bytes": 728
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-first.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-fake-coverage.json",
+      "sha256": "dbb527c32d279ea703eb256f43a9542fad9efde2f7427215284facd35b5f4b30",
+      "bytes": 761
+    }
+  ]
+}

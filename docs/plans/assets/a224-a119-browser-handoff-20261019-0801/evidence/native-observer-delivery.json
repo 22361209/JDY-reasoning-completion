@@ -1,0 +1,99 @@
+{
+  "kind": "A119_SYNTHETIC_NATIVE_NETWORK_OBSERVER_DELIVERY",
+  "createdAt": "2026-10-19T00:47:28.260072+00:00",
+  "productionAndTestsStopped": true,
+  "firstGate": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "exitCode": 0,
+    "elapsedSeconds": 0.1066,
+    "reruns": 0
+  },
+  "exports": [
+    "createNativeNetworkObserver(page,{origin,signal})",
+    "projectNativeNetworkObserverFailure(error)"
+  ],
+  "interface": {
+    "constructor": "synchronous parameter/identity validation only; no CDP attach until ready",
+    "ready": "same promise; fixed 5s bounded setup; exact context.newCDPSession(page), Network.enable, Page.getFrameTree; resolves frozen {ready:true}",
+    "markSwitchStarted": "synchronous once after ready; runtime missing/ambiguous capture is recorded only, never blocks original helper reload; call-order errors throw finite own errors",
+    "sealBeforeCleanup": "synchronous irreversible seal, clears observation timer; subsequent observed events cannot create terminal evidence",
+    "close": "same promise; seals/removes own listeners; independent 5s close budget, Network.disable bounded to 1s then own detach bounded to 4s; attempts detach even when disable fails; setup/capture diagnostics do not prevent resource drain; resolves {closed:true,cdpClosed:true,listenersRemoved:true} only on proven resource closure",
+    "snapshot": "fresh deeply frozen finite enums/counts/booleans; page/context/cdp diagnostics and proof are separate; no raw request IDs, frame/loader IDs, URLs, headers/body/cookies/error text"
+  },
+  "sourceDependencies": [],
+  "allowedCdpOperations": [
+    "Network.enable",
+    "Page.getFrameTree",
+    "Network.disable",
+    "detach"
+  ],
+  "matching": {
+    "native": "exact original Request object captured on the exact Page before switch; exact context/main frame/GET/full URL/fetch-or-xhr; no redirect; Page and Context requestfailed/requestfinished counts are independent and bounded",
+    "nativeFailure": "same original object, within ready-host-clock 15s window and before seal, after switch, exact net::ERR_ABORTED; no raw failure text output",
+    "cdp": "same dedicated session and exact old frame/loader; unique full URL/GET/requestId; Fetch to fetch and XHR to xhr only; loadingFailed additionally requires canceled===true and exact net::ERR_ABORTED; always candidate evidence, never native proof",
+    "noNormalization": "No nonce stripping or URL matching by guessed equivalence",
+    "laterTargetRequests": "after-switch different native objects and different-loader same-URL CDP events are ignored diagnostic flags; same candidate duplicates/conflicts/redirects remain rejected",
+    "independence": "CDP absence/type mismatch/early detach does not suppress an independently valid Context same-Request terminal"
+  },
+  "fakeCoverage": [
+    "Native exact object versus copied object; Page cannot fill Context; fetch/Fetch and xhr/XHR in either capture order; output contains no identifiers/URLs/error text; constructor lazy and ready/close idempotent.",
+    "Missing/empty/wrong-ID/wrong-loader/wrong-type/nonce-different/redirect/getter CDP candidates do not block switch or suppress valid Context terminal; no original capture records ambiguity without changing helper flow.",
+    "Same native terminal duplicate, CDP terminal conflict and redirect reject their own proof; foreign frame/POST/document/redirected native candidates reject; failure getter is never invoked; failed before switch is not a valid abort; canceled false/absent and wrong CDP type/error text reject only the candidate.",
+    "Target reload/new loader cannot be substituted for original; irreversible cleanup seal and host-clock exact15s expiry prevent any late event from creating evidence.",
+    "Close before ready, setup error with poisonous error message, real Playwright close event before cleanup, and AbortSignal cancellation all close their own resources without manufactured proof.",
+    "Detach promise stays unclosed until real completion; missing detach hits bounded failure/cdpClosedfalse; timed-out acquisition stays unclosed until a late session is independently detached; timers are cleared."
+  ],
+  "reviewCorrectionsBeforeFirstGate": {
+    "cdpSessionCloseEvent": "Used fixed Playwright 1.62.1 public close event after independent reviewer checked coreBundle.js:57195-57203; not Disconnected.",
+    "runtimeBundleSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+    "protocolCanceled": "Explicit true required because protocol.d.ts canceled is optional; absent is never assumed cancellation."
+  },
+  "limitations": [
+    "Only fake EventEmitter/VM IO and timers exercised. No actual CDP/browser/network service was started.",
+    "This observer does not modify the original late helper, gate, Page/context events, request, response, frontend, production runtime or old evidence.",
+    "No CDP candidate can establish the original helper outcome. Actual browser native terminal evidence and the original scenario result remain separate.",
+    "The readonly next-current-state readiness is complete but no current DB/Redis/resource observation or recovery/cleanup authorization occurred."
+  ],
+  "scope": {
+    "newProductionFiles": 1,
+    "newTestFiles": 1,
+    "modifiedOriginal21Files": 0,
+    "actualBrowser": 0,
+    "actualNetwork": 0,
+    "database": 0,
+    "docker": 0,
+    "redis": 0,
+    "privateReads": 0,
+    "credentials": 0,
+    "oldSuitesRerun": 0
+  },
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+      "sha256": "5c56b85a3e61e31982017dfb8e2a765f29eaac8048d480911935328a442c8c27",
+      "bytes": 16236
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/native-network-observer.test.mjs",
+      "sha256": "51ab5188ab359d4c06622455c168c7e78b8af3720a23990fb929d38f0094e110",
+      "bytes": 16934
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-observer-first.result.json",
+      "sha256": "edc27c77bd086c54f52f5ed340c98c5eceaa9c31219f22fb8c987fac1296ac8f",
+      "bytes": 825
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-observer-first.stdout.txt",
+      "sha256": "8ea3919b3abfcc89fbcc065947639b0348a3404b5d26e974dd8a672665524cd7",
+      "bytes": 757
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-observer-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+✔ native exact-object Page and Context proof is independent, CDP remains a typed candidate (2.762834ms)
+✔ missing, mismatched and malformed CDP candidates never suppress native Context identity proof (1.651583ms)
+✔ duplicates, redirects, wrong frame and non-abort failures reject only the relevant proof (0.931792ms)
+✔ switch loader and cleanup or expired-window events cannot supply the original terminal (3.840958ms)
+✔ setup failure, early CDP detach and cancellation drain independently without manufacturing success (0.623834ms)
+✔ bounded close keeps pending detach unknown and late setup cannot leak a CDP session (5.818709ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.34725

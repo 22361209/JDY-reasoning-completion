@@ -1,0 +1,141 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "createdAt": "2026-10-19T00:26:01.351135+00:00",
+  "stage": "OWNED_PROXY_SYNTHETIC_READY_FOR_REVIEW",
+  "pins": {
+    "probe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+      "sha256": "b799ed6e47141a46f7211dc418774b608ee27c4becae8ed096aa7b92354b967e",
+      "bytes": 20481
+    },
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8d472d9aa79c25bd5f32937aa27371e782f22cb3fe293e37b7c956b8097e9ed2",
+      "bytes": 7322
+    },
+    "transport": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294
+    },
+    "diagnostics": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248
+    },
+    "frontend": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "d0c38ce9bbb810b31bc6818e35ea95daf6fbe452eb657b78e7878a00ba3d027f",
+      "bytes": 5534
+    },
+    "gate": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "6bdefbba52b4a2330d2218b49c0a3eeac5bad469e76498551a29940598146ece",
+      "bytes": 10148
+    },
+    "external": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    "node": {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    "playwright": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    "browser": {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    }
+  },
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-proxy-handoff.test.mjs",
+    "sha256": "917e67cf7c2ebba5adc6d5530f6fc8635bd717fa01fe26b5e3439bbf0be9a633",
+    "bytes": 11994
+  },
+  "reviewProtocol": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/PROXY-HANDOFF-PROBE-REVIEW.json",
+    "contractVersion": 1,
+    "task": "A119_BROWSER_HANDOFF_CONTRACT",
+    "approved": true,
+    "once": true,
+    "syntheticOnly": true,
+    "proxyOrigin": "http://127.0.0.1:51937",
+    "pinKeys": [
+      "probe",
+      "helper",
+      "transport",
+      "diagnostics",
+      "frontend",
+      "gate",
+      "external",
+      "node",
+      "playwright",
+      "browser"
+    ]
+  },
+  "execution": {
+    "claim": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-claim.json",
+    "result": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+    "argument": "--execute-once",
+    "browserHeadless": false,
+    "maximumBrowsers": 1,
+    "maximumContexts": 1,
+    "maximumServers": 2,
+    "upstream": "owned 127.0.0.1 ephemeral exclusive server",
+    "proxy": "http://127.0.0.1:51937 exclusive; occupied refuses without retry",
+    "realBusinessResources": 0,
+    "credentials": 0,
+    "actualExecuted": false,
+    "deadlineMs": 15000,
+    "originalRequestTerminalRequired": true,
+    "targetEmptyRequired": true,
+    "candidateRequiresOuterClosedExitZero": true
+  },
+  "inheritance": {
+    "oldFrontend": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "bytes": 5109
+    },
+    "ordinaryForwardingAndStaticBodyByteIdentical": true,
+    "bodySha256": "708eb3996d4da9659547929aaf99149b89c134502de28add00c8ee218e1da328",
+    "stableReadAndWriteNewByteIdentical": true,
+    "firstProbeUnchanged": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+      "sha256": "eb0d9d120cda645bb599ba8209925f5776fe2409955b810ed3b6751836c07037",
+      "bytes": 16983
+    }
+  },
+  "tests": {
+    "first": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-offline-first.result.json",
+      "sha256": "931b6805f64198ca3137c212cec412ccaef48b761153fae1f6bdffd9d17c698a",
+      "bytes": 329
+    },
+    "firstContracts": 4,
+    "firstPassed": 4,
+    "affected": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-offline-headmode-affected.result.json",
+      "sha256": "c089f66b02d9cae98735031cfa37d941b16c27ab9f29b0ae384ab06579e9aed7",
+      "bytes": 500
+    },
+    "affectedContracts": 3,
+    "affectedPassed": 3,
+    "reason": "Match headless:false with accepted first probe and original manual browser runtime; only affected launch contracts rerun",
+    "fakeIoOnly": true,
+    "oldSuitesExecuted": false
+  },
+  "limits": [
+    "Fake contracts do not prove browser event behavior; one new actual probe still requires independent review and explicit root dispatch.",
+    "Synthetic success cannot accept A119 business regression or cleanup.",
+    "Gate closure or upstream completion never substitutes the native original Request terminal."
+  ]
+}

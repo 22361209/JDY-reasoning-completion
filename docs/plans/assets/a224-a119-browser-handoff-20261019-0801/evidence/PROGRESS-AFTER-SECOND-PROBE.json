@@ -1,0 +1,43 @@
+{
+  "createdAt": "2026-10-19T00:44:55.950339+00:00",
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "formalPackageClosed": false,
+  "baseCommit": "510495fa86d46eb54b064c0c1599367dc5f9c173",
+  "a224Accepted": 5,
+  "a224Pending": 9,
+  "realBusinessRunsThisPackage": 0,
+  "originalSourcePreserved": 6343,
+  "currentStage": "THIRD_SYNTHETIC_NATIVE_EVENT_DIAGNOSTIC_PREPARATION",
+  "existingFrozenOverlay": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE.json",
+    "sha256": "e86cbf219df4476d8b43bc48e838a4fb04ef190abe378630c307c42bb3d1d56c",
+    "bytes": 7527
+  },
+  "preservedSourceBytes": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/source-frozen-v1",
+  "firstProbe": {
+    "scenarioPassed": false,
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/BROWSER-PROBE-ACTUAL-REVIEW.json",
+      "sha256": "a2b357d8a24361f151fabd2b17572785c5f92b523ee30708f22501bd96f718cd",
+      "bytes": 5974
+    }
+  },
+  "secondProbe": {
+    "scenarioPassed": false,
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/PROXY-PROBE-ACTUAL-REVIEW.json",
+      "sha256": "3f3df2e5ddd570ad376128ef8cea0f875eedf0dfe0450749df2e54b5802af0dd",
+      "bytes": 6375
+    },
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+      "sha256": "60caf6cc8d5ddffb8338d57f5eb26fb008aa11da96693948f5c4fad6ee7e9ef5",
+      "bytes": 9482
+    }
+  },
+  "offlineContractsDistinctBeforeThirdStage": 31,
+  "affectedRechecksBeforeThirdStage": 11,
+  "allExistingClaimsConsumed": true,
+  "oldUnknownCleared": false,
+  "next": "Header-free Page/Context exact Request and CDP diagnostics only. Do not use the drafted /private/tmp/a224-close-browser-handoff.py: it assumes second proxy scenario passed and must be revised before any use."
+}

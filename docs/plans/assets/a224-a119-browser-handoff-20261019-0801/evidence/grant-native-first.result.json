@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--no-warnings",
+    "--test",
+    "tools/a224-a119-browser-handoff/tests/owned-account-grant-native.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.10280489921569824,
+  "stdoutSha256": "a9d637c08e7db0d1d1815fa274ca6a487cfe83077687379bb5e68af1e5b133fb",
+  "stderrBytes": 0,
+  "realProductionSourcesVmLoaded": true,
+  "actualResourcesAccessed": false
+}

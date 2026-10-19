@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--test",
+    "tools/a224-a119-browser-handoff/tests/late-read-diagnostics.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.12910804199054837,
+  "actualBrowserRuns": 0,
+  "actualBusinessRuns": 0,
+  "privateReads": 0
+}

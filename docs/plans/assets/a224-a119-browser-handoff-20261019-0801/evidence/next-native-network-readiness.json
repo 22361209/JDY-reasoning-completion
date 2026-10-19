@@ -1,0 +1,462 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "createdAt": "2026-10-19T00:37:15.809551+00:00",
+  "mode": "READ_ONLY_READINESS",
+  "sources": {
+    "bundle": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+      "bytes": 3425603
+    },
+    "protocol": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/types/protocol.d.ts",
+      "sha256": "b836eed98b79fabb54f1df73252a0ce178b8df4a89794251ade2fa0c5e52b678",
+      "bytes": 823302
+    },
+    "types": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/types/types.d.ts",
+      "sha256": "6c688250f2b7061cec3a17ab8797671137b653f8c4e81a6df3190cb112a7579a",
+      "bytes": 1110840
+    }
+  },
+  "sourcePolicy": {
+    "allFilesListedAndShaMatchedInExternalRuntimeFiles": true,
+    "networkAccess": false,
+    "officialWebFetched": false,
+    "protocolEvidence": "Frozen Playwright distributed generated CDP declarations, not a fresh online Chromium implementation audit."
+  },
+  "preservedActualFacts": {
+    "firstExperiment": "route.fetch/fulfill completed; original PW Request terminal NONE; 15s timeout",
+    "secondExperiment": "actual proxy held upstream and observed naturalClientClose; response release settled at prepare+95ms; original PW Request terminal NONE; deadline at prepare+15001ms",
+    "secondResultSha256": "60caf6cc8d5ddffb8338d57f5eb26fb008aa11da96693948f5c4fad6ee7e9ef5",
+    "scenarioPassed": false,
+    "targetEmptyOracleReached": false,
+    "allOwnedResourcesClosed": true
+  },
+  "facts": [
+    {
+      "id": "GLOBAL_FETCH_INTERCEPTION",
+      "certainty": "SOURCE_CONFIRMED",
+      "statement": "Any Page or Context interceptor makes needsRequestInterception true; Chromium then enables Fetch for wildcard URL at Request stage, not only the selected list URL. Both actual probes retained the Context wildcard guard.",
+      "refs": [
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 22177,
+          "lineEnd": 22186,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 35884,
+          "lineEnd": 35907,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        }
+      ]
+    },
+    {
+      "id": "NETWORK_FETCH_ID_PAIRING",
+      "certainty": "SOURCE_CONFIRMED",
+      "statement": "Network.requestWillBeSent is paired with Fetch.requestPaused through Fetch.networkId. Network and Fetch IDs are distinct namespaces. Missing networkId is continued without a tracked request; already-continued repeat pauses reuse prior continue parameters.",
+      "refs": [
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 35933,
+          "lineEnd": 35946,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 35973,
+          "lineEnd": 35996,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "protocol",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/types/protocol.d.ts",
+          "lineStart": 8162,
+          "lineEnd": 8204,
+          "sourceSha256": "b836eed98b79fabb54f1df73252a0ce178b8df4a89794251ade2fa0c5e52b678"
+        }
+      ]
+    },
+    {
+      "id": "CONTINUE_STILL_USES_FETCH",
+      "certainty": "SOURCE_CONFIRMED",
+      "statement": "Route.continue sends Fetch.continueRequest on interceptionId. A once-only page handler expires and updates Page interception patterns, but the remaining Context interceptor still requires global Fetch interception.",
+      "refs": [
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 36270,
+          "lineEnd": 36292,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 61024,
+          "lineEnd": 61046,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 61323,
+          "lineEnd": 61326,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 61371,
+          "lineEnd": 61374,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        }
+      ]
+    },
+    {
+      "id": "TERMINAL_MAP_MISS_IS_SILENT",
+      "certainty": "SOURCE_CONFIRMED_NOT_OBSERVED_RUNTIME_CAUSE",
+      "statement": "loadingFinished returns immediately on missing requestId map entry. loadingFailed first tries a pending requestWillBeSent reconstruction, then also returns if the request remains missing. When mapped, both dispatch the stored Request to frame manager. No independent socket-close terminal synthesis exists in these handlers.",
+      "refs": [
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 36152,
+          "lineEnd": 36191,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 36120,
+          "lineEnd": 36123,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        }
+      ]
+    },
+    {
+      "id": "PAGE_CONTEXT_DISPATCH_DIFFERENCE",
+      "certainty": "SOURCE_CONFIRMED_NOT_OBSERVED_RUNTIME_CAUSE",
+      "statement": "Client Context always emits an incoming failed/finished event; Page emits only if a Page reference accompanies it. Therefore an added Context identity observer can distinguish a missing Page association from a missing event across the whole client.",
+      "refs": [
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 53933,
+          "lineEnd": 53956,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 61932,
+          "lineEnd": 61950,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        }
+      ]
+    },
+    {
+      "id": "REQUEST_WRAPPER_REUSE",
+      "certainty": "SOURCE_CONFIRMED",
+      "statement": "Request.from returns channel._object; Route.request uses Request.from(initializer.request). The normal client path reuses identity rather than intentionally cloning a Request per route call. Runtime route/event identity was not explicitly logged, so an equality boolean is a useful diagnostic without relying on private channel fields.",
+      "refs": [
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 59156,
+          "lineEnd": 59160,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 59312,
+          "lineEnd": 59317,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        }
+      ]
+    },
+    {
+      "id": "CDP_OBSERVER_API",
+      "certainty": "FROZEN_GENERATED_PROTOCOL_DECLARATION",
+      "statement": "BrowserContext.newCDPSession(Page) attaches a separate CDP session to the same target; CDPSession.send/on/off/detach are supported. Network requestWillBeSent includes requestId/frameId/loaderId/request/timestamp; loadingFailed includes requestId/timestamp/type/errorText/canceled; loadingFinished includes requestId/timestamp/encodedDataLength. Only explicit whitelisted fields should be selected, never the event object.",
+      "refs": [
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 38521,
+          "lineEnd": 38535,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "bundle",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lineStart": 57189,
+          "lineEnd": 57216,
+          "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+        },
+        {
+          "source": "types",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/types/types.d.ts",
+          "lineStart": 10158,
+          "lineEnd": 10166,
+          "sourceSha256": "6c688250f2b7061cec3a17ab8797671137b653f8c4e81a6df3190cb112a7579a"
+        },
+        {
+          "source": "types",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/types/types.d.ts",
+          "lineStart": 17710,
+          "lineEnd": 17755,
+          "sourceSha256": "6c688250f2b7061cec3a17ab8797671137b653f8c4e81a6df3190cb112a7579a"
+        },
+        {
+          "source": "protocol",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/types/protocol.d.ts",
+          "lineStart": 11881,
+          "lineEnd": 11929,
+          "sourceSha256": "b836eed98b79fabb54f1df73252a0ce178b8df4a89794251ade2fa0c5e52b678"
+        },
+        {
+          "source": "protocol",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/types/protocol.d.ts",
+          "lineStart": 12000,
+          "lineEnd": 12060,
+          "sourceSha256": "b836eed98b79fabb54f1df73252a0ce178b8df4a89794251ade2fa0c5e52b678"
+        },
+        {
+          "source": "protocol",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/types/protocol.d.ts",
+          "lineStart": 15773,
+          "lineEnd": 15781,
+          "sourceSha256": "b836eed98b79fabb54f1df73252a0ce178b8df4a89794251ade2fa0c5e52b678"
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "confirmed": "Both experiments still used global Fetch interception. The response-holding location changed, but Fetch interception did not disappear.",
+    "unproven": [
+      "Whether Chromium emitted Network.loadingFailed/loadingFinished for the original request in either run.",
+      "Whether a Network requestId was missing or replaced in Playwright internal maps.",
+      "Whether Context received a terminal while Page lacked its association.",
+      "Whether route-rewrite/interception behavior rather than a broader Chromium/CDP lifecycle behavior caused the absent terminal."
+    ],
+    "doNotInfer": "Proxy natural socket close proves that transport observation only; it is not a substitute for the original Request terminal and does not authorize changing business acceptance."
+  },
+  "preferredThirdDiagnostic": {
+    "status": "PROPOSAL_ONLY_NOT_IMPLEMENTED_OR_EXECUTED",
+    "change": "Keep the second headful browser, same helper/gate/proxy and 15s; add a separate read-only CDP session and simultaneous Context/Page Request identity observers.",
+    "sequence": [
+      "After creating the exact owned Page and before the list trigger, attach context.newCDPSession(page). Register only Network.requestWillBeSent, Network.loadingFailed and Network.loadingFinished. Read Page.getFrameTree solely for the owned main-frame ID, then send Network.enable with no response-body capture options.",
+      "Capture one old-list candidate only in the pre-switch window: exact own origin, GET, exact list path and allowed view/owned control query; require the main frame and reject redirects or multiple requestId candidates. Keep the captured requestId privately for equality; output a fixed OLD_LIST slot and matched/unique booleans, or a bounded digits/dot requestId only if separately approved.",
+      "Simultaneously retain the original Page Request object and observe Context/Page failed/finished identity equality. Optionally record route.request()===capturedRequest as a boolean without private channel access. Do not synthesize or remap a terminal.",
+      "Keep prepare/held upstream/ready/markSwitch/reload/target-session/release order. Project monotonic relative times, exact errorText===net::ERR_ABORTED boolean, canceled boolean, finite terminal kind and ID/frame match booleans only. A non-matching error string becomes OTHER, never raw text.",
+      "Retain the original helper outcome independently of CDP diagnostic outcome. On timeout, record both observers; do not substitute CDP success for helper pass or run target-empty as a fake acceptance.",
+      "Detach the exact CDP session after final fixed observations; close all original resources and prove both ports free. New review/claim/result and one authorized run; previous two remain immutable."
+    ],
+    "neverReadOrSerialize": [
+      "request.headers",
+      "request.postData",
+      "request.postDataEntries",
+      "request.cookies",
+      "request.initiator",
+      "documentURL",
+      "response.headers",
+      "raw CDP event payload",
+      "Network.getResponseBody",
+      "Network.getRequestPostData",
+      "ExtraInfo events",
+      "wildcard CDP event subscription",
+      "storage/cookies/tokens"
+    ],
+    "neverSend": [
+      "Fetch.enable",
+      "Fetch.disable",
+      "Fetch.continueRequest from diagnostic observer",
+      "Network.setRequestInterception",
+      "route.abort as successful cancellation"
+    ],
+    "interpretationMatrix": [
+      {
+        "cdp": "MATCHED_TERMINAL",
+        "context": "NONE",
+        "page": "NONE",
+        "meaning": "Supports Playwright/CDP-session mapping or dispatch loss; internal map loss still not directly proven."
+      },
+      {
+        "cdp": "MATCHED_TERMINAL",
+        "context": "MATCHED_TERMINAL",
+        "page": "NONE",
+        "meaning": "Supports Page association or Page subscription delivery issue."
+      },
+      {
+        "cdp": "NONE",
+        "context": "NONE",
+        "page": "NONE",
+        "meaning": "Does not isolate Chromium emission versus interception/session observation; proceed only to a separately authorized no-route control."
+      },
+      {
+        "cdp": "MULTIPLE_OR_UNMATCHED_CANDIDATES",
+        "context": "ANY",
+        "page": "ANY",
+        "meaning": "Diagnostic association ambiguous; no causal conclusion and no acceptance."
+      }
+    ]
+  },
+  "alternativeNoRouteControl": {
+    "status": "SEPARATE_DIAGNOSTIC_PROPOSAL_ONLY",
+    "requirement": "Remove BOTH Page and Context routing; removing only the one-shot Page route is insufficient. Do not enable Fetch through the observer.",
+    "minimalDriver": "Use the same two owned synthetic services and gate, but prebind its one non-auth control URL and let the fixed synthetic HTML issue that URL directly. This is a diagnostic-only driver because the accepted helper itself registers a Page route. Record the native Request identity and CDP terminal across reload; keep 15s and target-empty as independent observations.",
+    "scopeProtection": "A no-route control needs review of the fixed HTML/CSP/self-only URLs and loopback launch restrictions; do not silently delete the network safety boundary from production.",
+    "causalLimit": "If native terminal appears only here, route/interception/rewrite configuration is implicated. Because prebinding removes URL rewriting too, it does not alone distinguish global Fetch interception from rewritten-URL mapping; do not overclaim a specific Chromium defect."
+  },
+  "execution": {
+    "sourceModified": false,
+    "testsRun": false,
+    "browserRuns": 0,
+    "serversOpened": 0,
+    "privateFilesRead": false,
+    "businessResourcesAccessed": false
+  },
+  "contextPriorityFollowup": {
+    "priority": "OBSERVE_CONTEXT_SAME_REQUEST_BEFORE_DRAWING_CDP_MAPPING_CONCLUSIONS",
+    "facts": [
+      {
+        "statement": "This pinned bundle has no _existingPage symbol. Request._safePage uses its initializer Frame channel to obtain Frame._page.",
+        "refs": [
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 59232,
+            "lineEnd": 59250,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          }
+        ]
+      },
+      {
+        "statement": "The client Context channel converts incoming request events through Request.from(channel)._object. Its failed and finished handlers emit Context first, then Page only when the server supplied a Page association.",
+        "refs": [
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 61878,
+            "lineEnd": 61881,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 61932,
+            "lineEnd": 61950,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 59156,
+            "lineEnd": 59160,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          }
+        ]
+      },
+      {
+        "statement": "Server terminal dispatch resolves the association through request.frame()?._page.initializedOrUndefined(). The server Request.frame simply returns its captured Frame.",
+        "refs": [
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 53933,
+            "lineEnd": 53956,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 13298,
+            "lineEnd": 13300,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 21817,
+            "lineEnd": 21819,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          }
+        ]
+      },
+      {
+        "statement": "A normal new-document navigation updates the existing Frame/document and removes child frames; it does not explicitly clear that Frame Page association in this path. Even client frame-detach marks detached and removes it from a set without clearing frame._page here. There is no source proof that ordinary full reload must lose the Page association.",
+        "refs": [
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 22682,
+            "lineEnd": 22715,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 37491,
+            "lineEnd": 37523,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 61016,
+            "lineEnd": 61023,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          }
+        ]
+      },
+      {
+        "statement": "Request._targetClosedScope selects Page._closedOrCrashedScope for API promise races; Page initializes the scope once and closes it only on Page close/crash listeners. Reload is not shown as a scope-close trigger and the scope does not synthesize requestfailed/requestfinished.",
+        "refs": [
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 59302,
+            "lineEnd": 59304,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 59318,
+            "lineEnd": 59320,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 60940,
+            "lineEnd": 60945,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          },
+          {
+            "source": "bundle",
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+            "lineStart": 60990,
+            "lineEnd": 60991,
+            "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+          }
+        ]
+      }
+    ],
+    "minimalObservation": [
+      "Before old-list trigger, register context.on(requestfailed/requestfinished) and page.on(requestfailed/requestfinished); preserve the same captured original Request reference from the ordinary Page request event.",
+      "Each observer selects only observed===originalRequest; record SAME_OBJECT, fixed terminal kind, switch-before-event boolean, exact net::ERR_ABORTED boolean, bounded event count and elapsed time. Do not reselect an object by URL after reload or read private _channel/_initializer fields.",
+      "Register a narrow Context request listener only if needed to prove pageRequest===contextRequest, and treat multiple old-list candidates as ambiguous.",
+      "If Context SAME_OBJECT terminal is observed while Page remains NONE, retain both facts as the primary handoff result; CDP stays a supplemental diagnostic. Keep current helper success standard and original failure unchanged.",
+      "If both remain NONE, the separately attached CDP Network observer distinguishes whether a matching Chromium terminal was visible, without enabling Fetch or replacing helper success."
+    ]
+  }
+}

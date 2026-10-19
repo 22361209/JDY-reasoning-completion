@@ -1,0 +1,125 @@
+{
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "component": "late-transport-native-integration",
+  "status": "TARGETED_FAKE_INTEGRATION_PASSED",
+  "productionEdited": false,
+  "oldTestsOrEvidenceEdited": false,
+  "testAndEvidenceStopped": true,
+  "firstGate": {
+    "passed": 3,
+    "failed": 0,
+    "retries": 0,
+    "result": "transport-native-first.result.json"
+  },
+  "sourceAudit": {
+    "sourceRewrittenForVm": false,
+    "realModules": [
+      "a119-native-owner",
+      "a119-late-read-transport",
+      "a119-late-read-diagnostics",
+      "owned-account-grant"
+    ],
+    "pins": {
+      "native": {
+        "sha256": "c3a4cdb5a933560122c27d0794085459e0114ef77bdb59e2dd60111de626853f",
+        "bytes": 26191
+      },
+      "grant": {
+        "sha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+        "bytes": 6179
+      },
+      "transport": {
+        "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+        "bytes": 1294
+      },
+      "diagnostic": {
+        "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+        "bytes": 3248
+      }
+    },
+    "oldSuitesImportedOrRun": false,
+    "realResourcesAccessed": false
+  },
+  "scope": {
+    "realModules": [
+      "complete native owner",
+      "exact Page transport WeakMap binding",
+      "diagnostic WeakMap queue and projector",
+      "owned account grant validator"
+    ],
+    "fakeDependencies": [
+      "response gate state/controller",
+      "manual browser Page/context/login/logout",
+      "SQL transport and synthetic rows",
+      "native fence",
+      "Redis absence",
+      "runtime/backend/proxy identity",
+      "owned order/product cleanup",
+      "receipt persistence success/failure barrier"
+    ],
+    "productionSourcesRewritten": false,
+    "oldSuitesImportedOrRun": false,
+    "newTestFile": "tools/a224-a119-browser-handoff/tests/late-transport-native.test.mjs",
+    "normalOwnerPath": "create owner -> openCaseFixture -> boundPage -> fake login/owned handle/logout -> recorded client close -> fixture.cleanup"
+  },
+  "proof": {
+    "exactPageUsesExactPlanGate": true,
+    "unrelatedAndCopiedPageRejected": true,
+    "singleBeginEnforced": true,
+    "successfulControllerCloseAndActualDiagnosticDrainReachActorCas": true,
+    "diagnosticPublicationCompletionPrecedesContextClose": true,
+    "failedGateDespiteDrainedTriggersReceiptUnknownAndRetention": true,
+    "contextsStillCloseOnTransportFailure": true,
+    "failedGateRejectsFixtureAtClientsPhaseBeforeActorCas": true,
+    "diagnosticPublishFailureIndependentlyRetainsAndStillClosesContexts": true,
+    "failuresDoNotWashOutPriorState": true
+  },
+  "limitations": [
+    "Response gate state was an explicit fake; this test does not duplicate or rerun gate stream tests.",
+    "No real browser request/terminal event, HTTP, DB, Redis, fence or native resource operation ran.",
+    "Successful fake actor CAS reachability is not real business cleanup completion.",
+    "Old actual failures and unknown resource state remain unchanged."
+  ],
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/late-transport-native.test.mjs",
+      "sha256": "19bd58e83baeaf33c8c025e949875f95075e1368502b34c15c0ed6eb2f309c09",
+      "bytes": 16478
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-first.result.json",
+      "sha256": "d3265c4d1919e65fdbd10a25eb79684f7fa92aeb356e58056149e23bd9c574b4",
+      "bytes": 436
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-first.stdout",
+      "sha256": "50ee149387ea863877023f87809bdbee9caffe8e6453f70333e28a5f486eeece",
+      "bytes": 506
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-first.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-source-pins.json",
+      "sha256": "246934f7181582e2960115b882399ce6ab65e665b59c5a891e261086cacf5aad",
+      "bytes": 777
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-success.json",
+      "sha256": "9f96bb00d2eadc86db67a5ccc77b7cc58a4903e4c129bf461fef1d68e6a3d76f",
+      "bytes": 373
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-gate-failure.json",
+      "sha256": "379efef0c40472a9bcceb90ff658cc13346599c98abd16a185164bc7fa739322",
+      "bytes": 359
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-diagnostic-failure.json",
+      "sha256": "6298dbc1d657709f71205f609352ed0e9f421d5a054e231e56d24171f49c7a98",
+      "bytes": 253
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+  "serviceSourceSha256": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+  "serviceClassSha256": "839041ca942f56494dcfae34b424158dd130a77ba66dc2f0fe460cbe9df7437d",
+  "publicSourceMatchesRepository": true,
+  "statementCount": 2,
+  "exactSqlPresentInClass": [
+    true,
+    true
+  ],
+  "statementSha256": [
+    "3702b54c645340b5dec8cd84b1d91fcece79884b281191e9a4b7dbfee682b62b",
+    "2a56a87fc453fa89327110ba63c0b2b9b253a333db437b16dde7609c12969186"
+  ],
+  "currentUserFirst": true,
+  "allEnabledAdminSecond": true,
+  "bothIncrementOnConflict": true,
+  "grantVersionDefaultZero": true,
+  "grantUserAccountUnique": true,
+  "employeeColumnAdded": true,
+  "migrationSha256": {
+    "V78__account_set_user_grants.sql": "91080f13c25c4234b9b1dd426cb5d2771432c57251579bac175678f71f86c0b6",
+    "V100__employee_financial_account_master_data.sql": "bf7bf8dd6ea0085f2c1a22e216c4bd318ea9a129a0d8fc0e608dd80b184a2a22"
+  },
+  "migrationsMatchRepository": true,
+  "resourceExecutionPerformed": false
+}

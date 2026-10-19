@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tools/a224-a119-browser-handoff/tests/owned-account-grant.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.16199183464050293,
+  "stdoutSha256": "f2eab76c0f2207c2baa7bd01e28c94a7599b60404a2e0c7ecc694c10c5096c85",
+  "stderrBytes": 0,
+  "actualResourcesAccessed": false
+}

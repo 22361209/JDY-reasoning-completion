@@ -1,0 +1,88 @@
+{
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "component": "late-response-gate",
+  "amendment": "independent-close-drain-deadline",
+  "status": "AFFECTED_TARGETED_CONTRACT_PASSED",
+  "productionTestsAndEvidenceStopped": true,
+  "sourceIssue": "The prior close path reused allClosed() and an already-rejected 15-second operation deadline, allowing close to reject before asynchronous destroy -> close events drained the objects. The synchronous fake destroy initially concealed this.",
+  "change": "close uses its own fixed 5-second deadline for work termination and actual close events; it clears timers in finally, marks closed only after objects reach zero, and rethrows sticky operation failure after drain.",
+  "operationDeadlineMs": 15000,
+  "closeDrainDeadlineMs": 5000,
+  "operationWindowExtended": false,
+  "verification": {
+    "command": "node --experimental-vm-modules --no-warnings --test --test-name-pattern=close has an independent bounded drain tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "scenarios": [
+      "operation deadline already rejected, all 4 fake streams close on setImmediate next turn; close remains pending until actual close, then rethrows original TIMEOUT while failed/closed/drained are true",
+      "operation deadline already rejected and destroy never closes 4 fake streams; independent close deadline rejects DRAIN_TIMEOUT with failed true, closed false and drained false"
+    ],
+    "oldFiveTestsRerun": false,
+    "actualResourcesAccessed": false
+  },
+  "preserved": {
+    "priorGateDeliverySha256": "46c41fc36d361bd212486898f0637b08056aa936d0c37cb5f796e78bb8891f5e",
+    "priorProductionSha256": "6bdefbba52b4a2330d2218b49c0a3eeac5bad469e76498551a29940598146ece",
+    "priorTestSha256": "1046f7e00195fedd3e81fa8cd21b69179894da2f8121832ab9d6adf932eb60f3",
+    "priorFivePassEvidenceUnchanged": true,
+    "priorEvidencePins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-first.result.json",
+        "sha256": "4f2afd40c08481e5c7a91ec8b5033d685ee8a2e75da337b679d070ce68644a79",
+        "bytes": 375
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-first.stdout",
+        "sha256": "ccddbaa7c9ab2fa8b2e320a65d67b70d912a181f1a7cef986901aec7e315af56",
+        "bytes": 728
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-first.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-fake-coverage.json",
+        "sha256": "dbb527c32d279ea703eb256f43a9542fad9efde2f7427215284facd35b5f4b30",
+        "bytes": 761
+      }
+    ]
+  },
+  "limitations": [
+    "No actual service/browser/HTTP execution; only explicit fake streams and fake deadline callbacks were used.",
+    "No claim that this gate proves the original browser Request terminal; that remains the helper oracle.",
+    "Proxy probe source preparation/freeze pins require update to this new module before any independent synthetic run."
+  ],
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "936f12b39af60fd9f8bc37cae3750cd2ee5fc84add1a8392c4355f26287153ce",
+      "bytes": 10805
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs",
+      "sha256": "c3303ae803a21f6cb4960e1420e5cf849003352d7dc6c42155589ce1d87171ee",
+      "bytes": 13559
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-affected.result.json",
+      "sha256": "013cb8c1bdc0ec0aa60fb2de856a0d1e4005c1bc2ce5a750982063cd69682d9c",
+      "bytes": 470
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-affected.stdout",
+      "sha256": "1796b4fd80e65423225fa55d585b1f727627c609996c9feb52063139a39d9064",
+      "bytes": 237
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-affected.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-async-proof.json",
+      "sha256": "6913538a6971a9e3dc8d683746de374d38ece79ae9de66721f10eed724eb3062",
+      "bytes": 638
+    }
+  ]
+}

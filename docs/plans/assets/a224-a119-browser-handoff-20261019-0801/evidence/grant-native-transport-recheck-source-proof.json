@@ -1,0 +1,10 @@
+{
+  "nativeSourceSha256": "c3a4cdb5a933560122c27d0794085459e0114ef77bdb59e2dd60111de626853f",
+  "grantSourceSha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+  "oldSourceSha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+  "actorCasTemplateSha256": "ff1627898343d59ecd83814fb524c687dc5ef984ef9ce1630027a0289b23b774",
+  "actorCasTemplateBytes": 1502,
+  "actorCasTemplateByteIdentical": true,
+  "sourceRewrittenForVm": false,
+  "actualSqlExecuted": false
+}

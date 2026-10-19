@@ -1,0 +1,12 @@
+✔ actual frontend/gate/helper chain continues the original GET, holds upstream, and requires reload terminal plus empty target (4.284958ms)
+✔ abort after browser launch creates no context, and independently closes proxy plus upstream (0.251416ms)
+✔ foreign browser requests and proxy-close failure cannot become complete diagnostic evidence (1.592041ms)
+✔ ungated forwarding body is byte inherited; gate close rejection still drains all original frontend resources (0.647125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.416792

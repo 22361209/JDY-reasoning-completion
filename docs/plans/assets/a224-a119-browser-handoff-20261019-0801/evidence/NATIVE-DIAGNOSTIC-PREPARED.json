@@ -1,0 +1,316 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "createdAt": "2026-10-19T00:47:35.045481+00:00",
+  "stage": "THIRD_SYNTHETIC_NATIVE_OBSERVATION_READY_FOR_REVIEW",
+  "pins": {
+    "nativeProbe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+      "sha256": "d94afe35e5595c474366c1da2d94fd133eda472d5f1bffa7a4e996a021f1318e",
+      "bytes": 10872
+    },
+    "observer": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+      "sha256": "5c56b85a3e61e31982017dfb8e2a765f29eaac8048d480911935328a442c8c27",
+      "bytes": 16236
+    },
+    "proxyProbe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+      "sha256": "b799ed6e47141a46f7211dc418774b608ee27c4becae8ed096aa7b92354b967e",
+      "bytes": 20481
+    },
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8d472d9aa79c25bd5f32937aa27371e782f22cb3fe293e37b7c956b8097e9ed2",
+      "bytes": 7322
+    },
+    "transport": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294
+    },
+    "diagnostics": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248
+    },
+    "frontend": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "d0c38ce9bbb810b31bc6818e35ea95daf6fbe452eb657b78e7878a00ba3d027f",
+      "bytes": 5534
+    },
+    "gate": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "936f12b39af60fd9f8bc37cae3750cd2ee5fc84add1a8392c4355f26287153ce",
+      "bytes": 10805
+    },
+    "external": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    "node": {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    "playwright": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    "browser": {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    },
+    "sourceFreeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE.json",
+      "sha256": "e86cbf219df4476d8b43bc48e838a4fb04ef190abe378630c307c42bb3d1d56c",
+      "bytes": 7527
+    }
+  },
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-native-network.test.mjs",
+    "sha256": "3b2b45a7182ea779f519cf0a2dace9b08354fe6c8564fb254f57734b6573894c",
+    "bytes": 11251
+  },
+  "gate": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "firstAttempt": true,
+    "evidence": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-offline-first.stdout.tap",
+        "sha256": "276fb0b3afadcf230eb2f271eb46c3abfc61d83007e7b1bfe7af1290aba4d47c",
+        "bytes": 1302
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-offline-first.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-offline-first.result.json",
+        "sha256": "9a11f88d84c92ce6b602e26dfa9e33420eef041d976f85bb053d0deec6b0d9a6",
+        "bytes": 2513
+      }
+    ],
+    "actualBrowser": false,
+    "actualSockets": false,
+    "oldSuitesRun": false
+  },
+  "reviewProtocol": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/NATIVE-NETWORK-PROBE-REVIEW.json",
+    "contractVersion": 1,
+    "task": "A119_BROWSER_HANDOFF_CONTRACT",
+    "approved": true,
+    "once": true,
+    "syntheticOnly": true,
+    "proxyOrigin": "http://127.0.0.1:51937",
+    "pinKeys": [
+      "nativeProbe",
+      "observer",
+      "proxyProbe",
+      "helper",
+      "transport",
+      "diagnostics",
+      "frontend",
+      "gate",
+      "external",
+      "node",
+      "playwright",
+      "browser",
+      "sourceFreeze"
+    ],
+    "externalLauncherMustVerifyAllPinsBeforeNodeImport": true
+  },
+  "execution": {
+    "claim": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-claim.json",
+    "result": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+    "argument": "--execute-once",
+    "browserHeadless": false,
+    "maximumBrowsers": 1,
+    "maximumContexts": 1,
+    "maximumServers": 2,
+    "proxy": "http://127.0.0.1:51937 exclusive; occupied refuses without retry",
+    "upstream": "owned 127.0.0.1 ephemeral exclusive server",
+    "deadlineMs": 15000,
+    "credentials": 0,
+    "realBusinessResources": 0,
+    "actualExecuted": false,
+    "candidateRequiresOuterClosedExitZero": true,
+    "scenarioSuccessStillRequiresOriginalPageRequestAndTargetEmpty": true,
+    "contextAndCdpAreDiagnosticOnly": true
+  },
+  "inheritance": {
+    "originalFrozenFiles": 21,
+    "allOriginalFilesByteUnchanged": true,
+    "files": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+        "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+        "bytes": 550436,
+        "relative": "EXTERNAL-INPUTS.json",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/README.md",
+        "sha256": "fc53878458d4b29648e19a829adbe1aa8a711207c44fb26ef0701ad1a4f57dde",
+        "bytes": 2399,
+        "relative": "README.md",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+        "sha256": "eb0d9d120cda645bb599ba8209925f5776fe2409955b810ed3b6751836c07037",
+        "bytes": 16983,
+        "relative": "scripts/browser-handoff-probe.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+        "sha256": "b799ed6e47141a46f7211dc418774b608ee27c4becae8ed096aa7b92354b967e",
+        "bytes": 20481,
+        "relative": "scripts/browser-proxy-handoff-probe.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+        "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+        "bytes": 3248,
+        "relative": "stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+        "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+        "bytes": 1294,
+        "relative": "stage/project/scripts/helpers/a119-late-read-transport.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+        "sha256": "8d472d9aa79c25bd5f32937aa27371e782f22cb3fe293e37b7c956b8097e9ed2",
+        "bytes": 7322,
+        "relative": "stage/project/scripts/helpers/a119-late-read.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-native-owner.mjs",
+        "sha256": "c3a4cdb5a933560122c27d0794085459e0114ef77bdb59e2dd60111de626853f",
+        "bytes": 26191,
+        "relative": "stage/scripts/a119-native-owner.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-proxy-owner.mjs",
+        "sha256": "65bffb76ee45a58630f15923baea6ea3f98938faaf57c25a46a7a6e02aa28116",
+        "bytes": 1555,
+        "relative": "stage/scripts/a119-proxy-owner.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-public-receipt.mjs",
+        "sha256": "120b0622ccb220ce6d4b868b8f40da6db97b82f5af587ac0aca848d9fae388bc",
+        "bytes": 3498,
+        "relative": "stage/scripts/a119-public-receipt.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+        "sha256": "936f12b39af60fd9f8bc37cae3750cd2ee5fc84add1a8392c4355f26287153ce",
+        "bytes": 10805,
+        "relative": "stage/scripts/helpers/a119-late-response-gate.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/login-dom-contract.mjs",
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+        "bytes": 5122,
+        "relative": "stage/scripts/helpers/login-dom-contract.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/owned-frontend.mjs",
+        "sha256": "d0c38ce9bbb810b31bc6818e35ea95daf6fbe452eb657b78e7878a00ba3d027f",
+        "bytes": 5534,
+        "relative": "stage/scripts/helpers/owned-frontend.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/owned-account-grant.mjs",
+        "sha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+        "bytes": 6179,
+        "relative": "stage/scripts/owned-account-grant.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-handoff.test.mjs",
+        "sha256": "a036b613524348b740893eb28dd5e2b96f00a8c71312ab0126daebcefdb76856",
+        "bytes": 7329,
+        "relative": "tests/browser-handoff.test.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-proxy-handoff.test.mjs",
+        "sha256": "917e67cf7c2ebba5adc6d5530f6fc8635bd717fa01fe26b5e3439bbf0be9a633",
+        "bytes": 11994,
+        "relative": "tests/browser-proxy-handoff.test.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/late-read-diagnostics.test.mjs",
+        "sha256": "f98e140ca82cc5463f5fb56d6eba74d1702ff016968b0d7d200242359ad0ba84",
+        "bytes": 10174,
+        "relative": "tests/late-read-diagnostics.test.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs",
+        "sha256": "c3303ae803a21f6cb4960e1420e5cf849003352d7dc6c42155589ce1d87171ee",
+        "bytes": 13559,
+        "relative": "tests/late-response-gate.test.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/late-transport-native.test.mjs",
+        "sha256": "19bd58e83baeaf33c8c025e949875f95075e1368502b34c15c0ed6eb2f309c09",
+        "bytes": 16478,
+        "relative": "tests/late-transport-native.test.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/owned-account-grant-native.test.mjs",
+        "sha256": "245b50c1e61ffc2a810aa681ac4f00984878937b826b1fc51707436f091c5954",
+        "bytes": 13756,
+        "relative": "tests/owned-account-grant-native.test.mjs",
+        "unchanged": true
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/owned-account-grant.test.mjs",
+        "sha256": "96bb418618122c188c9fe0b6d038646db6be3ac24b1a33de3f11ba0023f5293a",
+        "bytes": 10918,
+        "relative": "tests/owned-account-grant.test.mjs",
+        "unchanged": true
+      }
+    ],
+    "stableReadAndWriteNewByteIdentical": true,
+    "proxyScenarioImportedUnchanged": true,
+    "contextRoutingPreserved": true,
+    "helperTimeoutUnchanged": true,
+    "browserModeUnchanged": true
+  },
+  "closureContract": {
+    "readyBeforeOriginalPrepare": true,
+    "originalMarkBeforeObserverMarkBeforeReload": true,
+    "constructorFailureDeferredUntilBindingOwnedByOriginalRunner": true,
+    "prepareFailureSealsAndAwaitsObserverBeforeContextClose": true,
+    "sealBeforeHelperAndObserverCleanup": true,
+    "bothClosePathsAwaitedIndependently": true,
+    "noScenarioFieldsOverwritten": true,
+    "cdpNoCandidateDoesNotInterruptOriginalFlow": true,
+    "noRawHeadersBodiesUrlsIdsExportedByObserver": true
+  }
+}

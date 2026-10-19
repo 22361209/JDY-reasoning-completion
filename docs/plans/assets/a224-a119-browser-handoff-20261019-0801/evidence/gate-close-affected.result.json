@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--no-warnings",
+    "--test",
+    "--test-name-pattern=close has an independent bounded drain",
+    "tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.0942683219909668,
+  "stdoutSha256": "1796b4fd80e65423225fa55d585b1f727627c609996c9feb52063139a39d9064",
+  "stderrBytes": 0,
+  "actualResourcesAccessed": false,
+  "oldFiveTestsRerun": false
+}

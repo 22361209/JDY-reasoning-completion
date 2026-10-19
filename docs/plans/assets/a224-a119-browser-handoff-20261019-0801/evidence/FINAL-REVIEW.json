@@ -1,0 +1,274 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "reviewedAt": "2026-10-19T00:57:56.324915+00:00",
+  "reviewer": "independent_operator_review",
+  "decision": "FAILED_SCENARIOS_AND_OFFLINE_REPAIRS_CHECKPOINT_ACCEPTED",
+  "checkpointAccepted": true,
+  "diagnosticEvidenceAccepted": true,
+  "offlineContractRepairsAccepted": true,
+  "syntheticTransportAccepted": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessResourceCleanupAccepted": false,
+  "allSyntheticResourcesClosed": true,
+  "productionIntegrationApproved": false,
+  "openP1": 0,
+  "openP2": 1,
+  "newToolDefects": [],
+  "knownRemainingScenarioFailures": [
+    {
+      "severity": "P2",
+      "code": "ORIGINAL_REQUEST_TERMINAL_NOT_OBSERVED",
+      "classification": "KNOWN_REMAINING_SCENARIO_FAILURE",
+      "detail": "All three synthetic experiments retain A119_LATE_READ_TIMEOUT. In the third, neither exact Page/Context Request nor the uniquely matched CDP candidate produced a terminal before the unchanged 15000ms deadline and cleanup seal. Proxy closure and release completion cannot substitute that missing evidence. The handoff repair is not accepted."
+    }
+  ],
+  "toolRepairAccepted": {
+    "boundedNonSensitiveDiagnosticsAndFailureRetention": true,
+    "independentAsyncGateCloseDrain": true,
+    "exactPageTransportAndIndependentContextClosureContracts": true,
+    "ownedExtraAdminGrantVersionOneAndUnchangedFullLinksCasOffline": true,
+    "independentNativeNetworkObserverDiagnostic": true,
+    "handoffScenarioRepair": false,
+    "realErpFixtureCleanup": false
+  },
+  "offlineValidation": {
+    "distinctNewContracts": 41,
+    "affectedRechecks": 11,
+    "breakdown": {
+      "originalBrowserProbe": 4,
+      "ownedAccountGrant": 4,
+      "nativeGrantIntegration": 3,
+      "lateReadDiagnosticsAndTransport": 7,
+      "responseGateIncludingIndependentClose": 6,
+      "proxyProbe": 4,
+      "nativeTransportIntegration": 3,
+      "nativeNetworkObserver": 6,
+      "nativeProbeComposition": 4
+    },
+    "affectedBreakdown": {
+      "diagnosticsAfterProxyIntegration": 5,
+      "nativeGrantAfterTransportIntegration": 3,
+      "proxyHeadfulLaunch": 3
+    },
+    "allDistinctContractsHavePassEvidence": true,
+    "fullGateOrActualBusinessGateRun": false,
+    "reviewerReranTests": false,
+    "meaning": "Fake contracts validate bounded diagnostic/privacy/closure and strict grant wiring; they do not establish successful browser handoff, real actor CAS or business cleanup."
+  },
+  "actualExperiments": [
+    {
+      "stage": 1,
+      "mode": "OLD_ROUTE_FETCH_FULFILL",
+      "elapsedSeconds": 16.798586582997814,
+      "diagnosticAccepted": true,
+      "scenarioPassed": false,
+      "closureAccepted": true,
+      "review": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/BROWSER-PROBE-ACTUAL-REVIEW.json",
+        "sha256": "a2b357d8a24361f151fabd2b17572785c5f92b523ee30708f22501bd96f718cd",
+        "bytes": 5974
+      }
+    },
+    {
+      "stage": 2,
+      "mode": "OWNED_PROXY_RELEASE",
+      "elapsedSeconds": 16.740255,
+      "diagnosticAccepted": true,
+      "scenarioPassed": false,
+      "closureAccepted": true,
+      "review": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/PROXY-PROBE-ACTUAL-REVIEW.json",
+        "sha256": "3f3df2e5ddd570ad376128ef8cea0f875eedf0dfe0450749df2e54b5802af0dd",
+        "bytes": 6375
+      }
+    },
+    {
+      "stage": 3,
+      "mode": "PAGE_CONTEXT_CDP_OBSERVATION",
+      "elapsedSeconds": 16.873583,
+      "diagnosticAccepted": true,
+      "scenarioPassed": false,
+      "closureAccepted": true,
+      "review": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/NATIVE-PROBE-ACTUAL-REVIEW.json",
+        "sha256": "a2386729259eb666bf2d89a62102da8e592dd905e52dc188c298c4f20893cd81",
+        "bytes": 9753
+      }
+    }
+  ],
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE.json",
+      "sha256": "e86cbf219df4476d8b43bc48e838a4fb04ef190abe378630c307c42bb3d1d56c",
+      "bytes": 7527
+    },
+    "prepared": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/NATIVE-DIAGNOSTIC-PREPARED.json",
+      "sha256": "c840e42782f61fe898eb001917b1743dab77070cc7110e5f060b43aa49ed49ed",
+      "bytes": 15042
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/NATIVE-NETWORK-PROBE-REVIEW.json",
+      "sha256": "f9290b278daa8161a1d85c1aea978399c5fdb116a555206c5307fbc39339b8d1",
+      "bytes": 11452
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-execute-once.py",
+      "sha256": "cff60b68a4fe8a01b8b2b38b3846f5e68560daac0c56cc6a10bc50073da65a21",
+      "bytes": 16642
+    },
+    "nativeProbe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+      "sha256": "d94afe35e5595c474366c1da2d94fd133eda472d5f1bffa7a4e996a021f1318e",
+      "bytes": 10872
+    },
+    "observer": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+      "sha256": "5c56b85a3e61e31982017dfb8e2a765f29eaac8048d480911935328a442c8c27",
+      "bytes": 16236
+    },
+    "businessLeaf": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    "directPinsIndependentlyMatched": 13,
+    "originalFrozenFilesIndependentlyMatched": 21
+  },
+  "evidencePins": {
+    "offline": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-offline-first.result.json",
+        "sha256": "bb3df9481d5acc59e296d9616715b7e8a624a41e3d869b531222a9d9f024174d",
+        "bytes": 1015
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-delivery.json",
+        "sha256": "16d894187250d7934c149a14e47f6eee433edefe6937457c3522110b3ca4cdd1",
+        "bytes": 6392
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-first.result.json",
+        "sha256": "9bbccbe0db1b5ce7018200af35074618b67d60e3b4aeff35818655fb03ef3abc",
+        "bytes": 322
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-delivery.json",
+        "sha256": "cd2890bee0964a8f517d5929eb676d7bd511eb0c52fdb936d0bef1edc5bd40bb",
+        "bytes": 4395
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-first.result.json",
+        "sha256": "52b389273772c64e47bca9aafd3a8b400ed884a04e36d80049d34d57f4577c0d",
+        "bytes": 424
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/diagnostics-first.result.json",
+        "sha256": "0d65e8e28c7bbc821395e744255d9e507b9f0f8643b664b4d8917e5eee21a6be",
+        "bytes": 293
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/diagnostics-proxy-first.result.json",
+        "sha256": "7d63a72205f7842cfa4ed88b6e857bd782b22a4599e8951202758c3d220ed08c",
+        "bytes": 219
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-first.result.json",
+        "sha256": "4f2afd40c08481e5c7a91ec8b5033d685ee8a2e75da337b679d070ce68644a79",
+        "bytes": 375
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-amendment.json",
+        "sha256": "036ad824bb4359d0ba545048369f1e635baeac55becf8446b465fd57f59a85d6",
+        "bytes": 4950
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-affected.result.json",
+        "sha256": "013cb8c1bdc0ec0aa60fb2de856a0d1e4005c1bc2ce5a750982063cd69682d9c",
+        "bytes": 470
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-offline-first.result.json",
+        "sha256": "931b6805f64198ca3137c212cec412ccaef48b761153fae1f6bdffd9d17c698a",
+        "bytes": 329
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-offline-headmode-affected.result.json",
+        "sha256": "c089f66b02d9cae98735031cfa37d941b16c27ab9f29b0ae384ab06579e9aed7",
+        "bytes": 500
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-transport-recheck.result.json",
+        "sha256": "ff9ca8915609b58c807d5f4c9ef746e6f605ab4c75e762b57de723e9964fdf87",
+        "bytes": 219
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-delivery.json",
+        "sha256": "2b023c9bc2fcfff54717baefa6764367441ac9d4e1915bc97cb01b71d3336b32",
+        "bytes": 5202
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/transport-native-first.result.json",
+        "sha256": "d3265c4d1919e65fdbd10a25eb79684f7fa92aeb356e58056149e23bd9c574b4",
+        "bytes": 436
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-observer-delivery.json",
+        "sha256": "a629c14167ec2c818e4252773dfc2334dd2ec6126342b96076a476d61804389a",
+        "bytes": 6797
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-observer-first.result.json",
+        "sha256": "edc27c77bd086c54f52f5ed340c98c5eceaa9c31219f22fb8c987fac1296ac8f",
+        "bytes": 825
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-offline-first.result.json",
+        "sha256": "9a11f88d84c92ce6b602e26dfa9e33420eef041d976f85bb053d0deec6b0d9a6",
+        "bytes": 2513
+      }
+    ],
+    "thirdRootExecution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-root-execution.json",
+      "sha256": "05284bee8c7195c340b7eb7890fcfcec45bfea2ae315fbd576ad8fb7101b63d7",
+      "bytes": 1580
+    },
+    "sourcePostflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/original-source-postflight-protection.json",
+      "sha256": "9456d0d4a176223ed42ce8ca0a729fb67e92523ab488d85a3f5db1069628f2d1",
+      "bytes": 232
+    },
+    "resourcePostflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/retained-resource-postflight-protection.json",
+      "sha256": "5bb6c5becceada731d121a358cb1e08b76484604b82ca056e4cdb8f4bb890b07",
+      "bytes": 3892
+    }
+  },
+  "preservation": {
+    "priorFailedBusinessAttemptsRemainFailed": true,
+    "allThreeFailedSyntheticScenariosRemainFailed": true,
+    "old21FrozenFilesUnmodified": true,
+    "originalBusinessLeafUnmodified": true,
+    "original6343FilesAndHeadStatusPreservedAfterThirdRun": true,
+    "retainedInventoryPreservedAfterThirdRun": {
+      "containers": 14,
+      "volumes": 17,
+      "networks": 9
+    },
+    "previousPreThirdFinalProtectionNotUsedAsPostflight": true
+  },
+  "checkpointScope": "Accept auditable local preservation/commit of this package source, offline repairs and all three failed synthetic diagnostics. This is not release, successful handoff repair, A119 ordinal105 acceptance, ERP recovery/cleanup or authorization for a fourth experiment.",
+  "limits": [
+    "Diagnostic acceptance means the isolated observation completed with closed execution and owned synthetic resources; it does not mean scenarioPassed or original A119 business assertions passed.",
+    "Context proof required the identical original Playwright Request; CDP remained a separately bound candidate. Both lacked terminal evidence. No event after cleanup seal or deadline was used.",
+    "One CDP candidate matched frame/loader/type, but this does not establish why terminal events were absent. No fourth experiment, relaxed timeout, proxy-close substitution or production integration is authorized here.",
+    "The target synthetic session was verified; target-empty verification was not reached after release rejected. Actual ERP normal/fault business flows and historical private failure details are not proved by this synthetic run.",
+    "Browser closure is supported by reviewed runtime API/connection receipts, child wait/stdio closure and independent owned-port checks, not a new reviewer process inventory. Retained ERP resources were preserved, not cleaned.",
+    "The reviewer read public source/evidence and hashes only; no browser, tests, Docker/API/SQL/auth, private file, credential, raw stdio or resource operation was performed.",
+    "Static grant/source evidence supports the tool contract correction but does not prove the historical cleanup assertion root cause or actual successful full-row deletion.",
+    "This overlay has no executable real business entry. Any future assembly requires its own state verification, pins, authorization and review; existing clientUnknown and retained resource claims stay unchanged.",
+    "The broad browser runtime remainder is inherited from frozen external inputs. Execution reports 181 selected runtime checks; reviewer matched the 13 direct pins and original21 source files without repeating the full external closure."
+  ]
+}

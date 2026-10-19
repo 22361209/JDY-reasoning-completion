@@ -1,0 +1,14 @@
+{
+  "contractVersion": 1,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--test",
+    "tools/a224-a119-browser-handoff/tests/browser-proxy-handoff.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.112576,
+  "fakeIoOnly": true,
+  "actualBrowsers": 0,
+  "actualServers": 0,
+  "oldSuitesExecuted": false
+}

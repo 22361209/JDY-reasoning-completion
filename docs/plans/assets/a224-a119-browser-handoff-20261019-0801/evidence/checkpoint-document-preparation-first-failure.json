@@ -1,0 +1,13 @@
+{
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "createdAt": "2026-10-19T00:58:20.514597+00:00",
+  "stage": "CHECKPOINT_DOCUMENT_PREPARATION",
+  "attempt": 1,
+  "outcome": "FAILED_BEFORE_ANY_OUTPUT_WRITE",
+  "reason": "First probe execution receipt uses exitCode, not later executionClosedExitZero/childExitCode schema. Explicit per-version checks required.",
+  "oldScriptSha256": "5b552ca16daa0454a948bea5349a89d15e3d43e352faa735808fe3cf510dfa58",
+  "businessRuns": 0,
+  "browserRuns": 0,
+  "newOfflineContracts": 0,
+  "historicalEvidenceModified": false
+}

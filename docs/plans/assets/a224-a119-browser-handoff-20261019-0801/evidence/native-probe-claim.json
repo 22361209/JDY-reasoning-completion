@@ -1,0 +1,13 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "mode": "NATIVE_NETWORK_OBSERVATION_ONLY",
+  "createdAt": "2026-10-19T00:52:00.816Z",
+  "reviewSha256": "f9290b278daa8161a1d85c1aea978399c5fdb116a555206c5307fbc39339b8d1",
+  "syntheticOnly": true,
+  "proxyOrigin": "http://127.0.0.1:51937",
+  "maximumBrowsers": 1,
+  "maximumContexts": 1,
+  "maximumServers": 2,
+  "originalFrozenFiles": 21
+}

@@ -1,0 +1,362 @@
+{
+  "kind": "A135_MINIMUM_EXECUTION_READINESS_NOT_ACTIVATED",
+  "createdAt": "2026-10-19T00:52:57.215582+00:00",
+  "activePackageUnchanged": "A119_BROWSER_HANDOFF_CONTRACT",
+  "newFormalPackageCreated": false,
+  "implementationPerformed": false,
+  "actualExecutionPerformed": false,
+  "accepted": false,
+  "summary": "Existing two A135 read-only audits remain sufficient for the main design. All twelve original staged script pins still match. This addendum supplies the small execution checklist and current config/route/identity/cancellation gaps; it does not re-audit or rerun the historical reset/profile part.",
+  "existingReadinessPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/next-a135-connectivity-readiness.json",
+      "sha256": "6b3d303d8f1dccf464b9431832fc6abf2487de96b8292bdd6e19feb5780baeb0",
+      "bytes": 3100
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a151-20261019-0133/evidence/next-a135-operator-wiring.json",
+      "sha256": "d61fa7806645028063d2aafb3d7078075541a9250828d2a39108369f4817dd9c",
+      "bytes": 39145
+    }
+  ],
+  "executionEntry": {
+    "scopedSourceEntry": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+    "sourceCli": "node human-only-run.mjs --plan PATH --approval PATH --ready PATH",
+    "nextEntryRequired": "A new scoped A135 operator entry in its own activated package must admit the already-authorized Codex normal-UI operator honestly; remove the READY_AT_MAC/userProvided fiction through a new explicit admission contract. The existing source CLI is not runnable as unattended A135 without this patch.",
+    "driverExport": "executeHumanOnly({plan,approval,ready,chromium,runBody,onHumanReady,onPublicRecord,bridgeOptions,fsIO})",
+    "leafExport": "runPreparedHumanOnly(owner)",
+    "assembly": "The driver supplies createB4Bridge + createB4ManualProvider + createHumanOnlyOwner; there is no A119 assembled-entry drop-in. The scoped companion intentionally excludes the historical reset section.",
+    "mustNotExecute": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a135-public-security-boundary-regression.mjs"
+  },
+  "sourceVerifiedDeltas": [
+    {
+      "item": "configuration",
+      "finding": "renderB4Properties already supplies all 17 required password-reset fields, including the twelve strict defaults and fixed cleanup timing. The A119 missing-12-properties failure does not apply to these bytes.",
+      "source": "b4-future-driver.mjs:44-54",
+      "requiredResetFieldNames": [
+        "account-cooldown",
+        "account-max-attempts",
+        "cleanup-batch-size",
+        "cleanup-fixed-delay-ms",
+        "cleanup-initial-delay-ms",
+        "global-max-attempts",
+        "global-window",
+        "history-retention",
+        "max-pending",
+        "pending-expiry",
+        "redis-connect-timeout",
+        "redis-host",
+        "redis-key-prefix",
+        "redis-port",
+        "redis-read-timeout",
+        "source-max-attempts",
+        "source-window"
+      ],
+      "minimalWork": "Keep the same fixed JAR/default values and add a pure exact A135 render assertion tied to its new plan. Do not import the A119 validator unchanged: it hardcodes A119 namespace and internal Redis6379."
+    },
+    {
+      "item": "connectivity",
+      "finding": "Current B4 creates an ordinary owned bridge (no --internal); PG/Redis publish only127.0.0.1:54270/63270; backend joins the same bridge but renderer currently targets host.docker.internal published ports. validateBackendProperties already permits exact owned-container DNS endpoints.",
+      "source": "human-only-driver.mjs:60-63; b4-future-driver.mjs:46-47; local-runtime.mjs:42,106,127",
+      "minimalWork": "In the new A135 builder/render, prefer the already-supported exact owned PG name:5432 and Redis name:6379 for backend and reset Redis, while retaining loopback host publishes and exact single network binding. Update plan.pg.jdbcUrl, plan.redis.host/port and rendered fields together. If preserving the host route instead, it requires a real fixed-route connectivity proof; no such proof was performed here."
+    },
+    {
+      "item": "passwordAndDatabaseIdentity",
+      "finding": "waitB4SubstrateReady is pg_isready/PING, not a positive/negative credential proof; driver records DB OID but no systemIdentifier in this old path.",
+      "source": "b4-future-driver.mjs:64-81; human-only-driver.mjs:202-204",
+      "minimalWork": "Do not label readiness as password verification. If the new package adopts the reviewed fresh-substrate identity standard, declare and implement one exact-CID/bridge-password positive and one explicit wrong-password rejection plus OID/systemIdentifier before/after binding. Reuse the bounded transport pattern only, not A119 frozen run constants/capabilities. Do not add a second migration backend just to call the A119 foreignClients0 baseline; A135 currently budgets one backend."
+    },
+    {
+      "item": "actorUUIDBinding",
+      "finding": "provisionActors verifies one COMMIT and returns three unique IDs, but line172 only returns them and line205 only emits them; plan.actors initially has username/role, not userId.",
+      "source": "human-only-driver.mjs:57,165-173,205",
+      "minimalWork": "After exact committed SQL readback, bind each public UUID to its exact ADMIN/WAREHOUSE/FINANCE actor and publish a durable nonsecret mapping before login. Retain three renamed seed identities with existing role/BLD grant guards; no fourth actor or A119 two-actor bootstrap."
+    },
+    {
+      "item": "runtimeAndDOM",
+      "finding": "Accepted A147r2 manual-browser-runtime and login-dom-contract are byte-identical to the later A119 prelogin copies (runtime9103806d...,DOM99294345...). The A119 agent helper remains hardbound to two f145 actors, so it cannot be reused as A135 admission/parser.",
+      "minimalWork": "Reuse accepted runtime/DOM bytes, and write only an A135 fixed three-block credential/lane adapter around normal form submission."
+    },
+    {
+      "item": "dispatchCancellation",
+      "finding": "Old local-runtime allocation/backend paths await persistence/pin/identity work before create/start, with no final shared signal/outcome guard at actual native dispatch.",
+      "source": "local-runtime.mjs:32,42,103-106",
+      "minimalWork": "In the new A135 copy add the narrow synchronous create/start dispatch guard immediately before spawn, using its own admitted scope/shared outcome/signal. Keep readonly and stop/remove drain operations available after cancellation; do not graft A119 ownership authority."
+    }
+  ],
+  "minimumTaskChecklist": [
+    {
+      "step": 1,
+      "name": "Activate and freeze one A135-only package",
+      "files": "new scoped copies of human-only-run/driver and their exact import closure",
+      "doneWhen": "New run/owner/sourceRoot/privateRoot/claim/admission/evidence paths are mutually bound; four chosen ports pass future read-only preflight; exact cached JAR/JRE/browser/frontend/daemon pins and cumulative unrelated-resource baseline are frozen before any private creation. Preserve every old A119 failed substrate, claim and unknown.",
+      "limits": "3 initialized actors/3 role links/3 base grants; PG1/Redis1/backend1/volumes2/network1/proxy1/browser1; API contexts3+UIcontext1; 4 normal logins; screenshots2; reset requests0/profile guards0/host JVM0/automatic reruns0/full0. Any extra authentication probe must be explicitly counted in the package."
+    },
+    {
+      "step": 2,
+      "name": "Apply only scoped plan/config/native route seams",
+      "files": "human-only-driver define/admit/createPrivate; b4-future-driver renderer; b4-native-bridge and local-runtime guards",
+      "doneWhen": "New truthful operator budget replaces old human flags at each admission layer; exact17 fields remain valid with same JAR; same bridge/name endpoints/config digest agree; cancellation cannot dispatch create/start after an await. No new generic provision/recovery framework."
+    },
+    {
+      "step": 3,
+      "name": "Wire three credential blocks to four exact contexts",
+      "files": "A135-only agent login helper; b4-manual-provider; accepted manual-browser-runtime/login-dom-contract",
+      "doneWhen": "Strict fixed parser for privateRoot/login-credentials.txt selects ADMIN_API -> WAREHOUSE_API -> FINANCE_API -> WAREHOUSE_UI once each, bound to durable SQL UUID/username/role/BLD-TEST and exact Page/context. DOM readiness precedes protected secret read; submit is one normal button click; real login200/full body plus public session identity is independently verified. No direct login API/cookie/token/storage export or retries.",
+      "uiBoundary": "openUi remains anonymous for public-login screenshot; only the existing later manual.login call submits WAREHOUSE_UI. The fourth login can supersede the earlier WAREHOUSE API session; do not demand that old handle remain authenticated before its genuine normal logout."
+    },
+    {
+      "step": 4,
+      "name": "Propagate first-close outcome and close each lane exactly once",
+      "files": "human-only-prepared:453-473; human-only-owner:63-74; b4-manual-provider:33; helpers/manual-api-sessions:57-99; b4-native-bridge:28",
+      "doneWhen": "Before the first owner.closeNative at original473, primary assertion failure, pending HTTP/auth/receipt/SQL, cancellation and close errors have already become sticky retain state. Logout is memoized per exact context across API/UI paths and preserves rejected promises; no retry/API fallback after UI logout failure. Keep UI page alive through original447 anonymous assertion. Independently drain all contexts/browser/proxy/backend even if an earlier close fails; re-read sticky outcome immediately before substrate deletion; no later cached success can erase an earlier failure."
+    },
+    {
+      "step": 5,
+      "name": "Run only new targeted offline contracts, then review/freeze",
+      "files": "new package tests only",
+      "doneWhen": "Use four meaningful partitions: (a) real builder/render/admission + transitive pins and all17 fields/endpoint equality/cancel-at-await dispatch; (b) four exact lanes, three-block fake private reader, wrong role/UUID/origin/path/duplicate rejection and anonymous screenshot-before-login; (c) rejected logout/receipt/pending/cancel/primary assertion before first close all retain and independently drain, UI page preservation and no logout retry; (d) real scoped driver+provider+leaf wiring with fake IO, preserving all22 original assertion positions, two1366x768 PNG requirements and old167/3 evidence links. Each partition first run once; only affected repairs rerun. No historical reset/profile suite."
+    },
+    {
+      "step": 6,
+      "name": "One new reviewed actual companion attempt",
+      "files": "new frozen entry and exact public launch inputs",
+      "doneWhen": "Only after separate review/freeze/claim, provision the new owned substrate, observe native health/identity, commit/bind three actors, run original22 public/API/UI checks through four normal UI-authenticated contexts, collect actual public-login and warehouse-menu1366x768 PNGs, normal logout proofs, then independent resource closeout. Preserve failed private assets and safe receipts on any unknown. This readiness itself authorizes no actual action."
+    },
+    {
+      "step": 7,
+      "name": "Independent acceptance and archive",
+      "files": "new result/review/seal only",
+      "doneWhen": "Join preserved historical167 reset responses/3 profile guards with the new22 checks/4 logins/2 PNGs/strict closeout only if each is independently proven. Keep old wholeA135=false historical result untouched; do not promote A224 or clear old A119 unknown from a partial/new failed attempt."
+    }
+  ],
+  "preservedBusinessContract": {
+    "assertionCount": 22,
+    "originalSourceLines": [
+      213,
+      216,
+      222,
+      254,
+      259,
+      262,
+      263,
+      266,
+      284,
+      293,
+      294,
+      296,
+      298,
+      1335,
+      1344,
+      1345,
+      1383,
+      1404,
+      1405,
+      1406,
+      1422,
+      1423
+    ],
+    "screenshots": [
+      {
+        "phase": "public-login",
+        "width": 1366,
+        "height": 768
+      },
+      {
+        "phase": "warehouse-menu",
+        "width": 1366,
+        "height": 768
+      }
+    ],
+    "historicalResetResponses": 167,
+    "historicalProfileGuards": 3,
+    "rerunHistoricalPart": false,
+    "preserveExactProxyAllowlist": true,
+    "useGenericA119FrontendInstead": false,
+    "lateRequestObserverDependency": false,
+    "reason": "A135 companion does not depend on the A119 held old-Request/reload proof; a missing third synthetic terminal does not itself block this separate future package."
+  },
+  "notDirectDropIns": [
+    "A119 assembled-entry/fresh-baseline/prelogin capabilities or frozen resource owner",
+    "A119 two-case JSON credential helper/origin constants",
+    "A147 one-admin/tenant admission or backup/restore owner",
+    "A119 generic frontend proxy boundary",
+    "b4-future execute reset/isolation driver",
+    "current broad scripts/a135-public-security-boundary-regression.mjs"
+  ],
+  "unresolvedUntilNextPackage": [
+    "No new A135 run/owner/claim/ports have been allocated or checked.",
+    "No current Docker/image/process/network/listener/DB/Redis/browser/credential state was read.",
+    "Host route connectivity is not proven; exact same-bridge alternative is source-supported, not actually tested.",
+    "The new four-lane operator and strict first-close integration still require implementation and the targeted fake contracts.",
+    "Original12 source pins are current; old actual167/3 and accepted artifacts are referenced through the existing pinned audits, not rerun or promoted."
+  ],
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+      "sha256": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9",
+      "bytes": 2793,
+      "lines": "10-26",
+      "purpose": "Exact CLI entry and admission; calls executeHumanOnly/runPreparedHumanOnly. Old human-ready markers cannot be forged.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+      "sha256": "14133d46a9c1a699d6db636fd930811524c3d29434a5f90fcb0b3f0b96b71f1e",
+      "bytes": 36595,
+      "lines": "31-72;150-173;177-219",
+      "purpose": "Fixed builder/admission/resources, private preparation, three seed-actor COMMIT/readback, startup and outer closeout.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+      "sha256": "078978e68460951ea3d53b61c7360998b1bd260580a136b80718e864b4972641",
+      "bytes": 5643,
+      "lines": "4-22;56-74",
+      "purpose": "Narrow leaf facade, identity checks, UI logout page preservation and first native close.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+      "sha256": "95386ffc58e39a9345b9bb48bc48bd19cf6377a8d83b9f8757bc48e2a30c715e",
+      "bytes": 30565,
+      "lines": "319-329;375-447;453-499;510-511",
+      "purpose": "22 original assertion positions, four lanes, two real screenshots, first-close ordering and old operator accounting.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-manual-provider.mjs",
+      "sha256": "00672704991ca1de39168e31df7f17e6230774e6ece3a0b2414ad3bc47dc53a2",
+      "bytes": 6365,
+      "lines": "8-12;17-34",
+      "purpose": "Manual runtime callback, exact frontend API/pending-todo allowlist, proxy and independent drain seam.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-native-bridge.mjs",
+      "sha256": "d0ed331826b14e0c62b980865ae5b18de3c15b762fc8b9ed99e8b68530c41d8f",
+      "bytes": 6092,
+      "lines": "6-10;18-28",
+      "purpose": "Exact resource/SQL/backend adapter; first cached close and native sticky outcome.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/local-runtime.mjs",
+      "sha256": "fe0a33fd4931a2a63ae9b43a3253d4b81abb90c0d15c20bdea13a2ae75efc22e",
+      "bytes": 39989,
+      "lines": "7-12;28-42;55-57;80-83;103-106;124-132",
+      "purpose": "Scoped resource creation/identity/cleanup, frozen SQL, backend config and ordinary bridge binding.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-future-driver.mjs",
+      "sha256": "79b3c36bf8f23172bca10e600911039c670659f49931dcc84391a21509bd65be",
+      "bytes": 18730,
+      "lines": "1-7;44-54;64-81",
+      "purpose": "Only pure renderer and readiness helper are needed; preserve inert static import closure, do not invoke old reset/isolation execute path.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-owner-runtime.mjs",
+      "sha256": "c20382f1a52c9226fb5121976a5a885213276f9f00fb84031b33679b09f05e5c",
+      "bytes": 15410,
+      "lines": "static import closure only",
+      "purpose": "Existing inert dependency; no legacy reset/isolation capability activation.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/a135-owner.mjs",
+      "sha256": "18b96fa891e81c4c5f927eaad3633ec847649b16a8aeae8e0748c331fa95014a",
+      "bytes": 11649,
+      "lines": "static import closure only",
+      "purpose": "Existing inert dependency; not the new execution entry.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597,
+      "lines": "57-99",
+      "purpose": "Logout/closeAll seam requires narrow singleflight/strict error preservation in a new copy.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "2f26f786b3423dc44ae705fbdf0d7dab3f93d0854b6349329d45008f06bf29f5",
+      "bytes": 17839,
+      "lines": "whole module",
+      "purpose": "Old runtime reference; replace with accepted operator-capable bytes or a minimal new scoped copy, not manual-wait emulation.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779,
+      "lines": "101-145;148-190;214-244",
+      "purpose": "Accepted operator callback, exact opaque contexts, real login200/full-body/session proof and page-preserving UI logout.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122,
+      "lines": "whole module",
+      "purpose": "Accepted normal-form DOM predicate can remain byte-identical.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "f8a2cf825f1a6040569e96f74a5fcecbafd16f7f9532f0db46cbe221eff436bc",
+      "bytes": 12299,
+      "lines": "scoped reader and normal-form submit implementation",
+      "purpose": "Reuse protected read/DOM/single-click patterns; A147 one-admin/tenant admission cannot be reused unchanged for A135.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r2/stage/scripts/a141-manual-provider.mjs",
+      "sha256": "539d5f888087fa3fd019d2a04e48ab2f83be0e864cdbdb8745491749aebe953c",
+      "bytes": 17990,
+      "lines": "62-88",
+      "purpose": "Normal logout proof/single-owned-handle reference only; A135 needs four explicit context records, no backup/restore capabilities.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898,
+      "lines": "3-24;35-58",
+      "purpose": "Same JAR and 17 required reset-field/default comparison source; its A119 namespace/host admission is not an A135 adapter."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/fresh-native-dispatch.mjs",
+      "sha256": "bdd2c163fd6d12796ed2d9e83f3fb3f3c46adc5afdd88c2ec8050f8e6e009a00",
+      "bytes": 1388,
+      "lines": "1-19",
+      "purpose": "Reviewed synchronous dispatch-before-spawn guard pattern; fixed A119 owner/run must not be imported as A135 authority."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76",
+      "bytes": 81713,
+      "lines": "1-17",
+      "purpose": "Current broad original source reference only; do not execute this full reset/profile script instead of the scoped companion."
+    }
+  ],
+  "fixedArtifactReference": {
+    "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "frontendMainBundleSha256": "c5e5160525d53c96884621874bf67b4d4a8b040ba6eab0122d9294a3360d182d",
+    "acceptedArtifactsManifestSha256": "f532d8fae9983fbdb8f5f5085f6aa56b86ebfcbf4b1a952e84ab5d879db4dad8",
+    "referenceOnlyNotRereadOrExecuted": true
+  },
+  "scope": {
+    "testsRun": 0,
+    "implementationFilesChanged": 0,
+    "privateFilesRead": 0,
+    "logsRead": 0,
+    "databaseQueries": 0,
+    "dockerCalls": 0,
+    "redisCalls": 0,
+    "browserRuns": 0,
+    "readinessStopped": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "gateDrained": true,
+  "gateFailed": true,
+  "contextsClosedCalls": 1,
+  "realDiagnosticDrained": true,
+  "receiptUnknown": true,
+  "retainRequired": true,
+  "clientUnknown": true,
+  "closeErrors": 2,
+  "fixtureFailurePhase": "CLIENTS",
+  "actorCasCalls": 0,
+  "actorDeleteSqlCalls": 0,
+  "orderProductCleanupCalls": 0,
+  "realResourcesAccessed": false
+}

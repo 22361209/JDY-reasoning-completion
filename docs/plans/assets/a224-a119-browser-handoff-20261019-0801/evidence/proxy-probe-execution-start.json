@@ -1,0 +1,15 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "startedAt": "2026-10-19T00:32:25.881541+00:00",
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+    "--execute-once"
+  ],
+  "reviewSha256": "ee373130bd8c92ef7c0231e8f26469617606465fbd633ce02611aca2913b0d75",
+  "cancelledBeforeLaunch": false,
+  "cleanEnvironment": true,
+  "maximumChildren": 1,
+  "automaticRetry": false
+}

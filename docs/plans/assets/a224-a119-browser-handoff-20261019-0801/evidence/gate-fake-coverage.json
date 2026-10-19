@@ -1,0 +1,22 @@
+{
+  "sourceSha256": "6bdefbba52b4a2330d2218b49c0a3eeac5bad469e76498551a29940598146ece",
+  "sourceRewrittenForVm": false,
+  "realServicesStarted": 0,
+  "realHttpRequests": 0,
+  "realBrowserRequests": 0,
+  "testsUseExplicitFakeStreams": true,
+  "deadlineMs": 15000,
+  "bodyLimitBytes": 1048576,
+  "responseHeaderLimitBytes": 16384,
+  "coverage": [
+    "exact query preservation and nonce stripping",
+    "opaque header forwarding",
+    "hold before response headers/body",
+    "finish plus close release",
+    "natural close without synthetic terminal",
+    "unknown duplicate and altered control rejection",
+    "upstream status body JSON ownership and completeness",
+    "sticky close abort timeout drain"
+  ],
+  "originalBrowserRequestTerminalProven": false
+}

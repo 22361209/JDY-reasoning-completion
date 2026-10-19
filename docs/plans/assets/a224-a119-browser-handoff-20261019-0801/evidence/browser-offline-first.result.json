@@ -1,0 +1,29 @@
+{
+  "startedAt": "2026-10-19T00:11:51.316800+00:00",
+  "elapsedSeconds": 0.10600700019858778,
+  "exitCode": 0,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-browser-handoff/tests/browser-handoff.test.mjs"
+  ],
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+      "sha256": "eb0d9d120cda645bb599ba8209925f5776fe2409955b810ed3b6751836c07037",
+      "bytes": 16983
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-handoff.test.mjs",
+      "sha256": "a036b613524348b740893eb28dd5e2b96f00a8c71312ab0126daebcefdb76856",
+      "bytes": 7329
+    }
+  ],
+  "actualBrowserRuns": 0,
+  "actualServers": 0,
+  "realBusinessResourcesAccessed": false,
+  "privateFilesRead": false,
+  "originalHelperUsedUnmodified": true
+}

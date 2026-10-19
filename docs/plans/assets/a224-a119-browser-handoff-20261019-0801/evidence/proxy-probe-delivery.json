@@ -1,0 +1,160 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "createdAt": "2026-10-19T00:33:27.144227+00:00",
+  "actualRunsThisStage": 1,
+  "automaticRetry": false,
+  "launcherExitCode": 0,
+  "nodeExitCode": 0,
+  "elapsedSeconds": 16.740255,
+  "diagnosticComplete": true,
+  "scenarioPassed": false,
+  "businessAcceptance": false,
+  "code": "A119_LATE_READ_TIMEOUT",
+  "findings": {
+    "heldUpstreamValidated": true,
+    "originalRequestTerminalObserved": false,
+    "originalRequestTerminal": "NONE",
+    "proxyNaturalClientClose": true,
+    "proxyResponseStarted": false,
+    "proxyResponseReleaseSettledMsAfterPrepare": 95,
+    "deadlineObservedMsAfterPrepare": 15001,
+    "deadlinePhase": "RESPONSE_RELEASE_SETTLED",
+    "targetSessionVerified": true,
+    "targetEmptyVerified": false,
+    "frontendConsumptionProven": false,
+    "streamsClosed": true,
+    "bufferCleared": true
+  },
+  "closure": {
+    "helperClosed": true,
+    "transportReleased": true,
+    "diagnosticsReleased": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "proxyClosed": true,
+    "upstreamClosed": true,
+    "proxyPortFree": true,
+    "upstreamPortFree": true
+  },
+  "executionClosure": {
+    "childWaitCompleted": true,
+    "parentStdioClosed": true,
+    "cancelled": false,
+    "outerTimeout": false,
+    "forcedTermination": false,
+    "portChecks": {
+      "attempted": true,
+      "proxyFree": true,
+      "upstreamFree": true
+    }
+  },
+  "network": {
+    "proxyOrigin": "http://127.0.0.1:51937",
+    "upstreamOrigin": "http://127.0.0.1:53484",
+    "upstreamRequests": 4,
+    "rejectedUpstreamRequests": 0,
+    "refusedBrowserRequests": 0
+  },
+  "realBusinessResourcesAccessed": false,
+  "credentialsUsed": false,
+  "maximumBrowsers": 1,
+  "maximumContexts": 1,
+  "maximumServers": 2,
+  "evidence": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+      "sha256": "60caf6cc8d5ddffb8338d57f5eb26fb008aa11da96693948f5c4fad6ee7e9ef5",
+      "bytes": 9482
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-execution.json",
+      "sha256": "c6021707073c63ee8283f8712804a6ee147f7da05c31c0e78561d01c8e09bee0",
+      "bytes": 1050
+    },
+    "claim": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-claim.json",
+      "sha256": "5fc83726ef9f13213e300cf326e09c0bbfbaa64a6d309254157b3130623bdc19",
+      "bytes": 373
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/PROXY-HANDOFF-PROBE-REVIEW.json",
+      "sha256": "ee373130bd8c92ef7c0231e8f26469617606465fbd633ce02611aca2913b0d75",
+      "bytes": 12888
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-execute-once.py",
+      "sha256": "29bb71db8e28f50e907f5490595ae9ae7efb0c08942729c00d4f9ae2b896a080",
+      "bytes": 11280
+    },
+    "prepared": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-prepared-r2.json",
+      "sha256": "7659cdbacb0b689efedf98b95f6036ddf0a3666cfba13ba3f65f90c93b3157b9",
+      "bytes": 7995
+    },
+    "priorExperimentUnchanged": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-result.json",
+      "sha256": "5e7ad9906d9ed7f116eb289616857a3ad51959d6efd5c6ca429a1c93c79e3b45",
+      "bytes": 3707
+    }
+  },
+  "postExecutionPins": {
+    "probe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+      "sha256": "b799ed6e47141a46f7211dc418774b608ee27c4becae8ed096aa7b92354b967e",
+      "bytes": 20481
+    },
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8d472d9aa79c25bd5f32937aa27371e782f22cb3fe293e37b7c956b8097e9ed2",
+      "bytes": 7322
+    },
+    "transport": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294
+    },
+    "diagnostics": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248
+    },
+    "frontend": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "d0c38ce9bbb810b31bc6818e35ea95daf6fbe452eb657b78e7878a00ba3d027f",
+      "bytes": 5534
+    },
+    "gate": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "936f12b39af60fd9f8bc37cae3750cd2ee5fc84add1a8392c4355f26287153ce",
+      "bytes": 10805
+    },
+    "external": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    "node": {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    "playwright": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    "browser": {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    }
+  },
+  "allTenPinsUnchanged": true,
+  "limits": [
+    "Diagnostic exit zero proves completed isolated observation and closure, not scenario or business acceptance.",
+    "The proxy observed a natural downstream close, but it cannot substitute the missing original Playwright Request terminal.",
+    "The new-page session substitute passed; the target-empty oracle was not reached after release timed out.",
+    "No further probe, source edit, timeout extension, business request or cleanup was performed."
+  ]
+}

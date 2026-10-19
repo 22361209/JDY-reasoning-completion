@@ -1,0 +1,14 @@
+{
+  "exactPageAndGateBound": true,
+  "unrelatedPageRejected": true,
+  "copiedPageRejected": true,
+  "singleBegin": true,
+  "gateClosedBeforeCleanup": true,
+  "realDiagnosticDrainPrecedesContextClose": true,
+  "contextsClosedCalls": 1,
+  "actorCasCalls": 1,
+  "receiptUnknown": false,
+  "retainRequired": false,
+  "bindingReleased": true,
+  "realResourcesAccessed": false
+}

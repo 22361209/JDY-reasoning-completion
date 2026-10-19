@@ -1,0 +1,113 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "reviewedAt": "2026-10-19T00:24:22.818879+00:00",
+  "decision": "SYNTHETIC_TIMEOUT_DIAGNOSTIC_ACCEPTED",
+  "diagnosticAccepted": true,
+  "scenarioPassed": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessResourceCleanupAccepted": false,
+  "syntheticClosureAccepted": true,
+  "productionIntegrationApproved": false,
+  "elapsedSeconds": 16.798586582997814,
+  "exitCode": 0,
+  "childWaitCompleted": true,
+  "cancelled": false,
+  "actualSyntheticProbeAttempts": 1,
+  "facts": [
+    "Pinned old helper unchanged; one owned loopback service and one pinned Chromium/context, no credentials or business resources.",
+    "Exact original Playwright Request captured. Held upstream read completed, ready and switch marker preceded full reload, target synthetic session was verified, release requested, fulfill returned and handler drained.",
+    "No original Request terminal was observed. The original 15000ms deadline expired approximately 15001ms after helper preparation with A119_LATE_READ_TIMEOUT. This is a failed scenario, not a successful handoff.",
+    "Helper/context/browser/server closed and owned port refusal was recorded; outer child exited and parent stdio closed without cancellation/retry."
+  ],
+  "limits": [
+    "This supports a reproducible limitation of the old route.fetch/fulfill strategy with full reload in the pinned synthetic setup; it does not establish all private details or the exact wait that failed in the prior business attempt.",
+    "Browser closure follows the published API/connection proof, and port closure follows the probe check; reviewer did not run a new resource/process inventory.",
+    "Exit 0 represents complete diagnostic and cleanup, while scenarioPassed remains false.",
+    "Full browser runtime remainder was inherited from frozen EXTERNAL-INPUTS; execution reports 181 selected runtime file checks. Reviewer independently hashed all seven direct source pins and eleven public evidence pins, without repeating the entire external closure.",
+    "A future proxy approach still requires independent source review and actual synthetic validation. No actual business, cleanup authorization or historical result is changed."
+  ],
+  "closure": {
+    "helperClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "serverClosed": true,
+    "portFree": true
+  },
+  "originalTerminal": {
+    "observed": false,
+    "kind": "NONE",
+    "duringSwitch": false,
+    "exactAbort": false
+  },
+  "sourcePins": {
+    "probe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+      "sha256": "eb0d9d120cda645bb599ba8209925f5776fe2409955b810ed3b6751836c07037",
+      "bytes": 16983
+    },
+    "test": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-handoff.test.mjs",
+      "sha256": "a036b613524348b740893eb28dd5e2b96f00a8c71312ab0126daebcefdb76856",
+      "bytes": 7329
+    },
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    "external": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    "node": {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    "playwright": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    "browser": {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    }
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-prepared.json",
+      "sha256": "53a33d52ab0df661d0a8dbc0bc6a0f95ec5f598ac7f5d3f4f12dba644d9bbd20",
+      "bytes": 3541
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/BROWSER-PROBE-REVIEW.json",
+      "sha256": "30555e37bea6ce2b7c7d24c17c5c4a31799da0e31d9aea7e2c75249e250aae2e",
+      "bytes": 2303
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-claim.json",
+      "sha256": "ac0da25d52f1428cb1b8d50a6e66a1c6cd57ef0b6de5bbb4f35e28cedeadbeb9",
+      "bytes": 381
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-result.json",
+      "sha256": "5e7ad9906d9ed7f116eb289616857a3ad51959d6efd5c6ca429a1c93c79e3b45",
+      "bytes": 3707
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-execution.json",
+      "sha256": "ea09663ac0c6c4c92e3a601dfa69b4388e65d418a6092e0d03896e6a8f5173e7",
+      "bytes": 922
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-delivery.json",
+      "sha256": "6f75994d034fe76201bd7d99a20e8371cfcf1369d7a73fc8e31edfc6e83cc0dc",
+      "bytes": 6449
+    }
+  ]
+}

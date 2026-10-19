@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--no-warnings",
+    "--test",
+    "tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.10879683494567871,
+  "stdoutSha256": "ccddbaa7c9ab2fa8b2e320a65d67b70d912a181f1a7cef986901aec7e315af56",
+  "stderrBytes": 0,
+  "actualResourcesAccessed": false
+}

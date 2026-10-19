@@ -1,0 +1,17 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "startedAt": "2026-10-19T00:52:00.673455+00:00",
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+    "--execute-once"
+  ],
+  "reviewSha256": "f9290b278daa8161a1d85c1aea978399c5fdb116a555206c5307fbc39339b8d1",
+  "preparedSha256": "c840e42782f61fe898eb001917b1743dab77070cc7110e5f060b43aa49ed49ed",
+  "launcherSha256": "cff60b68a4fe8a01b8b2b38b3846f5e68560daac0c56cc6a10bc50073da65a21",
+  "cancelledBeforeLaunch": false,
+  "cleanEnvironment": true,
+  "maximumChildren": 1,
+  "automaticRetry": false
+}

@@ -1,0 +1,209 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "approved": true,
+  "once": true,
+  "syntheticOnly": true,
+  "proxyOrigin": "http://127.0.0.1:51937",
+  "decision": "APPROVED_SYNTHETIC_ONLY",
+  "openP1": 0,
+  "openP2": 0,
+  "reviewer": "independent_operator_review",
+  "reviewedAt": "2026-10-19T00:31:53.008926+00:00",
+  "pins": {
+    "probe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+      "sha256": "b799ed6e47141a46f7211dc418774b608ee27c4becae8ed096aa7b92354b967e",
+      "bytes": 20481
+    },
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8d472d9aa79c25bd5f32937aa27371e782f22cb3fe293e37b7c956b8097e9ed2",
+      "bytes": 7322
+    },
+    "transport": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294
+    },
+    "diagnostics": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248
+    },
+    "frontend": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "d0c38ce9bbb810b31bc6818e35ea95daf6fbe452eb657b78e7878a00ba3d027f",
+      "bytes": 5534
+    },
+    "gate": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "936f12b39af60fd9f8bc37cae3750cd2ee5fc84add1a8392c4355f26287153ce",
+      "bytes": 10805
+    },
+    "external": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    "node": {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    "playwright": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    "browser": {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    }
+  },
+  "prepared": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-prepared-r2.json",
+    "sha256": "7659cdbacb0b689efedf98b95f6036ddf0a3666cfba13ba3f65f90c93b3157b9",
+    "bytes": 7995
+  },
+  "scope": {
+    "maximumBrowsers": 1,
+    "maximumContexts": 1,
+    "maximumServers": 2,
+    "headless": false,
+    "originalHelperDeadlineMs": 15000,
+    "businessRuns": 0,
+    "credentialsUsed": false,
+    "realBusinessResourcesAccessed": false,
+    "gateCleanupDrainDeadlineMs": 5000
+  },
+  "reviewFacts": [
+    "Ten direct source/runtime pins independently verified. Dynamic helper/transport/diagnostics/frontend/gate imports occur only after exact input verification and a fresh exclusive claim.",
+    "Real helper keeps the original Request identity. Its route only adds a one-use non-authentication nonce and continues normally; no cookie/header extraction or reconstructed browser request.",
+    "Gate strips only its appended nonce, preserves the original query and normal opaque header forwarding, requires complete status200 bounded JSON with exactly one matching owned bill, and holds the original response bytes.",
+    "A gate response or closed socket cannot supply the browser terminal: release independently requires gate success plus the original Request requestfinished or exact net::ERR_ABORTED during the marked switch. Route/gate failure has no cancellation exemption.",
+    "Gate failures remain sticky after physical drain. Buffer/stream closure, helper/transport/diagnostic release, context/browser and proxy/upstream closure are separately required; close failures cannot produce scenarioPassed.",
+    "Diagnostics have exact finite schema, bounded sequential queue, stable-tail drain and synchronous release seal. Publication failure remains failure.",
+    "Synthetic upstream and frontend bind exclusive loopback only; original business origins and credentials are excluded. Root task explicitly authorizes the stage-two two-server synthetic scope.",
+    "Headless-mode P2 closed: headless:false now matches the first probe and original manual runtime; only three affected fake launch contracts reran.",
+    "Gate close P2 closed: the operation keeps its original 15000ms deadline. Cleanup independently bounds work and actual stream-close events at 5000ms; an already-rejected business deadline cannot shortcut close. After complete physical drain the original operation error remains failure; absent close events reject with closed/drained false.",
+    "Rehashed all ten final direct pins, all 21 overlay freeze files and immutable business leaf. Only gate changed from the prior ten-pin review. Outer launcher verifies exact source/review pins before Node, forwards signals only to its direct child, waits and closes stdio, and joins the candidate with independent owned-port refusal checks."
+  ],
+  "offlineEvidence": {
+    "gateFirst": 5,
+    "proxyFirst": 4,
+    "proxyHeadmodeAffected": 3,
+    "helperTransportDiagnosticsCurrent": 7,
+    "meaning": "Read existing reports and relevant test source only; no test was run by this reviewer. Fake browser/network events do not establish actual browser behavior.",
+    "gateCloseNew": 1
+  },
+  "closedFindings": [
+    "Diagnostic queue premature drain/release",
+    "Changed headless mode in comparison probe",
+    "Gate physical drain distinguished from gate success in transport binding",
+    "Gate close reused an expired business deadline; asynchronous close and never-close targeted cases now verify independent bounded cleanup."
+  ],
+  "conditions": [
+    "Root executes this exact probe once with the fixed Node and fresh minimal environment; no reuse of either probe claim and no modification of old failure evidence.",
+    "Candidate result must be joined with the independent outer child exit/wait/stdio/cancellation receipt. scenarioPassed=true requires exact original Request terminal, held upstream proof, target-empty check and all owned closures.",
+    "An exit0 diagnostic may still contain scenarioPassed=false; report that failure without reinterpretation.",
+    "Any changed pin requires a new review before execution.",
+    "Use the exact reviewed outer launcher (pin above), under isolated Python and a clean environment after root independently verifies its bytes. Join the candidate and terminal execution receipt with outer launcher exit0; cancellation or unknown closure is failure."
+  ],
+  "limits": [
+    "This approves one synthetic experiment only, not ERP runtime integration, ordinal105 acceptance, fixture deletion or business resource cleanup.",
+    "The first old-helper probe remains a failed scenario with accepted diagnostic evidence; a new successful experiment would not retroactively prove every private detail of that earlier business failure.",
+    "The selected runtime closure is verified by the probe before allocation; the remaining browser runtime files inherit the previously frozen EXTERNAL-INPUTS closure.",
+    "The reviewer performed no browser, network, resource, API, SQL or credential operation.",
+    "No new synthetic execution has occurred at this review: claim and result are absent. The old approval bytes are preserved but withdrawn and cannot authorize execution."
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/BROWSER-PROBE-ACTUAL-REVIEW.json",
+      "sha256": "a2b357d8a24361f151fabd2b17572785c5f92b523ee30708f22501bd96f718cd",
+      "bytes": 5974
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-delivery.json",
+      "sha256": "46c41fc36d361bd212486898f0637b08056aa936d0c37cb5f796e78bb8891f5e",
+      "bytes": 5789
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-first.result.json",
+      "sha256": "4f2afd40c08481e5c7a91ec8b5033d685ee8a2e75da337b679d070ce68644a79",
+      "bytes": 375
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/diagnostics-proxy-first.result.json",
+      "sha256": "7d63a72205f7842cfa4ed88b6e857bd782b22a4599e8951202758c3d220ed08c",
+      "bytes": 219
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/diagnostics-proxy-first.stdout.tap",
+      "sha256": "b42f0ec0a38f99921c38fb432f60fd4511e140a70523716f4e597a8b54979eab",
+      "bytes": 857
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-offline-first.result.json",
+      "sha256": "931b6805f64198ca3137c212cec412ccaef48b761153fae1f6bdffd9d17c698a",
+      "bytes": 329
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-offline-headmode-affected.result.json",
+      "sha256": "c089f66b02d9cae98735031cfa37d941b16c27ab9f29b0ae384ab06579e9aed7",
+      "bytes": 500
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-amendment.json",
+      "sha256": "036ad824bb4359d0ba545048369f1e635baeac55becf8446b465fd57f59a85d6",
+      "bytes": 4950
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-affected.result.json",
+      "sha256": "013cb8c1bdc0ec0aa60fb2de856a0d1e4005c1bc2ce5a750982063cd69682d9c",
+      "bytes": 470
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-affected.stdout",
+      "sha256": "1796b4fd80e65423225fa55d585b1f727627c609996c9feb52063139a39d9064",
+      "bytes": 237
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-affected.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/gate-close-async-proof.json",
+      "sha256": "6913538a6971a9e3dc8d683746de374d38ece79ae9de66721f10eed724eb3062",
+      "bytes": 638
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs",
+      "sha256": "c3303ae803a21f6cb4960e1420e5cf849003352d7dc6c42155589ce1d87171ee",
+      "bytes": 13559
+    }
+  ],
+  "revision": 2,
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-execute-once.py",
+    "sha256": "29bb71db8e28f50e907f5490595ae9ae7efb0c08942729c00d4f9ae2b896a080",
+    "bytes": 11280
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE.json",
+    "sha256": "e86cbf219df4476d8b43bc48e838a4fb04ef190abe378630c307c42bb3d1d56c",
+    "bytes": 7527
+  },
+  "supersededApproval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/PROXY-HANDOFF-PROBE-REVIEW-superseded-r1.json",
+    "sha256": "6bea665ded6f51f8fdaba53b3987b0fd98e6a4db8a7f2dd29dceba8d6c9a53d1",
+    "bytes": 8883
+  },
+  "withdrawal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/PROXY-HANDOFF-PROBE-REVIEW-WITHDRAWAL-r1.json",
+    "sha256": "0fee4f637295b307b504a51352d93118156e4da24b9bca51e65a62dca93d0cc2",
+    "bytes": 790
+  }
+}

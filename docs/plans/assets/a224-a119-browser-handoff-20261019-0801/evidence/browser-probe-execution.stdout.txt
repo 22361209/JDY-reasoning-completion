@@ -1,0 +1,1 @@
+{"task":"A119_BROWSER_HANDOFF_CONTRACT","scenario":"LATE_READ_TIMEOUT","diagnosticComplete":true,"scenarioPassed":false,"code":"A119_LATE_READ_TIMEOUT","cancelled":false,"candidateOnly":true}

@@ -1,0 +1,380 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "mode": "SYNTHETIC_OWNED_PROXY",
+  "deadlineMs": 15000,
+  "scenario": "LATE_READ_TIMEOUT",
+  "diagnosticComplete": true,
+  "scenarioPassed": false,
+  "code": "A119_LATE_READ_TIMEOUT",
+  "cancelled": false,
+  "failurePhase": "RELEASE_REQUESTED",
+  "phase": "PORTS_FREE",
+  "flags": {
+    "originalCaptured": true,
+    "readyVerified": true,
+    "heldUpstreamVerified": true,
+    "switchMarked": true,
+    "reloadRequested": true,
+    "targetSessionVerified": true,
+    "releaseRequested": true,
+    "releaseVerified": false,
+    "targetEmptyVerified": false
+  },
+  "originalTerminal": {
+    "observed": false,
+    "kind": "NONE",
+    "duringSwitch": false,
+    "exactAbort": false
+  },
+  "stages": [
+    {
+      "sequence": 1,
+      "phase": "UPSTREAM_READY",
+      "elapsedMs": 5
+    },
+    {
+      "sequence": 2,
+      "phase": "PROXY_READY",
+      "elapsedMs": 5
+    },
+    {
+      "sequence": 3,
+      "phase": "BROWSER_STARTED",
+      "elapsedMs": 547
+    },
+    {
+      "sequence": 4,
+      "phase": "CONTEXT_STARTED",
+      "elapsedMs": 557
+    },
+    {
+      "sequence": 5,
+      "phase": "OLD_PAGE_READY",
+      "elapsedMs": 1368
+    },
+    {
+      "sequence": 6,
+      "phase": "HELPER_PREPARED",
+      "elapsedMs": 1370
+    },
+    {
+      "sequence": 7,
+      "phase": "ORIGINAL_CAPTURED",
+      "elapsedMs": 1401
+    },
+    {
+      "sequence": 8,
+      "phase": "OLD_GET_TRIGGERED",
+      "elapsedMs": 1404
+    },
+    {
+      "sequence": 9,
+      "phase": "READY_VERIFIED",
+      "elapsedMs": 1405
+    },
+    {
+      "sequence": 10,
+      "phase": "SWITCH_MARKED",
+      "elapsedMs": 1405
+    },
+    {
+      "sequence": 11,
+      "phase": "RELOAD_REQUESTED",
+      "elapsedMs": 1405
+    },
+    {
+      "sequence": 12,
+      "phase": "TARGET_PAGE_READY",
+      "elapsedMs": 1460
+    },
+    {
+      "sequence": 13,
+      "phase": "TARGET_SESSION_VERIFIED",
+      "elapsedMs": 1465
+    },
+    {
+      "sequence": 14,
+      "phase": "RELEASE_REQUESTED",
+      "elapsedMs": 1465
+    },
+    {
+      "sequence": 15,
+      "phase": "FAILURE",
+      "elapsedMs": 16371
+    },
+    {
+      "sequence": 16,
+      "phase": "HELPER_CLOSED",
+      "elapsedMs": 16374
+    },
+    {
+      "sequence": 17,
+      "phase": "CONTEXT_CLOSED",
+      "elapsedMs": 16406
+    },
+    {
+      "sequence": 18,
+      "phase": "BROWSER_CLOSED",
+      "elapsedMs": 16471
+    },
+    {
+      "sequence": 19,
+      "phase": "PROXY_CLOSED",
+      "elapsedMs": 16471
+    },
+    {
+      "sequence": 20,
+      "phase": "UPSTREAM_CLOSED",
+      "elapsedMs": 16471
+    },
+    {
+      "sequence": 21,
+      "phase": "PORTS_FREE",
+      "elapsedMs": 16472
+    }
+  ],
+  "lateDiagnostics": [
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 1,
+      "phase": "ROUTE_INSTALLED",
+      "elapsedMs": 0,
+      "captured": false,
+      "upstreamValidated": false,
+      "switchMarked": false,
+      "releaseRequested": false,
+      "responseReleaseStarted": false,
+      "responseReleaseSettled": false,
+      "handlerDrained": false,
+      "mainFrameNavigated": false,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 2,
+      "phase": "CAPTURED",
+      "elapsedMs": 32,
+      "captured": true,
+      "upstreamValidated": false,
+      "switchMarked": false,
+      "releaseRequested": false,
+      "responseReleaseStarted": false,
+      "responseReleaseSettled": false,
+      "handlerDrained": false,
+      "mainFrameNavigated": false,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 3,
+      "phase": "HANDLER_DRAINED",
+      "elapsedMs": 33,
+      "captured": true,
+      "upstreamValidated": false,
+      "switchMarked": false,
+      "releaseRequested": false,
+      "responseReleaseStarted": false,
+      "responseReleaseSettled": false,
+      "handlerDrained": true,
+      "mainFrameNavigated": false,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 4,
+      "phase": "UPSTREAM_READY",
+      "elapsedMs": 35,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": false,
+      "releaseRequested": false,
+      "responseReleaseStarted": false,
+      "responseReleaseSettled": false,
+      "handlerDrained": true,
+      "mainFrameNavigated": false,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 5,
+      "phase": "SWITCH_MARKED",
+      "elapsedMs": 35,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": true,
+      "releaseRequested": false,
+      "responseReleaseStarted": false,
+      "responseReleaseSettled": false,
+      "handlerDrained": true,
+      "mainFrameNavigated": false,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 6,
+      "phase": "MAIN_FRAME_NAVIGATED",
+      "elapsedMs": 78,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": true,
+      "releaseRequested": false,
+      "responseReleaseStarted": false,
+      "responseReleaseSettled": false,
+      "handlerDrained": true,
+      "mainFrameNavigated": true,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 7,
+      "phase": "RELEASE_REQUESTED",
+      "elapsedMs": 95,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": true,
+      "releaseRequested": true,
+      "responseReleaseStarted": false,
+      "responseReleaseSettled": false,
+      "handlerDrained": true,
+      "mainFrameNavigated": true,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 8,
+      "phase": "RESPONSE_RELEASE_STARTED",
+      "elapsedMs": 95,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": true,
+      "releaseRequested": true,
+      "responseReleaseStarted": true,
+      "responseReleaseSettled": false,
+      "handlerDrained": true,
+      "mainFrameNavigated": true,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 9,
+      "phase": "RESPONSE_RELEASE_SETTLED",
+      "elapsedMs": 95,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": true,
+      "releaseRequested": true,
+      "responseReleaseStarted": true,
+      "responseReleaseSettled": true,
+      "handlerDrained": true,
+      "mainFrameNavigated": true,
+      "deadlineReached": false,
+      "terminal": "NONE",
+      "deadlinePhase": null
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 10,
+      "phase": "DEADLINE",
+      "elapsedMs": 15001,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": true,
+      "releaseRequested": true,
+      "responseReleaseStarted": true,
+      "responseReleaseSettled": true,
+      "handlerDrained": true,
+      "mainFrameNavigated": true,
+      "deadlineReached": true,
+      "terminal": "NONE",
+      "deadlinePhase": "RESPONSE_RELEASE_SETTLED"
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 11,
+      "phase": "CLOSE_STARTED",
+      "elapsedMs": 15002,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": true,
+      "releaseRequested": true,
+      "responseReleaseStarted": true,
+      "responseReleaseSettled": true,
+      "handlerDrained": true,
+      "mainFrameNavigated": true,
+      "deadlineReached": true,
+      "terminal": "NONE",
+      "deadlinePhase": "RESPONSE_RELEASE_SETTLED"
+    },
+    {
+      "kind": "A119_LATE_READ",
+      "seq": 12,
+      "phase": "CLOSE_FINISHED",
+      "elapsedMs": 15005,
+      "captured": true,
+      "upstreamValidated": true,
+      "switchMarked": true,
+      "releaseRequested": true,
+      "responseReleaseStarted": true,
+      "responseReleaseSettled": true,
+      "handlerDrained": true,
+      "mainFrameNavigated": true,
+      "deadlineReached": true,
+      "terminal": "NONE",
+      "deadlinePhase": "RESPONSE_RELEASE_SETTLED"
+    }
+  ],
+  "gateState": {
+    "upstreamComplete": true,
+    "responseStarted": false,
+    "responseFinished": false,
+    "naturalClientClose": true,
+    "bufferCleared": true,
+    "streamsClosed": true,
+    "failed": false,
+    "closed": true
+  },
+  "closure": {
+    "helperClosed": true,
+    "transportReleased": true,
+    "diagnosticsReleased": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "proxyClosed": true,
+    "upstreamClosed": true,
+    "proxyPortFree": true,
+    "upstreamPortFree": true
+  },
+  "network": {
+    "proxyOrigin": "http://127.0.0.1:51937",
+    "upstreamOrigin": "http://127.0.0.1:53484",
+    "upstreamRequests": 4,
+    "rejectedUpstreamRequests": 0,
+    "refusedBrowserRequests": 0
+  },
+  "businessAcceptance": false,
+  "credentialsUsed": false,
+  "realBusinessResourcesAccessed": false,
+  "reviewSha256": "ee373130bd8c92ef7c0231e8f26469617606465fbd633ce02611aca2913b0d75",
+  "verifiedRuntimeFiles": 181,
+  "browserRuntimeRemainderInheritedFromFrozenExternal": true,
+  "candidateOnly": true,
+  "outerClosedExitRequired": true,
+  "createdAt": "2026-10-19T00:32:42.581Z"
+}

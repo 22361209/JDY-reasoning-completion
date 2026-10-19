@@ -1,0 +1,109 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "reviewedAt": "2026-10-19T00:59:32.397067+00:00",
+  "reviewer": "independent_checkpoint_document_reviewer",
+  "decision": "HONEST_DIAGNOSTIC_CHECKPOINT_DOCUMENTS_MATCH_EVIDENCE",
+  "acceptedForCheckpointPreservation": true,
+  "newDocumentP1": 0,
+  "newDocumentP2": 0,
+  "knownRemainingScenarioP2": 1,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "syntheticTransportAccepted": false,
+  "businessCleanupAccepted": false,
+  "inputs": {
+    "resultDocument": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-browser-handoff-20261019/RESULT.md",
+      "sha256": "3ebb93c4da26169f405f322c46751f4943bef64b4fe89c7ad47b1e7887977097",
+      "bytes": 2674
+    },
+    "rootReceipt": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/A119-BROWSER-HANDOFF-ROOT-RECEIPT.json",
+      "sha256": "7b79a45b2061f675b53194ff5cb1e423d5e4129fbd47a889dd3fe2d86b9da79c",
+      "bytes": 4600
+    },
+    "ledger": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/CURRENT-14-STATUS.json",
+      "sha256": "bdcfa94156040383229f88e06639d38e0d731636fbd038eaef5893832f27acd1",
+      "bytes": 27584
+    },
+    "finalFreeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE-FINAL.json",
+      "sha256": "24e092faef9ef2aabdb368dad6c60873e7715493bd899c064d98d1379326b99a",
+      "bytes": 8581
+    },
+    "originalFreeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE.json",
+      "sha256": "e86cbf219df4476d8b43bc48e838a4fb04ef190abe378630c307c42bb3d1d56c",
+      "bytes": 7527
+    },
+    "independentFinalReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/FINAL-REVIEW.json",
+      "sha256": "8455512a621eb15e1e8d4dccdcf00da1262e5ded61b7a5f4ed8902f718157891",
+      "bytes": 14604
+    },
+    "thirdResult": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+      "sha256": "90447aedbe98a61ca35719b12c6dd7bf0308e591b336de7e2ceb1e89934a96fd",
+      "bytes": 11024
+    },
+    "thirdExecution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-execution.json",
+      "sha256": "13f63bed0f4321f39ba2f6cb464e9f4685834f0aa9fc601f91f7668128ea583a",
+      "bytes": 1941
+    },
+    "thirdRootExecution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-root-execution.json",
+      "sha256": "05284bee8c7195c340b7eb7890fcfcec45bfea2ae315fbd576ad8fb7101b63d7",
+      "bytes": 1580
+    },
+    "sourcePostflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/original-source-postflight-protection.json",
+      "sha256": "9456d0d4a176223ed42ce8ca0a729fb67e92523ab488d85a3f5db1069628f2d1",
+      "bytes": 232
+    },
+    "resourcePostflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/retained-resource-postflight-protection.json",
+      "sha256": "5bb6c5becceada731d121a358cb1e08b76484604b82ca056e4cdb8f4bb890b07",
+      "bytes": 3892
+    },
+    "firstDocumentPreparationFailure": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/checkpoint-document-preparation-first-failure.json",
+      "sha256": "d7e05f4f2af000328fe260accc5d7aa4fe24a1043fbe64725a141535d6ee8033",
+      "bytes": 557
+    }
+  },
+  "verified": {
+    "allThreeScenariosFailedDiagnosticEvidencePreserved": true,
+    "thirdPageContextAndMatchedCdpCandidateHaveNoTerminal": true,
+    "thirdElapsedSeconds": 16.873583,
+    "thirdOuterExecutionClosedExitZero": true,
+    "syntheticExperiments": 3,
+    "businessRunsInPackage": 0,
+    "distinctOfflineContracts": 41,
+    "affectedContractRechecks": 11,
+    "finalToolFiles": 25,
+    "originalFrozenFilesByteUnchanged": 21,
+    "finalFreezeCoversExactCurrentToolFileSet": true,
+    "documentCopiesByteEqual": true,
+    "ledgerOnlyAddsThreeSyntheticDiagnosticsAndOrdinal105DiagnosticReferenceAndNextStep": true,
+    "acceptedOrdinalsRemain": 5,
+    "pendingOrdinalsRemain": 9,
+    "realRunCountUnchanged": 19,
+    "postflightIsAfterThirdExecution": true,
+    "sourceFilesPreserved": 6343,
+    "retainedInventory": {
+      "containers": 14,
+      "volumes": 17,
+      "networks": 9
+    },
+    "knownFailureAndUnknownNotCleared": true,
+    "firstDocumentFailureRetainedAndNotCountedAsBusinessOrTestRerun": true
+  },
+  "limits": [
+    "This review checks public documents and evidence only; it is not successful A119 handoff, business acceptance, cleanup, or release.",
+    "The existing ORIGINAL_REQUEST_TERMINAL_NOT_OBSERVED P2 remains open; no fourth experiment is approved.",
+    "No tests, browser, native resources, API, SQL, authentication, private files or commit were executed by this review."
+  ]
+}

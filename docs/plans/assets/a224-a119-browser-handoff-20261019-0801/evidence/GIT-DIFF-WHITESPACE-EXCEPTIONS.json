@@ -1,0 +1,19 @@
+{
+  "exactExceptions": [
+    {
+      "path": "docs/plans/assets/a224-a119-browser-handoff-20261019-0801/source-frozen-v1/tests/late-transport-native.test.mjs",
+      "sha256": "19bd58e83baeaf33c8c025e949875f95075e1368502b34c15c0ed6eb2f309c09",
+      "line": 131,
+      "finding": "new blank line at EOF",
+      "reason": "Exact already-frozen tested source and its v1 archival copy remain byte-identical; formatting-only blank line retained."
+    },
+    {
+      "path": "tools/a224-a119-browser-handoff/tests/late-transport-native.test.mjs",
+      "sha256": "19bd58e83baeaf33c8c025e949875f95075e1368502b34c15c0ed6eb2f309c09",
+      "line": 131,
+      "finding": "new blank line at EOF",
+      "reason": "Exact already-frozen tested source and its v1 archival copy remain byte-identical; formatting-only blank line retained."
+    }
+  ],
+  "otherExceptionsAllowed": false
+}

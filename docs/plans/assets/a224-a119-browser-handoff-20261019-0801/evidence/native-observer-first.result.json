@@ -1,0 +1,19 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--no-warnings",
+    "--test",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/native-network-observer.test.mjs"
+  ],
+  "cwd": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "exitCode": 0,
+  "elapsedSeconds": 0.1066,
+  "createdAt": "2026-10-19T00:46:38.593241+00:00",
+  "sourceSha256": "5c56b85a3e61e31982017dfb8e2a765f29eaac8048d480911935328a442c8c27",
+  "testSha256": "51ab5188ab359d4c06622455c168c7e78b8af3720a23990fb929d38f0094e110",
+  "stdoutSha256": "8ea3919b3abfcc89fbcc065947639b0348a3404b5d26e974dd8a672665524cd7",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "actualBrowserOrNetwork": false,
+  "realBusinessResourcesAccessed": false
+}

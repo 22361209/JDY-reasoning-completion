@@ -1,0 +1,15 @@
+✔ exact original request terminal and unchanged old-bill oracle; diagnostics drain in order (2.518708ms)
+✔ missing original terminal remains a timeout despite successful upstream and proxy release (32.80025ms)
+✔ publication failure is sticky and rejects helper and owner drain without an unhandled event throw (0.852791ms)
+✔ drain follows records appended while awaiting its old tail and release seals synchronously (0.500709ms)
+✔ public receipt rejects arbitrary text, extra keys, accessors and invalid finite cleanup states (3.579583ms)
+✔ exact Page transport capability is single use and sticky gate failure rejects owner drain (0.358833ms)
+✔ tool cleanup abort cannot substitute a successful original request terminal (0.144ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.077

@@ -1,0 +1,13 @@
+✔ exact original request terminal and unchanged old-bill oracle; diagnostics drain in order (2.474708ms)
+✔ missing original terminal remains a timeout despite successful upstream and fulfill (32.750458ms)
+✔ publication failure is sticky and rejects helper and owner drain without an unhandled event throw (0.531291ms)
+✔ drain follows records appended while awaiting its old tail and release seals synchronously (0.345375ms)
+✔ public receipt rejects arbitrary text, extra keys, accessors and invalid finite cleanup states (3.424917ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.397875

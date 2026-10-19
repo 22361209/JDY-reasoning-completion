@@ -1,0 +1,36 @@
+TAP version 13
+# (node:53122) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: unchanged helper and probe keep actual Request identity and require reload terminal plus target-empty read
+ok 1 - unchanged helper and probe keep actual Request identity and require reload terminal plus target-empty read
+  ---
+  duration_ms: 2.911292
+  type: 'test'
+  ...
+# Subtest: upstream and fulfill success without original Request terminal stays timeout, with all closure proofs
+ok 2 - upstream and fulfill success without original Request terminal stays timeout, with all closure proofs
+  ---
+  duration_ms: 0.882416
+  type: 'test'
+  ...
+# Subtest: abort during browser launch prevents context use and still closes browser and owned server
+ok 3 - abort during browser launch prevents context use and still closes browser and owned server
+  ---
+  duration_ms: 0.424625
+  type: 'test'
+  ...
+# Subtest: foreign backend origin is aborted, and arbitrary error getters never enter public evidence
+ok 4 - foreign backend origin is aborted, and arbitrary error getters never enter public evidence
+  ---
+  duration_ms: 0.461833
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59.540958

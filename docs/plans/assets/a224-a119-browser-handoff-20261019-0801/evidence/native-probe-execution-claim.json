@@ -1,0 +1,13 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "mode": "NATIVE_NETWORK_OBSERVATION_ONLY",
+  "createdAt": "2026-10-19T00:52:00.690618+00:00",
+  "reviewSha256": "f9290b278daa8161a1d85c1aea978399c5fdb116a555206c5307fbc39339b8d1",
+  "preparedSha256": "c840e42782f61fe898eb001917b1743dab77070cc7110e5f060b43aa49ed49ed",
+  "launcherSha256": "cff60b68a4fe8a01b8b2b38b3846f5e68560daac0c56cc6a10bc50073da65a21",
+  "once": true,
+  "automaticRetry": false,
+  "cancelledBeforeLaunch": false,
+  "receivedSignals": []
+}

@@ -1,0 +1,36 @@
+{
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "ordinal": 105,
+  "startedAt": "2026-10-19T00:01:30.444442+00:00",
+  "baseCommit": "510495fa86d46eb54b064c0c1599367dc5f9c173",
+  "timeStrategy": "unbounded_wall_clock",
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxConcurrentChildren": 3,
+  "cumulativeChildren": "unbounded",
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 0,
+  "allowedResources": {
+    "isolatedSyntheticLoopbackHttpServer": 2,
+    "nativeBrowserPeak": 1,
+    "nativeContextPeak": 1,
+    "databaseRedisContainers": 0,
+    "credentials": 0
+  },
+  "scope": [
+    "Reproduce unchanged held GET plus full page reload using pinned Chromium/Playwright and synthetic owned content.",
+    "Add finite trusted late-read phase diagnostics and fix only demonstrated handoff contract failures while preserving old-bill, target-empty and original-request terminal criteria.",
+    "Resolve the tool-owned extra ADMIN grant version expectation against the fixed backend contract with targeted ownership/CAS checks.",
+    "After the unchanged-helper synthetic run reproduced missing original Request terminal despite completed reload/fulfill, compare a real network response held at the owned frontend proxy. Preserve original browser Request terminal and all business oracles; no fake terminal or active test-induced cancellation accepted.",
+    "After the proxy comparison also lacked a Playwright Request terminal despite native client closure, inspect the pinned browser event pipeline and add a separately reviewed, header-free CDP Network observer to a fresh synthetic diagnostic claim. Existing real business standards and both failed probes remain unchanged."
+  ],
+  "nonGoals": [
+    "No real business retry, login or password read.",
+    "No live DB/Redis inspection or writes, cleanup or state repair.",
+    "No changes to original source worktree or historical evidence.",
+    "No full, push, merge or deployment."
+  ],
+  "goalCumulativeAtActivation": 7970654,
+  "goalObservationCurrent": false
+}

@@ -1,0 +1,139 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "reviewedAt": "2026-10-19T00:35:16.028357+00:00",
+  "decision": "SYNTHETIC_TIMEOUT_DIAGNOSTIC_ACCEPTED",
+  "diagnosticAccepted": true,
+  "scenarioPassed": false,
+  "syntheticClosureAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "productionIntegrationApproved": false,
+  "openP1": 0,
+  "openP2": 1,
+  "elapsedSeconds": 16.740255,
+  "actualRunsThisStage": 1,
+  "automaticRetry": false,
+  "observed": {
+    "executionClosedExitZero": true,
+    "cancelled": false,
+    "originalRequestCaptured": true,
+    "upstreamComplete200OwnedBillValidated": true,
+    "switchAndTargetSessionVerified": true,
+    "responseReleaseSettledMsAfterPrepare": 95,
+    "deadlineObservedMsAfterPrepare": 15001,
+    "originalRequestTerminal": {
+      "observed": false,
+      "kind": "NONE",
+      "duringSwitch": false,
+      "exactAbort": false
+    },
+    "gateState": {
+      "upstreamComplete": true,
+      "responseStarted": false,
+      "responseFinished": false,
+      "naturalClientClose": true,
+      "bufferCleared": true,
+      "streamsClosed": true,
+      "failed": false,
+      "closed": true
+    },
+    "closure": {
+      "helperClosed": true,
+      "transportReleased": true,
+      "diagnosticsReleased": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "proxyClosed": true,
+      "upstreamClosed": true,
+      "proxyPortFree": true,
+      "upstreamPortFree": true
+    },
+    "targetEmptyVerified": false,
+    "upstreamRequests": 4,
+    "rejectedUpstreamRequests": 0,
+    "refusedBrowserRequests": 0
+  },
+  "findings": [
+    {
+      "severity": "P2",
+      "code": "ORIGINAL_REQUEST_TERMINAL_NOT_OBSERVED",
+      "detail": "The exact Playwright Request has no requestfinished/requestfailed terminal within the unchanged 15000ms helper deadline despite the owned proxy response-release settling at 95ms and natural downstream close. The helper correctly rejects; the scenario remains failed. The available public evidence does not establish whether interception, protocol event routing or another mechanism caused the missing event."
+    }
+  ],
+  "sourceVerification": {
+    "directPinsMatched": 10,
+    "overlayFreezeFilesMatched": 21,
+    "approvedRevision": 2,
+    "claimReviewExecutionResultBound": true,
+    "previousFailedExperimentUnchanged": true
+  },
+  "limits": [
+    "Diagnostic acceptance covers this completed isolated observation and its synthetic owned closures only; it grants no ERP business run, fixture deletion or business-resource cleanup.",
+    "Proxy naturalClientClose/streamsClosed and successful gate release do not substitute the missing original browser Request terminal.",
+    "The target-page synthetic session check passed. The target-empty API/DOM oracle was not reached after release rejected; frontend consumption is not proven.",
+    "Both failed synthetic scenarios and prior failed ERP attempts remain failed; this result does not retroactively prove their private details or root cause.",
+    "The proposed CDP Network observer was not present, observed or approved in this run. It requires a separately reviewed diagnostic and exact request-binding evidence before any production integration.",
+    "The reviewer read public evidence and frozen source/hashes only; no tests, live resources, credentials or private contents were accessed."
+  ],
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE.json",
+      "sha256": "e86cbf219df4476d8b43bc48e838a4fb04ef190abe378630c307c42bb3d1d56c",
+      "bytes": 7527
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/PROXY-HANDOFF-PROBE-REVIEW.json",
+      "sha256": "ee373130bd8c92ef7c0231e8f26469617606465fbd633ce02611aca2913b0d75",
+      "bytes": 12888
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-execute-once.py",
+      "sha256": "29bb71db8e28f50e907f5490595ae9ae7efb0c08942729c00d4f9ae2b896a080",
+      "bytes": 11280
+    },
+    "prepared": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-prepared-r2.json",
+      "sha256": "7659cdbacb0b689efedf98b95f6036ddf0a3666cfba13ba3f65f90c93b3157b9",
+      "bytes": 7995
+    }
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+      "sha256": "60caf6cc8d5ddffb8338d57f5eb26fb008aa11da96693948f5c4fad6ee7e9ef5",
+      "bytes": 9482
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-execution.json",
+      "sha256": "c6021707073c63ee8283f8712804a6ee147f7da05c31c0e78561d01c8e09bee0",
+      "bytes": 1050
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-execution-start.json",
+      "sha256": "4795f4176aeedc49c66133a72aac00d988b731f1d13d79866941d24bb4b1996c",
+      "bytes": 548
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-claim.json",
+      "sha256": "5fc83726ef9f13213e300cf326e09c0bbfbaa64a6d309254157b3130623bdc19",
+      "bytes": 373
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-delivery.json",
+      "sha256": "d5d867df1d4cae41f33ef8efde0debddafa8e5ed54a21d9aea10e1fae40c2f3f",
+      "bytes": 6989
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-result.json",
+      "sha256": "5e7ad9906d9ed7f116eb289616857a3ad51959d6efd5c6ca429a1c93c79e3b45",
+      "bytes": 3707
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/BROWSER-PROBE-ACTUAL-REVIEW.json",
+      "sha256": "a2b357d8a24361f151fabd2b17572785c5f92b523ee30708f22501bd96f718cd",
+      "bytes": 5974
+    }
+  ]
+}

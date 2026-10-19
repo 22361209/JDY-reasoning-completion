@@ -1,0 +1,16 @@
+{
+  "sourceSha256": "936f12b39af60fd9f8bc37cae3750cd2ee5fc84add1a8392c4355f26287153ce",
+  "operationDeadlineMs": 15000,
+  "closeDrainDeadlineMs": 5000,
+  "operationDeadlineAlreadyRejected": true,
+  "streamsPendingBeforeActualClose": 4,
+  "closePromiseStayedPendingBeforeNextTurn": true,
+  "actualAsynchronousCloseEventsObserved": true,
+  "originalStickyTimeoutRethrownAfterDrain": true,
+  "failedAfterDrain": true,
+  "drainedAfterActualClose": true,
+  "missingCloseEventsRejectedByIndependentDrainDeadline": true,
+  "missingCloseEventsNeverReportedDrained": true,
+  "naturalCancellationNotSynthesized": true,
+  "realIoPerformed": false
+}

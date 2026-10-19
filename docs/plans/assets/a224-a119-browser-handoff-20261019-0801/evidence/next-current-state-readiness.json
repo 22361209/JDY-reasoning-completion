@@ -1,0 +1,503 @@
+{
+  "schemaVersion": "A119_CURRENT_STATE_READINESS_V1",
+  "createdAt": "2026-10-19T00:39:24.948528+00:00",
+  "kind": "READONLY_SOURCE_AND_PUBLIC_RECEIPT_READINESS",
+  "formalPackage": "A119_BROWSER_HANDOFF_CONTRACT",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "failedAttemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "stateDecisionPending": true,
+  "diagnosticAlreadyExecuted": false,
+  "currentStateVerified": false,
+  "recoveryAuthorized": false,
+  "cleanupAuthorized": false,
+  "freshResourceAuthorizedByThisReadiness": false,
+  "knownIdentities": {
+    "owner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+    "normalActor": {
+      "id": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+      "username": "r_a119_normal_f1454aea9d484aeea2479ac98adc1052"
+    },
+    "faultActor": {
+      "id": "210689be-6a0f-4e7a-89e6-5638679c6cdc",
+      "username": "r_a119_fault_f1454aea9d484aeea2479ac98adc1052"
+    },
+    "baseAccountId": "00000000-0000-0000-0000-000000000001",
+    "targetAccount": {
+      "id": "784e68c5-bcf6-4538-a25c-c3efa4aaa32f",
+      "code": "A119-F1454AEA9D484AEE-NORMAL",
+      "schema": "tenant_a119_f1454aea9d484aee_normal"
+    },
+    "oldOrder": {
+      "id": "345d3944-6e39-46d2-b8b1-2bba26edb0bb",
+      "billNo": "XSDD000001",
+      "marker": "A119-OLD-f1454aea9d484aeea2479ac98adc1052"
+    },
+    "product": {
+      "code": "A119-SALE-F1454AEA9D484AEEA2479AC98ADC1052",
+      "marker": "A119-OWNED-PRODUCT:f1454aea9d484aeea2479ac98adc1052",
+      "durableUuidEstablishedFromReviewedPublicEvidence": false
+    },
+    "pgContainerId": "de95a662ad2d107f6a2ed36c59fdc559dca6fb3fdc2a37d1dd818b10dc5adb87",
+    "redisContainerId": "0b6ad96bef9605ae8df590a0c442ba7c5a2d815ec0a638d149acb332157c9810",
+    "networkId": "cb2003a984cb153b8c764f47c7751a2642605ea9ad86096cc4524dcf4576ddd7",
+    "mostRecentBackendId": "2e0f584fc94df3b9d790e33d972f6fa760ca1e97f95a5329f21036ab1ab2ae8f"
+  },
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/result.json",
+      "sha256": "0b36e223c4dccb00cc50633947ec90ef3d17bcae5947836ff12790e0fb7735c6",
+      "bytes": 5370,
+      "scope": "Public failed attempt outcome, HTTP receipts, old-order identity and cleanup status; no raw snapshot read."
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/closeout.json",
+      "sha256": "c5dfbe50f0cc035081c0d6c2925d8df8beb907620403b932d2f6cf0e26e76311",
+      "bytes": 560,
+      "scope": "Public backend/proxy closed receipt; clients/aggregate unknown retained."
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/prelogin-recovery-ready.json",
+      "sha256": "be303ee49bde3dc112e47e6054956693f4a8a9b48fc140fac2ceec63ed67b27f",
+      "bytes": 4223,
+      "scope": "Earlier pre-business verification only, not current state."
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/prelogin-recovery-consumed.json",
+      "sha256": "e5d4d53a52e46dc0e2e63759abdce557ad7607a63e88ef85e28b422f65f81deb",
+      "bytes": 4287,
+      "scope": "Earlier private CAS/adoption receipt only, not current state."
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/recovery-backend-started.json",
+      "sha256": "b6bb27cd382eb420b31630b544374240b3d37177ab229107a0919ad67bc9c9da",
+      "bytes": 613,
+      "scope": "Exact most recent backend identity for future absence guard."
+    }
+  ],
+  "observedPublicReceiptFacts": {
+    "attemptFailed": "A119_LATE_READ_TIMEOUT",
+    "normalCaseOnly": true,
+    "httpAttempts": 5,
+    "httpCompleted": 5,
+    "httpRejected": 0,
+    "snapshotPsqlCalls": 4,
+    "completedHttpStages": [
+      "CREATE_MASTER_DATA:201",
+      "AUDIT_MASTER_DATA:200",
+      "CREATE_OLD_ORDER:201",
+      "CREATE_ACCOUNT_SET:200",
+      "SWITCH_ACCOUNT_SET:200"
+    ],
+    "normalLoginObserved": true,
+    "normalLogoutObserved": true,
+    "caseClientClosed": true,
+    "caseCloseErrors": 0,
+    "requestFenceClosed": true,
+    "requestFenceGeneration": 0,
+    "requestFenceActiveCount": 0,
+    "cleanupOwnershipVerified": true,
+    "cleanupIdentityClosedRecorded": false,
+    "cleanupErrors": [
+      "ERR_ASSERTION",
+      "A119_OUTCOME_RETAIN"
+    ],
+    "aggregateClientUnknown": true,
+    "aggregateRetainRequired": true,
+    "closeoutBackendClosed": true,
+    "closeoutProxyClosed": true,
+    "closeoutClientsClosed": false,
+    "preBusinessReceiptState": "OWNED_PRELOGIN_RECOVERY_READY",
+    "preBusinessStateMustNotBeReusedAsCurrent": true,
+    "beforeCleanupRecoveryRelativePointer": "verification/a119-f1454aea9d484aee_normal-before-cleanup.json",
+    "privateRecoveryAndRawSnapshotsRead": false
+  },
+  "sourceConclusions": [
+    {
+      "finding": "Native cleanup orders old-order and product cleanup before the grant check and actor CAS. Public ERR_ASSERTION does not identify its internal assertion. A new observation of no exact/ambiguous order or product, no corresponding audits/dependencies, and unchanged protected seed rows verifies the helpers deletion postconditions and supports completion of this cleanup prefix; current absence alone does not prove causal attribution.",
+      "source": "a119-native-owner.mjs:107-126"
+    },
+    {
+      "finding": "The leaf resolved and compared the complete owned account state and wrote a before-cleanup recovery file before fixture.cleanup. Account/schema removal requires identityClosed=true, which is not recorded. Thus this failed leaf did not reach its removeOwnedAccount call; current presence must still be measured.",
+      "source": "a119-account-set-switch-ui-regression.mjs:200-225"
+    },
+    {
+      "finding": "Current-user and all-ADMIN upserts explain an expected normal target grant version 1. If all five users remain, target grant candidates are normal version 1, fault version 0 and original seed admin version 0; the five original BLD grants remain. These are source-derived candidates, not observed current rows. The new pure grant validator must not be mistaken for state evidence.",
+      "source": "AccountSetManagementService.java:187-224"
+    },
+    {
+      "finding": "LOGIN is a sys_user audit; SWITCH_ACCOUNT_SET is sys_setting with null target ID/number and an exact account_set reason. Normal logout clears SQL/session state without emitting a LOGOUT operation audit. Do not invent a required LOGOUT row or require the switch audit target ID to equal the account UUID.",
+      "source": "CurrentSessionService.java:238-260;565-585;1037-1080"
+    },
+    {
+      "finding": "Order deletion does not rewind the persisted salesOrder numbering row. Product deletion explicitly does not rewind system_no. Target warehouse/department default inserts also consume public sequences copied by V98, so a blanket unchanged-seven-sequences requirement would be incorrect after this attempt.",
+      "source": "NumberingService.java:74-96; TenantSchemaProvisioner.java:104-135; V98:401,459-483"
+    }
+  ],
+  "minimumNextReadonlyObservation": {
+    "purpose": "Measure current state and classify known-owned residues; successful diagnostic completion is separate from recovery/cleanup authorization.",
+    "identityGuard": "Bind exact f145 daemon/image/full CID/start/network/volume identities and DB OID/systemIdentifier to public fresh/prelogin receipts, then repeat after observation. Require label-independent absence of every known old/current backend and unexpected backend attached to this owned substrate. Reuse transport patterns, not old run constants or consumed claims.",
+    "sqlShape": "Fixed metadata query followed by one of two precompiled complete queries: exact target schema present with the fixed 92-table set, or target schema absent. No database-provided identifier is concatenated. Each command has BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; fixed pg_catalog search_path; statement_timeout 15s; lock_timeout 5s; one finite JSON result; COMMIT. The complete query repeats all metadata/identity checks so all public and target data share its one statement snapshot. Unknown/partial schema is diagnostic UNEXPECTED_STATE, never a fallback query against arbitrary objects. A between-command replacement/drop fails closed.",
+    "transport": "Closed child/exit 0/stderr empty/cancellation absent/output bounded; psql -X -w -qAt and ON_ERROR_STOP with the already proven nonexistent PGPASSFILE /dev/null/a224-no-password-file. Command bound exceeds statement timeout. No raw SQL stderr, inspect rows or SQL rows in public output.",
+    "projectionRules": "Exact descriptor-only validated keys; finite bounded integer counts, booleans and fixed enums only. Reject getter/sparse/prototype/unknown fields. No credential/token/hash/unknown name/path/row output. Preserve old clientUnknown, no new capability, no mutation and cleanupAuthorized=false.",
+    "sections": [
+      {
+        "slot": "catalog",
+        "fields": [
+          "identityMatches",
+          "flywayExact129",
+          "publicTableCount105",
+          "functionExact4",
+          "securityObjectsExact",
+          "publicSequenceCount7",
+          "targetSchemaAbsentOrExact",
+          "unknownSchemaObjectCount",
+          "foreignClientCount",
+          "preparedTransactionCount"
+        ],
+        "rule": "Retain full Flyway version/type/script/checksum/rank and exact function/security descriptor standards, including numeric OID normalization; permit only the exact separately classified owned target schema, not arbitrary extra schemas."
+      },
+      {
+        "slot": "originalSeeds",
+        "fields": [
+          "originalSeedTableCount21",
+          "originalSeedRowMismatchCount",
+          "unexpectedSeedTableRowCount",
+          "credentialReadOrVerified:false"
+        ],
+        "rule": "Compare original seed rows/noncredential attributes exactly and classify only the fixed target account, exact target grants and exact product candidate separately. Do not exclude whole sys_user/sys_account_set/sys_user_account_set/md_product tables. Preserve original inventory samples and safety-stock rows. Current credential equivalence is not asserted by this diagnostic."
+      },
+      {
+        "slot": "oldOrder",
+        "fields": [
+          "candidateCount",
+          "exactIdentityCount",
+          "expectedHeaderShapeCount",
+          "expectedLineShapeCount",
+          "ambiguousIdBillMarkerCount",
+          "ownedAuditCount",
+          "unknownAuditCount",
+          "downstreamReferenceCount",
+          "editLockCount",
+          "unrelatedOrderOrLineCount"
+        ],
+        "rule": "Select candidates by the union of fixed UUID/bill/marker to detect collisions. If present, require normal actor/base account/DRAFT/version 0/remark and exact line product/warehouse/qty/unitprice/tax semantics. Inspect fixed delivery/out/stock/reference locations. If absent, require both header and lines plus relevant audit/reference absence. Existing receipt fullRowsSha256 can be compared privately by a future helper; never expose raw row material."
+      },
+      {
+        "slot": "product",
+        "fields": [
+          "candidateCount",
+          "exactCodeMarkerShapeCount",
+          "ambiguousCandidateCount",
+          "ownedAuditCreateCount",
+          "ownedAuditAuditCount",
+          "unknownAuditCount",
+          "fkCatalogMatches",
+          "referencingRowCount",
+          "textSnapshotReferenceCount",
+          "outboxOrImportReferenceCount",
+          "protectedSeedMismatchCount"
+        ],
+        "rule": "Fixed code/marker only; AUDITED/enabled/is_sale/version 1/category/unit/source actor must match. Query every fixed FK reference and the fixed 31 product_code_snapshot tables and compare catalog allowlist; do not dynamically execute discovered table names. Public evidence examined here does not bind product UUID. If residue survives, future restricted receipt comparison is needed before cleanup."
+      },
+      {
+        "slot": "targetAccount",
+        "fields": [
+          "candidateCount",
+          "fullPublicShapeMatchCount",
+          "creationAuditOwnedCount",
+          "creationAuditUnknownCount",
+          "namespaceCandidateCount",
+          "managedTableCount92",
+          "tableCatalogMatches",
+          "defaultCodesMatch",
+          "defaultRowCount22",
+          "nonDefaultDataCount",
+          "foreignOperationLogCount",
+          "defaultUserReferenceCount",
+          "sessionScopeReferenceCount",
+          "backupReferenceCount",
+          "externalFkCount",
+          "externalViewDependencyCount",
+          "privateSnapshotCompared:false"
+        ],
+        "rule": "Union exact UUID/code/schema selectors; complete identity includes environment/name/database/prefixes/version 0/enabled/initialized false. Present target must have the exact 92-table catalog and four fixed default sets (4/5/8/5); each other table has no unclassified data. Do not discard owned operation logs: classify them separately. Absent account/schema must be mutually consistent with no grants/references."
+      },
+      {
+        "slot": "targetGrants",
+        "fields": [
+          "normalCount",
+          "normalVersion0Count",
+          "normalVersion1Count",
+          "normalVersion2Count",
+          "normalOtherVersionCount",
+          "normalFullShapeMatchCount",
+          "faultVersion0ShapeCount",
+          "seedAdminVersion0ShapeCount",
+          "unexpectedTargetGrantCount",
+          "originalBaseGrantMismatchCount",
+          "unknownRoleOrGrantCount"
+        ],
+        "rule": "Full existing 10-column grant semantics and identity pairing, ADMIN/enabled/not-default/employee null, original role/base-grant equality. Version 1 only is the source-derived normal expectation; report other finite version buckets rather than hiding the actual discrepancy. Original admin/fault target grants are expected source candidates, not pollution or blanket authorization."
+      },
+      {
+        "slot": "actorsAndDependencies",
+        "fields": [
+          "normalExactIdentityCount",
+          "faultExactIdentityCount",
+          "unknownUserCount",
+          "selfOwnershipMismatchCount",
+          "generationMismatchCount",
+          "roleMismatchCount",
+          "defaultAccountMismatchCount",
+          "normalVersion0Count",
+          "normalVersion2Count",
+          "normalOtherVersionCount",
+          "faultVersion0Count",
+          "faultOtherVersionCount",
+          "activeSessionCount",
+          "sessionScopeCount",
+          "accountLockCount",
+          "loginFailureOrLockCount",
+          "unknownUserDependencyCount"
+        ],
+        "rule": "Use both durable UUID+username pairs; normal source-derived login/logout version candidate is 2, fault candidate is 0. Output active field predicates/counts, never tokens. Enumerate owned FK dependencies and reject unknown catalog/reference rows. Actor removal cannot follow from a generic username prefix."
+      },
+      {
+        "slot": "audit",
+        "fields": [
+          "normalLoginOwnedCount",
+          "normalSwitchOwnedCount",
+          "ownedAccountCreateCount",
+          "ownedOrderAuditCount",
+          "ownedProductCreateCount",
+          "ownedProductAuditCount",
+          "faultActivityCount",
+          "failedAuditCount",
+          "unknownActorOrTargetAuditCount"
+        ],
+        "rule": "Classify exact fixed source semantics and ownership, including null switch target plus exact reason. No required LOGOUT audit. Query both public and exact target operation logs; do not accept arbitrary action codes because the actor is owned."
+      },
+      {
+        "slot": "numberingAndSequences",
+        "fields": [
+          "salesOrderRuleCandidateCount",
+          "salesOrderRuleSingleCreateShapeCount",
+          "unknownNumberingRowCount",
+          "productSequenceClass",
+          "warehouseSequenceClass",
+          "departmentSequenceClass",
+          "customerSequenceBaselineMatch",
+          "supplierSequenceBaselineMatch",
+          "employeeSequenceBaselineMatch",
+          "financialSequenceBaselineMatch"
+        ],
+        "rule": "Fixed enum values BASELINE/SINGLE_RECORDED_FIXTURE_CANDIDATE/UNEXPLAINED. Public BLD salesOrder numbering candidate is prefix XSDD, width 6, last_number 1, version 1, enabled. Source-derived one-product/one-target candidates: product 100000004 called; warehouse 400000026 called; department 500000018 called. These are predicates only, not public raw sequence rows. Seed baselines are product100000003, warehouse400000018, department500000013. Other four retain frozen baselines. Additional advances must stay unexplained, never rewound or silently allowed. Sequence reads are not MVCC snapshots; backend/client absence and repeated fixed predicates are needed, and still are not a write lock."
+      },
+      {
+        "slot": "redis",
+        "fields": [
+          "databaseCount",
+          "totalKeyCount",
+          "allDatabasesEmpty",
+          "classification"
+        ],
+        "rule": "Fixed bounded INFO keyspace in exact retained Redis identity, repeated before/after with resource guards. Empty is sufficient session-store absence evidence at observation points. Any key is KEYS_PRESENT_OWNERSHIP_UNKNOWN until a separately reviewed bounded exact namespace/actor attribution probe counts all unknown/subkeys. Do not GET hashes/tokens into public/model context or delete keys. SQL and Redis are not an atomic snapshot."
+      }
+    ]
+  },
+  "futurePrivateCasSeam": {
+    "implementedOrRunHere": false,
+    "sourcePointer": "Public result cleanup.recoveryPath plus pinned original leaf root resolution; not arbitrary path discovery.",
+    "proposal": "Only a later reviewed fixed helper may internally read the exact old before-cleanup recovery file, validate run/actor/target/account/schema and complete expected shape, then compare current full account row, namespace OID, exact 92-table set, all 91 non-operation-log summaries and full target grant rows against that saved state. Public output is only compared/match/count booleans. Do not export summaries/digests/raw values. The helper may separately bind surviving product/order to exact original private receipts; this readiness did not read those assets.",
+    "casRequiredBeforeAnyFutureWrite": "A later separately authorized recovery must re-observe same resource/DB/private continuity and full current owned rows immediately before a locked CAS transaction, preserve RESTRICT/no-CASCADE/dependency checks, close clients/fences first and produce new durable receipts. Neither old consumed prelogin capability nor diagnostic output authorizes mutation. Credentials can only be verified internally through a future fixed reviewed helper if recovery is chosen, never reset/rebootstrap to manufacture continuity."
+  },
+  "decisionAfterObservation": [
+    "If order/product deletion postconditions hold, exact target/actors/grants and saved snapshot match, sessions/Redis/dependencies are closed and all remaining rows are classified, record a candidate for a new narrowly authorized recovery/CAS plan. Do not call it COMPLETE_SEED_ONLY or OWNED_PRELOGIN_RECOVERY_READY.",
+    "If owned order/product residues remain, classify exact full identities and dependencies; public product code alone is insufficient deletion ownership. A new restricted receipt comparison/CAS is required.",
+    "If unexpected rows, catalog drift, unbound ownership, live session/dependency or resource drift remains, preserve everything and report the mismatch. Choose recovery versus a new owned environment only after this current-state evidence is reviewed. No default rebuild or cleanup is recommended by this readiness.",
+    "All options preserve the previous failed result and aggregate clientUnknown. New observation/cleanup success cannot rewrite the old unknown."
+  ],
+  "reuseBoundaries": {
+    "reuseAsPinnedSourcePatterns": [
+      "postfailure readonly catalog/seed extracts and finite schema/projector",
+      "postfailure native before/after guards and bounded closed-child transport",
+      "f145 recovery exact resource/actor identities",
+      "owned account snapshot fixed 92-table/default definitions",
+      "new owned-account-grant exact semantic validation"
+    ],
+    "doNotReuseAsAuthorization": [
+      "old postfailure run/owner/unknown fault identity constants",
+      "old all-business-zero/one-grant/zero-owned-tenant acceptance",
+      "old consumed recovery claim/capability",
+      "original COMPLETE_SEED_ONLY or prelogin acceptance for this changed database",
+      "original cleanup closures without a fresh fixed current-row CAS"
+    ]
+  },
+  "futureSmallestGatePlan": [
+    "One new pure matrix: complete expected owned residue vs successful cleanup prefix; absent/present/partial target schemas; version0/1/2 and foreign grant; unknown rows/references; exact finite projection/getter rejection.",
+    "Parse only newly generated fixed SQL variants once with the already pinned PG16 parser and assert READ ONLY/no mutation AST; do not rerun old suites.",
+    "One new fake runner contract verifies new claim, exact identity before/after, real projector linking, fixed timeout/passfile, closed children and Redis unknown classification. No real service run before separate review/freeze."
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814,
+      "lines": "102-129",
+      "purpose": "Cleanup order: clients/fence/Redis, old order then product, grants, actor full-links CAS; original version-zero assertion."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696,
+      "lines": "12-40",
+      "purpose": "Owned order full-row receipt, source references, audit/dependency checks and deletion postconditions; no numbering rewind."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057,
+      "lines": "18-100",
+      "purpose": "Fixed product candidate, protected seed rows, FK/text-reference catalog, two audit rows and exact deletion; sequence not rewound."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/recovery-plan.mjs",
+      "sha256": "fcaae3a354c6a4ee4a3be09300775a0e90ae87743f857f9575c67dc5ae73e16f",
+      "bytes": 7927,
+      "lines": "4-36",
+      "purpose": "Fixed source owner/run, exact two durable actor UUIDs, public resource specs and no bootstrap/reset."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/prelogin-recovery.mjs",
+      "sha256": "c39c7406bae757dcc037386353146fd58b2476315a118e67d33f9ea6f453e016",
+      "bytes": 28027,
+      "lines": "10-25;59-79",
+      "purpose": "Exact PG/Redis resource/DB identity and bounded observation transport; old prelogin capability is not applicable after business."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/prelogin-recovery-contract.mjs",
+      "sha256": "1d5910f205fbd7212086b2922b41ef715fa306fbcc8ce0276591b4e8bdaf67ab",
+      "bytes": 106003,
+      "lines": "whole fixed module",
+      "purpose": "Original seed/catalog baseline and exact two actor definitions; preserve this strict prelogin acceptance unchanged."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778,
+      "lines": "whole module",
+      "purpose": "Bounded exact namespace/username absence helper; not proof that unknown Redis keys are owned."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448,
+      "lines": "78-139;200-230",
+      "purpose": "Ownership snapshot before fixture cleanup; account removal is gated by identityClosed; RESTRICT/full-state CAS semantics."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070,
+      "lines": "fixed table/default constants;121-177",
+      "purpose": "92 fixed managed tables, 22 default rows, repeated metadata and complete private row-summary/grant comparison."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-sql.mjs",
+      "sha256": "8f5e27d0c7f5fd7a8412c10cc240ce0e4688cc316527dc72b34c79df48e77f31",
+      "bytes": 113254,
+      "lines": "7-31;33-49;55-101;108-155",
+      "purpose": "Pinned catalog/seed extracts, readonly aggregate and finite safe projector patterns; old run/identity/acceptor must not be used as current authorization."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-postfailure-state/stage/scripts/postfailure-state-diagnostic.mjs",
+      "sha256": "0972f04ab0c894c4dd79b5741f12e6cc9ba970a77fbadf11767fd0b10857688e",
+      "bytes": 26506,
+      "lines": "whole module",
+      "purpose": "Before/after exact resource observations, bounded closed-child receipts, readonly SQL, Redis count-only projection and separate diagnostic completion."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/owned-account-grant.mjs",
+      "sha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+      "bytes": 6179,
+      "lines": "whole module",
+      "purpose": "New pure full-context grant validator accepts exact owned version 1; it is not a current-state observation or cleanup authorization."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java",
+      "sha256": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+      "bytes": 12906,
+      "lines": "79-110;187-245",
+      "purpose": "One account insert/provision; current-user upsert then all enabled ADMIN upsert; platform creation audit."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+      "bytes": 46531,
+      "lines": "238-260;565-585;1037-1080",
+      "purpose": "Switch sys_setting audit semantics; logout clears session state but emits no LOGOUT operation audit; login audit semantics."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+      "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+      "bytes": 18855,
+      "lines": "74-96;266-274;410-411",
+      "purpose": "Document high-water/version advancement and account scope; no deletion-driven rewind."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/tenant/TenantSchemaProvisioner.java",
+      "sha256": "6fe4e1bc74977102a9f5301d49e574fb243ac9e9f1e13b767191d1f3d5e4e476",
+      "bytes": 6736,
+      "lines": "18-42;74-135",
+      "purpose": "92-table synchronization then 4 categories/5 units/8 warehouses/5 departments; warehouse/department system_no defaults evaluated."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataScopeService.java",
+      "sha256": "9196bddb4f00b22cb2a758fb15eca735b880260f6b4c614fc50b5036f9b3daa6",
+      "bytes": 1345,
+      "lines": "17-28",
+      "purpose": "Public numbering scope is current account ID; tenant numbering scope is derived UUID."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V67__master_data_visible_system_no.sql",
+      "sha256": "7392f2d79928a5885ced13cc2579fb108bc0208ed6392e2b5909d0cafa36700d",
+      "bytes": 3097,
+      "lines": "51-59",
+      "purpose": "Public master-data sequence defaults."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+      "sha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+      "bytes": 3829,
+      "lines": "26-30",
+      "purpose": "Public production-department sequence/default."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V98__tenant_schema_constraint_parity.sql",
+      "sha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+      "bytes": 35548,
+      "lines": "401;423;459-483",
+      "purpose": "Tenant LIKE INCLUDING ALL and copied public default expressions; shared sequence effects cannot be ignored."
+    }
+  ],
+  "fixedJarPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+    "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "pinFromExistingReviewedPublicProvenance": true,
+    "jarReopenedForThisReadiness": false
+  },
+  "executionBoundary": {
+    "productionFilesChanged": 0,
+    "testsRun": 0,
+    "realSqlQueries": 0,
+    "dockerCommands": 0,
+    "redisCommands": 0,
+    "browserActions": 0,
+    "privateFilesRead": 0,
+    "rawSnapshotsRead": 0,
+    "credentialReads": 0,
+    "newFormalPackages": 0,
+    "onlyWrittenFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/next-current-state-readiness.json",
+    "readinessStopped": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--no-warnings",
+    "--test",
+    "tools/a224-a119-browser-handoff/tests/late-transport-native.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.10102605819702148,
+  "stdoutSha256": "50ee149387ea863877023f87809bdbee9caffe8e6453f70333e28a5f486eeece",
+  "stderrBytes": 0,
+  "realNativeTransportDiagnosticsAndGrantVmLoaded": true,
+  "actualResourcesAccessed": false
+}

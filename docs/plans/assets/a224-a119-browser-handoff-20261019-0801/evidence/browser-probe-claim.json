@@ -1,0 +1,11 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "createdAt": "2026-10-19T00:14:27.702Z",
+  "reviewSha256": "30555e37bea6ce2b7c7d24c17c5c4a31799da0e31d9aea7e2c75249e250aae2e",
+  "helperSha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+  "syntheticOnly": true,
+  "maximumBrowsers": 1,
+  "maximumContexts": 1,
+  "maximumServers": 1
+}

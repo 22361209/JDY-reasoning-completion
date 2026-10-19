@@ -1,0 +1,39 @@
+{
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "recordedAt": "2026-10-19T00:52:41.472988+00:00",
+  "executor": "root",
+  "outerToolSession": 41402,
+  "outerToolExitCode": 0,
+  "outerToolCompletionObserved": true,
+  "launchCount": 1,
+  "retry": false,
+  "commandInterpreter": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+  "interpreterFlags": [
+    "-I",
+    "-B",
+    "-S"
+  ],
+  "preExecLauncherShaVerified": true,
+  "preExecReviewShaVerified": true,
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-execute-once.py",
+    "sha256": "cff60b68a4fe8a01b8b2b38b3846f5e68560daac0c56cc6a10bc50073da65a21",
+    "bytes": 16642
+  },
+  "review": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/NATIVE-NETWORK-PROBE-REVIEW.json",
+    "sha256": "f9290b278daa8161a1d85c1aea978399c5fdb116a555206c5307fbc39339b8d1",
+    "bytes": 11452
+  },
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+    "sha256": "90447aedbe98a61ca35719b12c6dd7bf0308e591b336de7e2ceb1e89934a96fd",
+    "bytes": 11024
+  },
+  "execution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-execution.json",
+    "sha256": "13f63bed0f4321f39ba2f6cb464e9f4685834f0aa9fc601f91f7668128ea583a",
+    "bytes": 1941
+  },
+  "businessAccepted": false
+}

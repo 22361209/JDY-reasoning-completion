@@ -1,0 +1,12 @@
+✔ fixed public JAR contains both exact service SQL statements and version-zero grant schema (62.716125ms)
+✔ exact current ADMIN version one accepted; zero and two rejected; no-extra fault closure retained (1.932875ms)
+✔ full baseline, roles, bounded grant shape and exact account ownership reject drift (1.120708ms)
+✔ descriptor-only validation does not invoke accessors or proxy traps and proof contains no row values (0.438083ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.120041

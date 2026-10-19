@@ -1,0 +1,229 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "reviewedAt": "2026-10-19T00:57:56.324915+00:00",
+  "reviewer": "independent_operator_review",
+  "decision": "THIRD_SYNTHETIC_TIMEOUT_DIAGNOSTIC_ACCEPTED",
+  "diagnosticAccepted": true,
+  "checkpointAccepted": true,
+  "scenarioPassed": false,
+  "syntheticTransportAccepted": false,
+  "syntheticClosureAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessResourceCleanupAccepted": false,
+  "productionIntegrationApproved": false,
+  "openP1": 0,
+  "openP2": 1,
+  "newToolDefects": [],
+  "execution": {
+    "elapsedSeconds": 16.873583,
+    "outerExitCode": 0,
+    "childExitCode": 0,
+    "childWaitCompleted": true,
+    "parentStdioClosed": true,
+    "cancelled": false,
+    "automaticRetry": false,
+    "actualRunsThisStage": 1,
+    "freshInnerAndOuterClaimsBound": true
+  },
+  "observed": {
+    "originalScenarioUnmodified": true,
+    "deadlineMs": 15000,
+    "failurePhase": "RELEASE_REQUESTED",
+    "scenario": "LATE_READ_TIMEOUT",
+    "originalRequestCaptured": true,
+    "upstreamComplete200OwnedBillValidated": true,
+    "switchAndTargetSessionVerified": true,
+    "releaseSettledMsAfterPrepare": 92,
+    "deadlineObservedMsAfterPrepare": 15001,
+    "targetEmptyVerified": false,
+    "originalPageTerminal": {
+      "observed": false,
+      "kind": "NONE",
+      "duringSwitch": false,
+      "exactAbort": false
+    },
+    "observer": {
+      "schemaVersion": "A119_NATIVE_NETWORK_OBSERVER_V1",
+      "ready": true,
+      "switchStarted": true,
+      "sealed": true,
+      "cancelled": false,
+      "failed": false,
+      "failureCode": "NONE",
+      "setupFailed": false,
+      "captureFailed": false,
+      "windowExpired": true,
+      "originalCaptured": true,
+      "originalResourceType": "FETCH",
+      "page": {
+        "failedCount": 0,
+        "finishedCount": 0,
+        "terminal": "NONE",
+        "failed": false,
+        "failureCode": "NONE",
+        "proven": false
+      },
+      "context": {
+        "failedCount": 0,
+        "finishedCount": 0,
+        "terminal": "NONE",
+        "failed": false,
+        "failureCode": "NONE",
+        "proven": false
+      },
+      "cdp": {
+        "candidateCount": 1,
+        "loadingFailedCount": 0,
+        "loadingFinishedCount": 0,
+        "typeMatched": true,
+        "frameLoaderMatched": true,
+        "redirectObserved": false,
+        "urlMismatchObserved": true,
+        "unmatchedRequestIdObserved": true,
+        "postSwitchCandidateIgnored": false,
+        "candidateTerminal": "NONE",
+        "failed": false,
+        "failureCode": "NONE",
+        "candidateProven": false
+      },
+      "cleanupEventsIgnored": false,
+      "eventsAfterWindowIgnored": false,
+      "beforeReadyIgnored": false,
+      "postSwitchRequestIgnored": false,
+      "cdpClosed": true,
+      "listenersRemoved": true
+    },
+    "gateState": {
+      "upstreamComplete": true,
+      "responseStarted": false,
+      "responseFinished": false,
+      "naturalClientClose": true,
+      "bufferCleared": true,
+      "streamsClosed": true,
+      "failed": false,
+      "closed": true
+    },
+    "closure": {
+      "helperClosed": true,
+      "transportReleased": true,
+      "diagnosticsReleased": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "proxyClosed": true,
+      "upstreamClosed": true,
+      "proxyPortFree": true,
+      "upstreamPortFree": true
+    },
+    "outerPortChecks": {
+      "attempted": true,
+      "proxyFree": true,
+      "upstreamFree": true
+    }
+  },
+  "findings": [
+    {
+      "severity": "P2",
+      "code": "ORIGINAL_REQUEST_TERMINAL_NOT_OBSERVED",
+      "classification": "KNOWN_REMAINING_SCENARIO_FAILURE",
+      "detail": "All three synthetic experiments retain A119_LATE_READ_TIMEOUT. In the third, neither exact Page/Context Request nor the uniquely matched CDP candidate produced a terminal before the unchanged 15000ms deadline and cleanup seal. Proxy closure and release completion cannot substitute that missing evidence. The handoff repair is not accepted."
+    }
+  ],
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE.json",
+      "sha256": "e86cbf219df4476d8b43bc48e838a4fb04ef190abe378630c307c42bb3d1d56c",
+      "bytes": 7527
+    },
+    "prepared": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/NATIVE-DIAGNOSTIC-PREPARED.json",
+      "sha256": "c840e42782f61fe898eb001917b1743dab77070cc7110e5f060b43aa49ed49ed",
+      "bytes": 15042
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/NATIVE-NETWORK-PROBE-REVIEW.json",
+      "sha256": "f9290b278daa8161a1d85c1aea978399c5fdb116a555206c5307fbc39339b8d1",
+      "bytes": 11452
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-execute-once.py",
+      "sha256": "cff60b68a4fe8a01b8b2b38b3846f5e68560daac0c56cc6a10bc50073da65a21",
+      "bytes": 16642
+    },
+    "nativeProbe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+      "sha256": "d94afe35e5595c474366c1da2d94fd133eda472d5f1bffa7a4e996a021f1318e",
+      "bytes": 10872
+    },
+    "observer": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+      "sha256": "5c56b85a3e61e31982017dfb8e2a765f29eaac8048d480911935328a442c8c27",
+      "bytes": 16236
+    },
+    "businessLeaf": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    "directPinsIndependentlyMatched": 13,
+    "originalFrozenFilesIndependentlyMatched": 21
+  },
+  "evidencePins": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+      "sha256": "90447aedbe98a61ca35719b12c6dd7bf0308e591b336de7e2ceb1e89934a96fd",
+      "bytes": 11024
+    },
+    "execution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-execution.json",
+      "sha256": "13f63bed0f4321f39ba2f6cb464e9f4685834f0aa9fc601f91f7668128ea583a",
+      "bytes": 1941
+    },
+    "rootExecution": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-root-execution.json",
+      "sha256": "05284bee8c7195c340b7eb7890fcfcec45bfea2ae315fbd576ad8fb7101b63d7",
+      "bytes": 1580
+    },
+    "innerClaim": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-claim.json",
+      "sha256": "c2ff3b57589072521f49d27731fcfaa007a3e0dc58497f89e74fc760e58f9dc2",
+      "bytes": 412
+    },
+    "outerClaim": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-execution-claim.json",
+      "sha256": "650e029441f0881657d5e477a05b46cffeab0933db6cb23114e66eeedc7c0131",
+      "bytes": 530
+    },
+    "sourcePostflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/original-source-postflight-protection.json",
+      "sha256": "9456d0d4a176223ed42ce8ca0a729fb67e92523ab488d85a3f5db1069628f2d1",
+      "bytes": 232
+    },
+    "resourcePostflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/retained-resource-postflight-protection.json",
+      "sha256": "5bb6c5becceada731d121a358cb1e08b76484604b82ca056e4cdb8f4bb890b07",
+      "bytes": 3892
+    }
+  },
+  "postflight": {
+    "performedAfterThirdExecution": true,
+    "originalFilesUnchanged": 6343,
+    "originalHeadAndStatusPreserved": true,
+    "daemonAndRetainedInventoryPreserved": true,
+    "retainedResourceCounts": {
+      "containers": 14,
+      "volumes": 17,
+      "networks": 9
+    },
+    "businessCleanupAttempted": false
+  },
+  "limits": [
+    "Diagnostic acceptance means the isolated observation completed with closed execution and owned synthetic resources; it does not mean scenarioPassed or original A119 business assertions passed.",
+    "Context proof required the identical original Playwright Request; CDP remained a separately bound candidate. Both lacked terminal evidence. No event after cleanup seal or deadline was used.",
+    "One CDP candidate matched frame/loader/type, but this does not establish why terminal events were absent. No fourth experiment, relaxed timeout, proxy-close substitution or production integration is authorized here.",
+    "The target synthetic session was verified; target-empty verification was not reached after release rejected. Actual ERP normal/fault business flows and historical private failure details are not proved by this synthetic run.",
+    "Browser closure is supported by reviewed runtime API/connection receipts, child wait/stdio closure and independent owned-port checks, not a new reviewer process inventory. Retained ERP resources were preserved, not cleaned.",
+    "The reviewer read public source/evidence and hashes only; no browser, tests, Docker/API/SQL/auth, private file, credential, raw stdio or resource operation was performed."
+  ]
+}

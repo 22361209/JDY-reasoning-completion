@@ -1,0 +1,11 @@
+{
+  "gateDrained": true,
+  "gateFailed": false,
+  "realDiagnosticPublicationFailed": true,
+  "contextsClosedCalls": 1,
+  "receiptUnknown": true,
+  "retainRequired": true,
+  "clientUnknown": true,
+  "actorCasCalls": 0,
+  "realResourcesAccessed": false
+}

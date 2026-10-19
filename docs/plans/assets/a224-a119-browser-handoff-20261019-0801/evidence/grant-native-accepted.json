@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "realNativeAndValidator": true,
+  "actorCasCalls": 1,
+  "fullCurrentLinksJsonInCas": true,
+  "originalOrderProductCleanupStillPrecedesGrantCheck": true,
+  "idempotentCleanup": true,
+  "completeEvent": {
+    "kind": "A119_FIXTURE_CLEANUP",
+    "runId": "0123456789abcdef0123456789abcdef",
+    "caseLabel": "normal",
+    "phase": "COMPLETE",
+    "status": "COMPLETE",
+    "grantRejected": false
+  },
+  "actualSqlExecuted": false
+}

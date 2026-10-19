@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "name": "foreign extra actor",
+      "rejected": true
+    },
+    {
+      "name": "foreign extra account",
+      "rejected": true
+    },
+    {
+      "name": "base account reused",
+      "rejected": true
+    },
+    {
+      "name": "wrong role",
+      "rejected": true
+    },
+    {
+      "name": "disabled",
+      "rejected": true
+    },
+    {
+      "name": "default extra grant",
+      "rejected": true
+    },
+    {
+      "name": "employee drift",
+      "rejected": true
+    },
+    {
+      "name": "unknown grant field",
+      "rejected": true
+    },
+    {
+      "name": "missing grant field",
+      "rejected": true
+    },
+    {
+      "name": "invalid timestamp",
+      "rejected": true
+    },
+    {
+      "name": "three grant rows",
+      "rejected": true
+    },
+    {
+      "name": "duplicate baseline ID",
+      "rejected": true
+    },
+    {
+      "name": "missing baseline",
+      "rejected": true
+    },
+    {
+      "name": "baseline timestamp changed",
+      "rejected": true
+    },
+    {
+      "name": "baseline version changed",
+      "rejected": true
+    },
+    {
+      "name": "baseline original foreign actor",
+      "rejected": true
+    },
+    {
+      "name": "role ID changed",
+      "rejected": true
+    },
+    {
+      "name": "role user changed",
+      "rejected": true
+    },
+    {
+      "name": "extra role",
+      "rejected": true
+    },
+    {
+      "name": "missing role",
+      "rejected": true
+    },
+    {
+      "name": "target null",
+      "rejected": true
+    },
+    {
+      "name": "target ID changed",
+      "rejected": true
+    },
+    {
+      "name": "target code changed",
+      "rejected": true
+    },
+    {
+      "name": "target schema changed",
+      "rejected": true
+    },
+    {
+      "name": "missing ownership audit",
+      "rejected": true
+    },
+    {
+      "name": "duplicate ownership audit",
+      "rejected": true
+    },
+    {
+      "name": "actor namespace changed",
+      "rejected": true
+    },
+    {
+      "name": "actor generation changed",
+      "rejected": true
+    },
+    {
+      "name": "plan environment changed",
+      "rejected": true
+    },
+    {
+      "name": "run namespace changed",
+      "rejected": true
+    }
+  ],
+  "actualSqlPerformed": false
+}

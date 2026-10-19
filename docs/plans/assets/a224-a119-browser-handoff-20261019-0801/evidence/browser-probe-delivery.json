@@ -1,0 +1,138 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "completedAt": "2026-10-19T00:15:46.176488+00:00",
+  "sourcePins": {
+    "probe": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+      "sha256": "eb0d9d120cda645bb599ba8209925f5776fe2409955b810ed3b6751836c07037",
+      "bytes": 16983
+    },
+    "test": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-handoff.test.mjs",
+      "sha256": "a036b613524348b740893eb28dd5e2b96f00a8c71312ab0126daebcefdb76856",
+      "bytes": 7329
+    },
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    "external": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    "node": {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    "playwright": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    "browser": {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    }
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-prepared.json",
+      "sha256": "53a33d52ab0df661d0a8dbc0bc6a0f95ec5f598ac7f5d3f4f12dba644d9bbd20",
+      "bytes": 3541
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/BROWSER-PROBE-REVIEW.json",
+      "sha256": "30555e37bea6ce2b7c7d24c17c5c4a31799da0e31d9aea7e2c75249e250aae2e",
+      "bytes": 2303
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-offline-first.stdout.tap",
+      "sha256": "a205bd16c62d6860f95a7491565aea8f6807bf3a1e37e75b0263020cd8cc1f09",
+      "bytes": 1353
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-offline-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-offline-first.result.json",
+      "sha256": "bb3df9481d5acc59e296d9616715b7e8a624a41e3d869b531222a9d9f024174d",
+      "bytes": 1015
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-claim.json",
+      "sha256": "ac0da25d52f1428cb1b8d50a6e66a1c6cd57ef0b6de5bbb4f35e28cedeadbeb9",
+      "bytes": 381
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-result.json",
+      "sha256": "5e7ad9906d9ed7f116eb289616857a3ad51959d6efd5c6ca429a1c93c79e3b45",
+      "bytes": 3707
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-execution-start.json",
+      "sha256": "5f39c015953f13549e83f733da7733a119568e1b51d8d940a74dfa7b3b7372a5",
+      "bytes": 481
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-execution.stdout.txt",
+      "sha256": "8dc5da9479608798ca3b797b37f1260817ef7eab070de2c83c815dd5f874cc02",
+      "bytes": 192
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-execution.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-execution.json",
+      "sha256": "ea09663ac0c6c4c92e3a601dfa69b4388e65d418a6092e0d03896e6a8f5173e7",
+      "bytes": 922
+    }
+  ],
+  "offlineTests": {
+    "firstPass": 4,
+    "fail": 0,
+    "reruns": 0
+  },
+  "actualSyntheticProbeAttempts": 1,
+  "businessRuns": 0,
+  "elapsedSeconds": 16.798586582997814,
+  "childExitCode": 0,
+  "childWaitCompleted": true,
+  "parentStdioClosed": true,
+  "cancelled": false,
+  "actualObservation": {
+    "sameTimeoutReproduced": true,
+    "targetSessionVerified": true,
+    "releaseRequested": true,
+    "fulfillReturned": true,
+    "handlerDrained": true,
+    "originalRequestTerminalObserved": false,
+    "deadlineMs": 15000,
+    "scenarioPassed": false,
+    "diagnosticComplete": true,
+    "closure": {
+      "helperClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "serverClosed": true,
+      "portFree": true
+    }
+  },
+  "conclusion": "Unchanged helper times out after successful reload/session, fulfilled response and drained handler because no original Request terminal event is observed in the pinned browser. No business service or credential participates in this synthetic reproduction.",
+  "limits": [
+    "Synthetic reproduction does not prove the private details of the previous business run.",
+    "Original helper and original business leaf remain unchanged.",
+    "Missing Request terminal is not accepted as success.",
+    "Independent root actual review is still required."
+  ],
+  "proposedNextScope": "Evaluate an owned-proxy one-response hold with the browser original GET continued normally, preserving real terminal evidence; no additional experiment was executed.",
+  "status": "COMPLETE_STOPPED_WRITING"
+}

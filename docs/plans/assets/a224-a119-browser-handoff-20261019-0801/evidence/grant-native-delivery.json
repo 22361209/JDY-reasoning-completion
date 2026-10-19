@@ -1,0 +1,93 @@
+{
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "component": "native-owner-grant-integration",
+  "status": "TARGETED_FAKE_INTEGRATION_PASSED",
+  "productionEdited": false,
+  "testAndEvidenceStopped": true,
+  "sourcePins": {
+    "nativeSourceSha256": "4f6a2252a497287a95fcb89dacbb6e36fb73253b69b9353064b80b431a172b43",
+    "grantSourceSha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+    "oldSourceSha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+    "actorCasTemplateSha256": "ff1627898343d59ecd83814fb524c687dc5ef984ef9ce1630027a0289b23b774",
+    "actorCasTemplateBytes": 1502,
+    "actorCasTemplateByteIdentical": true,
+    "sourceRewrittenForVm": false,
+    "actualSqlExecuted": false
+  },
+  "targetedGate": {
+    "firstRun": true,
+    "testsPassed": 3,
+    "testsFailed": 0,
+    "retryCount": 0,
+    "oldSuitesRerun": 0,
+    "result": "grant-native-first.result.json"
+  },
+  "boundary": {
+    "nativeOwner": "Full unchanged source loaded in vm.SourceTextModule; no function extraction or source rewrite",
+    "grantValidator": "Full real module loaded in same VM realm",
+    "entryPath": "createA119NativeOwner -> openCaseFixture -> manual boundPage/login/bind-browser-session/logout/recordClientCloseOutcome -> returned fixture.cleanup",
+    "fakes": [
+      "browser runtime and its login/context close receipts",
+      "late diagnostic registry",
+      "native fence",
+      "runtime/backend/proxy identity observations",
+      "Redis absence",
+      "owned old order and product cleanup",
+      "SQL transport and row responses",
+      "receipt persistence"
+    ],
+    "actualResourcePrivateOrCredentialsAccess": false
+  },
+  "claims": {
+    "versionOneReachesActorCasExactlyOnce": true,
+    "fullCurrentLinksAllFieldsEmbeddedInActorCas": true,
+    "zeroTwoForeignActorForeignAccountRejectedBeforeActorCas": true,
+    "finiteFailureEvent": "phase GRANT_CHECK / status FAILED / grantRejected true",
+    "retainRequiredOnRejection": true,
+    "originalActorCasSqlTemplateByteIdentical": true,
+    "priorOrderProductCleanupOrderExplicitlyRetained": true
+  },
+  "limitations": [
+    "Does not prove real browser, DB, Redis, identity, fence, order/product cleanup or actual resource closure.",
+    "Does not imply grant validation occurs before order/product cleanup; these calls precede GRANT_CHECK in the real source and remain explicitly fake in this test.",
+    "No actual prior cleanup assertion is identified by this test.",
+    "No old failed result or clientUnknown is modified."
+  ],
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/owned-account-grant-native.test.mjs",
+      "sha256": "dc2cebeb9ed86c7d3103c699b84f04a98e3da79dbbc4e1167ecd177d1953d121",
+      "bytes": 13599
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-source-proof.json",
+      "sha256": "6c3f7e9f88ef9a88f16443923cab131c54c0c4d3a0ed0427e51b56a2516ac97b",
+      "bytes": 508
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-accepted.json",
+      "sha256": "147b1fa0c5b790748a944eb52d4c1e8f855bf147c2ea19de73bc3463785a102c",
+      "bytes": 449
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-rejected.json",
+      "sha256": "b50740be7531b6fed77033d8afe10d26232e3d8217a59d6cdf89cf8a57ecb58f",
+      "bytes": 1222
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-first.result.json",
+      "sha256": "52b389273772c64e47bca9aafd3a8b400ed884a04e36d80049d34d57f4577c0d",
+      "bytes": 424
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-first.stdout",
+      "sha256": "a9d637c08e7db0d1d1815fa274ca6a487cfe83077687379bb5e68af1e5b133fb",
+      "bytes": 437
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-native-first.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

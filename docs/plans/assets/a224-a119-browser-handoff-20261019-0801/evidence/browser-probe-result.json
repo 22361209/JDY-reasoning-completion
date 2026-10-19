@@ -1,0 +1,172 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "helperSha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+  "deadlineMs": 15000,
+  "scenario": "LATE_READ_TIMEOUT",
+  "diagnosticComplete": true,
+  "scenarioPassed": false,
+  "code": "A119_LATE_READ_TIMEOUT",
+  "cancelled": false,
+  "failurePhase": "HANDLER_DRAINED",
+  "phase": "PORT_FREE",
+  "flags": {
+    "originalCaptured": true,
+    "upstreamReturned": true,
+    "readyVerified": true,
+    "switchMarked": true,
+    "reloadRequested": true,
+    "targetSessionVerified": true,
+    "releaseRequested": true,
+    "fulfillReturned": true,
+    "abortReturned": false,
+    "handlerDrained": true,
+    "releaseVerified": false,
+    "targetEmptyVerified": false
+  },
+  "originalTerminal": {
+    "observed": false,
+    "kind": "NONE",
+    "duringSwitch": false,
+    "exactAbort": false
+  },
+  "stages": [
+    {
+      "sequence": 1,
+      "phase": "SERVER_READY",
+      "elapsedMs": 3
+    },
+    {
+      "sequence": 2,
+      "phase": "BROWSER_STARTED",
+      "elapsedMs": 627
+    },
+    {
+      "sequence": 3,
+      "phase": "CONTEXT_STARTED",
+      "elapsedMs": 638
+    },
+    {
+      "sequence": 4,
+      "phase": "OLD_PAGE_READY",
+      "elapsedMs": 1447
+    },
+    {
+      "sequence": 5,
+      "phase": "HELPER_PREPARED",
+      "elapsedMs": 1449
+    },
+    {
+      "sequence": 6,
+      "phase": "ORIGINAL_CAPTURED",
+      "elapsedMs": 1504
+    },
+    {
+      "sequence": 7,
+      "phase": "OLD_GET_TRIGGERED",
+      "elapsedMs": 1506
+    },
+    {
+      "sequence": 8,
+      "phase": "UPSTREAM_FETCH_RETURNED",
+      "elapsedMs": 1509
+    },
+    {
+      "sequence": 9,
+      "phase": "READY_VERIFIED",
+      "elapsedMs": 1510
+    },
+    {
+      "sequence": 10,
+      "phase": "SWITCH_MARKED",
+      "elapsedMs": 1510
+    },
+    {
+      "sequence": 11,
+      "phase": "RELOAD_REQUESTED",
+      "elapsedMs": 1510
+    },
+    {
+      "sequence": 12,
+      "phase": "TARGET_PAGE_READY",
+      "elapsedMs": 1562
+    },
+    {
+      "sequence": 13,
+      "phase": "TARGET_SESSION_VERIFIED",
+      "elapsedMs": 1567
+    },
+    {
+      "sequence": 14,
+      "phase": "RELEASE_REQUESTED",
+      "elapsedMs": 1567
+    },
+    {
+      "sequence": 15,
+      "phase": "FULFILL_STARTED",
+      "elapsedMs": 1567
+    },
+    {
+      "sequence": 16,
+      "phase": "FULFILL_RETURNED",
+      "elapsedMs": 1567
+    },
+    {
+      "sequence": 17,
+      "phase": "HANDLER_DRAINED",
+      "elapsedMs": 1567
+    },
+    {
+      "sequence": 18,
+      "phase": "FAILURE",
+      "elapsedMs": 16450
+    },
+    {
+      "sequence": 19,
+      "phase": "HELPER_CLOSED",
+      "elapsedMs": 16451
+    },
+    {
+      "sequence": 20,
+      "phase": "CONTEXT_CLOSED",
+      "elapsedMs": 16481
+    },
+    {
+      "sequence": 21,
+      "phase": "BROWSER_CLOSED",
+      "elapsedMs": 16538
+    },
+    {
+      "sequence": 22,
+      "phase": "SERVER_CLOSED",
+      "elapsedMs": 16538
+    },
+    {
+      "sequence": 23,
+      "phase": "PORT_FREE",
+      "elapsedMs": 16539
+    }
+  ],
+  "closure": {
+    "helperClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "serverClosed": true,
+    "portFree": true
+  },
+  "network": {
+    "origin": "http://127.0.0.1:51835",
+    "ownedRequests": 4,
+    "rejectedRequests": 0,
+    "refusedBrowserRequests": 0
+  },
+  "businessAcceptance": false,
+  "credentialsUsed": false,
+  "realBusinessResourcesAccessed": false,
+  "reviewSha256": "30555e37bea6ce2b7c7d24c17c5c4a31799da0e31d9aea7e2c75249e250aae2e",
+  "verifiedRuntimeFiles": 181,
+  "browserRuntimeRemainderInheritedFromFrozenExternal": true,
+  "candidateOnly": true,
+  "outerClosedExitRequired": true,
+  "createdAt": "2026-10-19T00:14:44.365Z"
+}

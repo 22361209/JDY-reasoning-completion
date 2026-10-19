@@ -1,0 +1,29 @@
+{
+  "sourceRewrittenForVm": false,
+  "realModules": [
+    "a119-native-owner",
+    "a119-late-read-transport",
+    "a119-late-read-diagnostics",
+    "owned-account-grant"
+  ],
+  "pins": {
+    "native": {
+      "sha256": "c3a4cdb5a933560122c27d0794085459e0114ef77bdb59e2dd60111de626853f",
+      "bytes": 26191
+    },
+    "grant": {
+      "sha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+      "bytes": 6179
+    },
+    "transport": {
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294
+    },
+    "diagnostic": {
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248
+    }
+  },
+  "oldSuitesImportedOrRun": false,
+  "realResourcesAccessed": false
+}

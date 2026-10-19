@@ -1,0 +1,12 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "mode": "SYNTHETIC_OWNED_PROXY",
+  "createdAt": "2026-10-19T00:32:25.990Z",
+  "reviewSha256": "ee373130bd8c92ef7c0231e8f26469617606465fbd633ce02611aca2913b0d75",
+  "syntheticOnly": true,
+  "proxyOrigin": "http://127.0.0.1:51937",
+  "maximumBrowsers": 1,
+  "maximumContexts": 1,
+  "maximumServers": 2
+}

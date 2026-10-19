@@ -1,0 +1,11 @@
+✔ normal boundPage binds the exact gate to only that Page; successful gate close and real diagnostic drain reach cleanup (5.000625ms)
+✔ failed gate remains rejected despite drained=true; contexts close independently and actor CAS is not reached (2.770917ms)
+✔ real diagnostic publication failure also preserves closure attempts and sticky receipt state with a healthy gate (2.427375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.616375

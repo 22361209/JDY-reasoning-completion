@@ -1,0 +1,13 @@
+✔ one exact native GET forwards opaque headers without hold parameter and buffers until real response finish/close (2.605583ms)
+✔ ready response naturally closed by client is released without writing or manufacturing browser Request terminal (1.088917ms)
+✔ unknown, duplicate or mismatched control requests never escape to normal upstream forwarding (5.349959ms)
+✔ upstream status, bounded body, exact owned rows and complete transport are required before ready (7.217208ms)
+✔ close, signal and total deadline drain immediately but remain sticky failures, never natural cancellation success (3.379917ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.563584

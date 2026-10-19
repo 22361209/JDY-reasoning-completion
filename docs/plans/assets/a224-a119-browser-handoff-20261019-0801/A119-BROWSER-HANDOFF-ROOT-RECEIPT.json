@@ -1,0 +1,123 @@
+{
+  "schema": "A224_TOOL_DIAGNOSTIC_CHECKPOINT_V1",
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "ordinal": 105,
+  "baseCommit": "510495fa86d46eb54b064c0c1599367dc5f9c173",
+  "completedAt": "2026-10-19T00:58:20.575371+00:00",
+  "status": "DIAGNOSTIC_ACCEPTED_SCENARIO_FAILED",
+  "diagnosticEvidenceAccepted": true,
+  "offlineContractRepairsAccepted": true,
+  "syntheticTransportAccepted": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessResourceCleanupAccepted": false,
+  "actualBusinessRuns": 0,
+  "actualLogins": 0,
+  "credentialsRead": 0,
+  "databaseRedisContentsRead": false,
+  "syntheticBrowserExperiments": 3,
+  "scenarioResults": [
+    false,
+    false,
+    false
+  ],
+  "syntheticResourcesClosed": true,
+  "thirdNativeObservation": {
+    "schemaVersion": "A119_NATIVE_NETWORK_OBSERVER_V1",
+    "ready": true,
+    "switchStarted": true,
+    "sealed": true,
+    "cancelled": false,
+    "failed": false,
+    "failureCode": "NONE",
+    "setupFailed": false,
+    "captureFailed": false,
+    "windowExpired": true,
+    "originalCaptured": true,
+    "originalResourceType": "FETCH",
+    "page": {
+      "failedCount": 0,
+      "finishedCount": 0,
+      "terminal": "NONE",
+      "failed": false,
+      "failureCode": "NONE",
+      "proven": false
+    },
+    "context": {
+      "failedCount": 0,
+      "finishedCount": 0,
+      "terminal": "NONE",
+      "failed": false,
+      "failureCode": "NONE",
+      "proven": false
+    },
+    "cdp": {
+      "candidateCount": 1,
+      "loadingFailedCount": 0,
+      "loadingFinishedCount": 0,
+      "typeMatched": true,
+      "frameLoaderMatched": true,
+      "redirectObserved": false,
+      "urlMismatchObserved": true,
+      "unmatchedRequestIdObserved": true,
+      "postSwitchCandidateIgnored": false,
+      "candidateTerminal": "NONE",
+      "failed": false,
+      "failureCode": "NONE",
+      "candidateProven": false
+    },
+    "cleanupEventsIgnored": false,
+    "eventsAfterWindowIgnored": false,
+    "beforeReadyIgnored": false,
+    "postSwitchRequestIgnored": false,
+    "cdpClosed": true,
+    "listenersRemoved": true
+  },
+  "businessDeadlineMs": 15000,
+  "cleanupDrainDeadlineMs": 5000,
+  "newDistinctOfflineContracts": 41,
+  "affectedContractRechecks": 11,
+  "fullRuns": 0,
+  "originalSourceFilesPreserved": 6343,
+  "retainedInventory": {
+    "containers": 14,
+    "volumes": 17,
+    "networks": 9
+  },
+  "oldUnknownCleared": false,
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/SOURCE-FREEZE-FINAL.json",
+    "sha256": "24e092faef9ef2aabdb368dad6c60873e7715493bd899c064d98d1379326b99a",
+    "bytes": 8581
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/FINAL-REVIEW.json",
+    "sha256": "8455512a621eb15e1e8d4dccdcf00da1262e5ded61b7a5f4ed8902f718157891",
+    "bytes": 14604
+  },
+  "probeResults": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-result.json",
+      "sha256": "5e7ad9906d9ed7f116eb289616857a3ad51959d6efd5c6ca429a1c93c79e3b45",
+      "bytes": 3707
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+      "sha256": "60caf6cc8d5ddffb8338d57f5eb26fb008aa11da96693948f5c4fad6ee7e9ef5",
+      "bytes": 9482
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+      "sha256": "90447aedbe98a61ca35719b12c6dd7bf0308e591b336de7e2ceb1e89934a96fd",
+      "bytes": 11024
+    }
+  ],
+  "nextStep": "Preserve A119 unresolved original Request terminal and changed f145 business state. Proceed to independent A135 acceptance first; future A119 recovery requires its own current-state verification and fresh claim.",
+  "limitations": [
+    "All three synthetic scenarios remain failed. Completed diagnostics and offline contracts do not establish A119 business acceptance.",
+    "No live grant or current retained DB state was observed. The grant version correction follows pinned backend source and compiled class only.",
+    "No existing business resource was cleaned, no previous unknown was cleared, and no consumed claim may be replayed.",
+    "The production overlay remains unintegrated and no executable business entry is included.",
+    "No fourth browser experiment is authorized by this package. Future work needs a separate package."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "decision": "WITHDRAWN_BEFORE_EXECUTION",
+  "withdrawnAt": "2026-10-19T00:29:59.705775+00:00",
+  "supersededReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/PROXY-HANDOFF-PROBE-REVIEW-superseded-r1.json",
+    "sha256": "6bea665ded6f51f8fdaba53b3987b0fd98e6a4db8a7f2dd29dceba8d6c9a53d1",
+    "bytes": 8883
+  },
+  "reason": "P2: gate close reused an expired business deadline and could reject before asynchronous stream close events. Approval withdrawn before any new probe claim or result. Source repair and revised pins require a new review.",
+  "claimAbsentAtWithdrawal": true,
+  "resultAbsentAtWithdrawal": true,
+  "oldBytesPreserved": true
+}

@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "name": "version-zero",
+      "phase": "GRANT_CHECK",
+      "grantRejected": true,
+      "retainRequired": true,
+      "actorCasCalls": 0,
+      "actorDeleteSqlCalls": 0,
+      "priorOrderProductCleanupWasExplicitlyFake": true
+    },
+    {
+      "name": "version-two",
+      "phase": "GRANT_CHECK",
+      "grantRejected": true,
+      "retainRequired": true,
+      "actorCasCalls": 0,
+      "actorDeleteSqlCalls": 0,
+      "priorOrderProductCleanupWasExplicitlyFake": true
+    },
+    {
+      "name": "foreign-actor",
+      "phase": "GRANT_CHECK",
+      "grantRejected": true,
+      "retainRequired": true,
+      "actorCasCalls": 0,
+      "actorDeleteSqlCalls": 0,
+      "priorOrderProductCleanupWasExplicitlyFake": true
+    },
+    {
+      "name": "foreign-account",
+      "phase": "GRANT_CHECK",
+      "grantRejected": true,
+      "retainRequired": true,
+      "actorCasCalls": 0,
+      "actorDeleteSqlCalls": 0,
+      "priorOrderProductCleanupWasExplicitlyFake": true
+    }
+  ],
+  "actualSqlExecuted": false,
+  "limitation": "Only actor CAS/DELETE ordering is proven. In production, owned order and product cleanup precede GRANT_CHECK and are not validated by this fake transport contract."
+}

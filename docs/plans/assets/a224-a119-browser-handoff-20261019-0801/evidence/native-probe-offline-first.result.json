@@ -1,0 +1,58 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "mode": "NEW_FAKE_COMPOSITION_CONTRACTS_ONLY",
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--test-reporter=tap",
+    "--test",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-native-network.test.mjs"
+  ],
+  "startedAt": "2026-10-19T00:46:57.479498+00:00",
+  "endedAt": "2026-10-19T00:46:57.586559+00:00",
+  "elapsedSeconds": 0.10742433299310505,
+  "exitCode": 0,
+  "childWaited": true,
+  "stdioClosed": true,
+  "realBrowser": false,
+  "realSockets": false,
+  "realBusinessResources": false,
+  "oldSuitesRun": false,
+  "sourcesBefore": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+      "sha256": "d94afe35e5595c474366c1da2d94fd133eda472d5f1bffa7a4e996a021f1318e",
+      "bytes": 10872
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+      "sha256": "5c56b85a3e61e31982017dfb8e2a765f29eaac8048d480911935328a442c8c27",
+      "bytes": 16236
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-native-network.test.mjs",
+      "sha256": "3b2b45a7182ea779f519cf0a2dace9b08354fe6c8564fb254f57734b6573894c",
+      "bytes": 11251
+    }
+  ],
+  "sourcesAfter": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+      "sha256": "d94afe35e5595c474366c1da2d94fd133eda472d5f1bffa7a4e996a021f1318e",
+      "bytes": 10872
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+      "sha256": "5c56b85a3e61e31982017dfb8e2a765f29eaac8048d480911935328a442c8c27",
+      "bytes": 16236
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/browser-native-network.test.mjs",
+      "sha256": "3b2b45a7182ea779f519cf0a2dace9b08354fe6c8564fb254f57734b6573894c",
+      "bytes": 11251
+    }
+  ],
+  "unchangedDuringGate": true,
+  "stdoutSha256": "276fb0b3afadcf230eb2f271eb46c3abfc61d83007e7b1bfe7af1290aba4d47c",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

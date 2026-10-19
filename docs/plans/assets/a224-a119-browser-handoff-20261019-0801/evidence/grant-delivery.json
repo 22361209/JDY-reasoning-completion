@@ -1,0 +1,138 @@
+{
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "component": "owned-account-grant",
+  "status": "TARGETED_PURE_CONTRACT_PASSED",
+  "productionAndTestsStopped": true,
+  "actualServicesOrPrivateDataAccessed": false,
+  "resourceMutationPerformed": false,
+  "exports": {
+    "validateOwnedAccountGrants": {
+      "inputKeys": [
+        "runId",
+        "caseLabel",
+        "actor",
+        "accountPlan",
+        "originalLinks",
+        "links",
+        "ownedAccount"
+      ],
+      "ownedAccountKeys": [
+        "id",
+        "code",
+        "schema",
+        "auditCount"
+      ],
+      "noAdditionalGrantOwnedAccount": null,
+      "purpose": "Pure validation before unchanged original transactional full-links CAS; never authorizes cleanup"
+    },
+    "projectOwnedAccountGrantFailure": "Own WeakMap errors only -> fresh {code}; unrelated or forged values -> null; does not inspect arbitrary error fields",
+    "ownedAccountGrantSourcePins": "Fixed public JAR/source/class pins and exact version derivation"
+  },
+  "contract": {
+    "grantExactFieldCount": 10,
+    "roleRows": 1,
+    "originalGrantRows": 1,
+    "currentGrantRowsMinimum": 1,
+    "currentGrantRowsMaximum": 2,
+    "baselineAllFieldsEqual": true,
+    "rolesAllFieldsEqual": true,
+    "baselineVersion": 0,
+    "additionalGrantVersion": 1,
+    "additionalGrantCount": [
+      0,
+      1
+    ],
+    "originalActorGeneration": 0,
+    "newQueriesAdded": 0,
+    "newTargetFieldsAdded": 0,
+    "inputsMutated": false
+  },
+  "sourceChain": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+      "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java",
+      "sha256": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+      "lines": "187-224",
+      "fact": "Current user insert, then all enabled ADMIN insert; both conflict paths increment version. Both exact SQL strings occur in fixed JAR class."
+    },
+    {
+      "jarEntry": "BOOT-INF/classes/com/jdy/erp/system/application/AccountSetManagementService.class",
+      "sha256": "839041ca942f56494dcfae34b424158dd130a77ba66dc2f0fe460cbe9df7437d"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V78__account_set_user_grants.sql",
+      "lines": "1-11",
+      "fact": "Unique user/account pair; grant version BIGINT default zero; fixed JAR entry equals source."
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V100__employee_financial_account_master_data.sql",
+      "lines": "76-77",
+      "fact": "Adds employee_code; fixed JAR entry equals source."
+    }
+  ],
+  "integrationSeam": {
+    "source": "tools/a224-a119-prelogin-recovery/stage/scripts/a119-native-owner.mjs",
+    "sourceSha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+    "captureOriginalLinks": "98-99 unchanged; existing actorProof already ran",
+    "replace": "113-117: read current links; bound additional grant count at most one; read same existing target projection only if one; invoke validateOwnedAccountGrants({runId:plan.runId,caseLabel:label,actor,accountPlan,originalLinks,links,ownedAccount})",
+    "retainByteForByte": "120-126 original actor self-ownership/generation/no-session/dependency checks, full-links CAS and transactional deletes",
+    "externalAccountOwnershipStillRequired": "Leaf resolveOwnership lines78-98 retains full enabled/version0/name/environment/schema/database/attachment/redis/audit ownership checks"
+  },
+  "targetedGate": {
+    "command": "node --test tools/a224-a119-browser-handoff/tests/owned-account-grant.test.mjs",
+    "firstRun": true,
+    "passed": 4,
+    "failed": 0,
+    "retries": 0,
+    "rejectionMatrixCases": 30,
+    "preservedOutput": "grant-first.tap",
+    "result": "grant-first.result.json"
+  },
+  "limitations": [
+    "This fixes a source-proven contract mismatch; it does not establish which inner assertion failed in the prior actual cleanup.",
+    "No live rows, actual database, private credentials, logs or snapshots were read.",
+    "Pure validation alone does not prove current actor self-ownership, session closure, full account row/schema ownership or absence of concurrent drift; original leaf proof and transactional CAS remain mandatory.",
+    "No original failed result or aggregate clientUnknown state is changed.",
+    "No integration or real cleanup execution is claimed by these four pure tests."
+  ],
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/owned-account-grant.mjs",
+      "sha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+      "bytes": 6179
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/owned-account-grant.test.mjs",
+      "sha256": "96bb418618122c188c9fe0b6d038646db6be3ac24b1a33de3f11ba0023f5293a",
+      "bytes": 10918
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-first.result.json",
+      "sha256": "9bbccbe0db1b5ce7018200af35074618b67d60e3b4aeff35818655fb03ef3abc",
+      "bytes": 322
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-first.tap",
+      "sha256": "f2eab76c0f2207c2baa7bd01e28c94a7599b60404a2e0c7ecc694c10c5096c85",
+      "bytes": 555
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-first.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-source-provenance.json",
+      "sha256": "9056715b27f5b38e50fd3851372660a317bce44f6f44086d72fad4407ee70961",
+      "bytes": 1091
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/grant-rejection-matrix.json",
+      "sha256": "4c59efb8adaf525139463bbc69d5cda93f8101e7684886cac6bcb71eb0bbfca7",
+      "bytes": 2232
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "contractVersion": 1,
+  "task": "A119_BROWSER_HANDOFF_CONTRACT",
+  "startedAt": "2026-10-19T00:14:27.599021+00:00",
+  "finishedAt": "2026-10-19T00:14:44.397766+00:00",
+  "elapsedSeconds": 16.798586582997814,
+  "pid": 53453,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+    "--execute-once"
+  ],
+  "exitCode": 0,
+  "childWaitCompleted": true,
+  "parentStdioClosed": true,
+  "cancelled": false,
+  "signals": [],
+  "outerTimeout": false,
+  "automaticRetry": false,
+  "actualBrowserProbeAttempts": 1,
+  "businessRuns": 0,
+  "environmentKeys": [
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "reviewSha256": "30555e37bea6ce2b7c7d24c17c5c4a31799da0e31d9aea7e2c75249e250aae2e",
+  "probeSha256": "eb0d9d120cda645bb599ba8209925f5776fe2409955b810ed3b6751836c07037"
+}
