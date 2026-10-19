@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "STARTUP_CAUSE_SOURCE_REVIEW",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T07:25:21.434281+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/startup_cause.py",
+    "sha256": "932a47bfcc77250034f30b7c289de251bc6ef7aa52cae4e9496ce222024cd01b",
+    "bytes": 6402
+  },
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_startup_cause.py",
+    "sha256": "93d463c410c788685943dc72be3fc7fed5e83b573b370df1563012a945f47935",
+    "bytes": 3656
+  },
+  "donorPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+    "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+    "bytes": 22519
+  },
+  "contractResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-contract-final.json",
+    "sha256": "7c56160624488f6d9680d58e37862232a563cc8cb1f6b4618b75043c373b9568",
+    "bytes": 1431
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+    "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+    "bytes": 5293
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+    "bytes": 969
+  },
+  "scope": "Static source review of the one-use read-only retained startup-cause projector; review existing final affected-group memory evidence only. No private retained report is read by this reviewer and no actual projection is run.",
+  "resolvedFindings": [
+    {
+      "priority": "P2",
+      "title": "Bind every fixed report filename to its expected class",
+      "originalRisk": "The global8-class allowlist allowed a valid report from another approved class at the wrong fixed filename and could duplicate/replace expected method coverage.",
+      "resolution": "project now calls analyze with only{name:methods[name]} for each exact fixed report path. Exact per-class method count and duplicate refusal therefore establish each of the original8 classes and34 methods once.",
+      "evidence": "Final test includes Misfiled,where another approved class at the first fixed filename is refused."
+    },
+    {
+      "priority": "P2",
+      "title": "Distinguish constructor cause presence from complete shared startup attribution",
+      "originalRisk": "direct>0 alone could assert a common cause despite unrelated errors in other cases.",
+      "resolution": "commonConstructorCausePresent is direct>0; commonStartupCauseProven also requires every case to contain the exact constructor cause or the fixed failure-threshold marker. Unknown errors stay counted and prevent the common=true claim.",
+      "evidence": "Final test includes Mixed with1 direct constructor cause and1 unrelated error; presence=true,common=false,otherErrorCases=1."
+    }
+  ],
+  "sourceConclusions": [
+    {
+      "area": "READ_SCOPE",
+      "locations": [
+        "scripts/startup_cause.py:37-49",
+        "a119-maven-failure-projector.py:109-199"
+      ],
+      "conclusion": "A hash-pinned unchanged FixedIO donor is loaded only after source/donor/public pins,exact6-field one-use read-only approval,and exclusive STARTUP-CAUSE-ATTEMPT. The new project calls read_private only for old retained exit.json plus8 exact original Surefire XML names. It does not invoke the donor log reader,inventory,old admission or old main. Each of the9 inputs is reread for identical bytes and identity before returning."
+    },
+    {
+      "area": "ANCHORED_READ_ONLY_IO",
+      "locations": [
+        "a119-maven-failure-projector.py:118-199"
+      ],
+      "conclusion": "Inherited FixedIO walks held NOFOLLOW directory/file descriptors,requires retained-owner uid,0700 private directories,0600 regular nlink1 files,16KiB exit/8MiB XML bounds,post-start report timestamps,and stable path/fd metadata. There is no DB/network/native/Maven process or private write operation in the new helper."
+    },
+    {
+      "area": "OUTPUT_BOUNDARY",
+      "locations": [
+        "scripts/startup_cause.py:25-36",
+        "scripts/startup_cause.py:50-58",
+        "scripts/startup_cause.py:78-83"
+      ],
+      "conclusion": "The only XML-derived strings serialized are class and method identities checked against the hash-pinned public original manifest. Remaining output is fixed status/code/run IDs,booleans,finite counts,and input basename/byte-count/SHA metadata. Exception text,messages,properties,values,XML attributes beyond public identity,stack traces and raw private paths are never serialized. All exceptions collapse to one fixed REFUSED code."
+    },
+    {
+      "area": "ATTRIBUTION_AND_COMPLETENESS",
+      "locations": [
+        "scripts/startup_cause.py:25-58"
+      ],
+      "conclusion": "Actual admission fixes the original manifest to8 classes/34 methods; each fixed filename is bound to its own expected class,each expected method appears once and each case has exactly one error with no failure/skipped. Exact constructor cause additionally requires fixed bean and BindException markers. A common=true result requires at least one direct cause and no case outside the direct/threshold union; other errors remain explicit."
+    },
+    {
+      "area": "PUBLIC_PINS_AND_ONE_USE",
+      "locations": [
+        "scripts/startup_cause.py:59-82"
+      ],
+      "conclusion": "Exact source/donor SHA approval and three fixed public content hashes precede private access. Historical outer failure is closed and non-cancelled. Exclusive nofollow0600 attempt and projection paths prevent automatic replay or overwrite; source/donor/public bytes are checked again after projection. CLI emits only status and two fixedfalse flags."
+    }
+  ],
+  "privateReadContract": {
+    "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+    "fixedInputs": 9,
+    "exitMaximumBytes": 16384,
+    "reportMaximumBytes": 8388608,
+    "reportClasses": [
+      "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+      "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+      "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+      "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+      "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+      "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+      "com.jdy.erp.system.tenant.TenantReportingIsolationTest"
+    ],
+    "originalMethodCount": 34,
+    "readsPerInput": 2,
+    "privateLogReads": 0,
+    "privateConfigReads": 0,
+    "credentialReads": 0,
+    "privateWriteOperations": 0
+  },
+  "publicInputPins": {
+    "manifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    "outer": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-OUTER-EXECUTION.json",
+      "sha256": "38b3ef50a1591635c98791dca8742e110f660501d7897aa6140e77f7c6b924c0",
+      "bytes": 969
+    },
+    "properties": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+      "bytes": 4902
+    }
+  },
+  "checkedPublicPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/startup_cause.py",
+      "sha256": "932a47bfcc77250034f30b7c289de251bc6ef7aa52cae4e9496ce222024cd01b",
+      "bytes": 6402
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_startup_cause.py",
+      "sha256": "93d463c410c788685943dc72be3fc7fed5e83b573b370df1563012a945f47935",
+      "bytes": 3656
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+      "bytes": 22519
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-OUTER-EXECUTION.json",
+      "sha256": "38b3ef50a1591635c98791dca8742e110f660501d7897aa6140e77f7c6b924c0",
+      "bytes": 969
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+      "bytes": 4902
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-contract-final.json",
+      "sha256": "7c56160624488f6d9680d58e37862232a563cc8cb1f6b4618b75043c373b9568",
+      "bytes": 1431
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-contract-first.json",
+      "sha256": "d319f18df2d3cf2f314280fdc9ce7643e618c0caad8b3e0b9cae5cc04fc0041b",
+      "bytes": 1263
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-contract-revision2.json",
+      "sha256": "04066d90ca19d2666cf6d16d61a831e92fba2323b802c345e4a33fcb6ba5dfda",
+      "bytes": 1450
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-first.py",
+      "sha256": "53c689740bf00bb0f8a11b304d7ed49226db6e00553c79ad58df518ba3ebe8be",
+      "bytes": 6252
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-first-test.py",
+      "sha256": "8176f5a68ee075ad5bac00dfe35e5e4b9d817c8aec5adf30b6fe94841064326d",
+      "bytes": 2722
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-revision2.py",
+      "sha256": "eade0b1da8271510b491a561f6986386c4b9b16c3a6b3227ead66dafab57678a",
+      "bytes": 6265
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-revision2-test.py",
+      "sha256": "cd84058c6d663f02bbf26b12283624d50cf71a3afa68083510851c46b677b634",
+      "bytes": 3130
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    }
+  ],
+  "offlineEvidence": {
+    "distinctGroups": 1,
+    "finalAffectedGroupOnly": true,
+    "finalExitCode": 0,
+    "finalTests": 4,
+    "finalElapsedSeconds": 0.04530691704712808,
+    "reviewerReruns": 0,
+    "priorFirstAndRevision2EvidencePreserved": true,
+    "coverage": [
+      "fixed cause and threshold plus no synthetic secret echo",
+      "unknown cause does not become exact cause",
+      "unknown identity,DTD and duplicate method refusal",
+      "fixed read sequence,input drift,cross-approved-class misfiling and mixed unrelated error attribution"
+    ]
+  },
+  "reviewerActualOperations": {
+    "testsRun": 0,
+    "privateContentReads": 0,
+    "privateMetadataReads": 0,
+    "jvmRuns": 0,
+    "mavenRuns": 0,
+    "databaseConnections": 0,
+    "networkOrNativeResourceOperations": 0,
+    "privateWrites": 0,
+    "codeWrites": 0,
+    "reportsWritten": 1
+  },
+  "rootNextAdmission": "Root may separately issue the exact6-field STARTUP-CAUSE-APPROVAL for this final source hash and pinned donor,then perform one bounded actual read-only projection. Review the finite projected counts/booleans before drawing the historical startup conclusion. This source review itself neither performs private reads nor establishes the actual cause.",
+  "acceptedMeaning": {
+    "sourceAndOutputBoundaryAccepted": true,
+    "actualRetainedReportsRead": false,
+    "historicalCommonStartupCauseProven": false,
+    "original34MethodsPassed": false,
+    "wholeApplicationReady": false,
+    "businessAccepted": false,
+    "wholeOrdinalAccepted": false
+  },
+  "actualExecutionAuthorizedByThisReview": false,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "stoppedWritingThisReport": true
+}

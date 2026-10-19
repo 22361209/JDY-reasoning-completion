@@ -1,0 +1,45 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.18008037493564188,
+  "node": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "affectedGroups": [
+    1,
+    5
+  ],
+  "inputPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/donor-delta.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/donor-delta.json",
+      "sha256": "67e498bad53424f9e0afd2207b2a24f75a748c9648413c7117b459a5ffc13e44",
+      "bytes": 2040
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+      "sha256": "25e6e5abbe2ed4372840c6cf16e2dc1cb2efd446ff22f164d6d276065c974103",
+      "bytes": 18022
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/test_controller.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/test_controller.py",
+      "sha256": "0b1a91fd8aabac270d32666b4cc6b9ce2b13a51cf9e6810d97c662dfdfafdf39",
+      "bytes": 7337
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/state-contract.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/state-contract.test.mjs",
+      "sha256": "476b755bcd8f6b248c3bfca55f545f0f1c609e9a788297860005c7a08d93cc87",
+      "bytes": 7160
+    }
+  ],
+  "actualDatabaseConnections": 0,
+  "actualRedisConnections": 0,
+  "actualDockerCommands": 0,
+  "privateReads": 0,
+  "recompiledJava": false
+}

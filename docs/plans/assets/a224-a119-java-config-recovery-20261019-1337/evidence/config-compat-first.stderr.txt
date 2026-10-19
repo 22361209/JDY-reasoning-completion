@@ -1,0 +1,7 @@
+test_01_exact_public_keys_conflicts_and_blocked_ids_keep_original_guards (__main__.CompatibilityContracts.test_01_exact_public_keys_conflicts_and_blocked_ids_keep_original_guards) ... ok
+test_02_additional_public_admission_and_unchanged_io_outer_derivation (__main__.CompatibilityContracts.test_02_additional_public_admission_and_unchanged_io_outer_derivation) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.023s
+
+OK

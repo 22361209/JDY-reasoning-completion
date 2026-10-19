@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "status": "ACCEPTED",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "runId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "phase": "CONFIG_KEYS",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/project.py",
+    "sha256": "8998599a154b4c1172883ad35c3aaffa73f8529b61133911ec0013fb2d97d24a",
+    "bytes": 22785
+  },
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config_keys.py",
+    "sha256": "8250be955197b1b6085833a606bb65463bd8541a50542d17a0d566a217777823",
+    "bytes": 5740
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+    "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+    "bytes": 5293
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+    "bytes": 969
+  },
+  "supplementPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-AUTHORIZATION.json",
+    "sha256": "6658ee8d9178fb9dcb75bb9f2486125da5eb5e1b47e9bdc89d52ed983b60754e",
+    "bytes": 2518
+  },
+  "catalogPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/catalog.json",
+    "sha256": "c3ca19191f969c872b3f12f6ed6b43667562746667e62258e0fa0304b61877ef",
+    "bytes": 660408
+  },
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/test_project.py",
+    "sha256": "6bea0d4128b063b8175991fa318b4af7f503e7f2db13c10e6301c0b00a946885",
+    "bytes": 18238
+  },
+  "inputBindingsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/inputs/CONFIG-INPUTS.json",
+    "sha256": "820977cdd52cfa35586e951106eba15727de2afe6e40b38d5e8efcc0f09f7136",
+    "bytes": 3864
+  },
+  "implementationReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-implementation-receipt.json",
+    "sha256": "16f65d0b89b24770d13685dcd74979bfcf47a116de1fbec150280a8689989222",
+    "bytes": 21336
+  },
+  "firstContractResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-first.result.json",
+    "sha256": "289f144209f1cf1971db07827854d899f8a41e4b4c9d6226aeb0d8e65ba0dfcc",
+    "bytes": 3325
+  },
+  "catalogPublicPlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-key-catalog-public-plan.json",
+    "sha256": "b2ba978451eba678b3b10ec37bbcda0ce45f158c0246bb3a05ad9588c715c402",
+    "bytes": 894071
+  },
+  "priorDiagnosticsReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-RESULT-REVIEW.json",
+    "sha256": "d80750c00d97423b0b41c564b6c6fe73c645689a6824658519f866f94632df22",
+    "bytes": 15043
+  },
+  "publicSourcePins": {
+    "receipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-implementation-receipt.json",
+    "section": "catalogProvenance.fixedRuntimeArtifactPins",
+    "count": 18,
+    "allBytesAndHashesIndependentlyVerified": true
+  },
+  "checkedPublicPins": 53,
+  "keyConclusions": [
+    "只接纳固定旧输入的有限键身份诊断。21 字段补充授权、10 字段 approval、baseline task/auth、前两次 closed exit0 诊断及 7 个固定公共 pins 必须在私密读取前成立。原两次结果均 unknown2 / missing17 / candidateEligible=false / candidateFiles=null。",
+    "catalog 与 FINAL public plan 的指定序列化逐字一致：1932 canonical IDs / 8663 显式 spelling / 58 Map parents / 16 semantic collision groups；不可输出目录外 raw key、Map 后缀、原值或异常文本。",
+    "复用 exact-hash 原 parse_properties 和 FixedIO；固定 482-byte SHA 输入，两次内容与身份复核、全部祖先 NOFOLLOW、私有 owner/mode/nlink 和 FD 稳定性保留。read_public 重复读取不会覆盖首个比较基线。无 write_candidate 暴露，无私有写/DB/native/network 调用。",
+    "全输入参与 canonical duplicate/conflict 检查；只识别原 CONFIG-COMPAT 两个 unknown。Map 仅最长固定父键形状。legacy 只给 ABSENT / EXACT_FALSE / OTHER；EXACT_FALSE 不等同鉴权或实际绑定通过。",
+    "CONFLICT 可作为 PROJECTED 的诊断结果，但 identityComplete=false，拒绝唯一归属、candidate/Binder/Maven 或业务准入。即使 COMPLETE 也仅表示目录内身份识别。",
+    "root runner 与原 run_config 的 AST 在四项限定机械替换后相同；新 O_EXCL/fsync claim、固定 Python 与 source/review pins、60s wait + 5s closure、三信号取消、有限输出及独立 execution 回执继承。仅允许 root 单用 runner 执行，不能直接重复 CLI。"
+  ],
+  "offlineEvidence": {
+    "newDistinctGroups": 3,
+    "firstPass": 3,
+    "firstFailures": 0,
+    "affectedReruns": 0,
+    "firstExitCode": 0,
+    "elapsedSeconds": 0.13469562493264675,
+    "oldSuitesRerun": false,
+    "reviewerReranTests": false,
+    "testStdoutEmpty": true,
+    "firstSourceSnapshotsRetained": 4
+  },
+  "admissionBoundary": {
+    "eligibleForRootSingleUseApproval": true,
+    "maximumAdditionalKeyIdentityProjections": 1,
+    "rootApprovalAndExclusiveAttemptStillRequired": true,
+    "standaloneOrRepeatCliAuthorized": false,
+    "candidateCreationAuthorized": false,
+    "binderAuthorized": false,
+    "mavenAuthorized": false,
+    "resourceReuseOrCleanupAuthorized": false
+  },
+  "actualRunsByReviewer": 0,
+  "privateInputReadsByReviewer": 0,
+  "privateDirectoriesListedByReviewer": false,
+  "businessRuns": 0,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "originalFirstCauseProven": false,
+  "findings": [],
+  "stoppedWriting": true
+}

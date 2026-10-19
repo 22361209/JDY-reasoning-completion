@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-name-pattern=^5 ",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/state-contract.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.1739731659181416,
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stdout.log",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stdout.log",
+    "sha256": "7425c705bf7a0b4d7406f54a9655d05acdd14f22e40f9e051f5731c08f05f41b",
+    "bytes": 219
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stderr.log",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "testGroups": [
+    5
+  ],
+  "newCloseScenarios": 7,
+  "actualDatabaseConnections": 0,
+  "actualNativeCommands": 0,
+  "actualPrivateReads": 0,
+  "javacInvocations": 0
+}

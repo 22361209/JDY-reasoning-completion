@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-19T08:08:26.237647+00:00",
+  "diagnosticId": "b49bf012ec894ba58873eca7b040563b",
+  "toolStart": "b15ad7",
+  "toolCompletion": "502714",
+  "sessionId": 15732,
+  "actualOuterExitCode": 0,
+  "actualOuterClosed": true,
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT.json",
+    "sha256": "f8bc7e9413d154b3ef45fcd3ccadfa76e5d68705996d1c8528490bf73ba5fa48",
+    "bytes": 3003
+  },
+  "mavenRuns": 0,
+  "newNativeResources": 0,
+  "cleanupAttempted": false
+}

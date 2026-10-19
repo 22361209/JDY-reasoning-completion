@@ -1,0 +1,18 @@
+{
+  "files": [
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stdout.log",
+      "sha256": "7425c705bf7a0b4d7406f54a9655d05acdd14f22e40f9e051f5731c08f05f41b",
+      "bytes": 219,
+      "basis": "Existing finite synthetic test output; exact archived bytes equal original public evidence. Not runtime/private log."
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "basis": "Existing finite synthetic test output; exact archived bytes equal original public evidence. Not runtime/private log."
+    }
+  ],
+  "forceAddOnlyTheseTwo": true,
+  "forceAddWholeDirectories": false
+}

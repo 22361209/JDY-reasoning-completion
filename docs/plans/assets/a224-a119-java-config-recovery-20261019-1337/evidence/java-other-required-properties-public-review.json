@@ -1,0 +1,646 @@
+{
+  "schemaVersion": 1,
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "STATIC_PUBLIC_SOURCE_REVIEW_COMPLETE",
+  "conclusion": "NO_ADDITIONAL_CUSTOM_REQUIRED_PROPERTY_GAP_IDENTIFIED",
+  "knownConfirmedMissingBundle": "jdy.security.password-reset (existing authorized 17-key work only)",
+  "additionalConfirmedMissingPropertyBundles": 0,
+  "noFurtherFailureGuaranteed": false,
+  "effectiveConfigurationProven": false,
+  "applicationStartupProven": false,
+  "scan": {
+    "closurePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/CLOSURE.json",
+      "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+      "bytes": 1131229
+    },
+    "scope": "Only original closure .java sources and current corresponding public Java; additional declaration search limited to current backend/src/main/java/**/*.java. No closure non-Java input content was opened.",
+    "originalJavaFilesVerified": 274,
+    "originalMainJavaFiles": 263,
+    "originalTestJavaFilesIncludingFixtures": 11,
+    "currentCounterpartsVerified": 274,
+    "currentCounterpartDriftCount": 0,
+    "initialConfigurationAndLifecyclePatternMatchedFiles": 20,
+    "initialProductionMatches": 12,
+    "originalSpringBootTestClasses": 8,
+    "configurationPropertiesDeclarations": 4,
+    "customRecordPropertyPrefixes": 3,
+    "beanLevelStandardHikariPrefix": 1,
+    "valueAnnotations": 1,
+    "valueAnnotationsWithoutFallback": 0,
+    "customEnvironmentGetRequiredPropertyCalls": 0,
+    "systemGetenvCalls": 0,
+    "configurationRecordConstructorsInspected": 3,
+    "annotationSearchIncluded": [
+      "ConfigurationProperties",
+      "Value",
+      "ConstructorBinding",
+      "DefaultValue",
+      "Validated",
+      "EnableConfigurationProperties",
+      "ConfigurationPropertiesScan",
+      "ConditionalOnProperty",
+      "Profile",
+      "InitializingBean",
+      "SmartInitializingSingleton",
+      "PostConstruct",
+      "SpringBootTest",
+      "ActiveProfiles",
+      "TestPropertySource",
+      "DynamicPropertySource"
+    ],
+    "note": "模式扫描与逐项构造器/生命周期调用链审读不是字节码级完整配置证明；标准框架自动配置的所有条件不在此静态源码范围内。"
+  },
+  "sourceFindings": [
+    {
+      "id": "password_reset_known_bundle",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+        "bytes": 4902
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+        "bytes": 4902
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        14,
+        15,
+        33,
+        37,
+        66,
+        79,
+        100,
+        103,
+        112
+      ],
+      "propertyNames": [
+        "jdy.security.password-reset.redis-key-prefix",
+        "jdy.security.password-reset.redis-host",
+        "jdy.security.password-reset.redis-port",
+        "jdy.security.password-reset.redis-connect-timeout",
+        "jdy.security.password-reset.redis-read-timeout",
+        "jdy.security.password-reset.global-window",
+        "jdy.security.password-reset.global-max-attempts",
+        "jdy.security.password-reset.source-window",
+        "jdy.security.password-reset.source-max-attempts",
+        "jdy.security.password-reset.account-cooldown",
+        "jdy.security.password-reset.account-max-attempts",
+        "jdy.security.password-reset.max-pending",
+        "jdy.security.password-reset.pending-expiry",
+        "jdy.security.password-reset.history-retention",
+        "jdy.security.password-reset.cleanup-batch-size",
+        "jdy.security.password-reset.cleanup-fixed-delay-ms",
+        "jdy.security.password-reset.cleanup-initial-delay-ms"
+      ],
+      "classification": "PREVIOUSLY_CONFIRMED_BUNDLE_REQUIRES_EXISTING_BINDER_PROOF",
+      "finding": "原 record 17 字段；构造器对 16 个字段不接受 Java null/zero 默认状态，cleanupInitialDelayMs 允许 0。前缀须带 hash tag；端口 1..65535；时长/计数正值；超时毫秒不超过 Integer.MAX_VALUE；cleanupBatchSize 不超过 500。空 active profiles 仍严格，限制为 100/10/1 和至少 1m/10m/15m。已有包确认 reset 配置缺失；本次未读取配置、不新增实际缺失判断。",
+      "additionalConfirmedMissingProperty": false,
+      "boundedFollowup": "只按已授权候选 17 键运行实际原构造器及 SmartInitializingSingleton 严格回调；不得用 profile 绕过。"
+    },
+    {
+      "id": "security_boolean",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+        "sha256": "64e1987ca3d90a71db711c102b8a430a24f0662f4bfbaff70c45ae0965ce3f36",
+        "bytes": 2832
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+        "sha256": "64e1987ca3d90a71db711c102b8a430a24f0662f4bfbaff70c45ae0965ce3f36",
+        "bytes": 2832
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        19,
+        22,
+        30,
+        56,
+        58
+      ],
+      "propertyNames": [
+        "jdy.security.dev-open-api"
+      ],
+      "classification": "NO_ADDITIONAL_REQUIRED_NONEMPTY_VALUE",
+      "finding": "record 只有 primitive boolean，无非空构造校验；源级默认状态为 false。仅 devOpenApi=true 且 prod/production profile 时拒绝。实际绑定值和 profiles 未观察。",
+      "additionalConfirmedMissingProperty": false,
+      "boundedFollowup": "候选保持鉴权策略，不开启 dev-open-api；不因本次静态审查改变既定配置。"
+    },
+    {
+      "id": "inventory_test_adjustment",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/inventory/config/InventoryTestAdjustmentProperties.java",
+        "sha256": "d90a2a271615a2d097b9d498e49fac420bdfda19b0843fd15ee4cb4128acc4ff",
+        "bytes": 1039
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/inventory/config/InventoryTestAdjustmentProperties.java",
+        "sha256": "d90a2a271615a2d097b9d498e49fac420bdfda19b0843fd15ee4cb4128acc4ff",
+        "bytes": 1039
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        10,
+        23,
+        27
+      ],
+      "propertyNames": [
+        "jdy.inventory.test-adjustment-api.enabled",
+        "jdy.inventory.test-adjustment-api.allowed-account-set-codes"
+      ],
+      "classification": "NO_ADDITIONAL_REQUIRED_NONEMPTY_VALUE",
+      "finding": "enabled 为 primitive boolean；列表 null 时转空集合，过滤空白、去重，不要求非空配置。构造器未增加必填参数。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "inventory_adjustment_access",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/inventory/application/InventoryTestAdjustmentAccessPolicy.java",
+        "sha256": "7cc661e787378f385fe751f5eaa77e1bbc1e2a1db537f4419b8ed42d893cc986",
+        "bytes": 2023
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/inventory/application/InventoryTestAdjustmentAccessPolicy.java",
+        "sha256": "7cc661e787378f385fe751f5eaa77e1bbc1e2a1db537f4419b8ed42d893cc986",
+        "bytes": 2023
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        22,
+        29,
+        38,
+        50
+      ],
+      "propertyNames": [],
+      "classification": "METHOD_TIME_ACCESS_POLICY_NOT_MISSING_PROPERTY",
+      "finding": "构造器仅保存依赖；接口使用时要求非空且全部为 local/test/regression 的 profiles、enabled 和账套白名单。不是空配置触发的启动必填检查；不得放宽访问策略。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "standard_datasource",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "sha256": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+        "bytes": 2107
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "sha256": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+        "bytes": 2107
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        17,
+        22,
+        24,
+        53
+      ],
+      "propertyNames": [
+        "spring.datasource",
+        "spring.datasource.hikari"
+      ],
+      "classification": "STANDARD_BOOT_BINDING_EFFECTIVE_STATE_NOT_PROVEN",
+      "finding": "platformDataSource 由 Spring Boot DataSourceProperties.initializeDataSourceBuilder 创建 HikariDataSource，再绑定标准 Hikari 前缀。此自定义 Java 未声明另一组必须非空的应用属性；依赖框架有效配置和完整上下文启动不由本次源码扫描证明。",
+      "additionalConfirmedMissingProperty": false,
+      "boundedFollowup": "仅在后续授权兼容投影中确认候选保留既定 datasource URL/用户/密码占位符及驱动/Schema 语义；JDBC/STATE 成功不能替代 Spring 的实际绑定。不得向模型公开值。"
+    },
+    {
+      "id": "optional_fingerprint",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/api/SystemHealthController.java",
+        "sha256": "5f1bfb2a9f5a76325dd66b3168ee2ca0cac210c3584944dca1d283b06f6813bb",
+        "bytes": 2042
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/api/SystemHealthController.java",
+        "sha256": "5f1bfb2a9f5a76325dd66b3168ee2ca0cac210c3584944dca1d283b06f6813bb",
+        "bytes": 2042
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        24,
+        28
+      ],
+      "propertyNames": [
+        "jdy.dev.build-fingerprint"
+      ],
+      "classification": "EXPLICIT_EMPTY_DEFAULT",
+      "finding": "唯一 @Value 使用 ${jdy.dev.build-fingerprint:}，允许空字符串，构造器将 null 变为空字符串并 trim；不存在非空启动要求。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "master_data_schedule",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java",
+        "sha256": "cef0a89256987aa66caf299a67130c1b03029a3bbb7b67e217e2a37d2d3a0f54",
+        "bytes": 46724
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java",
+        "sha256": "cef0a89256987aa66caf299a67130c1b03029a3bbb7b67e217e2a37d2d3a0f54",
+        "bytes": 46724
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        62,
+        84
+      ],
+      "propertyNames": [
+        "jdy.master-data.import.cleanup-fixed-delay-ms",
+        "jdy.master-data.import.cleanup-initial-delay-ms"
+      ],
+      "classification": "EXPLICIT_SCHEDULE_DEFAULTS",
+      "finding": "构造器保存注入依赖；两个 @Scheduled placeholder 都显式默认 60000 毫秒。缺键本身不是另一处未解析必填 placeholder；实际覆盖值是否可解析未观察。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "notification_schedule",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/NotificationRetryService.java",
+        "sha256": "bab1ad48efe5af463f698748825c4143b1a2182311469e8c9900edbd12eabbea",
+        "bytes": 4201
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/application/NotificationRetryService.java",
+        "sha256": "bab1ad48efe5af463f698748825c4143b1a2182311469e8c9900edbd12eabbea",
+        "bytes": 4201
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        32
+      ],
+      "propertyNames": [
+        "jdy.notification.retry-fixed-delay-ms"
+      ],
+      "classification": "EXPLICIT_SCHEDULE_DEFAULT",
+      "finding": "@Scheduled placeholder 显式默认 5000 毫秒。未发现此键缺失必然导致启动失败的源契约。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "report_export_startup",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/reports/application/ReportExportCleanupManager.java",
+        "sha256": "27035d7d6a6e9695b59a90e97e08eff524cc5bc83adbe435ee0047042f049a07",
+        "bytes": 13487
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/reports/application/ReportExportCleanupManager.java",
+        "sha256": "27035d7d6a6e9695b59a90e97e08eff524cc5bc83adbe435ee0047042f049a07",
+        "bytes": 13487
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        37,
+        38,
+        55,
+        79,
+        83,
+        85,
+        151,
+        183,
+        195
+      ],
+      "propertyNames": [
+        "java.io.tmpdir",
+        "jdy.report-export.cleanup-interval-ms"
+      ],
+      "classification": "FILESYSTEM_STARTUP_CONDITION_NOT_ADDITIONAL_APPLICATION_KEY",
+      "finding": "@Scheduled 默认 30000 毫秒；构造路径为 java.io.tmpdir/jdy-report-exports，固定 staleGrace=2h。InitializingBean 调用 ensureInitialized，创建目录失败会抛 IllegalStateException，随后只对其管理文件做启动清扫。此为真实启动环境要求，不能等同已确认配置缺失或本次失败原因。",
+      "additionalConfirmedMissingProperty": false,
+      "boundedFollowup": "后续最小 Maven 计划确认实际 JVM 临时目录的隔离和可写边界；TMPDIR 环境变量存在本身不是 java.io.tmpdir 实际值的证明。不在本轮创建/扫描目录。"
+    },
+    {
+      "id": "reset_schedule",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/PasswordResetRequestService.java",
+        "sha256": "e0a2a0c44cbe940289c0c47664624c6211adbf159940b883b9c24340baa6b3b8",
+        "bytes": 6807
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/application/PasswordResetRequestService.java",
+        "sha256": "e0a2a0c44cbe940289c0c47664624c6211adbf159940b883b9c24340baa6b3b8",
+        "bytes": 6807
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        28,
+        40,
+        130,
+        132
+      ],
+      "propertyNames": [
+        "jdy.security.password-reset.cleanup-fixed-delay-ms",
+        "jdy.security.password-reset.cleanup-initial-delay-ms"
+      ],
+      "classification": "SCHEDULE_DEFAULTS_DO_NOT_REPLACE_RECORD_BINDING",
+      "finding": "构造器保存依赖。两个 schedule placeholder 默认 3600000/60000；仅作用于注解值解析，不能提供 PasswordResetRequestProperties 构造参数，因此不能据此否定已确认 reset 缺口。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "reset_redis_usage",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+        "sha256": "688448be293961cccbe933af954638f292c1791b100022f8e7ec727bfadbc852",
+        "bytes": 6359
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+        "sha256": "688448be293961cccbe933af954638f292c1791b100022f8e7ec727bfadbc852",
+        "bytes": 6359
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        54,
+        56,
+        59,
+        100
+      ],
+      "propertyNames": [],
+      "classification": "METHOD_TIME_SOCKET_NOT_EXTRA_CONFIG",
+      "finding": "构造器只保存 PasswordResetRequestProperties；Socket 在 tryAcquire -> execute 方法中使用同一组 redis 配置，没有第二组配置读取或构造时连网。源码阅读未运行 socket。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "regression_login_guard",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+        "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+        "bytes": 21961
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+        "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+        "bytes": 21961
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        123,
+        143
+      ],
+      "propertyNames": [
+        "java.io.tmpdir"
+      ],
+      "classification": "SYSTEM_PROPERTY_AND_METHOD_TIME_GUARD",
+      "finding": "构造器从 java.io.tmpdir 组装 suite lock 路径、保存注入的属性与 Environment；未见另一项非空应用配置校验。后续方法级门禁不属于新增缺键。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "backup_location",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/BackupLocationService.java",
+        "sha256": "d8a8876698ff4825cc58f8503981e7cb4b089a9598c968b46d096a208dc4d871",
+        "bytes": 5008
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/application/BackupLocationService.java",
+        "sha256": "d8a8876698ff4825cc58f8503981e7cb4b089a9598c968b46d096a208dc4d871",
+        "bytes": 5008
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        27,
+        32,
+        40,
+        41,
+        57,
+        85
+      ],
+      "propertyNames": [
+        "user.name"
+      ],
+      "classification": "METHOD_TIME_INPUT_VALIDATION",
+      "finding": "构造器仅保存依赖。目录非空、绝对路径、owner 和 0700 校验由 update -> validateDirectory 在业务操作时触发；user.name 用于该检查，不是 Spring 启动的必填配置。",
+      "additionalConfirmedMissingProperty": false
+    },
+    {
+      "id": "write_policy_lifecycle",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/WriteAccessPolicyContract.java",
+        "sha256": "2149e11f44c26906736d4ff9a3ae303d104ca5f77fe364e1b813bb4f592d7edb",
+        "bytes": 3555
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/WriteAccessPolicyContract.java",
+        "sha256": "2149e11f44c26906736d4ff9a3ae303d104ca5f77fe364e1b813bb4f592d7edb",
+        "bytes": 3555
+      },
+      "currentMatchesOriginal": true,
+      "lines": [
+        23,
+        26,
+        34,
+        37,
+        75
+      ],
+      "propertyNames": [],
+      "classification": "NON_CONFIGURATION_LIFECYCLE_CONTRACT",
+      "finding": "SmartInitializingSingleton 校验写接口 method/path/handler 与既定访问策略一一对应；没有外部配置非空要求。单独 reset Binder 也不能证明此完整上下文生命周期检查通过，不能绕过原检查。",
+      "additionalConfirmedMissingProperty": false
+    }
+  ],
+  "originalTestAnnotationPins": [
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+        "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507",
+        "bytes": 41840
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+        "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507",
+        "bytes": 41840
+      },
+      "springBootTestLine": 32,
+      "plainAnnotation": true,
+      "activeProfilesAnnotation": false,
+      "testPropertySourceAnnotation": false,
+      "dynamicPropertySourceAnnotation": false
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+        "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd",
+        "bytes": 26602
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+        "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd",
+        "bytes": 26602
+      },
+      "springBootTestLine": 39,
+      "plainAnnotation": true,
+      "activeProfilesAnnotation": false,
+      "testPropertySourceAnnotation": false,
+      "dynamicPropertySourceAnnotation": false
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+        "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+        "bytes": 16625
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+        "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+        "bytes": 16625
+      },
+      "springBootTestLine": 34,
+      "plainAnnotation": true,
+      "activeProfilesAnnotation": false,
+      "testPropertySourceAnnotation": false,
+      "dynamicPropertySourceAnnotation": false
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+        "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+        "bytes": 42605
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+        "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+        "bytes": 42605
+      },
+      "springBootTestLine": 46,
+      "plainAnnotation": true,
+      "activeProfilesAnnotation": false,
+      "testPropertySourceAnnotation": false,
+      "dynamicPropertySourceAnnotation": false
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+        "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e",
+        "bytes": 90293
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+        "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e",
+        "bytes": 90293
+      },
+      "springBootTestLine": 53,
+      "plainAnnotation": true,
+      "activeProfilesAnnotation": false,
+      "testPropertySourceAnnotation": false,
+      "dynamicPropertySourceAnnotation": false
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+        "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681",
+        "bytes": 30350
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+        "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681",
+        "bytes": 30350
+      },
+      "springBootTestLine": 41,
+      "plainAnnotation": true,
+      "activeProfilesAnnotation": false,
+      "testPropertySourceAnnotation": false,
+      "dynamicPropertySourceAnnotation": false
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+        "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d",
+        "bytes": 36413
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+        "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d",
+        "bytes": 36413
+      },
+      "springBootTestLine": 42,
+      "plainAnnotation": true,
+      "activeProfilesAnnotation": false,
+      "testPropertySourceAnnotation": false,
+      "dynamicPropertySourceAnnotation": false
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+        "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900",
+        "bytes": 36257
+      },
+      "originalClosureSourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+        "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900",
+        "bytes": 36257
+      },
+      "springBootTestLine": 41,
+      "plainAnnotation": true,
+      "activeProfilesAnnotation": false,
+      "testPropertySourceAnnotation": false,
+      "dynamicPropertySourceAnnotation": false
+    }
+  ],
+  "testEnvironmentInference": {
+    "plainSpringBootTestAllEight": true,
+    "testAnnotationProfileOrPropertyOverridesFound": false,
+    "inference": "这些测试没有通过已审注解提供 profile 或属性值；有效环境仍可能由外部配置/launcher 决定。本轮未读取这些输入，因此不能宣称实际无 profiles 或 application 默认缺失其他键。"
+  },
+  "remainingChecksOnly": [
+    {
+      "id": "existing_reset_contract",
+      "status": "ALREADY_IN_ACTIVE_SCOPE",
+      "check": "仅候选 17 键的真实原 record 绑定与空 profiles 严格 callback；待合法候选和独立准入，不执行整应用。"
+    },
+    {
+      "id": "standard_datasource_preservation",
+      "status": "UNPROVEN_NOT_A_NEW_CONFIRMED_GAP",
+      "check": "后续有限兼容投影确认非目标 datasource/driver/schema 与秘密占位符语义不变，公开只布尔/pins。"
+    },
+    {
+      "id": "scheduled_override_compatibility",
+      "status": "UNPROVEN_NOT_A_NEW_CONFIRMED_GAP",
+      "check": "源自带 schedule 默认值，若候选保留原显式覆盖，则其值需按既定有限投影证明未变；本轮不要求新增键。"
+    },
+    {
+      "id": "jvm_temporary_directory",
+      "status": "ENVIRONMENTAL_STARTUP_RISK_ONLY",
+      "check": "未来 Maven attempt 使用隔离可写的 JVM 临时目录；不得将该源级风险认定本次首因。"
+    },
+    {
+      "id": "full_context_lifecycle",
+      "status": "RESERVED_FOR_ORIGINAL_MAVEN_VALIDATION",
+      "check": "保留原全部构造器/访问策略/生命周期及 34 方法断言，不把单 bean Binder 或此静态审查计为 Maven 通过。"
+    }
+  ],
+  "referencedPreparation": "SPRING-PUBLIC-CONTRACT-PREPARATION not located under this current package O/T; this review relies on pinned original/current Java and does not assume that document contents.",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+    "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+    "bytes": 5293
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+    "bytes": 969
+  },
+  "limits": {
+    "runtimeConfigurationContentRead": false,
+    "applicationYmlOrPropertiesRead": false,
+    "pomRead": false,
+    "xmlRead": false,
+    "logsRead": false,
+    "credentialsRead": false,
+    "privateInputsRead": false,
+    "databaseQueries": 0,
+    "redisRequests": 0,
+    "dockerCommands": 0,
+    "javaExecutions": 0,
+    "mavenExecutions": 0,
+    "testsExecuted": 0,
+    "productFilesModified": 0,
+    "frozenToolFilesModified": 0,
+    "businessRuns": 0,
+    "wholeOrdinalAccepted": false,
+    "scopeExpandedToHypotheticalFixes": false
+  },
+  "stoppedWriting": true
+}

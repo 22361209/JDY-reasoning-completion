@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "preparedAt": "2026-10-19T07:35:42.281430+00:00",
+  "status": "WRITTEN_NOT_RUN_WAITING_ROOT_SOURCE_FINAL",
+  "testFile": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/tests/normal-ui-focused.test.mjs",
+  "testSha256": "925360ebbf5fa18a390295c5ed32a66a37b02749c13e08522ebe19b7bbc1e0ec",
+  "strategy": "One new affected synthetic group,11 top-level tests with12 data-driven subcases; no historical27 suite or broad regression.",
+  "coverage": [
+    "CODEX_READY/direct authorization and both UI grants; old human-ready and stale refusal.",
+    "All17 reset keys and conservative values; dev/open API false and BLD-TEST fence scope.",
+    "Native login password-control/submit order;3 original VOID types with exact bill binding.",
+    "Wrong actor/origin/tenant/remember before private read; tenant/remember/bill drift after fill cannot submit.",
+    "In-memory file symlink/mode/metadata drift rejection.",
+    "Synthetic secret exceptions from fill/close/retention project fixed code; all handles still close.",
+    "26login/3VOID budget rejects next attempt before another synthetic credential read.",
+    "Actual manual-session module with in-memory browser proves response-arm -> operator -> native-click -> finished-body -> session verification; API password refused, no cookie/storage export."
+  ],
+  "effectBoundary": {
+    "realPrivateFs": 0,
+    "nativeFsCallsFromTests": 0,
+    "nativeBrowser": 0,
+    "businessHttp": 0,
+    "database": 0,
+    "credentialsGenerated": 0,
+    "proposalFilesCreated": 0,
+    "testsRun": 0,
+    "sourceScriptsEdited": 0
+  },
+  "pending": [
+    "Wait for root source-final instruction and review confirmation.",
+    "Pin final affected source and test before exactly one first run.",
+    "Preserve first stdout/stderr/result whether pass or fail; no automatic retry."
+  ]
+}

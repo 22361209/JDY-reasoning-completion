@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "BINDER_CANDIDATE_CONTROLLER",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "implementationCompleted": true,
+  "stoppedWriting": true,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_candidate_execution.py",
+    "sha256": "e3905a093631776ef91851e7514a7b5c43cc73267819814f39b27475b32f0899",
+    "bytes": 19180
+  },
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_binder_candidate.py",
+    "sha256": "63948afcb591bc2821457bbbf5921aa1125a4be03bf76aec0234ef5067c53a5a",
+    "bytes": 6443
+  },
+  "originalSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_execution.py",
+    "sha256": "1ba4f873556594bdc6fd62e5df8091b7a8c996d2725e7ad051caebe58a806ec3",
+    "bytes": 19140
+  },
+  "originalFixturePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_binder_execution.py",
+    "sha256": "409f76f66ab9994ab35f03ff5e960aa0b46baefe8ec6bc0afd09a57b6dded8f9",
+    "bytes": 18366
+  },
+  "manifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+    "sha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+    "bytes": 9597
+  },
+  "originalControllerReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-implementation-receipt.json",
+    "sha256": "3be9035b7b09f9bd413cf4058d617e3ef852fed468a82b2103c9fd189030eaf2",
+    "bytes": 9100
+  },
+  "change": "New copy; exactly SOURCE self-path and three PUBLIC CONFIG-CANDIDATE receipt paths changed. Reverse substitution reproduces original bytes; normalized AST identical. No original file changed.",
+  "changedBindings": {
+    "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_candidate_execution.py",
+    "projection": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PROJECTION.json",
+    "execution": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-EXECUTION.json",
+    "attestation": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-CANDIDATE-EXIT-ATTESTATION.json"
+  },
+  "preserved": [
+    "exact 12-field approval schema and the three config*Pin field names",
+    "17-key private mapping at original fixed path; exact candidateFiles two-file gate",
+    "original 20 source/class/JDK/JAR/protocol/compiler pins",
+    "60-second total budget with at least 5-second drain reserve",
+    "private NOFOLLOW/uid/mode/nlink/stable read, stdin-only input, PID identity before stdin",
+    "last-dispatch pin check, strict profile callback output schema, signal and independent child/group/FD closure"
+  ],
+  "originalTwentyPublicPinFilesIndividuallyRehashed": 20,
+  "allOriginalTwentyPinsStillMatch": true,
+  "newContracts": {
+    "distinctGroups": 1,
+    "syntheticAdmissionScenarios": 14,
+    "successAdmissionOnly": 1,
+    "refusalBeforePrivateReadAndJvm": 13,
+    "firstPass": 1,
+    "firstFailures": 0,
+    "affectedReruns": 0,
+    "elapsedSeconds": 0.07709912490099669,
+    "oldLifecycleGroupsRerun": 0,
+    "oldProtocolGroupsRerun": 0,
+    "javacRuns": 0
+  },
+  "firstEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-candidate-first.result.json",
+      "sha256": "952dbfe655faf1fed177ed79767ee55966ae43b9bcc0c803bfb2a0c50a5c4549",
+      "bytes": 2285
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-candidate-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-candidate-first.stderr.txt",
+      "sha256": "779fa547fc61020d6e275eb327718452815886080ecacae70c4d928cd5b4cbf0",
+      "bytes": 302
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-candidate-first.source.binder_candidate_execution.py",
+      "sha256": "e3905a093631776ef91851e7514a7b5c43cc73267819814f39b27475b32f0899",
+      "bytes": 19180
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-candidate-first.source.test_binder_candidate.py",
+      "sha256": "63948afcb591bc2821457bbbf5921aa1125a4be03bf76aec0234ef5067c53a5a",
+      "bytes": 6443
+    }
+  ],
+  "minimalDiff": [
+    "--- binder_execution.py",
+    "+++ binder_candidate_execution.py",
+    "@@ -25,7 +25,7 @@",
+    " ROOT = REPO / 'tools/a224-a119-java-config-recovery'",
+    " OUT = Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337')",
+    " E = OUT / 'evidence'",
+    "-SOURCE = ROOT / 'scripts/binder_execution.py'",
+    "+SOURCE = ROOT / 'scripts/binder_candidate_execution.py'",
+    " PRIVATE_ROOT = Path('/private/tmp/a119-config.' + RUN)",
+    " MAPPING = PRIVATE_ROOT / 'binder-values.json'",
+    " MANIFEST = ROOT / 'binder/MANIFEST.json'",
+    "@@ -36,8 +36,8 @@",
+    " DONOR_SHA = '56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728'",
+    " PUBLIC = {'source': SOURCE, 'approval': E / 'BINDER-APPROVAL.json',",
+    "           'review': E / 'BINDER-PREFLIGHT-REVIEW.json',",
+    "-          'projection': E / 'CONFIG-PROJECTION.json', 'execution': E / 'CONFIG-EXECUTION.json',",
+    "-          'attestation': E / 'ROOT-CONFIG-EXIT-ATTESTATION.json',",
+    "+          'projection': E / 'CONFIG-CANDIDATE-PROJECTION.json', 'execution': E / 'CONFIG-CANDIDATE-EXECUTION.json',",
+    "+          'attestation': E / 'ROOT-CONFIG-CANDIDATE-EXIT-ATTESTATION.json',",
+    "           'manifest': MANIFEST, 'protocol': PROTOCOL, 'lifecycle': DONOR}",
+    " CODES = frozenset(('ADMISSION_REFUSED', 'PUBLIC_PIN_CHANGED', 'CONFIG_NOT_CLOSED',",
+    "                    'PRIVATE_MAPPING_REFUSED', 'INPUT_CHANGED', 'BINDER_PROCESS_REFUSED',"
+  ],
+  "actualJvmRuns": 0,
+  "actualPrivateReads": 0,
+  "actualDatabaseConnections": 0,
+  "actualNetworkOperations": 0,
+  "actualNativeOperations": 0,
+  "candidateWrites": 0,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "actualExecutionAuthorized": false,
+  "remainingAdmission": "Require successful actual CONFIG-CANDIDATE projection and closed execution/attestation, independent new controller review, root new outer binding and one-use approval/claim before any actual JVM."
+}

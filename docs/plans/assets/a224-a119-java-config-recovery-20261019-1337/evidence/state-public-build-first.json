@@ -1,0 +1,11 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.07555679092183709,
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "resourceOperations": 0
+}

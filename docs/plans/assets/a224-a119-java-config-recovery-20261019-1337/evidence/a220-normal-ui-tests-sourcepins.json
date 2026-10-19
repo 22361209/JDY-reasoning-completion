@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/tests/normal-ui-focused.test.mjs",
+      "sha256": "925360ebbf5fa18a390295c5ed32a66a37b02749c13e08522ebe19b7bbc1e0ec",
+      "bytes": 16642
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-normal-ui-operator.mjs",
+      "sha256": "094bef7e3ec4c558bc394f04ca99d5391e25fc04f7eb842701f702ae6b5684b8",
+      "bytes": 6494
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-proposal.mjs",
+      "sha256": "325c05166953055e5e4d149bb25b7ba5424b3d09148c57dafcce2ea2d833ff43",
+      "bytes": 8882
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-manual-sessions.mjs",
+      "sha256": "6a0c1e3e869a87d06c7caabe72abd0471bec8ac1eddf71618454d7d72ace66a4",
+      "bytes": 16245
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-native-driver.mjs",
+      "sha256": "35f33ff5a0c2be0e175953f97c9f6ce41ee34349042863e2d3ab81e3d629174d",
+      "bytes": 25589
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/initialize-document-run.mjs",
+      "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+      "bytes": 6944
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/run-approved-document.mjs",
+      "sha256": "e4ef1829c07072fac01b0a6026cb997eb9e7c1c6dbabc8a9f3e643557d096da8",
+      "bytes": 4375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/build-document-proposals.mjs",
+      "sha256": "82374836ea2578837a4004a77619f54179ed5190c953097c7bb4362def3dc9f1",
+      "bytes": 6432
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "originalTemplate": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/a119-runtime.properties.template",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/a119-runtime.properties.template",
+    "sha256": "eb6a9570539cadbef51cdf2ef53ae81b18840eced500120c63618515859fda4b",
+    "bytes": 482
+  },
+  "privateCopy": {
+    "path": "/private/tmp/a119-fresh.1e70b110ef0647d08584a0a24a46facd/a119-runtime.properties",
+    "expectedSha256": "eb6a9570539cadbef51cdf2ef53ae81b18840eced500120c63618515859fda4b",
+    "expectedBytes": 482
+  },
+  "privateCandidateDirectory": "/private/tmp/a119-config.f3a5836281174bf3a3a56bf54c65ddea",
+  "approvedRedisHost": "127.0.0.1",
+  "approvedRedisPort": 63273,
+  "approvedRedisNamespace": "jdy:a224:{1e70b110ef0647d08584a0a24a46facd-reset}",
+  "bindings": {
+    "spring.datasource.url": "${JDY_DB_URL}",
+    "spring.datasource.username": "${JDY_DB_USERNAME}",
+    "spring.datasource.password": "${JDY_DB_PASSWORD}",
+    "spring.data.redis.host": "${JDY_REDIS_HOST}",
+    "spring.data.redis.port": "${JDY_REDIS_PORT}"
+  },
+  "publicInputs": {
+    "priorFixedIO": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+      "bytes": 22519
+    },
+    "priorOuter": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-OUTER-EXECUTION.json",
+      "sha256": "38b3ef50a1591635c98791dca8742e110f660501d7897aa6140e77f7c6b924c0",
+      "bytes": 969
+    },
+    "priorPostflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "4ed20dbdb316710782b428b7b4e54c734ff970170cfd47f3d6370f69b51c12c5",
+      "bytes": 7428
+    },
+    "priorDiagnostic": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-FAILURE-PROJECTION.json",
+      "sha256": "e985412cb2fea63ff509c1de18ba6afa1dad7c34b25d2680a84356dc7aa8752a",
+      "bytes": 3589
+    },
+    "priorDiagnosticReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-DIAGNOSTIC-RESULT-REVIEW.json",
+      "sha256": "bd6904731fc229276e0a9878d4151372b3a660ea684b5479b69c41ce40f82342",
+      "bytes": 25382
+    },
+    "priorDelivery": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/DELIVERY-RECEIPT.json",
+      "sha256": "98ffe9aeeaf3797c977e06cd1a3576fb45ba48dda795995c3d3dcef4cdb79a16",
+      "bytes": 3371
+    },
+    "currentJavaPropertyClass": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+      "bytes": 4902
+    },
+    "knownDefaults": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    },
+    "oldLauncher": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+      "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+      "bytes": 27983
+    }
+  }
+}

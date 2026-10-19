@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "status": "AFFECTED_OUTER_CONTRACTS_PASS",
+  "createdAt": "2026-10-19T05:52:45.555352+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+    "sha256": "57bc934f013dc3b852140631401bb05bb9bf88c28967283babab3da62c654725",
+    "bytes": 5704
+  },
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_outer.py",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_outer.py",
+    "sha256": "a58de8bf561905ecc575d9cfa81225f25e76c5c8f8c2334109f623cff40b9e01",
+    "bytes": 10231
+  },
+  "firstResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.result.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.result.json",
+    "sha256": "b27a265bdf34d06d9f9a2e614abed94de628385396c47f885df3edfe989a1a2d",
+    "bytes": 2019
+  },
+  "affectedGroups": [
+    1,
+    3
+  ],
+  "firstPassed": 2,
+  "firstFailed": 0,
+  "affectedRechecks": 0,
+  "internalScenarios": 16,
+  "elapsedSeconds": 0.13823941606096923,
+  "testedChangedBehavior": [
+    "CONFIG approval diagnosticRunId/privateCandidateApproved and source/review/runner/Python pins; no claim/child on refusal, duplicate claim preserved.",
+    "Exactly one synthetic successful CONFIG-PROJECTION publication, new field names and fixed run.",
+    "Malformed JSON, publication failure, nonempty stderr, failed Popen, wrong run, obsolete schema, raw-content claim, business-run claim, whole-acceptance claim retain finite independent CONFIG-EXECUTION."
+  ],
+  "adoptedOldGroup2": {
+    "notRerun": true,
+    "donorSourceSha256": "862594aa76bd82139ed32511edc2f4f9f5894e2e7b14fcb06a5fa7eaf12e3813",
+    "previouslyPassedScenarios": 7,
+    "evidence": "a119-maven-runner-first.result.json and implementation receipt; original memory-only success/timeout/HUP/INT/TERM/pre-dispatch-cancel/unproven-drain group",
+    "sameProductionAstSegments": {
+      "childDispatchWaitTimeoutKillDrain": {
+        "identical": true,
+        "normalizedAstSha256": "82628d11bbd8ded8c0fc8652cfd714afe8b49dbf6b4b26990400103473355c31"
+      },
+      "signalDeferral": {
+        "identical": true,
+        "normalizedAstSha256": "96ffd7a454a8564e6b28c7cbd3ee927470162126dbf83b7603012ceda7f6e7bb"
+      },
+      "signalInstallation": {
+        "identical": true,
+        "normalizedAstSha256": "fccc347323503686bd565c236961bd321795abd837d78024f2c01273bc5d2275"
+      },
+      "signalRestoration": {
+        "identical": true,
+        "normalizedAstSha256": "44bfb5c0f6ee21a2a1655d0a671a73daccfe4aef488d938c067b402278308e14"
+      },
+      "finiteExceptionHandling": {
+        "identical": true,
+        "normalizedAstSha256": "9a879e0b958a4b04a044775698e9d68c1609e60934b8b3f6606f50c44ece0e4f"
+      },
+      "successExitPredicate": {
+        "identical": true,
+        "normalizedAstSha256": "ee1205c3ae15c93ec650644dfe8686ae804159ca4b86a0a3a31a56c06cdcfc45"
+      },
+      "pin": {
+        "identical": true,
+        "normalizedAstSha256": "65374e85e5d15765252eb54d30b4101f43b7f7f2c5c195a215508397f27dc59d"
+      },
+      "exclusiveDurablePut": {
+        "identical": true,
+        "normalizedAstSha256": "b12bd59238cf21cd0aa0b8a0adbd8823805cc7bfd3261d6807551a4ef452e026"
+      }
+    },
+    "adoptedEvidenceNotCountedAsNewContracts": true
+  },
+  "testAuthoringAttemptPreserved": {
+    "firstGeneratorOutcome": "A prewrite assertion checked for a donor stderr filename literal absent from the donor test.",
+    "fileWritesBeforeFailure": 0,
+    "testsExecutedBeforeFailure": 0,
+    "correction": "Removed only that nonexistent text replacement; successful generator then wrote new owned test once.",
+    "notAContractExecutionFailure": true
+  },
+  "boundaries": {
+    "actualConfigRuns": 0,
+    "actualTemplateReads": 0,
+    "actualPrivateInputReads": 0,
+    "actualNativeOrDatabaseOperations": 0,
+    "actualBusinessRuns": 0,
+    "productionWritesByReviewer": 0,
+    "onlySyntheticTempOutputWritten": true,
+    "formalConfigAdmissionNotYetIssued": true
+  },
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+      "sha256": "57bc934f013dc3b852140631401bb05bb9bf88c28967283babab3da62c654725",
+      "bytes": 5704
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_outer.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_outer.py",
+      "sha256": "a58de8bf561905ecc575d9cfa81225f25e76c5c8f8c2334109f623cff40b9e01",
+      "bytes": 10231
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+      "sha256": "862594aa76bd82139ed32511edc2f4f9f5894e2e7b14fcb06a5fa7eaf12e3813",
+      "bytes": 5683
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+      "sha256": "f63fd09bd3864ce0cae37d9b43ea62e994550021d926654cb942ecbbdfaa68b0",
+      "bytes": 9571
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.result.json",
+      "sha256": "c0e2592d555fab2584408995294c44355188432a68d2682160dd015ba9740cab",
+      "bytes": 2062
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.stderr.txt",
+      "sha256": "6c6fd4f7657c833ed98749823cb0d70fc5c78f697d0d36d21613e1c630e707a5",
+      "bytes": 588
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-implementation-receipt.json",
+      "sha256": "c4121815a84b05d7b1bc74c8fc76660217eef1caed2f40760a2206747ee8e863",
+      "bytes": 2306
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-PROJECTOR-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-PROJECTOR-REVIEW.json",
+      "sha256": "4ce4cb9434ba9efa567a8fdefd5cb35877ed6bcd9cdda44bae6fde2183448fc2",
+      "bytes": 25149
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.source.run_config.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.source.run_config.py",
+      "sha256": "57bc934f013dc3b852140631401bb05bb9bf88c28967283babab3da62c654725",
+      "bytes": 5704
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.source.test_config_outer.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.source.test_config_outer.py",
+      "sha256": "a58de8bf561905ecc575d9cfa81225f25e76c5c8f8c2334109f623cff40b9e01",
+      "bytes": 10231
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.stderr.txt",
+      "sha256": "99dc3f10428394f53b8e72673b373dbdc44014fabbf9a5615407563b10cde479",
+      "bytes": 430
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-first.result.json",
+      "sha256": "b27a265bdf34d06d9f9a2e614abed94de628385396c47f885df3edfe989a1a2d",
+      "bytes": 2019
+    }
+  ],
+  "wholeOrdinalAccepted": false,
+  "stoppedWriting": true
+}

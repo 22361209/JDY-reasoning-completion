@@ -1,0 +1,25 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.09059104090556502,
+  "selectedTests": [
+    "test_timeout_drains_only_proven_child_and_closes_fds",
+    "test_pre_dispatch_refusal_starts_no_child",
+    "test_popen_assignment_defers_cancellation_without_child_signal_mask",
+    "test_missing_ps_identity_still_terminates_kills_and_waits_direct_child",
+    "test_group_failure_still_checks_output_descriptors_and_keeps_lifecycle",
+    "test_run_maven_keeps_started_child_when_closure_is_unknown",
+    "test_initial_cache_and_full_post_minimal_baseline_are_exact",
+    "test_pom_cannot_bypass_fork_guard_or_single_reusable_fork",
+    "test_pom_only_finite_override_contract",
+    "test_full_gate_precedes_phase_claim_and_dispatch",
+    "test_full_release_binds_minimal_and_clean_state_pins",
+    "test_full_requires_strict_minimal_pass"
+  ],
+  "actualMavenRuns": 0,
+  "actualJvmRuns": 0,
+  "actualDatabaseConnections": 0,
+  "actualNativeOperations": 0,
+  "reason": "Only added or affected signal/lifecycle/cache/POM/full-release seams after the first17 pass; old suite not rerun",
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "17fdf4f1f81a4ea692cd062e6c2ee2f4ff4f8f1743e1c673df19a35437527358"
+}

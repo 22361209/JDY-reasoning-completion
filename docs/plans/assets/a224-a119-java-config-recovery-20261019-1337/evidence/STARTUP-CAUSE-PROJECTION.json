@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "PROJECTED",
+  "reportCount": 8,
+  "reportedErrors": 34,
+  "directCommonConstructorCauseCases": 2,
+  "contextFailureThresholdCases": 32,
+  "otherErrorCases": 0,
+  "commonConstructorCausePresent": true,
+  "commonStartupCauseProven": true,
+  "commonCauseCode": "PASSWORD_RESET_REDIS_PREFIX_MISSING_OR_INVALID",
+  "reports": [
+    {
+      "class": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+      "errorCount": 6,
+      "cases": [
+        {
+          "method": "createAccountSetCreatesTenantSchemaSeedsAndAdminGrant",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "createAccountSetRefusesASecondRegistrationForTheSameTenantSchema",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "createAccountSetRefusesToAdoptAnExistingUnregisteredSchema",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "initializeCurrentAccountSetClearsOnlyCurrentTenantSchema",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        }
+      ]
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+      "errorCount": 4,
+      "cases": [
+        {
+          "method": "masterDataBomAndNumberingAreTenantScoped",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "bomDirectSelfReferenceIsRejectedOnSavePreviewAndEveryAudit",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "productReverseReferenceGuardUsesOnlyCurrentTenantSchema",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "productAttachmentsRemainTenantAndVersionScoped",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        }
+      ]
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+      "errorCount": 3,
+      "cases": [
+        {
+          "method": "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+          "exactPasswordResetConstructorCause": true,
+          "contextFailureThreshold": false,
+          "configurationBinding": true,
+          "passwordResetBean": true
+        },
+        {
+          "method": "remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        }
+      ]
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+      "errorCount": 2,
+      "cases": [
+        {
+          "method": "salesReturnUsesTheSameGeneratedNumberWithoutCrossTenantDetailOrListLeakage",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        }
+      ]
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+      "errorCount": 3,
+      "cases": [
+        {
+          "method": "paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        }
+      ]
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "errorCount": 10,
+      "cases": [
+        {
+          "method": "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "materialIssueReverseRestoresTaskIssuedQtyAndInventory",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "taskRemarkSnapshotsUseExactPlanBomChildAndManualSources",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "redReverseCreatesExplicitNullProductionLineRemarks",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        }
+      ]
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+      "errorCount": 5,
+      "cases": [
+        {
+          "method": "outsourcingWorkOrderIssueReceiptAndAdjustmentsAreTenantScoped",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "legacyOverallocatedReceiptCanBeRecoveredByExactReverse",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "returnAndScrapShareOneAuditedReceiptCapacityAndReverseReleasesIt",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "concurrentReturnAndScrapAuditsAllowExactlyOneSharedCapacityClaim",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        },
+        {
+          "method": "receiptPushAndParentReverseSerializeInBothCommitOrders",
+          "exactPasswordResetConstructorCause": false,
+          "contextFailureThreshold": true,
+          "configurationBinding": false,
+          "passwordResetBean": false
+        }
+      ]
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantReportingIsolationTest",
+      "errorCount": 1,
+      "cases": [
+        {
+          "method": "reportsExportsPrintsAndTemplatesAreTenantScoped",
+          "exactPasswordResetConstructorCause": true,
+          "contextFailureThreshold": false,
+          "configurationBinding": true,
+          "passwordResetBean": true
+        }
+      ]
+    }
+  ],
+  "privateInputs": [
+    {
+      "name": "exit.json",
+      "bytes": 292,
+      "sha256": "1e13844a58c0f5c737a03479548e79f291959f88d25f13d0772f02275398481c"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "bytes": 167829,
+      "sha256": "8a29da7521e01522127d8ab67b04c069d5deae76541100d52f24b5339672c182"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "bytes": 128391,
+      "sha256": "94a4cc995e8802868c0b53067e23e342c71b4bdc5e7d9ae82bae91d4caed2df3"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "bytes": 327749,
+      "sha256": "d468e8382b28f4fd6a5b44d077e53ef1f72b217c5116048933f843c9201cd055"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "bytes": 88710,
+      "sha256": "597d4761dce919e149b2eb8c9f786c351d5e359e729a6feed8fd37239f442494"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "bytes": 108479,
+      "sha256": "aa33d1dedbc66c01907e39602a4fb6bafb5328bff9149ebb4876b4f7a3adbd5a"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "bytes": 246800,
+      "sha256": "421974f2a903279d6d9034d9829f56e9c2ba8de1ac11c8e2c9cf395db16a93a7"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "bytes": 148045,
+      "sha256": "6fee5c6c9c66e6870a17d90abf2dad8c58d778cffd57302a7c387841e4b6ae44"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "bytes": 247559,
+      "sha256": "25360648acb5dd6cb9baf9fde1e8cc92e6f393294cc44b2eaa1bb90bb037b389"
+    }
+  ],
+  "databaseConnections": 0,
+  "nativeOperations": 0,
+  "mavenRuns": 0,
+  "privateWrites": 0,
+  "privateRawContentExported": false,
+  "wholeOrdinalAccepted": false
+}

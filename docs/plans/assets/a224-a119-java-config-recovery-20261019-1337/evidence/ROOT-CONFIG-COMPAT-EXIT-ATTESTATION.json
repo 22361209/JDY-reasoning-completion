@@ -1,0 +1,13 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "closed": true,
+  "actualOuterExitCode": 0,
+  "childExitCode": 0,
+  "toolChunk": "da68a8",
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-EXECUTION.json",
+    "sha256": "35819033bf863000d6a8e22f6fd0d9ece626ab885eed8e5833f76911927bf0d9",
+    "bytes": 1131
+  },
+  "wholeOrdinalAccepted": false
+}

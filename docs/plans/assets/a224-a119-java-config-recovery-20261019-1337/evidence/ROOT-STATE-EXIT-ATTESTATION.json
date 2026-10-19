@@ -1,0 +1,17 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "closed": true,
+  "actualOuterExitCode": 0,
+  "childExitCode": 0,
+  "toolChunks": [
+    "c0d0dc",
+    "f5fac9"
+  ],
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-EXECUTION.json",
+    "sha256": "22deb74f54c82b5885836cd965a2f7aecdf0880709c3ddcd2cd41be4560824b1",
+    "bytes": 1209
+  },
+  "wholeOrdinalAccepted": false
+}

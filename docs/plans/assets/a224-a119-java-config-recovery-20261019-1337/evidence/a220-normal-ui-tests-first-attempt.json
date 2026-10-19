@@ -1,0 +1,12 @@
+{
+  "status": "ONE_FOCUSED_RUN_DISPATCHED",
+  "at": "2026-10-19T07:36:40.063256+00:00",
+  "rootSourceFinalAuthorization": true,
+  "command": [
+    "node",
+    "--test",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/tests/normal-ui-focused.test.mjs"
+  ],
+  "oldSuites": 0,
+  "actualResources": 0
+}

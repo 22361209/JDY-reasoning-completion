@@ -1,0 +1,80 @@
+{
+  "businessRuns": 0,
+  "candidateFiles": {
+    "binder-values.json": {
+      "bytes": 1006,
+      "path": "/private/tmp/a119-config.f3a5836281174bf3a3a56bf54c65ddea/binder-values.json",
+      "sha256": "963ebe8ec412cea4171430996808b3d057057e755851dfd00af8e43d07a374f2"
+    },
+    "runtime.properties": {
+      "bytes": 1385,
+      "path": "/private/tmp/a119-config.f3a5836281174bf3a3a56bf54c65ddea/runtime.properties",
+      "sha256": "dae6a3a828a9deae0c6337dc3dff22e29803c60cf96118ac264deb9056e361b6"
+    }
+  },
+  "databaseConnections": 0,
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "inputBytes": 482,
+  "inputSha256": "eb6a9570539cadbef51cdf2ef53ae81b18840eced500120c63618515859fda4b",
+  "nativeResourceOperations": 0,
+  "privateInputWrites": 0,
+  "privateRawContentExported": false,
+  "projection": {
+    "actualSurefireEffectivePropertiesProven": false,
+    "applicationNameSafeIdentifier": true,
+    "binderRequiredBeforeReady": true,
+    "candidateEligible": true,
+    "candidatePublic": false,
+    "candidateRequiredKeysVerified": 17,
+    "conflictingApprovedNonTargetKeyIds": [],
+    "conflictingConservativeKeyIds": [],
+    "conservativeValuesVerified": 12,
+    "datasourceAndRedisPlaceholderContractMatched": true,
+    "devOpenApiBypassPresent": false,
+    "driverExpected": true,
+    "endpointOverridesPresent": false,
+    "flywayConfigurationExpected": true,
+    "hikariSchemaExpected": true,
+    "knownApprovedNonTargetKeyIds": [
+      "jdy.dev-auth.enabled",
+      "spring.application.name"
+    ],
+    "legacyMarkerExactFalse": true,
+    "legacyMarkerIsAuthenticationProof": false,
+    "missingApprovedNonTargetKeyIds": [],
+    "missingKeyIds": [
+      "jdy.security.password-reset.account-cooldown",
+      "jdy.security.password-reset.account-max-attempts",
+      "jdy.security.password-reset.cleanup-batch-size",
+      "jdy.security.password-reset.cleanup-fixed-delay-ms",
+      "jdy.security.password-reset.cleanup-initial-delay-ms",
+      "jdy.security.password-reset.global-max-attempts",
+      "jdy.security.password-reset.global-window",
+      "jdy.security.password-reset.history-retention",
+      "jdy.security.password-reset.max-pending",
+      "jdy.security.password-reset.pending-expiry",
+      "jdy.security.password-reset.redis-connect-timeout",
+      "jdy.security.password-reset.redis-host",
+      "jdy.security.password-reset.redis-key-prefix",
+      "jdy.security.password-reset.redis-port",
+      "jdy.security.password-reset.redis-read-timeout",
+      "jdy.security.password-reset.source-max-attempts",
+      "jdy.security.password-reset.source-window"
+    ],
+    "nonTargetBytesPreserved": true,
+    "nonTargetSha256": "eb6a9570539cadbef51cdf2ef53ae81b18840eced500120c63618515859fda4b",
+    "originalFirstCauseProven": false,
+    "presentRequiredKeyCount": 0,
+    "profileUnchanged": true,
+    "profileValueRecognizedAndUnchanged": true,
+    "reboundOperationalKeyIds": [],
+    "requiredKeyCount": 17,
+    "unknownNonTargetKeyCount": 0,
+    "unrecognizedTargetKeyCount": 0,
+    "wholeOrdinalAccepted": false
+  },
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "PROJECTED",
+  "templateMatchesRetainedPrivateCopy": true,
+  "wholeOrdinalAccepted": false
+}

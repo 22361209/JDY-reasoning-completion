@@ -1,0 +1,7 @@
+test_01_only_two_identified_keys_exact_predicates_preserve_non_target_bytes (__main__.CandidateContracts.test_01_only_two_identified_keys_exact_predicates_preserve_non_target_bytes) ... ok
+test_02_three_closed_runs_supplement_and_public_cuts_gate_candidate (__main__.CandidateContracts.test_02_three_closed_runs_supplement_and_public_cuts_gate_candidate) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.039s
+
+OK

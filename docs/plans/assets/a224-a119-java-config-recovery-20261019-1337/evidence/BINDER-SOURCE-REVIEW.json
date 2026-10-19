@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "SOURCE_ACCEPTED_EXECUTION_BLOCKED",
+  "accepted": false,
+  "sourceReviewAccepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "admissionReady": false,
+  "isPreflightReview": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "candidateEligible": false,
+  "candidateFiles": null,
+  "actualBinderJvmInvocations": 0,
+  "reviewerTestRuns": 0,
+  "reviewerJavacInvocations": 0,
+  "reviewerPrivateReads": 0,
+  "reviewerNativeOrDatabaseOperations": 0,
+  "stoppedWriting": true,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_execution.py",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_execution.py",
+    "sha256": "1ba4f873556594bdc6fd62e5df8091b7a8c996d2725e7ad051caebe58a806ec3",
+    "bytes": 19140
+  },
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_phase.py",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_phase.py",
+    "sha256": "6d0e81dd9eb67294d3dcd555c71f415b1194d0dfdc2fc20c6fd03275fd1cf72b",
+    "bytes": 14899
+  },
+  "manifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+    "sha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+    "bytes": 9597
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+    "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+    "bytes": 5293
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+    "bytes": 969
+  },
+  "checkedPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_execution.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_execution.py",
+      "sha256": "1ba4f873556594bdc6fd62e5df8091b7a8c996d2725e7ad051caebe58a806ec3",
+      "bytes": 19140
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_phase.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_phase.py",
+      "sha256": "6d0e81dd9eb67294d3dcd555c71f415b1194d0dfdc2fc20c6fd03275fd1cf72b",
+      "bytes": 14899
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+      "sha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+      "bytes": 9597
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/test_binder_contract.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/test_binder_contract.py",
+      "sha256": "cdffad00258037ddff677d288808e66da14bf3881648ac8a499619d22c3f4987",
+      "bytes": 6877
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_binder_execution.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_binder_execution.py",
+      "sha256": "409f76f66ab9994ab35f03ff5e960aa0b46baefe8ec6bc0afd09a57b6dded8f9",
+      "bytes": 18366
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_phase_outer.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_phase_outer.py",
+      "sha256": "0e194572499bfc0e34daca0e6a99434f2a3918fad822c326b0fd808cb380ddae",
+      "bytes": 19059
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "sha256": "56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728",
+      "bytes": 17924
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+      "sha256": "8a5ae729f1696b9583454ef0ef4cb0ca39a9276eb82f8024bdd6a83626f35d91",
+      "bytes": 2168
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+      "sha256": "fdaf5618787b8034398a17a2b8d0e6d76d8b871c3d72ddd87bfb67734a35d4da",
+      "bytes": 1110
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-implementation-receipt.json",
+      "sha256": "4b113c54d5d53d15110832d4360a8fc8919a3b78f099903f1f3024bc34cc5efd",
+      "bytes": 24761
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-implementation-receipt.json",
+      "sha256": "3be9035b7b09f9bd413cf4058d617e3ef852fed468a82b2103c9fd189030eaf2",
+      "bytes": 9100
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-contract-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-contract-receipt.json",
+      "sha256": "5c2137f34e98e24917f62de66d83bd935c52befe2c2570727fca339a4c6c0478",
+      "bytes": 6775
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-first.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-first.result.json",
+      "sha256": "f449b1b3d65ec4989969bc2d16afaf3cdd3cfb70d8d9cdcd928023b3c271d134",
+      "bytes": 1494
+    },
+    {
+      "bytes": 8481,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/A119BinderProof.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/A119BinderProof.class",
+      "sha256": "7ad842c9dcb9eaddaac5a3f251abe7aba657c06bf2bc33873f2884f544f0343f"
+    },
+    {
+      "bytes": 566,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/A119BinderProof$StrictEnvironment.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/A119BinderProof$StrictEnvironment.class",
+      "sha256": "bb2084cbc0296360dafb8ffcef8086069fd314c302001f6869f666ad87e65721"
+    },
+    {
+      "bytes": 7372,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/PasswordResetRequestProperties.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/PasswordResetRequestProperties.class",
+      "sha256": "8571941828d967b2066ba39a24d0beb46bb04ec5834e41b39309ec25fbd6545d"
+    },
+    {
+      "bytes": 1891,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/PasswordResetRequestConfiguration.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/PasswordResetRequestConfiguration.class",
+      "sha256": "70162f1b77a45c487acc300888b7603417339121775182f09f8f89daa7b8c50f"
+    },
+    {
+      "bytes": 5013,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/compile_binder.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/compile_binder.py",
+      "sha256": "149c130c85a6446f025cb849e8a6a856dd6a5c7f2bead814c9cf4a93d70a2ceb"
+    },
+    {
+      "bytes": 6036,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/A119BinderProof.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/A119BinderProof.java",
+      "sha256": "754fc922a8a3c1739929cd7a79eaddc961321e711f379cfcb949582d3b839a3c"
+    },
+    {
+      "bytes": 69568,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279"
+    },
+    {
+      "bytes": 186608,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjava.dylib",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjava.dylib",
+      "sha256": "bbdc8a26f20c16884ac27ac597e18d5226dac637b83eb41e66538a637df8f80d"
+    },
+    {
+      "bytes": 69504,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f"
+    },
+    {
+      "bytes": 15607920,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+      "sha256": "7b93b74aec0a296db97fe380a97ce75a4dac7b8c5afbf4fee3d7397ebfb5c844"
+    },
+    {
+      "bytes": 140696357,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+      "sha256": "260cdb63fb9926b2d194f9df3f1fd6836687a0e40d9707a97ffff4ae196e5ff9"
+    },
+    {
+      "bytes": 4902,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9"
+    },
+    {
+      "bytes": 13224,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/binder_contract.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/binder_contract.py",
+      "sha256": "89889116582bd71ab87223b9f5f28be124cc95f245dfcf5f90049b3dc56e6083"
+    },
+    {
+      "bytes": 420259,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-aop/6.2.19/spring-aop-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-aop/6.2.19/spring-aop-6.2.19.jar",
+      "sha256": "a11b93539d80b02caf76171db2da96df39abebbfef49a2fadd6dda0779f2e20b"
+    },
+    {
+      "bytes": 891594,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-beans/6.2.19/spring-beans-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-beans/6.2.19/spring-beans-6.2.19.jar",
+      "sha256": "846dc8f30a639a36eb551ee99a30469be4d11bd285ca9daf164d98321571b404"
+    },
+    {
+      "bytes": 1904512,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/boot/spring-boot/3.5.15/spring-boot-3.5.15.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/boot/spring-boot/3.5.15/spring-boot-3.5.15.jar",
+      "sha256": "1d3ea175f61f492d95cbca457d6cc9cf1b696b550422c1b424d50dfa58f7da15"
+    },
+    {
+      "bytes": 1359997,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-context/6.2.19/spring-context-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-context/6.2.19/spring-context-6.2.19.jar",
+      "sha256": "ead4b645f94a7f665f00093eaafde634e97b34524294de653b51e43e0b3fc4a4"
+    },
+    {
+      "bytes": 1983775,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-core/6.2.19/spring-core-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-core/6.2.19/spring-core-6.2.19.jar",
+      "sha256": "52146689e71a911c92bac26677d73c692512a739893a57710cc233591756bff6"
+    },
+    {
+      "bytes": 321254,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-expression/6.2.19/spring-expression-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-expression/6.2.19/spring-expression-6.2.19.jar",
+      "sha256": "d710a44417d890353895b341a722d7d08199e2b7da52f0a11c0e92571e1d6e19"
+    },
+    {
+      "bytes": 24495,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-jcl/6.2.19/spring-jcl-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-jcl/6.2.19/spring-jcl-6.2.19.jar",
+      "sha256": "9994478bcea1423b8892d4eb0db942c94da0090167c3c684050c1eaef04491d0"
+    }
+  ],
+  "scope": "Independent static review of frozen Binder kernel, controller, lifecycle donor and outer; review of existing synthetic/compile evidence. This file is not BINDER-PREFLIGHT-REVIEW.json and cannot authorize dispatch.",
+  "sourceConclusions": [
+    {
+      "area": "REAL_BINDER_AND_CALLBACK",
+      "locations": [
+        "binder/A119BinderProof.java:39-68",
+        "binder/A119BinderProof.java:70-120",
+        "backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java:14-32,36-64,78-113"
+      ],
+      "conclusion": "Exact17 keys, bounded canonical base64/UTF8 stdin; real Spring Binder binds the unchanged original record; original constructor and actual same-package SmartInitializingSingleton profile callback run with empty profiles/property sources. No application context or network/DB client is started."
+    },
+    {
+      "area": "PUBLIC_CLOSURE",
+      "locations": [
+        "binder/binder_contract.py:92-203"
+      ],
+      "conclusion": "Exact20 public inputs: original/helper/protocol/compiler4, compiledclasses4, JDK5, Springjars7; exact8 classpath entries. Read-only actual hashes all matched the manifest. Dispatch verifies the full closure again."
+    },
+    {
+      "area": "PRIVATE_BOUNDARY_AND_ADMISSION",
+      "locations": [
+        "scripts/binder_execution.py:92-206"
+      ],
+      "conclusion": "Fixed sole private binder-values.json path; held NOFOLLOW ancestor dirfds/file, ownership/mode/link/size and before-after identity checks. Exact12 approval binds controller/manifest/review and CONFIG projection/execution/outer pins; ineligible candidate refuses before private mapping read or JVM."
+    },
+    {
+      "area": "ONE_JVM_AND_CLOSURE",
+      "locations": [
+        "scripts/binder_execution.py:209-350",
+        "tools/a224-a119-java-fresh/scripts/jdbc_proof.py:153-271"
+      ],
+      "conclusion": "One Popen, fixed Java/env/cwd and no secrets in argv. 60-second controller budget with 55-second operational cutoff; pinned real donor exchange/drain performs bounded capture, identity-bound group operations and independent FD closure; SIGINT/TERM/HUP and uncertain close never publish a usable child receipt."
+    },
+    {
+      "area": "ONE_USE_OUTER",
+      "locations": [
+        "scripts/run_phase.py:44-68",
+        "scripts/run_phase.py:84-156",
+        "scripts/run_phase.py:158-212"
+      ],
+      "conclusion": "Root owns exclusive fsynced BINDER-ATTEMPT, source/manifest/review/task/auth/python pin admission and second cut, private captures, strict finite output/exit agreement. BINDER waits62 seconds plus TERM10/kill3 closing bound; timeout/cancel/force never publish pass. Missing-owner top-level controller fallback is rejected by outer instead of treated as success."
+    }
+  ],
+  "existingOfflineEvidence": {
+    "binderKernelDistinctGroups": 3,
+    "binderKernelFirstPass": 3,
+    "controllerDistinctGroups": 4,
+    "controllerSyntheticScenarios": 34,
+    "controllerFirstPass": 4,
+    "outerDistinctGroups": 5,
+    "outerFirstPass": 5,
+    "javacAttempts": 1,
+    "javacExitCode": 0,
+    "additionalExecutionInThisReview": 0,
+    "countingNote": "Twelve existing distinct offline groups across kernel/controller/outer; no rerun counted as a new group and no business result implied."
+  },
+  "blockingConditions": [
+    "Current frozen CONFIG-PROJECTION has candidateEligible=false and candidateFiles=null.",
+    "No actual Binder proof exists.",
+    "A later compatible CONFIG version requires its own preserved one-use evidence, exact applicable controller/approval pins and a new independent execution preflight.",
+    "This source review must not be renamed or reused as BINDER-PREFLIGHT-REVIEW.json."
+  ],
+  "claimLimits": [
+    "Binding17 reset properties in isolation does not prove full application startup or original Java34 success.",
+    "No actual template/config/credentials/raw logs/XML were read by this review.",
+    "Source-compatible does not mean currently authorized or ready to execute."
+  ]
+}

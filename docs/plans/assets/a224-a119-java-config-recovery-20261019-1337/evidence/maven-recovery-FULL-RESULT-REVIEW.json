@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "MAVEN_RECOVERY_FULL_RESULT_REVIEW",
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T07:54:26.799323+00:00",
+  "status": "PARTIAL_TARGETED_TEST_PASS_POST_STATE_REFUSED",
+  "accepted": false,
+  "evidenceReviewCompleted": true,
+  "fullTargetedTestResultAccepted": true,
+  "postFullStateAccepted": false,
+  "ordinalClosureAccepted": false,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "scope": "Finite public evidence review only. The unchanged original8/34 targeted tests passed,but the third retained-state observation refused and exact post-run state/cleanup are unproven. This result must not be recorded as overall ordinal PASS.",
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MANIFEST.json",
+    "sha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+    "bytes": 6891
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-REVIEW.json",
+    "sha256": "78dfe37572f13e71541a3ca7a6bd256076fb859826a5b316ff184f9b215dfbcf",
+    "bytes": 16727
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-APPROVAL.json",
+    "sha256": "0e5239538733a8c5638b91dc6e2ffe0f6643d27cc6f4ad847e1a6cb24612f18d",
+    "bytes": 612
+  },
+  "fullReleasePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RELEASE.json",
+    "sha256": "be803f48b9d94446c38caca4b2a203fc383e980ae0411c3b85c2a45cd9343aac",
+    "bytes": 755
+  },
+  "fullResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+    "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+    "bytes": 3329
+  },
+  "fullRootExitPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-MAVEN-RECOVERY-FULL-EXIT.json",
+    "sha256": "fa6ca708ba0246c720f8967dab8fea0bcdb2f75ba8399f9123320c5e647c6311",
+    "bytes": 474
+  },
+  "postFullStateResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+    "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+    "bytes": 908
+  },
+  "postFullStateRootExitPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-MAVEN-RECOVERY-STATE-AFTER-FULL-EXIT.json",
+    "sha256": "8c6f1649ac657cd51fa22b321a2778a528a1d4e89a39156d6b43f50b03edc4ca",
+    "bytes": 497
+  },
+  "checkedPublicPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MANIFEST.json",
+      "sha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+      "bytes": 6891
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-REVIEW.json",
+      "sha256": "78dfe37572f13e71541a3ca7a6bd256076fb859826a5b316ff184f9b215dfbcf",
+      "bytes": 16727
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-APPROVAL.json",
+      "sha256": "0e5239538733a8c5638b91dc6e2ffe0f6643d27cc6f4ad847e1a6cb24612f18d",
+      "bytes": 612
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RELEASE.json",
+      "sha256": "be803f48b9d94446c38caca4b2a203fc383e980ae0411c3b85c2a45cd9343aac",
+      "bytes": 755
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MINIMAL-RESULT-REVIEW.json",
+      "sha256": "940ab38305a93b88126000ec16e43a07264d06a2881eaa7617ff19c55954901d",
+      "bytes": 12500
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MINIMAL-RESULT.json",
+      "sha256": "5e55223ef06bde252c91857413f01a59791c6419c0e4760f845094e2c4a2e5c0",
+      "bytes": 1600
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-minimal-before-full-RESULT.json",
+      "sha256": "66356cac4a616ff53de9b333bb9fb75db6e077fad187e88844541a64d9ef73d6",
+      "bytes": 1360
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-ATTEMPT.json",
+      "sha256": "2bf14c7a293f27fc8d34b1732c193c41799c58930f3ed8dc4bfb81bacd468527",
+      "bytes": 455
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+      "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+      "bytes": 3329
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-MAVEN-RECOVERY-FULL-EXIT.json",
+      "sha256": "fa6ca708ba0246c720f8967dab8fea0bcdb2f75ba8399f9123320c5e647c6311",
+      "bytes": 474
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-ATTEMPT.json",
+      "sha256": "3a4a56da36dfd1b780e8a68d486e86ec3d1c67239ea7b5884220c31bb3625195",
+      "bytes": 467
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+      "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+      "bytes": 908
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-MAVEN-RECOVERY-STATE-AFTER-FULL-EXIT.json",
+      "sha256": "8c6f1649ac657cd51fa22b321a2778a528a1d4e89a39156d6b43f50b03edc4ca",
+      "bytes": 497
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+      "bytes": 32936
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/core.mjs",
+      "sha256": "6525583c2f3237c785d865079661dc4ff9df110fffe7f816390a103ef6ed99c2",
+      "bytes": 5838
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/complete.sql",
+      "sha256": "3a16ed382c975e55b26e41521d57a47c4028864cde1fd245ca7111da950d3868",
+      "bytes": 101223
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/retained-db-contract.mjs",
+      "sha256": "4a47b4029a5c0e2a199b07e1146d23e3c494d1d51de42666990a0b52a06ed1da",
+      "bytes": 87960
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/probe.mjs",
+      "sha256": "b25b65879e31fd89efd2a6eb2cd388a59953e56010512466b7024876a7a63663",
+      "bytes": 6785
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+      "sha256": "13409f2af178d79150adc87d414373b41cacd2c403488de20b32bc2d65b6f084",
+      "bytes": 18800
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+      "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507",
+      "bytes": 41840
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+      "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+      "bytes": 16625
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+      "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd",
+      "bytes": 26602
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+      "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900",
+      "bytes": 36257
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+      "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681",
+      "bytes": 30350
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+      "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e",
+      "bytes": 90293
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+      "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+      "bytes": 42605
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+      "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d",
+      "bytes": 36413
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/testsupport/IsolatedAdminFixture.java",
+      "sha256": "1d273d65664b00df0ff5248b97cd54e226eaa2907f45be85f548f519bab4a34e",
+      "bytes": 2303
+    }
+  ],
+  "targetedResult": {
+    "status": "PASSED",
+    "suites": 8,
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "backupRestoreMethodRequiredAndIncluded": true,
+    "strictOriginalValidatorPassedByReviewedFullSuccessPath": true,
+    "originalAssertionsUnchanged": true,
+    "actualForkTmpdirMatches": true,
+    "childStarted": true,
+    "closed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "unknown": false,
+    "exitCode": 0,
+    "signal": null,
+    "cancelledOrTimedOut": false,
+    "elapsedSeconds": 45.769925,
+    "startChunk": "d3cc93",
+    "completionChunk": "2a2a8d",
+    "note": "The unchanged reviewed FULL success path cannot return PASSED before its original strict8/34 validator succeeds. This reviewer accepted that hash-bound public execution path and did not open private XML."
+  },
+  "postRunState": {
+    "status": "REFUSED",
+    "classification": "UNKNOWN",
+    "finiteReasons": [
+      "DATABASE_CONTRACT_REJECTED"
+    ],
+    "databaseIdentity": null,
+    "counts": null,
+    "redisCounts": null,
+    "connectionCount": 1,
+    "transactionCount": 2,
+    "redisRequests": 0,
+    "redisEmptyProven": false,
+    "nativeStable": true,
+    "closed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "unknown": true,
+    "actualExitCode": 1,
+    "startChunk": "2e1fbe",
+    "completionChunk": "d70b5c",
+    "note": "redisRequests=0 means Redis was not observed on this failed path; it is not evidence of zero Redis keys. Native/process closure is known,but clean DB state is not established."
+  },
+  "closureFindings": [
+    {
+      "code": "POST_FULL_DATABASE_CONTRACT_UNRESOLVED",
+      "state": "OPEN_EVIDENCE_GAP",
+      "effect": "Blocks clean-state/owned-cleanup/ordinal acceptance despite the original34 tests passing. The generic public reason does not identify a specific residual or permit repair.",
+      "businessDefectCountEstablished": false
+    }
+  ],
+  "originalCleanupStaticReview": {
+    "allEightOriginalTestSourcesAndFixtureHashesMatch": true,
+    "sources": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+        "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507",
+        "bytes": 41840
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+        "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+        "bytes": 16625
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+        "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd",
+        "bytes": 26602
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+        "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900",
+        "bytes": 36257
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+        "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681",
+        "bytes": 30350
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+        "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e",
+        "bytes": 90293
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+        "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+        "bytes": 42605
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+        "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d",
+        "bytes": 36413
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/test/java/com/jdy/erp/testsupport/IsolatedAdminFixture.java",
+        "sha256": "1d273d65664b00df0ff5248b97cd54e226eaa2907f45be85f548f519bab4a34e",
+        "bytes": 2303
+      }
+    ],
+    "conclusion": "Original cleanup removes each tracked tenant/backup schema and account-set grants/account sets,and removes fixture actor operation logs,session scopes,grants,roles and users. Reporting/sales cleanup also verifies fixture residues and shared-admin session preservation. These are test-scoped cleanups;the read code does not prove global migration seed/sequence and all-system-row equality to the retained pristine baseline. Passing tests therefore cannot replace the separate strict retained-state contract.",
+    "inferenceOnly": "Sequence progression,seed-table differences,backup/session residues or other COMPLETE data-contract mismatches are diagnostic categories,not established actual causes. No new cleanup is authorized."
+  },
+  "minimalSeparatePostRunDiagnosticRecommendation": {
+    "implementationNotWritten": true,
+    "executionNotRun": true,
+    "reuseExistingQueriesOnly": true,
+    "oldFrozenSourceAndEvidenceMustStayUnchanged": true,
+    "existingDiagnosticExit": "state/retained-db-contract.mjs exports projectRetainedDbFailure(error),which already carries a fixed contract code,stage and sanitized metadata proof. state/core.mjs evaluateDatabase catches that ordinary contract error and currently collapses it to DATABASE_CONTRACT_REJECTED. A separately reviewed adapter can preserve the existing proof before that collapse.",
+    "allowedExistingMetadataProjection": [
+      "contractVersion/code/stage fixed enums",
+      "metadata.available/shapeValid,unknownKeyCount,missingFields and invalidFields restricted to fixed known field names",
+      "existing metadata.counts and booleans only;fingerprintValid or equality booleans without raw catalog text",
+      "existing COMPLETE contractVersion,flywayCount/flywayMismatchCount/flywayInvalidCount,seedUsers,accountSets,businessTableCount",
+      "seedCredentialFormatValidCount/seedCredentialVerifiedCount/seedCredentialMismatchCount only,never credentialRows",
+      "existing fixtureUsers,activeSessionUsers,businessRows,salesOrders,salesOrderLines,sessionScopes,documentLocks,accountBackups,sequenceMismatchCount",
+      "existing seedMismatchCounts for the fixed21 seed-table identifiers only"
+    ],
+    "fixedMismatchCategories": [
+      "shape/type/missing-field failure",
+      "read-only identity/catalog metadata failure or metadata drift",
+      "Flyway count/manifest/invalid-row mismatch",
+      "seed-table shape or fixed seed mismatch",
+      "seed credential verification count failure",
+      "fixture user or active-session residue",
+      "business/sales/session-scope/document-lock/backup residue",
+      "sequence baseline mismatch",
+      "fingerprint format/equality failure"
+    ],
+    "privacyAndScope": "Output only fixed category names,booleans and bounded aggregate counts already produced by the existing METADATA/COMPLETE contract. Do not export row IDs/names/values,password hashes,tokens,credentialRows,raw fingerprints,SQL/errors/config/XML/logs;do not add per-row/per-sequence value reads,schema exploration or new data queries.",
+    "admission": "The original2 Maven and3 state-observation allowances are consumed. Any further read-only diagnostic needs its own explicit bounded one-use source/approval;do not replay old claims or rerun34. Preserve the same owner and every resource. A220 may remain the next execution line independently."
+  },
+  "budgetObserved": {
+    "mavenProcessesUsed": 2,
+    "maximumMavenProcesses": 2,
+    "stateObservationsUsed": 3,
+    "maximumStateObservations": 3,
+    "nativeCleanupPerformed": false,
+    "automaticRetries": 0
+  },
+  "privateEvidenceBoundary": "Only public finite receipts,source code and hashes were inspected. No private report/cache/config/credential/log/stdout/stderr or runtime metadata was opened,statted or hashed,and no process/DB/Redis/native operation or test was run by this reviewer.",
+  "reviewerActualOperations": {
+    "testsRun": 0,
+    "privateContentReads": 0,
+    "privateMetadataReads": 0,
+    "mavenRuns": 0,
+    "javaRuns": 0,
+    "databaseConnections": 0,
+    "redisRequests": 0,
+    "networkOrNativeResourceOperations": 0,
+    "codeWrites": 0,
+    "cleanupOperations": 0,
+    "reportsWritten": 1
+  },
+  "wholeOrdinalAccepted": false,
+  "nativeCleanupAuthorized": false,
+  "stoppedWritingThisReport": true
+}

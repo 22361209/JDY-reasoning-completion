@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS_FOCUSED_SYNTHETIC_ONLY",
+  "returncode": 0,
+  "timeout": false,
+  "durationSeconds": 0.126,
+  "summary": {},
+  "runs": 1,
+  "testFile": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/tests/normal-ui-focused.test.mjs",
+  "testSha256": "925360ebbf5fa18a390295c5ed32a66a37b02749c13e08522ebe19b7bbc1e0ec",
+  "sourcePins": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-tests-sourcepins.json",
+  "stdout": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-tests-first.stdout.txt",
+  "stderr": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-tests-first.stderr.txt",
+  "actualResources": 0,
+  "privateFsReads": 0,
+  "nativeBrowsers": 0,
+  "databaseRequests": 0,
+  "credentialsGenerated": 0,
+  "proposalFilesCreated": 0,
+  "oldSuitesRun": 0,
+  "wholeA220Accepted": false,
+  "automaticRetry": false
+}

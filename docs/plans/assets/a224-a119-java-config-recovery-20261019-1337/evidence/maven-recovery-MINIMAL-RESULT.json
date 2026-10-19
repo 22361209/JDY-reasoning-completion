@@ -1,0 +1,48 @@
+{
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "label": "MINIMAL",
+  "manifestSha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+  "approvalSha256": "0e5239538733a8c5638b91dc6e2ffe0f6643d27cc6f4ad847e1a6cb24612f18d",
+  "reviewSha256": "78dfe37572f13e71541a3ca7a6bd256076fb859826a5b316ff184f9b215dfbcf",
+  "status": "PASSED",
+  "phase": "MINIMAL",
+  "childStarted": true,
+  "closed": true,
+  "unknown": false,
+  "counts": {
+    "suites": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "originalAssertionsUnchanged": true,
+  "nativeCleanup": false,
+  "privateRawContentExported": false,
+  "wholeOrdinalAccepted": false,
+  "exitCode": 0,
+  "signal": null,
+  "cancelledOrTimedOut": false,
+  "processGroupEmpty": true,
+  "outputDescriptorsClosed": true,
+  "failureCode": null,
+  "startedNs": 1792396076154814000,
+  "endedNs": 1792396086911592000,
+  "pid": 94505,
+  "exceptions": [],
+  "markers": [],
+  "reportPins": [
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/MINIMAL/reports/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "sha256": "0954100978441430cb41bc32f57714755409c7a22f54a32c4bec1a16777e960b",
+      "bytes": 55220
+    }
+  ],
+  "actualForkTmpdirMatches": true,
+  "buildCachePin": {
+    "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/MINIMAL/build-cache.json",
+    "sha256": "357e6480e9f71b498bf26d64aeb6ab6021e35df303da487f84cec0890ab8af1f",
+    "bytes": 189701
+  }
+}

@@ -1,0 +1,6 @@
+test_03_private_candidate_preserves_other_bytes_and_durable_exact_output (__main__.ConfigContracts.test_03_private_candidate_preserves_other_bytes_and_durable_exact_output) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK

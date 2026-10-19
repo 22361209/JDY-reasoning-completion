@@ -1,0 +1,14 @@
+{
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "label": "state-after-full",
+  "actualExitCode": 1,
+  "closed": true,
+  "startChunk": "2e1fbe",
+  "completionChunk": "d70b5c",
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+    "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+    "bytes": 908
+  },
+  "wholeOrdinalAccepted": false
+}

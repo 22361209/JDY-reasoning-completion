@@ -1,0 +1,12 @@
+{
+  "status": "APPROVED",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "sourceSha256": "8998599a154b4c1172883ad35c3aaffa73f8529b61133911ec0013fb2d97d24a",
+  "inputSha256": "820977cdd52cfa35586e951106eba15727de2afe6e40b38d5e8efcc0f09f7136",
+  "taskSha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+  "authorizationSha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+  "reviewSha256": "ea777f40766462cf0e8c5979938c29d0d8f42603597f7f5fc978f1cd9fcb3135",
+  "keyIdentityAuthorizationSha256": "6658ee8d9178fb9dcb75bb9f2486125da5eb5e1b47e9bdc89d52ed983b60754e",
+  "oneUse": true,
+  "keyIdentityOnlyApproved": true
+}

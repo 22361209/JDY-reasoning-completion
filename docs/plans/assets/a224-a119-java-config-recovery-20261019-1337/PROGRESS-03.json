@@ -1,0 +1,49 @@
+{
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "configProjectionCount": 3,
+  "candidateCreated": false,
+  "confirmedMissingResetKeyCount": 17,
+  "identifiedUnknownCanonicalKeys": [
+    "jdy.dev-auth.enabled",
+    "spring.application.name"
+  ],
+  "legacyDevAuthState": "EXACT_FALSE",
+  "nameValueNotExported": true,
+  "normalizedConflicts": 0,
+  "remainingUnknownKeyCount": 0,
+  "retainedState": "COMPLETE_SEED_ONLY",
+  "actualBinderRuns": 0,
+  "actualMavenRuns": 0,
+  "next": "Reviewed CONFIG_CANDIDATE phase then real Binder",
+  "A224Accepted": 6,
+  "A224Pending": 8,
+  "wholeOrdinalAccepted": false,
+  "evidence": {
+    "CONFIG-KEYS-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-PROJECTION.json",
+      "sha256": "84bcd45aadbf7873d00d7964d72dc4ffa882898723031e975fe0025bffb0358d",
+      "bytes": 1555
+    },
+    "CONFIG-KEYS-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-RESULT-REVIEW.json",
+      "sha256": "f44df6a8277dd81335a786cd700b474b05ba24b006fe90ed34c8105ec85f7d19",
+      "bytes": 4747
+    },
+    "STATE-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-RESULT-REVIEW.json",
+      "sha256": "c1465258dde2fac376943417a180e6bd92cbdea1278189ab9917e7011161692a",
+      "bytes": 11168
+    },
+    "CONFIG-CANDIDATE-AUTHORIZATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-AUTHORIZATION.json",
+      "sha256": "0c2d21819464c170859a5782e320c9573b2d9984121e05e5f4ae3ffcf7d5fcda",
+      "bytes": 3406
+    },
+    "ORIGINAL-WORKTREE-PROTECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "10f5b10c9915658e1462b135efa1e966277e489acc4d87c1f10500a806384ea7",
+      "bytes": 555
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "status": "APPROVED",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "sourceSha256": "e3905a093631776ef91851e7514a7b5c43cc73267819814f39b27475b32f0899",
+  "manifestSha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+  "reviewSha256": "1c5f173e004a51284f5ca4ce22786beb73e0dd4a6476f1474a160693c2e8d90f",
+  "configProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PROJECTION.json",
+    "sha256": "30a82e9802909ad10363f52e145a732378b333c6866a1e751a49f6de73750544",
+    "bytes": 3231
+  },
+  "configExecutionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-EXECUTION.json",
+    "sha256": "d6fff466a0893bf01f6e36cd83ca8c3f4296c8fa7c30cbdd0ba9b6e6c81bb72d",
+    "bytes": 1140
+  },
+  "configOuterAttestationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-CANDIDATE-EXIT-ATTESTATION.json",
+    "sha256": "5f70fd197324b81aa8ce0c0bbe9d82899c736885cce519f683520ca0be597124",
+    "bytes": 456
+  },
+  "oneUse": true,
+  "maximumJvmInvocations": 1,
+  "wallSeconds": 60,
+  "privateMappingApproved": true
+}

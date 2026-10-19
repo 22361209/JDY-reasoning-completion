@@ -1,0 +1,20 @@
+{
+  "time": "2026-10-19T07:27:04.748540+00:00",
+  "acceptedWholeItems": 6,
+  "pendingWholeItems": 8,
+  "newlyAcceptedWholeItemsSinceAdjustment": 0,
+  "sharedStartupCause": {
+    "directConstructorCauseErrors": 2,
+    "contextThresholdErrors": 32,
+    "otherErrors": 0,
+    "proven": true
+  },
+  "configurationCandidateVerified": true,
+  "originalBinderAndStrictProfileCallbackVerified": true,
+  "fullSpringStartupProven": false,
+  "minimalOriginalMethodRuns": 0,
+  "original34RunsInRecovery": 0,
+  "nativeResourcesCreatedInRecovery": 0,
+  "next": "review minimal runner; real dedicated Surefire temp; one original method; state verification then full original item",
+  "businessAcceptanceStandardsUnchanged": true
+}

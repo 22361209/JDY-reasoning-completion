@@ -1,0 +1,14 @@
+{
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "label": "state-before-minimal",
+  "actualExitCode": 0,
+  "closed": true,
+  "startChunk": "379df7",
+  "completionChunk": "2265d7",
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-before-minimal-RESULT.json",
+    "sha256": "6db882c9eddfdc3d96fde6636096be3565243cdfd9652ee51684e165ec7bf220",
+    "bytes": 1338
+  },
+  "wholeOrdinalAccepted": false
+}

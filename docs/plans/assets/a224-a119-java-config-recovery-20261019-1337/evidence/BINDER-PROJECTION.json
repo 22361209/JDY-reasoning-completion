@@ -1,0 +1,33 @@
+{
+  "binderJvmDispatchAttempts": 1,
+  "businessRuns": 0,
+  "childResult": {
+    "applicationContextStarted": false,
+    "bound": true,
+    "code": "OK",
+    "databaseConnections": 0,
+    "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+    "keyCount": 17,
+    "networkConnections": 0,
+    "originalConstructorCompleted": true,
+    "profileGuardCompleted": true,
+    "schemaVersion": 1,
+    "status": "VERIFIED",
+    "strictEmptyProfiles": true
+  },
+  "code": "OK",
+  "configProjectionSha256": "30a82e9802909ad10363f52e145a732378b333c6866a1e751a49f6de73750544",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "elapsedSeconds": 0.45553629100322723,
+  "helperChildClosed": true,
+  "helperChildStarted": true,
+  "lifecycleSha256": "56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728",
+  "manifestSha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+  "outputDescriptorsClosed": true,
+  "privateRawContentExported": false,
+  "processGroupEmpty": true,
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "VERIFIED",
+  "unknown": false,
+  "wholeOrdinalAccepted": false
+}

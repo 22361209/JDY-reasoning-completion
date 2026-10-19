@@ -1,0 +1,13 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "actualExitCode": 0,
+  "toolChunk": "0113ef",
+  "closed": true,
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-PROJECTION.json",
+    "sha256": "ea7317c6a11f6490c4a17dfba531da2dd5ccae06fc6452ffe7ccdbe0d2448bd6",
+    "bytes": 13094
+  },
+  "mavenRuns": 0,
+  "wholeOrdinalAccepted": false
+}

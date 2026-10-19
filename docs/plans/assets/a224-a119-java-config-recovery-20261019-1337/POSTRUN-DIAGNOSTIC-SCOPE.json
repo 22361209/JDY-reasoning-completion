@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "POSTRUN_DIAGNOSTIC",
+  "diagnosticId": "b49bf012ec894ba58873eca7b040563b",
+  "createdAt": "2026-10-19T07:52:53.133469+00:00",
+  "authority": "User latest instruction: preserve failed evidence, smallest targeted diagnosis, keep acceptance standard, advance independent ready items.",
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "fullResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+    "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+    "bytes": 3329
+  },
+  "postStateFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+    "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+    "bytes": 908
+  },
+  "limits": {
+    "maximumActualDiagnostics": 1,
+    "correctPasswordConnections": 1,
+    "maximumReadOnlyRepeatableReadTransactions": 2,
+    "seedCredentialVerifications": 3,
+    "redisRequests": 1,
+    "mavenRuns": 0,
+    "javacRuns": 0,
+    "newResources": 0,
+    "cleanup": false,
+    "restore": false,
+    "redisMaximumReplyBytes": 8192
+  },
+  "privateBoundary": "Only fixed existing secure database.password via inherited verified reader; bridge handles fixed METADATA/COMPLETE queries and credential verification internally; no raw rows, credentials, hashes, exception strings or fingerprints enter model/public output.",
+  "publicOutput": "Fixed public contract metadata/count key names and bounded numeric mismatch counts; seed mismatch table names and counts; original contract finite rejection category, identity and closure. Unknown remains unknown; diagnosis is not cleanup or whole acceptance.",
+  "stateProbeBudget": "Additional separately claimed observation; original three consumed observations and their rejected after-full result remain immutable.",
+  "next": "If exact differences are established, review original post-test contract and ownership before cleanup; do not adjust standard simply to pass. No A119 Maven rerun. A220 readiness remains independent and actual native inventory operations will be scheduled after this diagnosis.",
+  "fullRegressionRuns": 0,
+  "push": false,
+  "merge": false,
+  "deploy": false,
+  "redisBoundary": "One existing owner Redis INFO keyspace only; counts/empty only, no key names or values. The rejected after-full state did not reach Redis, so this closes that missing independent observation."
+}

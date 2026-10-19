@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "kind": "AFFECTED_POSTRUN_FIXED_CODE_PREFIX",
+  "checks": [
+    {
+      "check": "node-four",
+      "exitCode": 0,
+      "elapsedSeconds": 0.119,
+      "stdoutSha256": "06a57ccdd5a7476e495f784a71abf4e91bb4bf86bfed9940cd96719ca23c72c6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "python-enum",
+      "exitCode": 0,
+      "elapsedSeconds": 0.04,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "2f01e642eedff87faf579bc86d11fc8e55715e95aa19c4487c0321bcfd4df3ad"
+    }
+  ],
+  "actualDatabaseConnections": 0,
+  "actualJvmRuns": 0,
+  "nativeOperations": 0,
+  "privateReads": 0,
+  "oldSuitesRerun": 0
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "approved": true,
+  "stateManifestSha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+  "bindingsSha256": "6f9f50514cff13ba223bc6b7b78aae9eea8eb365c683336700e0fa0a515c4641"
+}

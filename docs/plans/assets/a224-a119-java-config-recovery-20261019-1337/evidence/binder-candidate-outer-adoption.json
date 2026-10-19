@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "status": "ACCEPTED_STATIC_ADOPTION",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "phase": "BINDER_CANDIDATE_OUTER",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_binder_candidate.py",
+    "sha256": "50b68632520767842b9d600b728507d1812ed440b69521793c248d1cd61972fb",
+    "bytes": 14909
+  },
+  "originalSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_phase.py",
+    "sha256": "6d0e81dd9eb67294d3dcd555c71f415b1194d0dfdc2fc20c6fd03275fd1cf72b",
+    "bytes": 14899
+  },
+  "candidateControllerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_candidate_execution.py",
+    "sha256": "e3905a093631776ef91851e7514a7b5c43cc73267819814f39b27475b32f0899",
+    "bytes": 19180
+  },
+  "adoptedContractReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-contract-receipt.json",
+    "sha256": "5c2137f34e98e24917f62de66d83bd935c52befe2c2570727fca339a4c6c0478",
+    "bytes": 6775
+  },
+  "originalTestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_phase_outer.py",
+    "sha256": "0e194572499bfc0e34daca0e6a99434f2a3918fad822c326b0fd808cb380ddae",
+    "bytes": 19059
+  },
+  "originalFirstResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-first.result.json",
+    "sha256": "c94e9fbbc65058765e1bd3754916847c3b6ba0874c73db469dd364a837aae908",
+    "bytes": 2112
+  },
+  "proof": {
+    "exactSingleReplacement": "SPECS['BINDER'] controller path binder_execution.py -> binder_candidate_execution.py",
+    "reverseReplacementByteIdentical": true,
+    "normalizedAstIdentical": true,
+    "otherCodeDefinitionsAndConstantsUnchanged": true,
+    "oldSourceAndRetainedTestEvidenceStillExact": true
+  },
+  "adoptedEvidence": {
+    "existingDistinctGroups": 5,
+    "existingFirstPass": 5,
+    "existingFailures": 0,
+    "existingReruns": 0,
+    "newTestsRun": 0,
+    "coverage": [
+      "exact admission/pins/phase and exclusive claim rejection",
+      "durable claim then second admission before dispatch; replay rejection",
+      "BINDER 62s outer wait / TERM10 / kill3, HUP/INT/TERM fail-closed closure",
+      "finite full success/refusal schema and exact child exit pairing",
+      "publication/stderr/Popen failure independent finite execution receipt"
+    ]
+  },
+  "limits": [
+    "Static adoption establishes unchanged outer behavior with the new BINDER source path; it is not an actual helper run or proof of operating-system closure.",
+    "Candidate controller needs its own independent review and actual CONFIG-CANDIDATE success before root single-use BINDER approval/claim.",
+    "STATE branch remains byte-identical; no new STATE execution or replay is authorized."
+  ],
+  "actualJvmRuns": 0,
+  "actualPrivateReads": 0,
+  "actualResourceOperations": 0,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "actualExecutionAuthorizedByThisReceipt": false,
+  "stoppedWriting": true
+}

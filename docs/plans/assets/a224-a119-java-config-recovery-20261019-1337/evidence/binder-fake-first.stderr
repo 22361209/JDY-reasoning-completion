@@ -1,0 +1,8 @@
+test_01_bounded_exact_mapping_protocol_without_plaintext_or_substitution (__main__.BinderContracts.test_01_bounded_exact_mapping_protocol_without_plaintext_or_substitution) ... ok
+test_02_actual_dispatch_plan_verifies_exact_closure_and_final_cut (__main__.BinderContracts.test_02_actual_dispatch_plan_verifies_exact_closure_and_final_cut) ... ok
+test_03_finite_positive_receipt_requires_constructor_and_real_guard (__main__.BinderContracts.test_03_finite_positive_receipt_requires_constructor_and_real_guard) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK

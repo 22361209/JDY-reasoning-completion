@@ -1,0 +1,78 @@
+{
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "label": "FULL",
+  "manifestSha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+  "approvalSha256": "0e5239538733a8c5638b91dc6e2ffe0f6643d27cc6f4ad847e1a6cb24612f18d",
+  "reviewSha256": "78dfe37572f13e71541a3ca7a6bd256076fb859826a5b316ff184f9b215dfbcf",
+  "status": "PASSED",
+  "phase": "FULL",
+  "childStarted": true,
+  "closed": true,
+  "unknown": false,
+  "counts": {
+    "suites": 8,
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "originalAssertionsUnchanged": true,
+  "nativeCleanup": false,
+  "privateRawContentExported": false,
+  "wholeOrdinalAccepted": false,
+  "exitCode": 0,
+  "signal": null,
+  "cancelledOrTimedOut": false,
+  "processGroupEmpty": true,
+  "outputDescriptorsClosed": true,
+  "failureCode": null,
+  "startedNs": 1792396143638167000,
+  "endedNs": 1792396189408092000,
+  "pid": 94721,
+  "exceptions": [],
+  "markers": [],
+  "reportPins": [
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/FULL/reports/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "sha256": "385af6895156f6a14029f93435790282846872cda1ec731d06e8d0f2eb0148d8",
+      "bytes": 51856
+    },
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/FULL/reports/TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "sha256": "54f73ef918564b9497c23255cd27572486ea4cb0e1611473a6685425c2116c41",
+      "bytes": 59734
+    },
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/FULL/reports/TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "sha256": "b3650259ad2d1b628548cda39e0b70fa79bdecfe6e38a531582c3cf0c4c2e27d",
+      "bytes": 57262
+    },
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/FULL/reports/TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "sha256": "a14b2cf2e467ecdec57ed4969d2637d1c49c31ffde6f943eaea13ea536e966c5",
+      "bytes": 56541
+    },
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/FULL/reports/TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "sha256": "d950031fe06ee7452810cd603ddf8d6c6247507f9009421974b59a0879997d2e",
+      "bytes": 63273
+    },
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/FULL/reports/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "sha256": "8ab4b702cbc12d95031fb9fdad5ed87d9d8cefd8cf72372fb89ce6301be1cb33",
+      "bytes": 54204
+    },
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/FULL/reports/TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "sha256": "0adc34418dfb8ee8199a3bb1dce7fa1c08167afd5a0694ef4be79850511ac7fe",
+      "bytes": 56492
+    },
+    {
+      "path": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/phases/FULL/reports/TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "sha256": "289d8a6e181b550efe71fe744d934bc5605602e9944ec39c59b6e51b635fc5a8",
+      "bytes": 53978
+    }
+  ],
+  "actualForkTmpdirMatches": true
+}

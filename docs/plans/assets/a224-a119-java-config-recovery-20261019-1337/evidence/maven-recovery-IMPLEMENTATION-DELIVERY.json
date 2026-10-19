@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "MAVEN_RECOVERY_WRAPPER_DELIVERY",
+  "preparedAt": "2026-10-19T07:45:01.293894+00:00",
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "IMPLEMENTED_FOCUSED_VERIFIED_PENDING_ROOT_FINAL_REVIEW_AND_ADMISSION",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "bytes": 32936,
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/fork_guard.py",
+      "bytes": 3380,
+      "sha256": "e2b42db6f12e5281be028bb9ca95324c38d2ab9c2416a60c388136acb7797d75"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/test_resume.py",
+      "bytes": 18311,
+      "sha256": "f9406002566c4c7de9c59804ed4975abfa537ee7444e25e09a37b4e85572579e"
+    }
+  ],
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/MAVEN-RECOVERY-SCOPE.json",
+    "bytes": 3271,
+    "sha256": "d0bffbedd4b1e0c8c04f0f3cf0a93095ae48daa225428ca3443611d89af30340"
+  },
+  "tempdirPlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/java-resume-tempdir-public-plan.json",
+    "bytes": 21824,
+    "sha256": "5a7eab873be2140ec001e31447f041c57e9d65bbb7d34e7add5ef6ada27dd5bc"
+  },
+  "focusedGates": {
+    "first": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-focused-first.result.json",
+      "bytes": 379,
+      "sha256": "3b6e9ad02047803bd7266aa282c3073364ce054f7e87023533ed935cd50a4992"
+    },
+    "affected": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-focused-affected.result.json",
+      "bytes": 1243,
+      "sha256": "049caca2f739d40a39ceea0e67d5528f7a3ade3b4f1006324fed5fc7db2ae652"
+    },
+    "firstPassed": 17,
+    "afterReviewOnlyAddedOrAffectedPassed": 12,
+    "distinctCasesCovered": 23,
+    "oldOriginalSuitesRetried": false,
+    "latestAll23TogetherClaim": false
+  },
+  "rootInterface": {
+    "python": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "flags": [
+      "-I",
+      "-B",
+      "-S"
+    ],
+    "runner": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+    "commandsInOrder": [
+      "PLAN (root writes output once to E/maven-recovery-MANIFEST.json)",
+      "PREPARE",
+      "OBSERVE before-minimal",
+      "MINIMAL",
+      "OBSERVE after-minimal-before-full",
+      "FULL (after root FULL-RELEASE file only)",
+      "OBSERVE after-full"
+    ],
+    "singleReviewFile": "E/maven-recovery-REVIEW.json",
+    "singleApprovalFile": "E/maven-recovery-APPROVAL.json",
+    "reviewFields": {
+      "accepted": true,
+      "openP1": 0,
+      "openP2": 0,
+      "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+      "manifestPin": "exact runner.pin(MANIFEST) object: path/sha256/bytes"
+    },
+    "approvalFields": {
+      "approved": true,
+      "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+      "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+      "manifestSha256": "exact MANIFEST sha256",
+      "reviewSha256": "exact REVIEW sha256",
+      "oneUsePerPhase": true,
+      "maximumMavenProcesses": 2,
+      "maximumStateObservations": 3,
+      "newNativeResources": 0,
+      "nativeCleanup": false,
+      "originalInternalPasswordCallsApproved": true,
+      "originalMockSessionAndTenantContextFixturesApproved": true,
+      "originalFixtureAccountCreationApproved": true
+    },
+    "fullReleaseFields": {
+      "approved": true,
+      "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+      "manifestSha256": "same manifest",
+      "minimalResultPin": "exact pin(E/maven-recovery-MINIMAL-RESULT.json)",
+      "cleanStateResultPin": "exact pin(E/maven-recovery-state-after-minimal-before-full-RESULT.json)"
+    },
+    "phaseClaims": "Each fixed phase label creates E/maven-recovery-<label>-ATTEMPT.json with O_EXCL; no old claim paths are consulted or replayed.",
+    "phaseResults": "E/maven-recovery-<label>-RESULT.json; stdout only attemptId/label/status or fixed admission refusal.",
+    "prepareBoundary": "One new private tree; pinned406 backend source files and1392 repository files, and only old target classes656/test-classes18/maven-status4. Old XML/reports/logs, private.env and target are not scanned or modified. Runtime candidate1385B sha dae6a3a828a9deae0c6337dc3dff22e29803c60cf96118ac264deb9056e361b6 copied exactly.",
+    "defaultReports": "Require new target/surefire-reports absent before each run; after closed child atomically archive to phases/MINIMAL/reports or phases/FULL/reports. Never depend on nonexistent reportsDirectory userProperty.",
+    "singleCodeReview": "PREPARE/OBSERVE/MINIMAL/FULL all use the same immutable manifest/review/approval. FULL adds only result/state pin release.",
+    "singleTestScope": "MINIMAL is exact original AccountSetManagementServiceTest#publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope; FULL is original8classes34methods including original backup/restore. Original source/assertions and full strict surefire_reports.py unchanged."
+  },
+  "reviewCorrections": {
+    "process": "Popen assignment uses temporary defer signal handlers, no inherited blocked signal mask. Missing ps proof cannot block Popen direct-child TERM/KILL/wait. Group and FD closure are independently observed; finite lifecycle is returned even on failure and retained in Maven result.",
+    "cache": "Initial cache all pins checked immediately before MINIMAL. Successful MINIMAL records a new private build-cache baseline; FULL checks that baseline via its accepted minimal result pin and revalidates all cache pins.",
+    "pom": "Only inside approved root execution, fixed private copied POM is parsed to reject java.io.tmpdir/systemPropertiesFile/argLine/jvm/jdkToolchain/forkCount/reuseForks/forkMode overrides that could bypass the app-before-load guard. No POM text enters public output.",
+    "fork": "Exact approved /tmp/minimal or /tmp/full mapping; one O_EXCL pre-exec marker per phase; fixed pinnedJava/release, no @argfile, no extra temporary-property values or agent options, real JAVA_HOME restored. Actual fresh report java.io.tmpdir properties are also required; marker alone is never JVM success."
+  },
+  "actualOperationsByImplementationAgent": {
+    "mavenRuns": 0,
+    "javaRuns": 0,
+    "databaseConnections": 0,
+    "redisRequests": 0,
+    "nativeOperations": 0,
+    "privateConfigReads": 0,
+    "oldPrivateMetadataReads": 0,
+    "oldPrivateWrites": 0,
+    "newCredentials": 0,
+    "productSourceWrites": 0,
+    "originalTestWrites": 0,
+    "fullRegressionRuns": 0,
+    "commits": 0,
+    "rootApprovalWrites": 0
+  },
+  "limits": [
+    "No actual PREPARE/OBSERVE/MINIMAL/FULL phase was executed by this agent.",
+    "The source-only PLAN command and the manifest/review/approval creation remain root-owned.",
+    "Root must finish final independent review and freeze exact current source before approved PREPARE and the one actual smallest method.",
+    "Any nonzero/unknown/dirty state preserves all old and new evidence; no native cleanup or automatic rerun exists.",
+    "Whole ordinal106 acceptance still needs original8/34, after-full state and later exactly authorized owned resource cleanup; wrapper delivery is not business acceptance."
+  ],
+  "stoppedWriting": true
+}

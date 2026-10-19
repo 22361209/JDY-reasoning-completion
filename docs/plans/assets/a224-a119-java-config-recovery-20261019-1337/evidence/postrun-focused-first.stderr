@@ -1,0 +1,86 @@
+test_connection_transaction_redis_and_credential_caps (__main__.PostrunBoundary.test_connection_transaction_redis_and_credential_caps) ... ok
+test_native_drift_stays_unknown_and_password_buffer_is_wiped (__main__.PostrunBoundary.test_native_drift_stays_unknown_and_password_buffer_is_wiped) ... ok
+test_new_node_projection_group (__main__.PostrunBoundary.test_new_node_projection_group) ... FAIL
+test_private_additions_unknown_names_and_raw_errors_are_rejected (__main__.PostrunBoundary.test_private_additions_unknown_names_and_raw_errors_are_rejected) ... ok
+
+======================================================================
+FAIL: test_new_node_projection_group (__main__.PostrunBoundary.test_new_node_projection_group)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/test_controller.py", line 27, in test_new_node_projection_group
+    self.assertEqual(p.returncode,0,p.stdout+p.stderr)
+AssertionError: 1 != 0 : ✖ known contract differences keep every fixed count; private rows and fingerprints never serialize (2.315417ms)
+✖ unsafe metadata uses original finite proof and never queries COMPLETE (0.227875ms)
+✔ identity mismatch stops independent Redis and retains unknown (0.207084ms)
+✔ unchanged original contract can pass without authorizing cleanup or acceptance (0.494541ms)
+✔ unknown exception text cannot escape finite output (0.088959ms)
+✔ closure failure cannot turn a successful contract into diagnostic PASS (0.304958ms)
+✔ forged seed credential counters are rejected before verification (0.161417ms)
+✖ unknown seed key is only a numeric anomaly, never a raw name/value (0.263833ms)
+✖ unknown credential verifier failure stays unknown while independent Redis is counted (0.260625ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 5
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.070584
+
+✖ failing tests:
+
+test at tools/a224-a119-java-config-recovery/postrun/test_probe.mjs:13:1
+✖ known contract differences keep every fixed count; private rows and fingerprints never serialize (2.315417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REFUSED'
+  - 'PROJECTED'
+  
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/test_probe.mjs:15:48)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REFUSED',
+    expected: 'PROJECTED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/a224-a119-java-config-recovery/postrun/test_probe.mjs:23:1
+✖ unsafe metadata uses original finite proof and never queries COMPLETE (0.227875ms)
+  TypeError: Cannot read properties of null (reading 'code')
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/test_probe.mjs:25:74)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tools/a224-a119-java-config-recovery/postrun/test_probe.mjs:55:1
+✖ unknown seed key is only a numeric anomaly, never a raw name/value (0.263833ms)
+  TypeError: Cannot read properties of null (reading 'code')
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/test_probe.mjs:57:74)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tools/a224-a119-java-config-recovery/postrun/test_probe.mjs:60:1
+✖ unknown credential verifier failure stays unknown while independent Redis is counted (0.260625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/test_probe.mjs:62:122)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.124s
+
+FAILED (failures=1)

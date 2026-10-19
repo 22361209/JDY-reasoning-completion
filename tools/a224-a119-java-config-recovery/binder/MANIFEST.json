@@ -1,0 +1,128 @@
+{
+  "className": "com.jdy.erp.system.security.A119BinderProof",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "pins": {
+    "class0": {
+      "bytes": 8481,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/A119BinderProof.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/A119BinderProof.class",
+      "sha256": "7ad842c9dcb9eaddaac5a3f251abe7aba657c06bf2bc33873f2884f544f0343f"
+    },
+    "class1": {
+      "bytes": 566,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/A119BinderProof$StrictEnvironment.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/A119BinderProof$StrictEnvironment.class",
+      "sha256": "bb2084cbc0296360dafb8ffcef8086069fd314c302001f6869f666ad87e65721"
+    },
+    "class2": {
+      "bytes": 7372,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/PasswordResetRequestProperties.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/PasswordResetRequestProperties.class",
+      "sha256": "8571941828d967b2066ba39a24d0beb46bb04ec5834e41b39309ec25fbd6545d"
+    },
+    "class3": {
+      "bytes": 1891,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/PasswordResetRequestConfiguration.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/classes/com/jdy/erp/system/security/PasswordResetRequestConfiguration.class",
+      "sha256": "70162f1b77a45c487acc300888b7603417339121775182f09f8f89daa7b8c50f"
+    },
+    "compiler": {
+      "bytes": 5013,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/compile_binder.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/compile_binder.py",
+      "sha256": "149c130c85a6446f025cb849e8a6a856dd6a5c7f2bead814c9cf4a93d70a2ceb"
+    },
+    "helperSource": {
+      "bytes": 6036,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/A119BinderProof.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/A119BinderProof.java",
+      "sha256": "754fc922a8a3c1739929cd7a79eaddc961321e711f379cfcb949582d3b839a3c"
+    },
+    "java": {
+      "bytes": 69568,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279"
+    },
+    "javaLibrary": {
+      "bytes": 186608,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjava.dylib",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjava.dylib",
+      "sha256": "bbdc8a26f20c16884ac27ac597e18d5226dac637b83eb41e66538a637df8f80d"
+    },
+    "javac": {
+      "bytes": 69504,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f"
+    },
+    "jvm": {
+      "bytes": 15607920,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+      "sha256": "7b93b74aec0a296db97fe380a97ce75a4dac7b8c5afbf4fee3d7397ebfb5c844"
+    },
+    "modules": {
+      "bytes": 140696357,
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+      "sha256": "260cdb63fb9926b2d194f9df3f1fd6836687a0e40d9707a97ffff4ae196e5ff9"
+    },
+    "originalSource": {
+      "bytes": 4902,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9"
+    },
+    "protocol": {
+      "bytes": 13224,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/binder_contract.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/binder_contract.py",
+      "sha256": "89889116582bd71ab87223b9f5f28be124cc95f245dfcf5f90049b3dc56e6083"
+    },
+    "springAop": {
+      "bytes": 420259,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-aop/6.2.19/spring-aop-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-aop/6.2.19/spring-aop-6.2.19.jar",
+      "sha256": "a11b93539d80b02caf76171db2da96df39abebbfef49a2fadd6dda0779f2e20b"
+    },
+    "springBeans": {
+      "bytes": 891594,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-beans/6.2.19/spring-beans-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-beans/6.2.19/spring-beans-6.2.19.jar",
+      "sha256": "846dc8f30a639a36eb551ee99a30469be4d11bd285ca9daf164d98321571b404"
+    },
+    "springBoot": {
+      "bytes": 1904512,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/boot/spring-boot/3.5.15/spring-boot-3.5.15.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/boot/spring-boot/3.5.15/spring-boot-3.5.15.jar",
+      "sha256": "1d3ea175f61f492d95cbca457d6cc9cf1b696b550422c1b424d50dfa58f7da15"
+    },
+    "springContext": {
+      "bytes": 1359997,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-context/6.2.19/spring-context-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-context/6.2.19/spring-context-6.2.19.jar",
+      "sha256": "ead4b645f94a7f665f00093eaafde634e97b34524294de653b51e43e0b3fc4a4"
+    },
+    "springCore": {
+      "bytes": 1983775,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-core/6.2.19/spring-core-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-core/6.2.19/spring-core-6.2.19.jar",
+      "sha256": "52146689e71a911c92bac26677d73c692512a739893a57710cc233591756bff6"
+    },
+    "springExpression": {
+      "bytes": 321254,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-expression/6.2.19/spring-expression-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-expression/6.2.19/spring-expression-6.2.19.jar",
+      "sha256": "d710a44417d890353895b341a722d7d08199e2b7da52f0a11c0e92571e1d6e19"
+    },
+    "springJcl": {
+      "bytes": 24495,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-jcl/6.2.19/spring-jcl-6.2.19.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/spring-jcl/6.2.19/spring-jcl-6.2.19.jar",
+      "sha256": "9994478bcea1423b8892d4eb0db942c94da0090167c3c684050c1eaef04491d0"
+    }
+  },
+  "protocol": "A119_BINDER_PROOF_V1",
+  "schemaVersion": 1
+}

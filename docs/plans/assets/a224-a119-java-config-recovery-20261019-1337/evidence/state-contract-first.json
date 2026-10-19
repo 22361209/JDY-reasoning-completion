@@ -1,0 +1,16 @@
+{
+  "exitCode": 1,
+  "elapsedSeconds": 0.31611408293247223,
+  "node": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "testGroups": 6,
+  "actualDatabaseConnections": 0,
+  "actualRedisConnections": 0,
+  "actualDockerCommands": 0,
+  "privateReads": 0,
+  "sourceSnapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-first-source"
+}

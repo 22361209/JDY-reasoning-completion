@@ -1,0 +1,32 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "phase": "STATE",
+  "closed": true,
+  "childStarted": true,
+  "childExitCode": 0,
+  "timedOut": false,
+  "cancelled": false,
+  "forcedKill": false,
+  "failure": null,
+  "elapsedSeconds": 2.0785412080585957,
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/.private-state-stdout",
+    "sha256": "addd0c380870b11deed5d04d3594661a7ece176ef57f6b9bfaa1169249800145",
+    "bytes": 8354
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/.private-state-stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-PROJECTION.json",
+    "sha256": "9b694cd0f48d2ae12c492b0a3c79b2793d9923b7ba5e6dbe1b4e623df03ece77",
+    "bytes": 9471
+  },
+  "privateRawContentExported": false,
+  "businessRuns": 0,
+  "cleanupAttempted": false,
+  "wholeOrdinalAccepted": false
+}

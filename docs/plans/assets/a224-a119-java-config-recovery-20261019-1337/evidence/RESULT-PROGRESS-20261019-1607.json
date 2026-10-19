@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-19T08:05:29.748491+00:00",
+  "actualWholeA224Accepted": 6,
+  "actualWholeA224Pending": 8,
+  "a119JavaOriginalMethodsPassed": 34,
+  "a119JavaOriginalMethodsFailed": 0,
+  "a119JavaWholeAccepted": false,
+  "a119JavaCleanupAttempted": false,
+  "a119PostState": "REFUSED_UNKNOWN_PENDING_SEPARATE_FINITE_DIAGNOSTIC",
+  "minimalOriginalMavenInvocations": 1,
+  "wholeOriginalItemMavenInvocations": 1,
+  "fullRegressionRuns": 0,
+  "a220ToolPreparationAccepted": true,
+  "a220ActualRuns": 0,
+  "originalFailuresPreserved": true,
+  "evidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-PROJECTION.json",
+      "sha256": "ea7317c6a11f6490c4a17dfba531da2dd5ccae06fc6452ffe7ccdbe0d2448bd6",
+      "bytes": 13094
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PROJECTION.json",
+      "sha256": "f0f8b2c948abb83ba5f27f7c68162a89ddf95c99f764cdb8c5effc4f9224d556",
+      "bytes": 1141
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MINIMAL-RESULT.json",
+      "sha256": "5e55223ef06bde252c91857413f01a59791c6419c0e4760f845094e2c4a2e5c0",
+      "bytes": 1600
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-minimal-before-full-RESULT.json",
+      "sha256": "66356cac4a616ff53de9b333bb9fb75db6e077fad187e88844541a64d9ef73d6",
+      "bytes": 1360
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+      "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+      "bytes": 3329
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+      "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+      "bytes": 908
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT-REVIEW.json",
+      "sha256": "2ecbdeb79ceb1ccbf84c62739dcc5798f504edb69374d7d1e3d5a011a90d9683",
+      "bytes": 19686
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-RESULT-REVIEW.json",
+      "sha256": "271f5ac2a48c33b1312629749965df9b4b616a952c374aece6e0871efcb935bb",
+      "bytes": 29835
+    }
+  ]
+}

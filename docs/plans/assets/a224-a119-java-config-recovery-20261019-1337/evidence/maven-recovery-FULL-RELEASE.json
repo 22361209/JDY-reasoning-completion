@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "manifestSha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+  "minimalResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MINIMAL-RESULT.json",
+    "sha256": "5e55223ef06bde252c91857413f01a59791c6419c0e4760f845094e2c4a2e5c0",
+    "bytes": 1600
+  },
+  "cleanStateResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-minimal-before-full-RESULT.json",
+    "sha256": "66356cac4a616ff53de9b333bb9fb75db6e077fad187e88844541a64d9ef73d6",
+    "bytes": 1360
+  }
+}

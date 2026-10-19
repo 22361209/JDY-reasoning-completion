@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-10-19T07:20:06.000326+00:00",
+  "authority": "Latest direct user instruction in current conversation on 2026-10-19",
+  "stage": "A224_remaining_8",
+  "acceptedItems": 6,
+  "pendingItems": 8,
+  "originalBaselineTaskAndAuthorizationImmutable": true,
+  "policy": {
+    "startupFailures": "Treat A119 34 errors as a potential shared startup failure; prove common cause and preconditions before retrying.",
+    "validation": "Smallest failing original method first, then corresponding original item; no automatic unchanged retry.",
+    "evidence": "Retain each failure, source version, logs and required state.",
+    "delivery": "Full bundle and recovery rehearsal only at meaningful stage delivery; required business backup/restore assertions remain mandatory.",
+    "reuse": "Reuse verified clean environment and build outputs; check changed bindings. Pollution or failed restore requires isolation or recovery proof.",
+    "rotation": "After two consecutive attempts with no substantive progress, move blocker to separate diagnosis and advance a ready independent item.",
+    "parallel": "Independent readiness and read-only diagnosis may run in parallel; shared database/permission/browser mutation tests scheduled for conflicts.",
+    "reporting": "Every hour report newly accepted whole items, established cause, blocker and next step; offline counts are not business progress."
+  },
+  "boundaries": {
+    "businessScopeExpanded": false,
+    "acceptanceStandardsReduced": false,
+    "fullRegressionRuns": 0,
+    "push": false,
+    "merge": false,
+    "deploy": false,
+    "a153PrerequisitesRequired": 13,
+    "a225AfterA224": true
+  },
+  "next": {
+    "A119": "Finish exact Binder; inspect fixed failed report cause via finite reviewed projection; jointly check config/migrations/host and test-fork connections/fixtures/tempdir. Then minimal original method with separate reports, followed by 34 unchanged methods only if ready.",
+    "A126_A220": "Read-only parallel readiness comparison for earliest independent execution.",
+    "A136_A142": "Read-only parallel identity/fixture/restore readiness; actual permission/database writes serialized.",
+    "A105_A119_UI": "Keep failed state and run separate finite diagnosis; no blind rerun."
+  }
+}

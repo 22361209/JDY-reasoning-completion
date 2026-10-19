@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "status": "OFFLINE_CONTROLLER_VERIFIED",
+  "stoppedWriting": true,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_execution.py",
+    "sha256": "1ba4f873556594bdc6fd62e5df8091b7a8c996d2725e7ad051caebe58a806ec3",
+    "bytes": 19140
+  },
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_binder_execution.py",
+    "sha256": "409f76f66ab9994ab35f03ff5e960aa0b46baefe8ec6bc0afd09a57b6dded8f9",
+    "bytes": 18366
+  },
+  "manifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+    "sha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+    "bytes": 9597
+  },
+  "frozenProtocolPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/binder_contract.py",
+    "sha256": "89889116582bd71ab87223b9f5f28be124cc95f245dfcf5f90049b3dc56e6083",
+    "bytes": 13224
+  },
+  "frozenLifecycleDonorPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+    "sha256": "56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728",
+    "bytes": 17924
+  },
+  "unchangedFrozenClosure": {
+    "count": 20,
+    "keys": [
+      "class0",
+      "class1",
+      "class2",
+      "class3",
+      "compiler",
+      "helperSource",
+      "java",
+      "javaLibrary",
+      "javac",
+      "jvm",
+      "modules",
+      "originalSource",
+      "protocol",
+      "springAop",
+      "springBeans",
+      "springBoot",
+      "springContext",
+      "springCore",
+      "springExpression",
+      "springJcl"
+    ],
+    "allPublicFileHashesMatchManifest": true,
+    "filesModified": 0,
+    "additionalJavacInvocations": 0,
+    "additionalOriginalBinderContractRuns": 0
+  },
+  "firstGate": {
+    "resultPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-first.result.json",
+      "sha256": "f449b1b3d65ec4989969bc2d16afaf3cdd3cfb70d8d9cdcd928023b3c271d134",
+      "bytes": 1494
+    },
+    "exitCode": 0,
+    "distinctContractGroups": 4,
+    "syntheticScenarios": 34,
+    "elapsedSeconds": 0.15442249993793666,
+    "firstFailure": null,
+    "affectedRechecks": 0,
+    "testEvidencePins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-first.source.binder_execution.py",
+        "sha256": "1ba4f873556594bdc6fd62e5df8091b7a8c996d2725e7ad051caebe58a806ec3",
+        "bytes": 19140
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-first.source.test_binder_execution.py",
+        "sha256": "409f76f66ab9994ab35f03ff5e960aa0b46baefe8ec6bc0afd09a57b6dded8f9",
+        "bytes": 18366
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-first.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-first.stderr",
+        "sha256": "6398bbdf78ab41691656b2606f9f29e61792aff9b1f893075e9313fc05ea677f",
+        "bytes": 788
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-execution-first.result.json",
+        "sha256": "f449b1b3d65ec4989969bc2d16afaf3cdd3cfb70d8d9cdcd928023b3c271d134",
+        "bytes": 1494
+      }
+    ]
+  },
+  "contracts": [
+    {
+      "group": 1,
+      "name": "admission-public-only",
+      "scenarios": 9,
+      "covers": [
+        "exact12 approval",
+        "closed config child and outer proof",
+        "review open findings refused",
+        "pin drift",
+        "ineligible candidate",
+        "privateReads0 and spawn0 on failed admission"
+      ]
+    },
+    {
+      "group": 2,
+      "name": "actual-anchored-private-reader",
+      "scenarios": 11,
+      "covers": [
+        "actual ActualIO with memory-only os boundary",
+        "fixed allowlist",
+        "NOFOLLOW each ancestor and file",
+        "root700/file600/currentuid/nlink1",
+        "size limit",
+        "stable FD and parent/path identity",
+        "all opened descriptors closed on refusal"
+      ]
+    },
+    {
+      "group": 3,
+      "name": "success-through-frozen-contract-and-lifecycle",
+      "scenarios": 1,
+      "covers": [
+        "real frozen verify_inputs/invocation/encode_input/validate_output with memory public pin provider",
+        "exact20 closure verified before dispatch",
+        "clean environment",
+        "PID=PGID identity before stdin",
+        "55 second operational deadline and 5 second drain reserve",
+        "real frozen independent drain with fake child/native command",
+        "payload bytearray wiped",
+        "fixed child schema and no private strings"
+      ]
+    },
+    {
+      "group": 4,
+      "name": "cancel-failure-and-unknown-closure",
+      "scenarios": 13,
+      "covers": [
+        "identity refusal before stdin and direct-child drain",
+        "signal during Popen assignment keeps handle",
+        "cancellation during exchange",
+        "synthetic timeout",
+        "repeated signal during real drain",
+        "nonempty process group",
+        "post-child source drift",
+        "independent descriptor closes",
+        "profile callback false refused",
+        "stderr/oversized/extra output refused",
+        "private identity drift before dispatch",
+        "one spawn maximum",
+        "no secret strings in finite result"
+      ]
+    }
+  ],
+  "sourceDerivation": {
+    "mechanism": "Execute only SHA-verified public donor bytes as a non-main module; never execute donor run_probe or credential function. No copied/reimplemented drain logic.",
+    "unchangedFunctionsUsed": [
+      "_exchange",
+      "_active",
+      "_same_child",
+      "_defer_cleanup_signals",
+      "_close_child",
+      "_drain_child"
+    ],
+    "newControl": "Fixed public admission and one private mapping reader; signal-deferral around Popen assignment; protocol invocation and finite result projection.",
+    "fakeBoundaryLimit": "The new contracts fake process.exchange; they do not launch a helper or re-test selector OS behavior. The actual controller delegates that unchanged behavior to the accepted frozen JDBC donor."
+  },
+  "approvalContract": {
+    "fixedFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-APPROVAL.json",
+    "exactKeys": [
+      "status",
+      "diagnosticRunId",
+      "sourceSha256",
+      "manifestSha256",
+      "reviewSha256",
+      "configProjectionPin",
+      "configExecutionPin",
+      "configOuterAttestationPin",
+      "oneUse",
+      "maximumJvmInvocations",
+      "wallSeconds",
+      "privateMappingApproved"
+    ],
+    "fixedReviewFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PREFLIGHT-REVIEW.json",
+    "fixedConfigFiles": [
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-EXIT-ATTESTATION.json"
+    ],
+    "fixedPrivateInput": "/private/tmp/a119-config.f3a5836281174bf3a3a56bf54c65ddea/binder-values.json",
+    "cli": "No arguments; actual invocation only via root outer runner after its persistent one-use claim and independent review."
+  },
+  "rootResponsibilities": [
+    "Create and pin the independent preflight review and exact12 approval only after CONFIG projection and both closure receipts exist.",
+    "Claim BINDER-ATTEMPT with O_EXCL before this controller; approval oneUse field alone is not a persistent claim. No direct second CLI execution.",
+    "Enforce outer wall deadline and signal/exit attestation, persist bounded controller receipt, and retain on unknown.",
+    "A successful Binder proof authorizes neither business Maven nor database cleanup; full application configuration is not proven by this isolated bean proof."
+  ],
+  "actualJvmInvocations": 0,
+  "actualPrivateContentReads": 0,
+  "actualPrivateMetadataReads": 0,
+  "actualNetworkOperations": 0,
+  "actualDatabaseOperations": 0,
+  "actualContainerOperations": 0,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "actualJvmRunApprovedByImplementer": false
+}

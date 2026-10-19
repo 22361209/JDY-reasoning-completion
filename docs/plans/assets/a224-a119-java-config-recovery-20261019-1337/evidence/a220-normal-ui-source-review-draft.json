@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "phase": "A220_NORMAL_UI_SOURCE_REVIEW_DRAFT",
+  "createdAt": "2026-10-19T07:35:49.883324+00:00",
+  "status": "DRAFT_STATIC_REVIEW_COMPLETE_FOCUSED_CONTRACT_PENDING",
+  "accepted": false,
+  "sourceStaticReviewAccepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "scope": "Static preparatory review of next-a220 only: normal original-UI password operator,explicit Codex readiness/approval,required reset timeouts,and unchanged original A220 business leaf/CAS/logout/fence/cleanup. Not an actual-run preflight or approval. No new proposal,credential or native resource was created by this review.",
+  "currentSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/build-document-proposals.mjs",
+      "sha256": "82374836ea2578837a4004a77619f54179ed5190c953097c7bb4362def3dc9f1",
+      "bytes": 6432
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-manual-sessions.mjs",
+      "sha256": "6a0c1e3e869a87d06c7caabe72abd0471bec8ac1eddf71618454d7d72ace66a4",
+      "bytes": 16245
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-native-driver.mjs",
+      "sha256": "35f33ff5a0c2be0e175953f97c9f6ce41ee34349042863e2d3ab81e3d629174d",
+      "bytes": 25589
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-proposal.mjs",
+      "sha256": "325c05166953055e5e4d149bb25b7ba5424b3d09148c57dafcce2ea2d833ff43",
+      "bytes": 8882
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/initialize-document-run.mjs",
+      "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+      "bytes": 6944
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/run-approved-document.mjs",
+      "sha256": "e4ef1829c07072fac01b0a6026cb997eb9e7c1c6dbabc8a9f3e643557d096da8",
+      "bytes": 4375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-normal-ui-operator.mjs",
+      "sha256": "094bef7e3ec4c558bc394f04ca99d5391e25fc04f7eb842701f702ae6b5684b8",
+      "bytes": 6494
+    }
+  ],
+  "copiedPublicFileComparison": {
+    "copiedOriginalPublicFiles": 25,
+    "unchangedCopiedFiles": 19,
+    "changedCopiedFiles": 6,
+    "newOperatorFiles": 1,
+    "method": "Actual SHA256 of each of26 selected public copied/new files compared with its frozen original counterpart. No original file was written.",
+    "unchangedCriticalLeafPins": [
+      {
+        "relative": "candidate/scripts/a220-document-role-regression.mjs",
+        "current": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/candidate/scripts/a220-document-role-regression.mjs",
+          "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+          "bytes": 91337
+        },
+        "original": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/candidate/scripts/a220-document-role-regression.mjs",
+          "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+          "bytes": 91337
+        },
+        "unchanged": true
+      },
+      {
+        "relative": "candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+        "current": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+          "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+          "bytes": 5787
+        },
+        "original": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+          "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+          "bytes": 5787
+        },
+        "unchanged": true
+      },
+      {
+        "relative": "candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "current": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+          "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+          "bytes": 39107
+        },
+        "original": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a220/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+          "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+          "bytes": 39107
+        },
+        "unchanged": true
+      }
+    ],
+    "copiedEvidenceIsHistoricalOnly": true
+  },
+  "resolvedFindings": [
+    {
+      "priority": "P2",
+      "area": "operator finally closure and fixed error boundary",
+      "originalRisk": "A credential or directory close exception skipped later descriptor closes and could bypass failed/onRetain while replacing the fixed sensitive-operation error.",
+      "resolution": "Current operator tries every handle close independently; any close failure invokes retain and emits only DOCUMENT_NORMAL_UI_OPERATION_FAILED. retain also prevents a callback error from escaping.",
+      "currentSourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-normal-ui-operator.mjs",
+        "sha256": "094bef7e3ec4c558bc394f04ca99d5391e25fc04f7eb842701f702ae6b5684b8",
+        "bytes": 6494
+      },
+      "validationStatus": "Statically resolved; focused synthetic close-failure contract remains pending."
+    }
+  ],
+  "sourceConclusions": [
+    {
+      "area": "AUTHORIZATION",
+      "conclusion": "Proposal and native admission explicitly require Codex operator,normalUiPasswordLoginApproved,normalUiSensitivePasswordApproved,automaticPasswordApiLogin=false and humanReadinessClaim=false. Readiness is CODEX_READY,userProvided=false,source DIRECT_USER_AUTHORIZATION; no human READY evidence is fabricated. A fresh proposal is still necessary before actual execution."
+    },
+    {
+      "area": "SECRETS_AND_UI_BINDING",
+      "conclusion": "Only the fixed freshly initialized private/login-credentials.txt is consumed internally.700 directories,600 regular nlink1 current-uid credential,realpath/NOFOLLOW,8192-byte bound,stable file/directory identity,and exact owned actor blocks are required. Public actor/account/remember fields are checked before private read and again before login submit; password locator must be visible and type=password. VOID requires an exact approved type,bill input,and visible作废 dialog before private read and again before submit. No password value,token,cookie or request body is exported by the operator."
+    },
+    {
+      "area": "RESPONSE_AND_IDENTITY",
+      "conclusion": "Manual sessions arm the exact original POST login/VOID response before invoking the operator,await200 and body completion,then verify the original authenticated user,role,display name and full account-set identity. Opaque sessions stay attached to their own native browser contexts. Sensitive request observation remains metadata-only in the unchanged leaf."
+    },
+    {
+      "area": "BUDGET_AND_LIFECYCLE",
+      "conclusion": "The operator stops at26 login calls and3 positive VOID calls; VOID types are purchaseOrder,otherStockIn and materialIssue. Original browser/context caps,exclusive initializer/native claims,oneRun,no automatic retry,fence and cleanup code remain. Any internal operator/precheck/action/close failure marks the driver unknown for retention and returns a fixed error. The new module is included in executing-module pins."
+    },
+    {
+      "area": "BUSINESS_ASSERTIONS",
+      "conclusion": "Actual hashes prove the A220 original leaf,admin-context reuse and owned-account-set fixture byte-identical to the frozen adapter. Its28 exact-role groups,real response/state assertions,CAS/logout/fence,protected snapshots,business cleanup and final result.ok conditions remain unchanged. No synthetic operator result substitutes for a business assertion or real normal-UI POST receipt."
+    },
+    {
+      "area": "STARTUP_PROPERTIES",
+      "conclusion": "Only required redis-connect-timeout and redis-read-timeout defaults200ms are added to the prior reset-property defaults; existing security/local/fence and resource plan values retain their source expressions."
+    }
+  ],
+  "remainingBeforeActualRun": [
+    "One focused synthetic group for the changed approval/operator interface,including sanitized closure failure,real response arm-before-callback,wrong binding rejection and26/3 limits. This is not a substitute for business acceptance.",
+    "Fresh A220 proposal and exact current source/dependency pins,independent actual-run preflight and one-use approval/native claim; historical copied proposals/READY files must not be treated as a new run.",
+    "Actual run must preserve all original28 groups and required cleanup evidence; success cannot be inferred from this static draft or from synthetic test counts."
+  ],
+  "reviewerActualOperations": {
+    "testsRun": 0,
+    "old27TestsRun": 0,
+    "proposalGenerations": 0,
+    "privateContentReads": 0,
+    "privateMetadataReads": 0,
+    "credentialsGenerated": 0,
+    "browserStarts": 0,
+    "normalUiLogins": 0,
+    "apiPasswordSubmissions": 0,
+    "jvmRuns": 0,
+    "mavenRuns": 0,
+    "databaseConnections": 0,
+    "nativeResourceOperations": 0,
+    "codeWrites": 0,
+    "originalFrozenWrites": 0,
+    "reportsWritten": 1
+  },
+  "actualRunApproved": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "stoppedWritingThisDraft": true
+}

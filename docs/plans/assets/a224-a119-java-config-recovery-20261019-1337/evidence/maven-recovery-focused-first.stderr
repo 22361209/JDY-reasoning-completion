@@ -1,0 +1,22 @@
+test_exact_minimal_and_unchanged_full_selector (__main__.ResumeSeams.test_exact_minimal_and_unchanged_full_selector) ... ok
+test_fork_tmp_argument_exact_before_launch_boundary (__main__.ResumeSeams.test_fork_tmp_argument_exact_before_launch_boundary) ... ok
+test_full_gate_precedes_phase_claim_and_dispatch (__main__.ResumeSeams.test_full_gate_precedes_phase_claim_and_dispatch) ... ok
+test_full_release_binds_minimal_and_clean_state_pins (__main__.ResumeSeams.test_full_release_binds_minimal_and_clean_state_pins) ... ok
+test_full_requires_strict_minimal_pass (__main__.ResumeSeams.test_full_requires_strict_minimal_pass) ... ok
+test_incomplete_or_dirty_state_never_allows_minimal_or_full (__main__.ResumeSeams.test_incomplete_or_dirty_state_never_allows_minimal_or_full) ... ok
+test_minimal_cannot_accept_forged_zero_error_count (__main__.ResumeSeams.test_minimal_cannot_accept_forged_zero_error_count) ... ok
+test_minimal_report_is_exact_one_method_and_tmpdir (__main__.ResumeSeams.test_minimal_report_is_exact_one_method_and_tmpdir) ... ok
+test_offline_single_fork_no_rerun_or_old_output_binding (__main__.ResumeSeams.test_offline_single_fork_no_rerun_or_old_output_binding) ... ok
+test_phase_claim_is_exclusive_and_new_attempt_bound (__main__.ResumeSeams.test_phase_claim_is_exclusive_and_new_attempt_bound) ... ok
+test_pom_only_finite_override_contract (__main__.ResumeSeams.test_pom_only_finite_override_contract) ... ok
+test_pre_dispatch_refusal_starts_no_child (__main__.ResumeSeams.test_pre_dispatch_refusal_starts_no_child) ... ok
+test_private_cache_copy_metadata_and_digest (__main__.ResumeSeams.test_private_cache_copy_metadata_and_digest) ... ok
+test_private_report_projection_never_exports_error_or_properties (__main__.ResumeSeams.test_private_report_projection_never_exports_error_or_properties) ... ok
+test_report_stale_foreign_and_duplicate_rejected (__main__.ResumeSeams.test_report_stale_foreign_and_duplicate_rejected) ... ok
+test_symlink_and_unsafe_xml_refused (__main__.ResumeSeams.test_symlink_and_unsafe_xml_refused) ... ok
+test_timeout_drains_only_proven_child_and_closes_fds (__main__.ResumeSeams.test_timeout_drains_only_proven_child_and_closes_fds) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.011s
+
+OK

@@ -1,0 +1,10 @@
+test_01_both_admissions_reject_before_claim_or_private_capture (__main__.PhaseOuterContracts.test_01_both_admissions_reject_before_claim_or_private_capture) ... ok
+test_02_durable_single_claim_second_admission_and_last_cancel_cut (__main__.PhaseOuterContracts.test_02_durable_single_claim_second_admission_and_last_cancel_cut) ... ok
+test_03_deadlines_signals_term_then_force_and_unknown_drain_never_publish (__main__.PhaseOuterContracts.test_03_deadlines_signals_term_then_force_and_unknown_drain_never_publish) ... ok
+test_04_phase_schema_finite_values_and_child_exit_agree (__main__.PhaseOuterContracts.test_04_phase_schema_finite_values_and_child_exit_agree) ... ok
+test_05_failures_keep_independent_closed_finite_receipt (__main__.PhaseOuterContracts.test_05_failures_keep_independent_closed_finite_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.361s
+
+OK

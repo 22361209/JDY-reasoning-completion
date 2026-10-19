@@ -1,0 +1,26 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "startedAt": "2026-10-19T05:59:41.818719+00:00",
+  "projector": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_projection.py",
+    "sha256": "192aa9843f539a1779bfdc74b1bbf248729efa79342aa55385c20442554de729",
+    "bytes": 17521
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-APPROVAL.json",
+    "sha256": "0fc78fc994cdf9d47e75e241f2ee56eb5d8608b247199aa750010f4e40794f6b",
+    "bytes": 572
+  },
+  "review": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PREFLIGHT-REVIEW.json",
+    "sha256": "5aac654159d5ab5c71b2def13f340b69b705b47285af764e27621bda2acc7eaa",
+    "bytes": 32056
+  },
+  "runner": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+    "sha256": "57bc934f013dc3b852140631401bb05bb9bf88c28967283babab3da62c654725",
+    "bytes": 5704
+  },
+  "maximumAttempts": 1,
+  "businessRuns": 0
+}

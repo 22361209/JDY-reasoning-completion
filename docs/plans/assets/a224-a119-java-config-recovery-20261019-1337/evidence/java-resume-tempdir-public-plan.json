@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "preparedAt": "2026-10-19T07:31:48.661252+00:00",
+  "task": "A119 Java resume tmpdir preparation",
+  "status": "PUBLIC_STATIC_PLAN_ONLY_NO_WRAPPER_OR_JVM_CREATED",
+  "scope": {
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/java-resume-tempdir-public-plan.json",
+    "implementationOwner": "/root/a126_a220_readiness",
+    "implementationDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume",
+    "repositoryWrites": 0,
+    "privatePOMReads": 0,
+    "privateConfigReads": 0,
+    "privateReportXmlReads": 0,
+    "privateLogReads": 0,
+    "credentialsRead": 0,
+    "javaOrJavapProcessesStarted": 0,
+    "javaagentCreated": 0,
+    "testsRun": 0,
+    "actualForks": 0,
+    "businessAcceptance": false
+  },
+  "recommendation": {
+    "choice": "STANDARD_ARGLINE_PLUS_FIXED_JVM_EXEC_GUARD",
+    "fixedOwnedRoot": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467",
+    "requestedExactForkTmpdir": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/tmp",
+    "derivedReportExportDirectory": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/tmp/jdy-report-exports",
+    "wrapperJvmPath": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/jdk/bin/java",
+    "realJava": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+      "bytes": 69568
+    },
+    "realJdkRelease": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/release",
+      "sha256": "7befd86565133fbebfa54138e55ec5b03bb59649ea5dda35d9f9b95265226756",
+      "bytes": 1228
+    },
+    "releaseJAVA_VERSION": "21.0.11",
+    "approvalOrExecutionGranted": false,
+    "phaseVariant": "The implementation agent reports phase-specific MINIMAL/FULL temp directories are planned. If root adopts that refinement, freeze an exact phase->forkTmpdir map in the single manifest and make each wrapper invocation accept only that phase exact value. Do not silently replace the delegated fixed /tmp path, accept a prefix, or reuse one mutable ambient phase selector. Reports/export-directory receipts must use the same frozen mapping."
+  },
+  "standardArgumentsAsSubprocessElements": [
+    "-DargLine=-Djava.io.tmpdir=/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/tmp",
+    "-Djvm=/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/jdk/bin/java",
+    "-DforkCount=1",
+    "-DreuseForks=true",
+    "-Dtest=<unchanged exact original method/class selector for the admitted phase>"
+  ],
+  "argumentHandling": [
+    "Pass each Maven property as one subprocess argument with shell=False; the fixed path has no whitespace and requires no nested shell quotes.",
+    "Preserve original test selectors/assertions and existing effective plugin options. argLine is a real supported parameter; it does not prove an explicitly hardcoded POM argLine was replaced, which is why actual child argv guard is useful.",
+    "Do not pass -Dsurefire.reportsDirectory or another invented userProperty. The descriptor reportsDirectory is only a default value; use the original default new target/surefire-reports and the root-approved per-phase archive protocol.",
+    "No javaagent, test Java patch, new diagnostic JVM, synthetic fork result or broadened test suite is needed."
+  ],
+  "publicPluginDescriptor": {
+    "jar": {
+      "path": "/Users/linzhenyue/.m2/repository/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.jar",
+      "sha256": "5fea3d2f0ad1d790717d66aa31d995c22ca528612316f8380d67c40367af3464",
+      "bytes": 46778
+    },
+    "entry": "META-INF/maven/plugin.xml",
+    "entrySha256": "958578aebc512919a8a31dd834737107e594033edd3dc6cfef933f75297840ea",
+    "goal": "test",
+    "whitelist": {
+      "argLine": {
+        "binding": "${argLine}",
+        "defaultValue": null
+      },
+      "jvm": {
+        "binding": "${jvm}",
+        "defaultValue": null
+      },
+      "reportsDirectory": {
+        "binding": null,
+        "defaultValue": "${project.build.directory}/surefire-reports"
+      },
+      "forkCount": {
+        "binding": "${forkCount}",
+        "defaultValue": "1"
+      },
+      "reuseForks": {
+        "binding": "${reuseForks}",
+        "defaultValue": "true"
+      },
+      "test": {
+        "binding": "${test}",
+        "defaultValue": null
+      },
+      "systemPropertiesFile": {
+        "binding": "${surefire.systemPropertiesFile}",
+        "defaultValue": null
+      },
+      "promoteUserPropertiesToSystemProperties": {
+        "binding": null,
+        "defaultValue": "true"
+      },
+      "excludedEnvironmentVariables": {
+        "binding": "${surefire.excludedEnvironmentVariables}",
+        "defaultValue": null
+      },
+      "useModulePath": {
+        "binding": "${surefire.useModulePath}",
+        "defaultValue": "true"
+      }
+    },
+    "interpretation": "argLine/jvm/forkCount/reuseForks/test have concrete property bindings. reportsDirectory has default ${project.build.directory}/surefire-reports and no configuration property expression."
+  },
+  "verifiedPublicClassImplementation": {
+    "inspectionMethod": "Python zipfile + bounded class-file constant-pool/Code bytecode reader; no java/javap execution, source decompiler download or private file read.",
+    "classPins": [
+      {
+        "jar": "/Users/linzhenyue/.m2/repository/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.jar",
+        "entry": "org/apache/maven/plugin/surefire/AbstractSurefireMojo.class",
+        "sha256": "815a1335160b7bd054e4744448617877e16a37f1dcaf097998ea4143bd42b31f",
+        "bytes": 102442
+      },
+      {
+        "jar": "/Users/linzhenyue/.m2/repository/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.jar",
+        "entry": "org/apache/maven/plugin/surefire/JdkAttributes.class",
+        "sha256": "88acd1e0d74c812e04dbc4f0443aa520a2836a12a0c609e692f06bd2ff692fe7",
+        "bytes": 1276
+      },
+      {
+        "jar": "/Users/linzhenyue/.m2/repository/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.jar",
+        "entry": "org/apache/maven/plugin/surefire/booterclient/DefaultForkConfiguration.class",
+        "sha256": "f24369857c556fd19046de6f448c351b509a5e502c900b6029779d3b9980b3c9",
+        "bytes": 11598
+      },
+      {
+        "jar": "/Users/linzhenyue/.m2/repository/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.jar",
+        "entry": "org/apache/maven/plugin/surefire/booterclient/ModularClasspathForkConfiguration.class",
+        "sha256": "41fc4419693cdc377d3bd2b642df4758b0da548f998948fd69fe2fb0f1dc4ad1",
+        "bytes": 9317
+      },
+      {
+        "jar": "/Users/linzhenyue/.m2/repository/org/apache/maven/surefire/surefire-booter/3.5.6/surefire-booter-3.5.6.jar",
+        "entry": "org/apache/maven/surefire/booter/SystemUtils.class",
+        "sha256": "e06b5f42b919a75746386e32ec1772a0869d44954ce0f7537ba3f9e91b0a0088",
+        "bytes": 8559
+      }
+    ],
+    "findings": [
+      {
+        "class": "AbstractSurefireMojo",
+        "method": "getEffectiveJvm()",
+        "bytecodeOffsets": [
+          1,
+          29,
+          73,
+          143,
+          182,
+          200,
+          222,
+          234,
+          246
+        ],
+        "fact": "With explicit jvm: construct absolute File; SystemUtils.endsWithJavaPath must pass; file must exist (or named java with parent directory case); derive JDK home; put JAVA_HOME into plugin environment map only when absent; read release version; create JdkAttributes with exact File."
+      },
+      {
+        "class": "SystemUtils",
+        "method": "endsWithJavaPath(String)",
+        "bytecodeOffsets": [
+          18,
+          23,
+          25,
+          36,
+          39,
+          41
+        ],
+        "fact": "Executable filename must startWith(\"java\") and immediate parent directory name equal(\"bin\"). A generic /tmp/guard.py path is rejected; /owned/jdk/bin/java satisfies the lexical path rule."
+      },
+      {
+        "class": "SystemUtils",
+        "method": "toJdkHomeFromJvmExec(String)",
+        "bytecodeOffsets": [
+          11,
+          15,
+          21,
+          28,
+          32,
+          38
+        ],
+        "fact": "For normal /home/bin/java layout, JDK home is bin parent. Special jre handling also exists. The wrapper does not need a full copied JDK tree for this metadata lookup."
+      },
+      {
+        "class": "SystemUtils",
+        "method": "toJdkVersionFromReleaseFile(File)",
+        "bytecodeOffsets": [
+          14,
+          21,
+          48,
+          52,
+          54,
+          174
+        ],
+        "fact": "Read <derivedJdkHome>/release as Properties, obtain JAVA_VERSION, strip quotes and parse numeric major/minor. Copy the already pinned real JDK release byte-for-byte to wrapper JDK root; no fabricated version metadata."
+      },
+      {
+        "class": "SystemUtils",
+        "method": "isJava9AtLeast(String)",
+        "bytecodeOffsets": [
+          1,
+          5,
+          11,
+          17,
+          30,
+          35
+        ],
+        "fact": "This fallback compares the inferred home with Maven built-in JDK home or reads release, then compares version. It does not launch java -version. getEffectiveJvm and these inspected SystemUtils methods contain no process-exec call. Do not add a version-probe bypass or spend another JVM slot."
+      },
+      {
+        "class": "JdkAttributes",
+        "method": "getJvmExecutable()/isJava9AtLeast()",
+        "fact": "These return the exact stored executable File and version boolean. Correct release avoids misclassification of the fake JDK wrapper root as pre-Java9."
+      },
+      {
+        "class": "DefaultForkConfiguration",
+        "method": "createCommandLine(StartupConfiguration,int,File)",
+        "bytecodeOffsets": [
+          122,
+          125,
+          131,
+          136,
+          151,
+          156,
+          196,
+          201
+        ],
+        "fact": "Set exact JdkAttributes executable, compute newJvmArgLine, pass it to Commandline Arg.setLine, then resolve classpath. The wrapper receives the actual tokenized fork JVM argument vector."
+      },
+      {
+        "class": "DefaultForkConfiguration",
+        "method": "newJvmArgLine(int)",
+        "bytecodeOffsets": [
+          1,
+          4,
+          10,
+          16
+        ],
+        "fact": "Interpolate late property expressions, strip whitespace, replace fork-number placeholders and extend JVM args. Only observed actual argv should satisfy the final tmpdir guard."
+      },
+      {
+        "class": "ModularClasspathForkConfiguration",
+        "method": "resolveClasspath()/createArgsFile(...)",
+        "bytecodeOffsets": [
+          82,
+          85,
+          101,
+          120
+        ],
+        "fact": "A modular path may append an @<surefireargs...> file containing JPMS/classpath/main arguments. Do not assume every Surefire mode has no argfile. R/backend/src contains no module-info.java/class by filename lookup now, but future prepared target layout still requires a finite check."
+      }
+    ]
+  },
+  "minimalWrapperContract": {
+    "notImplementedHere": true,
+    "pathAndInputs": [
+      "Create the fixed new private jdk/bin/java as an owned regular executable in exact fresh canonical0700 parents, with frozen wrapper source pin; release is the pinned public real-JDK release.",
+      "Bind wrapper source to the exact run/phase/manifest digest and exact realJava/hash. The real Java executable and release must still match before dispatch. No PATH java lookup or symlink to a shared launcher.",
+      "Surefire may add JAVA_HOME=<wrapper jdk root>. Before exec, set JAVA_HOME to the pinned real JDK home so application/native children do not treat the minimal wrapper directory as an installed JDK."
+    ],
+    "actualArgvGuard": [
+      "Count argv tokens whose system-property key is exactly java.io.tmpdir (the bare -Djava.io.tmpdir also counts and is rejected). Require exactly1 token and exact complete equality to -Djava.io.tmpdir=<frozen phase tmpdir>. Reject0/duplicate/empty/different values before realJava.",
+      "Do not print or serialize argv, private property files, environment contents or raw exception text. Record only fixed allowlisted facts. Do not inspect credential-bearing postData or application config.",
+      "Ensure no JVM option @argfile can hide a competing tmpdir or injection. The smallest path is a finite nonmodular source/target/plugin-mode check plus fail-closed rejection of unexpected @argv. If admitted Surefire mode needs @args, root must explicitly bind its owned canonical file and internally verify only allowed JPMS/classpath launch structure, with no hidden -Djava.io.tmpdir or nested @ input; no raw argfile enters model. Do not build a general Java args parser merely for this task."
+    ],
+    "tmpDirectory": [
+      "Before launch, create exact canonical owned directory with0700, no symlink along its run-owned path, expected owner and no borrowed shared report-export contents.",
+      "Set child TMPDIR to that exact directory as well; the decisive Java property remains startup -Djava.io.tmpdir. Its derived jdy-report-exports directory must stay below it.",
+      "If phase roots differ, each exact directory is freshly owned and independently recorded. Do not delete or sweep shared /tmp/jdy-report-exports or other retained directories."
+    ],
+    "marker": [
+      "Create exactly one fixed marker per admitted phase with O_EXCL/O_NOFOLLOW,0600, current owner; fsync marker and owned parent before exec. Existing marker blocks another dispatch.",
+      "Allowed marker fields: kind=FORK_EXEC_GUARD_PASSED, schemaVersion, runId/phase/manifestDigest, wrapperPID, expectedTmpdir, tmpdirTokenCount=1, exactTmpdir=true, realJavaSha256 and bounded timestamp. No raw argv/environment/credentials.",
+      "Then os.execve the pinned realJava with the original unchanged JVM argv and constructed clean child environment. Never spawn realJava as a separate untracked shell child. exec preserves marker PID.",
+      "A marker written before exec proves the fork wrapper was invoked and its guard passed; it does not alone prove real JVM or Spring/test completion. If exec fails, emit only fixed code and fail. Combine marker with admitted phase test reports for actual successful fork acceptance."
+    ]
+  },
+  "cleanEnvironmentAndFinitePrivateChecks": {
+    "preferred": "Construct a clean allowlisted Maven environment and a clean child environment. No inherited Java option injection; all required approved DB/config channels remain private and unchanged.",
+    "unsetInjectionChannels": [
+      "JAVA_TOOL_OPTIONS",
+      "_JAVA_OPTIONS",
+      "JDK_JAVA_OPTIONS",
+      "JAVA_OPTS",
+      "MAVEN_ARGS"
+    ],
+    "explicitBindings": [
+      "Pinned real JAVA_HOME and pinned java/maven invocation PATH.",
+      "MAVEN_OPTS only the root-frozen Maven options, with Maven tmp distinct if planned; do not forward ambient MAVEN_OPTS.",
+      "No arbitrary CLASSPATH or Maven rc extension/profile injection.",
+      "Child TMPDIR exact to the frozen fork directory."
+    ],
+    "privatePomFiniteProjectionRequired": [
+      "Effective Surefire plugin version3.5.6 and forkCount1/reuseForks true/test selector exact; no additional execution/profile creating extra test forks.",
+      "No effective systemProperties/systemPropertyVariables/systemPropertiesFile or promoted user property overrides java.io.tmpdir to another value; no post-start property file has a competing entry.",
+      "Effective argLine has only the intended startup tmp token plus any unchanged explicitly required original options; no conflicting late expression/JVM injection. Actual wrapper guard remains the final parameter check.",
+      "No effective environmentVariables reintroduces JAVA_TOOL_OPTIONS/_JAVA_OPTIONS/JDK_JAVA_OPTIONS, except a separately frozen exact alternative.",
+      "The effective source/target mode does not add unreviewed @args."
+    ],
+    "privacy": "A private helper may parse required private POM/config/report XML internally and emit only these booleans/counts/path-equality facts. No raw private POM/XML/log/config or secret values are read by this model. These checks were not executed in this read-only plan."
+  },
+  "whyThisProtectsReportExport": {
+    "source": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/reports/application/ReportExportCleanupManager.java",
+      "sha256": "27035d7d6a6e9695b59a90e97e08eff524cc5bc83adbe435ee0047042f049a07",
+      "bytes": 13487
+    },
+    "constructorLine": 58,
+    "lifecycleLine": 86,
+    "fact": "Autowired constructor resolves Path.of(System.getProperty(\"java.io.tmpdir\"), \"jdy-report-exports\"); afterPropertiesSet calls ensureInitialized. A child startup -D before application load plus no later property override directs constructor/cleanup to owned tmp. Setting only a Maven property or changing java.io.tmpdir after Spring construction is insufficient.",
+    "alsoAffectedPublicSource": "RegressionSharedAdminLoginGuard constructor uses the same property for jdy-erp-regression-suite.lock; dedicated fork temp avoids accidental shared temp lock usage."
+  },
+  "actualReceiptRequirementsForImplementationOwner": [
+    "Exactly one unique marker per phase with admitted PID, exact property token and realJava SHA; no hidden version-probe marker or second successful wrapper invocation.",
+    "Successful marker+Maven/Surefire phase result+original report validator establish real fork completion. A pre-exec marker alone is not actual business/test PASS.",
+    "Privately parse every phase Surefire XML for a single java.io.tmpdir property equal to admitted phase path; emit bounded report count and allTmpdirExact only. If original XML omits the property, retain evidence and use an existing allowed process observation rather than fabricating it or adding a Java agent.",
+    "DerivedReportExportDirectory equals admitted tmpdir/jdy-report-exports, canonical/private ownership, and scope-only before/after observations; no shared directory content scan/delete.",
+    "Preserve MINIMAL/FULL phase test selector, original8class/34method validator and report ownership. Each fresh default reports directory belongs to that phase; archive only after process closure with root-defined atomic protocol; FULL requires no stale default directory and prerequisite pass/clean state.",
+    "If actual JVM process identity is observed while alive, use PID executable identity only (for example native process-path API), not full process argv/environment. No extra JVM launch is needed.",
+    "Any guard/marker/exec/report tmp mismatch blocks acceptance and retains data. No automatic test retry, second fork, new test/agent or private output leak."
+  ],
+  "JAVA_TOOL_OPTIONSAlternative": {
+    "possibleForStartupBinding": true,
+    "recommended": false,
+    "exactValue": "-Djava.io.tmpdir=/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467/tmp",
+    "requirements": [
+      "Use a freshly constructed environment where JAVA_TOOL_OPTIONS has exactly that fixed nonsecret value; _JAVA_OPTIONS and JDK_JAVA_OPTIONS absent, and effective POM/environment/user-properties cannot change tmpdir.",
+      "Keep argLine same exact -D token and finite-check it has no competing tmpdir. A later command-line duplicate may override JAVA_TOOL_OPTIONS, so ambient option acceptance is insufficient.",
+      "This sets Maven JVM tmp to the same value unless launcher environment is separately scoped; it is not simpler when root requires a distinct Maven tmp or phase-specific mappings.",
+      "JAVA_TOOL_OPTIONS normally prints a Picked up line; only this fixed harmless value could be allowed privately, never inherited options.",
+      "Without a wrapper it does not produce an exclusive actual fork PID/dispatch marker. To be equivalent for the requested audit goal, root needs already-admitted actual fork observation plus exact reported property. If a wrapper remains needed for the marker, JTO adds no benefit."
+    ],
+    "conclusion": "Prefer standard argLine + narrowly scoped exec guard. Do not introduce JTO simply to duplicate a supported -D semantic."
+  },
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.jar",
+      "sha256": "5fea3d2f0ad1d790717d66aa31d995c22ca528612316f8380d67c40367af3464",
+      "bytes": 46778
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.jar",
+      "sha256": "30c9e2bb7f1bb800482e42c208c144124132ec3c3b4b87ab5abda8b60c9f29b9",
+      "bytes": 317101
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/apache/maven/surefire/surefire-booter/3.5.6/surefire-booter-3.5.6.jar",
+      "sha256": "5b1c75591b42467926b22ba0e80e2e68cb4779024097694f34a53321ba5acf9d",
+      "bytes": 123109
+    },
+    {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+      "bytes": 69568
+    },
+    {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/release",
+      "sha256": "7befd86565133fbebfa54138e55ec5b03bb59649ea5dda35d9f9b95265226756",
+      "bytes": 1228
+    }
+  ],
+  "finalState": "Public plan complete; wrapper/JVM/test execution0. Stop writing and return to root. Root selects/adopts exact phase mapping and implementation."
+}

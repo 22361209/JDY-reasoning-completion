@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "status": "ACCEPTED",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "runId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "phase": "CONFIG_KEYS",
+  "acceptanceScope": "FINITE_KEY_IDENTITY_DIAGNOSTIC_ONLY",
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-PREFLIGHT-REVIEW.json",
+      "sha256": "ea777f40766462cf0e8c5979938c29d0d8f42603597f7f5fc978f1cd9fcb3135",
+      "bytes": 6452
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-AUTHORIZATION.json",
+      "sha256": "6658ee8d9178fb9dcb75bb9f2486125da5eb5e1b47e9bdc89d52ed983b60754e",
+      "bytes": 2518
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-APPROVAL.json",
+      "sha256": "43f0301956006f7a0bac94a93c60ca61c07ada46383e157c10a459a00248bf04",
+      "bytes": 675
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-ATTEMPT.json",
+      "sha256": "aaebd409b91a0d31f2182ba73ef9a13a1eaccc92584204bbc528d354156989cc",
+      "bytes": 1200
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-PROJECTION.json",
+      "sha256": "84bcd45aadbf7873d00d7964d72dc4ffa882898723031e975fe0025bffb0358d",
+      "bytes": 1555
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-EXECUTION.json",
+      "sha256": "e922a1bf186799f6c72594b8d4bfbbcedbc323937c10a6584a76d6ffb252aac3",
+      "bytes": 1125
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-KEYS-EXIT-ATTESTATION.json",
+      "sha256": "3d546b5f3450ac76ae792a66ccccec4e6482140e7a3fd1e433c7aaa154025c3c",
+      "bytes": 451
+    }
+  ],
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/project.py",
+    "sha256": "8998599a154b4c1172883ad35c3aaffa73f8529b61133911ec0013fb2d97d24a",
+    "bytes": 22785
+  },
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config_keys.py",
+    "sha256": "8250be955197b1b6085833a606bb65463bd8541a50542d17a0d566a217777823",
+    "bytes": 5740
+  },
+  "catalogPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/catalog.json",
+    "sha256": "c3ca19191f969c872b3f12f6ed6b43667562746667e62258e0fa0304b61877ef",
+    "bytes": 660408
+  },
+  "sourceAndAdmissionPinsStillExact": true,
+  "publicChainMatches": true,
+  "exclusiveAttemptMaximum": 1,
+  "execution": {
+    "closed": true,
+    "childStarted": true,
+    "childExitCode": 0,
+    "actualOuterExitCode": 0,
+    "toolChunk": "431fd0",
+    "elapsedSeconds": 0.08535475004464388,
+    "timedOut": false,
+    "cancelled": false,
+    "failure": null
+  },
+  "finiteResult": {
+    "identificationStatus": "COMPLETE",
+    "identityComplete": true,
+    "observedUnknownNonTargetKeyCount": 2,
+    "catalogIdentifiedUnknownKeyCount": 2,
+    "remainingUnknownCount": 0,
+    "identifiedUnknownKeys": [
+      {
+        "aliasUsed": false,
+        "canonicalId": "jdy.dev-auth.enabled",
+        "kind": "LEGACY",
+        "occurrences": 1
+      },
+      {
+        "aliasUsed": false,
+        "canonicalId": "spring.application.name",
+        "kind": "PROPERTY",
+        "occurrences": 1
+      }
+    ],
+    "legacyDevAuthState": "EXACT_FALSE",
+    "normalizedDuplicateCanonicalKeyIds": [],
+    "ambiguousCanonicalKeyIds": []
+  },
+  "meaning": "接受既定两个 unknown 的目录身份识别及 legacy parsed value 严格等于 false 的有限事实。spring.application.name 的值仍未公开或验证；未证明 legacy 实际被消费、鉴权状态、Spring/Surefire 生效配置、原首次失败原因或候选安全性。",
+  "candidateWrites": 0,
+  "candidateAccepted": false,
+  "binderAuthorized": false,
+  "mavenAuthorized": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "cleanupAuthorized": false,
+  "reviewerActualQueries": 0,
+  "reviewerActualHelperRuns": 0,
+  "privateInputReadsByReviewer": 0,
+  "privateCapturePinsFollowed": false,
+  "testsRerun": false,
+  "findings": [],
+  "stoppedWriting": true
+}

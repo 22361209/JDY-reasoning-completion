@@ -1,0 +1,6 @@
+test_01_only_candidate_public_paths_change_and_admission_remains_fail_closed (__main__.BinderCandidateAdmissionContract.test_01_only_candidate_public_paths_change_and_admission_remains_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+OK

@@ -1,0 +1,8 @@
+test_01_admission_and_public_closure_precede_private_reads (__main__.ConfigContracts.test_01_admission_and_public_closure_precede_private_reads) ... ok
+test_02_java_properties_syntax_missing_keys_and_contract_preservation (__main__.ConfigContracts.test_02_java_properties_syntax_missing_keys_and_contract_preservation) ... ok
+test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK

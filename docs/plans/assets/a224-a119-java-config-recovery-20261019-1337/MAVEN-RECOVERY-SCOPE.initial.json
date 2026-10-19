@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "MAVEN_RECOVERY",
+  "createdAt": "2026-10-19T07:25:26.346087+00:00",
+  "authority": "Latest direct user instruction: jointly resolve startup prerequisites, then smallest failed original case and corresponding original item; reuse clean environment and build outputs.",
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "privateWorkDirectory": "/private/tmp/a119-resume.5cdf3c96cf4f442baae7d9f24db64467",
+  "originalPrivateDirectory": "/private/tmp/a119-fresh.1e70b110ef0647d08584a0a24a46facd",
+  "minimalSelector": "com.jdy.erp.system.application.AccountSetManagementServiceTest#publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope",
+  "fullScope": {
+    "ordinal": 106,
+    "classes": 8,
+    "methods": 34,
+    "assertionsUnchanged": true,
+    "requiredBackupRestoreMethodPreserved": true
+  },
+  "execution": {
+    "maximumMavenProcesses": 2,
+    "minimalMavenProcesses": 1,
+    "fullMavenProcesses": 1,
+    "automaticReruns": 0,
+    "surefireForksPerProcess": 1,
+    "parallelTests": false,
+    "maximumReadOnlyStateObservations": 3,
+    "stateObservationPoints": [
+      "before-minimal",
+      "after-minimal-before-full",
+      "after-full"
+    ],
+    "newContainers": 0,
+    "newVolumes": 0,
+    "newNetworks": 0,
+    "newDatabaseCredentials": 0,
+    "nativeProvisionOrRestart": false,
+    "retainOldFailureEvidence": true,
+    "reuseVerifiedBuildCache": true
+  },
+  "originalFixtureExceptions": {
+    "originalInternalPasswordCallsApproved": true,
+    "originalMockSessionAndTenantContextFixturesApproved": true,
+    "originalFixtureAccountCreationApproved": true,
+    "humanOrBrowserLoginClaim": false,
+    "scope": "Original unchanged selected A119 method(s) only; no new actors outside existing fixtures."
+  },
+  "preconditions": [
+    "accepted candidate configuration and exact real Binder proof",
+    "finite diagnosis of shared failed startup",
+    "fixed source/dependency closure and clean preserved retained database/native owner",
+    "reviewed actual Surefire tempdir binding before app loads; dedicated private report-export tempdir",
+    "independent wrapper review; new exclusive phase-specific attempts; no old claim replay"
+  ],
+  "reporting": "Minimal result is readiness evidence only; full original8/34+required cleanup evidence are necessary for ordinal acceptance.",
+  "cleanup": {
+    "nativeCleanupInThisPhase": false,
+    "originalInTestFixtureCleanup": true,
+    "unresolvedOrFailedStateRetained": true,
+    "laterExactOwnedCleanupRequired": true
+  },
+  "budgets": {
+    "wallClock": "unbounded",
+    "goalTokens": "unbounded",
+    "maxCommits": "unbounded",
+    "concurrentSubagents": 3,
+    "cumulativeSubagents": "unbounded",
+    "fullRegressionRuns": 0
+  },
+  "push": false,
+  "merge": false,
+  "deploy": false
+}

@@ -1,0 +1,238 @@
+{
+  "accepted": true,
+  "actualConfigurationDiagnosticsReviewed": 2,
+  "actualRunApproved": false,
+  "actualSurefireEffectivePropertiesProven": false,
+  "binderAccepted": false,
+  "businessAccepted": false,
+  "candidateAccepted": false,
+  "checkedPins": [
+    {
+      "bytes": 969,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c"
+    },
+    {
+      "bytes": 5293,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda"
+    },
+    {
+      "bytes": 21999,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-SOURCE-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-SOURCE-REVIEW.json",
+      "sha256": "fb6629d3c1e4959decbd9b27debb27a4d9ec469a6fdb19987ace0c63086fe0d5"
+    },
+    {
+      "bytes": 572,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-APPROVAL.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-APPROVAL.json",
+      "sha256": "0fc78fc994cdf9d47e75e241f2ee56eb5d8608b247199aa750010f4e40794f6b"
+    },
+    {
+      "bytes": 1199,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-ATTEMPT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-ATTEMPT.json",
+      "sha256": "1407b37d2f67c9bdcf7802be1dc7516368c5c39803a364c82e9959698405934f"
+    },
+    {
+      "bytes": 678,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-APPROVAL.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-APPROVAL.json",
+      "sha256": "8b03bb0fe3e4637aa7381fdc1647264ef8e018d0443c6bddbfca79e7b959308f"
+    },
+    {
+      "bytes": 1227,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-ATTEMPT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-ATTEMPT.json",
+      "sha256": "f523ca84b3d965d5ea7e0620ff17ffa4d1730bf28e8a3a4b47678d57adbd7ca8"
+    },
+    {
+      "bytes": 1679,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-AUTHORIZATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-AUTHORIZATION.json",
+      "sha256": "c203960a812524984c8796e869f8b3cda60f05e0795830a9fbf473230519b93f"
+    },
+    {
+      "bytes": 1131,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-EXECUTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-EXECUTION.json",
+      "sha256": "35819033bf863000d6a8e22f6fd0d9ece626ab885eed8e5833f76911927bf0d9"
+    },
+    {
+      "bytes": 30157,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-PREFLIGHT-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-PREFLIGHT-REVIEW.json",
+      "sha256": "683cdfeac7f64588efa551a5ea1bff3428f8daff138cb9d977af13511da464ce"
+    },
+    {
+      "bytes": 2319,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-PROJECTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-PROJECTION.json",
+      "sha256": "e68e84117d11d201ef452e3a18556be7a36aa0fc263a11c1e2d8b9aca0479e05"
+    },
+    {
+      "bytes": 1110,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+      "sha256": "fdaf5618787b8034398a17a2b8d0e6d76d8b871c3d72ddd87bfb67734a35d4da"
+    },
+    {
+      "bytes": 32056,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PREFLIGHT-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PREFLIGHT-REVIEW.json",
+      "sha256": "5aac654159d5ab5c71b2def13f340b69b705b47285af764e27621bda2acc7eaa"
+    },
+    {
+      "bytes": 2168,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+      "sha256": "8a5ae729f1696b9583454ef0ef4cb0ca39a9276eb82f8024bdd6a83626f35d91"
+    },
+    {
+      "bytes": 555,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ORIGINAL-WORKTREE-PROTECTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "10f5b10c9915658e1462b135efa1e966277e489acc4d87c1f10500a806384ea7"
+    },
+    {
+      "bytes": 453,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-COMPAT-EXIT-ATTESTATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-COMPAT-EXIT-ATTESTATION.json",
+      "sha256": "1699971685bbe8ce264ed703675195df4fc96c95b333bb8c88cb36f716118de0"
+    },
+    {
+      "bytes": 446,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-EXIT-ATTESTATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-EXIT-ATTESTATION.json",
+      "sha256": "c54c3349b8ca51673caf81064060392aa40b7a6d79983b43466f23edee017d89"
+    },
+    {
+      "bytes": 20344,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compatibility-public-contract.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compatibility-public-contract.json",
+      "sha256": "16d30db9f9e3010e2bf21ba380fc46fe36b381eb1f59908c298b876a533c6639"
+    },
+    {
+      "bytes": 3864,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/inputs/CONFIG-INPUTS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/inputs/CONFIG-INPUTS.json",
+      "sha256": "820977cdd52cfa35586e951106eba15727de2afe6e40b38d5e8efcc0f09f7136"
+    },
+    {
+      "bytes": 23444,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_compat_projection.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_compat_projection.py",
+      "sha256": "30dd98738f76d5bcc85b360d3fe6650f08486a3ea685c74517c644f5d966a923"
+    },
+    {
+      "bytes": 17521,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_projection.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_projection.py",
+      "sha256": "192aa9843f539a1779bfdc74b1bbf248729efa79342aa55385c20442554de729"
+    },
+    {
+      "bytes": 5704,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+      "sha256": "57bc934f013dc3b852140631401bb05bb9bf88c28967283babab3da62c654725"
+    },
+    {
+      "bytes": 5781,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config_compat.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config_compat.py",
+      "sha256": "e61d590d5c0324ee4fa97fc503a2244b9f95ac47d3399855abc01238cb255fe7"
+    }
+  ],
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "findings": [
+    "Two separately approved, one-use public execution chains closed with outer and child exit 0. Public source/approval/review/runner/attempt/result/attestation pins cross-match.",
+    "Both versions examined the same 482-byte input hash and reported equality with the retained private copy. Both reported all 17 required reset keys absent, two unrecognized non-target keys and no candidate file. Original evidence remains unchanged.",
+    "CONFIG-COMPAT only establishes that the exact legacy key jdy.dev-auth.enabled is present. It does not expose or prove its value. The second unknown key remains unidentified.",
+    "No recognized or conflicting entry from the three compatibility keys was reported. This does not justify guessing a new allowlist.",
+    "Endpoint placeholder, driver, Hikari schema, Flyway and profile checks in the finite projection passed their declared source predicates; these do not prove effective Surefire properties, Spring initialization, Maven method success or the first failure cause.",
+    "Binder source review is conditional; absence of a candidate prevents actual Binder admission. This review authorizes no next diagnostic, candidate construction or resource action."
+  ],
+  "firstCauseProven": false,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "phases": [
+    {
+      "attemptPin": {
+        "bytes": 1199,
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-ATTEMPT.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-ATTEMPT.json",
+        "sha256": "1407b37d2f67c9bdcf7802be1dc7516368c5c39803a364c82e9959698405934f"
+      },
+      "candidateEligible": false,
+      "candidateFiles": null,
+      "childExitCode": 0,
+      "closed": true,
+      "elapsedSeconds": 0.04467187495902181,
+      "missingRequiredCount": 17,
+      "oneUseAttemptObserved": true,
+      "outerExitCode": 0,
+      "phase": "CONFIG",
+      "publicResultPin": {
+        "bytes": 2168,
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+        "sha256": "8a5ae729f1696b9583454ef0ef4cb0ca39a9276eb82f8024bdd6a83626f35d91"
+      },
+      "reviewScope": "Public receipts and exact pins only; private stdout/stderr were not opened or rehashed.",
+      "unknownNonTargetKeyCount": 2
+    },
+    {
+      "attemptPin": {
+        "bytes": 1227,
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-ATTEMPT.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-ATTEMPT.json",
+        "sha256": "f523ca84b3d965d5ea7e0620ff17ffa4d1730bf28e8a3a4b47678d57adbd7ca8"
+      },
+      "candidateEligible": false,
+      "candidateFiles": null,
+      "childExitCode": 0,
+      "closed": true,
+      "elapsedSeconds": 0.04675070894882083,
+      "missingRequiredCount": 17,
+      "oneUseAttemptObserved": true,
+      "outerExitCode": 0,
+      "phase": "CONFIG-COMPAT",
+      "publicResultPin": {
+        "bytes": 2319,
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-PROJECTION.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-PROJECTION.json",
+        "sha256": "e68e84117d11d201ef452e3a18556be7a36aa0fc263a11c1e2d8b9aca0479e05"
+      },
+      "reviewScope": "Public receipts and exact pins only; private stdout/stderr were not opened or rehashed.",
+      "unknownNonTargetKeyCount": 2
+    }
+  ],
+  "preservation": {
+    "compatibilityProjectionAndReceiptsPreserved": true,
+    "firstProjectionAndReceiptsPreserved": true,
+    "originalProtectionReportedFiles": 6343,
+    "originalWorktreeEvidenceAdopted": {
+      "bytes": 555,
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ORIGINAL-WORKTREE-PROTECTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "10f5b10c9915658e1462b135efa1e966277e489acc4d87c1f10500a806384ea7"
+    },
+    "originalWorktreeRecheckedByReviewer": false,
+    "privateCapturesReadByReviewer": false,
+    "reportedOriginalHeadAndStatusPreserved": true
+  },
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "reviewedAt": "2026-10-19T06:17:23.003203+00:00",
+  "reviewerExecutedDiagnostics": 0,
+  "reviewerPrivateReads": 0,
+  "reviewerResourceOperations": 0,
+  "schemaVersion": 1,
+  "status": "ACCEPTED_FINITE_DIAGNOSTICS_ONLY",
+  "stoppedWritingAfterAssignedReports": true,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "wholeOrdinalAccepted": false
+}

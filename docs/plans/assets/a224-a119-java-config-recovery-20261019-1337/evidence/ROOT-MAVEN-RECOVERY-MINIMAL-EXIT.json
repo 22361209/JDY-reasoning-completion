@@ -1,0 +1,14 @@
+{
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "label": "MINIMAL",
+  "actualExitCode": 0,
+  "closed": true,
+  "startChunk": "e5fd4b",
+  "completionChunk": "d60428",
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MINIMAL-RESULT.json",
+    "sha256": "5e55223ef06bde252c91857413f01a59791c6419c0e4760f845094e2c4a2e5c0",
+    "bytes": 1600
+  },
+  "wholeOrdinalAccepted": false
+}

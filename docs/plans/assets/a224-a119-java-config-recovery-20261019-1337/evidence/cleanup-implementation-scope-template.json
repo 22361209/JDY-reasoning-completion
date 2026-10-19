@@ -1,0 +1,106 @@
+{
+  "status": "NOT_AUTHORIZED_TEMPLATE_ONLY",
+  "scopeTemplate": {
+    "schemaVersion": 1,
+    "task": "A119_RETAINED_NATIVE_CLEANUP",
+    "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+    "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+    "approved": false,
+    "nativeCleanup": false,
+    "oneUse": true,
+    "maximumCleanupRuns": 1,
+    "journalDirectory": "/private/tmp/a119-cleanup.5cdf3c96cf4f442baae7d9f24db64467/journal",
+    "currentUnknown": null,
+    "newResources": 0,
+    "credentialGenerations": 0,
+    "mavenRuns": 0,
+    "restoreCalls": 0,
+    "resourceIds": [
+      "8d026bba568ecc38c1a5a979335aebbb88c2c672137220f0fad6b41232d7ec4d",
+      "a119-1e70b110ef0647d08584a0a24a46facd-pg",
+      "a119-1e70b110ef0647d08584a0a24a46facd-redis",
+      "b1e21c401f8b0cf37afd7cc9b8d49e9db676dd8b1f8d86b19d09671958e8a38d",
+      "bac6a8f9415089649a7e193c5b5215efa6f0a3dbbff4bbe6acfd4ee852160359"
+    ],
+    "database": {
+      "systemIdentifier": "7698241349532549158",
+      "databaseOid": "16384",
+      "database": "a119_owned",
+      "currentUser": "isolatedrole"
+    },
+    "ports": {
+      "pg": 54273,
+      "redis": 63273
+    },
+    "sourcePins": [],
+    "nativeProvisionPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/actual/native-provision.json",
+      "sha256": "9fb148345b237e8f572f3920e3d067b1a4af3865036e16b82e31893cf545d310",
+      "bytes": 5182
+    },
+    "evidencePins": {
+      "fullResult": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+        "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+        "bytes": 3329
+      },
+      "fullReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT-REVIEW.json",
+        "sha256": "2ecbdeb79ceb1ccbf84c62739dcc5798f504edb69374d7d1e3d5a011a90d9683",
+        "bytes": 19686
+      },
+      "authenticationApproval": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-APPROVAL.json",
+        "sha256": "0e5239538733a8c5638b91dc6e2ffe0f6643d27cc6f4ad847e1a6cb24612f18d",
+        "bytes": 612
+      },
+      "postrunResult": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT.json",
+        "sha256": "f8bc7e9413d154b3ef45fcd3ccadfa76e5d68705996d1c8528490bf73ba5fa48",
+        "bytes": 3003
+      },
+      "postrunReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT-REVIEW.json",
+        "sha256": "ROOT_FILL_AFTER_RESULT_REVIEW",
+        "bytes": null
+      }
+    }
+  },
+  "singleReviewTemplate": {
+    "accepted": false,
+    "openP1": null,
+    "openP2": null,
+    "scopePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-SCOPE.json",
+      "sha256": "ROOT_FILL_AFTER_SCOPE_FREEZE",
+      "bytes": null
+    }
+  },
+  "sourcePinsAtFinalFreezeOnly": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+    "PLAN"
+  ],
+  "rootExecutionEntryAfterSeparateAdmissionOnly": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+    "--execute-root-scope",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-SCOPE.json",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-REVIEW.json"
+  ],
+  "notes": [
+    "Do not execute this wrapper document as a scope; copy scopeTemplate into one ordinary JSON only after root postrun decision. No independent approval layer.",
+    "After implementation/test stop-writing, PLAN gives final sourcePins (controller/tests, originalNative/API,BASELINE/EXTERNAL/NATIVE-TOOLS,guard/bindings/formats/source-manifest,Docker/Python) and nativeProvisionPin.",
+    "fullReview requires fullTargetedTestResultAccepted=true; its whole accepted=false is intentionally allowed.",
+    "postrunReview requires accepted=true,cleanupEligible=true,currentUnknown=false,openP1/P2=0,resultPin exact postrunResult; no COMPLETE_SEED_ONLY requirement.",
+    "Authentication flags come from the exact pinned maven-recovery-APPROVAL. Source binding pins plus live native_guard and original identity SQL/pgcontrol tie the five IDs to current owner.",
+    "One fresh adoption WORK is the exclusive claim; old journals/logs/XML remain untouched. Native.write_new(native-NNNN.json) maps solely to new journal.",
+    "Only root may sign scope approved/nativeCleanup/currentUnknown and one0P1/P2review. Candidate preparation authorizes no cleanup."
+  ]
+}

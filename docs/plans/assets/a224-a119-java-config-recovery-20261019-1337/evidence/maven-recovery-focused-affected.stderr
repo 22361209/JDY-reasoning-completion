@@ -1,0 +1,17 @@
+test_timeout_drains_only_proven_child_and_closes_fds (__main__.ResumeSeams.test_timeout_drains_only_proven_child_and_closes_fds) ... ok
+test_pre_dispatch_refusal_starts_no_child (__main__.ResumeSeams.test_pre_dispatch_refusal_starts_no_child) ... ok
+test_popen_assignment_defers_cancellation_without_child_signal_mask (__main__.ResumeSeams.test_popen_assignment_defers_cancellation_without_child_signal_mask) ... ok
+test_missing_ps_identity_still_terminates_kills_and_waits_direct_child (__main__.ResumeSeams.test_missing_ps_identity_still_terminates_kills_and_waits_direct_child) ... ok
+test_group_failure_still_checks_output_descriptors_and_keeps_lifecycle (__main__.ResumeSeams.test_group_failure_still_checks_output_descriptors_and_keeps_lifecycle) ... ok
+test_run_maven_keeps_started_child_when_closure_is_unknown (__main__.ResumeSeams.test_run_maven_keeps_started_child_when_closure_is_unknown) ... ok
+test_initial_cache_and_full_post_minimal_baseline_are_exact (__main__.ResumeSeams.test_initial_cache_and_full_post_minimal_baseline_are_exact) ... ok
+test_pom_cannot_bypass_fork_guard_or_single_reusable_fork (__main__.ResumeSeams.test_pom_cannot_bypass_fork_guard_or_single_reusable_fork) ... ok
+test_pom_only_finite_override_contract (__main__.ResumeSeams.test_pom_only_finite_override_contract) ... ok
+test_full_gate_precedes_phase_claim_and_dispatch (__main__.ResumeSeams.test_full_gate_precedes_phase_claim_and_dispatch) ... ok
+test_full_release_binds_minimal_and_clean_state_pins (__main__.ResumeSeams.test_full_release_binds_minimal_and_clean_state_pins) ... ok
+test_full_requires_strict_minimal_pass (__main__.ResumeSeams.test_full_requires_strict_minimal_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.021s
+
+OK

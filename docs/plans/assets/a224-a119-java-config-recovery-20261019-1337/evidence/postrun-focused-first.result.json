@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "NEW_POSTRUN_SYNTHETIC_FOCUSED_GROUP",
+  "exitCode": 1,
+  "elapsedSeconds": 0.17,
+  "pythonTests": 4,
+  "nestedNodeTests": 9,
+  "actualDatabaseConnections": 0,
+  "actualJvmRuns": 0,
+  "nativeOperations": 0,
+  "privateReads": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "d1bc39a43ed262ea782e01a17b9611121d5e9483ee8f2b912281206f3d520907"
+}

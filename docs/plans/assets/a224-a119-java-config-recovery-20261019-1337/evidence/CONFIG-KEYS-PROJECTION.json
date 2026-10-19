@@ -1,0 +1,49 @@
+{
+  "businessRuns": 0,
+  "candidateWrites": 0,
+  "databaseConnections": 0,
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "inputBytes": 482,
+  "inputSha256": "eb6a9570539cadbef51cdf2ef53ae81b18840eced500120c63618515859fda4b",
+  "keyIdentityOnly": true,
+  "nativeResourceOperations": 0,
+  "privateInputWrites": 0,
+  "privateRawContentExported": false,
+  "projection": {
+    "actualSurefireEffectivePropertiesProven": false,
+    "ambiguousCanonicalKeyIds": [],
+    "authenticationStateProven": false,
+    "candidateEligibilityProven": false,
+    "catalogIdentifiedUnknownKeyCount": 2,
+    "dynamicKeyNamesExported": false,
+    "dynamicSuffixesExported": false,
+    "identificationStatus": "COMPLETE",
+    "identifiedUnknownKeys": [
+      {
+        "aliasUsed": false,
+        "canonicalId": "jdy.dev-auth.enabled",
+        "kind": "LEGACY",
+        "occurrences": 1
+      },
+      {
+        "aliasUsed": false,
+        "canonicalId": "spring.application.name",
+        "kind": "PROPERTY",
+        "occurrences": 1
+      }
+    ],
+    "identityComplete": true,
+    "legacyDevAuthState": "EXACT_FALSE",
+    "mapEntriesOnlyParentShapeIdentified": true,
+    "normalizedDuplicateCanonicalKeyIds": [],
+    "observedUnknownNonTargetKeyCount": 2,
+    "originalFirstCauseProven": false,
+    "rawValuesExported": false,
+    "remainingUnknownCount": 0,
+    "wholeOrdinalAccepted": false
+  },
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "PROJECTED",
+  "templateMatchesRetainedPrivateCopy": true,
+  "wholeOrdinalAccepted": false
+}

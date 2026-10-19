@@ -1,0 +1,21 @@
+{
+  "status": "CLEANUP_VERIFIED",
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "receipt": {
+    "exactOwnerVerified": true,
+    "resourcesRemaining": 0,
+    "privateCredentialsRemoved": true,
+    "preexistingResourcesPreserved": true,
+    "portsClosed": true
+  },
+  "adoptionEvidence": "ADOPTION_TIME_NOT_CREATION",
+  "historicalEvidencePreserved": true,
+  "identityQueries": 2,
+  "pgControlCommands": 2,
+  "newResources": 0,
+  "credentialGenerations": 0,
+  "mavenRuns": 0,
+  "restoreCalls": 0,
+  "privateRawContentExported": false
+}

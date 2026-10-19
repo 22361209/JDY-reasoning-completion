@@ -1,0 +1,35 @@
+✔ CODEX_READY requires both explicit UI grants and refuses old human readiness (2.742709ms)
+✔ rendered reset configuration has all17 conservative keys and keeps security guards (9.842083ms)
+✔ normal login uses visible password control then native submit and closes every fake handle (0.895833ms)
+✔ three original VOID types bind their bill and use the native confirmation controls (0.7035ms)
+▶ wrong actor/origin/tenant/remember refuse before reading or submitting a secret
+  ✔ actor (0.198167ms)
+  ✔ origin (0.108666ms)
+  ✔ tenant (0.089125ms)
+  ✔ remember (0.086333ms)
+✔ wrong actor/origin/tenant/remember refuse before reading or submitting a secret (0.757833ms)
+▶ tenant or remember drift after fill never reaches native submit
+  ✔ tenant (0.227958ms)
+  ✔ remember (0.196334ms)
+✔ tenant or remember drift after fill never reaches native submit (0.540166ms)
+✔ VOID wrong bill is refused before private read; bill drift after fill is not submitted (0.305375ms)
+▶ symlink/mode/metadata drift rejects the synthetic credential file without a submit
+  ✔ symlink (3.615042ms)
+  ✔ mode (0.2445ms)
+  ✔ metadata (0.218292ms)
+✔ symlink/mode/metadata drift rejects the synthetic credential file without a submit (4.210042ms)
+▶ synthetic secret in fill, close or retention errors is replaced by one fixed code
+  ✔ fill (0.153875ms)
+  ✔ close (0.16025ms)
+  ✔ retain (0.109125ms)
+✔ synthetic secret in fill, close or retention errors is replaced by one fixed code (0.528875ms)
+✔ 26 login and3 VOID budgets reject the next attempt before another credential read (2.243666ms)
+✔ session layer arms response before operator click, finishes body then verifies session; password API stays refused (1.367834ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.268416

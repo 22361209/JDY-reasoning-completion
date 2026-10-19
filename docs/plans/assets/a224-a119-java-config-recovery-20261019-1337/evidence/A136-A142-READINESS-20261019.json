@@ -1,0 +1,887 @@
+{
+  "schemaVersion": 1,
+  "preparedAt": "2026-10-19T07:24:53.248639+00:00",
+  "kind": "READ_ONLY_A136_112_AND_A142_BUSINESS_121_READINESS",
+  "scope": {
+    "repositoryReadOnly": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+    "originalWorktreeReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "onlyWritableOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/A136-A142-READINESS-20261019.json",
+    "activePackage": "A119 Java configuration recovery remains root-owned",
+    "a224AcceptedAtDelegation": "6/14",
+    "effects": {
+      "repositoryWrites": 0,
+      "tests": 0,
+      "scriptImportsOrExecution": 0,
+      "nativeResourceCommands": 0,
+      "databaseQueries": 0,
+      "redisRequests": 0,
+      "businessHttpRequests": 0,
+      "browserActions": 0,
+      "privateConfigurationReads": 0,
+      "privateCredentialReads": 0,
+      "rawLogsOrPomOrXmlReads": 0,
+      "credentialsCreated": 0,
+      "permissionMutations": 0,
+      "claimsCreated": 0,
+      "commits": 0,
+      "full": 0,
+      "onlyThisEvidenceWrite": 1
+    },
+    "limits": [
+      "No runtime activation or readiness token is created.",
+      "No business or assertion is changed; historical/current source observations remain distinct.",
+      "Resource, port and actor conflicts are source-derived only; no live vacancy or identity claim."
+    ]
+  },
+  "decision": {
+    "A136": "BLOCKED",
+    "A142Business": "CONDITIONAL",
+    "actualRunReady": false,
+    "wholeOrdinalAccepted": false,
+    "suggestedSequence": "After root finishes the current A119 common startup diagnosis, A142 business has the more complete bounded leaf. A136 needs an explicit original-assertion reconciliation and phase closure wiring before a whole-ordinal run. This is a preparation recommendation, not activation."
+  },
+  "A136": {
+    "ordinal": 112,
+    "status": "BLOCKED",
+    "actualRunReady": false,
+    "wholeOrdinalAccepted": false,
+    "priorReadinessLocatedAt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a136-minimal-start.json",
+    "requested0945Vs1014Correction": "The requested 1014 evidence path does not exist. The identical basename was found at 0945 by filename-only lookup under the specified task parent.",
+    "entry": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "sha256": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+      "bytes": 9899
+    },
+    "receiver": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-current-batch.mjs",
+      "sha256": "42cd6fece3cca0b576f562480c66c04c6fbd26e41a1c8dcdda68b120907e08ad",
+      "bytes": 18716
+    },
+    "originalReference": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a136-operation-log-actor-regression.mjs",
+      "sha256": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582",
+      "bytes": 96429
+    },
+    "currentRealChain": "runAssembledCandidate -> initialize/provisionAssemblyActors/bootstrap -> createA136ManualProvider -> createA136NativeAdapter.run(originalClauses:true) -> runA136CurrentBatch -> phase close/drain/exact stop -> full-row fixture/backup CAS -> outer cleanup",
+    "notPlaceholder": true,
+    "sourcePins": {
+      "count": 31,
+      "allMatch": true,
+      "observations": [
+        {
+          "id": "priorReadiness",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/evidence/next-a105-a136-auth-readiness.json",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "assembledEntry",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "initializer",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136Proposal",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/proposals/A136.json",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136Provider",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-manual-provider.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136Adapter",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-native-adapter.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136Batch",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-current-batch.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136Cases",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-current-cases.json",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136Original",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-original-clauses.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136NativeHttp",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-native-http.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136FullCas",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-full-cas.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a136Phases",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/a136-fixed-proxy-phases.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "originalForm",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/manual-original-form.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "manualRuntime",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/manual-browser-runtime.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "privateScannerSource",
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-private-password-scan.py",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "currentOriginalA136",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a136-operation-log-actor-regression.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "currentStockCount",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "currentProductCapability",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "inventoryDefaultMigrationSource",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V56__product_material_facets.sql",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105Builder",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/native-build-plan.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105Initializer",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-initializer.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105Control",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-control.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105Runtime",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/local-runtime.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105SubstrateReady",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/assembly-substrate-ready.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105Driver",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105Operator",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-operator.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105AgentUiHelper",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/agent-ui-login.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105BrowserRuntime",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105OriginalForm",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-original-form.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105Fixture",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/a105-owned-fixture.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "id": "a105PgProof",
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-pg-credential-proof.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        }
+      ]
+    },
+    "alreadyPresentAndReusable": [
+      {
+        "component": "Bootstrap lifecycle",
+        "source": "future-initializer.mjs:87-101",
+        "fact": "Normal ADMIN browser login, exact owned tenant creation, explicit logout, context close and native fence drain exist. It is inaccurate to call bootstrap entirely missing. The current bootstrap does not independently assert the original CREATE_USER audit assertions."
+      },
+      {
+        "component": "Current actor/tenant business",
+        "source": "a136-current-batch.mjs:104-123",
+        "fact": "Two schema stock-count audit/reverse, immutable renamed actor snapshots, business WRITE_DENIED, SYSTEM retry, backend-restart persistence, role/scope list+CSV18-field parity, detail404/401/403, tenant backup/restore and fixed-secret-marker scans are wired."
+      },
+      {
+        "component": "Seven original technical clauses",
+        "source": "a136-original-clauses.mjs:6-54",
+        "fact": "Wrong login401/anonymous log; same password400 plus private unchanged row; two login display snapshots; own password200 plus generation+1; denied reset403 exact log; private three-value scanner; anonymous list/CSV/operator labels are already connected when originalClauses=true."
+      },
+      {
+        "component": "Two-schema owned fixtures and precision cleanup",
+        "source": "a136-native-adapter.mjs:47-65; a136-full-cas.mjs",
+        "fact": "Actor/account pins, public+created tenant fixtures, exact restore receipt/postimage, backup metadata/content/dependency guards, final raw-row locks/CAS and exact per-ID zero checks exist. Do not replace these with A105 public-only/105-table recovery."
+      },
+      {
+        "component": "Phase failure retention",
+        "source": "a136-current-batch.mjs:119-123; a136-manual-provider.mjs:26-31",
+        "fact": "Ordinary requests track pending/sticky uncertainty; failure retains data and independently attempts client/drain/backend abort. Auth/form/bootstrap operations still need to join this ledger."
+      }
+    ],
+    "minimumPreparationDifferences": [
+      {
+        "id": "A136-STARTUP-CONFIG",
+        "required": "Apply the current validated reset binding contract in all bootstrap/actor-write/restart-read phases. Current renderer has only5 password-reset properties;12 are absent. Keep owned bridge PG/Redis DNS, profiles/local, dev-auth/open-api false, exact request fence and inventory-adjustment request budget0. Use root current configuration conclusion, not private config copying.",
+        "evidence": "future-initializer.mjs:37, phases:17"
+      },
+      {
+        "id": "A136-OPERATOR-AND-CREDENTIAL-STATE",
+        "required": "Version an A136-specific normal-UI operator hook for10 successful login attempts and4 original sensitive forms. Bind phase/actor/account/userId/generation/credential version plus one-use attempt and live document before any private read/click. Warehouse switches to the new private slot only after exact own-change200+SQL generation old+1; unknown stops, never guesses/retries. Reuse A105 safe reader/native-control pattern but not its one-actor/four-lane hardcoded grant.",
+        "evidence": "a136-manual-provider.mjs:14-25; prior readiness identityAndNonce/minimalReuseSeams"
+      },
+      {
+        "id": "A136-CLOSE7",
+        "required": "Add exactly7 terminal normal logouts before context closure: actor-write warehouse/tenant-user/admin3, restart-read warehouse/finance/admin/tenant-admin4. Existing bootstrap1 and pre-rename warehouse1 yield9 normal logouts total; changed-password invalidated1 and anonymous401 context1 close separately. Use completed200+anonymous-session proof and singleflight sticky unknown.",
+        "evidence": "a136-manual-provider.mjs:24,27; prior readiness normalCloseSequence"
+      },
+      {
+        "id": "A136-AUTH-UNCERTAINTY",
+        "required": "Publish login/form/renew/logout/bootstrap sent/pending/unknown into provider.observeRequests and adapter destructive-cleanup gate before client close/drain/CAS. The ordinary requestOwned uncertainty map cannot see these operations today. Independent safe shutdown must remain possible after abort.",
+        "evidence": "a136-manual-provider.mjs:14-31; a136-native-adapter.mjs:59"
+      },
+      {
+        "id": "A136-ORIGINAL-COVERAGE-MAP",
+        "required": "Make a concrete source/evidence map for original assertions that9 current+7 clauses do not execute, especially managed-user CREATE_USER actor/before/after audit, complete1005 historical pagination/CSV, legacy source-preservation/V96/V97 assertions and original before/after state provenance. Preserve valid historical evidence and no historical migration rerun. Current source explicitly reports originalScriptPass=false,fullPass=false,originalCoverageComplete=false; do not flip these booleans from receipt counts.",
+        "evidence": "original136:1516-1564,1192-1298,218-361; batch:92,123; reconciliation ordinal112"
+      },
+      {
+        "id": "A136-LATE-SCAN-AND-AUDIT-CAS",
+        "required": "Retain the existing private3-value scan but ensure the final relevant audit snapshot includes terminal logout/bootstrap/cleanup records before first deletion. Current finalScan is invoked inside last case before phase client closure. Capture exact owned logout rows under the same CAS ownership without weakening original LOGIN/logdedup counts.",
+        "evidence": "a136-current-batch.mjs:120; a136-original-clauses.mjs:51; a136-native-adapter.mjs:34,59"
+      },
+      {
+        "id": "A136-FRESH-PLAN",
+        "required": "Fresh runId/private roots/claim/ports/operator facts and final source closure/review. Old c136 proposal is a static non-approved planning input. Resolve current fixture metadata/inventory capability/default/zero baseline without adopting seed rows. No resource mutation is authorized by this readiness file.",
+        "evidence": "prior readiness fixtureAndSchemaReview/pendingBeforeAnyActivation"
+      }
+    ],
+    "originalAssertionsAndRecovery": {
+      "currentNineCaseIds": "The existing current batch sets originalScriptPass:false, fullPass:false and originalCoverageComplete:false even when nine current cases and seven original technical receipts succeed. Root must reconcile original/current scope before ordinal acceptance; do not relabel counts as original PASS.",
+      "caseIds": [
+        {
+          "id": "actor-write",
+          "caseIds": [
+            "A136-CURRENT-USER-AUDIT-REVERSE",
+            "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+            "A136-CURRENT-WRITE-DENIED-ONCE",
+            "A136-CURRENT-SYSTEM-RETRY"
+          ]
+        },
+        {
+          "id": "restart-read",
+          "caseIds": [
+            "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+            "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+            "A136-CURRENT-DETAIL-SCOPE-404",
+            "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+            "A136-CURRENT-NO-SECRET-MARKERS"
+          ]
+        }
+      ],
+      "sevenOriginalClauseIds": [
+        "wrong-login-api-401-anonymous-log",
+        "same-password-400-private-row-unchanged-and-failed-log",
+        "login-rename-two-user-snapshots",
+        "own-change-200-user-log-and-no-password-leak",
+        "denied-reset-403-exact-security-log",
+        "known-three-password-scan",
+        "anonymous-list-csv-and-operator-labels"
+      ],
+      "historicalEvidenceActuallyExists": {
+        "record": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-applicability-20261011-01/evidence/APPLICABILITY-172.json",
+        "reconciliation": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/reconciliation/ACTUAL-EVIDENCE-MAP.json",
+        "originalEntryMatchesHistorical": true,
+        "historicalChildOk": true,
+        "historicalParentOverallOk": false,
+        "currentPartialActualRunsRecorded": 0,
+        "limit": "These public metadata records retain a prior child PASS; invocation raw attachment was not independently read now. They do not prove current auth/runner or permit expanding retained coverage. It is incorrect to state all historical original assertions are missing."
+      },
+      "mustPreserve": [
+        "Exact USER/SYSTEM/ANONYMOUS identity/snapshot and account provenance, before/after audit states and logdedup.",
+        "Two owned schemas and distinct actors; no ADMIN substitution for warehouse403 or tenant denial.",
+        "Original four sensitive form HTTP statuses401/400/200/403, no direct password HTTP/session export/import.",
+        "List/CSV18-field parity, historical1005 deterministic1000+5 pagination and complete CSV assertion as mapped to retained/current evidence; one-row parity is not equivalent.",
+        "Native backup+restore and intentional missing404 retain prior backup/restore logs and source identity.",
+        "Private comparison of old/new warehouse and tenant-user values plus fixed marker absence; no password/hash/log content to model.",
+        "Drain/known outcomes and exact stopped backend precede full-row fixture deletion. Backup schema has no external dependents, content/metadata CAS, exact row zeroes and actor display restore preserve foreign changes.",
+        "Failure/unknown/SQL or auth uncertainty retains owned data and evidence; safe clients/fence/backend/proxy close is independently attempted. No automatic retry or broad cleanup."
+      ],
+      "wholeAcceptanceGate": "Reconciled original/current assertions + actual per-phase business/auth evidence + normal/invalidated/anonymous close receipts + private late scan + full-row/backup cleanup + outer exact substrate closure, with root independent acceptance.9+7 alone is insufficient."
+    },
+    "plannedBudgets": {
+      "basis": "Static expected path; no observed executions in this preparation.",
+      "successfulNormalUiLogins": 10,
+      "intentionallyFailedLogin401": 1,
+      "sensitiveOriginalForms": 4,
+      "totalPasswordBearingSubmissionAttemptsExpected": 14,
+      "browserLifetimes": 3,
+      "browserPeak": 1,
+      "contextsTotal": 11,
+      "contextPeak": 4,
+      "phaseContexts": {
+        "bootstrap": 1,
+        "actorWrite": 6,
+        "restartRead": 4
+      },
+      "backendLifetimes": 3,
+      "backendPeak": 1,
+      "pg": 1,
+      "redis": 1,
+      "volumes": 2,
+      "ownedBridgeNetworks": 1,
+      "frontendProxy": 1,
+      "fixtureUsers": 5,
+      "migrationSeedUsers": 3,
+      "ownedAdditionalAccountSets": 1,
+      "successfulOwnedTenantBackupRestore": 1,
+      "missingBackupRestore404": 1,
+      "normalLogoutEligible": 9,
+      "existingExplicitLogoutSites": 2,
+      "missingTerminalNormalLogouts": 7,
+      "invalidatedWarehouseSessionClosures": 1,
+      "anonymousFailedLoginContextClosures": 1,
+      "inventoryAdjustmentRequests": 0,
+      "fullRuns": 0,
+      "automaticReruns": 0,
+      "countingNote": "The wrong-login401 is one of four original sensitive forms and adds the eleventh anonymous context; do not double-count it as a twelfth context."
+    },
+    "conflicts": {
+      "oldPorts": {
+        "pg": 54277,
+        "redis": 63277,
+        "backend": 18277,
+        "frontend": 15277
+      },
+      "candidateOnlyPorts": {
+        "pg": 54274,
+        "redis": 63274,
+        "backend": 18274,
+        "frontend": 15274
+      },
+      "livePortsVerified": false,
+      "knownRetainedSourceConflict": "Old PG54277/Redis63277 belong to retained A119 f145 according to earlier parent evidence; preserve them. Current retained A119 Java public plan also uses PG54273/Redis63273. No live inventory was read here.",
+      "sharedMutation": "Serialize DB/actor/permission/tenant/fence operations with root; never borrow retained A119 identities or cleanup authority.",
+      "browser": "3 browser lifetimes/peak1,11 contexts/peak4; phases close before next backend; role alone cannot distinguish ADMIN/tenant ADMIN or warehouse/tenant user.",
+      "backend": "3 starts sequential,peak1; exact fixed-proxy/API/login DOM origins must follow fresh four-port allocation."
+    }
+  },
+  "A142Business": {
+    "ordinal": 121,
+    "status": "CONDITIONAL",
+    "actualRunReady": false,
+    "wholeOrdinalAccepted": false,
+    "migrationOrdinal": 122,
+    "migrationIsSeparate": "A142 migration r2 accepted does not accept sales-return business121; do not use a14210181550 migration proposal for this leaf.",
+    "entry": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/run-approved-document.mjs",
+      "sha256": "6431fb22036261e5eef50e530daa42afd7d1fe0d3d243949cbf54727eca7cb11",
+      "bytes": 4357
+    },
+    "receiver": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "d7835998f26892fe5143b055a918d3db533d00cde054ffdc475fafb523f1b3b4",
+      "bytes": 144300
+    },
+    "notPlaceholder": true,
+    "realChain": "runApprovedDocument -> initializeApprovedDocument -> runDocumentPlan -> createDocumentNativeDriver.run -> evaluateDocumentLeaf(evaluate:true) -> candidate run()20 coverage -> business recovery/logout/drain/CAS -> assertDocumentCleanup -> exact native cleanup",
+    "oldProposal": {
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/evidence/admin-reuse-final-20261018/A142-PROPOSAL.json",
+        "sha256": "6b82108c34ab129e190c03a5b2635872357528f473b149a2a51b46a2e4d9e3b4",
+        "bytes": 1360542
+      },
+      "runId": "4bf02110c759eaf8cd8b512f387eafd5",
+      "approvedDriver": false,
+      "admissionApproved": false,
+      "actualRuns": 0,
+      "inputPinCount": 1489,
+      "publicToolPinsChecked": 17,
+      "allCheckedToolsMatch": true,
+      "toolPins": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/build-document-proposals.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/document-manual-sessions.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/document-native-driver.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/document-owned-actors.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/document-proposal.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/initialize-document-run.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/local-runtime.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/offline-preflight.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/prepare-document-inputs.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/run-approved-document.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/scripts/run-document-native.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-financial-restore.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-session-close.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/evidence/admin-reuse-final-20261018/BROWSER-PINS.json",
+          "exists": true,
+          "realpathMatches": true,
+          "sha256Matches": true
+        }
+      ],
+      "runDirectoryExists": false,
+      "claimDirectoryExists": false,
+      "confirmedStalePins": [
+        "docs/09-交接清单.md",
+        "docs/12-当前批次验收清单.md"
+      ],
+      "unchangedCheckedAuthorityPins": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "config/effective-feature-scope.json",
+        "config/feature-delivery-status.json",
+        "config/regression-manifest.json",
+        "scripts/a142-sales-return-regression.mjs"
+      ],
+      "externalArtifactClosureRehashedNow": false,
+      "conclusion": "The old proposal cannot be used verbatim: current handoff/task pins already drift. Tool17 match does not make all1489 inputs current. Build a new explicit revision after minimal changes, without copying approval/ready/claim."
+    },
+    "alreadyValidatedReusableComponents": [
+      {
+        "component": "ADMIN reuse",
+        "basis": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-admin-reuse-20261018/RESULT.md",
+        "fact": "A14231 new directed offline contracts plus11 session contracts are recorded, normal static logins11->10. Reuse keeps same opaque handle, validates actual public session identity, tenant four fields and complete permission set; drift requires handoff, not silent relogin."
+      },
+      {
+        "component": "Normal session close and unknown retention",
+        "basis": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-document-adapters-20261018/RESULT.md",
+        "fact": "A14211 different offline session/cleanup contracts and root entry link/VM guards are recorded. Leaf sessionClosureProven prevents destructive cleanup after unknown logout. It is not true that all cleanup recovery writes occur after final logout; the existing recovery phase precedes final logout."
+      },
+      {
+        "component": "Full financial/stock restore",
+        "basis": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/b7/evidence/A142-RESTORE-RESULT.json",
+        "fact": "9 offline restore cases cover positive,5 finance table CAS, stock row/txn CAS and missing receipt negative. Both pre-fixture finance baselines in that harness are empty; real nonempty pre-existing rows and PostgreSQL locks remain unexercised."
+      },
+      {
+        "component": "Original20 coverage live leaf",
+        "basis": "candidate/scripts/a142-sales-return-regression.mjs:2544-2611",
+        "fact": "All20 coverage flags, actual concurrency/browser stages and cleanup execute through VM SourceTextModule. Existing link-only/synthetic checks are reusable tooling evidence, not execution of original business body."
+      }
+    ],
+    "minimumPreparationDifferences": [
+      {
+        "id": "A142-STARTUP-CONFIG",
+        "required": "Add only missing redis-connect-timeout/read-timeout bindings from root current validated contract and confirm all other required defaults using public source/schema. Renderer currently5 base+10 limits=15 reset items; do not claim17. Preserve sourceFingerprint, fence control and test-adjustment capability for original A142 only.",
+        "source": "scripts/document-proposal.mjs:26-29"
+      },
+      {
+        "id": "A142-NORMAL-UI-OPERATOR",
+        "required": "The current provider intentionally waits HUMAN_LOGIN_REQUIRED/HUMAN_VOID_REQUIRED and never types passwords; proposal requires userProvided READY and automaticPasswordLogin=false. Concretize existing user Codex normal-UI authorization with an A142 actor/account/attempt-bound private reader and native login/VOID controls, no false human receipt or token import. Retain observer-before-click, expected path/status and unknown retention.10 normal logins+1 positive VOID are required on the static successful path.",
+        "source": "scripts/document-manual-sessions.mjs:60-71,83-88; document-proposal.mjs:20-23"
+      },
+      {
+        "id": "A142-NONEMPTY-FINANCE",
+        "required": "Preserve original cross-run/nonempty five-table finance baseline invariant. Existing leaf captures full raw PostgreSQL baseline, but offline proof explicitly had empty pre-fixture baselines and a fresh seed database is not proof of nonempty historical-row preservation. Reuse an already approved exact fixture/baseline if available; otherwise root must prepare a bounded owned baseline in the new package, with full recovery, before claiming this required invariant. Do not change original assertions or invent a PASS from empty equality.",
+        "source": "candidate leaf:797-798,2280; b7 RESULT A142.limits"
+      },
+      {
+        "id": "A142-FRESH-FROZEN-REVISION",
+        "required": "After minimal diffs, regenerate one A142-only proposal with new revision/run roots and complete pins, current task docs and explicit operator/budgets; prove ports and resource names free immediately before one claim. Use --experimental-vm-modules before initialization. No old approval/READY transfer. Preserve accepted JAR SHA daa37ae… and447 production/375frontend/128sanitized-migration source contract; sanitized migration is not formal migration-equivalence.",
+        "source": "build-document-proposals.mjs; initialize-document-run.mjs; run-document-native.mjs"
+      },
+      {
+        "id": "A142-MINIMAL-VALIDATION",
+        "required": "One targeted verification of only new reset fields/operator-hook/unknown propagation and affected admission pins. Reuse accepted ADMIN/session/CAS/link contracts whose source remains unchanged; do not rerun old broad77/94 suites or migration r2, add a per-package bundle, or execute full. Real business121 remains one serial acceptance after root activation.",
+        "source": "root delegated scope"
+      }
+    ],
+    "original20CoverageGroups": [
+      {
+        "id": "permissions",
+        "lines": "1024-1052",
+        "retain": "anonymous/low403 negatives, ADMIN/WAREHOUSE sales.out.audit positive, unknown list404"
+      },
+      {
+        "id": "draftCasNarrowCopy",
+        "lines": "1055-1125",
+        "retain": "draft version/CAS, narrow copied source fields, no forged source pricing/provenance"
+      },
+      {
+        "id": "validationGuards",
+        "lines": "1128-1166",
+        "retain": "original invalid inputs/source constraints and exact no-side-effect rejection"
+      },
+      {
+        "id": "zeroAmountRollback",
+        "lines": "1169-1192",
+        "retain": "zero amount audit rejection rolls back complete stock/finance/state"
+      },
+      {
+        "id": "saveVsSourceConcurrency",
+        "lines": "1195-1297",
+        "retain": "real save vs source audit/reverse concurrency and no invalid committed split state"
+      },
+      {
+        "id": "cnyUnreceived",
+        "lines": "1300-1322",
+        "retain": "draft0 effects; audit+0.5onhand/available,0reserved; full AR offset,no fake receipt; repeat audit idempotent/logdedup"
+      },
+      {
+        "id": "usdFullyReceived",
+        "lines": "1325-1350",
+        "retain": "real full USD receipt, native currency, full pending refund/zero AR offset, receipt reverse409 until return reverse"
+      },
+      {
+        "id": "partiallyReceived",
+        "lines": "1353-1382",
+        "retain": "exact AR offset+pending amount split, received_amount unchanged, returned1.5/remaining0.5 source selector"
+      },
+      {
+        "id": "concurrentReturnAudit",
+        "lines": "1385-1415",
+        "retain": "exact[200,409],loser intact draft,one stock/AR posting"
+      },
+      {
+        "id": "arLockConcurrency",
+        "lines": "1418-1451",
+        "retain": "concurrent receipt/return audit both200,shared AR lock latest balance invariant and reverse guard"
+      },
+      {
+        "id": "lifo",
+        "lines": "1454-1470",
+        "retain": "older return reverse409 with both AUDITED until latest reversed"
+      },
+      {
+        "id": "redSourceConflict",
+        "lines": "1473-1496",
+        "retain": "nonVOID red source/return mutual exclusion and source reverse/red409"
+      },
+      {
+        "id": "inventoryAndRefundGuards",
+        "lines": "1499-1556",
+        "retain": "isolated warehouse inventory insufficient409,consumed refund409,no state loss,exact temporary restore"
+      },
+      {
+        "id": "void",
+        "lines": "1559-1570",
+        "retain": "normal WAREHOUSE positive VOID password form200,complete header version+1,exact before/after audit and zero unrelated finance/stock/line effects"
+      },
+      {
+        "id": "tenantIsolation",
+        "lines": "1613-1647",
+        "retain": "same-number public/replay different customer/currency/quantity with exact isolation"
+      },
+      {
+        "id": "outputPermissions",
+        "lines": "1650-1718",
+        "retain": "original list/export/output permission negatives and positives"
+      },
+      {
+        "id": "listsSelectorsOutput",
+        "lines": "1650-1719",
+        "retain": "original current list/source selector and export/print output content"
+      },
+      {
+        "id": "browser",
+        "lines": "1734-1873",
+        "retain": "real create/edit/source-entry and list actions with1366x768 and1920x1080 PNGs; no synthetic replacement"
+      },
+      {
+        "id": "reverseRestoration",
+        "lines": "1876-1885",
+        "retain": "main reverse exact-0.5onhand/available,0reserved and complete pre-return AR equality"
+      },
+      {
+        "id": "operationLogs",
+        "lines": "1888-1922",
+        "retain": "CREATE_DRAFT/UPDATE_DRAFT/AUDIT/REVERSE/DELETE/VOID USER/account provenance,full summary,all failures reasoned and no raw receipt secret"
+      }
+    ],
+    "recoveryRequirements": [
+      "Durable business-recovery evidence exists before first deletion; pending HTTP/browser writes settled and uncertainty sticky.",
+      "Existing closeBrowserClients proves native normal logout before closing tracked context/browser; recoverFailureSafeState may perform required API lifecycle recovery and ADMIN reuse/new replay login before final logout. Preserve this actual order.",
+      "Final logoutSessions has no bound handles, server anonymous proof; owned-account drain has closed clients/no pending writes. Unknown logout blocks new work and destructive deletion without retry.",
+      "Restore exact shared CP-001/CK-001 balance plus owned postings under row lock: foreign balance fields unchanged, version delta equals owned posting count; restore complete original row, exact owned transaction zero; recheck the same restored row before later deletion.",
+      "Restore all5 financial raw baseline tables(public+replay) with full current-row/table locks and ownership graph CAS. Do not parse/reserialize numeric/bigint baselines; no unrelated row deletion.",
+      "Original returns, receipts, order/notice/sales-out/red direct graphs and exact actor logs/locks all clear; no cleanup based merely on username prefix where full ownership guards apply.",
+      "Identity stable-row/role/grant/session CAS; no live DB session or scope; custom role has exactly the original sales.order.audit grant and no foreign references; owned tenant/schema deletes only after businessRestored.",
+      "Residue evidence(public/replay business,stock,users,roles,account-sets/order/notice)zero; complete nonempty finance baseline unchanged; exact native container/volume/network/private cleanup and baseline inventory retained.",
+      "Failure/unknown keeps original evidence/substrate; neither success leaf output nor inventory equality alone is whole acceptance."
+    ],
+    "budget": {
+      "users": 5,
+      "createdUsers": 5,
+      "seedUsers": 3,
+      "peakTotalUsers": 8,
+      "roleLinks": 5,
+      "customRoles": 1,
+      "ownedTenants": 1,
+      "pgContainers": 1,
+      "redisContainers": 1,
+      "backendContainers": 1,
+      "backendPeak": 1,
+      "volumes": 2,
+      "networks": 1,
+      "frontendProxy": 1,
+      "peakBrowsers": 1,
+      "maxBrowserStarts": 2,
+      "peakBrowserContexts": 6,
+      "stockAdjustmentApiEnabled": true,
+      "adjustmentRequests": "original-A142-only",
+      "fullRuns": 0,
+      "automaticRetries": 0,
+      "imagePulls": 0,
+      "formalWrites": 0,
+      "staticSuccessfulNormalLogins": 10,
+      "positiveVoidPasswordForms": 1,
+      "databaseCredentials": 1,
+      "initialApplicationCredentials": 5,
+      "totalPasswordBearingFormsOnStaticSuccess": 11,
+      "A142MigrationReruns": 0
+    },
+    "conflicts": {
+      "plannedPorts": {
+        "backend": 18442,
+        "frontend": 15442,
+        "pg": 54442,
+        "redis": 63442
+      },
+      "liveVacancyProven": false,
+      "A220PortsAreDistinctBySourceOnly": {
+        "backend": 18420,
+        "frontend": 15420,
+        "pg": 54420,
+        "redis": 63420
+      },
+      "migrationPortsSeparate": {
+        "backend": 18280,
+        "frontend": 15280,
+        "pg": 54280,
+        "redis": 63280
+      },
+      "sharedStateRule": "Real DB/actor/permission/tenant/fence changes serialize with root; low role gets only sales.order.audit. Never expand seeded shared permissions or touch retained A119 resources.",
+      "browser": "2 lifetimes/peak1,context peak6;10 static logins include necessary UI/API transitions; only approved ADMIN same-handle reuse. No shared token/session between A142/A136/A220.",
+      "portAndDb": "Fresh exact owner network/loopback publications and original BLD-TEST/public+one owned tenant; no current migration claim/DB identity reuse."
+    }
+  },
+  "commonGateBeforeAnyActualRun": [
+    "Root finishes one active package before activation of either readiness target.",
+    "Freeze one bounded task package, budgets/stop/non-goals/current operator facts and exact writer ownership.",
+    "Use root confirmed configuration contract and current accepted artifact provenance; no private bytes or raw logs copied into public evidence.",
+    "One fresh source freeze/admission/review with no already-consumed claim and live source/resource/port identity checks.",
+    "Run real sharedDB/permissions serially. Read-only source preparation can remain parallel.",
+    "Only changed minimal verification; no historical/full rerun and no new large generic tool suite.",
+    "Report business acceptance and cleanup evidence, not tooling test count as A224 progress."
+  ],
+  "sourceEvidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a136-minimal-start.json",
+      "sha256": "18b60c1d4a8b79e24099bc2c19df100016f3a5d1b346f13c1dab9fc23aa189d0",
+      "bytes": 38988
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/evidence/admin-reuse-final-20261018/A142-PROPOSAL.json",
+      "sha256": "6b82108c34ab129e190c03a5b2635872357528f473b149a2a51b46a2e4d9e3b4",
+      "bytes": 1360542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-document-adapters-20261018/RESULT.md",
+      "sha256": "7b806b8799302dfc5a0c2e873810bd80e46fa07d300458ef905e65d4fa9d0d6e",
+      "bytes": 4924
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-admin-reuse-20261018/RESULT.md",
+      "sha256": "a1f3e9977e79fc3d4c4d02210e45faa856087236d03aa611016165b08f127444",
+      "bytes": 4547
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/b7/evidence/A142-RESTORE-RESULT.json",
+      "sha256": "fa398e5fa0531f8681696f5f2fa0fd9acf04e8ee7b434c0b7a111b054412adb7",
+      "bytes": 2593
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/b7/evidence/RESULT.json",
+      "sha256": "879ce242d62e950f3c0c77b7a6bbb4390f353807c3e5f678ca83cf6ce5bac03f",
+      "bytes": 10286
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/reconciliation/ACTUAL-EVIDENCE-MAP.json",
+      "sha256": "5a97b75a3da96c769f2b7611fdc7d39a251d7fd2cf5fad3511fda92fa78d0293",
+      "bytes": 72212
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-applicability-20261011-01/evidence/APPLICABILITY-172.json",
+      "sha256": "64201e732d41103c5815b6e4acb9e7cbbc0eac4426f84e83b1c8a64653af042e",
+      "bytes": 853362
+    }
+  ],
+  "stopState": "This public readiness output is complete. No implementation, test, real request or next activation is performed. Stop writing and return to root."
+}

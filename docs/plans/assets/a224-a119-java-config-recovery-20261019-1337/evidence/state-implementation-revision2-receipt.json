@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "revision": 2,
+  "status": "OFFLINE_AFFECTED_PASS",
+  "stoppedWriting": true,
+  "finding": "Independent review P2: selector construction and individual close exceptions could bypass cleanup and leave closure flags true.",
+  "priorReceiptPreserved": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-implementation-receipt.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-implementation-receipt.json",
+    "sha256": "9990a58fe132c06bad8a4bc9481f77a7fb788f32247ce54521e9a29278bc534f",
+    "bytes": 25879
+  },
+  "priorPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/controller.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/controller.py",
+      "sha256": "25e6e5abbe2ed4372840c6cf16e2dc1cb2efd446ff22f164d6d276065c974103",
+      "bytes": 18022
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/source-manifest.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/source-manifest.json",
+      "sha256": "9a98ab67920ae75929e4b70d567ba74ccb3c99dd23f769619f6e91451d86afc0",
+      "bytes": 7762
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/test_controller.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/test_controller.py",
+      "sha256": "0b1a91fd8aabac270d32666b4cc6b9ce2b13a51cf9e6810d97c662dfdfafdf39",
+      "bytes": 7337
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/state-contract.test.mjs",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/state-contract.test.mjs",
+      "sha256": "476b755bcd8f6b248c3bfca55f545f0f1c609e9a788297860005c7a08d93cc87",
+      "bytes": 7160
+    }
+  ],
+  "finalPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+      "sha256": "13409f2af178d79150adc87d414373b41cacd2c403488de20b32bc2d65b6f084",
+      "bytes": 18800
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+      "sha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+      "bytes": 7762
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/test_controller.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/test_controller.py",
+      "sha256": "977667cb199ef0a21c9b91fd9609d49f9c43f386354c4f0140cc41571a9da95f",
+      "bytes": 11365
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/state-contract.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/state-contract.test.mjs",
+      "sha256": "1ef26d99f11a50b97d62df01d57e159f06ba87f92a4431713dca19f79a62bcb8",
+      "bytes": 7186
+    }
+  ],
+  "unchangedProductionPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/native_guard.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/native_guard.py",
+      "sha256": "f903b5c0a0c284a8ad1ab599faffa9f511b943c0dceaf80ded6e4dcd87693522",
+      "bytes": 2891
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/core.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/core.mjs",
+      "sha256": "6525583c2f3237c785d865079661dc4ff9df110fffe7f816390a103ef6ed99c2",
+      "bytes": 5838
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/probe.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/probe.mjs",
+      "sha256": "b25b65879e31fd89efd2a6eb2cd388a59953e56010512466b7024876a7a63663",
+      "bytes": 6785
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/retained-db-contract.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/retained-db-contract.mjs",
+      "sha256": "4a47b4029a5c0e2a199b07e1146d23e3c494d1d51de42666990a0b52a06ed1da",
+      "bytes": 87960
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/seed-credential-verifier.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/seed-credential-verifier.mjs",
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "bytes": 6342
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/bindings.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/bindings.json",
+      "sha256": "6f9f50514cff13ba223bc6b7b78aae9eea8eb365c683336700e0fa0a515c4641",
+      "bytes": 13048
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/docker-formats.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/docker-formats.json",
+      "sha256": "edb8e73033c04473bb9a60565ee2d3ab832ab190cdfe81fae0c9d4a7ae31fe3f",
+      "bytes": 1570
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/RetainedJdbcBridge.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/RetainedJdbcBridge.java",
+      "sha256": "4f8cc627efe3f60806bbd7f6f87579f42770e007eac3430f90f3556b57fa3be9",
+      "bytes": 6448
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge.class",
+      "sha256": "309a6e51cd24374ae2a1f6c7937dc1aaef641021f685c0d6a400c13a1c5aeca0",
+      "bytes": 9805
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Connector.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Connector.class",
+      "sha256": "46a126a853df7ec412dfc7571422cf016055815b6ce2cb23286ad3a1756059df",
+      "bytes": 320
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Queries.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Queries.class",
+      "sha256": "51a5e2484f47b998e825decdb94311719af686b3743732196d81e20dc7cd821b",
+      "bytes": 313
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/metadata.sql",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/metadata.sql",
+      "sha256": "9e48a6864e213e37d421f5682558e78981681efc3add513163770fb6163bda53",
+      "bytes": 14407
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/complete.sql",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/complete.sql",
+      "sha256": "3a16ed382c975e55b26e41521d57a47c4028864cde1fd245ca7111da950d3868",
+      "bytes": 101223
+    }
+  ],
+  "diffs": {
+    "controller.py": "--- prior/controller.py\n+++ revision2/controller.py\n@@ -141,10 +141,11 @@\n \n def process(argv, payload, seconds, cap=65536):\n     require(seconds > 0, 'STATE_DEADLINE')\n-    p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n-        cwd=ROOT, env={'PATH': '/usr/bin:/bin', 'HOME': str(ROOT), 'TMPDIR': str(ROOT/'jvm-tmp'), 'LANG': 'C', 'LC_ALL': 'C'}, start_new_session=True)\n-    sel = selectors.DefaultSelector();out = bytearray();err = bytearray();closed = False\n-    try:\n+    p = None;sel = None;out = bytearray();err = bytearray()\n+    try:\n+        p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n+            cwd=ROOT, env={'PATH': '/usr/bin:/bin', 'HOME': str(ROOT), 'TMPDIR': str(ROOT/'jvm-tmp'), 'LANG': 'C', 'LC_ALL': 'C'}, start_new_session=True)\n+        sel = selectors.DefaultSelector()\n         p.stdin.write(payload);p.stdin.close()\n         for f, target in [(p.stdout, out), (p.stderr, err)]:\n             os.set_blocking(f.fileno(), False);sel.register(f, selectors.EVENT_READ, target)\n@@ -155,25 +156,39 @@\n                 data = os.read(key.fd, min(8192, cap-len(key.data)+1))\n                 if not data: sel.unregister(key.fileobj);continue\n                 key.data.extend(data);require(len(key.data)<=cap, 'STATE_SHAPE_REFUSED')\n-        p.wait(timeout=.1);closed = group_empty(p.pid)\n-        require(closed, 'CLOSE_UNKNOWN')\n+        p.wait(timeout=.1);require(group_empty(p.pid), 'CLOSE_UNKNOWN')\n         return p.returncode, bytes(out), bytes(err)\n     finally:\n-        sel.close()\n-        if p.poll() is None or not group_empty(p.pid):\n-            try: os.killpg(p.pid, signal.SIGTERM)\n-            except ProcessLookupError: pass\n-            try: p.wait(timeout=1)\n-            except subprocess.TimeoutExpired: pass\n-            if not group_empty(p.pid):\n-                try: os.killpg(p.pid, signal.SIGKILL)\n+        cleanup_ok = True\n+        if sel is not None:\n+            try: sel.close()\n+            except BaseException: cleanup_ok = False\n+        if p is not None:\n+            try: needs_stop = p.poll() is None or not group_empty(p.pid)\n+            except BaseException: needs_stop = True;cleanup_ok = False\n+            if needs_stop:\n+                try: os.killpg(p.pid, signal.SIGTERM)\n                 except ProcessLookupError: pass\n-                try: p.wait(timeout=2)\n+                except BaseException: cleanup_ok = False\n+                try: p.wait(timeout=1)\n                 except subprocess.TimeoutExpired: pass\n-        for f in [p.stdin, p.stdout, p.stderr]:\n-            if not f.closed: f.close()\n+                except BaseException: cleanup_ok = False\n+                if not group_empty(p.pid):\n+                    try: os.killpg(p.pid, signal.SIGKILL)\n+                    except ProcessLookupError: pass\n+                    except BaseException: cleanup_ok = False\n+                    try: p.wait(timeout=2)\n+                    except BaseException: cleanup_ok = False\n+            for f in [p.stdin, p.stdout, p.stderr]:\n+                try:\n+                    if f is None: cleanup_ok = False\n+                    elif not f.closed: f.close()\n+                    if f is not None and not f.closed: cleanup_ok = False\n+                except BaseException: cleanup_ok = False\n+            try: cleanup_ok = (p.poll() is not None and group_empty(p.pid)) and cleanup_ok\n+            except BaseException: cleanup_ok = False\n         out[:] = b'\\x00'*len(out);err[:] = b'\\x00'*len(err)\n-        require(p.poll() is not None and group_empty(p.pid), 'CLOSE_UNKNOWN')\n+        require(cleanup_ok, 'CLOSE_UNKNOWN')\n \n NODE_KEYS = {'status','diagnosticRunId','retainedOwnerRunId','classification','finiteReasons','databaseIdentity','counts','connectionCount','transactionCount','redisRequests','redisCounts','closed','unknown'}\n def validate_node(value):\n@@ -239,8 +254,8 @@\n         self.check();code,out,err=self.run_process(args,b'',min(20,self.deadline-time.monotonic()-5));require(code==0 and not err,'NATIVE_REFUSED');return out.decode('utf8')\n     def run_process(self,args,payload,seconds):\n         try:return process(args,payload,seconds)\n-        except Refused as error:\n-            if str(error)=='CLOSE_UNKNOWN':self.all_closed=False\n+        except BaseException:\n+            self.all_closed=False\n             raise\n     def guard(self):\n         self.check();spec=importlib.util.spec_from_file_location('state_native_guard',ROOT/'native_guard.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n@@ -262,7 +277,7 @@\n     def cancelled(_s,_f):\n         global CANCELLED\n         CANCELLED=True\n-    for sig in [signal.SIGTERM,signal.SIGINT]:signal.signal(sig,cancelled)\n+    for sig in [signal.SIGTERM,signal.SIGINT,signal.SIGHUP]:signal.signal(sig,cancelled)\n     io=RealIO()\n     if len(sys.argv)!=1 or not(sys.flags.isolated and sys.flags.dont_write_bytecode and sys.flags.no_site):raise Refused('ADMISSION_REFUSED')\n     result=diagnose(io);sys.stdout.write(json.dumps(result,separators=(',',':'))+'\\n');return 1 if result['unknown'] else 0\n",
+    "source-manifest.json": "--- prior/source-manifest.json\n+++ revision2/source-manifest.json\n@@ -5,8 +5,8 @@\n     {\n       \"path\": \"/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py\",\n       \"realpath\": \"/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py\",\n-      \"sha256\": \"25e6e5abbe2ed4372840c6cf16e2dc1cb2efd446ff22f164d6d276065c974103\",\n-      \"bytes\": 18022\n+      \"sha256\": \"13409f2af178d79150adc87d414373b41cacd2c403488de20b32bc2d65b6f084\",\n+      \"bytes\": 18800\n     },\n     {\n       \"path\": \"/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/native_guard.py\",\n",
+    "test_controller.py": "--- prior/test_controller.py\n+++ revision2/test_controller.py\n@@ -100,4 +100,66 @@\n class Denied(FakeIO):\n     def check(self):raise c.Refused('ADMISSION_REFUSED')\n denied=Denied();result=c.diagnose(denied);assert denied.reads==0 and result['unknown'] and result['finiteReasons'][0]=='ADMISSION_REFUSED'\n-print(json.dumps({'passed':True,'syntheticCases':24,'nativeCommandsExecuted':0,'privateFilesRead':0}))\n+\n+# Revision 2: use the real process/finally and RealIO sticky state with fake handles.\n+class Pipe:\n+    def __init__(self,fail=False):self.closed=False;self.fail=fail;self.close_calls=0\n+    def write(self,payload):assert payload==b'fixed-synthetic-input';return len(payload)\n+    def close(self):\n+        self.close_calls+=1\n+        if self.fail:raise OSError('synthetic-private-error')\n+        self.closed=True\n+    def fileno(self):return 123456789\n+class Child:\n+    pid=987654321\n+    def __init__(self,live=False,fail=False):\n+        self.returncode=None if live else 0;self.stdin=Pipe(fail);self.stdout=Pipe();self.stderr=Pipe();self.waits=[]\n+    def poll(self):return self.returncode\n+    def wait(self,timeout):self.waits.append(timeout);self.returncode=0;return 0\n+class Selector:\n+    def __init__(self,fail=False):self.fail=fail;self.close_calls=0\n+    def register(self,*args):pass\n+    def get_map(self):return {}\n+    def close(self):\n+        self.close_calls+=1\n+        if self.fail:raise OSError('synthetic-private-error')\n+for scenario in ['success','selector-construction','first-fd-close','selector-close','cancel']:\n+    child=Child(live=scenario in ['selector-construction','cancel'],fail=scenario=='first-fd-close')\n+    selector=Selector(fail=scenario=='selector-close');kills=[];groups=[]\n+    def empty(pid):assert pid==child.pid;groups.append(pid);return child.returncode is not None\n+    def make_selector():\n+        if scenario=='selector-construction':raise OSError('synthetic-private-error')\n+        return selector\n+    with mock.patch.object(c.subprocess,'Popen',lambda *a,**kw:child),mock.patch.object(c.selectors,'DefaultSelector',make_selector),mock.patch.object(c.os,'set_blocking',lambda *a:None),mock.patch.object(c.os,'killpg',lambda pid,sig:kills.append((pid,sig))),mock.patch.object(c,'group_empty',empty),mock.patch.object(c,'CANCELLED',scenario=='cancel'):\n+        try:\n+            value=c.process(['fixed-synthetic'],b'fixed-synthetic-input',1)\n+            assert scenario=='success' and value==(0,b'',b'')\n+        except (c.Refused,OSError) as error:\n+            assert scenario!='success'\n+            assert c.finite(error) in c.REASONS and 'synthetic-private-error' not in c.finite(error)\n+    assert child.stdout.closed and child.stderr.closed and groups\n+    if scenario=='first-fd-close':assert child.stdin.close_calls==2 and not child.stdin.closed\n+    else:assert child.stdin.closed\n+    if scenario in ['selector-construction','cancel']:assert kills==[(child.pid,c.signal.SIGTERM)] and child.waits==[1]\n+    if scenario!='selector-construction':assert selector.close_calls==1\n+\n+io=c.RealIO()\n+with mock.patch.object(c,'process',side_effect=OSError('synthetic-private-error')):\n+    try:io.run_process([],b'',1);raise AssertionError('unexpected process pass')\n+    except OSError:pass\n+assert io.closed() is False\n+with mock.patch.object(c,'process',return_value=(0,b'',b'')):io.run_process([],b'',1)\n+assert io.closed() is False\n+with mock.patch.object(io,'check',return_value=[]),mock.patch.object(io,'guard',return_value={}),mock.patch.object(io,'password',return_value=bytearray(b'A'*43+b'\\n')),mock.patch.object(io,'probe',return_value=copy.deepcopy(valid)):\n+    result=c.diagnose(io)\n+assert all(result[k] is False for k in ['closed','processGroupEmpty','outputDescriptorsClosed']) and result['unknown'] and 'CLOSE_UNKNOWN' in result['finiteReasons']\n+\n+handlers={}\n+def cancelled_diagnose(io):\n+    assert set(handlers)=={c.signal.SIGINT,c.signal.SIGTERM,c.signal.SIGHUP}\n+    handlers[c.signal.SIGHUP](c.signal.SIGHUP,None)\n+    assert c.CANCELLED is True\n+    return c.blank_result()\n+with mock.patch.object(c.signal,'signal',lambda sig,handler:handlers.__setitem__(sig,handler)),mock.patch.object(c,'diagnose',cancelled_diagnose),mock.patch.object(c,'RealIO',return_value=object()),mock.patch.object(c.sys,'argv',['fixed-controller']),mock.patch.object(c.sys,'stdout',types.SimpleNamespace(write=lambda data:None)),mock.patch.object(c,'CANCELLED',False):\n+    assert c.main()==1\n+print(json.dumps({'passed':True,'syntheticCases':31,'revision2CloseScenarios':7,'nativeCommandsExecuted':0,'privateFilesRead':0}))\n",
+    "state-contract.test.mjs": "--- prior/state-contract.test.mjs\n+++ revision2/state-contract.test.mjs\n@@ -54,7 +54,7 @@\n test('5 real controller/native guard with synthetic metadata, limits and private dirfd seam',async()=>{\n  const python='/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11';\n  const r=await run(python,['-I','-B','-S',ROOT+'test_controller.py'],{timeout:10000,maxBuffer:8192,env:{PATH:'/usr/bin:/bin',HOME:ROOT,LANG:'C'}});\n- assert.equal(r.stderr,'');assert.deepEqual(JSON.parse(r.stdout),{passed:true,syntheticCases:24,nativeCommandsExecuted:0,privateFilesRead:0});\n+ assert.equal(r.stderr,'');assert.deepEqual(JSON.parse(r.stdout),{passed:true,syntheticCases:31,revision2CloseScenarios:7,nativeCommandsExecuted:0,privateFilesRead:0});\n });\n test('6 bounded Redis and root projection preserve first failure, forbid reuse',async()=>{\n  assert.deepEqual(redisProjection('# Keyspace\\r\\n'),{databases:0,keys:0,expires:0,empty:true});\n"
+  },
+  "changes": [
+    "Popen and selector setup are inside the protected try; an existing child is drained if selector construction fails.",
+    "Selector, termination, each pipe and final process/group checks run independently; any uncertain closure forces CLOSE_UNKNOWN.",
+    "RealIO.run_process marks all_closed false on every exception and never resets it.",
+    "SIGHUP joins SIGTERM and SIGINT in cancellation handling."
+  ],
+  "affectedGate": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-name-pattern=^5 ",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/state-contract.test.mjs"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 0.1739731659181416,
+    "stdout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stdout.log",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stdout.log",
+      "sha256": "7425c705bf7a0b4d7406f54a9655d05acdd14f22e40f9e051f5731c08f05f41b",
+      "bytes": 219
+    },
+    "stderr": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stderr.log",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "testGroups": [
+      5
+    ],
+    "newCloseScenarios": 7,
+    "actualDatabaseConnections": 0,
+    "actualNativeCommands": 0,
+    "actualPrivateReads": 0,
+    "javacInvocations": 0
+  },
+  "affectedGatePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.result.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.result.json",
+    "sha256": "c5a2aa6648631225af417abe990654e9e59b016b5329c80646c2a4efc669d7fb",
+    "bytes": 1363
+  },
+  "tests": {
+    "executedGroups": [
+      5
+    ],
+    "groupPass": 1,
+    "groupFail": 0,
+    "newDistinctGroups": 0,
+    "originalDistinctGroups": 6,
+    "newCloseScenarios": 7,
+    "group5SyntheticScenarios": 31,
+    "scenarios": [
+      "success real process cleanup",
+      "selector constructor failure after Popen",
+      "first stdin close fails, remaining stdout/stderr still close",
+      "selector close failure still closes all pipes",
+      "cancelled running child receives TERM and waits",
+      "generic process error sticky false including diagnose flags after later success",
+      "main installs HUP and handler sets cancellation"
+    ],
+    "otherGroupsRerun": false,
+    "javacRerun": false,
+    "firstFailurePreserved": true
+  },
+  "actualPrivateReads": 0,
+  "actualDatabaseConnections": 0,
+  "actualRedisRequests": 0,
+  "actualDockerCommands": 0,
+  "resourcesMutated": false,
+  "reuseAuthorized": false,
+  "cleanupAuthorized": false,
+  "businessAccepted": false,
+  "limitations": [
+    "Closure flags deliberately remain false after any process exception, even if cleanup may have completed; no uncertain execution can claim closure.",
+    "This receipt records synthetic affected validation only, and does not authorize the real retained-state diagnostic."
+  ]
+}

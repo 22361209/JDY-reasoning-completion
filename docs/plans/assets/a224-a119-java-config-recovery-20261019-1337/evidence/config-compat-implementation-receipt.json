@@ -1,0 +1,250 @@
+{
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "implementationCompleted": true,
+  "stoppedWriting": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_compat_projection.py",
+    "sha256": "30dd98738f76d5bcc85b360d3fe6650f08486a3ea685c74517c644f5d966a923",
+    "bytes": 23444
+  },
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_compat.py",
+    "sha256": "557abaa4f0ffc652f7e0b14ef1f3f647c5708fcc3a6dc720ffaf978dfebc4f9c",
+    "bytes": 13863
+  },
+  "rootRunnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config_compat.py",
+    "sha256": "e61d590d5c0324ee4fa97fc503a2244b9f95ac47d3399855abc01238cb255fe7",
+    "bytes": 5781
+  },
+  "newContracts": {
+    "distinctGroups": 2,
+    "firstPass": 2,
+    "firstFailures": 0,
+    "affectedReruns": 0,
+    "elapsedSeconds": 0.09363437490537763,
+    "oldFourGroupsRerun": false,
+    "oldOuterSuiteRerun": false
+  },
+  "firstEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compat-first.result.json",
+      "sha256": "d48bed4fad44b1e6fb0b5583a169af4a503061deb2e005930e770e7a95fe0a67",
+      "bytes": 2739
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compat-first.source.config_compat_projection.py",
+      "sha256": "30dd98738f76d5bcc85b360d3fe6650f08486a3ea685c74517c644f5d966a923",
+      "bytes": 23444
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compat-first.source.test_config_compat.py",
+      "sha256": "557abaa4f0ffc652f7e0b14ef1f3f647c5708fcc3a6dc720ffaf978dfebc4f9c",
+      "bytes": 13863
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compat-first.source.run_config_compat.py",
+      "sha256": "e61d590d5c0324ee4fa97fc503a2244b9f95ac47d3399855abc01238cb255fe7",
+      "bytes": 5781
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compat-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compat-first.stderr.txt",
+      "sha256": "d5e890b180d636d97ddf70cdaefa3f17156956fb610d9a16840ab0a64e33f062",
+      "bytes": 466
+    }
+  ],
+  "publicDependencyPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_projection.py",
+      "sha256": "192aa9843f539a1779bfdc74b1bbf248729efa79342aa55385c20442554de729",
+      "bytes": 17521
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+      "sha256": "57bc934f013dc3b852140631401bb05bb9bf88c28967283babab3da62c654725",
+      "bytes": 5704
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_projection.py",
+      "sha256": "93ccff9baa8f49f23ca118354205e5e717866df1caba8122239985d11d12daf1",
+      "bytes": 15034
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/inputs/CONFIG-INPUTS.json",
+      "sha256": "820977cdd52cfa35586e951106eba15727de2afe6e40b38d5e8efcc0f09f7136",
+      "bytes": 3864
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-AUTHORIZATION.json",
+      "sha256": "c203960a812524984c8796e869f8b3cda60f05e0795830a9fbf473230519b93f",
+      "bytes": 1679
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compatibility-public-contract.json",
+      "sha256": "16d30db9f9e3010e2bf21ba380fc46fe36b381eb1f59908c298b876a533c6639",
+      "bytes": 20344
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+      "sha256": "8a5ae729f1696b9583454ef0ef4cb0ca39a9276eb82f8024bdd6a83626f35d91",
+      "bytes": 2168
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+      "sha256": "fdaf5618787b8034398a17a2b8d0e6d76d8b871c3d72ddd87bfb67734a35d4da",
+      "bytes": 1110
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-EXIT-ATTESTATION.json",
+      "sha256": "c54c3349b8ca51673caf81064060392aa40b7a6d79983b43466f23edee017d89",
+      "bytes": 446
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PREFLIGHT-REVIEW.json",
+      "sha256": "5aac654159d5ab5c71b2def13f340b69b705b47285af764e27621bda2acc7eaa",
+      "bytes": 32056
+    }
+  ],
+  "adoptedEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-contract-receipt.json",
+      "sha256": "d2cdc05956809eff9205fee41facfac296cf71ddcdadeb6247fbcac8deb11d36",
+      "bytes": 9760
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-reader-revision-receipt.json",
+      "sha256": "ae843cea56a2701081a56c97ce3fb7f5e4b37723b7ae4b8ea2af522350a65632",
+      "bytes": 5650
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-contract-receipt.json",
+      "sha256": "faf8a7644682286a24caf9188be7f10e44a9eb25e2be2533840cd615bfb06fe5",
+      "bytes": 10078
+    }
+  ],
+  "derivation": {
+    "exactUnchangedDefinitions": [
+      {
+        "name": "Refused",
+        "byteExact": true,
+        "sha256": "81ccc617df9761f4944ed8060f9e9685e09eec5a37254d86810143349307f645",
+        "bytes": 34
+      },
+      {
+        "name": "require",
+        "byteExact": true,
+        "sha256": "b1cba323e52c5c99fe46854c240b5f046da6796d4118fcd7796735288d9f9eab",
+        "bytes": 65
+      },
+      {
+        "name": "sha",
+        "byteExact": true,
+        "sha256": "fc33541dab55897936faef1ad2869e455cbd6942f02508b99b41efdccc29be21",
+        "bytes": 58
+      },
+      {
+        "name": "obj",
+        "byteExact": true,
+        "sha256": "75108fe7262974e8c1b7c7aae379a92a5059fc0c262758511781bcd3075a1214",
+        "bytes": 417
+      },
+      {
+        "name": "parse_properties",
+        "byteExact": true,
+        "sha256": "15552f9675cbe373a3b4ad27c81554b57eba892be84dbd1199634caa87f3b6b8",
+        "bytes": 1382
+      },
+      {
+        "name": "ActualIO",
+        "byteExact": true,
+        "sha256": "846de2554d91bb7268e6997e3bc16a98faab77f80f9f98278a58a406b97ea208",
+        "bytes": 2801
+      },
+      {
+        "name": "safe_project",
+        "byteExact": true,
+        "sha256": "f4b80e05d6ec631756b012435c6e4ccb0dad1a525cf4884ecd59dd4d6e408e5a",
+        "bytes": 465
+      }
+    ],
+    "project": "Only new CONFIG-COMPAT public gate paths, approval extra hash and compatibility_admission call differ; test strips exactly those differences and compares complete project AST.",
+    "outer": "Full AST equals reviewed run_config.py after only fixed helper path, CONFIG-COMPAT prefix and private capture basename normalization. Root owns this outer; this agent did not edit it.",
+    "originalSourceUnchanged": true,
+    "originalTaskAuthorizationAndInputsUnchanged": true,
+    "originalActualEvidenceUnchanged": true,
+    "publicSourceDiff": "--- scripts/config_projection.py\n+++ scripts/config_compat_projection.py\n@@ -17,12 +17,33 @@\n ROOT = Path('/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery')\n OUT = Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337')\n E = OUT / 'evidence'\n-SOURCE = ROOT / 'scripts/config_projection.py'\n+SOURCE = ROOT / 'scripts/config_compat_projection.py'\n INPUTS = ROOT / 'inputs/CONFIG-INPUTS.json'\n INPUT_SHA = '820977cdd52cfa35586e951106eba15727de2afe6e40b38d5e8efcc0f09f7136'\n READER = Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py')\n READER_SHA = 'f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0'\n CANDIDATE_DIR = Path('/private/tmp/a119-config.' + RUN)\n+BASELINE_TASK_SHA = '570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda'\n+BASELINE_AUTHORIZATION_SHA = '27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c'\n+COMPAT_PUBLIC = {\n+    'priorProjectionPin': E / 'CONFIG-PROJECTION.json',\n+    'priorExecutionPin': E / 'CONFIG-EXECUTION.json',\n+    'priorOuterAttestationPin': E / 'ROOT-CONFIG-EXIT-ATTESTATION.json',\n+    'publicContractPin': E / 'config-compatibility-public-contract.json',\n+}\n+COMPAT_CONTRACT_SHA = '16d30db9f9e3010e2bf21ba380fc46fe36b381eb1f59908c298b876a533c6639'\n+# Only recognize these public, exact values if their non-target lines already\n+# exist. Missing compatibility keys are never inserted or rewritten.\n+COMPAT_EXPECTED = {\n+    'spring.data.redis.database': '0',\n+    'server.servlet.session.timeout': '30m',\n+    'mybatis.configuration.map-underscore-to-camel-case': 'true',\n+}\n+BLOCKED_KNOWN_OTHER = frozenset((\n+    'jdy.dev-auth.enabled', 'server.address',\n+    'jdy.inventory.test-adjustment-api.enabled',\n+    'jdy.inventory.test-adjustment-api.allowed-account-set-codes',\n+))\n PREFIX = 'jdy.security.password-reset.'\n DEFAULTS = {\n     'redis-connect-timeout': '200ms', 'redis-read-timeout': '200ms',\n@@ -123,6 +144,11 @@\n     extra_target = sum(key.startswith(PREFIX) and key not in EXPECTED for key in values)\n     conflicting = sorted(key for key in present if key.removeprefix(PREFIX) in DEFAULTS\n                          and values[key] != EXPECTED[key])\n+    compat_known = sorted(key for key, expected in COMPAT_EXPECTED.items()\n+                          if key in values and values[key] == expected)\n+    compat_conflicting = sorted(key for key, expected in COMPAT_EXPECTED.items()\n+                                if key in values and values[key] != expected)\n+    blocked_known = sorted(set(values) & BLOCKED_KNOWN_OTHER)\n     placeholder_ok = all(values.get(key) == value for key, value in PLACEHOLDERS.items())\n     overrides = any(key in ENDPOINT_OVERRIDES or key.startswith(('spring.datasource.hikari.data-source-properties.',\n         'spring.datasource.hikari.data-source.', 'spring.redis.', 'spring.profiles.group.')) for key in values)\n@@ -137,16 +163,19 @@\n     profile_ok = (not profile or all(x.strip() in ('local', 'test', 'regression', 'prod', 'production')\n                                     for x in profile.split(',')))\n     unknown = sum(key not in EXPECTED and key not in PLACEHOLDERS and key not in KNOWN_OTHER\n-                  and key not in ENDPOINT_OVERRIDES for key in values)\n+                  and key not in ENDPOINT_OVERRIDES and key not in COMPAT_EXPECTED for key in values)\n     # Only five non-secret operational bindings may be rebound to this retained\n     # owner; conservative security limits already present may never be relaxed.\n     rebound = sorted(PREFIX + key for key in BINDINGS if PREFIX + key in values\n                      and values[PREFIX + key] != BINDINGS[key])\n     allowed = (not extra_target and not conflicting and placeholder_ok and not overrides\n-               and not bypass and flyway and schema_ok and driver_ok and profile_ok and not unknown)\n+               and not bypass and flyway and schema_ok and driver_ok and profile_ok and not unknown\n+               and not compat_conflicting)\n     report = {'requiredKeyCount': 17, 'presentRequiredKeyCount': len(present),\n         'missingKeyIds': missing, 'conflictingConservativeKeyIds': conflicting,\n         'unrecognizedTargetKeyCount': extra_target, 'unknownNonTargetKeyCount': unknown,\n+        'knownCompatibilityKeyIds': compat_known, 'conflictingCompatibilityKeyIds': compat_conflicting,\n+        'blockedKnownNonTargetKeyIds': blocked_known,\n         'datasourceAndRedisPlaceholderContractMatched': placeholder_ok,\n         'endpointOverridesPresent': overrides, 'devOpenApiBypassPresent': bypass,\n         'flywayConfigurationExpected': flyway, 'hikariSchemaExpected': schema_ok,\n@@ -220,6 +249,62 @@\n         finally:\n             os.close(fd)\n \n+def compatibility_admission(public_read, approval, task_raw, auth_raw):\n+    \"\"\"One additional fixed phase; every new input joins the existing drift cut.\"\"\"\n+    raw = public_read(E / 'CONFIG-COMPAT-AUTHORIZATION.json')\n+    require(sha(raw) == approval['compatibilityAuthorizationSha256'], 'PUBLIC_PIN_CHANGED')\n+    auth = obj(raw)\n+    keys = {'schemaVersion', 'task', 'phase', 'diagnosticRunId', 'retainedOwnerRunId',\n+        'approved', 'maximumAdditionalConfigurationProjections', 'businessRuns', 'newResources',\n+        'cleanup', 'restore', 'baselineTaskSha256', 'baselineAuthorizationSha256', *COMPAT_PUBLIC}\n+    require(set(auth) == keys and type(auth['schemaVersion']) is int and auth['schemaVersion'] == 1\n+        and auth['task'] == 'A119_JAVA_CONFIG_RECOVERY' and auth['phase'] == 'CONFIG_COMPAT'\n+        and auth['diagnosticRunId'] == RUN and auth['retainedOwnerRunId'] == OWNER\n+        and auth['approved'] is True and type(auth['maximumAdditionalConfigurationProjections']) is int\n+        and auth['maximumAdditionalConfigurationProjections'] == 1\n+        and all(type(auth[k]) is int and auth[k] == 0 for k in ('businessRuns', 'newResources'))\n+        and auth['cleanup'] is False and auth['restore'] is False\n+        and auth['baselineTaskSha256'] == sha(task_raw) == BASELINE_TASK_SHA\n+        and auth['baselineAuthorizationSha256'] == sha(auth_raw) == BASELINE_AUTHORIZATION_SHA,\n+        'ADMISSION_REFUSED')\n+    records = {}\n+    # Check all four paths before opening any of them; a signed hash cannot grant\n+    # an arbitrary path, private input, or another run's source.\n+    for key, path in COMPAT_PUBLIC.items():\n+        item = auth[key]\n+        require(type(item) is dict and set(item) == {'path', 'sha256', 'bytes'}\n+            and item['path'] == str(path) and type(item['sha256']) is str\n+            and re.fullmatch('[0-9a-f]{64}', item['sha256']) is not None\n+            and type(item['bytes']) is int and 0 < item['bytes'] <= 262144, 'ADMISSION_REFUSED')\n+    for key, path in COMPAT_PUBLIC.items():\n+        data = public_read(path)\n+        require(sha(data) == auth[key]['sha256'] and len(data) == auth[key]['bytes'], 'PUBLIC_PIN_CHANGED')\n+        records[key] = obj(data)\n+    require(auth['publicContractPin']['sha256'] == COMPAT_CONTRACT_SHA, 'PUBLIC_PIN_CHANGED')\n+    prior = records['priorProjectionPin']; projection = prior['projection']\n+    require(prior['status'] == 'PROJECTED' and prior['diagnosticRunId'] == RUN\n+        and prior['retainedOwnerRunId'] == OWNER and prior['candidateFiles'] is None\n+        and prior['templateMatchesRetainedPrivateCopy'] is True\n+        and prior['privateRawContentExported'] is False and prior['wholeOrdinalAccepted'] is False\n+        and projection['candidateEligible'] is False\n+        and type(projection['requiredKeyCount']) is int and projection['requiredKeyCount'] == 17\n+        and type(projection['presentRequiredKeyCount']) is int and projection['presentRequiredKeyCount'] == 0\n+        and projection['missingKeyIds'] == sorted(EXPECTED)\n+        and type(projection['unknownNonTargetKeyCount']) is int and projection['unknownNonTargetKeyCount'] == 2,\n+        'CLOSURE_UNPROVEN')\n+    execution = records['priorExecutionPin']; outer = records['priorOuterAttestationPin']\n+    require(execution['diagnosticRunId'] == RUN and execution['closed'] is True\n+        and execution['childStarted'] is True and type(execution['childExitCode']) is int\n+        and execution['childExitCode'] == 0 and execution['failure'] is None\n+        and execution['timedOut'] is False and execution['cancelled'] is False\n+        and execution['result'] == auth['priorProjectionPin']\n+        and execution['privateRawContentExported'] is False and execution['wholeOrdinalAccepted'] is False\n+        and outer['diagnosticRunId'] == RUN and outer['closed'] is True\n+        and type(outer['actualOuterExitCode']) is int and outer['actualOuterExitCode'] == 0\n+        and type(outer['childExitCode']) is int and outer['childExitCode'] == 0\n+        and outer['source'] == auth['priorExecutionPin'] and outer['wholeOrdinalAccepted'] is False,\n+        'CLOSURE_UNPROVEN')\n+\n def project(io):\n     public = {}\n     def public_read(path):\n@@ -229,15 +314,16 @@\n     raw_inputs = public_read(INPUTS)\n     require(sha(raw_inputs) == INPUT_SHA, 'PUBLIC_PIN_CHANGED')\n     inputs = obj(raw_inputs)\n-    approval = obj(public_read(E / 'CONFIG-APPROVAL.json'))\n+    approval = obj(public_read(E / 'CONFIG-COMPAT-APPROVAL.json'))\n     require(set(approval) == {'status', 'diagnosticRunId', 'sourceSha256', 'inputSha256',\n-            'taskSha256', 'authorizationSha256', 'reviewSha256', 'oneUse', 'privateCandidateApproved'}\n+            'taskSha256', 'authorizationSha256', 'reviewSha256', 'oneUse', 'privateCandidateApproved',\n+            'compatibilityAuthorizationSha256'}\n         and approval['status'] == 'APPROVED' and approval['diagnosticRunId'] == RUN\n         and approval['sourceSha256'] == sha(source) and approval['inputSha256'] == INPUT_SHA\n         and approval['oneUse'] is True and approval['privateCandidateApproved'] is True,\n         'ADMISSION_REFUSED')\n     task_raw = public_read(OUT / 'TASK.json'); auth_raw = public_read(OUT / 'CONTINUATION-AUTHORIZATION.json')\n-    review_raw = public_read(E / 'CONFIG-PREFLIGHT-REVIEW.json')\n+    review_raw = public_read(E / 'CONFIG-COMPAT-PREFLIGHT-REVIEW.json')\n     require(sha(task_raw) == approval['taskSha256'] and sha(auth_raw) == approval['authorizationSha256']\n             and sha(review_raw) == approval['reviewSha256'], 'PUBLIC_PIN_CHANGED')\n     task, auth, review = obj(task_raw), obj(auth_raw), obj(review_raw)\n@@ -247,6 +333,7 @@\n         and auth['businessRuns'] == 0 and auth['cleanup'] is False\n         and review['accepted'] is True and review['openP1'] == 0 and review['openP2'] == 0\n         and review['sourcePin']['sha256'] == sha(source), 'ADMISSION_REFUSED')\n+    compatibility_admission(public_read, approval, task_raw, auth_raw)\n     previous = {}\n     for key, row in inputs['publicInputs'].items():\n         raw = public_read(Path(row['path']))\n"
+  },
+  "compatibilityContract": {
+    "exactExistingNonTargetOnly": {
+      "spring.data.redis.database": "0",
+      "server.servlet.session.timeout": "30m",
+      "mybatis.configuration.map-underscore-to-camel-case": "true"
+    },
+    "absence": "No insertion",
+    "existingExact": "Original non-target bytes preserved",
+    "conflict": "Fixed key ID only, candidate ineligible",
+    "knownCompatibilityKeyIds": "Only fixed three IDs with exact expected value",
+    "conflictingCompatibilityKeyIds": "Only fixed three IDs with other values",
+    "blockedKnownNonTargetKeyIds": [
+      "jdy.dev-auth.enabled",
+      "server.address",
+      "jdy.inventory.test-adjustment-api.enabled",
+      "jdy.inventory.test-adjustment-api.allowed-account-set-codes"
+    ],
+    "blockedKeysStillCountUnknownAndRefuse": true,
+    "dynamicUnknownKeyNamesOrValuesExported": false,
+    "unknownCurrentKeyIdentitiesProven": false
+  },
+  "admission": {
+    "additionalBudget": 1,
+    "oldClaimReused": false,
+    "publicGatePrefix": "CONFIG-COMPAT",
+    "additionalAuthorizationExactKeys": 17,
+    "approvalExactKeys": 10,
+    "allFourPublicPathsValidatedBeforeOpening": true,
+    "priorClosedExecutionExitZeroRequired": true,
+    "priorCandidateAbsentAndIneligibleRequired": true,
+    "priorUnknownCountTwoAndMissingExactSeventeenRequired": true,
+    "fourPinnedPublicInputsAndAuthorizationIncludedInSecondDriftCut": true,
+    "rootOwnsClaimDeadlineAndActualDispatch": true
+  },
+  "coverage": [
+    "Pure actual production analyze verifies exact values, no equivalent spelling or trailing whitespace, absence no insertion, byte preservation, blocked known IDs, dynamic unknown key non-disclosure, and inherited endpoint/auth/profile/conservative-limit refusal.",
+    "Actual production project uses only inherited memory IO: new gate success, supplemental scope/budget/type/baseline rejection, all four public pin/path/type failures, prior evidence closure failures, old gate rejection, wrong supplement hash, and second-cut drift before candidate write.",
+    "No production parser/reader/private writer or full previous suite rerun; exact source and outer derivation justify adoption."
+  ],
+  "executionBoundaries": {
+    "actualCompatibilityHelpers": 0,
+    "actualTemplateOrRetainedPrivateReads": 0,
+    "actualPrivateCandidateWrites": 0,
+    "actualDatabaseConnections": 0,
+    "actualNativeOperations": 0,
+    "businessRuns": 0,
+    "oldResultEdits": 0
+  },
+  "limits": [
+    "A finite PROJECTED compatibility result may remain ineligible; none of the two currently unknown key identities is inferred.",
+    "This is not independent preflight approval, Binder success, state/reuse readiness, effective Spring/Surefire properties, root cause, or original business acceptance."
+  ],
+  "wholeOrdinalAccepted": false
+}

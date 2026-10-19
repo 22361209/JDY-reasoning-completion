@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/compile_binder.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.785190291935578,
+  "automaticRetry": false,
+  "binderJvmInvocations": 0,
+  "mavenInvocations": 0,
+  "actualPrivateReads": 0
+}

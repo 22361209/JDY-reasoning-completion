@@ -1,0 +1,58 @@
+{
+  "donor": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-archive-order/stage/scripts/retained-db-contract.mjs",
+  "donorSha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+  "changes": [
+    {
+      "before": "database_name:'jdy_erp'",
+      "after": "database_name:'a119_owned'",
+      "count": 1
+    },
+    {
+      "before": "current_database()='jdy_erp'",
+      "after": "current_database()='a119_owned'",
+      "count": 1
+    },
+    {
+      "before": "current_user='jdy' AND session_user='jdy'",
+      "after": "current_user='isolatedrole' AND session_user='isolatedrole'",
+      "count": 1
+    },
+    {
+      "before": "installed_by IS DISTINCT FROM 'jdy'",
+      "after": "installed_by IS DISTINCT FROM 'isolatedrole'",
+      "count": 1
+    },
+    {
+      "before": "\"owner\":\"jdy\"",
+      "after": "\"owner\":\"isolatedrole\"",
+      "count": 4
+    },
+    {
+      "before": "const OLD_RUN = '02a626b321de4470bc8be14029a14be3';\nconst NEW_RUN = '0f86beeba0ad445a89a1dff4f38ab3c3';",
+      "after": "// All non-seed users are unowned; Java randomized prefixes prove no ownership.",
+      "count": 1
+    },
+    {
+      "before": "WHERE username IN (${list([OLD_RUN,NEW_RUN].flatMap(run=>['normal','fault'].map(label=>`r_a119_${label}_${run}`)))})",
+      "after": "WHERE username NOT IN ('admin','warehouse','finance')",
+      "count": 1
+    },
+    {
+      "before": "metadata.extensionCount===1 && metadata.cryptoExtensionCount===0",
+      "after": "metadata.extensionCount===2 && metadata.cryptoExtensionCount===1",
+      "count": 1
+    },
+    {
+      "before": "'NOT_EMPTY_PRE_FLYWAY'",
+      "after": "'NOT_BOOTSTRAP_ONLY'",
+      "count": 2
+    },
+    {
+      "before": "'EMPTY_PRE_FLYWAY'",
+      "after": "'BOOTSTRAP_ONLY'",
+      "count": 3
+    }
+  ],
+  "append": "export const retainedCompleteSql = completeSql;",
+  "seedVerifierSha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495"
+}

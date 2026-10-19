@@ -1,0 +1,44 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "phase": "BINDER",
+  "startedAt": "2026-10-19T07:22:02.044876+00:00",
+  "pins": {
+    "source": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_candidate_execution.py",
+      "sha256": "e3905a093631776ef91851e7514a7b5c43cc73267819814f39b27475b32f0899",
+      "bytes": 19180
+    },
+    "manifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+      "sha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+      "bytes": 9597
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-APPROVAL.json",
+      "sha256": "4e64186c1e26392c06e7e711805ea7f1e68386af10b3aadce62f539e4babba7d",
+      "bytes": 1313
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PREFLIGHT-REVIEW.json",
+      "sha256": "1c5f173e004a51284f5ca4ce22786beb73e0dd4a6476f1474a160693c2e8d90f",
+      "bytes": 25002
+    },
+    "runner": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_binder_candidate.py",
+      "sha256": "50b68632520767842b9d600b728507d1812ed440b69521793c248d1cd61972fb",
+      "bytes": 14909
+    },
+    "task": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    "authorization": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    }
+  },
+  "maximumAttempts": 1,
+  "businessRuns": 0
+}

@@ -1,0 +1,24 @@
+{
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "test_plan_cli_success_exit_is_preserved (__main__.Contracts.test_plan_cli_success_exit_is_preserved) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.052s\n\nOK\n",
+  "wallSeconds": 0.109982,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+      "sha256": "24b07a7cd9d0e4054c6e6ad017f45cf21a31d5a23610c5573d5b2f1105377867",
+      "bytes": 20200
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/test_controller.py",
+      "sha256": "b7d435a401ea4d4cdba00f83851496a4a95b4c402b1dce0f1cfd6c8ff4dbe92f",
+      "bytes": 11077
+    }
+  ],
+  "sourcePinsStable": true,
+  "status": "PASS",
+  "automaticRetry": false,
+  "previousNineCasesNotRepeated": true,
+  "nativeCleanup": false,
+  "privateContentRead": false
+}

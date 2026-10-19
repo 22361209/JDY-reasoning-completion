@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "MAVEN_RECOVERY_WRAPPER_PREFLIGHT",
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T07:47:08.724624+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MANIFEST.json",
+    "sha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+    "bytes": 6891
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+    "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+    "bytes": 32936
+  },
+  "forkGuardPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/fork_guard.py",
+    "sha256": "e2b42db6f12e5281be028bb9ca95324c38d2ab9c2416a60c388136acb7797d75",
+    "bytes": 3380
+  },
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/test_resume.py",
+    "sha256": "f9406002566c4c7de9c59804ed4975abfa537ee7444e25e09a37b4e85572579e",
+    "bytes": 18311
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/MAVEN-RECOVERY-SCOPE.json",
+    "sha256": "d0bffbedd4b1e0c8c04f0f3cf0a93095ae48daa225428ca3443611d89af30340",
+    "bytes": 3271
+  },
+  "implementationDeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-IMPLEMENTATION-DELIVERY.json",
+    "sha256": "0d73a9231037282cfff590850e536e58bb587e598d5a57c528c1c4ef063d0233",
+    "bytes": 7868
+  },
+  "scope": "One immutable wrapper/manifest review for PREPARE,three fixed read-only state observations,and at most MINIMAL then conditionally FULL original A119 targeted Maven phases. FULL means the unchanged original8-class/34-method target,not a full regression gate. This reviewer performs no actual phase,private read or test run.",
+  "resolvedFindings": [
+    {
+      "priority": "P1",
+      "area": "spawn ownership and independent child closure",
+      "resolution": "Popen assignment uses temporary defer-only signal handlers so cancellation cannot lose the actual child handle or leave an inherited blocked signal mask. Missing/failed ps identity no longer skips direct-child TERM/KILL/wait; identity-proven group operations and direct Popen fallback are separate. Group emptiness and output-descriptor checks run independently. run_process returns actual started/closed/exit facts and run_maven retains them before rejecting an unknown lifecycle.",
+      "locations": [
+        "resume/runner.py:400-466"
+      ],
+      "status": "RESOLVED_STATIC_AND_AFFECTED_CONTRACT"
+    },
+    {
+      "priority": "P2",
+      "area": "verified compiled cache at dispatch",
+      "resolution": "MINIMAL checks all prepared class/test-class/maven-status cache pins and inventory,including the last dispatch cut. After a successful MINIMAL,the wrapper stores a fresh owned build-cache baseline and publishes its pin. FULL revalidates that exact baseline through the successful minimal result and root-approved result/state release.",
+      "locations": [
+        "resume/runner.py:272-308",
+        "resume/runner.py:513-550"
+      ],
+      "status": "RESOLVED_STATIC_AND_AFFECTED_CONTRACT"
+    },
+    {
+      "priority": "P2",
+      "area": "effective fork guard bypass configuration",
+      "resolution": "Existing private POM parsing now rejects conflicting jvm,jdkToolchain,forkCount,reuseForks and forkMode,alongside tmp system properties,external property files and argLine overrides. The accepted source forms preserve the exact guard and one reusable fork. Actual preparation must still perform this finite private check; no POM was opened by this reviewer.",
+      "locations": [
+        "resume/runner.py:218-238"
+      ],
+      "status": "RESOLVED_STATIC_AND_AFFECTED_CONTRACT"
+    }
+  ],
+  "sourceConclusions": [
+    {
+      "area": "ORDER_AND_CONDITIONAL_FULL",
+      "conclusion": "Every fixed phase has its own durable O_EXCL claim under the same manifest/review/approval. MINIMAL requires before-minimal COMPLETE_SEED_ONLY state. FULL requires root FULL-RELEASE binding the exact successful1-test result and after-minimal-before-full clean-state receipt; the release gate precedes its claim and dispatch. Exact original8/34 selector/report identities and original backup/restore method are retained; FULL also invokes the unchanged strict original report validator."
+    },
+    {
+      "area": "NO_REPROVISION_OR_OLD_EVIDENCE_WRITE",
+      "conclusion": "Preparation creates one new fixed owned private work tree,copies hash-bound406 backend/1392 dependency files,and only the retained classes656/test-classes18/maven-status4 cache. It copies the exact already proven candidate config. Old logs/XML/reports/private.env are not imported or overwritten; old cache inputs are read-only. No native provisioning,restart,cleanup,credential generation or password mutation call is introduced."
+    },
+    {
+      "area": "ACTUAL_FORK_TMP_BEFORE_APPLICATION",
+      "conclusion": "Maven runs offline with fixed settings,private dependency cache,exact target selector,one reusable fork,no automatic rerun and disabled parallel tests. A fixed private Java exec guard checks the actual argv for exactly one exact phase tmp token before the launch boundary,rejects hidden @args/agents,hashes fixed realJava/release,creates one exclusive fsynced phase marker,then execs unchanged argv with real JAVA_HOME and sanitized Java-option environment. Each accepted fresh report must independently expose exactly one java.io.tmpdir equal to the phase mapping. A pre-exec marker alone cannot pass the phase."
+    },
+    {
+      "area": "REPORT_OWNERSHIP_AND_COUNTS",
+      "conclusion": "Each phase starts with no default reports directory and archives it only after known process/group/FD closure. Exact report filenames/classes/methods,freshness,duplicate/missing cases,XML safety,Suite versus terminal counts and mandatory phase tmp properties are checked. MINIMAL accepts only1/1 with0fail/error/skip; FULL only8/34 with0fail/error/skip,including backup/restore."
+    },
+    {
+      "area": "SECRET_AND_ERROR_BOUNDARY",
+      "conclusion": "The only DB password source is the already reviewed fixed secure password reader. It remains internal to a constructed clean Maven environment and is wiped from the mutable buffer/environment reference afterward. Public output contains fixed status/codes,counts,allowlisted exception/marker names,and bounded hashes/path identities. POM/config/XML/log/raw exception text,argv and environment values are not serialized. Unknown close/fork/report/state results fail and retain data."
+    },
+    {
+      "area": "RETAINED_OWNER_STATE",
+      "conclusion": "The pinned unchanged read-only retained-state controller/bindings keep the exact existing native and DB identity. There are at most3 exclusive observation labels; acceptable state is COMPLETE_SEED_ONLY,129 migrations,3 verified seeds,1 account set,83 empty business tables,and empty Redis. Dirty or incomplete state prevents the next admission; no cleanup or retry is performed."
+    }
+  ],
+  "actualPublicPinVerification": {
+    "count": 23,
+    "allMatched": true,
+    "pins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/MAVEN-RECOVERY-SCOPE.json",
+        "sha256": "d0bffbedd4b1e0c8c04f0f3cf0a93095ae48daa225428ca3443611d89af30340",
+        "bytes": 3271
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+        "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+        "bytes": 32936
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/fork_guard.py",
+        "sha256": "e2b42db6f12e5281be028bb9ca95324c38d2ab9c2416a60c388136acb7797d75",
+        "bytes": 3380
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/test_resume.py",
+        "sha256": "f9406002566c4c7de9c59804ed4975abfa537ee7444e25e09a37b4e85572579e",
+        "bytes": 18311
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/CLOSURE.json",
+        "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+        "bytes": 1131229
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+        "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+        "bytes": 7073
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/surefire_reports.py",
+        "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c",
+        "bytes": 3810
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+        "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+        "bytes": 27983
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+        "sha256": "13409f2af178d79150adc87d414373b41cacd2c403488de20b32bc2d65b6f084",
+        "bytes": 18800
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+        "sha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+        "bytes": 7762
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/bindings.json",
+        "sha256": "6f9f50514cff13ba223bc6b7b78aae9eea8eb365c683336700e0fa0a515c4641",
+        "bytes": 13048
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PROJECTION.json",
+        "sha256": "30a82e9802909ad10363f52e145a732378b333c6866a1e751a49f6de73750544",
+        "bytes": 3231
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PROJECTION.json",
+        "sha256": "f0f8b2c948abb83ba5f27f7c68162a89ddf95c99f764cdb8c5effc4f9224d556",
+        "bytes": 1141
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-RESULT-REVIEW.json",
+        "sha256": "dc53d83a9e256290d467d6ff5cadfff616d11d2a4107195211e68467ff052025",
+        "bytes": 10242
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-PROJECTION.json",
+        "sha256": "9b694cd0f48d2ae12c492b0a3c79b2793d9923b7ba5e6dbe1b4e623df03ece77",
+        "bytes": 9471
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-RESULT-REVIEW.json",
+        "sha256": "c1465258dde2fac376943417a180e6bd92cbdea1278189ab9917e7011161692a",
+        "bytes": 11168
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-PROJECTION.json",
+        "sha256": "ea7317c6a11f6490c4a17dfba531da2dd5ccae06fc6452ffe7ccdbe0d2448bd6",
+        "bytes": 13094
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/java-other-required-properties-public-review.json",
+        "sha256": "e5a3e301804589a27d5f06cef79a5ee5d7b9f7ca90fb7696ad8bf4ab6fa60413",
+        "bytes": 32022
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/java-resume-tempdir-public-plan.json",
+        "sha256": "5a7eab873be2140ec001e31447f041c57e9d65bbb7d34e7add5ef6ada27dd5bc",
+        "bytes": 21824
+      },
+      {
+        "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+        "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+        "bytes": 17204528
+      },
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+        "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+        "bytes": 69568
+      },
+      {
+        "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/release",
+        "sha256": "7befd86565133fbebfa54138e55ec5b03bb59649ea5dda35d9f9b95265226756",
+        "bytes": 1228
+      },
+      {
+        "path": "/Users/linzhenyue/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f/bin/mvn",
+        "sha256": "f9381d0cb98abaaf9592dae421eddc497e84ed9bfb723b84c111d1350863c3a2",
+        "bytes": 6184
+      }
+    ]
+  },
+  "focusedEvidence": {
+    "firstResultPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-focused-first.result.json",
+      "bytes": 379,
+      "sha256": "3b6e9ad02047803bd7266aa282c3073364ce054f7e87023533ed935cd50a4992"
+    },
+    "affectedResultPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-focused-affected.result.json",
+      "bytes": 1243,
+      "sha256": "049caca2f739d40a39ceea0e67d5528f7a3ade3b4f1006324fed5fc7db2ae652"
+    },
+    "firstPassed": 17,
+    "afterCorrectionsOnlyAddedOrAffectedPassed": 12,
+    "distinctCases": 23,
+    "combinedExecutionCases": 29,
+    "all23TogetherRerunClaim": false,
+    "reviewerTestsRun": 0,
+    "note": "Prior first-pass evidence remains preserved; only12 added/affected cases were executed after the concentrated corrections. Synthetic evidence is not business acceptance."
+  },
+  "runtimeBoundaries": {
+    "maximumMavenProcesses": 2,
+    "maximumStateObservations": 3,
+    "mavenWallSecondsPerProcess": 1800,
+    "automaticRetries": 0,
+    "newNativeResources": 0,
+    "nativeCleanup": false,
+    "newCredentials": 0,
+    "fullRegressionRuns": 0,
+    "originalFixtureInternalPasswordCallsApproved": true,
+    "originalMockSessionAndTenantContextFixturesApproved": true,
+    "originalFixtureAccountCreationApproved": true,
+    "humanOrBrowserLoginClaim": false
+  },
+  "remainingRuntimeRequirements": [
+    "Root exact approval matching this manifest/review with original fixture exceptions is still required before any real phase.",
+    "PREPARE must privately verify every actual copied input/cache and POM contract; a static review is not a successful preparation.",
+    "Before MINIMAL and before FULL,the corresponding actual clean retained-state observations must pass; FULL additionally needs the exact root result/state release.",
+    "Actual fork marker,closed process/group/FD chain,fresh exact reports and original strict validator are required for targeted PASS.",
+    "After-FULL state and separately authorized exact owned-resource cleanup remain necessary for ordinal closure; this review authorizes no cleanup,push,merge,deploy or full regression."
+  ],
+  "reviewerActualOperations": {
+    "testsRun": 0,
+    "privateContentReads": 0,
+    "privateMetadataReads": 0,
+    "javaRuns": 0,
+    "mavenRuns": 0,
+    "databaseConnections": 0,
+    "redisRequests": 0,
+    "networkOrNativeResourceOperations": 0,
+    "productOrOriginalTestWrites": 0,
+    "reportsWritten": 1
+  },
+  "acceptedMeaning": {
+    "immutableWrapperSourceAndManifestAccepted": true,
+    "actualPreparationProven": false,
+    "actualForkBindingProven": false,
+    "minimalOriginalMethodPassed": false,
+    "original34MethodsPassed": false,
+    "wholeApplicationReady": false,
+    "businessAccepted": false,
+    "wholeOrdinalAccepted": false
+  },
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "stoppedWritingThisReport": true
+}

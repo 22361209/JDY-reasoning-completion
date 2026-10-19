@@ -1,0 +1,29 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "closed": true,
+  "childStarted": true,
+  "childExitCode": 0,
+  "failure": null,
+  "timedOut": false,
+  "cancelled": false,
+  "elapsedSeconds": 0.04467187495902181,
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/.private-config-stdout",
+    "sha256": "1cef7968a781b0f2286c64d7a439104c8b3efe89083b7702ef356cebb22ea41a",
+    "bytes": 1870
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/.private-config-stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+    "sha256": "8a5ae729f1696b9583454ef0ef4cb0ca39a9276eb82f8024bdd6a83626f35d91",
+    "bytes": 2168
+  },
+  "privateRawContentExported": false,
+  "businessRuns": 0,
+  "cleanupAttempted": false,
+  "wholeOrdinalAccepted": false
+}

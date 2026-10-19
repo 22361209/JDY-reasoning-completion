@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "BINDER_CANDIDATE_RESULT_REVIEW",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T07:23:32.491217+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "scope": "Accept only the one actual isolated candidate Binder proof and its closed public execution chain; application startup and original34 business methods remain unproven.",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_candidate_execution.py",
+    "sha256": "e3905a093631776ef91851e7514a7b5c43cc73267819814f39b27475b32f0899",
+    "bytes": 19180
+  },
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_binder_candidate.py",
+    "sha256": "50b68632520767842b9d600b728507d1812ed440b69521793c248d1cd61972fb",
+    "bytes": 14909
+  },
+  "manifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+    "sha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+    "bytes": 9597
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+    "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+    "bytes": 5293
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+    "bytes": 969
+  },
+  "preflightReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PREFLIGHT-REVIEW.json",
+    "sha256": "1c5f173e004a51284f5ca4ce22786beb73e0dd4a6476f1474a160693c2e8d90f",
+    "bytes": 25002
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-APPROVAL.json",
+    "sha256": "4e64186c1e26392c06e7e711805ea7f1e68386af10b3aadce62f539e4babba7d",
+    "bytes": 1313
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-ATTEMPT.json",
+    "sha256": "42a68d935729bcf59f30b5e9724ebeb20b9ed9beee99dff0a790e722c893e1f1",
+    "bytes": 2081
+  },
+  "projectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PROJECTION.json",
+    "sha256": "f0f8b2c948abb83ba5f27f7c68162a89ddf95c99f764cdb8c5effc4f9224d556",
+    "bytes": 1141
+  },
+  "executionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-EXECUTION.json",
+    "sha256": "801bc7939687fb67203d9c9105ca0541452aee88044e7fb75a926f24a0f4f04f",
+    "bytes": 1213
+  },
+  "outerAttestationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-BINDER-EXIT-ATTESTATION.json",
+    "sha256": "a8ac7097920cc756ac53632dcd17978e4ac7c3e76c0398d7d1d35c3f67246cf3",
+    "bytes": 446
+  },
+  "checkedPublicPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/binder_candidate_execution.py",
+      "sha256": "e3905a093631776ef91851e7514a7b5c43cc73267819814f39b27475b32f0899",
+      "bytes": 19180
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_binder_candidate.py",
+      "sha256": "50b68632520767842b9d600b728507d1812ed440b69521793c248d1cd61972fb",
+      "bytes": 14909
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/MANIFEST.json",
+      "sha256": "7356c9f8e6cc33de92d26c457cadc77b31835fc9a00970746a9d705e37b62cf9",
+      "bytes": 9597
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-APPROVAL.json",
+      "sha256": "4e64186c1e26392c06e7e711805ea7f1e68386af10b3aadce62f539e4babba7d",
+      "bytes": 1313
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PREFLIGHT-REVIEW.json",
+      "sha256": "1c5f173e004a51284f5ca4ce22786beb73e0dd4a6476f1474a160693c2e8d90f",
+      "bytes": 25002
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "sha256": "56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728",
+      "bytes": 17924
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-RESULT-REVIEW.json",
+      "sha256": "77c86397165ad8491795d73b66ef346f9855b9888d466322747dedf1d07fe332",
+      "bytes": 8505
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PROJECTION.json",
+      "sha256": "30a82e9802909ad10363f52e145a732378b333c6866a1e751a49f6de73750544",
+      "bytes": 3231
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-EXECUTION.json",
+      "sha256": "d6fff466a0893bf01f6e36cd83ca8c3f4296c8fa7c30cbdd0ba9b6e6c81bb72d",
+      "bytes": 1140
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-CANDIDATE-EXIT-ATTESTATION.json",
+      "sha256": "5f70fd197324b81aa8ce0c0bbe9d82899c736885cce519f683520ca0be597124",
+      "bytes": 456
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-ATTEMPT.json",
+      "sha256": "42a68d935729bcf59f30b5e9724ebeb20b9ed9beee99dff0a790e722c893e1f1",
+      "bytes": 2081
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PROJECTION.json",
+      "sha256": "f0f8b2c948abb83ba5f27f7c68162a89ddf95c99f764cdb8c5effc4f9224d556",
+      "bytes": 1141
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-EXECUTION.json",
+      "sha256": "801bc7939687fb67203d9c9105ca0541452aee88044e7fb75a926f24a0f4f04f",
+      "bytes": 1213
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-BINDER-EXIT-ATTESTATION.json",
+      "sha256": "a8ac7097920cc756ac53632dcd17978e4ac7c3e76c0398d7d1d35c3f67246cf3",
+      "bytes": 446
+    }
+  ],
+  "checks": {
+    "exactTwelveFieldRootApproval": true,
+    "preflightSourceRunnerManifestTaskAuthorizationStillExact": true,
+    "exactCandidateConfigProjectionExecutionAndOuterPins": true,
+    "exclusiveAttemptSourceManifestApprovalReviewRunnerTaskAuthorizationPins": true,
+    "maximumAttempts": 1,
+    "binderJvmDispatchAttempts": 1,
+    "candidateKeysBound": 17,
+    "originalConstructorCompleted": true,
+    "profileGuardCompleted": true,
+    "strictEmptyProfiles": true,
+    "applicationContextStarted": false,
+    "databaseConnections": 0,
+    "networkConnections": 0,
+    "helperChildStarted": true,
+    "helperChildClosed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "unknown": false,
+    "controllerElapsedSeconds": 0.45553629100322723,
+    "outerElapsedSeconds": 0.49297533300705254,
+    "childExitCode": 0,
+    "actualOuterExitCode": 0,
+    "timedOut": false,
+    "cancelled": false,
+    "forcedKill": false,
+    "failure": null,
+    "actualToolChunk": "1f8889"
+  },
+  "privateEvidenceBoundary": "Only public source/pin metadata and finite public receipts were opened and hashed. Private mapping/runtime config/credentials/XML/logs/stdout/stderr captures were not opened,statted or hashed; the capture metadata in execution is not independently reread.",
+  "acceptedMeaning": {
+    "candidateBinderBindingProven": true,
+    "originalConstructorCompleted": true,
+    "strictProfileCallbackProven": true,
+    "isolatedHelperClosureProvenByPublicChain": true,
+    "actualSurefireEffectivePropertiesProven": false,
+    "originalFirstCauseProven": false,
+    "authenticationBypassProven": false,
+    "wholeApplicationReady": false,
+    "original34MethodsPassed": false,
+    "businessAccepted": false,
+    "wholeOrdinalAccepted": false
+  },
+  "reviewerActualOperations": {
+    "testsRun": 0,
+    "javacRuns": 0,
+    "jvmRuns": 0,
+    "privateContentReads": 0,
+    "privateMetadataReads": 0,
+    "databaseConnections": 0,
+    "networkOrNativeResourceOperations": 0,
+    "candidateWrites": 0,
+    "codeWrites": 0,
+    "reportsWritten": 1
+  },
+  "limits": [
+    "No second Binder dispatch,replay,Maven/business rerun,resource mutation,full,push,merge or deploy is authorized by this result review.",
+    "The independently projected startup-cause evidence must be assessed separately before attributing the retained34 report errors to one shared application startup cause."
+  ],
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "stoppedWritingThisReport": true
+}

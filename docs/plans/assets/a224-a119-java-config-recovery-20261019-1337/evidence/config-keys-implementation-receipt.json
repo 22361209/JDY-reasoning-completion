@@ -1,0 +1,453 @@
+{
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "implementationCompleted": true,
+  "stoppedWriting": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/project.py",
+    "sha256": "8998599a154b4c1172883ad35c3aaffa73f8529b61133911ec0013fb2d97d24a",
+    "bytes": 22785
+  },
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/test_project.py",
+    "sha256": "6bea0d4128b063b8175991fa318b4af7f503e7f2db13c10e6301c0b00a946885",
+    "bytes": 18238
+  },
+  "catalogPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/catalog.json",
+    "sha256": "c3ca19191f969c872b3f12f6ed6b43667562746667e62258e0fa0304b61877ef",
+    "bytes": 660408
+  },
+  "rootRunnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config_keys.py",
+    "sha256": "8250be955197b1b6085833a606bb65463bd8541a50542d17a0d566a217777823",
+    "bytes": 5740
+  },
+  "newContracts": {
+    "distinctGroups": 3,
+    "firstPass": 3,
+    "firstFailures": 0,
+    "affectedReruns": 0,
+    "elapsedSeconds": 0.13469562493264675,
+    "oldReaderParserSuiteRerun": false,
+    "oldOuterSuiteRerun": false
+  },
+  "firstEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-first.result.json",
+      "sha256": "289f144209f1cf1971db07827854d899f8a41e4b4c9d6226aeb0d8e65ba0dfcc",
+      "bytes": 3325
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-first.source.project.py",
+      "sha256": "8998599a154b4c1172883ad35c3aaffa73f8529b61133911ec0013fb2d97d24a",
+      "bytes": 22785
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-first.source.catalog.json",
+      "sha256": "c3ca19191f969c872b3f12f6ed6b43667562746667e62258e0fa0304b61877ef",
+      "bytes": 660408
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-first.source.test_project.py",
+      "sha256": "6bea0d4128b063b8175991fa318b4af7f503e7f2db13c10e6301c0b00a946885",
+      "bytes": 18238
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-first.source.run_config_keys.py",
+      "sha256": "8250be955197b1b6085833a606bb65463bd8541a50542d17a0d566a217777823",
+      "bytes": 5740
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-keys-first.stderr.txt",
+      "sha256": "3df04caca7316939c9b77cffce78044fb2b386ab2001435ab7cb5703c1ce2012",
+      "bytes": 611
+    }
+  ],
+  "baselineAndAuthorizationPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_compat_projection.py",
+      "sha256": "30dd98738f76d5bcc85b360d3fe6650f08486a3ea685c74517c644f5d966a923",
+      "bytes": 23444
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_projection.py",
+      "sha256": "192aa9843f539a1779bfdc74b1bbf248729efa79342aa55385c20442554de729",
+      "bytes": 17521
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config.py",
+      "sha256": "57bc934f013dc3b852140631401bb05bb9bf88c28967283babab3da62c654725",
+      "bytes": 5704
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/inputs/CONFIG-INPUTS.json",
+      "sha256": "820977cdd52cfa35586e951106eba15727de2afe6e40b38d5e8efcc0f09f7136",
+      "bytes": 3864
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-KEYS-AUTHORIZATION.json",
+      "sha256": "6658ee8d9178fb9dcb75bb9f2486125da5eb5e1b47e9bdc89d52ed983b60754e",
+      "bytes": 2518
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-key-catalog-public-plan.json",
+      "sha256": "b2ba978451eba678b3b10ec37bbcda0ce45f158c0246bb3a05ad9588c715c402",
+      "bytes": 894071
+    }
+  ],
+  "priorDiagnosticPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+      "sha256": "8a5ae729f1696b9583454ef0ef4cb0ca39a9276eb82f8024bdd6a83626f35d91",
+      "bytes": 2168
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+      "sha256": "fdaf5618787b8034398a17a2b8d0e6d76d8b871c3d72ddd87bfb67734a35d4da",
+      "bytes": 1110
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-EXIT-ATTESTATION.json",
+      "sha256": "c54c3349b8ca51673caf81064060392aa40b7a6d79983b43466f23edee017d89",
+      "bytes": 446
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-PROJECTION.json",
+      "sha256": "e68e84117d11d201ef452e3a18556be7a36aa0fc263a11c1e2d8b9aca0479e05",
+      "bytes": 2319
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-EXECUTION.json",
+      "sha256": "35819033bf863000d6a8e22f6fd0d9ece626ab885eed8e5833f76911927bf0d9",
+      "bytes": 1131
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-COMPAT-EXIT-ATTESTATION.json",
+      "sha256": "1699971685bbe8ce264ed703675195df4fc96c95b333bb8c88cb36f716118de0",
+      "bytes": 453
+    }
+  ],
+  "catalogProvenance": {
+    "statistics": {
+      "ambiguousSpellingCount": 16,
+      "canonicalCount": 1932,
+      "explicitSpellingCount": 8663,
+      "mapParentCount": 58,
+      "maxExplicitAliasesPerCanonical": 256,
+      "metadataCanonicalCount": 1908,
+      "metadataCanonicalNamesLfSha256": "3e5b87ca080aaa63b09b3746e16948d479f300e8ac990f2f1e2251e6af89b462",
+      "semanticCollisionGroupCount": 16,
+      "supplementalNotInMetadataCount": 24
+    },
+    "fixedRuntimeArtifactPins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/mybatis/spring/boot/mybatis-spring-boot-autoconfigure/3.0.5/mybatis-spring-boot-autoconfigure-3.0.5.jar",
+        "sha256": "2ea914d95ab0b9a8f7aaf59088d927855394c65f20ad1bc80c4d4fbd51b077a9",
+        "bytes": 37274
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/boot/spring-boot/3.5.15/spring-boot-3.5.15.jar",
+        "sha256": "1d3ea175f61f492d95cbca457d6cc9cf1b696b550422c1b424d50dfa58f7da15",
+        "bytes": 1904512
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/springframework/boot/spring-boot-autoconfigure/3.5.15/spring-boot-autoconfigure-3.5.15.jar",
+        "sha256": "180af16bbaa61ae70b3d8c533fe36264b1305d4a6916965ed86d0f4e47b73b3b",
+        "bytes": 2088460
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/CLOSURE.json",
+        "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+        "bytes": 1131229
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/config_compat_projection.py",
+        "sha256": "30dd98738f76d5bcc85b360d3fe6650f08486a3ea685c74517c644f5d966a923",
+        "bytes": 23444
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+        "sha256": "64e1987ca3d90a71db711c102b8a430a24f0662f4bfbaff70c45ae0965ce3f36",
+        "bytes": 2832
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "sha256": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+        "bytes": 2107
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+        "bytes": 4902
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/inventory/config/InventoryTestAdjustmentProperties.java",
+        "sha256": "d90a2a271615a2d097b9d498e49fac420bdfda19b0843fd15ee4cb4128acc4ff",
+        "bytes": 1039
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/api/SystemHealthController.java",
+        "sha256": "5f1bfb2a9f5a76325dd66b3168ee2ca0cac210c3584944dca1d283b06f6813bb",
+        "bytes": 2042
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/stage/scripts/future-initializer.mjs",
+        "sha256": "20859f38cb0b716b625748824d98d2000b5b6f60f1ae945996480476f874e7cb",
+        "bytes": 23588
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-baseline/stage/scripts/future-initializer.mjs",
+        "sha256": "1178dd5a943e4bcbcea08ed87331574ef5197957a49bfab2edee5a93dbbaa3d0",
+        "bytes": 25170
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/stage/scripts/a119-java-future.py",
+        "sha256": "e87c630e181bacda1e2a3d998e0512051dfc0f256c3a15e54a671bca00787e67",
+        "bytes": 14854
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/scripts/java106-human.py",
+        "sha256": "3775d58d7e0e5f5ed187ad071af3cb1c60c81eda51e86fca009c48af45de2fab",
+        "bytes": 27652
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+        "sha256": "05b96079a7e76f6b752889adb87de71edc4a82dfd40b6c1c88436a9b0026906d",
+        "bytes": 33531
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+        "sha256": "c328b0905986405d41fe5c9cbc100745fdf520666f734f0923c97de66708c8c4",
+        "bytes": 29303
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+        "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+        "bytes": 27983
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-key-catalog-public-plan.json",
+        "sha256": "b2ba978451eba678b3b10ec37bbcda0ce45f158c0246bb3a05ad9588c715c402",
+        "bytes": 894071
+      }
+    ],
+    "firstContractVerifiedAllArtifactBytesAndHashes": true,
+    "fixedMetadataEntriesReproduced": 6,
+    "fixedMetadataJarsReproduced": 3,
+    "metadataCanonicalNames": 1908,
+    "additionalFixedCanonicalNames": 24,
+    "fullAliasTableReproduced": true,
+    "planPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-key-catalog-public-plan.json",
+      "sha256": "b2ba978451eba678b3b10ec37bbcda0ce45f158c0246bb3a05ad9588c715c402",
+      "bytes": 894071
+    },
+    "runtimeArtifactPathsNotCallerSelected": true
+  },
+  "adoptedEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-contract-receipt.json",
+      "sha256": "d2cdc05956809eff9205fee41facfac296cf71ddcdadeb6247fbcac8deb11d36",
+      "bytes": 9760
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-reader-revision-receipt.json",
+      "sha256": "ae843cea56a2701081a56c97ce3fb7f5e4b37723b7ae4b8ea2af522350a65632",
+      "bytes": 5650
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-outer-contract-receipt.json",
+      "sha256": "faf8a7644682286a24caf9188be7f10e44a9eb25e2be2533840cd615bfb06fe5",
+      "bytes": 10078
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compat-implementation-receipt.json",
+      "sha256": "0aaa810d9828b6b3f5f9b5ffd76dbea62ee30004db5cfddd9e0ef11c8a0c4309",
+      "bytes": 22835
+    }
+  ],
+  "inheritance": {
+    "parser": "The exact frozen config_compat_projection.py bytes are hash-verified and executed as declarations; its original parse_properties callable is reused, never copied or rewritten.",
+    "privateReader": "The same donor ActualIO initializer loads the reviewed FixedIO from hash-verified bytes. New ActualIO retains only reader._read and exposes no write_candidate method.",
+    "donorImport": "Verified bytes execute with a non-main __name__; no donor project/analyze/private writer entry is called.",
+    "outer": "Whole AST matches run_config.py after exact fixed source, CONFIG-KEYS/private capture prefixes and keyIdentityOnlyApproved field normalization. Root owns the new outer.",
+    "previousSourcesTaskAuthAndResultsUnchanged": true
+  },
+  "admission": {
+    "supplementExactKeys": [
+      "schemaVersion",
+      "task",
+      "phase",
+      "diagnosticRunId",
+      "retainedOwnerRunId",
+      "approved",
+      "maximumAdditionalKeyIdentityProjections",
+      "businessRuns",
+      "newResources",
+      "candidateWrites",
+      "cleanup",
+      "restore",
+      "baselineTaskSha256",
+      "baselineAuthorizationSha256",
+      "firstProjectionPin",
+      "firstExecutionPin",
+      "firstOuterAttestationPin",
+      "compatProjectionPin",
+      "compatExecutionPin",
+      "compatOuterAttestationPin",
+      "catalogPin"
+    ],
+    "approvalExactKeys": [
+      "status",
+      "diagnosticRunId",
+      "sourceSha256",
+      "inputSha256",
+      "taskSha256",
+      "authorizationSha256",
+      "reviewSha256",
+      "oneUse",
+      "keyIdentityOnlyApproved",
+      "keyIdentityAuthorizationSha256"
+    ],
+    "actualPublicAuthorizationSchemaAndSevenPinsVerified": true,
+    "fixedInputPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/inputs/CONFIG-INPUTS.json",
+      "sha256": "820977cdd52cfa35586e951106eba15727de2afe6e40b38d5e8efcc0f09f7136",
+      "bytes": 3864
+    },
+    "beforePrivateReads": [
+      "new source/approval/review/input and frozen baseline task/authorization",
+      "supplement exact21 fields and seven fixed public paths",
+      "both previous diagnostics closed exit0/no candidate/missing exact17/unknown2",
+      "fixed catalog and 18 public artifact bytes/hash",
+      "original fixed publicInputs pins"
+    ],
+    "doubleCut": [
+      "482-byte template and private copy content plus full reader identity",
+      "all public pin records including metadata, catalog and supplement",
+      "repeat public read compares against first record without overwriting it"
+    ],
+    "rootOwnsOneUseClaimAndDeadline": true
+  },
+  "finiteOutputSchema": {
+    "successTopLevelKeys": [
+      "status",
+      "diagnosticRunId",
+      "retainedOwnerRunId",
+      "templateMatchesRetainedPrivateCopy",
+      "inputBytes",
+      "inputSha256",
+      "projection",
+      "keyIdentityOnly",
+      "candidateWrites",
+      "privateRawContentExported",
+      "privateInputWrites",
+      "databaseConnections",
+      "nativeResourceOperations",
+      "businessRuns",
+      "wholeOrdinalAccepted"
+    ],
+    "refusalTopLevelKeys": [
+      "status",
+      "diagnosticRunId",
+      "retainedOwnerRunId",
+      "code",
+      "keyIdentityOnly",
+      "candidateWrites",
+      "privateRawContentExported",
+      "privateInputWrites",
+      "businessRuns",
+      "wholeOrdinalAccepted"
+    ],
+    "projectionKeys": [
+      "identificationStatus",
+      "identityComplete",
+      "observedUnknownNonTargetKeyCount",
+      "catalogIdentifiedUnknownKeyCount",
+      "remainingUnknownCount",
+      "identifiedUnknownKeys",
+      "normalizedDuplicateCanonicalKeyIds",
+      "ambiguousCanonicalKeyIds",
+      "legacyDevAuthState",
+      "mapEntriesOnlyParentShapeIdentified",
+      "dynamicSuffixesExported",
+      "rawValuesExported",
+      "dynamicKeyNamesExported",
+      "authenticationStateProven",
+      "candidateEligibilityProven",
+      "originalFirstCauseProven",
+      "actualSurefireEffectivePropertiesProven",
+      "wholeOrdinalAccepted"
+    ],
+    "identificationStatus": [
+      "COMPLETE",
+      "PARTIAL",
+      "CONFLICT"
+    ],
+    "identityRowKeys": [
+      "canonicalId",
+      "kind",
+      "aliasUsed",
+      "occurrences"
+    ],
+    "kind": [
+      "PROPERTY",
+      "MAP_ENTRY",
+      "LEGACY"
+    ],
+    "canonicalId": "Exact member of frozen catalog only; never a parsed arbitrary key",
+    "legacyDevAuthState": [
+      "ABSENT",
+      "EXACT_FALSE",
+      "OTHER"
+    ],
+    "conflictSemantics": "PROJECTED only records diagnostic completion. CONFLICT forces identityComplete=false, refuses unique attribution and grants no candidate/Binder/state/business authorization.",
+    "candidateFilesFieldAbsent": true,
+    "candidateWritesAlwaysZero": true
+  },
+  "classificationRules": [
+    "Select exactly the previous CONFIG-COMPAT unknown predicate, require count2 before publication; metadata recognition never revises baseline recognition or safety guards.",
+    "Check normalized collisions across all input keys, including previously recognized ones.",
+    "Only explicit frozen spellings; never broad runtime normalization to admit a key.",
+    "Exact spelling match takes precedence; otherwise longest fixed map parent plus dot and nonempty suffix. Parent shape only, no assertion of suffix validity.",
+    "Map suffix exists only in memory; conservative case/hyphen/underscore equivalence causes conflict only. Distinct non-equivalent suffixes remain separate entries aggregated under fixed parent/count.",
+    "Any declared ambiguous alias or semantic collision group prevents unique identity, even a canonical spelling. No first-match selection.",
+    "Legacy EXACT_FALSE requires exactly one resolved canonical/alias entry with parsed value exactly false; duplicates yield conflict and OTHER. No rewrite or auth claim."
+  ],
+  "executionBoundaries": {
+    "actualKeyIdentityHelpers": 0,
+    "actualTemplateOrRetainedPrivateReads": 0,
+    "actualCandidateWrites": 0,
+    "actualDatabaseConnections": 0,
+    "actualNativeOperations": 0,
+    "actualNetworkOperations": 0,
+    "businessRuns": 0,
+    "publicMetadataReadsForOfflineReproductionOnly": true
+  },
+  "limits": [
+    "No current private unknown key identity or value has been observed by this implementation/test work.",
+    "Catalog recognition, INCLUDING COMPLETE, does not establish supported binding, effective properties, authentication state, candidate readiness, root cause or original business acceptance.",
+    "No candidate file/content is generated; both prior actual diagnostic results and claims remain immutable."
+  ],
+  "wholeOrdinalAccepted": false
+}

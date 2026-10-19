@@ -1,0 +1,38 @@
+{
+  "exactExceptions": [
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/config-first.stderr.txt",
+      "sha256": "66ca65f1a1b024d065b3a84849c532019afbf2353987c1776bda6be40b2c3dfe",
+      "bytes": 7321,
+      "lines": [
+        4
+      ],
+      "reason": "Immutable first-failure synthetic test evidence; preserve original bytes, do not trim historical output."
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-first.stderr",
+      "sha256": "d1bc39a43ed262ea782e01a17b9611121d5e9483ee8f2b912281206f3d520907",
+      "bytes": 4717,
+      "lines": [
+        36,
+        39,
+        68,
+        70
+      ],
+      "reason": "Immutable first-failure synthetic test evidence; preserve original bytes, do not trim historical output."
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-first.stdout",
+      "sha256": "38f11229b595762056cec3f7394d20f8941056a8b6d40d4f8ce1042a8ea61616",
+      "bytes": 1346,
+      "lines": [
+        21,
+        23
+      ],
+      "reason": "Immutable first-failure synthetic test evidence; preserve original bytes, do not trim historical output."
+    }
+  ],
+  "businessStandardsChanged": false,
+  "sourceChanges": 0,
+  "firstFormatCheckTool": "c00255"
+}

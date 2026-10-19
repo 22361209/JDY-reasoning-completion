@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "A224_A119_JAVA_WHOLE_ACCEPTANCE_V1",
+  "createdAt": "2026-10-19T08:21:43.827575+00:00",
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "ordinal": 106,
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "ACCEPTED_ORIGINAL_34_WITH_EXACT_OWNER_CLEANUP",
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "resourceCleanupAccepted": true,
+  "originalSuites": 8,
+  "originalMethods": 34,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "backupRestoreOriginalMethodPassed": true,
+  "originalAssertionsUnchanged": true,
+  "rootCause": "Two direct original PasswordResetRequestProperties Redis hash-tag prefix constructor failures and32 context-threshold consequences;17 required runtime properties supplied and real Binder verified.",
+  "mavenInvocationsThisStage": 2,
+  "minimalOriginalMethods": 1,
+  "fullOriginalTargetedMethods": 34,
+  "fullRegressionRuns": 0,
+  "priorRejectedAfterFullUnknownPreserved": true,
+  "postrunPristineContractAccepted": false,
+  "postrunOnlyMismatch": "Seven sequence baseline comparisons",
+  "pristineReuseAuthorized": false,
+  "dataResetPerformed": false,
+  "nativeCleanup": {
+    "exactOwnerVerified": true,
+    "resourcesRemaining": 0,
+    "privateCredentialsRemoved": true,
+    "preexistingResourcesPreserved": true,
+    "portsClosed": true
+  },
+  "preexistingResourceCounts": {
+    "containers": 18,
+    "volumes": 21,
+    "networks": 11
+  },
+  "originalWorktreeModified": false,
+  "normalBrowserOrHumanLoginClaim": false,
+  "threeOriginalInternalAuthenticationAndFixtureExceptionsInherited": true,
+  "a220Status": "TOOL_PREPARATION_ONLY_NO_ACTUAL_RUN",
+  "a224AcceptedItems": 7,
+  "a224PendingItems": 7,
+  "a224Closed": false,
+  "a153Started": false,
+  "a225Started": false,
+  "push": false,
+  "merge": false,
+  "deployment": false,
+  "evidence": {
+    "STARTUP-CAUSE-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-PROJECTION.json",
+      "sha256": "ea7317c6a11f6490c4a17dfba531da2dd5ccae06fc6452ffe7ccdbe0d2448bd6",
+      "bytes": 13094
+    },
+    "STARTUP-CAUSE-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-RESULT-REVIEW.json",
+      "sha256": "b530a8b13b082eb9560955a26ca2d9eecef581486b1590f3547a842336720b0c",
+      "bytes": 9182
+    },
+    "CONFIG-CANDIDATE-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PROJECTION.json",
+      "sha256": "30a82e9802909ad10363f52e145a732378b333c6866a1e751a49f6de73750544",
+      "bytes": 3231
+    },
+    "BINDER-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PROJECTION.json",
+      "sha256": "f0f8b2c948abb83ba5f27f7c68162a89ddf95c99f764cdb8c5effc4f9224d556",
+      "bytes": 1141
+    },
+    "BINDER-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-RESULT-REVIEW.json",
+      "sha256": "dc53d83a9e256290d467d6ff5cadfff616d11d2a4107195211e68467ff052025",
+      "bytes": 10242
+    },
+    "maven-recovery-MINIMAL-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MINIMAL-RESULT.json",
+      "sha256": "5e55223ef06bde252c91857413f01a59791c6419c0e4760f845094e2c4a2e5c0",
+      "bytes": 1600
+    },
+    "maven-recovery-state-after-minimal-before-full-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-minimal-before-full-RESULT.json",
+      "sha256": "66356cac4a616ff53de9b333bb9fb75db6e077fad187e88844541a64d9ef73d6",
+      "bytes": 1360
+    },
+    "maven-recovery-FULL-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+      "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+      "bytes": 3329
+    },
+    "maven-recovery-FULL-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT-REVIEW.json",
+      "sha256": "2ecbdeb79ceb1ccbf84c62739dcc5798f504edb69374d7d1e3d5a011a90d9683",
+      "bytes": 19686
+    },
+    "maven-recovery-state-after-full-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+      "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+      "bytes": 908
+    },
+    "postrun-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT.json",
+      "sha256": "f8bc7e9413d154b3ef45fcd3ccadfa76e5d68705996d1c8528490bf73ba5fa48",
+      "bytes": 3003
+    },
+    "postrun-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT-REVIEW.json",
+      "sha256": "8de38ec1075e7ac0bf46e825ec01171cf58485e084b87ef0fdb8518da4883f15",
+      "bytes": 11940
+    },
+    "cleanup-SCOPE.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-SCOPE.json",
+      "sha256": "6b70bd5c65accf37a2e366b7dc2dc81f9f4001d5c04d928f3292a03aae774afb",
+      "bytes": 6628
+    },
+    "cleanup-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-REVIEW.json",
+      "sha256": "c1baf83c81746ef3d25f1500dd48b1c250fc71d347837426587eb7903d33c461",
+      "bytes": 14876
+    },
+    "cleanup-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-RESULT.json",
+      "sha256": "36cb13f38bc472cbba0e12181fe028be5b15012c06f2200bbe927006ad479e39",
+      "bytes": 602
+    },
+    "ROOT-CLEANUP-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CLEANUP-EXIT-ATTESTATION.json",
+      "sha256": "e5d4bf8f9c394b89d1ca393237d47197ddcaa62395411824a2d1ee72450c5172",
+      "bytes": 566
+    },
+    "STAGE-CLEANUP-POSTFLIGHT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-CLEANUP-POSTFLIGHT.json",
+      "sha256": "79573b157808440f9529a3df93c9410ccd545a5238a0ddc8b14dc254a81fab36",
+      "bytes": 5885
+    },
+    "STAGE-ORIGINAL-WORKTREE-PROTECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "4a556a4d7cdfff248251338bb1f7eb0e40da023ff13afffac3a5516b9ccf8af1",
+      "bytes": 285
+    },
+    "ACTUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ACTUAL-REVIEW.json",
+      "sha256": "75540298be121a1e25931a8d84e616d79a2530e748f6001bd71bf66d177ae5ad",
+      "bytes": 14697
+    },
+    "a220-normal-ui-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-RESULT-REVIEW.json",
+      "sha256": "271f5ac2a48c33b1312629749965df9b4b616a952c374aece6e0871efcb935bb",
+      "bytes": 29835
+    }
+  }
+}

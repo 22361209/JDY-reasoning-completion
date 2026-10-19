@@ -1,0 +1,97 @@
+test_01_admission_and_public_closure_precede_private_reads (__main__.ConfigContracts.test_01_admission_and_public_closure_precede_private_reads) ... FAIL
+test_02_java_properties_syntax_missing_keys_and_contract_preservation (__main__.ConfigContracts.test_02_java_properties_syntax_missing_keys_and_contract_preservation) ... FAIL
+test_03_private_candidate_preserves_other_bytes_and_durable_exact_output (__main__.ConfigContracts.test_03_private_candidate_preserves_other_bytes_and_durable_exact_output) ... ok
+test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) ... 
+  test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) (changed='template') ... FAIL
+  test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) (changed='private') ... FAIL
+  test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) (changed='source') ... FAIL
+  test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) (changed='public') ... FAIL
+test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) ... FAIL
+
+======================================================================
+FAIL: test_01_admission_and_public_closure_precede_private_reads (__main__.ConfigContracts.test_01_admission_and_public_closure_precede_private_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_projection.py", line 138, in test_01_admission_and_public_closure_precede_private_reads
+    self.assertEqual(result['status'], 'PROJECTED')
+AssertionError: 'REFUSED' != 'PROJECTED'
+- REFUSED
++ PROJECTED
+
+
+======================================================================
+FAIL: test_02_java_properties_syntax_missing_keys_and_contract_preservation (__main__.ConfigContracts.test_02_java_properties_syntax_missing_keys_and_contract_preservation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_projection.py", line 175, in test_02_java_properties_syntax_missing_keys_and_contract_preservation
+    self.assertEqual(result['status'], 'PROJECTED'); self.assertFalse(result['projection']['candidateEligible'])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'REFUSED' != 'PROJECTED'
+- REFUSED
++ PROJECTED
+
+
+======================================================================
+FAIL: test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) (changed='template')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_projection.py", line 228, in test_04_two_cut_drift_and_exceptions_never_export_private_content
+    self.assertEqual(result['code'], 'INPUT_CHANGED'); self.assertEqual(io.writes, [])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CONFIG_IDENTITY_MISMATCH' != 'INPUT_CHANGED'
+- CONFIG_IDENTITY_MISMATCH
++ INPUT_CHANGED
+
+
+======================================================================
+FAIL: test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) (changed='private')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_projection.py", line 228, in test_04_two_cut_drift_and_exceptions_never_export_private_content
+    self.assertEqual(result['code'], 'INPUT_CHANGED'); self.assertEqual(io.writes, [])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CONFIG_IDENTITY_MISMATCH' != 'INPUT_CHANGED'
+- CONFIG_IDENTITY_MISMATCH
++ INPUT_CHANGED
+
+
+======================================================================
+FAIL: test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) (changed='source')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_projection.py", line 228, in test_04_two_cut_drift_and_exceptions_never_export_private_content
+    self.assertEqual(result['code'], 'INPUT_CHANGED'); self.assertEqual(io.writes, [])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CONFIG_IDENTITY_MISMATCH' != 'INPUT_CHANGED'
+- CONFIG_IDENTITY_MISMATCH
++ INPUT_CHANGED
+
+
+======================================================================
+FAIL: test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content) (changed='public')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_projection.py", line 228, in test_04_two_cut_drift_and_exceptions_never_export_private_content
+    self.assertEqual(result['code'], 'INPUT_CHANGED'); self.assertEqual(io.writes, [])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CONFIG_IDENTITY_MISMATCH' != 'INPUT_CHANGED'
+- CONFIG_IDENTITY_MISMATCH
++ INPUT_CHANGED
+
+
+======================================================================
+FAIL: test_04_two_cut_drift_and_exceptions_never_export_private_content (__main__.ConfigContracts.test_04_two_cut_drift_and_exceptions_never_export_private_content)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_config_projection.py", line 233, in test_04_two_cut_drift_and_exceptions_never_export_private_content
+    result = self.safe(io.run()); self.assertEqual(result['code'], 'GENERIC_UNKNOWN')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CONFIG_IDENTITY_MISMATCH' != 'GENERIC_UNKNOWN'
+- CONFIG_IDENTITY_MISMATCH
++ GENERIC_UNKNOWN
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+FAILED (failures=7)

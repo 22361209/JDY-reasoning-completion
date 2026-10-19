@@ -1,0 +1,33 @@
+{
+  "group": "fixed_startup_cause_projection",
+  "affectedGroupOnly": true,
+  "reason": "Independent review P2: bind each fixed report path to its exact expected XML class; reject cross-whitelist misfiled report.",
+  "firstEvidencePreserved": true,
+  "exitCode": 0,
+  "elapsedSeconds": 0.038669083965942264,
+  "cases": 4,
+  "actualPrivateReads": 0,
+  "mavenRuns": 0,
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/startup_cause.py",
+    "sha256": "eade0b1da8271510b491a561f6986386c4b9b16c3a6b3227ead66dafab57678a",
+    "bytes": 6265
+  },
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_startup_cause.py",
+    "sha256": "cd84058c6d663f02bbf26b12283624d50cf71a3afa68083510851c46b677b634",
+    "bytes": 3130
+  },
+  "outputs": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-contract-revision2.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-contract-revision2.stderr",
+      "sha256": "feabb4add9e2ca3374e538560634d1ec97dc4f4ce89aab12f3d726e36ea9b2f6",
+      "bytes": 102
+    }
+  ]
+}

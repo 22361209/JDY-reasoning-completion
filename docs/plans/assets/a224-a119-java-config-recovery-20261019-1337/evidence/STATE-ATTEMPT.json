@@ -1,0 +1,44 @@
+{
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "phase": "STATE",
+  "startedAt": "2026-10-19T06:03:53.160527+00:00",
+  "pins": {
+    "source": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+      "sha256": "13409f2af178d79150adc87d414373b41cacd2c403488de20b32bc2d65b6f084",
+      "bytes": 18800
+    },
+    "manifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+      "sha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+      "bytes": 7762
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-APPROVAL.json",
+      "sha256": "0984321811f2d5ad23903e93413028c27bea0caba1efb6cc3ae1b7e0ea54691d",
+      "bytes": 382
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-PREFLIGHT-REVIEW.json",
+      "sha256": "4bb3ec38cc4d336bf9daba08aaade62f64ab36daed9e2e560b7b9c6076e9e130",
+      "bytes": 19442
+    },
+    "runner": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_phase.py",
+      "sha256": "6d0e81dd9eb67294d3dcd555c71f415b1194d0dfdc2fc20c6fd03275fd1cf72b",
+      "bytes": 14899
+    },
+    "task": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    "authorization": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    }
+  },
+  "maximumAttempts": 1,
+  "businessRuns": 0
+}

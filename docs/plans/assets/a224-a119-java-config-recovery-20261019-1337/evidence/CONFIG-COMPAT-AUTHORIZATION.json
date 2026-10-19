@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "CONFIG_COMPAT",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "approved": true,
+  "maximumAdditionalConfigurationProjections": 1,
+  "businessRuns": 0,
+  "newResources": 0,
+  "cleanup": false,
+  "restore": false,
+  "baselineTaskSha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+  "baselineAuthorizationSha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+  "priorProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+    "sha256": "8a5ae729f1696b9583454ef0ef4cb0ca39a9276eb82f8024bdd6a83626f35d91",
+    "bytes": 2168
+  },
+  "priorExecutionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+    "sha256": "fdaf5618787b8034398a17a2b8d0e6d76d8b871c3d72ddd87bfb67734a35d4da",
+    "bytes": 1110
+  },
+  "priorOuterAttestationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-EXIT-ATTESTATION.json",
+    "sha256": "c54c3349b8ca51673caf81064060392aa40b7a6d79983b43466f23edee017d89",
+    "bytes": 446
+  },
+  "publicContractPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-compatibility-public-contract.json",
+    "sha256": "16d30db9f9e3010e2bf21ba380fc46fe36b381eb1f59908c298b876a533c6639",
+    "bytes": 20344
+  }
+}

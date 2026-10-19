@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "diagnosticId": "b49bf012ec894ba58873eca7b040563b",
+  "status": "IMPLEMENTED_SYNTHETICALLY_VERIFIED_NOT_EXECUTED",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/POSTRUN-DIAGNOSTIC-SCOPE.json",
+    "sha256": "7285583a6cbb2d50595c7d6f2f4c2630e63182d2a90f0a8dc1d8335bb55ae634",
+    "bytes": 2696
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/controller.py",
+      "sha256": "dd8738593e4f62f9d29268afe744d49b7ab2177f20424d1fcdd6a4c6c1a6dc83",
+      "bytes": 11505
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/probe.mjs",
+      "sha256": "312debdfb58103cff8608b4fb90ef36106de0814c4e3e344521e4f31b5c1d01f",
+      "bytes": 9718
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/test_probe.mjs",
+      "sha256": "acfb5e331eb3017a1f23f1b835ad2e2d42973f2fe032b8c91529e5461773b806",
+      "bytes": 4696
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/test_controller.py",
+      "sha256": "ff911a292f33fed2aeef53f89dce6f8065abfb6e28194c2b06379cdf87183379",
+      "bytes": 3318
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+      "sha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+      "bytes": 7762
+    }
+  ],
+  "limits": {
+    "maximumActualDiagnostics": 1,
+    "correctPasswordConnections": 1,
+    "maximumReadOnlyRepeatableReadTransactions": 2,
+    "seedCredentialVerifications": 3,
+    "redisRequests": 1,
+    "mavenRuns": 0,
+    "javacRuns": 0,
+    "newResources": 0,
+    "cleanup": false,
+    "restore": false,
+    "redisMaximumReplyBytes": 8192
+  },
+  "reviewFieldsRequired": [
+    "accepted",
+    "openP1",
+    "openP2",
+    "diagnosticId",
+    "scopePin",
+    "sourcePins"
+  ],
+  "reviewRequirement": {
+    "accepted": true,
+    "openP1": 0,
+    "openP2": 0,
+    "sameScopeAndOrderedSourcePins": true,
+    "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-REVIEW.json"
+  },
+  "planArgv": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/controller.py",
+    "PLAN"
+  ],
+  "actualRootOnlyArgv": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/postrun/controller.py",
+    "--approved-once"
+  ],
+  "claim": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-ATTEMPT.json",
+  "finiteResult": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT.json",
+  "implementation": [
+    "Reuse frozen state RealIO, native guard, private password reader, old admission and process closure. Do not replay STATE outer claim.",
+    "Reuse existing RetainedJdbcBridge.class and original METADATA/COMPLETE SQL, one connection and at most two read-only repeatable-read transactions.",
+    "Project original retained DB failure proof code/stage and whitelisted metadata counts, nineteen fixed data count keys and twenty-one fixed seed table mismatch counts only.",
+    "Seed credential verifier may verify original three rows internally; export only finite verification code/count.",
+    "One independent existing Redis INFO keyspace count with maximum 8192 response bytes after proven DB identity, including known data contract rejection.",
+    "New O_EXCL diagnostic claim and finite result; no cleanup, restore, new resource, Maven or javac."
+  ],
+  "focused": {
+    "first": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-first.result.json",
+      "sha256": "6c528356f2ea461dd2488247b1478458a7ea7bb37f0e41646831f4601e4b1adc",
+      "bytes": 435
+    },
+    "affected": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-affected.result.json",
+      "sha256": "b6bc4517c865bafa5228a019518335992d6a61d18550121a82151b84afe41576",
+      "bytes": 761
+    },
+    "distinctNodeCases": 9,
+    "nodeInitiallyPassed": 5,
+    "nodeAffectedNowPassed": 4,
+    "pythonDriverMethods": 4,
+    "pythonBoundaryInitiallyPassed": 3,
+    "pythonAffectedEnumPassed": 1,
+    "firstFailurePreserved": true,
+    "cause": "New wrapper whitelist missed the original fixed RETAINED_DB_ prefix; both controller/probe enums now retain it exactly.",
+    "oldSuitesRerun": 0,
+    "actualDatabaseConnections": 0,
+    "actualJvmRuns": 0,
+    "nativeOperations": 0,
+    "privateReads": 0
+  },
+  "frozenSourcesChanged": false,
+  "wholeOrdinalAccepted": false,
+  "cleanupAuthorized": false,
+  "knownLimit": "A projected diagnostic is not a COMPLETE_SEED_ONLY acceptance and never authorizes deletion; root decides next lifecycle action using actual finite result."
+}

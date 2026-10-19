@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "ordinal": 106,
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "ACCEPTED_ORIGINAL_34_AND_EXACT_OWNER_CLEANUP",
+  "accepted": true,
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "resourceCleanupAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T08:21:20.573874+00:00",
+  "scope": "Final independent public-evidence acceptance of ordinal106 only: unchanged original8-class/34-method A119 Java target, original approved authentication/fixture exceptions, known closed execution, finite postrun diagnosis and exact retained-owner disposal. No other ordinal or full regression is accepted.",
+  "evidencePins": {
+    "BINDER-PREFLIGHT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PREFLIGHT-REVIEW.json",
+      "sha256": "1c5f173e004a51284f5ca4ce22786beb73e0dd4a6476f1474a160693c2e8d90f",
+      "bytes": 25002
+    },
+    "BINDER-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-RESULT-REVIEW.json",
+      "sha256": "dc53d83a9e256290d467d6ff5cadfff616d11d2a4107195211e68467ff052025",
+      "bytes": 10242
+    },
+    "STARTUP-CAUSE-SOURCE-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-SOURCE-REVIEW.json",
+      "sha256": "4d0d4192da9b36a01a45b53380e0967214193e34ae22664527ce5e3839940d5d",
+      "bytes": 13801
+    },
+    "STARTUP-CAUSE-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-RESULT-REVIEW.json",
+      "sha256": "b530a8b13b082eb9560955a26ca2d9eecef581486b1590f3547a842336720b0c",
+      "bytes": 9182
+    },
+    "maven-recovery-MANIFEST.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MANIFEST.json",
+      "sha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+      "bytes": 6891
+    },
+    "maven-recovery-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-REVIEW.json",
+      "sha256": "78dfe37572f13e71541a3ca7a6bd256076fb859826a5b316ff184f9b215dfbcf",
+      "bytes": 16727
+    },
+    "maven-recovery-APPROVAL.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-APPROVAL.json",
+      "sha256": "0e5239538733a8c5638b91dc6e2ffe0f6643d27cc6f4ad847e1a6cb24612f18d",
+      "bytes": 612
+    },
+    "maven-recovery-MINIMAL-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MINIMAL-RESULT-REVIEW.json",
+      "sha256": "940ab38305a93b88126000ec16e43a07264d06a2881eaa7617ff19c55954901d",
+      "bytes": 12500
+    },
+    "maven-recovery-FULL-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+      "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+      "bytes": 3329
+    },
+    "ROOT-MAVEN-RECOVERY-FULL-EXIT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-MAVEN-RECOVERY-FULL-EXIT.json",
+      "sha256": "fa6ca708ba0246c720f8967dab8fea0bcdb2f75ba8399f9123320c5e647c6311",
+      "bytes": 474
+    },
+    "maven-recovery-FULL-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT-REVIEW.json",
+      "sha256": "2ecbdeb79ceb1ccbf84c62739dcc5798f504edb69374d7d1e3d5a011a90d9683",
+      "bytes": 19686
+    },
+    "maven-recovery-state-after-full-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+      "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+      "bytes": 908
+    },
+    "postrun-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-REVIEW.json",
+      "sha256": "5e2cf9808d2791ebff75f5124a55e6ae0cc411a08005f72c5197166d16d6125d",
+      "bytes": 15818
+    },
+    "postrun-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT.json",
+      "sha256": "f8bc7e9413d154b3ef45fcd3ccadfa76e5d68705996d1c8528490bf73ba5fa48",
+      "bytes": 3003
+    },
+    "ROOT-POSTRUN-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-POSTRUN-EXIT-ATTESTATION.json",
+      "sha256": "150cb1cafeb7ae29f414350f4f7a710e9d9f855ae1cd7d2b731476305f2f4d6b",
+      "bytes": 567
+    },
+    "postrun-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT-REVIEW.json",
+      "sha256": "8de38ec1075e7ac0bf46e825ec01171cf58485e084b87ef0fdb8518da4883f15",
+      "bytes": 11940
+    },
+    "cleanup-SCOPE.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-SCOPE.json",
+      "sha256": "6b70bd5c65accf37a2e366b7dc2dc81f9f4001d5c04d928f3292a03aae774afb",
+      "bytes": 6628
+    },
+    "cleanup-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-REVIEW.json",
+      "sha256": "c1baf83c81746ef3d25f1500dd48b1c250fc71d347837426587eb7903d33c461",
+      "bytes": 14876
+    },
+    "cleanup-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-RESULT.json",
+      "sha256": "36cb13f38bc472cbba0e12181fe028be5b15012c06f2200bbe927006ad479e39",
+      "bytes": 602
+    },
+    "ROOT-CLEANUP-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CLEANUP-EXIT-ATTESTATION.json",
+      "sha256": "e5d4bf8f9c394b89d1ca393237d47197ddcaa62395411824a2d1ee72450c5172",
+      "bytes": 566
+    },
+    "STAGE-CLEANUP-POSTFLIGHT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-CLEANUP-POSTFLIGHT.json",
+      "sha256": "79573b157808440f9529a3df93c9410ccd545a5238a0ddc8b14dc254a81fab36",
+      "bytes": 5885
+    },
+    "STAGE-ORIGINAL-WORKTREE-PROTECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "4a556a4d7cdfff248251338bb1f7eb0e40da023ff13afffac3a5516b9ccf8af1",
+      "bytes": 285
+    }
+  },
+  "baselinePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/BASELINE.json",
+    "sha256": "74ce1d18c77181e8c6fd1f0beb430e94b2b484a7ca8b65171566b04d82d8c36f",
+    "bytes": 8648
+  },
+  "businessResult": {
+    "counts": {
+      "suites": 8,
+      "tests": 34,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "originalAssertionsUnchanged": true,
+    "strictOriginalValidatorPassed": true,
+    "backupRestoreMethodIncluded": "com.jdy.erp.system.application.AccountSetManagementServiceTest#backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet",
+    "backupRestoreEvidenceBasis": "The independently reviewed hash-bound FULL success path mandates the unchanged backup/restore method and strict original validator before PASSED. Reviewer did not inspect private XML.",
+    "actualForkTmpdirMatches": true,
+    "closed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "unknown": false,
+    "exitCode": 0,
+    "elapsedSeconds": 45.769925,
+    "originalAuthenticationAndFixtureExceptions": {
+      "originalInternalPasswordCallsApproved": true,
+      "originalMockSessionAndTenantContextFixturesApproved": true,
+      "originalFixtureAccountCreationApproved": true
+    },
+    "authenticationMeaning": "The explicit approvals cover original internal password calls, MockHttpServletRequest/session/TenantContext fixtures and fixture account creation. They do not establish normal browser login or human READY."
+  },
+  "postrunDiagnosis": {
+    "diagnosticResultAccepted": true,
+    "knownFiniteDifferenceOnly": true,
+    "historicalStrictContractAccepted": false,
+    "contractRejection": {
+      "code": "RETAINED_DB_SEQUENCEMISMATCHCOUNT",
+      "stage": "VALIDATE_EVIDENCE"
+    },
+    "dataMismatchKeys": [
+      "sequenceMismatchCount"
+    ],
+    "sequenceMismatchCount": 7,
+    "meaning": "Seven known sequence last_value/is_called baseline comparisons differ. Exact values, deltas and per-method progression were not read or inferred. The pristine/seed-only validator continues to reject this state.",
+    "businessTableCount": 83,
+    "businessRows": 0,
+    "verifiedSeedCredentials": 3,
+    "seedTableMismatchCountsAllZero": true,
+    "redisKeys": 0,
+    "cleanupEligibilityBeforeDisposal": "EXACT_RETAINED_OWNER_DISPOSAL_ONLY",
+    "reuseEligible": false,
+    "resetPerformed": false
+  },
+  "resourceCleanup": {
+    "status": "CLEANUP_VERIFIED",
+    "originalReceipt": {
+      "exactOwnerVerified": true,
+      "resourcesRemaining": 0,
+      "privateCredentialsRemoved": true,
+      "preexistingResourcesPreserved": true,
+      "portsClosed": true
+    },
+    "runs": 1,
+    "identityQueries": 2,
+    "pgControlCommands": 2,
+    "actualOuterExitCode": 0,
+    "actualOuterClosed": true,
+    "toolStart": "bba3ae",
+    "toolCompletion": "24a442",
+    "currentInventoryExactlyEqualsOriginalBaselineRows": true,
+    "baselineCounts": {
+      "containers": 18,
+      "volumes": 21,
+      "networks": 11
+    },
+    "ownedNativeResourcesRemaining": 0,
+    "portsClosed": [
+      {
+        "port": 54273,
+        "closed": true
+      },
+      {
+        "port": 63273,
+        "closed": true
+      }
+    ],
+    "threePrivateCredentialFilesAbsent": true,
+    "preexistingResourcesPreserved": true,
+    "noNewResources": true,
+    "noCredentialGeneration": true,
+    "noMavenDuringCleanup": true,
+    "noRestoreOrResetDuringCleanup": true,
+    "adoptionMeaning": "ADOPTION_TIME_NOT_CREATION; current owner identities were adopted into a new one-use journal and only the unchanged original Native.cleanup performed deletion."
+  },
+  "originalWorktreeProtection": {
+    "publicProofPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "4a556a4d7cdfff248251338bb1f7eb0e40da023ff13afffac3a5516b9ccf8af1",
+      "bytes": 285
+    },
+    "sourceFilesVerified": 6343,
+    "headPreserved": true,
+    "statusPreserved": true,
+    "originalWritten": false,
+    "evidenceTiming": "The stage source-protection proof predates cleanup and is referenced unchanged by postflight. The pinned cleanup adapter writes only its new work/journal and fixed credential deletions, with no original worktree write path. Reviewer performed no fresh original-source or private scan."
+  },
+  "acceptanceRationale": [
+    "The original ordinal106 acceptance predicate combines unchanged strict34 reports, explicit original auth/fixture exceptions, known closure and exact owner resource cleanup. All parts now have pinned public evidence and independent postflight.",
+    "The complete postflight inventory arrays, including names and states, equal original BASELINE arrays, beyond matching counts. Both owner ports are closed and all three admitted credential metadata entries report absence.",
+    "Seed-only readiness is separate from post-run exact disposal. The original predelete standard did not require restoring global sequence baselines; no validator or business assertion was relaxed.",
+    "Earlier records correctly had wholeOrdinalAccepted=false while diagnosis/cleanup were incomplete. They remain unchanged historical facts. This final review records later closure after bounded diagnosis and exact disposal.",
+    "The shared Spring startup failure and its34 error manifestations remain preserved as history; they were not reclassified as34 business defects or converted into a fictitious earlier pass."
+  ],
+  "historicalEvidencePreserved": {
+    "afterFullStrictStateResultRemainsRefused": true,
+    "afterFullStrictStatePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+      "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+      "bytes": 908
+    },
+    "priorFullReviewRemainsAcceptedFalse": true,
+    "priorFullReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT-REVIEW.json",
+      "sha256": "2ecbdeb79ceb1ccbf84c62739dcc5798f504edb69374d7d1e3d5a011a90d9683",
+      "bytes": 19686
+    },
+    "privateFailureLogsXmlJournalsPreservedByPinnedCleanupBoundaryAndRootAttestations": true,
+    "privateHistoricalArtifactsReopenedByReviewer": false,
+    "oldUnknownCleared": false
+  },
+  "acceptanceLimits": {
+    "acceptedOrdinals": [
+      106
+    ],
+    "otherOrdinalsVerified": false,
+    "fullRegressionAccepted": false,
+    "seedOnlyPostRunPassed": false,
+    "retainedDatabaseReusable": false,
+    "databaseResetAuthorizedOrPerformed": false,
+    "pushMergeDeployAccepted": false,
+    "A220ActualExecutionAcceptedByThisReport": false,
+    "globalStageCountDeterminedByThisReport": false
+  },
+  "currentUnknown": false,
+  "findings": [],
+  "reviewerOperations": {
+    "publicEvidenceOnly": true,
+    "testRuns": 0,
+    "projectCodeExecution": 0,
+    "privateReads": 0,
+    "privateStatsOrHashes": 0,
+    "nativeCommands": 0,
+    "databaseOrRedisCommands": 0,
+    "runtimeOperations": 0,
+    "resourcesCreatedOrDeleted": 0,
+    "reportWrites": 1
+  },
+  "stoppedWriting": true
+}

@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "manifestSha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+  "reviewSha256": "78dfe37572f13e71541a3ca7a6bd256076fb859826a5b316ff184f9b215dfbcf",
+  "oneUsePerPhase": true,
+  "maximumMavenProcesses": 2,
+  "maximumStateObservations": 3,
+  "newNativeResources": 0,
+  "nativeCleanup": false,
+  "originalInternalPasswordCallsApproved": true,
+  "originalMockSessionAndTenantContextFixturesApproved": true,
+  "originalFixtureAccountCreationApproved": true
+}

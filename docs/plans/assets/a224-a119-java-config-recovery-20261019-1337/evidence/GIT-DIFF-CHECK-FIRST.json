@@ -1,0 +1,43 @@
+{
+  "exitCode": 2,
+  "issues": [
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/config-first.stderr.txt",
+      "line": 4,
+      "kind": "trailing whitespace"
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-first.stderr",
+      "line": 36,
+      "kind": "trailing whitespace"
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-first.stderr",
+      "line": 39,
+      "kind": "trailing whitespace"
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-first.stderr",
+      "line": 68,
+      "kind": "trailing whitespace"
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-first.stderr",
+      "line": 70,
+      "kind": "trailing whitespace"
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-first.stdout",
+      "line": 21,
+      "kind": "trailing whitespace"
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-first.stdout",
+      "line": 23,
+      "kind": "trailing whitespace"
+    }
+  ],
+  "stdoutSha256": "a1f7c9389d5c26bf25f27192e95ae331a41b72b367ec02a43f364d20b294e38a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rawOutputNotForwarded": true
+}

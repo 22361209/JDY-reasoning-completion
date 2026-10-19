@@ -1,0 +1,46 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/test_binder_contract.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.042005375027656555,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/A119BinderProof.java",
+      "sha256": "754fc922a8a3c1739929cd7a79eaddc961321e711f379cfcb949582d3b839a3c",
+      "bytes": 6036,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-first.source.A119BinderProof.java"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/binder_contract.py",
+      "sha256": "89889116582bd71ab87223b9f5f28be124cc95f245dfcf5f90049b3dc56e6083",
+      "bytes": 13224,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-first.source.binder_contract.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/compile_binder.py",
+      "sha256": "149c130c85a6446f025cb849e8a6a856dd6a5c7f2bead814c9cf4a93d70a2ceb",
+      "bytes": 5013,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-first.source.compile_binder.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/binder/test_binder_contract.py",
+      "sha256": "cdffad00258037ddff677d288808e66da14bf3881648ac8a499619d22c3f4987",
+      "bytes": 6877,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/binder-first.source.test_binder_contract.py"
+    }
+  ],
+  "actualPrivateReads": 0,
+  "binderJvmInvocations": 0,
+  "mavenInvocations": 0,
+  "resourceOperations": 0,
+  "python": {
+    "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+    "bytes": 17204528
+  }
+}

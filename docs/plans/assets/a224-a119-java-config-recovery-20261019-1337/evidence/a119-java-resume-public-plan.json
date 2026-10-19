@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "kind": "PUBLIC_PREPARATION_ONLY",
+  "status": "NOT_RUNNABLE_PENDING_NEW_APPROVAL_AND_CONFIGURATION",
+  "preparedAt": "2026-10-19T06:06:58.080448+00:00",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "sourceDiagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "fixedScope": {
+    "ordinal": 106,
+    "originalClasses": 8,
+    "originalMethods": 34,
+    "maximumFutureMavenProcesses": 1,
+    "maximumSurefireForks": 1,
+    "automaticReruns": 0,
+    "newNativeContainers": 0,
+    "newNativeVolumes": 0,
+    "newNativeNetworks": 0,
+    "newDatabaseCredentials": 0,
+    "nativeResourcesPreserved": true,
+    "originalJavaFixtureAccountCreation": "Only the existing unchanged methods under the original explicit fixture-account exception; not zero fixture accounts."
+  },
+  "currentEvidence": {
+    "stateProjectionPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-PROJECTION.json",
+      "sha256": "9b694cd0f48d2ae12c492b0a3c79b2793d9923b7ba5e6dbe1b4e623df03ece77",
+      "bytes": 9471
+    },
+    "stateResultReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STATE-RESULT-REVIEW.json",
+      "sha256": "c1465258dde2fac376943417a180e6bd92cbdea1278189ab9917e7011161692a",
+      "bytes": 11168
+    },
+    "classification": "COMPLETE_SEED_ONLY",
+    "database": {
+      "systemIdentifier": "7698241349532549158",
+      "databaseOid": "16384",
+      "database": "a119_owned",
+      "currentUser": "isolatedrole"
+    },
+    "postgresPort": 54273,
+    "redisPort": 63273,
+    "candidateConfigurationForResumeVerified": false,
+    "actualBinderProofForResumeVerified": false,
+    "futureMavenClaimExistsOrWasRead": false
+  },
+  "beforeTestsAssessment": {
+    "supportsOriginalDataPrecondition": true,
+    "fullApplicationReadinessProven": false,
+    "basis": [
+      "Observed complete 129-migration baseline with exact original seed contract, three verified seed credentials, one account set and zero rows in all 83 business tables.",
+      "Original @SpringBootTest classes use @BeforeEach to create isolated fixture identities, bind original mock request/tenant context, and log in to seeded BLD-TEST. They do not require a physically empty schema.",
+      "Six classes use IsolatedAdminFixture; sales/reporting use their original randomized fixture identities. All eight class hashes and 34 method names are pinned and unchanged.",
+      "Normal Flyway validation of the existing exact migration baseline must remain enabled as configured. No clean/repair/baseline override or test assertion change is proposed."
+    ],
+    "sourceReferences": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+        "lines": [
+          133,
+          142,
+          264,
+          269,
+          384,
+          427
+        ],
+        "meaning": "Original manifest, Maven invocation and dispatch chain."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+        "lines": [
+          58,
+          69
+        ],
+        "meaning": "Original isolated actor creation and seeded-account-set login before each test."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+        "lines": [
+          73,
+          79
+        ],
+        "meaning": "Original isolated fixture then BLD-TEST binding."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+        "lines": [
+          97,
+          111
+        ],
+        "meaning": "Existing shared-state snapshot, isolated fixture and tenant login."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+        "lines": [
+          110,
+          128
+        ],
+        "meaning": "Original approved permission fixture and isolated identity remain unchanged."
+      }
+    ]
+  },
+  "whyOldLauncherCannotBeReplayed": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+      "lines": [
+        145,
+        167
+      ],
+      "reason": "admit requires old OWNED and approval claim directories not to exist; the old claim is already consumed."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+      "lines": [
+        200,
+        219
+      ],
+      "reason": "verify_launch_inputs requires no target directory and exact original runtimeTemplate hash; old worktree already contains retained outputs and the old template is not the future corrected candidate."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+      "lines": [
+        384,
+        427
+      ],
+      "reason": "main always provisions a fresh substrate and copies the old template. This is incompatible with same-owner reuse and zero new native resources."
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+      "lines": [
+        428,
+        458
+      ],
+      "reason": "Successful main automatically proceeds to native cleanup. A retained-owner resume needs its own explicit cleanup boundary and cannot inherit this dispatch unchanged."
+    }
+  ],
+  "minimumFutureImplementationSeams": [
+    {
+      "id": 1,
+      "change": "Separate execution attempt identity from fixed retainedOwnerRunId. New formal execution approval, source freeze, O_EXCL claim, public evidence and private work directory; no old claim replay.",
+      "preserve": "Same existing PG/Redis IDs, ordinary bridge, volumes, role, database and ports."
+    },
+    {
+      "id": 2,
+      "change": "Replace fresh Native.provision with a narrow retained-owner adoption guard that checks the approved fixed public resource bindings and valid COMPLETE_SEED_ONLY evidence. Internally read only the fixed existing database.password with secure bounded metadata checks; do not rewrite old private.env or credentials.",
+      "preserve": "Normal password authentication, exact identity, full old resource inventory and fail-closed unknown semantics. No native provisioning, pgcrypto creation, restart, migration, role or grant operations."
+    },
+    {
+      "id": 3,
+      "change": "Copy the pinned original backend/repository closure into the new attempt private build tree. Build new settings and use a separately approved candidate runtime configuration at a new private path.",
+      "preserve": "Original source/test bytes, Maven dependencies and compiler/runtime closure. Do not inspect, overwrite, move or delete old backend/target, old XML/reports, old logs or old exit receipts."
+    },
+    {
+      "id": 4,
+      "change": "Change only wrapper path/run bindings and candidate-configuration validation in verify_launch_inputs/maven_environment/maven_args. Keep exact eight-class selection, 34-method validator, offline Maven, one reusable Surefire fork, disabled JUnit parallel execution and rerunFailingTestsCount=0.",
+      "preserve": "Original fixture authentication, mock session/TenantContext and fixture-account exceptions must be explicitly rebound in the new approval; no browser/human-readiness substitution."
+    },
+    {
+      "id": 5,
+      "change": "Bind the approved new config projection and actual closed Binder result to the exact configuration used by Maven, alongside current source freeze, native/state proof and last-dispatch cancellation/pin checks.",
+      "preserve": "No default/profile/auth/Flyway bypass; the current observation is not a perpetual freshness proof. Any state validity gap needs an explicitly budgeted new read-only proof in the future package, never replay of this consumed STATE claim."
+    },
+    {
+      "id": 6,
+      "change": "Retain original child identity, bounded deadline, TERM/KILL drain, group-empty/FD-closed and strict report validation. New report directory starts empty and accepts only eight fresh reports with exactly 34 original successful methods, zero failures/errors/skips.",
+      "preserve": "On any failure or unknown, retain all original and new attempt evidence and do not retry Maven automatically. Native cleanup requires separate explicit retained-owner authority; original in-test fixture cleanup is unchanged."
+    }
+  ],
+  "requiredBeforeAnyMavenDispatch": [
+    "Finish and independently accept the versioned configuration compatibility projection and safe candidate; no candidate exists for this resume plan.",
+    "Run the separately approved one-JVM Binder proof against the exact resolved 17-key mapping and original constructor/profile callback; require closed child/group/FD and valid pins. Binder alone does not prove all Spring beans.",
+    "Create the future execution package/attempt with one Maven process and no new native resources, and explicitly retain the original three fixture/authentication exceptions.",
+    "Freeze the new wrapper plus unchanged original backend/test/dependency closure and exact candidate pin; run only focused new adapter/admission/closure contracts, not old suites.",
+    "Independently review the future wrapper and valid state/native/config/Binder evidence; make a durable exclusive new claim before dispatch and recheck pins/cancellation at the last boundary."
+  ],
+  "preservedOriginalMethods": {
+    "com.jdy.erp.system.application.AccountSetManagementServiceTest": [
+      "createAccountSetCreatesTenantSchemaSeedsAndAdminGrant",
+      "createAccountSetRefusesASecondRegistrationForTheSameTenantSchema",
+      "createAccountSetRefusesToAdoptAnExistingUnregisteredSchema",
+      "publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope",
+      "initializeCurrentAccountSetClearsOnlyCurrentTenantSchema",
+      "backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet"
+    ],
+    "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest": [
+      "productAttachmentsRemainTenantAndVersionScoped",
+      "masterDataBomAndNumberingAreTenantScoped",
+      "bomDirectSelfReferenceIsRejectedOnSavePreviewAndEveryAudit",
+      "productReverseReferenceGuardUsesOnlyCurrentTenantSchema"
+    ],
+    "com.jdy.erp.system.tenant.TenantInventoryIsolationTest": [
+      "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+      "transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+      "remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle"
+    ],
+    "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest": [
+      "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+      "salesReturnUsesTheSameGeneratedNumberWithoutCrossTenantDetailOrListLeakage"
+    ],
+    "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest": [
+      "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+      "purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+      "paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects"
+    ],
+    "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest": [
+      "sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly",
+      "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+      "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+      "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+      "taskRemarkSnapshotsUseExactPlanBomChildAndManualSources",
+      "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+      "materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats",
+      "redReverseCreatesExplicitNullProductionLineRemarks",
+      "materialIssueReverseRestoresTaskIssuedQtyAndInventory",
+      "standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault"
+    ],
+    "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest": [
+      "outsourcingWorkOrderIssueReceiptAndAdjustmentsAreTenantScoped",
+      "returnAndScrapShareOneAuditedReceiptCapacityAndReverseReleasesIt",
+      "concurrentReturnAndScrapAuditsAllowExactlyOneSharedCapacityClaim",
+      "receiptPushAndParentReverseSerializeInBothCommitOrders",
+      "legacyOverallocatedReceiptCanBeRecoveredByExactReverse"
+    ],
+    "com.jdy.erp.system.tenant.TenantReportingIsolationTest": [
+      "reportsExportsPrintsAndTemplatesAreTenantScoped"
+    ]
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+      "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+      "bytes": 27983
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/public_projection.py",
+      "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+      "bytes": 7250
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/surefire_reports.py",
+      "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c",
+      "bytes": 3810
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/fresh_native.py",
+      "sha256": "741a14515512b1392fb9f0382fb301b1ea2878f4a1db6effa9cafa97b7c46f12",
+      "bytes": 27568
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/CLOSURE.json",
+      "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+      "bytes": 1131229
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/ORIGINAL-ASSERTION-MAP.json",
+      "sha256": "d8a491e44d1016a635233b50d9f8246dbcf9756010800ebd3fdd4c462163ca40",
+      "bytes": 4026
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/bindings.json",
+      "sha256": "6f9f50514cff13ba223bc6b7b78aae9eea8eb365c683336700e0fa0a515c4641",
+      "bytes": 13048
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+      "sha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+      "bytes": 7762
+    }
+  ],
+  "verifiedOriginalJavaPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+      "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507",
+      "bytes": 41840
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+      "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+      "bytes": 16625
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+      "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd",
+      "bytes": 26602
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+      "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900",
+      "bytes": 36257
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+      "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681",
+      "bytes": 30350
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+      "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e",
+      "bytes": 90293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+      "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+      "bytes": 42605
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+      "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d",
+      "bytes": 36413
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/testsupport/IsolatedAdminFixture.java",
+      "sha256": "1d273d65664b00df0ff5248b97cd54e226eaa2907f45be85f548f519bab4a34e",
+      "bytes": 2303
+    }
+  ],
+  "nonGoals": [
+    "No implementation or test execution in this plan.",
+    "No Maven execution now.",
+    "No private configuration, credential, report XML, log, snapshot or database reads by the model.",
+    "No native resource or credential creation, cleanup, restore, migration repair, permission expansion, push, full regression or deployment.",
+    "No acceptance of ordinal 106 from diagnostics alone."
+  ],
+  "actualMavenRuns": 0,
+  "actualDatabaseConnections": 0,
+  "actualRedisRequests": 0,
+  "actualDockerCommands": 0,
+  "actualPrivateReads": 0,
+  "productionSourcesModified": 0,
+  "oldPrivateFilesModified": 0,
+  "testsExecuted": 0,
+  "businessAccepted": false,
+  "reuseAuthorized": false,
+  "cleanupAuthorized": false,
+  "wholeOrdinalAccepted": false,
+  "stoppedWriting": true
+}

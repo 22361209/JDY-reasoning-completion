@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "CONFIG_CANDIDATE_RESULT_REVIEW",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "runId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T06:39:21.445115+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "scope": "Accept the bounded actual candidate transformation and its public closed execution chain only; neither Binder nor application/business behavior is yet proven.",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/candidate/project.py",
+    "sha256": "6a3e619a742c70415d18753dfded8e87ae5e23c651bfe3220e191cb3cb4d11f0",
+    "bytes": 25031
+  },
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config_candidate.py",
+    "sha256": "3e891bf0afe31d83e87a30e4e156a2a3aa16ad09070aa5242890df827bc9cb86",
+    "bytes": 5796
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+    "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+    "bytes": 5293
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+    "bytes": 969
+  },
+  "projectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PROJECTION.json",
+    "sha256": "30a82e9802909ad10363f52e145a732378b333c6866a1e751a49f6de73750544",
+    "bytes": 3231
+  },
+  "executionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-EXECUTION.json",
+    "sha256": "d6fff466a0893bf01f6e36cd83ca8c3f4296c8fa7c30cbdd0ba9b6e6c81bb72d",
+    "bytes": 1140
+  },
+  "outerAttestationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-CANDIDATE-EXIT-ATTESTATION.json",
+    "sha256": "5f70fd197324b81aa8ce0c0bbe9d82899c736885cce519f683520ca0be597124",
+    "bytes": 456
+  },
+  "checkedPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/candidate/project.py",
+      "sha256": "6a3e619a742c70415d18753dfded8e87ae5e23c651bfe3220e191cb3cb4d11f0",
+      "bytes": 25031
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_config_candidate.py",
+      "sha256": "3e891bf0afe31d83e87a30e4e156a2a3aa16ad09070aa5242890df827bc9cb86",
+      "bytes": 5796
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/inputs/CONFIG-INPUTS.json",
+      "sha256": "820977cdd52cfa35586e951106eba15727de2afe6e40b38d5e8efcc0f09f7136",
+      "bytes": 3864
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-AUTHORIZATION.json",
+      "sha256": "0c2d21819464c170859a5782e320c9573b2d9984121e05e5f4ae3ffcf7d5fcda",
+      "bytes": 3406
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-candidate-public-contract.json",
+      "sha256": "025fb09de896bf6c83b983850081974465810badd577262228d610fbfa0203ae",
+      "bytes": 12800
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PREFLIGHT-REVIEW.json",
+      "sha256": "0cb6e1ba51656a98d54756b907d09490ccb2829a484d0a3a1fb2d8f966a40ccb",
+      "bytes": 25229
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-APPROVAL.json",
+      "sha256": "160a69f64c5dc8ac8f5f6cacaf41a4dbaa7fda60501e0db4a2e5beb4b8c4c77b",
+      "bytes": 674
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-ATTEMPT.json",
+      "sha256": "5c5fac4a6c522141624236de3ca7b3a5118c18004453bd173592f0097cf4ab5b",
+      "bytes": 1221
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PROJECTION.json",
+      "sha256": "30a82e9802909ad10363f52e145a732378b333c6866a1e751a49f6de73750544",
+      "bytes": 3231
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-EXECUTION.json",
+      "sha256": "d6fff466a0893bf01f6e36cd83ca8c3f4296c8fa7c30cbdd0ba9b6e6c81bb72d",
+      "bytes": 1140
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-CANDIDATE-EXIT-ATTESTATION.json",
+      "sha256": "5f70fd197324b81aa8ce0c0bbe9d82899c736885cce519f683520ca0be597124",
+      "bytes": 456
+    }
+  ],
+  "checks": {
+    "exactTenFieldRootApprovalMatchesSourceInputTaskAuthorizationReviewSupplement": true,
+    "independentPreflightAcceptedAndPinsStillExact": true,
+    "durableExclusiveAttemptRecordMatchesApprovedSourceRunnerReview": true,
+    "actualOuterAndChildExitZeroClosed": true,
+    "reportedWallSeconds": 0.04929975001141429,
+    "actualToolChunk": "70829a",
+    "candidateEligible": true,
+    "requiredKeys": 17,
+    "conservativeDefaultsVerified": 12,
+    "missingOriginalKeys": 17,
+    "nonTargetBytesPreserved": true,
+    "same482ByteInputAndRetainedCopy": true,
+    "legacyMarkerExactFalse": true,
+    "applicationNameSafeIdentifier": true,
+    "unknownNonTargetKeyCount": 0,
+    "original17KeyTransformationNoOtherChangeClaim": true
+  },
+  "candidateMetadataOnly": {
+    "binder-values.json": {
+      "bytes": 1006,
+      "path": "/private/tmp/a119-config.f3a5836281174bf3a3a56bf54c65ddea/binder-values.json",
+      "sha256": "963ebe8ec412cea4171430996808b3d057057e755851dfd00af8e43d07a374f2"
+    },
+    "runtime.properties": {
+      "bytes": 1385,
+      "path": "/private/tmp/a119-config.f3a5836281174bf3a3a56bf54c65ddea/runtime.properties",
+      "sha256": "dae6a3a828a9deae0c6337dc3dff22e29803c60cf96118ac264deb9056e361b6"
+    }
+  },
+  "privateEvidenceBoundary": "Candidate file metadata above is copied from the hash-verified finite public projection; this reviewer did not open, stat, or hash either private candidate file or private stdout/stderr captures. Runtime mapping must be independently checked by the approved Binder controller before dispatch.",
+  "acceptedMeaning": {
+    "boundedCandidateTransformation": true,
+    "candidateBinderBindingProven": false,
+    "strictProfileCallbackProven": false,
+    "actualSurefireEffectivePropertiesProven": false,
+    "originalFirstCauseProven": false,
+    "authenticationBypassProven": false,
+    "wholeApplicationReady": false,
+    "businessAccepted": false,
+    "wholeOrdinalAccepted": false
+  },
+  "reviewerActualOperations": {
+    "privateContentReads": 0,
+    "privateMetadataReads": 0,
+    "testsRun": 0,
+    "jvmRuns": 0,
+    "databaseConnections": 0,
+    "networkOrNativeResourceOperations": 0,
+    "candidateWrites": 0
+  },
+  "rootNextAdmission": "A separate accepted BINDER-PREFLIGHT review, exact twelve-field root BINDER-APPROVAL and fresh exclusive BINDER-ATTEMPT remain required. This result review is not an execution claim.",
+  "businessRuns": 0,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "stoppedWritingThisReport": true
+}

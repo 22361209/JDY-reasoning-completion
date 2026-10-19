@@ -1,0 +1,14 @@
+{
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "label": "PREPARE",
+  "actualExitCode": 0,
+  "closed": true,
+  "startChunk": "1b5965",
+  "completionChunk": "9ff449",
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-PREPARE-RESULT.json",
+    "sha256": "9029c088c2475bb76a9bfbecce43d8cf2d9ba262fbfb8d456b9a417abec60020",
+    "bytes": 842
+  },
+  "wholeOrdinalAccepted": false
+}

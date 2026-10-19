@@ -1,0 +1,25 @@
+{
+  "authorization": "user_authorized_20261018_unbounded_continuation",
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "operator": "codex",
+  "normalPasswordsByCodex": true,
+  "timeGoalCountScopeStopLimitsLifted": true,
+  "onePackageAtATime": true,
+  "fullPushMergeDeploy": false,
+  "oldUnknownPreserved": true,
+  "resourceDecision": "READ_ONLY_RETAINED_STATE_AND_CONFIGURATION_NO_NEW_NATIVE_RESOURCES",
+  "newResources": 0,
+  "newCredentials": 0,
+  "businessRuns": 0,
+  "MavenRuns": 0,
+  "cleanup": false,
+  "restore": false,
+  "independentReviewedOneUseDiagnosticsRequired": true,
+  "inheritedAuthorizationEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "699cedc7bc317bd2da14acd4aeeb2c3bff3b1447b8b93479147a3c02fa9ad957",
+    "bytes": 533
+  }
+}

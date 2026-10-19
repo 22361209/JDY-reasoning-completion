@@ -1,0 +1,33 @@
+✖ 1 exact public adaptation, PG16 types and bootstrap metadata gate (3.070375ms)
+✔ 2 complete fixed baseline, private verifier seam and state drift (3.874083ms)
+✔ 3 FIFO query plan, cancellation and every failure remains unknown (1.242125ms)
+✔ 4 actual Java bridge with fake JDBC has one connection and closes all handles (138.641375ms)
+✔ 5 real controller/native guard with synthetic metadata, limits and private dirfd seam (56.895166ms)
+✔ 6 bounded Redis and root projection preserve first failure, forbid reuse (0.747417ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 265.575958
+
+✖ failing tests:
+
+test at state-contract.test.mjs:16:1
+✖ 1 exact public adaptation, PG16 types and bootstrap metadata gate (3.070375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/state-contract.test.mjs:22:54)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

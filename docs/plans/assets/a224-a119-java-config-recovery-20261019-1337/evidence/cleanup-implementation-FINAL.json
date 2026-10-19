@@ -1,0 +1,252 @@
+{
+  "status": "TOOL_PREPARATION_ONLY_READY_FOR_INDEPENDENT_REVIEW",
+  "nativeCleanupAuthorized": false,
+  "actualCleanupExecuted": false,
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+      "sha256": "24b07a7cd9d0e4054c6e6ad017f45cf21a31d5a23610c5573d5b2f1105377867",
+      "bytes": 20200
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/test_controller.py",
+      "sha256": "b7d435a401ea4d4cdba00f83851496a4a95b4c402b1dce0f1cfd6c8ff4dbe92f",
+      "bytes": 11077
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+      "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+      "bytes": 27983
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/fresh_native.py",
+      "sha256": "741a14515512b1392fb9f0382fb301b1ea2878f4a1db6effa9cafa97b7c46f12",
+      "bytes": 27568
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/BASELINE.json",
+      "sha256": "74ce1d18c77181e8c6fd1f0beb430e94b2b484a7ca8b65171566b04d82d8c36f",
+      "bytes": 8648
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/EXTERNAL.json",
+      "sha256": "d5ab4835cc7fffddb7f2f694d62b5b2d7c13b06218723e49f0b3cbd56710b144",
+      "bytes": 548834
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/NATIVE-TOOLS.json",
+      "sha256": "245d39ba1308f76a6deb9b6c8c03662c3be6a83ee9c896cff4762c054790ce2c",
+      "bytes": 1274
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/native_guard.py",
+      "sha256": "f903b5c0a0c284a8ad1ab599faffa9f511b943c0dceaf80ded6e4dcd87693522",
+      "bytes": 2891
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/bindings.json",
+      "sha256": "6f9f50514cff13ba223bc6b7b78aae9eea8eb365c683336700e0fa0a515c4641",
+      "bytes": 13048
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/docker-formats.json",
+      "sha256": "edb8e73033c04473bb9a60565ee2d3ab832ab190cdfe81fae0c9d4a7ae31fe3f",
+      "bytes": 1570
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+      "sha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+      "bytes": 7762
+    },
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    },
+    {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+      "bytes": 17204528
+    }
+  ],
+  "testHarnessDependencyPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_native.py",
+      "sha256": "1c36af6594c0be94a025b00a773804cafe470c80a8d4bda54acfa95251effe89",
+      "bytes": 23108
+    }
+  ],
+  "nativeProvisionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/actual/native-provision.json",
+    "sha256": "9fb148345b237e8f572f3920e3d067b1a4af3865036e16b82e31893cf545d310",
+    "bytes": 5182
+  },
+  "currentPublicProofPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+      "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+      "bytes": 3329
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT-REVIEW.json",
+      "sha256": "2ecbdeb79ceb1ccbf84c62739dcc5798f504edb69374d7d1e3d5a011a90d9683",
+      "bytes": 19686
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-APPROVAL.json",
+      "sha256": "0e5239538733a8c5638b91dc6e2ffe0f6643d27cc6f4ad847e1a6cb24612f18d",
+      "bytes": 612
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT.json",
+      "sha256": "f8bc7e9413d154b3ef45fcd3ccadfa76e5d68705996d1c8528490bf73ba5fa48",
+      "bytes": 3003
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT-REVIEW.json",
+      "sha256": "8de38ec1075e7ac0bf46e825ec01171cf58485e084b87ef0fdb8518da4883f15",
+      "bytes": 11940
+    }
+  ],
+  "journalDirectory": "/private/tmp/a119-cleanup.5cdf3c96cf4f442baae7d9f24db64467/journal",
+  "oneUseClaimDirectory": "/private/tmp/a119-cleanup.5cdf3c96cf4f442baae7d9f24db64467",
+  "entry": {
+    "publicPlan": [
+      "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "-I",
+      "-B",
+      "-S",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+      "PLAN"
+    ],
+    "rootExecutionOnlyAfterExactScopeReview": [
+      "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "-I",
+      "-B",
+      "-S",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+      "--execute-root-scope",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-SCOPE.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-REVIEW.json"
+    ]
+  },
+  "scopeTemplatePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-implementation-scope-template.json",
+    "sha256": "142dfe21556fc89eb036b090f3fceb03183395b5bf1696eff3fa17e43990469c",
+    "bytes": 5320
+  },
+  "algorithm": {
+    "implementation": "original pinned fresh_native.Native.cleanup",
+    "deletionAlgorithmCopiedOrModified": false,
+    "nativeApi": "original pinned java106-fresh.native_api",
+    "resourceIdsFromPublicProvision": [
+      "8d026bba568ecc38c1a5a979335aebbb88c2c672137220f0fad6b41232d7ec4d",
+      "a119-1e70b110ef0647d08584a0a24a46facd-pg",
+      "a119-1e70b110ef0647d08584a0a24a46facd-redis",
+      "b1e21c401f8b0cf37afd7cc9b8d49e9db676dd8b1f8d86b19d09671958e8a38d",
+      "bac6a8f9415089649a7e193c5b5215efa6f0a3dbbff4bbe6acfd4ee852160359"
+    ],
+    "recordRestoration": "only after current owner/daemon/exact inventory/DB identity/three private-file repeated extended CAS and two matching native guards",
+    "journalMapping": "only original native-%04d.json writes redirected to new journal; old journal never read or written",
+    "adoptionTimeMeaning": "ADOPTION_TIME_NOT_CREATION; historical failure evidence retained",
+    "privateHandling": "original api.file_identity inside adapter; canonical path, parent owner/mode/inode, nlink=1, uid, mode0600, repeated content/metadata CAS; no private content or digest exported",
+    "allowedQueryContract": "original IDENTITY_SQL plus pg_controldata, each at most2 for adoption+original cleanup; fixed native inspect/inventory and original exact5-ID stop/rm",
+    "budgets": {
+      "newResources": 0,
+      "credentialGenerations": 0,
+      "provisionCalls": 0,
+      "mavenRuns": 0,
+      "restoreCalls": 0,
+      "maximumCleanupRuns": 1
+    }
+  },
+  "admission": {
+    "scopeAndReviewCount": 1,
+    "reviewRequiresExactScopePin": true,
+    "sourcePinsMustExactlyMatchFinalSourceList": true,
+    "fullTargetedAcceptance": "exact FULL8/34/0 closed result and fullTargetedTestResultAccepted=true; whole FULL review accepted=false is allowed",
+    "postrunAcceptance": "exact postrun pin + reviewer accepted/cleanupEligible=true/currentUnknown=false/openP1=openP2=0; no seed-only requirement",
+    "auth": "three original authentication/fixture exception flags must all be true in pinned approval",
+    "notAuthorizedBy": "postrun scope, this preparation result, or NOT_AUTHORIZED template"
+  },
+  "focusedEvidence": [
+    {
+      "caseCount": 9,
+      "runCount": 1,
+      "status": "PASS_FOCUSED_SYNTHETIC_ONLY",
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-implementation-first-result.json",
+        "sha256": "50f476ddb73b5b3b08a53dc02c1cf9d61a07dc2007b3ed913faec07263de62b2",
+        "bytes": 754
+      },
+      "sourcePins": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+          "sha256": "f36255364e950c78cc204ab79b08a9b986a563fcff7ce267470fa7e380d23a75",
+          "bytes": 20172
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/test_controller.py",
+          "sha256": "6da09624b1dd779ee8cea429204506be936ed94e4b6e086fe347ff29e4b931b4",
+          "bytes": 10416
+        }
+      ],
+      "coverage": [
+        "proof/auth/count/pin/unknown/cleanup eligibility rejection",
+        "public exact5-resource/baseline binding",
+        "private file hardlink/symlink/mode/metadata and parent CAS",
+        "restricted journal mapping and command allowlist",
+        "in-memory adoption + original cleanup exactly5 deletes/no creates",
+        "DB identity or second guard drift refuses before restoring native records"
+      ],
+      "supersededSourceLimitation": "pre-SystemExit fix: direct function contracts passed; CLI success was not covered"
+    },
+    {
+      "caseCount": 1,
+      "runCount": 1,
+      "status": "PASS",
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-implementation-cli-first-result.json",
+        "sha256": "e66ac0e090a0b3b5adb0ee82746f2ef860694209fdb832bbd330d4b0084df4ab",
+        "bytes": 995
+      },
+      "sourcePins": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+          "sha256": "24b07a7cd9d0e4054c6e6ad017f45cf21a31d5a23610c5573d5b2f1105377867",
+          "bytes": 20200
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/test_controller.py",
+          "sha256": "b7d435a401ea4d4cdba00f83851496a4a95b4c402b1dce0f1cfd6c8ff4dbe92f",
+          "bytes": 11077
+        }
+      ],
+      "coverage": [
+        "public-only PLAN subprocess exits0 and emits public source/native provision metadata"
+      ],
+      "changeSinceNineCaseRun": [
+        "except SystemExit:raise in main entry",
+        "one new PLAN CLI test and required stdlib imports"
+      ],
+      "previousNineCasesRepeated": false
+    }
+  ],
+  "validationLimits": [
+    "9-case and1-case receipts are different source revisions, not a single10/10 run",
+    "RootIO runtime native integration and actual cleanup remain unexecuted",
+    "Independent source review and newly signed precise root cleanup scope are still required"
+  ],
+  "actualOperations": {
+    "nativeCommands": 0,
+    "privateCredentialReads": 0,
+    "databaseCommands": 0,
+    "browserOperations": 0,
+    "resourcesCreatedOrDeleted": 0,
+    "oldSuiteRuns": 0,
+    "automaticRetries": 0
+  },
+  "stopWritingAfterThisReceipt": true
+}

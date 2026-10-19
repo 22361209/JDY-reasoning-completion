@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "runId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T06:03:31.803816+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+    "sha256": "13409f2af178d79150adc87d414373b41cacd2c403488de20b32bc2d65b6f084",
+    "bytes": 18800
+  },
+  "manifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+    "sha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+    "bytes": 7762
+  },
+  "bindingsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/bindings.json",
+    "sha256": "6f9f50514cff13ba223bc6b7b78aae9eea8eb365c683336700e0fa0a515c4641",
+    "bytes": 13048
+  },
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_phase.py",
+    "sha256": "6d0e81dd9eb67294d3dcd555c71f415b1194d0dfdc2fc20c6fd03275fd1cf72b",
+    "bytes": 14899
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+    "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+    "bytes": 5293
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+    "bytes": 969
+  },
+  "checkedPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/controller.py",
+      "sha256": "13409f2af178d79150adc87d414373b41cacd2c403488de20b32bc2d65b6f084",
+      "bytes": 18800
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/native_guard.py",
+      "sha256": "f903b5c0a0c284a8ad1ab599faffa9f511b943c0dceaf80ded6e4dcd87693522",
+      "bytes": 2891
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/core.mjs",
+      "sha256": "6525583c2f3237c785d865079661dc4ff9df110fffe7f816390a103ef6ed99c2",
+      "bytes": 5838
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/probe.mjs",
+      "sha256": "b25b65879e31fd89efd2a6eb2cd388a59953e56010512466b7024876a7a63663",
+      "bytes": 6785
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/retained-db-contract.mjs",
+      "sha256": "4a47b4029a5c0e2a199b07e1146d23e3c494d1d51de42666990a0b52a06ed1da",
+      "bytes": 87960
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/seed-credential-verifier.mjs",
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "bytes": 6342
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/bindings.json",
+      "sha256": "6f9f50514cff13ba223bc6b7b78aae9eea8eb365c683336700e0fa0a515c4641",
+      "bytes": 13048
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/docker-formats.json",
+      "sha256": "edb8e73033c04473bb9a60565ee2d3ab832ab190cdfe81fae0c9d4a7ae31fe3f",
+      "bytes": 1570
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/RetainedJdbcBridge.java",
+      "sha256": "4f8cc627efe3f60806bbd7f6f87579f42770e007eac3430f90f3556b57fa3be9",
+      "bytes": 6448
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge.class",
+      "sha256": "309a6e51cd24374ae2a1f6c7937dc1aaef641021f685c0d6a400c13a1c5aeca0",
+      "bytes": 9805
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Connector.class",
+      "sha256": "46a126a853df7ec412dfc7571422cf016055815b6ce2cb23286ad3a1756059df",
+      "bytes": 320
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Queries.class",
+      "sha256": "51a5e2484f47b998e825decdb94311719af686b3743732196d81e20dc7cd821b",
+      "bytes": 313
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/metadata.sql",
+      "sha256": "9e48a6864e213e37d421f5682558e78981681efc3add513163770fb6163bda53",
+      "bytes": 14407
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/complete.sql",
+      "sha256": "3a16ed382c975e55b26e41521d57a47c4028864cde1fd245ca7111da950d3868",
+      "bytes": 101223
+    },
+    {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+      "bytes": 69568
+    },
+    {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f",
+      "bytes": 69504
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar",
+      "sha256": "1981b31d3993c58702783c1cddf10a34e48c1f413d70ff1cb6def0a143484647",
+      "bytes": 1142677
+    },
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    },
+    {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+      "bytes": 17204528
+    },
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/source-manifest.json",
+      "sha256": "d40905147ffbc0a5234c9179e1f76f1fad5630af347850c38fe73a7e465d5bba",
+      "bytes": 7762
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/test_controller.py",
+      "sha256": "977667cb199ef0a21c9b91fd9609d49f9c43f386354c4f0140cc41571a9da95f",
+      "bytes": 11365
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/state-contract.test.mjs",
+      "sha256": "1ef26d99f11a50b97d62df01d57e159f06ba87f92a4431713dca19f79a62bcb8",
+      "bytes": 7186
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.result.json",
+      "sha256": "c5a2aa6648631225af417abe990654e9e59b016b5329c80646c2a4efc669d7fb",
+      "bytes": 1363
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/controller.py",
+      "sha256": "25e6e5abbe2ed4372840c6cf16e2dc1cb2efd446ff22f164d6d276065c974103",
+      "bytes": 18022
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/source-manifest.json",
+      "sha256": "9a98ab67920ae75929e4b70d567ba74ccb3c99dd23f769619f6e91451d86afc0",
+      "bytes": 7762
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/test_controller.py",
+      "sha256": "0b1a91fd8aabac270d32666b4cc6b9ce2b13a51cf9e6810d97c662dfdfafdf39",
+      "bytes": 7337
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-before/state-contract.test.mjs",
+      "sha256": "476b755bcd8f6b248c3bfca55f545f0f1c609e9a788297860005c7a08d93cc87",
+      "bytes": 7160
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-first.result.json",
+      "sha256": "c94e9fbbc65058765e1bd3754916847c3b6ba0874c73db469dd364a837aae908",
+      "bytes": 2112
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-first.source.run_phase.py",
+      "sha256": "6d0e81dd9eb67294d3dcd555c71f415b1194d0dfdc2fc20c6fd03275fd1cf72b",
+      "bytes": 14899
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-first.source.test_phase_outer.py",
+      "sha256": "0e194572499bfc0e34daca0e6a99434f2a3918fad822c326b0fd808cb380ddae",
+      "bytes": 19059
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-first.stderr.txt",
+      "sha256": "c86bde7fd5f343655dad780f02c78fa53e391b7d90565458e9146dd0e2ed7203",
+      "bytes": 918
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/run_phase.py",
+      "sha256": "6d0e81dd9eb67294d3dcd555c71f415b1194d0dfdc2fc20c6fd03275fd1cf72b",
+      "bytes": 14899
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_phase_outer.py",
+      "sha256": "0e194572499bfc0e34daca0e6a99434f2a3918fad822c326b0fd808cb380ddae",
+      "bytes": 19059
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-first.json",
+      "sha256": "60b6acb870e10bb4eb7a106015e1b12370b6d720ff200b2d9fe59725ee41e424",
+      "bytes": 577
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-first.stdout",
+      "sha256": "38f11229b595762056cec3f7394d20f8941056a8b6d40d4f8ce1042a8ea61616",
+      "bytes": 1346
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-affected1.json",
+      "sha256": "e667262f09ab4bbf0ca84df5420798e4cde1ae29a47a46f1ae29604586bcba1f",
+      "bytes": 2085
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-affected1.stdout",
+      "sha256": "c03b5a1dabaf7d6f53c0f051369097620e9535ef92df09eee45e439bac14137a",
+      "bytes": 302
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stdout.log",
+      "sha256": "7425c705bf7a0b4d7406f54a9655d05acdd14f22e40f9e051f5731c08f05f41b",
+      "bytes": 219
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-implementation-receipt.json",
+      "sha256": "9990a58fe132c06bad8a4bc9481f77a7fb788f32247ce54521e9a29278bc534f",
+      "bytes": 25879
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-implementation-revision2-receipt.json",
+      "sha256": "1c7714e141af8f193e31c0edad223985c0874bc1118e35059a6efbf0517f4a65",
+      "bytes": 24931
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/phase-outer-contract-receipt.json",
+      "sha256": "5c2137f34e98e24917f62de66d83bd935c52befe2c2570727fca339a4c6c0478",
+      "bytes": 6775
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/RETAINED-STATE-PREPARATION.json",
+      "sha256": "64ea729f0ae5e5617bb3f267663c4c980b12e25d7f2015fea770b34f8eb5a67b",
+      "bytes": 15351
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/actual/native-provision.json",
+      "sha256": "9fb148345b237e8f572f3920e3d067b1a4af3865036e16b82e31893cf545d310",
+      "bytes": 5182
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "4ed20dbdb316710782b428b7b4e54c734ff970170cfd47f3d6370f69b51c12c5",
+      "bytes": 7428
+    }
+  ],
+  "scope": "Independent static and preserved-offline-evidence review of the fixed retained STATE diagnostic and root one-use outer; no retained state has been observed by this reviewer.",
+  "findings": [
+    {
+      "id": "STATE-CLOSE-01",
+      "severity": "P2",
+      "status": "RESOLVED",
+      "originalSourceSha256": "25e6e5abbe2ed4372840c6cf16e2dc1cb2efd446ff22f164d6d276065c974103",
+      "description": "Selector construction and individual close errors could bypass independent cleanup while all_closed remained true. HUP handling also needed explicit cancellation consistency.",
+      "resolution": "Protected child/selector setup; independent selector, child termination, each FD and final group checks; any process exception makes closure false permanently; HUP joins INT and TERM.",
+      "finalSourceSha256": "13409f2af178d79150adc87d414373b41cacd2c403488de20b32bc2d65b6f084",
+      "affectedEvidence": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.result.json",
+        "sha256": "c5a2aa6648631225af417abe990654e9e59b016b5329c80646c2a4efc669d7fb",
+        "bytes": 1363
+      },
+      "newSyntheticCloseScenarios": 7
+    }
+  ],
+  "checks": {
+    "database": {
+      "fixedSingleConnectionAttempt": true,
+      "normalPasswordOnly": true,
+      "maximumTransactions": 3,
+      "isolation": "REPEATABLE READ READ ONLY",
+      "perTransactionIdentity": [
+        "systemIdentifier",
+        "databaseOid",
+        "database",
+        "currentUser",
+        "sessionUser",
+        "serverVersion",
+        "transactionReadOnly",
+        "transactionIsolation"
+      ],
+      "bootstrapPlan": [
+        "METADATA",
+        "METADATA"
+      ],
+      "completePlan": [
+        "METADATA",
+        "COMPLETE",
+        "COMPLETE"
+      ],
+      "noReconnectOrDiscovery": true,
+      "statementTimeoutSeconds": 15,
+      "lockTimeoutSeconds": 5
+    },
+    "schemaAndData": {
+      "fixedPublicTables": 105,
+      "fixedBusinessTables": 83,
+      "requiredBusinessRows": 0,
+      "fixedMigrationRows": 129,
+      "v124": {
+        "type": "JDBC",
+        "checksum": 124196001,
+        "installedRank": 122
+      },
+      "fullMetadataBeforeAndWithinBothCompleteQueries": true,
+      "seedRowMultisetsAndSequenceStatesStrict": true,
+      "unknownPartialStatePreserved": true,
+      "reverseDonorBytesMatch": true
+    },
+    "seedPrivacy": {
+      "verifierByteExactSha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "modelReadSeedSource": false,
+      "privateRowsRemainInPipesAndVerifier": true,
+      "twoOpaqueCapabilitiesCompared": true,
+      "onlyFiniteCountsPublic": true
+    },
+    "native": {
+      "fixedInventoryCounts": {
+        "containers": 20,
+        "volumes": 23,
+        "networks": 12
+      },
+      "exactFiveHistoricalResourceIdentities": true,
+      "matchesPublicProvisionAndPostflight": true,
+      "beforeAndAfterDaemonInventoryResourcesImages": true,
+      "fixedExplicitDockerFormatsNoEnv": true,
+      "loopbackPortsAndFullIdsTimesMountsNetworks": true
+    },
+    "redis": {
+      "maximumConnections": 1,
+      "command": "INFO keyspace",
+      "maximumBodyBytes": 8192,
+      "databaseIndices": "0..15",
+      "onlyNumericCountsNoKeysOrValues": true,
+      "nonemptyMeansUnknown": true
+    },
+    "closureAndAdmission": {
+      "stateControllerSeconds": 120,
+      "stateOuterNormalWaitSeconds": 125,
+      "outerTermDrainSeconds": 10,
+      "outerKillDrainSeconds": 3,
+      "exclusiveClaimBeforeSecondAdmission": true,
+      "sourceManifestBindingTaskAuthorizationAndReviewPinned": true,
+      "unknownTimeoutCancelForcedKillCannotPublishSuccess": true,
+      "unknownClosureSticky": true,
+      "independentFinalExecutionReceipt": true,
+      "publicOutputExactFiniteSchema": true
+    }
+  },
+  "offlineEvidence": {
+    "stateDistinctGroupsPassed": 6,
+    "stateFirstGate": {
+      "pass": 5,
+      "fail": 1,
+      "preserved": true,
+      "reason": "Reverse-delta test context multiplicity; production donor was unchanged."
+    },
+    "stateAffected1": {
+      "groups": [
+        1,
+        5
+      ],
+      "pass": 2,
+      "fail": 0
+    },
+    "stateAffected2": {
+      "groups": [
+        5
+      ],
+      "pass": 1,
+      "fail": 0,
+      "newCloseScenarios": 7
+    },
+    "javaCompilationInvocations": 1,
+    "javaFakeJdbcScenarios": 6,
+    "pythonSyntheticScenariosFinal": 31,
+    "outerDistinctGroupsPassed": 5,
+    "outerFirstRunFailures": 0,
+    "outerReruns": 0,
+    "testsExecutedByReviewer": 0
+  },
+  "authorizationBoundary": {
+    "maximumStateProbeAttempts": 1,
+    "mustUseReviewedRootOuter": true,
+    "rootExactApprovalAndDurableExclusiveClaimStillRequired": true,
+    "notBusinessRunApproval": true,
+    "notResourceReuseApproval": true,
+    "notCleanupOrMigrationApproval": true
+  },
+  "actualRunsByReviewer": 0,
+  "actualPrivateContentReadsByReviewer": 0,
+  "actualPrivateMetadataReadsByReviewer": 0,
+  "actualDatabaseConnectionsByReviewer": 0,
+  "actualRedisRequestsByReviewer": 0,
+  "actualDockerCommandsByReviewer": 0,
+  "businessRuns": 0,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourcesMutated": false,
+  "reuseAuthorized": false,
+  "cleanupAuthorized": false,
+  "stoppedWriting": true
+}

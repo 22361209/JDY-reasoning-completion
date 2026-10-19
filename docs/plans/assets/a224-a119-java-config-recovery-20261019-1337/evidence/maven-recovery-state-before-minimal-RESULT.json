@@ -1,0 +1,46 @@
+{
+  "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "label": "state-before-minimal",
+  "manifestSha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+  "approvalSha256": "0e5239538733a8c5638b91dc6e2ffe0f6643d27cc6f4ad847e1a6cb24612f18d",
+  "reviewSha256": "78dfe37572f13e71541a3ca7a6bd256076fb859826a5b316ff184f9b215dfbcf",
+  "point": "before-minimal",
+  "status": "PROJECTED",
+  "state": {
+    "status": "PROJECTED",
+    "classification": "COMPLETE_SEED_ONLY",
+    "finiteReasons": [],
+    "databaseIdentity": {
+      "systemIdentifier": "7698241349532549158",
+      "databaseOid": "16384",
+      "database": "a119_owned",
+      "currentUser": "isolatedrole",
+      "serverVersion": "160014",
+      "readOnly": true
+    },
+    "counts": {
+      "flyway": 129,
+      "seedUsers": 3,
+      "accountSets": 1,
+      "businessTables": 83,
+      "businessRows": 0,
+      "seedCredentialVerified": 3
+    },
+    "redisCounts": {
+      "databases": 0,
+      "keys": 0,
+      "expires": 0,
+      "empty": true
+    },
+    "nativeStable": true,
+    "closed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "unknown": false,
+    "connectionCount": 1,
+    "transactionCount": 3,
+    "redisRequests": 1
+  },
+  "nativeCleanup": false
+}

@@ -1,0 +1,9 @@
+test_01_admission_is_public_only_and_closed_config_is_required (__main__.BinderExecutionContracts.test_01_admission_is_public_only_and_closed_config_is_required) ... ok
+test_02_actual_nofollow_reader_bounds_permissions_and_stability (__main__.BinderExecutionContracts.test_02_actual_nofollow_reader_bounds_permissions_and_stability) ... ok
+test_03_success_uses_frozen_contract_identity_stdin_and_real_drain (__main__.BinderExecutionContracts.test_03_success_uses_frozen_contract_identity_stdin_and_real_drain) ... ok
+test_04_failure_cancel_and_uncertain_close_never_publish_success (__main__.BinderExecutionContracts.test_04_failure_cancel_and_uncertain_close_never_publish_success) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.061s
+
+OK

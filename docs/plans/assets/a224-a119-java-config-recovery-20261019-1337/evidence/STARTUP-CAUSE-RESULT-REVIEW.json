@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "STARTUP_CAUSE_RESULT_REVIEW",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T07:27:29.556657+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "scope": "Finite public-result review of the one actual read-only retained startup-cause diagnosis. Accept the shared startup explanation for the prior original8-class/34-error reports; no business pass or full application readiness is established.",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/startup_cause.py",
+    "sha256": "932a47bfcc77250034f30b7c289de251bc6ef7aa52cae4e9496ce222024cd01b",
+    "bytes": 6402
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-SOURCE-REVIEW.json",
+    "sha256": "4d0d4192da9b36a01a45b53380e0967214193e34ae22664527ce5e3839940d5d",
+    "bytes": 13801
+  },
+  "donorPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+    "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+    "bytes": 22519
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-APPROVAL.json",
+    "sha256": "ff8b909c0e72698e3d81e62b37fa542ce72666add31b2b3c9a18cfe9a7ee82c2",
+    "bytes": 289
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-ATTEMPT.json",
+    "sha256": "55f1f8b46fe3a0836e7bde7f103990f82f0e4bda7cd76047bc1d0919ba153cdf",
+    "bytes": 188
+  },
+  "projectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-PROJECTION.json",
+    "sha256": "ea7317c6a11f6490c4a17dfba531da2dd5ccae06fc6452ffe7ccdbe0d2448bd6",
+    "bytes": 13094
+  },
+  "rootExitAttestationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-STARTUP-CAUSE-EXIT-ATTESTATION.json",
+    "sha256": "559d61422894068a431ec40d79bc1d6e9284491e784cde8b97fd07a1cb5313b0",
+    "bytes": 446
+  },
+  "checkedPublicPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/startup_cause.py",
+      "sha256": "932a47bfcc77250034f30b7c289de251bc6ef7aa52cae4e9496ce222024cd01b",
+      "bytes": 6402
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_startup_cause.py",
+      "sha256": "93d463c410c788685943dc72be3fc7fed5e83b573b370df1563012a945f47935",
+      "bytes": 3656
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+      "bytes": 22519
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+      "bytes": 4902
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-SOURCE-REVIEW.json",
+      "sha256": "4d0d4192da9b36a01a45b53380e0967214193e34ae22664527ce5e3839940d5d",
+      "bytes": 13801
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-APPROVAL.json",
+      "sha256": "ff8b909c0e72698e3d81e62b37fa542ce72666add31b2b3c9a18cfe9a7ee82c2",
+      "bytes": 289
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-ATTEMPT.json",
+      "sha256": "55f1f8b46fe3a0836e7bde7f103990f82f0e4bda7cd76047bc1d0919ba153cdf",
+      "bytes": 188
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-PROJECTION.json",
+      "sha256": "ea7317c6a11f6490c4a17dfba531da2dd5ccae06fc6452ffe7ccdbe0d2448bd6",
+      "bytes": 13094
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-STARTUP-CAUSE-EXIT-ATTESTATION.json",
+      "sha256": "559d61422894068a431ec40d79bc1d6e9284491e784cde8b97fd07a1cb5313b0",
+      "bytes": 446
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    }
+  ],
+  "checks": {
+    "acceptedIndependentSourceReviewStillExact": true,
+    "exactSixFieldSourceAndDonorApproval": true,
+    "oneUseAttemptMatchesFinalSource": true,
+    "actualExitCode": 0,
+    "closed": true,
+    "actualToolChunk": "0113ef",
+    "fixedReportCount": 8,
+    "exactOriginalMethods": 34,
+    "allClassesAndMethodsUniqueAndComplete": true,
+    "directConstructorCauseCases": 2,
+    "failureThresholdCases": 32,
+    "otherErrorCases": 0,
+    "commonConstructorCausePresent": true,
+    "commonStartupCauseProven": true,
+    "commonCauseCode": "PASSWORD_RESET_REDIS_PREFIX_MISSING_OR_INVALID",
+    "fixedPrivateMetadataRecords": 9,
+    "databaseConnections": 0,
+    "nativeOperations": 0,
+    "mavenRuns": 0,
+    "privateWrites": 0,
+    "privateRawContentExported": false
+  },
+  "diagnosis": {
+    "classification": "SHARED_APPLICATION_STARTUP_FAILURE",
+    "cause": "The unchanged password-reset configuration constructor rejected its Redis key prefix for a missing or invalid hash tag;2 original cases carry the exact constructor+bean+Binder markers and32 carry Spring ApplicationContext failure-threshold markers.",
+    "directCases": [
+      {
+        "class": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+        "method": "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped"
+      },
+      {
+        "class": "com.jdy.erp.system.tenant.TenantReportingIsolationTest",
+        "method": "reportsExportsPrintsAndTemplatesAreTenantScoped"
+      }
+    ],
+    "businessDefectCountEstablished": false,
+    "note": "The34 reported errors belong to this prior common Spring startup failure and must not be recorded as34 independent business assertion defects. This diagnosis does not claim that any of the original34 methods passed or that their business assertions were exercised successfully."
+  },
+  "privateEvidenceBoundary": "Only final source,public manifest,pin metadata and finite public review/approval/claim/projection/root-exit receipts were opened and hashed. The9 original private exit/XML files and every private log/config/credential/stdout/stderr capture were not opened,statted or hashed by this reviewer. Input hashes are accepted as metadata emitted by the reviewed diagnostic.",
+  "acceptedMeaning": {
+    "historicalCommonStartupCauseProven": true,
+    "historicalFailureThresholdPropagationExplained": true,
+    "original34IndependentBusinessDefectsProven": false,
+    "candidateConfigurationActualApplicationLoadProven": false,
+    "actualSurefireEffectivePropertiesProven": false,
+    "minimalOriginalMethodPassed": false,
+    "original34MethodsPassed": false,
+    "wholeApplicationReady": false,
+    "businessAccepted": false,
+    "wholeOrdinalAccepted": false
+  },
+  "reviewerActualOperations": {
+    "testsRun": 0,
+    "privateContentReads": 0,
+    "privateMetadataReads": 0,
+    "jvmRuns": 0,
+    "mavenRuns": 0,
+    "databaseConnections": 0,
+    "networkOrNativeResourceOperations": 0,
+    "privateWrites": 0,
+    "codeWrites": 0,
+    "reportsWritten": 1
+  },
+  "nextBoundary": "Proceed only under the separately frozen Maven recovery scope and independently reviewed resume wrapper: minimal unchanged original method first,then clean retained-state evidence before any original34-method run. No rerun,full regression,native provisioning,push,merge or deploy is authorized by this result review.",
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "stoppedWritingThisReport": true
+}

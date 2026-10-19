@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS_FOCUSED_SYNTHETIC_23_OF_23",
+  "actualTestRuns": 1,
+  "counts": {
+    "tests": 23,
+    "suites": 0,
+    "pass": 23,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "stdoutSha256": "84597bbd7f3295b0341e74df58b63a5496d82e9892049cdfc49bebcc9dce4308",
+  "sourceResult": "a220-normal-ui-tests-first-result.json",
+  "note": "Node emitted spec reporter glyphs rather than TAP # summary. This is a read-only projection of preserved first output; no test rerun.",
+  "actualResources": 0,
+  "privateReads": 0,
+  "wholeA220Accepted": false,
+  "stoppedWriting": true
+}

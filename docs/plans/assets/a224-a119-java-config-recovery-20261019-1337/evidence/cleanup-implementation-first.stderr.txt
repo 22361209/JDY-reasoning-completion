@@ -1,0 +1,14 @@
+test_adoption_then_original_cleanup_only_no_creation (__main__.Contracts.test_adoption_then_original_cleanup_only_no_creation) ... ok
+test_command_scope_refuses_create_wrong_id_and_extension (__main__.Contracts.test_command_scope_refuses_create_wrong_id_and_extension) ... ok
+test_hardlink_mode_or_path_refused_without_original_private_read (__main__.Contracts.test_hardlink_mode_or_path_refused_without_original_private_read) ... ok
+test_identity_or_second_guard_drift_never_restores_native_records (__main__.Contracts.test_identity_or_second_guard_drift_never_restores_native_records) ... ok
+test_native_journal_only_mapping_never_rewrites_old_private (__main__.Contracts.test_native_journal_only_mapping_never_rewrites_old_private) ... ok
+test_private_api_identity_and_extended_metadata_cas (__main__.Contracts.test_private_api_identity_and_extended_metadata_cas) ... ok
+test_public_binding_crosscheck_rejects_foreign_resource_or_baseline (__main__.Contracts.test_public_binding_crosscheck_rejects_foreign_resource_or_baseline) ... ok
+test_targeted_full_acceptance_does_not_require_whole_or_seed_only (__main__.Contracts.test_targeted_full_acceptance_does_not_require_whole_or_seed_only) ... ok
+test_unknown_auth_counts_or_review_pin_refuse (__main__.Contracts.test_unknown_auth_counts_or_review_pin_refuse) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.013s
+
+OK

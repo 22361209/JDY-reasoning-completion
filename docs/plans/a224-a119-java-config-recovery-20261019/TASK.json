@@ -1,0 +1,104 @@
+{
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "ordinal": 106,
+  "startedAt": "2026-10-19T05:37:56.208314+00:00",
+  "baseCommit": "a017af5fff83b35740d36b9405c9c6e49e69f60c",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "timeStrategy": "unbounded_wall_clock",
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxConcurrentChildren": 3,
+  "cumulativeChildren": "unbounded",
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 0,
+  "automaticReruns": 0,
+  "boundedDiagnostics": {
+    "configurationProjection": 1,
+    "retainedStateProbe": 1,
+    "binderJvm": 1,
+    "binderJvmSeconds": 60,
+    "databaseReadOnlyTransactionsMaximum": 3,
+    "databaseCorrectPasswordConnectionsMaximum": 1,
+    "redisInfoKeyspaceConnectionsMaximum": 1,
+    "dockerMetadataCommandSeconds": 20,
+    "outerSeconds": 180,
+    "offlineJavacCompilationsMaximum": 2,
+    "binderJavacCompilationsMaximum": 1,
+    "stateBridgeJavacCompilationsMaximum": 1,
+    "configurationOuterMaximumSeconds": 65,
+    "binderExecutionIncludesDrainSeconds": 60
+  },
+  "newResources": {
+    "containers": 0,
+    "volumes": 0,
+    "networks": 0,
+    "users": 0,
+    "credentials": 0
+  },
+  "allowedMutations": [
+    "new owned tooling and candidate configuration template",
+    "task/evidence/docs/archive",
+    "fresh private diagnostic output directory and bounded compiler/helper outputs"
+  ],
+  "disallowed": [
+    "Original dirty worktree or retained database mutations",
+    "Original 34 method/assertion changes",
+    "Raw credentials/config/POM/XML/log/journal/snapshot model reads",
+    "Maven business rerun or old claim replay",
+    "Resource cleanup/migration/restore/permission changes",
+    "Full/push/merge/deploy/A153/A225 activation"
+  ],
+  "writeOwners": {
+    "root": [
+      "config projection and builder/inputs",
+      "runner/approvals/docs/archive/shared files"
+    ],
+    "fixture": [
+      "retained-state public donor analysis and explicitly assigned probe files"
+    ],
+    "operator": [
+      "binder/**",
+      "scripts/binder_execution.py",
+      "tests/test_binder_execution.py",
+      "binder execution evidence"
+    ],
+    "native": [
+      "independent review receipts and assigned tests"
+    ]
+  },
+  "paths": {
+    "output": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337",
+    "tools": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery",
+    "docs": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-config-recovery-20261019"
+  },
+  "authorization": "user_authorized_20261018_unbounded_continuation; Codex performs normal login/password, no new full/push/merge/deploy authorization",
+  "acceptance": "Finite configuration gap evidence, unchanged original source, candidate validated against current Java property class, retained-state classification by exact identity and full applicable contract or UNKNOWN; no whole ordinal acceptance. Every real diagnostic needs frozen source, fake IO contracts, independent review, root exact one-use approval and closed receipt.",
+  "binderContract": {
+    "input": "fixed header plus 17 allowlisted key/base64(value) lines; 16KiB total; 512B per decoded value; stdin only, no runtime config or DB credentials",
+    "binding": "Boot Binder(MapConfigurationPropertySource) to original current record",
+    "profileGuard": "original PasswordResetRequestConfiguration SmartInitializingSingleton callback using empty-profile environment, strict branch",
+    "outputs": "finite booleans/enums only",
+    "originalPropertyClassSha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+    "privateConfigCapture": "Candidate remains in a fresh private diagnostic directory unless complete public syntax/literal whitelist proves it safe; no raw values to model."
+  },
+  "stateProbeContract": {
+    "connection": "One pinned JDBC connection; private credential stdin only",
+    "transactions": "At most three REPEATABLE READ / READ ONLY transactions",
+    "bootstrapBranch": "identity+metadata then identical metadata proof; preinstalled pgcrypto required",
+    "completeBranch": "metadata then complete migration/seed/state proof twice, including exact metadata each time",
+    "unknownBranch": "Preserve and stop; no migration, cleanup, schema exploration or reconnect",
+    "native": "Exact immutable resource IDs/daemon/image/port/mount/network, full inventory before/after; no Env",
+    "redis": "One fixed INFO keyspace request, at most 8192B, 16 DB counts, no values",
+    "sixNewOfflineContracts": true
+  },
+  "candidateTransformation": {
+    "privateOnly": true,
+    "missingRequiredKeys": "Append all missing required keys from declared conservative defaults and approved retained-owner bindings",
+    "existingConservativeKeys": "Must match the 12 exact approved values or refuse candidate",
+    "existingOperationalBindings": "Only redis-key-prefix, redis-host, redis-port, cleanup-fixed-delay-ms and cleanup-initial-delay-ms may be rebound to explicit approved values",
+    "nonTargetBytes": "Preserve exactly; no profile/auth or unrelated-property changes",
+    "candidateWholeRuntimeAcceptance": false
+  }
+}

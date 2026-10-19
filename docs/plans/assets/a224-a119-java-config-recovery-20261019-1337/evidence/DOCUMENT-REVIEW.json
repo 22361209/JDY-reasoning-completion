@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "STAGE_DOCUMENT_REVIEW",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "status": "ACCEPTED_STAGE_DOCUMENTS_AND_PUBLIC_SOURCE_FREEZE",
+  "reviewedAt": "2026-10-19T08:25:15.469195+00:00",
+  "scope": "Independent read-only review of the current stage root acceptance,14-item ledger,delivery prose,index and91-file public tooling freeze. It accepts document accuracy for ordinal106 and inherited ledger accounting; it does not rerun any business test or accept another pending ordinal.",
+  "reviewedPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/A119-JAVA-ROOT-ACCEPTANCE.json",
+      "sha256": "9aab30003ec81a6f6a80d68b1fd3898fa55bb23dfc12d61dfd359bccd9856b87",
+      "bytes": 7945
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CURRENT-14-STATUS.json",
+      "sha256": "59baa145571d5e695320abca29381d2e4e06527fd9f8f003118e0af9e4b4a1f5",
+      "bytes": 38397
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-config-recovery-20261019/CURRENT-14-STATUS.json",
+      "sha256": "59baa145571d5e695320abca29381d2e4e06527fd9f8f003118e0af9e4b4a1f5",
+      "bytes": 38397
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/CURRENT-14-STATUS.json",
+      "sha256": "59baa145571d5e695320abca29381d2e4e06527fd9f8f003118e0af9e4b4a1f5",
+      "bytes": 38397
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/SOURCE-FREEZE.json",
+      "sha256": "4a4d6af9357005f6ef368fca6288563f84745e013c476c1dc2ff9d8ff399e98e",
+      "bytes": 43889
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/RESULT.md",
+      "sha256": "d55808085d12ff93c7d27954d74e75d39afc390b03b431edd53a4a12320ef2c7",
+      "bytes": 2650
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-config-recovery-20261019/RESULT.md",
+      "sha256": "d55808085d12ff93c7d27954d74e75d39afc390b03b431edd53a4a12320ef2c7",
+      "bytes": 2650
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/验收报告-A224-A119Java原34方法与精确清理验收通过-20261019.md",
+      "sha256": "b0be610d2523decdd94d8db16cf045bffa6bf013a2c0c03f4e129bc9e7f24a37",
+      "bytes": 2718
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "49c9b21a00e4228a6ea3da0dc570af73b44a12db6f379033b312edeed0a2d535",
+      "bytes": 145090
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "2b4287d3c7148ec8c23132129a7e02acee0d59364457712fbe74602db0758bdf",
+      "bytes": 2748
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/README.md",
+      "sha256": "e8b8061c226352af72d140d7e7e7763e496d8fc58b7709f326b4e636b25efb91",
+      "bytes": 40681
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/TASK.json",
+      "sha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+      "bytes": 5293
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+      "bytes": 969
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/MAVEN-RECOVERY-PHASE.md",
+      "sha256": "d1d2dd8e8199d085b2a0b61e2095773d8b80595afe686da7d8bd59ba4b0568cc",
+      "bytes": 2252
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/EXECUTION-ADJUSTMENT-20261019.json",
+      "sha256": "9cae18d56f249207b00bd4d77902d4312d6260b5f06592ba573c6d94592eeb3b",
+      "bytes": 2291
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/CURRENT-14-STATUS.json",
+      "sha256": "e52dba346aa35901193c00e19529065b3c54b5f52d616781c353c561d4fee490",
+      "bytes": 34662
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ACTUAL-REVIEW.json",
+      "sha256": "75540298be121a1e25931a8d84e616d79a2530e748f6001bd71bf66d177ae5ad",
+      "bytes": 14697
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-CLEANUP-POSTFLIGHT.json",
+      "sha256": "79573b157808440f9529a3df93c9410ccd545a5238a0ddc8b14dc254a81fab36",
+      "bytes": 5885
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "4a556a4d7cdfff248251338bb1f7eb0e40da023ff13afffac3a5516b9ccf8af1",
+      "bytes": 285
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-RESULT-REVIEW.json",
+      "sha256": "271f5ac2a48c33b1312629749965df9b4b616a952c374aece6e0871efcb935bb",
+      "bytes": 29835
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/A126-A220-READINESS-20261019.json",
+      "sha256": "d55ec274a4636836ab9c384cb5447cf21c564ef89e74da245dc1cc6d8e4e2728",
+      "bytes": 79585
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/A136-A142-READINESS-20261019.json",
+      "sha256": "2a6b02e1fe12a9c14c5bee4dd6791bca59235dfc607e7977b6797a1b2bfb2b31",
+      "bytes": 47696
+    }
+  ],
+  "rootAcceptanceEvidencePins": {
+    "STARTUP-CAUSE-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-PROJECTION.json",
+      "sha256": "ea7317c6a11f6490c4a17dfba531da2dd5ccae06fc6452ffe7ccdbe0d2448bd6",
+      "bytes": 13094
+    },
+    "STARTUP-CAUSE-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STARTUP-CAUSE-RESULT-REVIEW.json",
+      "sha256": "b530a8b13b082eb9560955a26ca2d9eecef581486b1590f3547a842336720b0c",
+      "bytes": 9182
+    },
+    "CONFIG-CANDIDATE-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-CANDIDATE-PROJECTION.json",
+      "sha256": "30a82e9802909ad10363f52e145a732378b333c6866a1e751a49f6de73750544",
+      "bytes": 3231
+    },
+    "BINDER-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-PROJECTION.json",
+      "sha256": "f0f8b2c948abb83ba5f27f7c68162a89ddf95c99f764cdb8c5effc4f9224d556",
+      "bytes": 1141
+    },
+    "BINDER-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/BINDER-RESULT-REVIEW.json",
+      "sha256": "dc53d83a9e256290d467d6ff5cadfff616d11d2a4107195211e68467ff052025",
+      "bytes": 10242
+    },
+    "maven-recovery-MINIMAL-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MINIMAL-RESULT.json",
+      "sha256": "5e55223ef06bde252c91857413f01a59791c6419c0e4760f845094e2c4a2e5c0",
+      "bytes": 1600
+    },
+    "maven-recovery-state-after-minimal-before-full-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-minimal-before-full-RESULT.json",
+      "sha256": "66356cac4a616ff53de9b333bb9fb75db6e077fad187e88844541a64d9ef73d6",
+      "bytes": 1360
+    },
+    "maven-recovery-FULL-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+      "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+      "bytes": 3329
+    },
+    "maven-recovery-FULL-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT-REVIEW.json",
+      "sha256": "2ecbdeb79ceb1ccbf84c62739dcc5798f504edb69374d7d1e3d5a011a90d9683",
+      "bytes": 19686
+    },
+    "maven-recovery-state-after-full-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-state-after-full-RESULT.json",
+      "sha256": "c55f620a12e8d42c014471a9559a0e3b70df476f6bf6dc5b86f541055cf10115",
+      "bytes": 908
+    },
+    "postrun-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT.json",
+      "sha256": "f8bc7e9413d154b3ef45fcd3ccadfa76e5d68705996d1c8528490bf73ba5fa48",
+      "bytes": 3003
+    },
+    "postrun-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT-REVIEW.json",
+      "sha256": "8de38ec1075e7ac0bf46e825ec01171cf58485e084b87ef0fdb8518da4883f15",
+      "bytes": 11940
+    },
+    "cleanup-SCOPE.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-SCOPE.json",
+      "sha256": "6b70bd5c65accf37a2e366b7dc2dc81f9f4001d5c04d928f3292a03aae774afb",
+      "bytes": 6628
+    },
+    "cleanup-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-REVIEW.json",
+      "sha256": "c1baf83c81746ef3d25f1500dd48b1c250fc71d347837426587eb7903d33c461",
+      "bytes": 14876
+    },
+    "cleanup-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-RESULT.json",
+      "sha256": "36cb13f38bc472cbba0e12181fe028be5b15012c06f2200bbe927006ad479e39",
+      "bytes": 602
+    },
+    "ROOT-CLEANUP-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CLEANUP-EXIT-ATTESTATION.json",
+      "sha256": "e5d4bf8f9c394b89d1ca393237d47197ddcaa62395411824a2d1ee72450c5172",
+      "bytes": 566
+    },
+    "STAGE-CLEANUP-POSTFLIGHT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-CLEANUP-POSTFLIGHT.json",
+      "sha256": "79573b157808440f9529a3df93c9410ccd545a5238a0ddc8b14dc254a81fab36",
+      "bytes": 5885
+    },
+    "STAGE-ORIGINAL-WORKTREE-PROTECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "4a556a4d7cdfff248251338bb1f7eb0e40da023ff13afffac3a5516b9ccf8af1",
+      "bytes": 285
+    },
+    "ACTUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ACTUAL-REVIEW.json",
+      "sha256": "75540298be121a1e25931a8d84e616d79a2530e748f6001bd71bf66d177ae5ad",
+      "bytes": 14697
+    },
+    "a220-normal-ui-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-RESULT-REVIEW.json",
+      "sha256": "271f5ac2a48c33b1312629749965df9b4b616a952c374aece6e0871efcb935bb",
+      "bytes": 29835
+    }
+  },
+  "sourceFreezeVerification": {
+    "freezePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/SOURCE-FREEZE.json",
+      "sha256": "4a4d6af9357005f6ef368fca6288563f84745e013c476c1dc2ff9d8ff399e98e",
+      "bytes": 43889
+    },
+    "actualPublicSourceFilesRehashed": 91,
+    "matched": 91,
+    "mismatched": 0,
+    "allCanonicalWithinPackage": true,
+    "futureNextA220ExecutionExcluded": true,
+    "runtimeCodeExecuted": false
+  },
+  "ledgerVerification": {
+    "items": 14,
+    "accepted": 7,
+    "pending": 7,
+    "acceptedOrdinals": [
+      106,
+      111,
+      119,
+      122,
+      124,
+      129,
+      134
+    ],
+    "pendingOrdinals": [
+      93,
+      105,
+      107,
+      112,
+      121,
+      136,
+      172
+    ],
+    "priorRealInvocations": 23,
+    "newMinimalOriginalMethodInvocations": 1,
+    "newOriginal34ItemInvocations": 1,
+    "realInvocationsTotal": 25,
+    "onlyAcceptanceDeltaOrdinal": 106,
+    "onlyBusinessInvocationDeltaOrdinal": 106,
+    "otherItemAcceptanceFlagsChanged": false,
+    "diagnosticsCleanupOfflineContractsCountedAsBusinessRuns": false,
+    "latestCurrentAcceptancePointsToThisStage": true,
+    "priorA135AcceptancePreserved": true,
+    "O_D_ArchiveCurrentLedgerBytesIdentical": true
+  },
+  "indexVerification": {
+    "reportMarkdownFilesExcludingREADME": 339,
+    "declaredCount": 339,
+    "declaredFileListSha256": "2e4105dde725b3aef0b0706273f6434c3d17b41dc1188c9455e252f47335f1bd",
+    "actualSortedNameListSha256Matched": true,
+    "historicalNonPrefixedReportIncluded": "全项目Review与回归报告-20260630.md",
+    "newReportIndexed": true
+  },
+  "archiveVerification": {
+    "archiveRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-config-recovery-20261019-1337",
+    "fileCountAtReview": 292,
+    "publicJsonMarkdownCopiesComparedToOutput": 183,
+    "comparedCopiesIdentical": true,
+    "privateDirectoryIncluded": false,
+    "bundleOrPatchIncluded": false,
+    "futureNextA220ExecutionIncluded": false,
+    "futureA220ExecutionPreparationEvidenceIncluded": false,
+    "rawStdoutStderrOrPrivateArtifactsOpenedByReviewer": false
+  },
+  "repositoryChangeBoundary": {
+    "trackedDiffPaths": [
+      "docs/09-交接清单.md",
+      "docs/12-当前批次验收清单.md",
+      "docs/验收报告/README.md"
+    ],
+    "trackedProductOrBusinessSourceChanged": false,
+    "untrackedPathsAllWithinNamedToolingDocsAndArchive": true,
+    "heldFutureUntrackedFilesNotInFreezeOrArchive": 5,
+    "originalWorktreeProtectionEvidence": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-ORIGINAL-WORKTREE-PROTECTION.json",
+      "sha256": "4a556a4d7cdfff248251338bb1f7eb0e40da023ff13afffac3a5516b9ccf8af1",
+      "bytes": 285
+    },
+    "originalWorktreeRewrittenByReviewer": false,
+    "scopeDeliveryConfigOrRegressionManifestChanged": false
+  },
+  "resolvedFinding": {
+    "category": "LATEST_ACCEPTANCE_POINTER",
+    "priorIssue": "The new7/14 ledger initially retained A135 as latestCurrentAcceptance despite the new accepted106 result.",
+    "minimalResolution": "Root changed only the current pointer to the exact A119 root acceptance and preserved A135 under priorCurrentAcceptances;O/D/archive ledgers now match."
+  },
+  "rationale": [
+    "The result prose and new report correctly describe2 direct constructor failures plus32 threshold consequences as one shared startup failure,17 supplied keys and real Binder evidence,then one minimal original method followed by the unchanged original8/34 target. They do not count34 startup errors as34 business defects.",
+    "Root acceptance binds20 public evidence pins that were independently rehashed. The final ACTUAL-REVIEW accepts only ordinal106 business and exact cleanup: original backup/restore method,three approved internal password/session/fixture exceptions,actual process closure and original exact owner cleanup receipt are preserved.",
+    "The after-FULL strict probe refusal and oldUNKNOWN remain history. The later separate bounded diagnosis found seven baseline sequence comparisons differing,with no exact sequence-value read or reset. The prose does not claim pristine-state acceptance or reusability.",
+    "The resource account distinguishes same-owner reuse before tests from later authorized exact disposal. Only this owner2 containers,2 volumes,1 network and3 credentials were removed; the complete original18/21/11 baseline inventory,other failed resources and historical private failure evidence are preserved.",
+    "The7 accepted and7 pending counts are arithmetically correct. Comparing only the directly preceding23-run/6-accepted ledger shows that106 alone gains acceptance and exactly2 invocations. The six earlier accepted items are inherited,not newly retested here.",
+    "The original TASK and early no-Maven/read-only authorization remain immutable phase history. The later execution adjustment,reviewed Maven scope and separately reviewed one-use cleanup scope explain the authorized progression;their historical6/14/no-cleanup wording is not rewritten.",
+    "Budget prose matches the task and inherited unbounded continuation:one planned local commit,no full/push/merge/deploy,three concurrent child slots and stage-level bundle/recovery once. The planned delivery receipt is not misrepresented as an already completed commit or recovery.",
+    "A126/A136/A142 readiness remains conditional or blocked and A220 normal-UI result remains accepted tooling preparation only. Pending business items,A153 prerequisites and inactiveA225 are explicit;futureA220 execution wrapper preparation is excluded from this stage freeze/archive.",
+    "Only the current handoff/checklist/index and new stage documents/public tooling are in the diff. Historical acceptance reports are unchanged;the old failure remains linked as history. No backend/frontend/product source or business assertions are changed."
+  ],
+  "deliveryStillToDo": [
+    "Root must stage the exact frozen91 public source paths and intended docs/archive,excluding next-a220-execution/** and a220-execution-preparation-* evidence.",
+    "After this document review,root may perform the one planned local commit and stage-level bundle recovery verification;actual commit/tree/bundle/elapsed evidence belongs in DELIVERY-RECEIPT.",
+    "Do not markA224 closed or activateA153/A225 from this review. A220 needs its separate actual-run admission and fresh evidence."
+  ],
+  "reviewerOperations": {
+    "businessOrTestRuns": 0,
+    "runtimeOrNativeCommands": 0,
+    "databaseOrRedisOperations": 0,
+    "privateReadsOrHashes": 0,
+    "originalWorktreeWrites": 0,
+    "onlyWrittenReport": "evidence/DOCUMENT-REVIEW.json"
+  },
+  "stoppedWriting": true
+}

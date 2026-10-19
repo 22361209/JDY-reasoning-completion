@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "STAGING_IMMUTABLE_EVIDENCE_WHITESPACE_EXCEPTION",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T08:27:59.615952+00:00",
+  "scope": "Exactly three archived public synthetic first-failure output files and seven specified trailing-whitespace lines,at the listed immutable SHA256/byte counts. No other file or whitespace issue is exempted.",
+  "exceptionManifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/GIT-DIFF-WHITESPACE-EXCEPTIONS.json",
+    "sha256": "d0ff389e506b2b53ffd3fcc1e3012ba5be648e4925c02fe35bb4f612f2968718",
+    "bytes": 1354
+  },
+  "firstDiffCheckPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/GIT-DIFF-CHECK-FIRST.json",
+    "sha256": "6a68c029a7deae569aabf61966889740136b09e5d3a1feef262a87ccfcc0bef3",
+    "bytes": 1530
+  },
+  "stageSaveFirstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-SAVE-FIRST-FAILURE.json",
+    "sha256": "178d7a887947c4a4b9d7ba5a4541ea01f845696c2394a3ace31e0b3f8d767e93",
+    "bytes": 897
+  },
+  "documentReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/DOCUMENT-REVIEW.json",
+    "sha256": "3866bb8a1d92ad6d49828ae16c01ee9f1a7c600e39f218bec752bc4cf2867d79",
+    "bytes": 19155
+  },
+  "exactEvidenceChecks": [
+    {
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/config-first.stderr.txt",
+        "sha256": "66ca65f1a1b024d065b3a84849c532019afbf2353987c1776bda6be40b2c3dfe",
+        "bytes": 7321
+      },
+      "sourceEvidencePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/config-first.stderr.txt",
+        "sha256": "66ca65f1a1b024d065b3a84849c532019afbf2353987c1776bda6be40b2c3dfe",
+        "bytes": 7321
+      },
+      "trailingWhitespaceLines": [
+        4
+      ],
+      "originalAndArchiveAndStagedBytesEqual": true,
+      "reason": "Immutable first-failure synthetic test evidence; preserve original bytes, do not trim historical output."
+    },
+    {
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-first.stderr",
+        "sha256": "d1bc39a43ed262ea782e01a17b9611121d5e9483ee8f2b912281206f3d520907",
+        "bytes": 4717
+      },
+      "sourceEvidencePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-focused-first.stderr",
+        "sha256": "d1bc39a43ed262ea782e01a17b9611121d5e9483ee8f2b912281206f3d520907",
+        "bytes": 4717
+      },
+      "trailingWhitespaceLines": [
+        36,
+        39,
+        68,
+        70
+      ],
+      "originalAndArchiveAndStagedBytesEqual": true,
+      "reason": "Immutable first-failure synthetic test evidence; preserve original bytes, do not trim historical output."
+    },
+    {
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-first.stdout",
+        "sha256": "38f11229b595762056cec3f7394d20f8941056a8b6d40d4f8ce1042a8ea61616",
+        "bytes": 1346
+      },
+      "sourceEvidencePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/state-contract-first.stdout",
+        "sha256": "38f11229b595762056cec3f7394d20f8941056a8b6d40d4f8ce1042a8ea61616",
+        "bytes": 1346
+      },
+      "trailingWhitespaceLines": [
+        21,
+        23
+      ],
+      "originalAndArchiveAndStagedBytesEqual": true,
+      "reason": "Immutable first-failure synthetic test evidence; preserve original bytes, do not trim historical output."
+    }
+  ],
+  "reason": "The user requires historical failure evidence to retain original bytes. Trimming these synthetic stdout/stderr files would change that evidence; preserving their exact source/archive/staged bytes is the narrow justified exception.",
+  "verification": {
+    "exceptionFiles": 3,
+    "exceptionLines": 7,
+    "allThreeHashesAndLengthsMatched": true,
+    "originalArchiveAndStagedBlobBytesAllEqual": true,
+    "firstDiffCheckIssuesExactlyEqualDeclaredExceptions": true,
+    "publicSourceFreeze91RehashedUnchanged": true,
+    "rawStdoutStderrContentForwarded": false
+  },
+  "failureDisclosure": "The first exact-file git add failed because two public synthetic .log artifacts were ignored. Root preserved source/failure metadata and disclosed that its captured original git stderr had not been persisted. This review does not fabricate that missing output or change the failure record.",
+  "limits": {
+    "businessAcceptanceOrCountChanged": false,
+    "historicalEvidenceTrimmed": false,
+    "newBusinessOrTestRuns": 0,
+    "runtimeNativeDatabaseOperations": 0,
+    "privateArtifactReads": 0,
+    "formatExemptionForSourceOrOtherFiles": false,
+    "firstDiffCheckRepeatedByReviewer": false
+  },
+  "remaining": "Root must run its planned staged diff check on every other file,retain these exact three hash-bound exceptions,and then perform the one planned local commit and bundle recovery. No global whitespace disable or broad exclusion is accepted.",
+  "stoppedWriting": true
+}

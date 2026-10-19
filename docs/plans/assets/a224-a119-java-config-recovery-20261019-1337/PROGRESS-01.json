@@ -1,0 +1,13 @@
+{
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "config": "PROJECTED_CANDIDATE_INELIGIBLE_17_MISSING_2_UNKNOWN",
+  "state": "COMPLETE_SEED_ONLY",
+  "binder": "NOT_RUN_CONFIG_CANDIDATE_INELIGIBLE",
+  "compatibilityPhase": "PREPARATION",
+  "businessRuns": 0,
+  "A224Accepted": 6,
+  "A224Pending": 8,
+  "cleanup": "NOT_ATTEMPTED_RETAINED",
+  "wholeOrdinalAccepted": false
+}

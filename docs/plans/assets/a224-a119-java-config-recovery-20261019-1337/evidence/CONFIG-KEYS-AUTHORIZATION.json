@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_CONFIG_RECOVERY",
+  "phase": "CONFIG_KEYS",
+  "diagnosticRunId": "f3a5836281174bf3a3a56bf54c65ddea",
+  "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+  "approved": true,
+  "maximumAdditionalKeyIdentityProjections": 1,
+  "businessRuns": 0,
+  "newResources": 0,
+  "candidateWrites": 0,
+  "cleanup": false,
+  "restore": false,
+  "baselineTaskSha256": "570809f115a7ec099835d21581e9ef994f512b2db7d5b2ba70f7ab460d7b6cda",
+  "baselineAuthorizationSha256": "27bfe89f0b2137f36f6b266057752a9f68f605baf398f92ac0216ee797ebef1c",
+  "firstProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-PROJECTION.json",
+    "sha256": "8a5ae729f1696b9583454ef0ef4cb0ca39a9276eb82f8024bdd6a83626f35d91",
+    "bytes": 2168
+  },
+  "firstExecutionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-EXECUTION.json",
+    "sha256": "fdaf5618787b8034398a17a2b8d0e6d76d8b871c3d72ddd87bfb67734a35d4da",
+    "bytes": 1110
+  },
+  "firstOuterAttestationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-EXIT-ATTESTATION.json",
+    "sha256": "c54c3349b8ca51673caf81064060392aa40b7a6d79983b43466f23edee017d89",
+    "bytes": 446
+  },
+  "compatProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-PROJECTION.json",
+    "sha256": "e68e84117d11d201ef452e3a18556be7a36aa0fc263a11c1e2d8b9aca0479e05",
+    "bytes": 2319
+  },
+  "compatExecutionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/CONFIG-COMPAT-EXECUTION.json",
+    "sha256": "35819033bf863000d6a8e22f6fd0d9ece626ab885eed8e5833f76911927bf0d9",
+    "bytes": 1131
+  },
+  "compatOuterAttestationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ROOT-CONFIG-COMPAT-EXIT-ATTESTATION.json",
+    "sha256": "1699971685bbe8ce264ed703675195df4fc96c95b333bb8c88cb36f716118de0",
+    "bytes": 453
+  },
+  "catalogPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/keys/catalog.json",
+    "sha256": "c3ca19191f969c872b3f12f6ed6b43667562746667e62258e0fa0304b61877ef",
+    "bytes": 660408
+  }
+}

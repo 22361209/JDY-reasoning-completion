@@ -1,0 +1,11 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.0831433329731226,
+  "actualMavenRuns": 0,
+  "actualJvmRuns": 0,
+  "actualDatabaseConnections": 0,
+  "actualNativeOperations": 0,
+  "tests": "new resume seams only",
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "a67062b1698534995dabfc2d5264c62b8f0f15be88d97c11dd72632d3b1c4955"
+}

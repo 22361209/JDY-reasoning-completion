@@ -1,0 +1,8 @@
+test_01_catalog_alias_map_collision_and_legacy_are_finite (__main__.KeyIdentityContracts.test_01_catalog_alias_map_collision_and_legacy_are_finite) ... ok
+test_02_new_public_gate_two_closed_runs_and_double_cut_precede_output (__main__.KeyIdentityContracts.test_02_new_public_gate_two_closed_runs_and_double_cut_precede_output) ... ok
+test_03_public_catalog_reproduction_frozen_donor_and_outer_derivation (__main__.KeyIdentityContracts.test_03_public_catalog_reproduction_frozen_donor_and_outer_derivation) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.060s
+
+OK

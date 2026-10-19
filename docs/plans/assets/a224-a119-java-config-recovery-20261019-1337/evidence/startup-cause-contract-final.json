@@ -1,0 +1,33 @@
+{
+  "group": "fixed_startup_cause_projection",
+  "affectedGroupOnly": true,
+  "reason": "Final independent source review resolves both P2: fixed filename/class association and common-cause completeness.",
+  "priorEvidencePreserved": true,
+  "exitCode": 0,
+  "elapsedSeconds": 0.04530691704712808,
+  "cases": 4,
+  "actualPrivateReads": 0,
+  "mavenRuns": 0,
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/scripts/startup_cause.py",
+    "sha256": "932a47bfcc77250034f30b7c289de251bc6ef7aa52cae4e9496ce222024cd01b",
+    "bytes": 6402
+  },
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/tests/test_startup_cause.py",
+    "sha256": "93d463c410c788685943dc72be3fc7fed5e83b573b370df1563012a945f47935",
+    "bytes": 3656
+  },
+  "outputs": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-contract-final.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/startup-cause-contract-final.stderr",
+      "sha256": "feabb4add9e2ca3374e538560634d1ec97dc4f4ce89aab12f3d726e36ea9b2f6",
+      "bytes": 102
+    }
+  ]
+}

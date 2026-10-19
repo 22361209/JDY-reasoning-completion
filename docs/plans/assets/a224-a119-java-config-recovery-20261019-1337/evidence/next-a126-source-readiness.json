@@ -1,0 +1,719 @@
+{
+  "actualRuns": 0,
+  "browserOperations": 0,
+  "businessAccepted": false,
+  "cleanupAssertions": [
+    {
+      "contract": "Observed ADMIN and WAREHOUSE normal logout status200/bodyFinished, anonymous server session before context closure; then both request fences CLOSED/activeCount0; durable checkpoints. Any logout/fence/checkpoint failure blocks business restore and identity deletion; physical client closure still required but never substitutes for server logout.",
+      "source": "candidate/scripts/helpers/a126-cleanup-order.mjs:5-84"
+    },
+    {
+      "contract": "Owned header/line/actor/customer/master-data closure, no external consumers, non-owned transaction digest equals baseline; exact seed deterministic IDs/actions/TEST trace; each transaction running on-hand; net reserved/available transform and version delta; immutable balance fields; financial rows/locks/log actors guarded.",
+      "source": "candidate/scripts/helpers/a126-fixture-cleanup.mjs:276-421"
+    },
+    {
+      "contract": "SERIALIZABLE restore, fixed table SHARE ROW EXCLUSIVE locks, A126 advisory lock, baseline balance FOR UPDATE, frozen full snapshot digest CAS before deletions, exact count assertions per table, full balance row restoration, zero owned marker/residue and transaction count/rowDigest/idDigest equals baseline before COMMIT.",
+      "source": "candidate/scripts/helpers/a126-fixture-cleanup.mjs:423-625"
+    },
+    {
+      "contract": "After business restore, exact stable user/role/grant/session CAS; session token/start/scope absent; owned log actor identity; exact user removal check. Do not force Redis deletion to manufacture logout or bypass an unknown outcome.",
+      "source": "scripts/document-owned-actors.mjs:29-46"
+    },
+    {
+      "contract": "Both actor closures, business cleanup phase, no native pending/unknown, browser/context/proxy drain, exact backend/substrate cleanup; only then credential inventory removal and scoped businessAccepted. Unknown SQL/transport/cleanup remains retained.",
+      "source": "scripts/document-native-driver.mjs:26,52-53; scripts/run-approved-document.mjs:24-26"
+    }
+  ],
+  "confirmedEntry": {
+    "callChain": [
+      {
+        "call": "assertDocumentRuntime -> initializeApprovedDocument -> loadDocumentBrowser -> runDocumentPlan",
+        "file": "scripts/run-approved-document.mjs",
+        "lines": "16-23"
+      },
+      {
+        "call": "runDocumentPlan -> validateDocumentPlan -> createDocumentNativeDriver.run; finally driver.cleanup",
+        "file": "scripts/run-document-native.mjs",
+        "lines": "7-9"
+      },
+      {
+        "call": "admit -> native preflight/provision/readiness/backend health/frontend -> manual + actor owners -> leaf -> pinned VM module evaluate; synthetic imports bind exact runtime, SQL and opaque sessions",
+        "file": "scripts/document-native-driver.mjs",
+        "lines": "49-51,62-74"
+      },
+      {
+        "call": "setup -> ten retained business groups -> cleanup -> exported preparedResult; no direct hidden substitute for the business leaf",
+        "file": "candidate/scripts/a126-sales-daily-usability-regression.mjs",
+        "lines": "775-856,913-955"
+      }
+    ],
+    "groups": [
+      "main",
+      "partial",
+      "fully-noticed-pending-shipment",
+      "notice-draft-and-grouped-audit-guard",
+      "close-remaining",
+      "red-reverse",
+      "freeze",
+      "void",
+      "permission",
+      "page-usability"
+    ],
+    "isThrowingStub": false,
+    "oldStubClaimWithdrawn": true,
+    "scope": "Existing F021 deferral applies; direct sales order -> delivery notice -> sales out remains in scope. Delivery notice stays the existing trial-scope exception. Current result labels scoped acceptance separately and keeps originalWholeAccepted=false; no new product-scope decision is inferred.",
+    "scopeApplicabilityPin": {
+      "bytes": 7047,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json",
+      "sha256": "a34b2fe3a8d87e733ffacc8f5a67b496c9d36e14131701e955cfa7bb36ecf026"
+    }
+  },
+  "currentActiveTask": "A119_JAVA_CONFIG_RECOVERY",
+  "databaseConnections": 0,
+  "existingCandidateChanges": 0,
+  "fixtureBindingSites": [
+    {
+      "current": "const productCode = CP-001",
+      "downstreamUses": "stock SQL at 194-204; seedInventory body at 252-265; line() at272-283 used by order/notice/out; cleanupConfig.productCode at822-830 controls deterministic TEST_LINE verification. One validated immutable owned product code must feed all these uses.",
+      "file": "candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "line": 23
+    },
+    {
+      "current": "lookupCte joins md_product by CP-001",
+      "downstreamUses": "captureA126Baseline at97-120, runCtes at122 onward, canonical run snapshot and final restore query all reuse lookupCte. Bind product exact ID AND code from the same durable fixture receipt; do not modify only the leaf or rely on config.productCode alone because current lookupCte ignores it.",
+      "file": "candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+      "line": 85
+    },
+    {
+      "condition": "Keep exact warehouse/customer IDs and codes, BLD-TEST/public account route; fresh precondition must require enabled AND AUDITED. Current helper lookupCte checks enabled but not audit_status, so receipt validation must supply the stronger prerequisite.",
+      "current": "CK-001/KH-001 kept fixed",
+      "file": "candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "lines": "24-25,198-199,243-249"
+    },
+    {
+      "condition": "This third CP-001 literal is a serialization lock name, not a product lookup. Preserve the established lock namespace/owner contract (often described as A126BLDTESTCP001CK001), and bind additional owned-route IDs explicitly. Do not globally replace literals or silently weaken the lock. A lifetime owned-run lock and this transaction lock are distinct.",
+      "current": "pg_advisory_xact_lock(hashtextextended('A126:BLD-TEST:CP-001:CK-001',0))",
+      "file": "candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+      "line": 459
+    }
+  ],
+  "fixtureContract": {
+    "businessChecks": [
+      {
+        "lines": "69,117-118,151",
+        "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+        "requires": "enabled/AUDITED customer+warehouse lookup; product SALE on save and audit"
+      },
+      {
+        "lines": "175,315",
+        "path": "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+        "requires": "product SALE and INVENTORY on audit and reference"
+      },
+      {
+        "line": 513,
+        "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+        "requires": "product SALE and INVENTORY"
+      },
+      {
+        "lines": "85-127",
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+        "requires": "exact product route, enabled/AUDITED and required capability; FOR SHARE when capabilities required"
+      },
+      {
+        "lines": "41-55",
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/LookupService.java",
+        "requires": "code exact; enabled=true; audit_status=AUDITED"
+      }
+    ],
+    "donor": {
+      "pin": {
+        "bytes": 17433,
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/a105-owned-fixture.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/a105-owned-fixture.mjs",
+        "sha256": "586053818d1aa41dce4ec5e114a713035eff71fbeab1eb7570f56240263669e6"
+      },
+      "reuse": "Only its reviewed fresh product+zero-balance setup approach: full metadata/row CAS, exact references and actor, intent before dispatch, private fsync receipt, sticky unknown/no retry and explicit product/balance IDs. Adapt run/task binding and A126 baseline deliberately; do not copy A105 105-table restore semantics into A126.",
+      "sourceDescriptors": "A105 donor statically lists 58 product columns and 12 balance columns; compatibility with a future A126 native database is unproven until its separately approved metadata check."
+    },
+    "lifecycle": "Receipt and setup must become durable before original business baseline. Baseline includes owned fixture. Original A126 business restore returns the owned balance and route transaction digest to that baseline. Preserve product and zero balance until fully verified deletion of the whole NEW owned substrate; no ad hoc individual fixture deletion or CP-001 edit. Check actor-reference closure before deleting actors; this review does not prove current DB FK behavior.",
+    "noZeroAdjustment": "InventoryPostingService.post rejects quantity=0 at45-46. Do not add an eighth adjustment or simulate zero setup through the inventory adjustment API.",
+    "product": "Fresh per-run id/code, enabled=true, audit_status=AUDITED, is_sale=true, is_inventory=true, fixed audited reference IDs and full-row metadata; CP-001 remains unchanged. Do not derive existing seed capability facts without a future allowed state proof.",
+    "seedCount": 7,
+    "seedOperationsUnchanged": [
+      {
+        "label": "main",
+        "line": 394,
+        "qty": 300
+      },
+      {
+        "label": "partial",
+        "line": 425,
+        "qty": 300
+      },
+      {
+        "label": "fully-noticed-pending-shipment",
+        "line": 452,
+        "qty": 120
+      },
+      {
+        "label": "close",
+        "line": 513,
+        "qty": 200
+      },
+      {
+        "label": "red",
+        "line": 537,
+        "qty": 100
+      },
+      {
+        "label": "freeze",
+        "line": 598,
+        "qty": 100
+      },
+      {
+        "label": "void-sales-out",
+        "line": 677,
+        "qty": 50
+      }
+    ],
+    "seedTotalQuantity": 1170,
+    "zeroBalance": "Exactly one owned balance for account/product/warehouse must exist before captureA126Baseline at leaf819. qty_on_hand=qty_reserved=qty_available=0, exact complete row metadata captured. This is NON_BUSINESS_TEST_FIXTURE initialization, no opening-stock claim and no inventory posting. InventoryPostingService.ensureBalance lines230-236 supplies the same zero-quantity initialization semantic; ordinary quantity changes still require same-transaction ledger+balance."
+  },
+  "indexBinding": {
+    "candidateLeafPin": {
+      "bytes": 45553,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "57681a20adbcb0612d04659b06323a5f412e9ef49a4d33a1ee7ee262aaa25ff7"
+    },
+    "currentRepositoryCopiesEqualIndexedSources": true,
+    "indexedEntryAndReceiverVerified": true,
+    "ordinal107": {
+      "additionalSensitivePasswordForms": 5,
+      "authenticationOperator": "codex",
+      "batch": "B6-LIFECYCLE-ACTOR",
+      "currentResourceProposal": {
+        "bytes": 1371754,
+        "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/evidence/A126-PROPOSAL.json",
+        "sha256": "0d7b74d9aeac1842bf055aac73d881bc3170d1da235eb64cbc44fc12fb164ce4"
+      },
+      "entry": {
+        "bytes": 5071,
+        "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/run-approved-document.mjs",
+        "sha256": "85f8bd65016fe71aa25077bd3a972c4648f688942e7d8e13844c9d8881caf417"
+      },
+      "existingPartialEvidence": [],
+      "manualSuccessfulLogins": 2,
+      "name": "A126 日常销售",
+      "newRealRuns": 0,
+      "ordinal": 107,
+      "receiver": {
+        "bytes": 45553,
+        "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+        "sha256": "57681a20adbcb0612d04659b06323a5f412e9ef49a4d33a1ee7ee262aaa25ff7"
+      },
+      "staticCountsOnly": true,
+      "toolRevision": "162e3fc6",
+      "wholeItemStatus": "NOT_RUN_PENDING_OPERATOR_ADAPTATION_AND_NATIVE_PREFLIGHT",
+      "wholeOrdinalAccepted": false
+    },
+    "originalIsNotCandidate": true,
+    "originalRepositoryLeafPin": {
+      "bytes": 46015,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a126-sales-daily-usability-regression.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "33343e388796d034298ba0d6e4a075d0c2b5e039c09eae7a74893d4fa498cbec"
+    },
+    "pin": {
+      "bytes": 34662,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/CURRENT-14-STATUS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/CURRENT-14-STATUS.json",
+      "sha256": "e52dba346aa35901193c00e19529065b3c54b5f52d616781c353c561d4fee490"
+    }
+  },
+  "minimalNextImplementationSeams": [
+    {
+      "id": "FRESH_BOUND_PACKAGE",
+      "work": "Create a separately activated fresh package/revision with new run/paths/ports and exact latest native baseline; freeze this candidate (not R original) plus original hash and assertion text before changes. Keep current scope and old evidence intact. Source proposal and old ready/claim are not new runtime authorization."
+    },
+    {
+      "id": "OWNED_FIXTURE_BINDING",
+      "work": "Add a narrow A126-owned fixture helper using reviewed donor semantics. Predetermine immutable productId/code/balanceId in approved scope; extend VM target/explicit fixture hook only. Prepare after exact ADMIN identity and prerequisites exist, before leaf819 baseline. Current actor rows are created inside setup, so placing an actor-dependent helper blindly before leaf evaluation is not equivalent. Bind both leaf23 and helper85 through one verified receipt; captureBaseline/lookupCte callers must use it consistently."
+    },
+    {
+      "id": "RETAIN_CAS",
+      "work": "Keep original seven stock adjustments and all business assertions; retain SERIALIZABLE/table/balance/advisory locks, snapshot digest and non-owned flow proof. Add only exact fixture identity/receipt assertions. Preserve fixtures through business restore, remove only with verified whole new substrate. Add targeted tests for foreign/absent/duplicate fixture, metadata drift, baseline before setup, cancellation and unknown retaining; do not rerun the old full suite."
+    },
+    {
+      "id": "NORMAL_OPERATOR",
+      "work": "Adapt existing two normal logins and five sensitive confirmations for already authorized agent operation. Bind action/actor/nonce/path and body completion/anonymous logout; preserve wrong-password and no-body negative cases. No API auth bypass, session export or simulated confirmations."
+    },
+    {
+      "id": "CURRENT_CONFIG_NATIVE_PREFLIGHT",
+      "work": "Explicitly establish configuration/runtime closure before any actual business attempt. document-proposal8 pins old accepted JAR daa37ae.../447 production/375 frontend/128 migration sources; current package versions must not be mixed silently. renderDocumentProperties18-19 declares only15 of current17 reset keys: redis-connect-timeout and redis-read-timeout are absent while current record43-44 requires both positive. Confirm the actual approved JAR/config contract in a separate finite check; absence in renderer alone is not proof of a particular runtime failure. Regenerate new proposal/input pins and guarded source copy set for the new helper."
+    }
+  ],
+  "normalAuthenticationAndSensitiveUI": {
+    "actors": [
+      "new owned ADMIN in BLD-TEST/public",
+      "new owned WAREHOUSE in BLD-TEST/public, explicitly lacks sales.order.read"
+    ],
+    "additionalNegativeApiAssertion": "leaf665 empty-body sales-out VOID rejection remains; it is not a sixth password form.",
+    "browserStarts": 1,
+    "contextsPeak": 2,
+    "normalFlow": "Normal login form, public username/account selection and remember=false; finished response and exact session user/role/account proof; opaque handle binds that original context. Existing source waits for human submission and refuses automatic login; next authorized agent-operated adapter must explicitly change that mechanism without bypassing authentication or exporting session tokens.",
+    "normalLoginCount": 2,
+    "pageAssertions": "leaf751-773 uses the already authenticated ADMIN context, three sales list views/screenshots at1440x900, owned bill row and visible 1032.00/1166.16 amount cells. All ten business-group assertions, 13% tax/86 unit-price expectation and permission denied full business snapshot remain.",
+    "sensitiveCases": [
+      {
+        "actor": "ADMIN",
+        "case": "audited order VOID rejected409 with audited-document reason; correct password",
+        "leafLine": 622
+      },
+      {
+        "actor": "ADMIN",
+        "case": "draft order deliberately incorrect password rejected400/401/403/409 with password reason",
+        "leafLine": 647
+      },
+      {
+        "actor": "ADMIN",
+        "case": "draft order correct password VOID200 and detailstatusVOID",
+        "leafLine": 652
+      },
+      {
+        "actor": "ADMIN",
+        "case": "downstream order VOID409 with downstream-impact reason; correct password",
+        "leafLine": 660
+      },
+      {
+        "actor": "WAREHOUSE",
+        "case": "sales-out draft correct password VOID200 and detailstatusVOID",
+        "leafLine": 669
+      }
+    ],
+    "sensitiveCount": 5,
+    "source": "leaf setup802-818; document-manual-sessions55-65",
+    "uiBoundary": "Existing a126HumanVoidForm is a fixed local confirmation form with trusted submit and active user activation, not the ERP product VOID dialog. Any next result must state that distinction. Preserve exact path/actor/reason and intentionally wrong case, full body completion, finite response projection and no secret request/body logging."
+  },
+  "oldProposalForReferenceOnly": {
+    "actualRuns": 0,
+    "approvedDriver": false,
+    "budget": {
+      "adjustmentRequests": 7,
+      "automaticRetries": 0,
+      "automationApiRequests": 256,
+      "backendContainers": 1,
+      "backendPeak": 1,
+      "cleanupSqlStatementTimeoutMs": 60000,
+      "createdUsers": 2,
+      "customRoles": 0,
+      "existingSeedTenant": "BLD-TEST/public",
+      "formalWrites": 0,
+      "frontendProxy": 1,
+      "fullRuns": 0,
+      "humanLogins": 2,
+      "humanPasswordConfirmations": 5,
+      "imagePulls": 0,
+      "maxBrowserStarts": 1,
+      "networks": 1,
+      "ownedTenants": 0,
+      "peakBrowserContexts": 2,
+      "peakBrowsers": 1,
+      "peakTotalUsers": 5,
+      "pgContainers": 1,
+      "redisContainers": 1,
+      "roleLinks": 2,
+      "seedUsers": 3,
+      "sqlCommandMaxMs": 65000,
+      "stockAdjustmentApiEnabled": true,
+      "users": 2,
+      "volumes": 2
+    },
+    "mustNotReplay": true,
+    "pin": {
+      "bytes": 1371754,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/evidence/A126-PROPOSAL.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/evidence/A126-PROPOSAL.json",
+      "sha256": "0d7b74d9aeac1842bf055aac73d881bc3170d1da235eb64cbc44fc12fb164ce4"
+    },
+    "ports": {
+      "backend": 18426,
+      "frontend": 15426,
+      "pg": 54426,
+      "redis": 63426
+    },
+    "runId": "7126ff06e47df70115a406d3c9c183f7"
+  },
+  "ordinal": 107,
+  "preparedAt": "2026-10-19T06:24:51.055607+00:00",
+  "privateReads": 0,
+  "productChanges": 0,
+  "publicBasisPins": [
+    {
+      "bytes": 34662,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/CURRENT-14-STATUS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/CURRENT-14-STATUS.json",
+      "sha256": "e52dba346aa35901193c00e19529065b3c54b5f52d616781c353c561d4fee490"
+    },
+    {
+      "bytes": 7047,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json",
+      "sha256": "a34b2fe3a8d87e733ffacc8f5a67b496c9d36e14131701e955cfa7bb36ecf026"
+    },
+    {
+      "bytes": 1371754,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/evidence/A126-PROPOSAL.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/evidence/A126-PROPOSAL.json",
+      "sha256": "0d7b74d9aeac1842bf055aac73d881bc3170d1da235eb64cbc44fc12fb164ce4"
+    },
+    {
+      "bytes": 2023,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-document-adapters-20261018/ERRATUM.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-document-adapters-20261018/ERRATUM.md",
+      "sha256": "38759093fb1bc0ecf74d9b6875c8be65ff4f1574f7918029bfd89f8c44c731f4"
+    },
+    {
+      "bytes": 4924,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-document-adapters-20261018/RESULT.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-document-adapters-20261018/RESULT.md",
+      "sha256": "7b806b8799302dfc5a0c2e873810bd80e46fa07d300458ef905e65d4fa9d0d6e"
+    },
+    {
+      "bytes": 3388,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-document-adapters-20261018/HUMAN-AND-REAL-REQUIREMENTS.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-document-adapters-20261018/HUMAN-AND-REAL-REQUIREMENTS.md",
+      "sha256": "d75d9cb90ac0e7dcf879b2c660a2346b540d9598cf3f1a1ecf89dc002fdcbe59"
+    },
+    {
+      "bytes": 4547,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-admin-reuse-20261018/RESULT.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-admin-reuse-20261018/RESULT.md",
+      "sha256": "a1f3e9977e79fc3d4c4d02210e45faa856087236d03aa611016165b08f127444"
+    },
+    {
+      "bytes": 46015,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a126-sales-daily-usability-regression.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "33343e388796d034298ba0d6e4a075d0c2b5e039c09eae7a74893d4fa498cbec"
+    },
+    {
+      "bytes": 35124,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/helpers/a126-fixture-cleanup.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/helpers/a126-fixture-cleanup.mjs",
+      "sha256": "b3dedc29248447a976425115e97d5b1855ed6188aa261c78849882d34ce3146e"
+    },
+    {
+      "bytes": 8543,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/CLAUDE.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/CLAUDE.md",
+      "sha256": "408ee77a143734ae0ce25ea62d967c9c7709fd129ef2b6f3b097f41e73bad113"
+    }
+  ],
+  "publicSourceInventory": {
+    "allCurrentSourcesByteEqualIndexedPackage": true,
+    "count": 15,
+    "files": [
+      {
+        "currentPin": {
+          "bytes": 45553,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+          "sha256": "57681a20adbcb0612d04659b06323a5f412e9ef49a4d33a1ee7ee262aaa25ff7"
+        },
+        "indexedPackagePin": {
+          "bytes": 45553,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+          "sha256": "57681a20adbcb0612d04659b06323a5f412e9ef49a4d33a1ee7ee262aaa25ff7"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 3954,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-cleanup-order.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-cleanup-order.mjs",
+          "sha256": "ffb34ed52ca53f10cec64799355db11b7f9abd1a6f66612704cae12ee87f2d63"
+        },
+        "indexedPackagePin": {
+          "bytes": 3954,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-cleanup-order.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-cleanup-order.mjs",
+          "sha256": "ffb34ed52ca53f10cec64799355db11b7f9abd1a6f66612704cae12ee87f2d63"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 35266,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+          "sha256": "fd514585ec2c7ca8cb369cf0b8941a05cc17d055ea85fad73a5238bd19f8fbb0"
+        },
+        "indexedPackagePin": {
+          "bytes": 35266,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+          "sha256": "fd514585ec2c7ca8cb369cf0b8941a05cc17d055ea85fad73a5238bd19f8fbb0"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 3023,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/control/FenceControl.java",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/control/FenceControl.java",
+          "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439"
+        },
+        "indexedPackagePin": {
+          "bytes": 3023,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/control/FenceControl.java",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/control/FenceControl.java",
+          "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 2309,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/a126-human-form.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/a126-human-form.mjs",
+          "sha256": "16a22e7e3b135d260bde092310c12a5aad7597691dcf8d1ec8f7178c56c724b6"
+        },
+        "indexedPackagePin": {
+          "bytes": 2309,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/a126-human-form.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/a126-human-form.mjs",
+          "sha256": "16a22e7e3b135d260bde092310c12a5aad7597691dcf8d1ec8f7178c56c724b6"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 7061,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/build-document-proposals.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/build-document-proposals.mjs",
+          "sha256": "be49e09f5897bf40bad504e534b5a4dce633d7dc1e13eea90ae33f0b7e172362"
+        },
+        "indexedPackagePin": {
+          "bytes": 7061,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/build-document-proposals.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/build-document-proposals.mjs",
+          "sha256": "be49e09f5897bf40bad504e534b5a4dce633d7dc1e13eea90ae33f0b7e172362"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 18423,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-manual-sessions.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-manual-sessions.mjs",
+          "sha256": "89c1893330cb2ad6b4526c365fea1a879d31b94ce9c68d780212a130feaa53f4"
+        },
+        "indexedPackagePin": {
+          "bytes": 18423,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/document-manual-sessions.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/document-manual-sessions.mjs",
+          "sha256": "89c1893330cb2ad6b4526c365fea1a879d31b94ce9c68d780212a130feaa53f4"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 23986,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-native-driver.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-native-driver.mjs",
+          "sha256": "52729ce118e1c8d03a8ef45b478b59032aa5ab5148fe3a3fb4e3df27c0e2db9b"
+        },
+        "indexedPackagePin": {
+          "bytes": 23986,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/document-native-driver.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/document-native-driver.mjs",
+          "sha256": "52729ce118e1c8d03a8ef45b478b59032aa5ab5148fe3a3fb4e3df27c0e2db9b"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 10316,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-owned-actors.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-owned-actors.mjs",
+          "sha256": "618d71ee9d6ad7b30f96051f7f4f988cf76a424079bbf2097f76bd683f7c153c"
+        },
+        "indexedPackagePin": {
+          "bytes": 10316,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/document-owned-actors.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/document-owned-actors.mjs",
+          "sha256": "618d71ee9d6ad7b30f96051f7f4f988cf76a424079bbf2097f76bd683f7c153c"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 8982,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-proposal.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-proposal.mjs",
+          "sha256": "c0996b5c1fddecd447fb5513eaabb7b53133706333ae3476682b8fba3d21cf45"
+        },
+        "indexedPackagePin": {
+          "bytes": 8982,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/document-proposal.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/document-proposal.mjs",
+          "sha256": "c0996b5c1fddecd447fb5513eaabb7b53133706333ae3476682b8fba3d21cf45"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 6935,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/initialize-document-run.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/initialize-document-run.mjs",
+          "sha256": "9eb957ca1788c77d6d3c6ca4432c8c31770ed87b490e0ab8740898977cf1038c"
+        },
+        "indexedPackagePin": {
+          "bytes": 6935,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/initialize-document-run.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/initialize-document-run.mjs",
+          "sha256": "9eb957ca1788c77d6d3c6ca4432c8c31770ed87b490e0ab8740898977cf1038c"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 34959,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/local-runtime.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/local-runtime.mjs",
+          "sha256": "8e5a0b5a462977d772f013d5b523a994b527d6e33ee611a1b6eb0ade6d9a322f"
+        },
+        "indexedPackagePin": {
+          "bytes": 34959,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/local-runtime.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/local-runtime.mjs",
+          "sha256": "8e5a0b5a462977d772f013d5b523a994b527d6e33ee611a1b6eb0ade6d9a322f"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 5900,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/prepare-document-inputs.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/prepare-document-inputs.mjs",
+          "sha256": "429ad87bcdaeb1d27c21880cf46a1986f57c234253216aa5108748ee87a7bca5"
+        },
+        "indexedPackagePin": {
+          "bytes": 5900,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/prepare-document-inputs.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/prepare-document-inputs.mjs",
+          "sha256": "429ad87bcdaeb1d27c21880cf46a1986f57c234253216aa5108748ee87a7bca5"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 5071,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/run-approved-document.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/run-approved-document.mjs",
+          "sha256": "85f8bd65016fe71aa25077bd3a972c4648f688942e7d8e13844c9d8881caf417"
+        },
+        "indexedPackagePin": {
+          "bytes": 5071,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/run-approved-document.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/run-approved-document.mjs",
+          "sha256": "85f8bd65016fe71aa25077bd3a972c4648f688942e7d8e13844c9d8881caf417"
+        },
+        "sameBytes": true
+      },
+      {
+        "currentPin": {
+          "bytes": 2171,
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/run-document-native.mjs",
+          "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/run-document-native.mjs",
+          "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7"
+        },
+        "indexedPackagePin": {
+          "bytes": 2171,
+          "path": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/run-document-native.mjs",
+          "realpath": "/private/tmp/jdy-a224-document-adapters-20261018-1333/repository/tools/a224-document-adapters/a126/scripts/run-document-native.mjs",
+          "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7"
+        },
+        "sameBytes": true
+      }
+    ]
+  },
+  "relatedBusinessSourcePins": [
+    {
+      "bytes": 22524,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90"
+    },
+    {
+      "bytes": 28597,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+      "sha256": "0e8116e18da0a2b1ef4bcc1a741ee604b845443ae4b5f198c2e00e8d8635fd5e"
+    },
+    {
+      "bytes": 45101,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+      "sha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e"
+    },
+    {
+      "bytes": 6866,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+      "sha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2"
+    },
+    {
+      "bytes": 2169,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/LookupService.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/LookupService.java",
+      "sha256": "a45e594986ee890c0d40cbfd8776d6310949d2f8573912443d58e33db9da09b8"
+    },
+    {
+      "bytes": 25335,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java",
+      "sha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7"
+    },
+    {
+      "bytes": 3173,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/inventory/api/InventoryAdjustmentController.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/inventory/api/InventoryAdjustmentController.java",
+      "sha256": "143ba8e7c9eb5d32ec773cf413fe7e44f0e8863a5dec40339507e8c625db6eaa"
+    },
+    {
+      "bytes": 4902,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9"
+    },
+    {
+      "bytes": 17433,
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/a105-owned-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/a105-owned-fixture.mjs",
+      "sha256": "586053818d1aa41dce4ec5e114a713035eff71fbeab1eb7570f56240263669e6"
+    }
+  ],
+  "resourceOperations": 0,
+  "runtimeApproved": false,
+  "schemaVersion": 1,
+  "sourceReusableWithExplicitAdaptation": true,
+  "status": "PUBLIC_SOURCE_READINESS_ONLY_NOT_ADMITTED",
+  "stoppedWriting": true,
+  "task": "A126_NEXT_PACKAGE_PREPARATION",
+  "testsRun": 0,
+  "unproven": [
+    "No current Docker inventory, ports, credentials, DB/Redis state, seed rows, Flyway state or running process was inspected; no claim/resource or test was executed.",
+    "Runtime compatibility of old accepted JAR/browser/native code and latest schema remains unverified. No live row count or product flag claim is made.",
+    "The two runtime product binding roots and separate fixed lock literal are confirmed; this is not the A105 six-binding count. An eventual patch must prove its own exact assertion/source preservation.",
+    "A126 current helper covers the declared controlled route and exact owned business closure, not an A105-style blanket105-table baseline. The separate permission-denial snapshot covers its15 enumerated tables.",
+    "Actor deletion with fixture audit metadata, response terminal races, cancellation closure, on-disk receipt fsync and whole-substrate cleanup require targeted future integration tests and a new independent runtime admission. They are not established by this read-only preparation.",
+    "Historical scope/applicability and offline77/94 counts were read as prior facts only; no prior offline pass is promoted to A126 real acceptance or repeated in this assignment."
+  ],
+  "wholeOrdinalAccepted": false,
+  "writesLimitedToThisReport": true
+}

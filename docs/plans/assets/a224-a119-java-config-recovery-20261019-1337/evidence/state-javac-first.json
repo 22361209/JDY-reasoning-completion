@@ -1,0 +1,52 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.4652752911206335,
+  "compilerPin": {
+    "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f",
+    "bytes": 69504
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/RetainedJdbcBridge.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/RetainedJdbcBridge.java",
+      "sha256": "4f8cc627efe3f60806bbd7f6f87579f42770e007eac3430f90f3556b57fa3be9",
+      "bytes": 6448
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/RetainedJdbcFixture.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/RetainedJdbcFixture.java",
+      "sha256": "3722b6b7297bd6ecac2bd8fcbd7907293e46da0371ad7d2fed5551a85caee6ae",
+      "bytes": 3506
+    }
+  ],
+  "invocations": 1,
+  "actualConnections": 0,
+  "classes": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Connector.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Connector.class",
+      "sha256": "46a126a853df7ec412dfc7571422cf016055815b6ce2cb23286ad3a1756059df",
+      "bytes": 320
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Queries.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge$Queries.class",
+      "sha256": "51a5e2484f47b998e825decdb94311719af686b3743732196d81e20dc7cd821b",
+      "bytes": 313
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/classes/RetainedJdbcBridge.class",
+      "sha256": "309a6e51cd24374ae2a1f6c7937dc1aaef641021f685c0d6a400c13a1c5aeca0",
+      "bytes": 9805
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/test-classes/RetainedJdbcFixture.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/state/test-classes/RetainedJdbcFixture.class",
+      "sha256": "da63107c46e490e66b2165ed821e6a3232f106d4999204fe4bf1d49e3d2a9769",
+      "bytes": 6505
+    }
+  ]
+}

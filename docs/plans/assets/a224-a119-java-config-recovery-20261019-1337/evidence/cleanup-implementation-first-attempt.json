@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-19T08:10:52.684073+00:00",
+  "runs": 1,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/controller.py",
+      "sha256": "f36255364e950c78cc204ab79b08a9b986a563fcff7ce267470fa7e380d23a75",
+      "bytes": 20172
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/cleanup/test_controller.py",
+      "sha256": "6da09624b1dd779ee8cea429204506be936ed94e4b6e086fe347ff29e4b931b4",
+      "bytes": 10416
+    }
+  ],
+  "actualNative": false
+}

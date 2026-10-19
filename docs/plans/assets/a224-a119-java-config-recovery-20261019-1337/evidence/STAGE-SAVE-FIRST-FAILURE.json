@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-19T08:26:03.423495+00:00",
+  "tool": "0f893b",
+  "exitCode": 1,
+  "phase": "EXACT_FILE_GIT_ADD",
+  "saveScript": {
+    "path": "/private/tmp/a224-save-java-config-recovery.py",
+    "sha256": "3ce90aad3e0ce9d1a81204c77b29570fdbecdef9ab352eb9b3922187448738d2"
+  },
+  "originalExceptionClass": "CalledProcessError",
+  "originalGitStderrNotPersisted": true,
+  "evidenceLimit": "Original wrapper captured git stderr but did not persist it before raising. Chat tool trace retained; do not fabricate the missing stderr.",
+  "readOnlyFollowupIgnoredPaths": [
+    "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stdout.log",
+    "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/evidence/state-revision2-affected.stderr.log"
+  ],
+  "mavenRuns": 0,
+  "nativeChanges": 0,
+  "commitStarted": false,
+  "bundleStarted": false
+}
