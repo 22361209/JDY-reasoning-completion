@@ -1,0 +1,15 @@
+{
+  "task": "A136",
+  "status": "FAILED_STAGE_SAVE_PENDING",
+  "wholeOrdinalAccepted": false,
+  "a224AcceptedItems": 8,
+  "pending": 6,
+  "actualBusinessCalls": 31,
+  "failureReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/ROOT-FAILURE.json",
+    "sha256": "56bf3e9159177b60829243f99b81bc285c1995fac37b02790e69a85e08846a50",
+    "bytes": 4239
+  },
+  "nativeCleanupAccepted": false,
+  "oldUnknownCleared": false
+}

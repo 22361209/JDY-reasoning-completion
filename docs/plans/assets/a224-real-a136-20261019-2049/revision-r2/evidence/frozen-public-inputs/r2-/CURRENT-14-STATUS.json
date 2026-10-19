@@ -1,0 +1,1002 @@
+{
+  "schema": "A224_CURRENT14_REAL_ACCEPTANCE_STATUS_V1",
+  "createdAt": "2026-10-19T12:49:46.139213+00:00",
+  "counts": {
+    "items": 14,
+    "batches": 6,
+    "wholeItemsNewlyAccepted": 8,
+    "newRealRuns": 30,
+    "pendingWholeItems": 6,
+    "readOnlyCatalogDiagnosticRuns": 2,
+    "readOnlyBackendInspectDiagnosticRuns": 1,
+    "readOnlyPostfailureStateDiagnosticRuns": 1,
+    "syntheticBrowserDiagnosticRuns": 3,
+    "readOnlyA105UnknownDiagnosticRuns": 1,
+    "readOnlyA119MavenFailureDiagnosticRuns": 1,
+    "readOnlyA119JavaPostrunDiagnosticRuns": 1,
+    "readOnlyA126FixturePredicateDiagnostics": 1,
+    "a126PrivateStageProjections": 1,
+    "a220AnonymousBootDiagnostics": 1,
+    "a126MinimalInitialActivationRetests": 1,
+    "a126FailedOwnerDisposals": 1,
+    "a220StartupPrivateStageProjections": 1,
+    "a220StartupFileStageMetadataObservations": 1,
+    "a220ControlledReadOnlyDiagnostics": 1,
+    "a220NativeMountOrderMinimalDiagnostics": 1,
+    "a105HistoricalDurableReceiptProjections": 1,
+    "a105HistoricalNumberFieldProjections": 1,
+    "a105HistoricalDescriptionBooleanProjections": 1,
+    "a142CurrentVoidReadonlyPredicateDiagnostics": 1,
+    "a142ValuesOnlySqlAliasPairs": 1
+  },
+  "latestInheritedIndex": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+    "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883",
+    "bytes": 50399
+  },
+  "toolBaseCommit": "162e3fc657b39ea72883ec7521de531311b6ba3f",
+  "currentToolReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-takeover-20261018-1424/evidence/independent-review/REVIEW.json",
+    "sha256": "c79a54f5390271ea5211c78fa9d16097d0d0f3a4cdf4f270ea7cbfc284916c1f",
+    "bytes": 12095
+  },
+  "runtimeApprovalGranted": true,
+  "manualSuccessfulPathTotals": {
+    "successfulLogins": 66,
+    "additionalSensitivePasswordForms": 16,
+    "javaHumanTerminalLaunches": 1,
+    "actualObserved": false,
+    "historicalEstimateOnly": true,
+    "humanRequirementSuperseded": true
+  },
+  "items": [
+    {
+      "ordinal": 93,
+      "name": "A105 单据生命周期",
+      "batch": "B6-LIFECYCLE-ACTOR",
+      "wholeItemStatus": "FAILED_REQUEST_NUMBER_DELTA_RETAINED_UNRESTORED_SUBSTRATE",
+      "wholeOrdinalAccepted": false,
+      "newRealRuns": 2,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/launch.py",
+        "sha256": "4fc87753737407463eb2088cad22fa5926dacfa9b99e868515363acd195d9a91",
+        "bytes": 8132
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+        "bytes": 33490
+      },
+      "manualSuccessfulLogins": 1,
+      "additionalSensitivePasswordForms": 3,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-PLAN.json",
+        "sha256": "964463e08806403853b6d709371ec3e2575ffbd801053845c143ce5def7f2f9d",
+        "bytes": 394003
+      },
+      "authenticationOperator": "codex",
+      "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+      "failureReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/A105-ROOT-FAILURE.json",
+        "sha256": "f0d17ec8643ea779d47fcdebda5a253360d7d94fe112645bab8ea2e13f969adc",
+        "bytes": 6440
+      },
+      "independentReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ACTUAL-REVIEW.json",
+        "sha256": "5a30c45f2d075cb7fccb2c0327bca51790c874fbe1852c5e3578c6b9513d780e",
+        "bytes": 34011
+      },
+      "businessAccepted": false,
+      "resourceCleanupAccepted": false,
+      "actualAgentLogins": 1,
+      "actualHumanLogins": 0,
+      "actualSensitiveSubmissions": 0,
+      "normalLogoutAccepted": true,
+      "restorationCommitAttempts": 0,
+      "nextStep": "A119 Java ordinal106 fresh ordinary bridge with bounded JVM/JDBC positive and negative proof, preserving all old failed resources. A105 number-delta diagnosis remains separate.",
+      "latestDiagnostic": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/A105-DIAGNOSTIC-ROOT.json",
+        "sha256": "6f3220461713eac85793829230c84397341fa5fc1942f598416a3ff0f48ba8fe",
+        "bytes": 5966
+      },
+      "candidateOfflineValidated": true,
+      "candidateRealRuntimeValidated": false,
+      "priorAttempts": [
+        {
+          "wholeItemStatus": "FAILED_REQUEST_UNKNOWN_RETAINED_UNRESTORED_SUBSTRATE",
+          "runId": "1faf049c385b40108a643647e7a562a1",
+          "failureReceipt": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/A105-ROOT-FAILURE.json",
+            "sha256": "a72339d0670a2d81d3c391310d5ae2b7da1686e0ea57e1dc0334de5c4a8e7dd3",
+            "bytes": 6399
+          },
+          "independentReview": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/ACTUAL-REVIEW.json",
+            "sha256": "dcacea606a05593e631b78032777197b955b84ccf4365af9346a74501a32e6e5",
+            "bytes": 16243
+          },
+          "entry": {
+            "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/launch.py",
+            "sha256": "62835842787ff8e33ac687b9bcf68c6a992e3ee3e89b37ca0292f83b33625a9b",
+            "bytes": 8129
+          },
+          "receiver": {
+            "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+            "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+            "bytes": 33490
+          },
+          "currentResourceProposal": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-PLAN.json",
+            "sha256": "c591cfb9f4086c049af16eb653eddea699f6015894fbd7abae8d08e6dec07cc1",
+            "bytes": 393469
+          }
+        }
+      ]
+    },
+    {
+      "ordinal": 105,
+      "name": "A119 账套切换 UI",
+      "batch": "B3-A119",
+      "wholeItemStatus": "FAILED_LATE_READ_TIMEOUT_RETAINED_RECOVERY_SUBSTRATE",
+      "wholeOrdinalAccepted": false,
+      "newRealRuns": 9,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/assembled-entry.mjs",
+        "sha256": "a6f99d646216948953f9d0dfd672b3cf2b07798f76ed27b475c58c553f63d2ff",
+        "bytes": 22142
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-native-owner.mjs",
+        "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+        "bytes": 24814
+      },
+      "manualSuccessfulLogins": 2,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/PROPOSAL.json",
+        "sha256": "ecf4bb53af10d6ce37686fff5602ed4e3b049fb26b78b6c254ef1424cf26dd56",
+        "bytes": 2986
+      },
+      "authenticationOperator": "codex",
+      "failureReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/A119-PRELOGIN-ROOT-FAILURE.json",
+        "sha256": "434cf32d11dab2413c352af1e16dcaa31fe45580fcd02519f1dbc1ffabc7521c",
+        "bytes": 5070
+      },
+      "actualAgentLogins": 1,
+      "actualHumanLogins": 0,
+      "businessAccepted": false,
+      "resourceCleanupAccepted": false,
+      "nextStep": "Preserve A119 unresolved original Request terminal and changed f145 business state. Proceed to independent A135 acceptance first; future A119 recovery requires its own current-state verification and fresh claim.",
+      "previousFailureReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-fresh-sale-fixture-20261019-0655/A119-FRESH-SALE-ROOT-FAILURE.json",
+        "sha256": "b95a15fb8638ee85e6758ce0220f3201fed88c51b8b976326f9d9256d30d4c63",
+        "bytes": 5412
+      },
+      "actualAgentNormalLogouts": 1,
+      "postfailureStateDiagnostic": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-postfailure-state-20261019-0636/A119-POSTFAILURE-STATE-ROOT-RECEIPT.json",
+        "sha256": "8d5341e27e1ed3cdea515a4196159f1cb3f395ea770bf75a015d9805bb44d412",
+        "bytes": 3658
+      },
+      "latestToolDiagnosticReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/A119-BROWSER-HANDOFF-ROOT-RECEIPT.json",
+        "sha256": "7b79a45b2061f675b53194ff5cb1e423d5e4129fbd47a889dd3fe2d86b9da79c",
+        "bytes": 4600
+      }
+    },
+    {
+      "ordinal": 106,
+      "name": "A119 Java 完整隔离",
+      "batch": "B3-A119",
+      "wholeItemStatus": "ACCEPTED_ORIGINAL_34_EXACT_OWNER_CLEANUP",
+      "wholeOrdinalAccepted": true,
+      "newRealRuns": 5,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+        "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+        "bytes": 32936
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+        "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+        "bytes": 27983
+      },
+      "manualSuccessfulLogins": 0,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-PLAN.json",
+        "sha256": "2eedcc1229c2a212513e8b34d57e75d805efb7d2059085c1412cce60fffcc79e",
+        "bytes": 11729
+      },
+      "authenticationOperator": "codex",
+      "failureReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/A119-JAVA-ROOT-FAILURE.json",
+        "sha256": "05d600e60ee035616d2a7e6aa455ce55fd5dd5031662a076312f820e4ba7599e",
+        "bytes": 6766
+      },
+      "actualAgentLogins": 0,
+      "actualHumanLogins": 0,
+      "businessAccepted": true,
+      "resourceCleanupAccepted": true,
+      "nextStep": "Accepted ordinal106; preserve historical failures and evidence. Advance independent A220 original28 matrix under a fresh reviewed proposal; no34 rerun.",
+      "priorFailureReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-java-20261019-0158/A119-JAVA-ROOT-FAILURE.json",
+        "sha256": "5f4420a4f2a4926db44210ef3a11833d14ba16220dbfd14ed4ebeb0cee125d69",
+        "size": 4173
+      },
+      "mavenInvocationsAcrossRuns": 4,
+      "currentRunMavenInvocations": 2,
+      "priorAttempts": [
+        {
+          "wholeItemStatus": "FAILED_RELAY_PREFLIGHT_RESOURCES_RETAINED",
+          "runId": null,
+          "failureReceipt": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/A119-HOST-ROOT-FAILURE.json",
+            "sha256": "5aaaca5a140754b36a8a247fe93fdca15fc3036e01cad1f2463be3183e23c288",
+            "size": 4745
+          },
+          "independentReview": null,
+          "entry": {
+            "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+            "sha256": "c328b0905986405d41fe5c9cbc100745fdf520666f734f0923c97de66708c8c4",
+            "size": 29303
+          },
+          "receiver": {
+            "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+            "sha256": "c328b0905986405d41fe5c9cbc100745fdf520666f734f0923c97de66708c8c4",
+            "size": 29303
+          },
+          "currentResourceProposal": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-host-transport-20261019-0228/PROPOSAL.json",
+            "sha256": "42ec089dd129fcdb8f6ebfe1c4432a0ed711ff3543499e1e0543660f836242b4",
+            "size": 6415
+          },
+          "currentRunMavenInvocations": 0
+        },
+        {
+          "wholeItemStatus": "FAILED_MAVEN_AFTER_HOST_PROOF_RESOURCES_RETAINED",
+          "runId": "1e70b110ef0647d08584a0a24a46facd",
+          "failureReceipt": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/A119-JAVA-ROOT-FAILURE.json",
+            "sha256": "05d600e60ee035616d2a7e6aa455ce55fd5dd5031662a076312f820e4ba7599e",
+            "bytes": 6766
+          },
+          "independentReview": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ACTUAL-REVIEW.json",
+            "sha256": "0f4e7647422a8ba1990daf610592758ecdd006b65bf77b037a1af714e2214389",
+            "bytes": 22842
+          },
+          "entry": {
+            "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/launch.py",
+            "sha256": "d89916260600454987ec6425746c15ae5f45f8a488f2e314cd98eb94ce9dcfe1",
+            "bytes": 7809
+          },
+          "receiver": {
+            "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+            "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+            "bytes": 27983
+          },
+          "currentResourceProposal": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-PLAN.json",
+            "sha256": "2eedcc1229c2a212513e8b34d57e75d805efb7d2059085c1412cce60fffcc79e",
+            "bytes": 11729
+          },
+          "currentRunMavenInvocations": 1
+        }
+      ],
+      "runId": "1e70b110ef0647d08584a0a24a46facd",
+      "independentReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ACTUAL-REVIEW.json",
+        "sha256": "75540298be121a1e25931a8d84e616d79a2530e748f6001bd71bf66d177ae5ad",
+        "bytes": 14697
+      },
+      "finiteFailureProjection": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-FAILURE-PROJECTION.json",
+        "sha256": "e985412cb2fea63ff509c1de18ba6afa1dad7c34b25d2680a84356dc7aa8752a",
+        "bytes": 3589
+      },
+      "normalBrowserOrHumanLoginClaim": false,
+      "attemptId": "5cdf3c96cf4f442baae7d9f24db64467",
+      "retainedOwnerRunId": "1e70b110ef0647d08584a0a24a46facd",
+      "actualMavenInvocationsThisStage": 2,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/A119-JAVA-ROOT-ACCEPTANCE.json",
+        "sha256": "9aab30003ec81a6f6a80d68b1fd3898fa55bb23dfc12d61dfd359bccd9856b87",
+        "bytes": 7945
+      },
+      "fullTargetedResult": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+        "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+        "bytes": 3329
+      },
+      "postrunDiagnosis": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/postrun-RESULT.json",
+        "sha256": "f8bc7e9413d154b3ef45fcd3ccadfa76e5d68705996d1c8528490bf73ba5fa48",
+        "bytes": 3003
+      },
+      "postrunPristineContractAccepted": false,
+      "pristineReuseAuthorized": false,
+      "cleanup": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/cleanup-RESULT.json",
+        "sha256": "36cb13f38bc472cbba0e12181fe028be5b15012c06f2200bbe927006ad479e39",
+        "bytes": 602
+      },
+      "cleanupPostflight": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/STAGE-CLEANUP-POSTFLIGHT.json",
+        "sha256": "79573b157808440f9529a3df93c9410ccd545a5238a0ddc8b14dc254a81fab36",
+        "bytes": 5885
+      }
+    },
+    {
+      "ordinal": 107,
+      "name": "A126 日常销售",
+      "batch": "B6-LIFECYCLE-ACTOR",
+      "wholeItemStatus": "ACCEPTED_CURRENT_APPROVED_SCOPE_F021_EXCLUDED",
+      "wholeOrdinalAccepted": true,
+      "newRealRuns": 2,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution-r2/launch.py",
+        "sha256": "feb091a5d092275824745fa7229925fdffe9c636bbd86c18b1bf34f644791204",
+        "bytes": 19699
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+        "sha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+        "bytes": 46285
+      },
+      "manualSuccessfulLogins": 2,
+      "additionalSensitivePasswordForms": 5,
+      "staticCountsOnly": false,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/evidence/A126-PROPOSAL.json",
+        "sha256": "95a8fb4549e56c545dee339de3ba35d44d016767285a15385efe4cfaad9fd5c0",
+        "bytes": 1369907
+      },
+      "toolRevision": "162e3fc6",
+      "authenticationOperator": "codex",
+      "businessAccepted": true,
+      "resourceCleanupAccepted": true,
+      "runId": "cc652be57e17831d1c6a3dce9128c31e",
+      "latestActualAttempt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-OUTER-RESULT.json",
+        "sha256": "bd28ca63a16ba7a3d97fc4101cb1bde865e14708ab4a7a3b28d8b790c2ce742c",
+        "bytes": 5702
+      },
+      "postflight": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/POSTFLIGHT.json",
+        "sha256": "da5c6ecb605631a77797d64ec5822a53c25f2665b8c431701381880c5c1ee70f",
+        "bytes": 7394
+      },
+      "latestDiagnostic": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PREDICATES.json",
+        "sha256": "358400f9b2a96ebcb81b26290616d2881d6842ebd1e3ad994c74c7e22ad33f4b",
+        "bytes": 4664
+      },
+      "privateStageDiagnostic": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PRIVATE-STAGES.json",
+        "sha256": "0afc7c5ceaebca72b4ed7c68d13b0e693d03875a69dd1933066c9a4939efcb76",
+        "bytes": 638
+      },
+      "actualAgentLogins": 2,
+      "actualSensitiveSubmissions": 5,
+      "fixtureWritesDispatched": true,
+      "nextStep": "Current-approved A126 accepted;F021 remains deferred. A153 waits remaining predecessors;A225 waits A224.",
+      "minimalInitialSetupProof": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OPENING-LOCK-RESULT.json",
+        "sha256": "0e4c0fb66dbcb928b886ea49284d03dd724b511cb7f64728f25b715023697282",
+        "bytes": 3561
+      },
+      "failedOwnerDisposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/DISPOSAL-RESULT.json",
+        "sha256": "63be8351e685219e699b54f3608b06fc4aa4b9e3224806aaad5d8665ae30aaea",
+        "bytes": 1267
+      },
+      "preparedNextRunId": "cc652be57e17831d1c6a3dce9128c31e",
+      "preparedNextProposal": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/evidence/A126-PROPOSAL.json",
+        "sha256": "95a8fb4549e56c545dee339de3ba35d44d016767285a15385efe4cfaad9fd5c0",
+        "bytes": 1369907
+      },
+      "currentAcceptance": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-ACCEPTANCE.json",
+        "sha256": "ef06d87008273125f064bc3a2c7185648b22f9b0dc6742b2f795a254ecab19ca",
+        "bytes": 3164
+      },
+      "originalWholeAccepted": false,
+      "f021Excluded": true,
+      "fullBusinessRestoreAccepted": true
+    },
+    {
+      "ordinal": 111,
+      "name": "A135 公共安全边界续验",
+      "batch": "B4-A135",
+      "wholeItemStatus": "ACCEPTED_WITH_VERIFIED_HISTORICAL_RESET_AND_PROFILE_SECTIONS",
+      "wholeOrdinalAccepted": true,
+      "newRealRuns": 1,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+        "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+        "bytes": 3396
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+        "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+        "bytes": 3396
+      },
+      "manualSuccessfulLogins": 0,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": false,
+      "existingPartialEvidence": [
+        "167 reset responses and3 profile guards accepted inP03; remaining human-only22 points/2 screenshots"
+      ],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-PLAN.json",
+        "sha256": "b69be930dcbd6c65e4b9d69f8a0a4c10e575c9649ff7930e6c6a6c61e057c003",
+        "bytes": 619539
+      },
+      "authenticationOperator": "codex",
+      "runId": "03bda800209b",
+      "rootAcceptance": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/A135-ROOT-ACCEPTANCE.json",
+        "sha256": "c4251cfe4df08f948daa9fef08b384b2d1c5e348b4276f8738be47054523dbcb",
+        "bytes": 4831
+      },
+      "independentReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/ACTUAL-REVIEW.json",
+        "sha256": "8c1da9e79a1e3544601843f24e08a131410a1c9b1fe5a12c988667942553b355",
+        "bytes": 21050
+      },
+      "historicalManualSuccessfulLoginsEstimate": 4,
+      "actualSuccessfulAgentLogins": 4,
+      "actualNormalLogouts": 4,
+      "cleanupAccepted": true
+    },
+    {
+      "ordinal": 112,
+      "name": "A136 操作人日志",
+      "batch": "B6-LIFECYCLE-ACTOR",
+      "wholeItemStatus": "NOT_RUN_PENDING_OPERATOR_ADAPTATION_AND_NATIVE_PREFLIGHT",
+      "wholeOrdinalAccepted": false,
+      "newRealRuns": 0,
+      "entry": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+        "sha256": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+        "bytes": 9899
+      },
+      "receiver": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-current-batch.mjs",
+        "sha256": "42cd6fece3cca0b576f562480c66c04c6fbd26e41a1c8dcdda68b120907e08ad",
+        "bytes": 18716
+      },
+      "manualSuccessfulLogins": 10,
+      "additionalSensitivePasswordForms": 4,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/proposals/A136.json",
+        "sha256": "d5a55893e3c941b094ddc28e1983b842459c2f0012fece421a72fbc99ca0fe9b",
+        "bytes": 1961
+      },
+      "authenticationOperator": "codex"
+    },
+    {
+      "ordinal": 119,
+      "name": "A141 结算迁移恢复续验",
+      "batch": "B5-TENANT-MIGRATION",
+      "wholeItemStatus": "ACCEPTED_CUMULATIVE_REAL_RUNTIME",
+      "wholeOrdinalAccepted": true,
+      "newRealRuns": 1,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-run.mjs",
+        "sha256": "5745e2b67bd11ad81290e59706c2d93a176a7795240d960d4b6a1e169aebc8e6",
+        "size": 19423
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-restore-only.mjs",
+        "sha256": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+        "size": 25811
+      },
+      "manualSuccessfulLogins": 1,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [
+        "157 pure-data assertions accepted; remaining7 AUTH_RESTORE points and cleanup"
+      ],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-PROPOSAL.json",
+        "sha256": "d9d151ff569a7f5109d8c80cedb5350cea5d14917a9ba98e1a3401c1c106801c",
+        "size": 867796
+      },
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-ROOT-ACCEPTANCE.json",
+        "sha256": "e4e6306fd25d3b672db9a2dd5dec7f54956c98c7dd4ed9dc050a71c2c7d61d16",
+        "size": 5938
+      },
+      "actualAgentLogins": 1,
+      "actualHumanLogins": 0,
+      "authenticationOperator": "codex"
+    },
+    {
+      "ordinal": 121,
+      "name": "A142 退货业务",
+      "batch": "B7-RETURN-ROLE",
+      "wholeItemStatus": "FAILED_VOID_COMPLETE_SQL_GUARD_RETAINED",
+      "wholeOrdinalAccepted": false,
+      "newRealRuns": 1,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution/launch.py",
+        "sha256": "2f764432ce08eae3f250eb79f7ba281789df9736dd9c9c5f2e4bcf985b291bda",
+        "bytes": 18112
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs",
+        "sha256": "d7835998f26892fe5143b055a918d3db533d00cde054ffdc475fafb523f1b3b4",
+        "bytes": 144300
+      },
+      "manualSuccessfulLogins": 10,
+      "additionalSensitivePasswordForms": 1,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/evidence/admin-reuse-20261019-1958/A142-PROPOSAL.json",
+        "sha256": "bf16578d5320fc9418699f04b21effdad3b91fe1b42b8394442989c3af0d4cb8",
+        "bytes": 1371247
+      },
+      "toolRevision": "current frozen independent-reviewed diff based on162e3fc6",
+      "authenticationOperator": "codex",
+      "businessAccepted": false,
+      "resourceCleanupAccepted": false,
+      "fullBusinessRestorationAccepted": false,
+      "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+      "actualObservedNormalUiLogins": 6,
+      "actualObservedNormalUiVoids": 1,
+      "failureReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/ROOT-FAILURE.json",
+        "sha256": "ef4be8b7d74e72021bddf1c98c64dca3215e151cc48a9f1c3a0a971927563245",
+        "bytes": 5043
+      },
+      "independentReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/ACTUAL-REVIEW.json",
+        "sha256": "1895e4ef9c7f036b25003523c3c157e719c830a67638094b1529fc2f87d9ac52",
+        "bytes": 5994
+      },
+      "postflight": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/POSTFLIGHT.json",
+        "sha256": "6ccdaaffe6fc5461dbe6fc2ff10f712ba50aa17e0b69a6067026c9ab85cf838f",
+        "bytes": 9388
+      },
+      "normalVoidSucceededButCompleteVoidSqlGuardFailed": true,
+      "passedGroups": 13,
+      "totalGroups": 20,
+      "retainedActors": 5,
+      "retainedNativeContainers": 3,
+      "retainedVolumes": 2,
+      "retainedNetworks": 1,
+      "oldUnknownCleared": false
+    },
+    {
+      "ordinal": 122,
+      "name": "A142 退货迁移",
+      "batch": "B5-TENANT-MIGRATION",
+      "wholeItemStatus": "ACCEPTED_REAL_RUNTIME",
+      "wholeOrdinalAccepted": true,
+      "newRealRuns": 2,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-run.mjs",
+        "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+        "size": 8873
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a142-case.mjs",
+        "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "size": 36968
+      },
+      "manualSuccessfulLogins": 1,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/proposal/A142-PROPOSAL.json",
+        "sha256": "9e4184619138e47a9068f7e1c1ba6c911abbcb583a99c302b8c374a5da78622c",
+        "size": 759524
+      },
+      "authenticationOperator": "codex",
+      "businessAccepted": true,
+      "normalLogoutAccepted": true,
+      "actualAgentLogins": 1,
+      "actualHumanLogins": 0,
+      "rawResult": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/result.json",
+        "sha256": "b6c18d8aed9bc931853ca08b8ac94d95e08a3248ee09f82c866c940256206a77",
+        "size": 31612
+      },
+      "toolRevision": "Frozen r2 source and delivery commit",
+      "resourceCleanupAccepted": true,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/A142-ROOT-ACCEPTANCE.json",
+        "sha256": "79bbdbd65a6247a25648773e30cef70abe659bafc52d075af619ad123f7ec57d",
+        "size": 4787
+      },
+      "previousAttempt": {
+        "wholeItemStatus": "BUSINESS_PASSED_NORMAL_LOGOUT_EVIDENCE_GAP",
+        "rawResult": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261018-1550/actual/a142-a14210181550/result.json",
+          "sha256": "0d912dd9466b6ed111d46833d409cd10b8f44dbb39bcc30b9711e69b05687b4b",
+          "size": 30751
+        },
+        "toolRevision": "dac9030420e15f11f3e9ea79fce290d4ec82b2d6",
+        "normalLogoutAccepted": false
+      }
+    },
+    {
+      "ordinal": 124,
+      "name": "A143 导入迁移",
+      "batch": "B5-TENANT-MIGRATION",
+      "wholeItemStatus": "ACCEPTED_REAL_RUNTIME",
+      "wholeOrdinalAccepted": true,
+      "newRealRuns": 1,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/migration-run.mjs",
+        "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+        "size": 8873
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/a143-case.mjs",
+        "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "size": 21031
+      },
+      "manualSuccessfulLogins": 1,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/proposal/A143-PROPOSAL.json",
+        "sha256": "603d6b9cac6825fc3ccde8709ffd567aa0e21a1627d853fb6d4ca2bee4e193d2",
+        "size": 759573
+      },
+      "authenticationOperator": "codex",
+      "businessAccepted": true,
+      "normalLogoutAccepted": true,
+      "resourceCleanupAccepted": true,
+      "rawResult": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/result.json",
+        "sha256": "6828670fba2a407526c86104b1a56255542530fbf245b20da00abd390a7df9c9",
+        "size": 33567
+      },
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/A143-ROOT-ACCEPTANCE.json",
+        "sha256": "546f84a4f82bce556164d0014726e696e869987d8a8caa781df4a962105a9a64",
+        "size": 4392
+      },
+      "toolRevision": "Frozen A143 source and delivery commit",
+      "actualAgentLogins": 1,
+      "actualHumanLogins": 0
+    },
+    {
+      "ordinal": 129,
+      "name": "A147 库存来源恢复",
+      "batch": "B5-TENANT-MIGRATION",
+      "wholeItemStatus": "ACCEPTED_REAL_RUNTIME",
+      "wholeOrdinalAccepted": true,
+      "newRealRuns": 3,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/migration-run.mjs",
+        "sha256": "7dc630a4634e840a3d91091d57cf1296583c06738a088dde39aa0c9ae7fa0eb7",
+        "size": 17230
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/a147-native-case.mjs",
+        "sha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2",
+        "size": 17647
+      },
+      "manualSuccessfulLogins": 1,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/actual/a147-a14710190038/result.json",
+          "sha256": "5f725ef52c676e636143c7316d796943c71eebe312ac9667960d0dc88099cc5c",
+          "size": 1775
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/actual/a147-a14710190057/result.json",
+          "sha256": "9e03b92783a1c5de77d33ada93d9748b2759bcd9a588ed004051c3693543a315",
+          "size": 5796
+        }
+      ],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/proposal/A147-PROPOSAL.json",
+        "sha256": "779ae095770661807e58963fa462177667b3b6de552e0e04ebc69917230c140f",
+        "size": 830772
+      },
+      "authenticationOperator": "codex",
+      "latestAttempt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-ROOT-ACCEPTANCE.json",
+        "sha256": "bf7ab6a1efea01d8a8ce3e5db903b4a211fd27e1585bfac35b98cd069ba4abd4",
+        "size": 4753
+      },
+      "actualSuccessfulAgentLogins": 1,
+      "actualHumanLogins": 0,
+      "remaining": [],
+      "actualAgentLogins": 1,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-ROOT-ACCEPTANCE.json",
+        "sha256": "bf7ab6a1efea01d8a8ce3e5db903b4a211fd27e1585bfac35b98cd069ba4abd4",
+        "size": 4753
+      },
+      "failedAttemptReviews": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a147-20261019-0038/A147-ROOT-ATTEMPT-REVIEW.json",
+          "sha256": "2c7cdee8a554da2139d5ca78abe85086094e956f893b7b5614077083ba5576f4",
+          "size": 3220
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-dom-readiness-20261019-0057/A147-ROOT-ATTEMPT-REVIEW.json",
+          "sha256": "c359b229a537a4042a87140059194fa2e4861fc3970a91178f993c29f4ad473d",
+          "size": 3749
+        }
+      ],
+      "actualAgentLoginsAcrossNewRuns": 2
+    },
+    {
+      "ordinal": 134,
+      "name": "A151 报废历史备份恢复",
+      "batch": "B5-TENANT-MIGRATION",
+      "wholeItemStatus": "ACCEPTED_REAL_RUNTIME",
+      "wholeOrdinalAccepted": true,
+      "newRealRuns": 1,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/migration-run.mjs",
+        "sha256": "aeddfb802e656f361d08e03cb4a74f613eb70de0c8dc35931981fd6d8649fd7b",
+        "size": 18346
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a151-native-case.mjs",
+        "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+        "size": 16690
+      },
+      "manualSuccessfulLogins": 1,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/proposal/A151-PROPOSAL.json",
+        "sha256": "644760b1a05e1bab45ce3fd737deca313c05e7f0d633c489b7ca009d836f3840",
+        "size": 871200
+      },
+      "authenticationOperator": "codex",
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/A151-ROOT-ACCEPTANCE.json",
+        "sha256": "13be05abe0d0935defcad4463f090426bb2d782542e75b7509329c2bb197d327",
+        "size": 5007
+      },
+      "actualAgentLogins": 1,
+      "actualHumanLogins": 0,
+      "normalLogoutAccepted": true,
+      "resourceCleanupAccepted": true,
+      "businessAccepted": true,
+      "rawResult": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/actual/a151-a15110190133/result.json",
+        "sha256": "92b8297d0904ee2382a702ff3e5357244ad76a85a611ad49a61d7a6c6df33561",
+        "size": 10550
+      },
+      "toolRevision": "Frozen A151 source and delivery commit"
+    },
+    {
+      "ordinal": 136,
+      "name": "A153 最后组合验收",
+      "batch": "B8-A153",
+      "wholeItemStatus": "WAITING_PREDECESSORS",
+      "wholeOrdinalAccepted": false,
+      "newRealRuns": 0,
+      "entry": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+        "sha256": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a",
+        "bytes": 93050
+      },
+      "receiver": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+        "sha256": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a",
+        "bytes": 93050
+      },
+      "manualSuccessfulLogins": 6,
+      "additionalSensitivePasswordForms": 0,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [],
+      "currentResourceProposal": null,
+      "requiresCurrentWholeReceipts": 13,
+      "eligibleReceiptsAvailable": 6,
+      "authenticationOperator": "codex"
+    },
+    {
+      "ordinal": 172,
+      "name": "A220 岗位权限",
+      "batch": "B7-RETURN-ROLE",
+      "wholeItemStatus": "FAILED_TWO_ATTEMPTS_ANONYMOUS_BOOT_PASSED_CONTROLLED_SETUP_DIAGNOSIS",
+      "wholeOrdinalAccepted": false,
+      "newRealRuns": 2,
+      "entry": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/launch.py",
+        "sha256": "bc4fc27dd8003f514e6373f9a9a865fd1ba25ae80c964ada1e8b8f2e2f75b985",
+        "bytes": 16927
+      },
+      "receiver": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/candidate/scripts/a220-document-role-regression.mjs",
+        "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+        "bytes": 91337
+      },
+      "manualSuccessfulLogins": 26,
+      "additionalSensitivePasswordForms": 3,
+      "staticCountsOnly": true,
+      "existingPartialEvidence": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FIRST-LEAF-FINITE-PROJECTION.json",
+          "sha256": "a2933bea17997261eacc53336aa58f9361b0aefb02cebd31013eb16a8ad418bf",
+          "bytes": 1328
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FIRST-POSTFLIGHT.json",
+          "sha256": "411019ac6f0a9d2f30ad8eb98c3caa29343e07d1e9036cf9bb7e1b682ce47275",
+          "bytes": 5661
+        }
+      ],
+      "currentResourceProposal": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/evidence/codex-ui-inspection-20261019-1725/A220-PROPOSAL.json",
+        "sha256": "b505893e28c6994bfddc4b2fd21c29c5befba0e6f50efbdda92d452c7f1f5321",
+        "bytes": 2019415
+      },
+      "toolRevision": "current frozen independent-reviewed diff based on162e3fc6",
+      "authenticationOperator": "codex",
+      "latestActualAttempt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-OUTER-RESULT.json",
+        "sha256": "64d096fa21e00e37b22940891f83ed0e227da93b775568f1765586e77f555bca",
+        "bytes": 3575
+      },
+      "latestActualReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ACTUAL-R2-REVIEW.json",
+        "sha256": "4f4fdd1a9ff6624e7d70d5d1faa6f27b255883bd8b854615f675d73115b579af",
+        "bytes": 14770
+      },
+      "priorAttempts": [
+        {
+          "wholeItemStatus": "FAILED_FIRST_SALES_R_BOUNDARY_MINIMAL_COMPILER_DIAGNOSIS",
+          "currentResourceProposal": {
+            "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/evidence/codex-ui-20261019-1638/A220-PROPOSAL.json",
+            "sha256": "550c9847304d0df8eeb501e699bd47833cbe036630008d70e1090e7435392e4d",
+            "bytes": 1367668
+          },
+          "latestActualAttempt": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-OUTER-RESULT.json",
+            "sha256": "b44a776f1bbf32a79f70482b6fb317cf4ea367efdbd9c8ff6c1370e351f8649d",
+            "bytes": 3508
+          },
+          "latestActualReview": {
+            "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ACTUAL-FIRST-REVIEW.json",
+            "sha256": "1edd323973e01205d9e3a1f0b1aac84b02932df2db2f0ac39c1cd0dd89455981",
+            "bytes": 9726
+          }
+        }
+      ],
+      "businessAccepted": false,
+      "resourceCleanupAccepted": false,
+      "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+      "failureReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/A220-ROOT-FAILURE.json",
+        "sha256": "390a775aa43e019d1353595773bafa6c7bbf81bdf3cce1705bcb863e41eb337c",
+        "bytes": 3505
+      },
+      "actualAgentLoginsAcrossAttempts": 3,
+      "actualSensitiveSubmissionsAcrossAttempts": 0,
+      "nextStep": "Anonymous UI/GET startup works;source-linked controlled creator/fence/fixture diagnosis before any original28 retry.Original R2 unknown/resources retained.",
+      "startupDiagnostic": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a220-boot-preparation-ACTUAL-RESULT.json",
+        "sha256": "703ac43b6cab8d12c9142a431f16459e86c34574c5bcdc06f9571580b8b76c01",
+        "bytes": 1203
+      },
+      "startupNativeClosure": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a220-boot-ROOT-NATIVE-CLOSURE.json",
+        "sha256": "bd6b34dd3f2cfc22f8f9de14c1faf407a13437f2f1ad9d87986cbf37d27c6eef",
+        "bytes": 458
+      }
+    }
+  ],
+  "authorizationContext": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/AUTHORIZATION-CONTEXT.json",
+    "sha256": "ed6e6917cb3069a11cc1234eeb9401f8afc04722c9c40f2ee2738770879bcc1d",
+    "size": 758
+  },
+  "authenticationOperator": "codex",
+  "continuationAuthorization": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "699cedc7bc317bd2da14acd4aeeb2c3bff3b1447b8b93479147a3c02fa9ad957",
+    "bytes": 533
+  },
+  "latestCurrentAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-ACCEPTANCE.json",
+    "sha256": "ef06d87008273125f064bc3a2c7185648b22f9b0dc6742b2f795a254ecab19ca",
+    "bytes": 3164
+  },
+  "latestCurrentAttempt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-OUTER-RESULT.json",
+    "sha256": "4db5bd1d5c3f17fedc8a56b43b65e0761769272d9f9d295c922ff944e5dab6e1",
+    "bytes": 2146
+  },
+  "latestCurrentDiagnostic": {
+    "task": "A126",
+    "kind": "MINIMAL_INITIAL_ACTIVATION_PROVEN",
+    "proof": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OPENING-LOCK-RESULT.json",
+      "sha256": "0e4c0fb66dbcb928b886ea49284d03dd724b511cb7f64728f25b715023697282",
+      "bytes": 3561
+    },
+    "wholeOrdinalAccepted": false,
+    "newBusinessInvocations": 0
+  },
+  "priorCurrentDiagnostics": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/A105-DIAGNOSTIC-ROOT.json",
+      "sha256": "6f3220461713eac85793829230c84397341fa5fc1942f598416a3ff0f48ba8fe",
+      "bytes": 5966
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PREDICATES.json",
+      "sha256": "358400f9b2a96ebcb81b26290616d2881d6842ebd1e3ad994c74c7e22ad33f4b",
+      "bytes": 4664
+    }
+  ],
+  "currentActualInvocationAccounting": "Prior29 + A142 original-item1 =30. Minimal SQL predicates/VALUES-only alias pair, historical file projections, and native metadata observations are not business calls or whole passes.",
+  "priorCurrentAcceptances": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/A135-ROOT-ACCEPTANCE.json",
+      "sha256": "c4251cfe4df08f948daa9fef08b384b2d1c5e348b4276f8738be47054523dbcb",
+      "bytes": 4831
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/A119-JAVA-ROOT-ACCEPTANCE.json",
+      "sha256": "9aab30003ec81a6f6a80d68b1fd3898fa55bb23dfc12d61dfd359bccd9856b87",
+      "bytes": 7945
+    }
+  ],
+  "priorCurrentAttempts": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/A119-JAVA-ROOT-ACCEPTANCE.json",
+      "sha256": "9aab30003ec81a6f6a80d68b1fd3898fa55bb23dfc12d61dfd359bccd9856b87",
+      "bytes": 7945
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-OUTER-RESULT.json",
+      "sha256": "4f5b9a71ed870c5141128e26ebd26c0b515f54027171f032fd8a8b5d5c10a179",
+      "bytes": 5673
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-OUTER-RESULT.json",
+      "sha256": "bd28ca63a16ba7a3d97fc4101cb1bde865e14708ab4a7a3b28d8b790c2ce742c",
+      "bytes": 5702
+    }
+  ],
+  "latestCurrentAuxiliaryDiagnostic": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a220-startup-JOURNAL-STAGES.json",
+    "sha256": "1c6ebb548b696d69c74c97d945ce853c4875e29ee415bd1c913031b1b4d13cbe",
+    "bytes": 6999
+  },
+  "activeStage": {
+    "task": "A136",
+    "ordinal": 112,
+    "status": "RELATIVE_METADATA_CALLER_MINIMUM_CORRECTION",
+    "runId": "5c10dd82f694406fb17277e012047778",
+    "taskPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/TASK.json",
+      "sha256": "b552eb8a8713540009ee7d2cd53bce4ba850db16fad7406e880456a14ee584a4",
+      "bytes": 4541
+    },
+    "approvalRevision": 2
+  }
+}

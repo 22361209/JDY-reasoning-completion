@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "reviewedAt": "2026-10-19T13:14:48.279050+00:00",
+  "status": "FAILED_RETAIN_FACTS_ACCEPTED",
+  "recordAccepted": true,
+  "businessAccepted": false,
+  "currentNinePlusSevenAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "restorationAccepted": false,
+  "cleanupAccepted": false,
+  "reuseApproved": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "historicalUnknownCleared": false,
+  "actualRunApproved": false,
+  "actualCallsCumulativeRootAttested": 31,
+  "cumulativeCountIndependentlyRecounted": false,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-RESULT.json",
+    "sha256": "3211891fafca461ac371292f7e6349ece68cd559615f6d07e5c49ab4d9bca7d7",
+    "bytes": 3932
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-OUTER-RESULT.json",
+    "sha256": "e264b6b81cac01f97324788c5b4f0ece53773482a58deb6548986785ef292e5f",
+    "bytes": 6582
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/POSTFLIGHT.json",
+    "sha256": "417646f0c38c1aaad46ad25d7a54744c7520ddf8cd41aa09e077db205d7e0f36",
+    "bytes": 9376
+  },
+  "journalMetadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-FILE-INVENTORY.json",
+    "sha256": "08c4083226bc49c9a35e005746229c5af97a7c556835aea7cab79edb437e6161",
+    "bytes": 14948
+  },
+  "bindingPins": {
+    "specPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/EXECUTION-SPEC.json",
+      "sha256": "75e1f2be6ab8de300342b420b58948a49ecf666b3d6c0a53dc64b08f11a877b8",
+      "bytes": 1328
+    },
+    "reviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "6f7c3462bce826a7aae5cd24a9f7c7450e2942fd4f5bf699099de31e4c385614",
+      "bytes": 10571
+    },
+    "sourceFreezePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/SOURCE-FREEZE.json",
+      "sha256": "53c20e047b83a1a34a905cb1227de11b1e166ea7ab7a0b78ff5ffce0b0a1dfdb",
+      "bytes": 363886
+    },
+    "proposalPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-PROPOSAL.json",
+      "sha256": "0f1ae387ea9e0589b71504e51bba70fddc339d75d07aa728b1abbf470b213e46",
+      "bytes": 2215
+    },
+    "approvalPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-APPROVAL.json",
+      "sha256": "9377ef9a60f210333b714c80b5b996e8ffe0d1462bd7eb87c18aab1ccd9db77d",
+      "bytes": 2259
+    },
+    "readyPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-READY.json",
+      "sha256": "ab348b9878ef9c0b26aefd1cf43590daf0a5357a727b24a41e9c0433feb13bdf",
+      "bytes": 823
+    }
+  },
+  "actual": {
+    "elapsedSeconds": 55.664087,
+    "exitCode": 1,
+    "childClosed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "cancelled": false,
+    "error": "A136_EXECUTION_FAILED_RETAIN",
+    "unknown": true,
+    "sourceClosureVerified": true,
+    "sourceModules": 53,
+    "casePassed": 0,
+    "casesDeclared": 9,
+    "clausesObserved": 0,
+    "clausesDeclared": 7,
+    "executionReturned": false,
+    "caseCount": null,
+    "clauseCount": null,
+    "normalUiLoginAttempts": null,
+    "localFormAttempts": null,
+    "normalLogoutAttempts": null,
+    "businessAttempts": null,
+    "nativeClosed": false,
+    "privateInputsRemoved": false
+  },
+  "interpretation": "The original body was not returned to the finite wrapper. False case/clause predicates mean success not evidenced; null action counts are unknown, never zero. Generic error does not locate the original failing statement or prove no business/credential activity.",
+  "postflight": {
+    "rootOriginal6343AndHeadStatusPreserved": true,
+    "frozenPublicFilesVerified": 1287,
+    "preexistingResourcesPreserved": true,
+    "preexistingGlobalBaselineRootAttested": {
+      "containers": 24,
+      "volumes": 25,
+      "networks": 13
+    },
+    "globalCounts": {
+      "containers": 26,
+      "volumes": 27,
+      "networks": 14
+    },
+    "newOwnedRetainedCounts": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1
+    },
+    "ports": [
+      {
+        "port": 54436,
+        "closed": false
+      },
+      {
+        "port": 63436,
+        "closed": false
+      },
+      {
+        "port": 18436,
+        "closed": true
+      },
+      {
+        "port": 15436,
+        "closed": true
+      }
+    ],
+    "nativeTestBrowserProcesses": 0,
+    "sixPrivateInputsRetained0600": true,
+    "ownerMetadata": {
+      "exists": true,
+      "regular": true,
+      "symlink": false,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "bytes": 499585,
+      "withinOriginalLimit": true,
+      "withinProjection": true,
+      "contentRead": false
+    },
+    "ownerContentRead": false,
+    "resourcesAndCredentialsRemoved": false,
+    "rootPostflightNativeMutation": 0
+  },
+  "sourceBoundStageInference": "Postflight sees a newly owned owner file in the unique run. In the frozen entry this publication follows substrate readiness and proxy start and precedes bootstrap backend start. This is only a source-order lower-bound inference; the exact failure remains unlocated until the separately approved finite journal projection.",
+  "next": "Prepare a one-use readonly finite stage projector for only the48 metadata-listed journal files. No business rerun, log/credential/config read, DB/native access or cleanup follows from this review.",
+  "reviewOperations": {
+    "tests": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserStarts": 0,
+    "httpRequests": 0,
+    "privateContentsRead": false,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/ACTUAL-REVIEW.json"
+  },
+  "stopWriting": true
+}

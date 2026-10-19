@@ -1,0 +1,160 @@
+{
+  "kind": "A136_WRAPPER_R2_V4_PATH_ONLY_DELIVERY",
+  "sourceReadyForIndependentReview": true,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/bootstrap.mjs",
+      "sha256": "9893ea9c3b819e5abe78a357122a07c02fc9aa73d67db2cd5b3d3be2ed495e45",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/launch.py",
+      "sha256": "959b6780cb1f0bf51006a25d5996e1f84d6ebcb7afbfce6ddc341b7ea761d0f6",
+      "bytes": 18078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/contract.json",
+      "sha256": "b7acc1a3c386a41bdfa6ba204cbe64438ab6f2f2daa3cfddede92a64140382b0",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/candidate-source-closure.json",
+      "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+      "bytes": 17692
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/ports-focused.mjs",
+      "sha256": "f2216751d04b2dfcdccb53ddfb642cedf33106acfaf80cf2ef406b00508237b2",
+      "bytes": 764
+    }
+  ],
+  "oldWrapperDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/DELIVERY.json",
+    "sha256": "d951e416020891852d0b4f68787d6e764c28f73d61329c4b30c6c39f1ca9b750",
+    "bytes": 12603
+  },
+  "oldWrapperSevenSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/bootstrap.mjs",
+      "sha256": "19f9a0506640c5317ef15353d9d7786038c372d71992d5fa6c8d101e752c17fc",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/launch.py",
+      "sha256": "57bb9a03ce84729441299cfb37ccd2d13984b043d5947520c92e05f5d0e1a636",
+      "bytes": 18078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/contract.json",
+      "sha256": "143e8fa04f1337fedaa7d33ec901e8d91c30f78449a7b374df425928aacd1474",
+      "bytes": 5252
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/candidate-source-closure.json",
+      "sha256": "0a985442ef1adeb8f655ce3a1ba99fc752d17c5b9199dd6644208d55a7f5e84b",
+      "bytes": 17358
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/ports-focused.mjs",
+      "sha256": "5ada654de23dba31facd4c79fb0ff3eddf1ef3b792bea16017a3cd4f8db0ffa1",
+      "bytes": 764
+    }
+  ],
+  "oldWrapperSevenPinsPreserved": true,
+  "previousV3SourceClosurePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/candidate-source-closure.json",
+    "sha256": "0a985442ef1adeb8f655ce3a1ba99fc752d17c5b9199dd6644208d55a7f5e84b",
+    "bytes": 17358
+  },
+  "v4DeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-integration-v4-DELIVERY.json",
+    "sha256": "200a6504ec6b3f628b516677fc184f5cb29ae722b1533e981d80b02c2d292e65",
+    "bytes": 26295
+  },
+  "v4IndependentReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-integration-v4-INDEPENDENT-REVIEW.json",
+    "sha256": "030715a839c2867e31c9558ab22581e6c5bf5b912237e96f83453a5e9ff401db",
+    "bytes": 22219
+  },
+  "pathStaticReceiptPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/evidence/path-revision-static.json",
+    "sha256": "3fe48c6ba7b471fc1e82862f17a0faa8c5baaae5fbd6952242a446b62b494821",
+    "bytes": 714
+  },
+  "diffSummary": {
+    "bootstrap.mjs": "only two integration-v3 -> integration-v4 string replacements",
+    "launch.py": "only PACKAGE integration-v3 -> integration-v4",
+    "tests/ports-focused.mjs": "only future initializer import path v3 -> v4; not run",
+    "tests/focused.mjs": "byte-identical preserved source; not run",
+    "tests/focused.py": "byte-identical preserved source; not run",
+    "contract.json": "only exact closurePlanPin moved to new wrapper closure",
+    "candidate-source-closure.json": "v4 path53 pins with runtime one changed hash; previous v3 closure pin retained; kind reflects new revision"
+  },
+  "newArgv": [
+    "PINNED_PYTHON",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/launch.py",
+    "--execute",
+    "ROOT_NEW_A136_EXECUTION_SPEC.json"
+  ],
+  "unchanged": [
+    "One root-signed attempt/once-claim/admission/sourceFreeze/approval/READY contract",
+    "Closed lifecycle/direct child/group/FD/fixed finite output and no retry",
+    "Current9+originaltechnical7,10normalUI,4localforms,9normallogout,5authCAS,threevalue scanner",
+    "All passTrue/passFalse/countLimits/caseMap/business assertions and failure handling",
+    "Original retained W7 files and old8 focused receipts remain untouched; no old test suite rerun"
+  ],
+  "validation": {
+    "kind": "A136_WRAPPER_R2_PATH_REVISION_STATIC_FIRST",
+    "passed": true,
+    "checks": [
+      "bootstrap reverse replacement equals old source",
+      "launch reverse replacement equals old source",
+      "port-test reverse replacement equals old source",
+      "two unchanged focused test sources equal old bytes",
+      "contract unchanged except exact closurePlanPin",
+      "launch AST parses without execution",
+      "bootstrap import and PACKAGE both v4",
+      "53 closure source pins actual rehashed",
+      "old W7 pins preserved"
+    ],
+    "elapsedSeconds": 0.011524584,
+    "testsRun": 0,
+    "oldFocusedRuns": 0,
+    "actualRuns": 0,
+    "privateReads": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserStarts": 0
+  },
+  "rootRequired": [
+    "Root creates v4 RUNTIME-PINS and EXTERNAL-INPUTS preserving complete833 product closure and exact source53.",
+    "Root freezes new formal execution spec/proposal/approval/source/public complete-owner1MiB payload proof.",
+    "Independent run-specific review, fresh current artifacts/native/browser/4port identity and CODEX_READY remain pending."
+  ],
+  "stopWriting": true
+}

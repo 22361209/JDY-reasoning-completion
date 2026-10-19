@@ -1,0 +1,92 @@
+{
+  "kind": "A136_FAILED_CHECKPOINT_HISTORICAL_WHITESPACE_CLASSIFICATION",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "restorationAccepted": false,
+  "cleanupAccepted": false,
+  "historicalUnknownCleared": false,
+  "currentSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+    "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+    "bytes": 33390
+  },
+  "firstCheckPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/STAGED-DIFF-CHECK.json",
+    "sha256": "9f4cc3bbd5adde05c36f4ae4992a42e187f90ef5dc555b7cd13147a0e28500c0",
+    "bytes": 354
+  },
+  "firstCheckExitCode": 2,
+  "lineExceptions": [
+    {
+      "line": 456,
+      "bytes": [
+        32,
+        32,
+        10
+      ],
+      "classification": "Two ASCII spaces on otherwise empty historical source line"
+    },
+    {
+      "line": 481,
+      "bytes": [
+        32,
+        32,
+        10
+      ],
+      "classification": "Two ASCII spaces on otherwise empty historical source line"
+    }
+  ],
+  "historicalOriginalPins": [
+    {
+      "manifestPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/RUNTIME-PINS.json",
+        "sha256": "53aba0986c1083f5f71065bbc345daf34f74dde4b08a3b847bb066abf35f0944",
+        "bytes": 25986
+      },
+      "originalLeafPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382"
+      }
+    },
+    {
+      "manifestPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/RUNTIME-PINS.json",
+        "sha256": "c8bd2849a2eee8eb75ba95b3a8fa6db3a9c849c103e5326e9c0d4b6147846796",
+        "bytes": 25986
+      },
+      "originalLeafPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382"
+      }
+    }
+  ],
+  "exactHashExceptionOnly": true,
+  "mayContinueLocalFailedCheckpointSave": true,
+  "allFormatChecksPassed": false,
+  "checkRerunByReviewer": false,
+  "sourceEdited": false,
+  "rationale": [
+    "Only the two reported lines456 and481 were inspected in the current frozen A105 leaf; each is exactly two spaces then LF. The current whole-file33390-byte SHA92f2de71... equals both the historical v3 and actual v4 RUNTIME-PINS leaf records, so these exact lines already belong to the preserved original source bytes. This port/decoder/A136 stage did not introduce a leaf edit.",
+    "A136 current execution does not invoke this copied A105 leaf, and its inclusion remains part of the frozen53-source closure. Trimming it now would change the exact frozen/actual source version; preserving original bytes is appropriate for this FAILED-stage archive.",
+    "The first staged diff--check result remains honestly recorded with exit2 and only these two diagnostics. This is a fixed path/hash/two-line historical exception for local checkpoint preservation, not a claim that diff--check or all gates passed, nor a modification of original business/restoration acceptance.",
+    "The original145-file manifest and prior CHECKPOINT-REVIEW remain unchanged. Root may append this classification as the fourth finite metadata item to the149 exact staged files and continue the already authorized one local save/bundle/bare recovery. No business rerun, retry, resource reuse or cleanup follows from this review."
+  ],
+  "operations": {
+    "sourceFilesRead": 1,
+    "historicalManifestMetadataReadOnly": true,
+    "testsRun": 0,
+    "diffCheckRuns": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserStarts": 0,
+    "privateReads": 0,
+    "gitCommands": 0,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/CHECKPOINT-WHITESPACE-REVIEW.json"
+  },
+  "stopWriting": true
+}

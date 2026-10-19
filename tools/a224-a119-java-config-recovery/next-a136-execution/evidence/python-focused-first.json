@@ -1,0 +1,50 @@
+{
+  "task": "A136_EXECUTION_SOURCE_PREPARATION",
+  "kind": "python_NEW_FOCUSED_FIRST",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/bootstrap.mjs",
+      "sha256": "19f9a0506640c5317ef15353d9d7786038c372d71992d5fa6c8d101e752c17fc",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/launch.py",
+      "sha256": "57bb9a03ce84729441299cfb37ccd2d13984b043d5947520c92e05f5d0e1a636",
+      "bytes": 18078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/contract.json",
+      "sha256": "143e8fa04f1337fedaa7d33ec901e8d91c30f78449a7b374df425928aacd1474",
+      "bytes": 5252
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/candidate-source-closure.json",
+      "sha256": "0a985442ef1adeb8f655ce3a1ba99fc752d17c5b9199dd6644208d55a7f5e84b",
+      "bytes": 17358
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    }
+  ],
+  "argv": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.07277945801615715,
+  "stdout": "",
+  "stderr": "test_acquired_child_with_identity_failure_still_stops_and_closes (__main__.Focused.test_acquired_child_with_identity_failure_still_stops_and_closes) ... ok\ntest_final_admission_refusal_never_dispatches_a_child (__main__.Focused.test_final_admission_refusal_never_dispatches_a_child) ... ok\ntest_finite_schema_rejects_bool_counts_raw_fields_or_false_success (__main__.Focused.test_finite_schema_rejects_bool_counts_raw_fields_or_false_success) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nOK\n",
+  "oldSuitesRun": 0,
+  "realChildDispatches": 0,
+  "browserDatabaseNativePrivateActions": 0
+}

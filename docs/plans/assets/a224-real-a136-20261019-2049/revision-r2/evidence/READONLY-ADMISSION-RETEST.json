@@ -1,0 +1,38 @@
+{
+  "task": "A136",
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "kind": "READONLY_MINIMUM_FAILED_ADMISSION_RETEST",
+  "actualRuns": 0,
+  "nativeOperations": 0,
+  "privateContentsRead": false,
+  "credentialInitializations": 0,
+  "approvalClaims": 0,
+  "sourcePin": {
+    "path": "/private/tmp/a224-a136-r2-admission-retest.py",
+    "sha256": "8c8616d95022a5d06dd4c1e5c5e8d71cbb57c28b91f21c1f4c4bf29851fe4297",
+    "bytes": 1677
+  },
+  "fixedLaunchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/launch.py",
+    "sha256": "98903a147aba7098ab58a6d83e21cfcf1879dad66af8e78cfd6e7669d28c7fa4",
+    "bytes": 19113
+  },
+  "originalFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/evidence/PRE-ATTEMPT-ADMISSION-FAILURE.json",
+    "sha256": "f803f77fbca89d80f1799ed8b1c62da7b7c7c24f67e1ef9e54da8a0613a7215e",
+    "bytes": 1095
+  },
+  "admissionPassed": true,
+  "frontendCanonicalPinsAccepted": 375,
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/SOURCE-FREEZE.json",
+    "sha256": "53c20e047b83a1a34a905cb1227de11b1e166ea7ab7a0b78ff5ffce0b0a1dfdb",
+    "bytes": 363886
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/EXECUTION-SPEC.json",
+    "sha256": "75e1f2be6ab8de300342b420b58948a49ecf666b3d6c0a53dc64b08f11a877b8",
+    "bytes": 1328
+  },
+  "elapsedSeconds": 0.8434482919983566
+}

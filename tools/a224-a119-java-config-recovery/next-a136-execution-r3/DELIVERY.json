@@ -1,0 +1,154 @@
+{
+  "kind": "A136_WRAPPER_R3_FRONTEND_ROW_ADMISSION_CALLER_ONLY",
+  "sourceReadyForIndependentReview": true,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/bootstrap.mjs",
+      "sha256": "9893ea9c3b819e5abe78a357122a07c02fc9aa73d67db2cd5b3d3be2ed495e45",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/launch.py",
+      "sha256": "98903a147aba7098ab58a6d83e21cfcf1879dad66af8e78cfd6e7669d28c7fa4",
+      "bytes": 19113
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/contract.json",
+      "sha256": "24bacd7043a62d7c37214576023e8d3ef4c673c486739afff00cb47507a57e69",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/candidate-source-closure.json",
+      "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+      "bytes": 17692
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/tests/ports-focused.mjs",
+      "sha256": "f2216751d04b2dfcdccb53ddfb642cedf33106acfaf80cf2ef406b00508237b2",
+      "bytes": 764
+    }
+  ],
+  "oldWrapperR2DeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/DELIVERY.json",
+    "sha256": "94dd9098957ce01a7a1536572112f8b46e64458f9c78feee7c981a2deaadd62d",
+    "bytes": 8014
+  },
+  "oldWrapperR2SevenSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/bootstrap.mjs",
+      "sha256": "9893ea9c3b819e5abe78a357122a07c02fc9aa73d67db2cd5b3d3be2ed495e45",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/launch.py",
+      "sha256": "959b6780cb1f0bf51006a25d5996e1f84d6ebcb7afbfce6ddc341b7ea761d0f6",
+      "bytes": 18078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/contract.json",
+      "sha256": "b7acc1a3c386a41bdfa6ba204cbe64438ab6f2f2daa3cfddede92a64140382b0",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/candidate-source-closure.json",
+      "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+      "bytes": 17692
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/ports-focused.mjs",
+      "sha256": "f2216751d04b2dfcdccb53ddfb642cedf33106acfaf80cf2ef406b00508237b2",
+      "bytes": 764
+    }
+  ],
+  "oldWrapperR2SevenPinsPreserved": true,
+  "firstPreAttemptFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/evidence/PRE-ATTEMPT-ADMISSION-FAILURE.json",
+    "sha256": "f803f77fbca89d80f1799ed8b1c62da7b7c7c24f67e1ef9e54da8a0613a7215e",
+    "bytes": 1095
+  },
+  "firstFailureInterpretation": "Wr2 admission passed a legal four-field frontend metadata row to strict canonical check_pin, which rightly rejected unknown relative. No attempt/private streams/runDir/claim existed; business invocation count remains30.",
+  "delta": {
+    "launch.py": "Only frontend admission caller separates exact four-field metadata from explicitly constructed three-field canonical pin; jar/runtime paths and strict check_pin remain original.",
+    "contract.json": "Only closurePlanPin.path changes from old Wr2 to new Wr3 self-owned identical closure; sha256/bytes are unchanged.",
+    "bootstrap.mjs": "Byte-identical, still imports integration-v4; no self-path literal needs changing.",
+    "candidate-source-closure.json": "Byte-identical; same frozen53 v4 sources and original constraints.",
+    "tests": "All three original test files copied byte-identical and not run."
+  },
+  "frontendMetadataContract": {
+    "rowFieldsExact": [
+      "path",
+      "realpath",
+      "sha256",
+      "relative"
+    ],
+    "rows": 375,
+    "relative": "nonempty POSIX relative path; no absolute/control/backslash/empty/dot/parent segment",
+    "pathBinding": "unique index.html establishes the exact source dist root from pinned metadata; every full path equals root/relative;375 unique paths and relative destinations",
+    "canonicalPin": "explicit {path,realpath,sha256} only after exact four-field metadata validation; unknown metadata keys are rejected",
+    "pinValidation": "original check_pin exact schema/path/realpath/hash/optionalbytes guards remain byte-identical; returned complete actual path/hash/bytes must exactly equal SOURCE-FREEZE record"
+  },
+  "contractClosureDependency": {
+    "oldPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/candidate-source-closure.json",
+      "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+      "bytes": 17692
+    },
+    "newPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/candidate-source-closure.json",
+      "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+      "bytes": 17692
+    },
+    "contentBytesUnchanged": true
+  },
+  "launchFullDiff": "--- Wr2/launch.py\n+++ Wr3/launch.py\n@@ -143,8 +143,21 @@\n     for item in manifest['files']:\n         require(item['path'] in frozen and check_pin(item)==frozen[item['path']])\n     external=json_read(PACKAGE/'EXTERNAL-INPUTS.json')\n-    for item in [external['jar'],*external['frontend'],*external['runtimeFiles']]:\n+    for item in [external['jar'],*external['runtimeFiles']]:\n         require(item['path'] in frozen and check_pin(item)==frozen[item['path']])\n+    # Frontend rows have one explicit copy-path metadata field in addition to a pin.\n+    frontend=external['frontend'];require(type(frontend) is list and len(frontend)==375)\n+    for item in frontend:\n+        require(type(item) is dict and set(item)=={'path','realpath','sha256','relative'})\n+        relative=item['relative']\n+        require(type(relative) is str and relative and not any(c in relative for c in '\\0\\r\\n\\\\') and not Path(relative).is_absolute() and all(part not in ('','.','..') for part in relative.split('/')))\n+    index=[item for item in frontend if item['relative']=='index.html'];require(len(index)==1)\n+    frontend_root=path(index[0]['path']).parent\n+    require(len({item['path'] for item in frontend})==len({item['relative'] for item in frontend})==375)\n+    for item in frontend:\n+        require(path(item['path'])==frontend_root/item['relative'])\n+        canonical_pin={'path':item['path'],'realpath':item['realpath'],'sha256':item['sha256']}\n+        require(item['path'] in frozen and check_pin(canonical_pin)==frozen[item['path']])\n     require(external['tools']['node']==str(NODE))\n     require(approval['status']=='APPROVED' and approval['approved'] is True and ready['status']=='CODEX_READY' and ready['userProvided'] is False and ready.get('operator')=='codex' and ready.get('directUserAuthorization') is True)\n     review=json_read(spec['preflightReviewPath'])\n",
+  "validation": {
+    "staticAstParsedWithoutImportOrExecution": true,
+    "launchExactReversal": true,
+    "strictCheckPinSourceByteIdentical": true,
+    "contractOnlySelfPathChanged": true,
+    "fiveOtherSourceFilesByteIdentical": true,
+    "testsRun": 0,
+    "newMirrorTests": 0,
+    "admissionExecuted": false,
+    "actualRuns": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserStarts": 0,
+    "privateContentReads": 0
+  },
+  "unchanged": [
+    "Original v4 stage53 and all9cases/7technical clauses",
+    "10normalUI/4localforms/9normallogout/5authCAS/scanner/backup/restoration",
+    "Scope/spec/approval/READY/once-claim and full source freeze",
+    "Original lifecycle/direct child/group/FD/finite unknown handling",
+    "Original jar/runtime pin validation and source size checks"
+  ],
+  "nextRootOnly": [
+    "Independent review of these exact seven new pins.",
+    "Freeze new Wr3 sources/spec/review while preserving old failure and old Wr2 pins.",
+    "Run the one planned read-only full admission reproduction; only if it succeeds and existing READY is valid may root dispatch the one original business attempt."
+  ],
+  "stopWriting": true
+}

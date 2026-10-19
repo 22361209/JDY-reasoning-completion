@@ -1,0 +1,493 @@
+{
+  "task": "A136",
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "kind": "OWNED_JOURNAL_METADATA_ONLY",
+  "createdAt": "2026-10-19T13:10:53.660611+00:00",
+  "files": [
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000000.json",
+      "name": "00000000.json",
+      "bytes": 376,
+      "device": 16777230,
+      "inode": 154820270,
+      "mode": 384,
+      "mtimeNs": 1792415225046800127,
+      "ctimeNs": 1792415225050327969
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000001.json",
+      "name": "00000001.json",
+      "bytes": 784,
+      "device": 16777230,
+      "inode": 154820273,
+      "mode": 384,
+      "mtimeNs": 1792415225261874833,
+      "ctimeNs": 1792415225265939594
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000002.json",
+      "name": "00000002.json",
+      "bytes": 1194,
+      "device": 16777230,
+      "inode": 154820276,
+      "mode": 384,
+      "mtimeNs": 1792415225366500221,
+      "ctimeNs": 1792415225371418775
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000003.json",
+      "name": "00000003.json",
+      "bytes": 1396,
+      "device": 16777230,
+      "inode": 154820279,
+      "mode": 384,
+      "mtimeNs": 1792415225375279326,
+      "ctimeNs": 1792415225379266878
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000004.json",
+      "name": "00000004.json",
+      "bytes": 1395,
+      "device": 16777230,
+      "inode": 154820282,
+      "mode": 384,
+      "mtimeNs": 1792415225382242844,
+      "ctimeNs": 1792415225386375188
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000005.json",
+      "name": "00000005.json",
+      "bytes": 1765,
+      "device": 16777230,
+      "inode": 154820286,
+      "mode": 384,
+      "mtimeNs": 1792415225577185042,
+      "ctimeNs": 1792415225581594469
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000006.json",
+      "name": "00000006.json",
+      "bytes": 1743,
+      "device": 16777230,
+      "inode": 154820289,
+      "mode": 384,
+      "mtimeNs": 1792415225685311188,
+      "ctimeNs": 1792415225689229281
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000007.json",
+      "name": "00000007.json",
+      "bytes": 1951,
+      "device": 16777230,
+      "inode": 154820292,
+      "mode": 384,
+      "mtimeNs": 1792415225692138039,
+      "ctimeNs": 1792415225696740842
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000008.json",
+      "name": "00000008.json",
+      "bytes": 1950,
+      "device": 16777230,
+      "inode": 154820295,
+      "mode": 384,
+      "mtimeNs": 1792415225701090853,
+      "ctimeNs": 1792415225704296403
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000009.json",
+      "name": "00000009.json",
+      "bytes": 2326,
+      "device": 16777230,
+      "inode": 154820298,
+      "mode": 384,
+      "mtimeNs": 1792415225904263488,
+      "ctimeNs": 1792415225908424957
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000010.json",
+      "name": "00000010.json",
+      "bytes": 2308,
+      "device": 16777230,
+      "inode": 154820301,
+      "mode": 384,
+      "mtimeNs": 1792415226007692123,
+      "ctimeNs": 1792415226012246009
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000011.json",
+      "name": "00000011.json",
+      "bytes": 2846,
+      "device": 16777230,
+      "inode": 154820305,
+      "mode": 384,
+      "mtimeNs": 1792415226016210478,
+      "ctimeNs": 1792415226019921778
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000012.json",
+      "name": "00000012.json",
+      "bytes": 2845,
+      "device": 16777230,
+      "inode": 154820309,
+      "mode": 384,
+      "mtimeNs": 1792415226116384479,
+      "ctimeNs": 1792415226121501450
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000013.json",
+      "name": "00000013.json",
+      "bytes": 3256,
+      "device": 16777230,
+      "inode": 154820313,
+      "mode": 384,
+      "mtimeNs": 1792415226350387483,
+      "ctimeNs": 1792415226355717413
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000014.json",
+      "name": "00000014.json",
+      "bytes": 3490,
+      "device": 16777230,
+      "inode": 154820316,
+      "mode": 384,
+      "mtimeNs": 1792415226571065204,
+      "ctimeNs": 1792415226575090923
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000015.json",
+      "name": "00000015.json",
+      "bytes": 4039,
+      "device": 16777230,
+      "inode": 154820319,
+      "mode": 384,
+      "mtimeNs": 1792415226578605848,
+      "ctimeNs": 1792415226582303982
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000016.json",
+      "name": "00000016.json",
+      "bytes": 4038,
+      "device": 16777230,
+      "inode": 154820322,
+      "mode": 384,
+      "mtimeNs": 1792415226717988115,
+      "ctimeNs": 1792415226722281750
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000017.json",
+      "name": "00000017.json",
+      "bytes": 4449,
+      "device": 16777230,
+      "inode": 154820329,
+      "mode": 384,
+      "mtimeNs": 1792415226973691298,
+      "ctimeNs": 1792415226979209604
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000018.json",
+      "name": "00000018.json",
+      "bytes": 4747,
+      "device": 16777230,
+      "inode": 154820344,
+      "mode": 384,
+      "mtimeNs": 1792415227190025675,
+      "ctimeNs": 1792415227195219021
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000019.json",
+      "name": "00000019.json",
+      "bytes": 4893,
+      "device": 16777230,
+      "inode": 154820366,
+      "mode": 384,
+      "mtimeNs": 1792415227996903784,
+      "ctimeNs": 1792415228004219886
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000020.json",
+      "name": "00000020.json",
+      "bytes": 85,
+      "device": 16777230,
+      "inode": 154820369,
+      "mode": 384,
+      "mtimeNs": 1792415228007795603,
+      "ctimeNs": 1792415228012426823
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000021.json",
+      "name": "00000021.json",
+      "bytes": 497,
+      "device": 16777230,
+      "inode": 154820376,
+      "mode": 384,
+      "mtimeNs": 1792415228328724118,
+      "ctimeNs": 1792415228334061131
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000022.json",
+      "name": "00000022.json",
+      "bytes": 88,
+      "device": 16777230,
+      "inode": 154820379,
+      "mode": 384,
+      "mtimeNs": 1792415228338713851,
+      "ctimeNs": 1792415228343769697
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000023.json",
+      "name": "00000023.json",
+      "bytes": 198,
+      "device": 16777230,
+      "inode": 154820382,
+      "mode": 384,
+      "mtimeNs": 1792415228588683604,
+      "ctimeNs": 1792415228593560116
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000024.json",
+      "name": "00000024.json",
+      "bytes": 57,
+      "device": 16777230,
+      "inode": 154820389,
+      "mode": 384,
+      "mtimeNs": 1792415228662321789,
+      "ctimeNs": 1792415228665313088
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000025.json",
+      "name": "00000025.json",
+      "bytes": 165,
+      "device": 16777230,
+      "inode": 154820393,
+      "mode": 384,
+      "mtimeNs": 1792415229340111491,
+      "ctimeNs": 1792415229344611335
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000026.json",
+      "name": "00000026.json",
+      "bytes": 283,
+      "device": 16777230,
+      "inode": 154820402,
+      "mode": 384,
+      "mtimeNs": 1792415229572747783,
+      "ctimeNs": 1792415229580875095
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000027.json",
+      "name": "00000027.json",
+      "bytes": 2587,
+      "device": 16777230,
+      "inode": 154820405,
+      "mode": 384,
+      "mtimeNs": 1792415229791691791,
+      "ctimeNs": 1792415229798581183
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000028.json",
+      "name": "00000028.json",
+      "bytes": 2359,
+      "device": 16777230,
+      "inode": 154820412,
+      "mode": 384,
+      "mtimeNs": 1792415230220568160,
+      "ctimeNs": 1792415230228456638
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000029.json",
+      "name": "00000029.json",
+      "bytes": 121,
+      "device": 16777230,
+      "inode": 154820453,
+      "mode": 384,
+      "mtimeNs": 1792415238131254065,
+      "ctimeNs": 1792415238139108293
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000030.json",
+      "name": "00000030.json",
+      "bytes": 302,
+      "device": 16777230,
+      "inode": 154820456,
+      "mode": 384,
+      "mtimeNs": 1792415238145399601,
+      "ctimeNs": 1792415238150062488
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000031.json",
+      "name": "00000031.json",
+      "bytes": 181,
+      "device": 16777230,
+      "inode": 154820462,
+      "mode": 384,
+      "mtimeNs": 1792415238993806190,
+      "ctimeNs": 1792415238997329865
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000032.json",
+      "name": "00000032.json",
+      "bytes": 295,
+      "device": 16777230,
+      "inode": 154820667,
+      "mode": 384,
+      "mtimeNs": 1792415242950906126,
+      "ctimeNs": 1792415242960079149
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000033.json",
+      "name": "00000033.json",
+      "bytes": 202,
+      "device": 16777230,
+      "inode": 154820795,
+      "mode": 384,
+      "mtimeNs": 1792415249395681434,
+      "ctimeNs": 1792415249401072406
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000034.json",
+      "name": "00000034.json",
+      "bytes": 302,
+      "device": 16777230,
+      "inode": 154820798,
+      "mode": 384,
+      "mtimeNs": 1792415249420226037,
+      "ctimeNs": 1792415249424146506
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000035.json",
+      "name": "00000035.json",
+      "bytes": 204,
+      "device": 16777230,
+      "inode": 154820808,
+      "mode": 384,
+      "mtimeNs": 1792415250817714630,
+      "ctimeNs": 1792415250823258185
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000036.json",
+      "name": "00000036.json",
+      "bytes": 307,
+      "device": 16777230,
+      "inode": 154820811,
+      "mode": 384,
+      "mtimeNs": 1792415250827301112,
+      "ctimeNs": 1792415250832201708
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000037.json",
+      "name": "00000037.json",
+      "bytes": 202,
+      "device": 16777230,
+      "inode": 154820825,
+      "mode": 384,
+      "mtimeNs": 1792415251687468439,
+      "ctimeNs": 1792415251692959369
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000038.json",
+      "name": "00000038.json",
+      "bytes": 301,
+      "device": 16777230,
+      "inode": 154820869,
+      "mode": 384,
+      "mtimeNs": 1792415252570265572,
+      "ctimeNs": 1792415252577534507
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000039.json",
+      "name": "00000039.json",
+      "bytes": 181,
+      "device": 16777230,
+      "inode": 154820878,
+      "mode": 384,
+      "mtimeNs": 1792415253501172993,
+      "ctimeNs": 1792415253506043214
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000040.json",
+      "name": "00000040.json",
+      "bytes": 510,
+      "device": 16777230,
+      "inode": 154820881,
+      "mode": 384,
+      "mtimeNs": 1792415253509958807,
+      "ctimeNs": 1792415253514013817
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000041.json",
+      "name": "00000041.json",
+      "bytes": 216,
+      "device": 16777230,
+      "inode": 154820887,
+      "mode": 384,
+      "mtimeNs": 1792415254167138999,
+      "ctimeNs": 1792415254171888510
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000042.json",
+      "name": "00000042.json",
+      "bytes": 27,
+      "device": 16777230,
+      "inode": 154820890,
+      "mode": 384,
+      "mtimeNs": 1792415254366398415,
+      "ctimeNs": 1792415254371921471
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000043.json",
+      "name": "00000043.json",
+      "bytes": 227,
+      "device": 16777230,
+      "inode": 154820939,
+      "mode": 384,
+      "mtimeNs": 1792415260480205059,
+      "ctimeNs": 1792415260484865571
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000044.json",
+      "name": "00000044.json",
+      "bytes": 4892,
+      "device": 16777230,
+      "inode": 154820944,
+      "mode": 384,
+      "mtimeNs": 1792415261368598998,
+      "ctimeNs": 1792415261371954007
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000045.json",
+      "name": "00000045.json",
+      "bytes": 194,
+      "device": 16777230,
+      "inode": 154820947,
+      "mode": 384,
+      "mtimeNs": 1792415261376798394,
+      "ctimeNs": 1792415261381829031
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000046.json",
+      "name": "00000046.json",
+      "bytes": 201,
+      "device": 16777230,
+      "inode": 154820950,
+      "mode": 384,
+      "mtimeNs": 1792415261385783416,
+      "ctimeNs": 1792415261389862218
+    },
+    {
+      "path": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal/00000047.json",
+      "name": "00000047.json",
+      "bytes": 140,
+      "device": 16777230,
+      "inode": 154820953,
+      "mode": 384,
+      "mtimeNs": 1792415261484832790,
+      "ctimeNs": 1792415261489408885
+    }
+  ],
+  "count": 48,
+  "totalBytes": 67115,
+  "contentsRead": false,
+  "databaseAccess": false,
+  "nativeMutations": 0
+}

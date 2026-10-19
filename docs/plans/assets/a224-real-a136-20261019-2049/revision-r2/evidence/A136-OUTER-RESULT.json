@@ -1,0 +1,210 @@
+{
+  "task": "A136",
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "status": "FAILED_RETAIN",
+  "unknown": true,
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792415206130537000,
+    "endedNs": 1792415261794624000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-RESULT.json",
+    "sha256": "3211891fafca461ac371292f7e6349ece68cd559615f6d07e5c49ab4d9bca7d7",
+    "bytes": 3932
+  },
+  "finiteResult": {
+    "schemaVersion": 1,
+    "kind": "A136_TARGETED_FINITE",
+    "task": "A136",
+    "ordinal": 112,
+    "runId": "5c10dd82f694406fb17277e012047778",
+    "status": "FAILED_RETAIN",
+    "ok": false,
+    "error": "A136_EXECUTION_FAILED_RETAIN",
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "privateRawContentExported": false,
+    "rootAcceptanceReceiptRequired": true,
+    "originalWholeAccepted": false,
+    "cases": [
+      {
+        "id": "A136-CURRENT-USER-AUDIT-REVERSE",
+        "phaseId": "actor-write",
+        "passed": false
+      },
+      {
+        "id": "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+        "phaseId": "actor-write",
+        "passed": false
+      },
+      {
+        "id": "A136-CURRENT-WRITE-DENIED-ONCE",
+        "phaseId": "actor-write",
+        "passed": false
+      },
+      {
+        "id": "A136-CURRENT-SYSTEM-RETRY",
+        "phaseId": "actor-write",
+        "passed": false
+      },
+      {
+        "id": "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+        "phaseId": "restart-read",
+        "passed": false
+      },
+      {
+        "id": "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+        "phaseId": "restart-read",
+        "passed": false
+      },
+      {
+        "id": "A136-CURRENT-DETAIL-SCOPE-404",
+        "phaseId": "restart-read",
+        "passed": false
+      },
+      {
+        "id": "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+        "phaseId": "restart-read",
+        "passed": false
+      },
+      {
+        "id": "A136-CURRENT-NO-SECRET-MARKERS",
+        "phaseId": "restart-read",
+        "passed": false
+      }
+    ],
+    "clauses": [
+      {
+        "id": "wrong-login-api-401-anonymous-log",
+        "observed": false
+      },
+      {
+        "id": "same-password-400-private-row-unchanged-and-failed-log",
+        "observed": false
+      },
+      {
+        "id": "login-rename-two-user-snapshots",
+        "observed": false
+      },
+      {
+        "id": "own-change-200-user-log-and-no-password-leak",
+        "observed": false
+      },
+      {
+        "id": "denied-reset-403-exact-security-log",
+        "observed": false
+      },
+      {
+        "id": "known-three-password-scan",
+        "observed": false
+      },
+      {
+        "id": "anonymous-list-csv-and-operator-labels",
+        "observed": false
+      }
+    ],
+    "executionReturned": false,
+    "sourceClosureVerified": true,
+    "sourceModuleCount": 53,
+    "caseMapBound": false,
+    "nineCasesPassed": false,
+    "sevenClausesComplete": false,
+    "twoCasePhasesClosed": false,
+    "fixtureCleanupOk": null,
+    "fixtureCleanupPrecise": null,
+    "fixtureFullRowCas": null,
+    "backupContentCas": null,
+    "authLedgerKnown": false,
+    "authPhasesClosed": false,
+    "operatorHealthy": false,
+    "auditWindowStarted": null,
+    "ownChangePending": null,
+    "humanReadinessClaim": null,
+    "samePasswordRowUnchanged": false,
+    "renameSnapshotsImmutable": false,
+    "wrongLogin401": false,
+    "ownChange200": false,
+    "deniedReset403": false,
+    "csv18FieldParity": false,
+    "threePasswordsAbsent": false,
+    "threeFixedMarkersAbsent": false,
+    "secretScanPendingCleared": false,
+    "credentialSlotCommittedBySource": false,
+    "fiveAuthRowsProtectedBySource": false,
+    "zeroOwnedScopesBySource": false,
+    "displayRestoreBySource": false,
+    "normalUiLoginAttempts": null,
+    "normalUiLoginCompletions": null,
+    "localFormAttempts": null,
+    "localFormCompletions": null,
+    "normalLogoutAttempts": null,
+    "normalLogoutCompletions": null,
+    "bootstrapAttempts": null,
+    "bootstrapCompletions": null,
+    "operatorLoginSubmissions": null,
+    "operatorFormSubmissions": null,
+    "apiPasswordSubmissions": null,
+    "activeActions": null,
+    "pendingActions": null,
+    "uncertainActions": null,
+    "businessAttempts": null,
+    "businessCompletions": null,
+    "passwordCount": null,
+    "checkedAuditRows": null,
+    "caseCount": null,
+    "clauseCount": null,
+    "phaseCount": null,
+    "nativeClosed": false,
+    "nativeContainerCount": null,
+    "nativeVolumeCount": null,
+    "nativeNetworkRemoved": false,
+    "privateInputsRemovedBySource": false,
+    "originalScriptPass": null,
+    "fullPass": null,
+    "originalCoverageComplete": null,
+    "unknown": true
+  },
+  "failureCode": null,
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/EXECUTION-SPEC.json",
+    "sha256": "75e1f2be6ab8de300342b420b58948a49ecf666b3d6c0a53dc64b08f11a877b8",
+    "bytes": 1328
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "6f7c3462bce826a7aae5cd24a9f7c7450e2942fd4f5bf699099de31e4c385614",
+    "bytes": 10571
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/SOURCE-FREEZE.json",
+    "sha256": "53c20e047b83a1a34a905cb1227de11b1e166ea7ab7a0b78ff5ffce0b0a1dfdb",
+    "bytes": 363886
+  },
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-PROPOSAL.json",
+    "sha256": "0f1ae387ea9e0589b71504e51bba70fddc339d75d07aa728b1abbf470b213e46",
+    "bytes": 2215
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-APPROVAL.json",
+    "sha256": "9377ef9a60f210333b714c80b5b996e8ffe0d1462bd7eb87c18aab1ccd9db77d",
+    "bytes": 2259
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-READY.json",
+    "sha256": "ab348b9878ef9c0b26aefd1cf43590daf0a5357a727b24a41e9c0433feb13bdf",
+    "bytes": 823
+  }
+}

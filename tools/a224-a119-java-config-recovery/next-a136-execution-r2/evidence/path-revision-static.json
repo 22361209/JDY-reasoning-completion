@@ -1,0 +1,23 @@
+{
+  "kind": "A136_WRAPPER_R2_PATH_REVISION_STATIC_FIRST",
+  "passed": true,
+  "checks": [
+    "bootstrap reverse replacement equals old source",
+    "launch reverse replacement equals old source",
+    "port-test reverse replacement equals old source",
+    "two unchanged focused test sources equal old bytes",
+    "contract unchanged except exact closurePlanPin",
+    "launch AST parses without execution",
+    "bootstrap import and PACKAGE both v4",
+    "53 closure source pins actual rehashed",
+    "old W7 pins preserved"
+  ],
+  "elapsedSeconds": 0.011524584,
+  "testsRun": 0,
+  "oldFocusedRuns": 0,
+  "actualRuns": 0,
+  "privateReads": 0,
+  "nativeCommands": 0,
+  "databaseCommands": 0,
+  "browserStarts": 0
+}

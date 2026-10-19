@@ -1,0 +1,96 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "status": "FAILED_ASSEMBLY_UNRETURNED_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "a224AcceptedItems": 8,
+  "a224PendingItems": 6,
+  "totalActualBusinessInvocations": 31,
+  "stageActualInvocations": 1,
+  "actualSeconds": 55.664087,
+  "firstPreAttemptRefusal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/evidence/OUTER-FIRST-REFUSAL.json",
+    "sha256": "fe6e34c4998fc6a4e879ab0145edba4ceefaa01e9e1d22c16eeea017fe94eadb",
+    "bytes": 2350
+  },
+  "minimumAdmissionRetest": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/READONLY-ADMISSION-RETEST.json",
+    "sha256": "04d3221e27d0fffd91401135d0e23a06cb58e3bd23d0a3646d788c5d6e698de0",
+    "bytes": 1587
+  },
+  "interpretation": "The fixed frontend metadata admission passed before the single actual native call. The actual assembly threw before returning a body; default false/null projections do not establish that business cases or logins never ran. No business/restore/cleanup pass inferred.",
+  "actualNormalUiLogins": null,
+  "actualSensitiveForms": null,
+  "actualActorCount": null,
+  "currentNineCaseReceiptsReturned": false,
+  "originalSevenClauseReceiptsReturned": false,
+  "retainedContainers": 2,
+  "retainedVolumes": 2,
+  "retainedNetworks": 1,
+  "retainedPrivateInputs": 6,
+  "retainedNativeIdentities": {
+    "containers": [
+      "2e4128f21a821774f91570b0ffe48cfc11d4d454593bce032a19cf40b15e47cb a224-a136-5c10dd82f694406fb17277e012047778-redis running",
+      "618f5f6cc25e9564635c4846969e4462ebcfca3c30b09213a2665d8100e10e29 a224-a136-5c10dd82f694406fb17277e012047778-pg running"
+    ],
+    "volumes": [
+      "a224-a136-5c10dd82f694406fb17277e012047778-pg",
+      "a224-a136-5c10dd82f694406fb17277e012047778-redis"
+    ],
+    "networks": [
+      "73534f146ca74f44725d8f4387d38100b1a3975d353b19a895d1f9015f531be3 a224-a136-5c10dd82f694406fb17277e012047778-network"
+    ]
+  },
+  "nativeCounts": {
+    "containers": 26,
+    "volumes": 27,
+    "networks": 14
+  },
+  "ownerFileBytes": 499585,
+  "ownerWithinOriginal1MiB": true,
+  "ownerWithinCompleteProjection": true,
+  "original6343Preserved": true,
+  "frozen1287Preserved": true,
+  "preexisting24C25V13NPreserved": true,
+  "processGroupAndDescriptorsClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "frontendAndBackendListenersClosed": true,
+  "databaseAndRedisRetained": true,
+  "journalInventory": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-FILE-INVENTORY.json",
+    "sha256": "08c4083226bc49c9a35e005746229c5af97a7c556835aea7cab79edb437e6161",
+    "bytes": 14948
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/ACTUAL-REVIEW.json",
+    "sha256": "beda9548c5cf8644506a66733dd411896360cc390dc6fead291adff1039f1551",
+    "bytes": 6384
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-RESULT.json",
+    "sha256": "3211891fafca461ac371292f7e6349ece68cd559615f6d07e5c49ab4d9bca7d7",
+    "bytes": 3932
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-OUTER-RESULT.json",
+    "sha256": "e264b6b81cac01f97324788c5b4f0ece53773482a58deb6548986785ef292e5f",
+    "bytes": 6582
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/POSTFLIGHT.json",
+    "sha256": "417646f0c38c1aaad46ad25d7a54744c7520ddf8cd41aa09e077db205d7e0f36",
+    "bytes": 9376
+  },
+  "fullRuns": 0,
+  "builds": 0,
+  "pushes": 0,
+  "merges": 0,
+  "deployments": 0,
+  "next": "Bounded file-only journal stage projection continues independently; next main real item A142 v5/Wr4 after fresh formal admission. No immediate original9+7 rerun."
+}

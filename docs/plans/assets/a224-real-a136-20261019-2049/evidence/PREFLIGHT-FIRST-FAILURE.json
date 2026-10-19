@@ -1,0 +1,10 @@
+{
+  "task": "A136",
+  "operation": "readonly-baseline",
+  "error": "AttributeError str has no read_text",
+  "location": "proposal path passed to Path-only public read helper",
+  "phase": "before original/native operations",
+  "nativeOperations": 0,
+  "actualRuns": 0,
+  "sourceBefore": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/evidence/protection-before-path-fix.py"
+}

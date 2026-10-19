@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "ordinal": 112,
+  "kind": "WRAPPER_R2_V4_PATH_ONLY_INDEPENDENT_SOURCE_REVIEW",
+  "reviewedAt": "2026-10-19T12:36:27.798167+00:00",
+  "sourceAccepted": true,
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "formalProposalReady": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "authorship": "Reviewer did not author Wr2. The decoder delta was authored by this reviewer and independently accepted by the separately pinned v4 review; this record reviews only Wr2 path/closure integration and preserved wrapper behavior.",
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/DELIVERY.json",
+    "sha256": "94dd9098957ce01a7a1536572112f8b46e64458f9c78feee7c981a2deaadd62d",
+    "bytes": 8014
+  },
+  "sourcePinsRehashedExact": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/bootstrap.mjs",
+      "sha256": "9893ea9c3b819e5abe78a357122a07c02fc9aa73d67db2cd5b3d3be2ed495e45",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/launch.py",
+      "sha256": "959b6780cb1f0bf51006a25d5996e1f84d6ebcb7afbfce6ddc341b7ea761d0f6",
+      "bytes": 18078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/contract.json",
+      "sha256": "b7acc1a3c386a41bdfa6ba204cbe64438ab6f2f2daa3cfddede92a64140382b0",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/candidate-source-closure.json",
+      "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+      "bytes": 17692
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/tests/ports-focused.mjs",
+      "sha256": "f2216751d04b2dfcdccb53ddfb642cedf33106acfaf80cf2ef406b00508237b2",
+      "bytes": 764
+    }
+  ],
+  "closurePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/candidate-source-closure.json",
+    "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+    "bytes": 17692
+  },
+  "v4IndependentReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-integration-v4-INDEPENDENT-REVIEW.json",
+    "sha256": "030715a839c2867e31c9558ab22581e6c5bf5b912237e96f83453a5e9ff401db",
+    "bytes": 22219
+  },
+  "v4DeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-integration-v4-DELIVERY.json",
+    "sha256": "200a6504ec6b3f628b516677fc184f5cb29ae722b1533e981d80b02c2d292e65",
+    "bytes": 26295
+  },
+  "pathStaticReceiptPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r2/evidence/path-revision-static.json",
+    "sha256": "3fe48c6ba7b471fc1e82862f17a0faa8c5baaae5fbd6952242a446b62b494821",
+    "bytes": 714
+  },
+  "oldWrapperDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/DELIVERY.json",
+    "sha256": "d951e416020891852d0b4f68787d6e764c28f73d61329c4b30c6c39f1ca9b750",
+    "bytes": 12603
+  },
+  "priorV3ReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-WRAPPER-INDEPENDENT-REVIEW.json",
+    "sha256": "35e2d5c4cb7a8ba55066a7116424ac378482b3228dd9a0dceff130579fb5c1ac",
+    "bytes": 18333
+  },
+  "exactDelta": {
+    "bootstrap.mjs": {
+      "integrationV3ToV4Replacements": 2,
+      "reverseReplacementEqualsOldBytes": true
+    },
+    "launch.py": {
+      "packageIntegrationV3ToV4Replacements": 1,
+      "reverseReplacementEqualsOldBytes": true,
+      "all17FunctionsAstIdentical": true
+    },
+    "tests/ports-focused.mjs": {
+      "importIntegrationV3ToV4Replacements": 1,
+      "reverseReplacementEqualsOldBytes": true,
+      "executed": false
+    },
+    "tests/focused.mjs": "byte-identical preserved, not executed",
+    "tests/focused.py": "byte-identical preserved, not executed",
+    "contract.json": "Identical parsed object except exact closurePlanPin path/digest/bytes; all passTrue/passFalse/passCounts/countLimits, cases, clauses and semantic limits unchanged.",
+    "candidate-source-closure.json": "53 canonical v4 paths and exact digests/bytes, equal to the independently reviewed v4 stage set. Old v2 and v3 closure pins remain historical links; no self-referential hash.",
+    "sourceStageCount": 53,
+    "allV4StagePinsRehashedExact": true,
+    "oldWrapperSevenPinsRehashedExact": true,
+    "otherSourceOrPolicyChangeFound": false
+  },
+  "preservedFiniteContract": {
+    "task": "A136",
+    "ordinal": 112,
+    "caseCount": 9,
+    "technicalClauseCount": 7,
+    "caseMapSha256": "ee2f17706609a86d7632f4df23420d6fe08462d2700b9b52e2c1e17e00ef23eb",
+    "sourceModules": 53,
+    "normalUiLogins": 10,
+    "trustedLocalForms": 4,
+    "normalLogoutEndpointCalls": 9,
+    "bootstrapWrites": 3,
+    "apiPasswordSubmissions": 0,
+    "browserLaunches": 3,
+    "browserPeak": 1,
+    "contexts": 11,
+    "contextPeak": 4,
+    "fixedPorts": {
+      "pg": 54436,
+      "redis": 63436,
+      "backend": 18436,
+      "frontend": 15436
+    },
+    "fiveAuthCasAndZeroOwnedSessionScopeBySource": true,
+    "credentialSlotCommittedBySource": true,
+    "knownPasswordScanValues": 3,
+    "fixedMarkers": 3,
+    "minimumScannedAuditRows": 9,
+    "backupContentAndFullRowCasDisplayRestore": "original successful source path and fixture receipts required, no invented private runtime report fields",
+    "successStatus": "CURRENT_NINE_PLUS_SEVEN_PASSED",
+    "originalFalseStatuses": [
+      "originalScriptPass",
+      "fullPass",
+      "originalCoverageComplete"
+    ],
+    "rootAcceptanceReceiptRequired": true,
+    "wholeOrdinalAccepted": false,
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "sourceBoundPredicatesCannotOverrideFailedBody": true
+  },
+  "failedResultChecks": {
+    "a142ActorsRemainingZeroAsFailureMaximum": false,
+    "a142SuccessPngRequiredAfterBodyEntered": false,
+    "failureAcceptsUnavailableLateFieldsAsNullOrFalse": true,
+    "failureUnknownRequiredTrue": true,
+    "successExactPassCountsStillRequired": true,
+    "caseAndClauseIdsFixedWithFailureBooleans": true,
+    "noExtraSuccessfulCoverageFromMissingArtifacts": true,
+    "rawRowsAuditIdsPasswordsCookieTokensAndExceptionsNotPubliclyProjected": true,
+    "originalExecutionThrowsLate": "Wr2 retains the reviewed conservative behavior: if the original entry throws before returning raw, fixed FAILED_RETAIN/unknown has no fabricated partial success. No extra post-stage artifact gate was introduced."
+  },
+  "lifecycleAndAdmission": {
+    "all17LauncherFunctionsUnchangedFromOldReviewedWrapper": true,
+    "fullSpecFreezeProposalApprovalReadyHashBeforeDispatchAndAfterExit": true,
+    "oneExclusiveAttemptPlusOriginalOneClaim": true,
+    "exactOriginalAssemblyEntryViaV4Import": true,
+    "authFlags": "Codex normal UI and sensitive local form approval remain explicit; CODEX_READY/directUserAuthorization and original fresh120000ms check are retained. No human READY impersonation or API password login.",
+    "privateStreams": "0600 O_EXCL NOFOLLOW, independent flush/fsync/close",
+    "childClosure": "Pinned original resume identity and stop routines, acquired direct child on identity failure, empty process group and closed output FDs required",
+    "fixedFiniteFailureCodesAndRetain": true,
+    "noRetry": true,
+    "noHomeOverrideOrInheritedInjectionEnv": true,
+    "backends": "Original bootstrap, actor-write, restart-read phases remain serial under the same fixed port and exact native identity; no new backend/start allowance.",
+    "noAdditionalBusinessOrRestorationCriterion": true
+  },
+  "priorP2Status": {
+    "oldV3ReviewRemainsBlockedAndUnmodified": true,
+    "reviewedV4ClosureFixHasSeparateIndependentAcceptance": true,
+    "independentV4OpenP1": 0,
+    "independentV4OpenP2": 0,
+    "independentV4ActualRunApproved": false,
+    "noHistoricalActualCauseClaimed": true,
+    "noOriginalCasOrTextNormalizationRelaxation": true
+  },
+  "formalInputsPending": {
+    "v4RuntimeManifestExistsAtReview": false,
+    "v4ExternalInputsExistsAtReview": false,
+    "newFormalProposalSpecFreezeApprovalReadyNotReviewed": true,
+    "futureOwnerCompleteProjectionStillRequired": true,
+    "freshNativeArtifactBrowserAndPortsStillRequired": true
+  },
+  "rootRequiredNext": [
+    "Create root-owned v4 RUNTIME-PINS for exact53 stage paths and EXTERNAL-INPUTS for exact833 runtime/375 accepted frontend/JAR plus7 aliases and original accepted provenance. Current Wr2 correctly refuses dispatch until metadata is present and formally bound.",
+    "Freeze the formal run-specific task/proposal/spec/source/approval with all executing wrapper and native dependencies, v4 source/test/first evidence/independent review provenance, and current public inputs; retain old W/v3 histories.",
+    "Before credentials/native entry, verify the complete prospective owner payload for all original plan.inputPins including original duplicates/order and copied source/frontend/JAR/control/config records, with exact JSON+LF <=1048576 UTF-8 bytes and Java UTF-16 units. No input omission, field deletion or guard limit relaxation is accepted here.",
+    "Fresh current global native baseline and original6343 source protection, exact artifacts/browser/daemon/image/PG bindings, and all four fixed ports must be proven in the new formal stage.",
+    "Independent final run-specific preflight must bind exact spec/freeze and zero open findings; root emits fresh CODEX_READY after that review. Source acceptance is not actual run authorization."
+  ],
+  "reviewOperations": {
+    "testsRun": 0,
+    "oldSuitesRun": 0,
+    "oldEightFocusedRuns": 0,
+    "newWrapperTestsRun": 0,
+    "actualRuns": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "httpRequests": 0,
+    "browserStarts": 0,
+    "privateContentsRead": false,
+    "candidateSourceChanges": 0,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-WR2-INDEPENDENT-REVIEW.json"
+  },
+  "conclusion": "Wr2 is accepted as the exact thin path-and-closure integration of independently reviewed v4. No new business standard, failed-result bound or lifecycle change was introduced. Formal metadata and actual-stage admission remain pending.",
+  "stoppedWriting": true
+}

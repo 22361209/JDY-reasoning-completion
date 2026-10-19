@@ -1,0 +1,48 @@
+{
+  "task": "A136_EXECUTION_SOURCE_PREPARATION",
+  "kind": "node_NEW_FOCUSED_FIRST",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/bootstrap.mjs",
+      "sha256": "19f9a0506640c5317ef15353d9d7786038c372d71992d5fa6c8d101e752c17fc",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/launch.py",
+      "sha256": "57bb9a03ce84729441299cfb37ccd2d13984b043d5947520c92e05f5d0e1a636",
+      "bytes": 18078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/contract.json",
+      "sha256": "143e8fa04f1337fedaa7d33ec901e8d91c30f78449a7b374df425928aacd1474",
+      "bytes": 5252
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/candidate-source-closure.json",
+      "sha256": "0a985442ef1adeb8f655ce3a1ba99fc752d17c5b9199dd6644208d55a7f5e84b",
+      "bytes": 17358
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    }
+  ],
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--test",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.13980004214681685,
+  "stdout": "\u2714 A136 finite projection accepts its actual9+7 shape while preserving original false statuses (2.149458ms)\n\u2714 A136 finite projection retains on authentication scan CAS or original coverage drift (1.544875ms)\n\u2714 A136 malformed legacy result is fixed finite failure without raw exceptions (0.19425ms)\n\u2714 A136 public closure rejects incomplete manifest and independently closes metadata handles (5.605125ms)\n\u2139 tests 4\n\u2139 suites 0\n\u2139 pass 4\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 93.907042\n",
+  "stderr": "",
+  "oldSuitesRun": 0,
+  "realChildDispatches": 0,
+  "browserDatabaseNativePrivateActions": 0
+}

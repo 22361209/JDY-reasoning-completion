@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "ordinal": 112,
+  "closurePlanPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/candidate-source-closure.json",
+    "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+    "bytes": 17692
+  },
+  "sourceModuleCount": 53,
+  "caseMapId": "A136-NEW-CURRENT-ACTOR-RESTART-01",
+  "caseMapSha256": "ee2f17706609a86d7632f4df23420d6fe08462d2700b9b52e2c1e17e00ef23eb",
+  "cases": [
+    {
+      "id": "A136-CURRENT-USER-AUDIT-REVERSE",
+      "phaseId": "actor-write"
+    },
+    {
+      "id": "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+      "phaseId": "actor-write"
+    },
+    {
+      "id": "A136-CURRENT-WRITE-DENIED-ONCE",
+      "phaseId": "actor-write"
+    },
+    {
+      "id": "A136-CURRENT-SYSTEM-RETRY",
+      "phaseId": "actor-write"
+    },
+    {
+      "id": "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+      "phaseId": "restart-read"
+    },
+    {
+      "id": "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+      "phaseId": "restart-read"
+    },
+    {
+      "id": "A136-CURRENT-DETAIL-SCOPE-404",
+      "phaseId": "restart-read"
+    },
+    {
+      "id": "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+      "phaseId": "restart-read"
+    },
+    {
+      "id": "A136-CURRENT-NO-SECRET-MARKERS",
+      "phaseId": "restart-read"
+    }
+  ],
+  "clauses": [
+    "wrong-login-api-401-anonymous-log",
+    "same-password-400-private-row-unchanged-and-failed-log",
+    "login-rename-two-user-snapshots",
+    "own-change-200-user-log-and-no-password-leak",
+    "denied-reset-403-exact-security-log",
+    "known-three-password-scan",
+    "anonymous-list-csv-and-operator-labels"
+  ],
+  "passTrue": [
+    "executionReturned",
+    "sourceClosureVerified",
+    "caseMapBound",
+    "nineCasesPassed",
+    "sevenClausesComplete",
+    "twoCasePhasesClosed",
+    "fixtureCleanupOk",
+    "fixtureCleanupPrecise",
+    "fixtureFullRowCas",
+    "backupContentCas",
+    "authLedgerKnown",
+    "authPhasesClosed",
+    "operatorHealthy",
+    "auditWindowStarted",
+    "samePasswordRowUnchanged",
+    "renameSnapshotsImmutable",
+    "wrongLogin401",
+    "ownChange200",
+    "deniedReset403",
+    "csv18FieldParity",
+    "threePasswordsAbsent",
+    "threeFixedMarkersAbsent",
+    "secretScanPendingCleared",
+    "credentialSlotCommittedBySource",
+    "fiveAuthRowsProtectedBySource",
+    "zeroOwnedScopesBySource",
+    "displayRestoreBySource",
+    "nativeClosed",
+    "nativeNetworkRemoved",
+    "privateInputsRemovedBySource"
+  ],
+  "passFalse": [
+    "unknown",
+    "originalScriptPass",
+    "fullPass",
+    "originalCoverageComplete",
+    "ownChangePending",
+    "humanReadinessClaim"
+  ],
+  "passCounts": {
+    "sourceModuleCount": 53,
+    "caseCount": 9,
+    "clauseCount": 7,
+    "phaseCount": 2,
+    "normalUiLoginAttempts": 10,
+    "normalUiLoginCompletions": 10,
+    "localFormAttempts": 4,
+    "localFormCompletions": 4,
+    "normalLogoutAttempts": 9,
+    "normalLogoutCompletions": 9,
+    "bootstrapAttempts": 3,
+    "bootstrapCompletions": 3,
+    "operatorLoginSubmissions": 10,
+    "operatorFormSubmissions": 4,
+    "apiPasswordSubmissions": 0,
+    "activeActions": 0,
+    "pendingActions": 0,
+    "uncertainActions": 0,
+    "passwordCount": 3,
+    "nativeContainerCount": 2,
+    "nativeVolumeCount": 2
+  },
+  "countLimits": {
+    "businessAttempts": 100000,
+    "businessCompletions": 100000,
+    "checkedAuditRows": 100000
+  },
+  "errorCodes": [
+    "A136_EXECUTION_FAILED_RETAIN",
+    "A136_SOURCE_CLOSURE_FAILED_RETAIN",
+    "A136_AUTH_BOUNDARY_UNKNOWN",
+    "A136_ACTION_UNKNOWN",
+    "A136_SQL_OUTCOME_UNKNOWN",
+    "ASSEMBLY_EXECUTION_FAILED",
+    "ASSEMBLY_PRE_NATIVE_PRIVATE_CLEANUP_FAILED_OR_RETAINED"
+  ],
+  "semanticLimits": [
+    "The raw original body retains originalScriptPass/fullPass/originalCoverageComplete false. This wrapper can prove only current9+originaltechnical7; root ordinal acceptance remains separate.",
+    "Source-derived named predicates rely on exact frozen53 modules and successful original fixture cleanup: 5 final auth rows protected under table locks,0scope rows,SQLgeneration proof then atomic private credential slot,display CAS restore. Do not invent runtime fields or LOGOUT audit rows.",
+    "Original scanner result is three booleans for known values and three fixed-marker booleans after normal logout/drain; never export known values,raw rows or audit IDs.",
+    "Original executeAssemblyFuture returns successful body only after native cleanup and cleanupAssemblyPrivate complete. No wrapper reads private configs,credentials orjournal; child raw stdout/stderr stay0600.",
+    "Root preflight must repeat literal public owner serialization <=1048576B includingLF and complete unique pin closure as the existing backend enforces; no private owner read or guard relaxation in this wrapper."
+  ],
+  "processSeconds": "Root-signed exact60..7200,one bounded process,not task wallclock budget.",
+  "previousV2ClosurePlanPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-readiness/closure-plan.json",
+    "sha256": "3a076edf4a757ecaa897c120293fd4b653ec68ed87001510e6abae78e9df0267",
+    "bytes": 23027
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "task": "A136",
+  "status": "V4_PUBLIC_METADATA_PREPARED_NOT_AUTHORIZED",
+  "packet": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4",
+  "sourceStageFiles": 53,
+  "stageSameV3": 52,
+  "stageChanged": [
+    "stage/scripts/local-runtime.mjs"
+  ],
+  "runtimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/RUNTIME-PINS.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/RUNTIME-PINS.json",
+    "sha256": "c8bd2849a2eee8eb75ba95b3a8fa6db3a9c849c103e5326e9c0d4b6147846796"
+  },
+  "externalInputsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/EXTERNAL-INPUTS.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/EXTERNAL-INPUTS.json",
+    "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5"
+  },
+  "externalBytesExactlyPriorVerifiedV3": true,
+  "priorClosurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A136-PUBLIC-CLOSURE-PREPARATION.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A136-PUBLIC-CLOSURE-PREPARATION.json",
+    "sha256": "58e9be0a2f96d75f9e2c0f154524d46a5c56c5fe645ee1b6b5c0ed69c9c0c15c"
+  },
+  "independentDecodeReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-integration-v4-INDEPENDENT-REVIEW.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-integration-v4-INDEPENDENT-REVIEW.json",
+    "sha256": "030715a839c2867e31c9558ab22581e6c5bf5b912237e96f83453a5e9ff401db"
+  },
+  "independentWrapperReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-WR2-INDEPENDENT-REVIEW.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-WR2-INDEPENDENT-REVIEW.json",
+    "sha256": "ed45278fbc11d127d21d8fe9b2af17dea6f8b9c7b128574abc398b6b195fbb2a"
+  },
+  "runtimeFiles": 833,
+  "frontendFiles": 375,
+  "aliases": 7,
+  "credentialsGenerated": 0,
+  "nativeOperations": 0,
+  "actualRuns": 0,
+  "fullFinalOwnerAndFreshNativeAdmissionStillRequired": true
+}

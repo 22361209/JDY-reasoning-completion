@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "kind": "A136_TARGETED_FINITE",
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "error": "A136_EXECUTION_FAILED_RETAIN",
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false,
+  "rootAcceptanceReceiptRequired": true,
+  "originalWholeAccepted": false,
+  "cases": [
+    {
+      "id": "A136-CURRENT-USER-AUDIT-REVERSE",
+      "phaseId": "actor-write",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+      "phaseId": "actor-write",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-WRITE-DENIED-ONCE",
+      "phaseId": "actor-write",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-SYSTEM-RETRY",
+      "phaseId": "actor-write",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+      "phaseId": "restart-read",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+      "phaseId": "restart-read",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-DETAIL-SCOPE-404",
+      "phaseId": "restart-read",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+      "phaseId": "restart-read",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-NO-SECRET-MARKERS",
+      "phaseId": "restart-read",
+      "passed": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "wrong-login-api-401-anonymous-log",
+      "observed": false
+    },
+    {
+      "id": "same-password-400-private-row-unchanged-and-failed-log",
+      "observed": false
+    },
+    {
+      "id": "login-rename-two-user-snapshots",
+      "observed": false
+    },
+    {
+      "id": "own-change-200-user-log-and-no-password-leak",
+      "observed": false
+    },
+    {
+      "id": "denied-reset-403-exact-security-log",
+      "observed": false
+    },
+    {
+      "id": "known-three-password-scan",
+      "observed": false
+    },
+    {
+      "id": "anonymous-list-csv-and-operator-labels",
+      "observed": false
+    }
+  ],
+  "executionReturned": false,
+  "sourceClosureVerified": true,
+  "sourceModuleCount": 53,
+  "caseMapBound": false,
+  "nineCasesPassed": false,
+  "sevenClausesComplete": false,
+  "twoCasePhasesClosed": false,
+  "fixtureCleanupOk": null,
+  "fixtureCleanupPrecise": null,
+  "fixtureFullRowCas": null,
+  "backupContentCas": null,
+  "authLedgerKnown": false,
+  "authPhasesClosed": false,
+  "operatorHealthy": false,
+  "auditWindowStarted": null,
+  "ownChangePending": null,
+  "humanReadinessClaim": null,
+  "samePasswordRowUnchanged": false,
+  "renameSnapshotsImmutable": false,
+  "wrongLogin401": false,
+  "ownChange200": false,
+  "deniedReset403": false,
+  "csv18FieldParity": false,
+  "threePasswordsAbsent": false,
+  "threeFixedMarkersAbsent": false,
+  "secretScanPendingCleared": false,
+  "credentialSlotCommittedBySource": false,
+  "fiveAuthRowsProtectedBySource": false,
+  "zeroOwnedScopesBySource": false,
+  "displayRestoreBySource": false,
+  "normalUiLoginAttempts": null,
+  "normalUiLoginCompletions": null,
+  "localFormAttempts": null,
+  "localFormCompletions": null,
+  "normalLogoutAttempts": null,
+  "normalLogoutCompletions": null,
+  "bootstrapAttempts": null,
+  "bootstrapCompletions": null,
+  "operatorLoginSubmissions": null,
+  "operatorFormSubmissions": null,
+  "apiPasswordSubmissions": null,
+  "activeActions": null,
+  "pendingActions": null,
+  "uncertainActions": null,
+  "businessAttempts": null,
+  "businessCompletions": null,
+  "passwordCount": null,
+  "checkedAuditRows": null,
+  "caseCount": null,
+  "clauseCount": null,
+  "phaseCount": null,
+  "nativeClosed": false,
+  "nativeContainerCount": null,
+  "nativeVolumeCount": null,
+  "nativeNetworkRemoved": false,
+  "privateInputsRemovedBySource": false,
+  "originalScriptPass": null,
+  "fullPass": null,
+  "originalCoverageComplete": null,
+  "unknown": true
+}

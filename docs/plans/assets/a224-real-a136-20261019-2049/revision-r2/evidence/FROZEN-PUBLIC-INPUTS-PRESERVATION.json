@@ -1,0 +1,53 @@
+{
+  "task": "A136",
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "files": [
+    {
+      "originalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/09-交接清单.md",
+        "sha256": "f13719681c4e4204b369ffa1d99c7cf78c02a86b863f7d63bc6e5324cedeea95",
+        "bytes": 155107
+      },
+      "referencingFreezes": [
+        "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/SOURCE-FREEZE.json",
+        "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/SOURCE-FREEZE.json"
+      ]
+    },
+    {
+      "originalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/12-当前批次验收清单.md",
+        "sha256": "be53f19daea29edb62480970ea200b49498aba0fb00bb02e7b5008dd55f45c26",
+        "bytes": 7677
+      },
+      "referencingFreezes": [
+        "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/SOURCE-FREEZE.json",
+        "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/SOURCE-FREEZE.json"
+      ]
+    },
+    {
+      "originalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/CURRENT-14-STATUS.json",
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/r1-/CURRENT-14-STATUS.json",
+        "sha256": "e102ef0e233cc5dbbe2ee7047633d86ca58eb5d84adf0578b94ca0f012a23d6e",
+        "bytes": 48857
+      },
+      "referencingFreezes": [
+        "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/SOURCE-FREEZE.json"
+      ]
+    },
+    {
+      "originalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/CURRENT-14-STATUS.json",
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/r2-/CURRENT-14-STATUS.json",
+        "sha256": "e74141e10978a8d038e0875fe23f6c42ffcd9bb95ca3b4eb390c2d788bc14e23",
+        "bytes": 48900
+      },
+      "referencingFreezes": [
+        "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/SOURCE-FREEZE.json"
+      ]
+    }
+  ],
+  "historicalUnknownsPreserved": true
+}

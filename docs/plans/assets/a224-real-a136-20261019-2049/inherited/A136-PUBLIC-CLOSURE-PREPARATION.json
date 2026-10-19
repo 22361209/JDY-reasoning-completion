@@ -1,0 +1,44 @@
+{
+  "task": "A136",
+  "status": "PUBLIC_INPUTS_PREPARED_NOT_AUTHORIZED",
+  "observedAt": "2026-10-19T12:13:15.214939+00:00",
+  "packet": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3",
+  "runtimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/RUNTIME-PINS.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/RUNTIME-PINS.json",
+    "sha256": "53aba0986c1083f5f71065bbc345daf34f74dde4b08a3b847bb066abf35f0944"
+  },
+  "externalInputsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/EXTERNAL-INPUTS.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/EXTERNAL-INPUTS.json",
+    "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5"
+  },
+  "sourceStageFiles": 53,
+  "stageSame": 52,
+  "stageChanged": [
+    "stage/scripts/future-initializer.mjs"
+  ],
+  "currentBrowserPins": 505,
+  "otherRuntimePins": 328,
+  "runtimeFilesVerified": 833,
+  "runtimeAliasCount": 7,
+  "acceptedFrontendFiles": 375,
+  "acceptedProductionFiles": 447,
+  "sanitizedMigrations": 128,
+  "sourceDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/PORT-REVISION-DELIVERY.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/PORT-REVISION-DELIVERY.json",
+    "sha256": "81a3d785517d9fdd3cee834f28d06ae5e6b6ec78f9dee5e8a7b53b04e33ed6de"
+  },
+  "portPreparationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A136-PORT-PREPARATION.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A136-PORT-PREPARATION.json",
+    "sha256": "1e2242acb249b15ccab89621c62a439606bb12d42d62f58fd64419248fe4a864"
+  },
+  "nativeOperations": 0,
+  "privateContentReads": 0,
+  "credentialsGenerated": 0,
+  "actualA136Runs": 0,
+  "proposalGenerated": false,
+  "freshNativeAndFinalOwnerProjectionStillRequired": true
+}

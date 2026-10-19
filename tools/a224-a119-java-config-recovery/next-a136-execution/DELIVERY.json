@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "ordinal": 112,
+  "kind": "SOURCE_ONLY_EXECUTION_WRAPPER_DELIVERY",
+  "status": "DELIVERED_STOPPED_NOT_ACTIVATED",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/bootstrap.mjs",
+      "sha256": "19f9a0506640c5317ef15353d9d7786038c372d71992d5fa6c8d101e752c17fc",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/launch.py",
+      "sha256": "57bb9a03ce84729441299cfb37ccd2d13984b043d5947520c92e05f5d0e1a636",
+      "bytes": 18078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/contract.json",
+      "sha256": "143e8fa04f1337fedaa7d33ec901e8d91c30f78449a7b374df425928aacd1474",
+      "bytes": 5252
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/candidate-source-closure.json",
+      "sha256": "0a985442ef1adeb8f655ce3a1ba99fc752d17c5b9199dd6644208d55a7f5e84b",
+      "bytes": 17358
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/ports-focused.mjs",
+      "sha256": "5ada654de23dba31facd4c79fb0ff3eddf1ef3b792bea16017a3cd4f8db0ffa1",
+      "bytes": 764
+    }
+  ],
+  "v3StageClosurePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/candidate-source-closure.json",
+    "sha256": "0a985442ef1adeb8f655ce3a1ba99fc752d17c5b9199dd6644208d55a7f5e84b",
+    "bytes": 17358
+  },
+  "v3StageCount": 53,
+  "v3FromV2": {
+    "same": 52,
+    "changed": [
+      "stage/scripts/future-initializer.mjs"
+    ],
+    "newInitializerPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/stage/scripts/future-initializer.mjs",
+      "sha256": "6f09837e6ab10a9fb78760b749c0b8d8e1602ca20cb2530d28f18b30ef345ee8",
+      "bytes": 26919
+    },
+    "ports": {
+      "pg": 54436,
+      "redis": 63436,
+      "backend": 18436,
+      "frontend": 15436
+    },
+    "actualPortInspectionPerformed": false
+  },
+  "oldV2SourcePinsRehashedExact": 62,
+  "oldV2FocusedEvidencePinsRehashedExact": 5,
+  "oldV2DeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a136-integration-DELIVERY.json",
+    "sha256": "78765267dcd0df220ef6bc6f934250732f6aea703d75ede33a39252da8757c63",
+    "bytes": 42297
+  },
+  "sourceDependencies": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution/launch.py",
+      "sha256": "2f764432ce08eae3f250eb79f7ba281789df9736dd9c9c5f2e4bcf985b291bda",
+      "bytes": 18112
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution/bootstrap.mjs",
+      "sha256": "98aa9967a0b33372b25828492dc67f0dc6f15f97e831d154145d426692fd522e",
+      "bytes": 14441
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+      "bytes": 32936
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-readiness/closure-plan.json",
+      "sha256": "3a076edf4a757ecaa897c120293fd4b653ec68ed87001510e6abae78e9df0267",
+      "bytes": 23027
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a136-INDEPENDENT-READINESS-REVIEW.json",
+      "sha256": "7da192f4a6dfdb131b4e3121082bc2421ad72c2eea7a28fbc12ec85c8a7740b9",
+      "bytes": 12485
+    }
+  ],
+  "validationEvidence": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/ports-first.json",
+      "sha256": "46182aceec253aeeea73630f359c35f43aea26453280d1716077fbc73e4c4a3c",
+      "bytes": 1346
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/node-focused-first.json",
+      "sha256": "c531a9faa3af2d76a399bb307ac23589d795ff85086fff0c58bf81a45cb27efd",
+      "bytes": 2689
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/python-focused-first.json",
+      "sha256": "f499e0f8b366ca0fb5a93dc748a51940cde98eeb091ff43a5cba4ef6cf883d16",
+      "bytes": 2739
+    }
+  ],
+  "validation": {
+    "portSeam": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "elapsedSeconds": 0.18937870813533664
+    },
+    "newWrapperNodeFirst": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "elapsedSeconds": 0.13980004214681685
+    },
+    "newWrapperPythonFirst": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "elapsedSeconds": 0.07277945801615715
+    },
+    "totalNewCases": 8,
+    "reruns": 0,
+    "oldFocusedOrOriginalSuitesRun": 0,
+    "actualAdmissionOrNativeChildDispatch": 0,
+    "browserDatabaseNativePrivateActions": 0
+  },
+  "scope": {
+    "bootstrapEntry": "executeAssemblyFuture from integration-v3/stage/scripts/assembled-entry.mjs",
+    "legacyBusinessBodiesModified": false,
+    "originalNineAndSevenSourcesUnchanged": true,
+    "doesNotRebuildBusinessEntry": true,
+    "originalRawLegacyResultsRemainPrivate": true,
+    "doesNotReadRuntimePrivateFiles": true,
+    "rootOwnsFormalMetadata": true
+  },
+  "finiteProjection": {
+    "originalCases": 9,
+    "originalClauses": 7,
+    "normalUiLogins": 10,
+    "trustedLocalPasswordForms": 4,
+    "normalLogoutEndpointCalls": 9,
+    "bootstrapWrites": 3,
+    "apiPasswordSubmissions": 0,
+    "originalScannerPasswordCount": 3,
+    "fixedMarkersCount": 3,
+    "originalMinimumScannedRows": 9,
+    "protectedFinalAuthRowsBySource": 5,
+    "casePhases": [
+      "actor-write",
+      "restart-read"
+    ],
+    "nativePhases": [
+      "bootstrap",
+      "actor-write",
+      "restart-read"
+    ],
+    "originalFalseStatusesPreserved": [
+      "originalScriptPass",
+      "fullPass",
+      "originalCoverageComplete"
+    ],
+    "successStatus": "CURRENT_NINE_PLUS_SEVEN_PASSED",
+    "rootAcceptanceReceiptRequired": true,
+    "originalWholeAccepted": false,
+    "noInventedLogoutAuditRequirement": true,
+    "notExported": [
+      "raw rows",
+      "audit IDs",
+      "user IDs",
+      "session tokens",
+      "credential values",
+      "configuration values",
+      "private paths",
+      "raw errors/messages/stack",
+      "case evidence bodies"
+    ]
+  },
+  "sourceDerivedPredicates": {
+    "credentialSlotCommittedBySource": "Original own-change200 technical receipt + observed SQL generation bump + private0600 fsync/atomic slot code; no ownChangePending; exact frozen53 and successful original final CAS cleanup.",
+    "fiveAuthRowsProtectedBySource": "Original finalAuthAndAuditProof takes five postlogout full sys_user rows and zero scopes; cleanupFixtures passes them to unchanged locked full-row CAS.",
+    "zeroOwnedScopesBySource": "Same successful final-auth/locked-CAS source path, not a new runtime field or additional SQL.",
+    "displayRestoreBySource": "Original cleanupFixtures invokes restoreOwnedDisplaySql after backup/fixture deletion CAS.",
+    "privateInputsRemovedBySource": "executeAssemblyFuture returns a successful body only after body.ok/resourceCleanup.closed and cleanupAssemblyPrivate(initialized.created) complete.",
+    "actorsRemovedBeforeNativeDisposal": "Not claimed. Original5 principals persist until exact owned DB/native disposal."
+  },
+  "lifecycle": {
+    "basis": "Pinned A142 r2 launcher + pinned resume child identity/stop helpers",
+    "singleAttemptClaim": "outputRoot/evidence/A136-ATTEMPT.json O_EXCL plus original claimAssemblyOnce; no old claim adoption",
+    "privateStreams": [
+      "outputRoot/.private-a136-stdout",
+      "outputRoot/.private-a136-stderr"
+    ],
+    "streamMode": "0600,O_EXCL,NOFOLLOW,fsync,independent closes",
+    "childOwnership": "defer signal handlers across Popen assignment; direct acquired child stop even when identity capture fails; fixed result retains failure",
+    "closure": "actual child exit, independently empty process group and closed stream FDs; unknown never success",
+    "dispatch": "full root freeze/spec/review/proposal/approval/ready rehash immediately before Popen; final rehash after child; no automatic retry",
+    "maximumSeconds": "root exact integer60..7200,operational child bound not task wallclock deadline"
+  },
+  "futureExactArgv": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/launch.py",
+    "--execute",
+    "<root-selected O136>/A136-EXECUTION-SPEC.json"
+  ],
+  "futureSpecSchema": {
+    "schemaVersion": 1,
+    "status": "AUTHORIZED_SINGLE_ATTEMPT",
+    "task": "A136",
+    "runId": "new32hex",
+    "proposalPin": "exact public proposal pin",
+    "approvalPin": "exact canonical root approval pin",
+    "readyPath": "new root CODEX_READY path",
+    "outputRoot": "new root formal O136,0700 with0700 evidence",
+    "sourceFreezePin": "exact root SOURCE-FREEZE,task/run/packageRoot=/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery",
+    "preflightReviewPath": "root independent actualRunApproved review exact spec/sourceFreeze pin",
+    "maximumSeconds": "integer60..7200"
+  },
+  "formalInputsRequired": [
+    "Root writes v3/RUNTIME-PINS.json exactly53 new stage paths, then literal EXTERNAL-INPUTS.json with acceptedP03JAR/full375frontend/current505browser+328other runtime+aliases. No product or migration catalogs duplicated into owner.",
+    "Root SOURCE-FREEZE includes this wrapper tree, v3stage53, v3 two formal metadata files, pinned resume helper and all external jar/frontend/runtime pins; no private configurations/credentials.",
+    "Root root-signed proposal/approval for originalClauses true, exact10logins/4forms/9logout/3bootstrap/5actors/3browserstarts11contexts, no APIpassword, no inventoryadjustment, no full/retry/formalwrite.",
+    "Root rechecks ports54436/63436/18436/15436 free and complete native/baseline/artifact/executable proof before actual. Serial execution alone does not establish free ports.",
+    "Root repeats exact literal owner serialization with complete unique pins <=1048576B includingLF before credentials; the v2 public projection was504100B, v3 changes same-length paths/ports, but this is not a new actual projection.",
+    "Fresh original2minute CODEX_READY operatorcodex/userProvidedfalse/directUserAuthorizationtrue, canonical approval normalUiPasswordLoginApproved+normalUiSensitivePasswordApproved/passwordSubmissionByTool true; originaladmitAssemblyProposal revalidates canonical proposal/readiness before its original claim.",
+    "Root independent new wrapper/preflight review then exactly one real original item; successful finite9+7/native closure still needs root ordinal decision and original-worktree/global-resource postflight."
+  ],
+  "filesNotGenerated": [
+    "v3/RUNTIME-PINS.json",
+    "v3/EXTERNAL-INPUTS.json",
+    "proposal",
+    "approval",
+    "READY",
+    "formalSOURCE-FREEZE",
+    "credential",
+    "native owner",
+    "runtime journal"
+  ],
+  "actualReady": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "noPrivateRuntimeReadOrOperation": true,
+  "noProductOrSharedDocsConfigChange": true,
+  "stopWriting": true
+}
