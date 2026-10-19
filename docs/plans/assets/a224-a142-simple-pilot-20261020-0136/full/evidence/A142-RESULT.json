@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "kind": "A142_TARGETED_FINITE",
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "f114595b7ce7a7573d85bc975033e3cf",
+  "status": "ORIGINAL_BUSINESS_ACCEPTED",
+  "ok": true,
+  "error": null,
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false,
+  "groups": [
+    {
+      "group": "arLockConcurrency",
+      "passed": true
+    },
+    {
+      "group": "browser",
+      "passed": true
+    },
+    {
+      "group": "cnyUnreceived",
+      "passed": true
+    },
+    {
+      "group": "concurrentReturnAudit",
+      "passed": true
+    },
+    {
+      "group": "draftCasNarrowCopy",
+      "passed": true
+    },
+    {
+      "group": "inventoryAndRefundGuards",
+      "passed": true
+    },
+    {
+      "group": "lifo",
+      "passed": true
+    },
+    {
+      "group": "listsSelectorsOutput",
+      "passed": true
+    },
+    {
+      "group": "operationLogs",
+      "passed": true
+    },
+    {
+      "group": "outputPermissions",
+      "passed": true
+    },
+    {
+      "group": "partiallyReceived",
+      "passed": true
+    },
+    {
+      "group": "permissions",
+      "passed": true
+    },
+    {
+      "group": "redSourceConflict",
+      "passed": true
+    },
+    {
+      "group": "reverseRestoration",
+      "passed": true
+    },
+    {
+      "group": "saveVsSourceConcurrency",
+      "passed": true
+    },
+    {
+      "group": "tenantIsolation",
+      "passed": true
+    },
+    {
+      "group": "usdFullyReceived",
+      "passed": true
+    },
+    {
+      "group": "validationGuards",
+      "passed": true
+    },
+    {
+      "group": "void",
+      "passed": true
+    },
+    {
+      "group": "zeroAmountRollback",
+      "passed": true
+    }
+  ],
+  "publicArtifacts": [
+    {
+      "relative": "scripts/a142-sales-return-regression.mjs",
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/scripts/a142-sales-return-regression.mjs",
+      "sha256": "983274e87bf968f49997ef664c84bccb977140160d526e0d5e4f7904325d4ad1",
+      "bytes": 148708
+    },
+    {
+      "relative": "scripts/helpers/a142-financial-restore.mjs",
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+      "bytes": 7419
+    },
+    {
+      "relative": "scripts/helpers/a142-session-close.mjs",
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/scripts/helpers/a142-session-close.mjs",
+      "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+      "bytes": 3229
+    },
+    {
+      "relative": "scripts/helpers/a142-admin-session-reuse.mjs",
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+      "bytes": 3057
+    },
+    {
+      "relative": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "relative": "scripts/helpers/a142-owned-fixture-binding.mjs",
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/scripts/helpers/a142-owned-fixture-binding.mjs",
+      "sha256": "e9cac8a63860200d443ec3be09f66002f848ac9825bccb41fbdb750b2fa67a7b",
+      "bytes": 3363
+    },
+    {
+      "relative": "verification/a142-sales-return/f114595b7ce7a7573d85bc975033e3cf/screenshots/a142-sales-return-1366x768-f114595b7ce7a7573d85bc975033e3cf.png",
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/verification/a142-sales-return/f114595b7ce7a7573d85bc975033e3cf/screenshots/a142-sales-return-1366x768-f114595b7ce7a7573d85bc975033e3cf.png",
+      "sha256": "52380caea75ba12a8b7af02438083cea10d067ffeb31c624afa970b6d2aa0537",
+      "bytes": 102671
+    },
+    {
+      "relative": "verification/a142-sales-return/f114595b7ce7a7573d85bc975033e3cf/screenshots/a142-sales-return-list-1920x1080-f114595b7ce7a7573d85bc975033e3cf.png",
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/verification/a142-sales-return/f114595b7ce7a7573d85bc975033e3cf/screenshots/a142-sales-return-list-1920x1080-f114595b7ce7a7573d85bc975033e3cf.png",
+      "sha256": "8d0fd4be475cb2db4ec69d1158739edb5242296470415255b74e7bf86b61dadc",
+      "bytes": 109179
+    }
+  ],
+  "started": true,
+  "admitted": true,
+  "bodyEntered": true,
+  "closed": true,
+  "unknown": false,
+  "leafOk": true,
+  "leafFailureEmpty": true,
+  "sourceModulesVerified": true,
+  "screenshotArtifactsVerified": true,
+  "assertionRecordsSuccessful": true,
+  "screenshotsExact": true,
+  "producerEntered": true,
+  "producerVerified": true,
+  "producerUnknown": false,
+  "publicNonemptyBaselineBySource": true,
+  "finalRetainedByDriverReturn": true,
+  "normalSeedLogoutBySource": true,
+  "mainOperatorHealthy": true,
+  "seedOperatorHealthy": true,
+  "actorsCreated": 5,
+  "actorsRemaining": 0,
+  "normalUiLogins": 11,
+  "seedUiLogins": 1,
+  "businessUiLogins": 10,
+  "normalUiVoids": 1,
+  "businessLoginSubmissions": 10,
+  "businessVoidSubmissions": 1,
+  "seedLoginSubmissions": 1,
+  "seedVoidSubmissions": 0,
+  "humanLogins": 0,
+  "apiPasswordSubmissions": 0,
+  "operatorApiPasswordSubmissions": 0,
+  "notExecutedCount": 0,
+  "openingRows": 1,
+  "fixtureAdjustmentRequests": 1,
+  "fixtureAdjustmentQuantityBySource": 5,
+  "sourceModuleCount": 6,
+  "screenshotArtifactCount": 2,
+  "screenshotCount": 2,
+  "assertionCount": 402,
+  "requestCount": 164,
+  "browserStarts": 2,
+  "maxBrowserStarts": 2,
+  "peakBrowsers": 1,
+  "peakContexts": 5,
+  "contextLimit": 6,
+  "cleanupAttempted": true,
+  "cleanupErrorEmpty": true,
+  "cleanupPhaseErrors": 0,
+  "requestOutcomeUncertain": false,
+  "sessionClosureProven": true,
+  "requestsDrained": true,
+  "pendingRequests": 0,
+  "pendingBrowserWrites": 0,
+  "proxyClients": 0,
+  "frontendListening": false,
+  "businessRestored": true,
+  "identitiesClosed": true,
+  "sharedStockRechecked": true,
+  "apiRecoveryAttempted": true,
+  "recoveryErrors": 0,
+  "balanceFullRowRestored": true,
+  "ownedTransactionsRestored": true,
+  "ownedStockTransactions": 23,
+  "cleanupRecoveryRecords": 145,
+  "publicResidueZero": true,
+  "replayResidueZero": true,
+  "tenantAttempted": true,
+  "tenantOwned": true,
+  "tenantRechecked": true,
+  "tenantClientsClosed": true,
+  "tenantRequestsDrained": true,
+  "tenantIdentitiesClosed": true,
+  "tenantRemoved": true,
+  "otherAccountsUnchanged": true,
+  "sharedSeedAdminUnchanged": true,
+  "tenantOk": true,
+  "registeredActors": 5,
+  "drainedActors": 5,
+  "closedActors": 5,
+  "numberedDocuments": 0,
+  "replayInitialStateAndNumberingBySource": true,
+  "nativeClosed": true,
+  "nativeContainerCount": 2,
+  "nativeVolumeCount": 2,
+  "nativeNetworkRemoved": true,
+  "privateInputsRemoved": true,
+  "privateInputsRetained": false,
+  "mode": "full",
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "driverUsable": false,
+  "original20Accepted": true,
+  "wholeOrdinalAccepted": false,
+  "notExecutedGroups": []
+}

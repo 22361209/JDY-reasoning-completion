@@ -1,0 +1,103 @@
+{
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "f114595b7ce7a7573d85bc975033e3cf",
+  "status": "ACCEPTED_ORIGINAL20_AND_COMPLETE_RECOVERY",
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "driverUsableAccepted": true,
+  "oldUnknownCleared": false,
+  "a224AcceptedItems": 10,
+  "a224PendingItems": 4,
+  "totalOriginalBusinessInvocations": 39,
+  "pilotShortBusinessInvocations": 1,
+  "totalActualBusinessInvocationsIncludingPilots": 40,
+  "stageActualInvocations": 2,
+  "stageOriginalInvocations": 1,
+  "stageShortInvocations": 1,
+  "actualFullSeconds": 569.729237,
+  "actualShortSeconds": 301.654762,
+  "groupsPassed": 20,
+  "groupsRequired": 20,
+  "successfulAssertionRecords": 402,
+  "assertionRecordsSuccessful": true,
+  "screenshotCount": 2,
+  "normalUiLogins": 11,
+  "normalUiVoids": 1,
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "nativeCounts": {
+    "containers": 41,
+    "volumes": 39,
+    "networks": 20
+  },
+  "newRetainedNative": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "retainedPrivateInputs": 0,
+  "retainedActorCount": 0,
+  "original6343Preserved": true,
+  "frozenInputsPreservedViaThreeFileMap": true,
+  "processGroupAndDescriptorsClosed": true,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-RESULT.json",
+    "sha256": "798a7e59938d9e87f5722377a2a587e85af374486f308bd17a72ff14bcb190b3",
+    "bytes": 7241
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-OUTER-RESULT.json",
+    "sha256": "3b0a38a35c1a634303a51573a2e335c53bc894c999b78b79d8a8ec1d3738ec7c",
+    "bytes": 8695
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/ACTUAL-REVIEW.json",
+    "sha256": "313b23c2a45001debef668a711b23f9a28c619129eb613ac599bae6c1080ae7b",
+    "bytes": 8839
+  },
+  "shortReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/SHORT-ACTUAL-REVIEW.json",
+    "sha256": "5ea2c8769948aa88b7fab1e406fb13e9daec32458c58bda524fc8f1506b9bc69",
+    "bytes": 6499
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/POSTFLIGHT.json",
+    "sha256": "71140c70d47e2b6c5c4637cae47b19d9881b319526242ec0c4db1d01efc75119",
+    "bytes": 11484
+  },
+  "checkpointMappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/ORIGINAL20-MAPPING.json",
+    "sha256": "0169db494a860b188f2db0b0cb20ed7b0a9325be9286f65c6f41939bdb018f02",
+    "bytes": 8438
+  },
+  "sourceDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/DELIVERY.json",
+    "sha256": "8abcdf6842f703015340c4668e1324f044369cb3d4f1fbaf63ef26e5af4580f2",
+    "bytes": 21064
+  },
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "documentationGovernance": {
+    "passed": false,
+    "remainingInheritedLinkFailures": 2236,
+    "newStageFailures": 0,
+    "sourcePathsAllPresentInBaseCommit": true,
+    "firstFailurePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/GOVERNANCE-CHECK.json",
+      "sha256": "fd542ac367948b0b46d4a12d489a570bff10cc311b1f42d89bcf470834de23d1",
+      "bytes": 463482
+    },
+    "currentFailurePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/GOVERNANCE-CHECK-CURRENT.json",
+      "sha256": "65d84fbc7e3b9ca04e07b8c9b7862f8662e5cf9d52d84fe8902ddc406598321d",
+      "bytes": 429272
+    },
+    "followup": "Record separate A224 documentary closure dependency if final closure requires it; do not rewrite historical evidence or expand A142 product scope.",
+    "businessAcceptanceMeaning": false
+  }
+}

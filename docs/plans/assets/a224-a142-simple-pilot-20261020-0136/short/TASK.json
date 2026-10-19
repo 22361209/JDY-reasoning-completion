@@ -1,0 +1,83 @@
+{
+  "task": "A224_A142_SIMPLIFIED_EXECUTION_PILOT",
+  "ordinal": 121,
+  "startedAt": "2026-10-19T17:36:46.969051+00:00",
+  "phaseOneReviewAt": "2026-10-19T18:36:46.969051+00:00",
+  "phaseOneMinutesApprox": 60,
+  "phaseOneStop": "At approximately60 minutes, if no substantial progress stop extension and report concrete blocker/value; no automatic large refactor or false pass. Natural running test finishes safely.",
+  "baseCommit": "d899397d401238cc4d4eebe728f3a402bbe8eb8b",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timeBudgetMinutes": "unbounded",
+  "goalTokenBudget": "unbounded",
+  "goalTokenAuthorization": "user_authorized_20261003_unbounded_tokens_agents",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "outOfScopePolicy": "record-and-package",
+  "outOfScopeAuthorization": "user_authorized_20261003_out_of_scope_continuation",
+  "priorDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/DELIVERY-RECEIPT.json",
+    "sha256": "5e672cbddeca30f5ab6e08a52f59fbcbd507d0474c48ff8bcbb80e8805c78e06",
+    "bytes": 2416
+  },
+  "sourceReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A142-READONLY-READINESS.json",
+    "sha256": "8aeea2d9458c0d3e773b26f6067d8712afea72287660185cb98863e191c6f32f",
+    "bytes": 15953
+  },
+  "selectionReason": "Latest ledger A142 ordinal121 still incomplete, r2 original20 business passed but recovery failed; r3 early driver failure and FAILED-result rejection. Best next bounded pilot; no actual test running.",
+  "baseline": {
+    "accepted": 9,
+    "pending": 5,
+    "originalBusinessInvocations": 38,
+    "nativeCounts": {
+      "containers": 41,
+      "volumes": 39,
+      "networks": 20
+    }
+  },
+  "goal": "Reuse existing business assertions; simplify only isolated startup/call/result collection; prove one actual business->normal logout->normal UI relogin->original recovery->identity->exact cleanup. Short driverUsable only; original20 plus original all permissions/consistency/recovery/cleanup required for whole.",
+  "allowedPaths": [
+    "tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1",
+    "docs/plans/a224-a142-simple-pilot-20261020-0136",
+    "docs/plans/assets/a224-a142-simple-pilot-20261020-0136",
+    "docs/09-交接清单.md",
+    "docs/12-当前批次验收清单.md"
+  ],
+  "ownership": {
+    "root": "shared docs/ledger,root preparation/admission,normal native DB/browser execution",
+    "a136_a142_readiness": "isolated pilot source only",
+    "a119_startup_review": "readonly first-cause and checkpoint mapping review",
+    "a126_a220_readiness": "independent source/admission/result review"
+  },
+  "assertionsPreserved": [
+    "20 original checkpoints mapped one-to-one",
+    "original permissions and tenant isolation",
+    "full financial and stock snapshots/CAS",
+    "normal authentication and necessary password forms",
+    "normal logout and anonymous identity checks",
+    "original owned actor and account identity/CAS",
+    "full restoration and exact resource/private-input cleanup",
+    "1MiB unchanged owner bound"
+  ],
+  "failureContract": "firstFailure fixed source checkpoint + safe code retained before cleanup; restorationErrors and cleanupErrors separately. Failure observation bounds separate from PASS exact requirements. Public result pin captured before validation. No raw private messages/SQL/rows/credentials.",
+  "resourcePolicy": "Actual DB/permissions/browser serial. Reuse verified build artifacts, fresh isolated owner when prior state unqualified; preserve all41C39V20N and original6343. No new environment merely to discover wrapper issues.",
+  "authentication": "Codex performs normal native UI login/password forms; no token export/API password login/auth bypass.",
+  "explicitlyNotDoing": [
+    "new general testing framework",
+    "product changes",
+    "old driver replacement before verification",
+    "repeat completed items",
+    "full regression",
+    "push",
+    "merge",
+    "deploy",
+    "clear historical UNKNOWN",
+    "cleanup old retained scenes",
+    "A153 formal before prerequisites",
+    "A225"
+  ],
+  "promotionPolicy": "Root decides from measured pilot whether worthwhile to extend verified approach to remaining A224 items; no unverified global replacement."
+}

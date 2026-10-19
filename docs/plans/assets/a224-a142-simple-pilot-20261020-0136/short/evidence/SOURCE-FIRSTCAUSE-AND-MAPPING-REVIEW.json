@@ -1,0 +1,358 @@
+{
+  "task": "A142",
+  "kind": "READONLY_SOURCE_FIRSTCAUSE_WINDOW_AND_ORIGINAL_MAPPING",
+  "createdAt": "2026-10-19T17:42:05.925735+00:00",
+  "recordAccepted": true,
+  "actualRunApproved": false,
+  "pilotSourceAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "historicalFirstCauseProven": false,
+  "historicalFirstCause": "UNKNOWN",
+  "openP1": 0,
+  "openP2": 1,
+  "scope": "Old frozen finance-v6 P6/Wr5 source contracts only; the new pilot candidate is authored separately and not reviewed or approved by this receipt. P2 concerns preservation of the first fixed source code, not proof of the historical business cause.",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/TASK.json",
+    "sha256": "57a967b1a7793de28003aeb95f68ed8ec69083f5812cf9237dfd508e6df46a98",
+    "bytes": 4502
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-native-driver.mjs",
+      "sha256": "fb74efe0ccc5a01a7e5f9b7008f1d3913807fcfb2d375f0b447ac60e3f48670e",
+      "bytes": 28844
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-manual-sessions.mjs",
+      "sha256": "2e657df27634669de52e2ef8e8276f780da594d6ac886a3928c437bc95cf3707",
+      "bytes": 16709
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-proposal.mjs",
+      "sha256": "5c253431c68254bc13701c345a1a86142f9255d56c3fcd15af1c5efd727512b5",
+      "bytes": 10111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/local-runtime.mjs",
+      "sha256": "d37b0764d639ba97dd832d6151fb95f40bfe3295a9a7dcb781e52cb0452ca11e",
+      "bytes": 34840
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/a142-finance-producer.mjs",
+      "sha256": "f905eda8265b2a0831018dda7fc6446b4789b5d17bd7d4d33546169c931c6ff3",
+      "bytes": 16353
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "0df9b691c89072c43cdf51f294c199e989a9319d2d05bc6bd2e4b87f5e490044",
+      "bytes": 145150
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+      "bytes": 7419
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/helpers/a142-session-close.mjs",
+      "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+      "bytes": 3229
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+      "bytes": 3057
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/contract.json",
+      "sha256": "b87ccabc1377765fb389f83f1841f7c9748ddf2f495d88cc40a9c148572e71d7",
+      "bytes": 4959
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+      "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+      "bytes": 21961
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/api/RegressionFixtureController.java",
+      "sha256": "1ff4a19a0784f591ca3b8405e192519bf3c3739b0e62d612b13f69a2a382e732",
+      "bytes": 6924
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionActiveRequestTracker.java",
+      "sha256": "9552a3af2d67a21d5374f5c6f4dc220094de4fddee7d8a1150a9c2c7300f6a7c",
+      "bytes": 11286
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853
+    }
+  ],
+  "firstActorWindow": {
+    "sourceSequence": [
+      {
+        "source": "candidate/scripts/a142-sales-return-regression.mjs",
+        "lines": "756-787",
+        "meaning": "Creator actor opens fence, creates owned account, normally logs out; replay table guard completes; low role and warehouse fixture transaction commits before business actor loop."
+      },
+      {
+        "source": "scripts/document-owned-actors.mjs",
+        "lines": "10-23,44",
+        "meaning": "First business ADMIN actor SQL creates self-owned enabled generation0 row and exact roles/grants, records stable non-auth row and registers the host actor object before returning."
+      },
+      {
+        "source": "candidate/scripts/a142-sales-return-regression.mjs",
+        "lines": "788-798",
+        "meaning": "Assign actorFixtures[key], await ownedAccountSet.registerActor, then update user.username and persist actor-registered."
+      },
+      {
+        "source": "candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "lines": "112,237-244,506-508",
+        "meaning": "actors starts with creator. registerActor inserts actor and journals actor before calling openRequestFence. registeredActors counts Map entries, not successful OPEN receipts."
+      },
+      {
+        "source": "scripts/document-native-driver.mjs",
+        "lines": "42-48",
+        "meaning": "openFence calls scope and exact actor object check, publishes owner, invokes FenceControl, checks closed/code/status/body and OPEN/active0, then records DOCUMENT_SERVER_FENCE."
+      }
+    ],
+    "inferenceFromParentFiniteFacts": "Creator plus first business actor created/registered2 and absence of actor-registered only narrows to first business actor openFence or the subsequent fixed recovery persistence. It does not prove any specific owner/path/generation/HTTP failure.",
+    "excludedOverclaims": [
+      "registeredActors2 does not prove two OPEN confirmations.",
+      "Missing actor-registered does not globally prove registration was never entered.",
+      "The complete owner payload below1MiB does not prove later directory/inode or HTTP checks passed.",
+      "No historical root cause is derived from these source observations."
+    ]
+  },
+  "sharedOwnerAndFenceContract": {
+    "publication": {
+      "source": "scripts/document-native-driver.mjs:45-47",
+      "facts": [
+        "Complete23-key owner object keeps plan.inputPins unchanged as executionBaseline; no compaction or key filtering.",
+        "First publication creates lock/private directories0700; each publication checks lock directory type, no symlink, exact0700 and backend hostUid.",
+        "Fingerprint uses closed successful ps result; ownerRevision increments; temporary file is wx0600, file fsync, rename owner.json, directory fsync.",
+        "Owner userId/username/generation are taken from the same approved actor and capability digest from the private fence capability.",
+        "secretDir is container /tmp/jdy-erp-regression-suite.lock/private."
+      ]
+    },
+    "backendPath": {
+      "source": "scripts/local-runtime.mjs:103-106",
+      "facts": [
+        "Same exact owned backend.tmpPath is bound to /tmp and /run/a112.",
+        "Backend runs internal8080 under exact hostUid; fence enabled only under original local/regression flags.",
+        "Current Java default temp owner path and advertised secretDir both resolve to /tmp; no static path mismatch found."
+      ]
+    },
+    "javaAdmission": {
+      "sources": [
+        "RegressionSharedAdminLoginGuard.java:313-350,418-467",
+        "RegressionFixtureController.java:50-104,134-145"
+      ],
+      "facts": [
+        "Strict exact23 owner keys, run/digests/fixture username, valid pid/revision/generation/state and canonical private subdirectory.",
+        "0700 directory; same owner0600 regular non-symlink file, nlink1, size2..1MiB and bounded file identity/size/mtime validation.",
+        "Loopback internal8080 and allowed profiles/inventory capability; matching opaque capability digest.",
+        "Requested actor must exist with created_by=id and updated_by=id, enabled true for OPEN, and requested generation must match current database generation."
+      ]
+    },
+    "sourceCompatibilityConclusion": "No deterministic schema/path/generation contradiction found for first business actor generation0. Exact current file metadata and historical server responses remain unobserved in this review. Host/VM boundary here uses actor identity and scalar state checks; no direct cross-realm strict deep-object comparison was found in registerActor itself."
+  },
+  "findings": [
+    {
+      "id": "P2_FIRST_FIXED_FENCE_CODE_LOST",
+      "priority": 2,
+      "source": "scripts/document-native-driver.mjs:48 and candidate/scripts/a142-sales-return-regression.mjs:216-218,2581-2585",
+      "provenSourceGap": true,
+      "detail": "Explicit native transport refusal throws Error(DOCUMENT_FENCE_UNKNOWN) without error.code. controlledError preserves only error.code matching its fixed pattern, so this source branch becomes A142_CONTROLLED_OPERATION_FAILED. The code does not retain a fixed substage distinguishing scope, owner publication, transport, response parsing or response validation. This is a diagnostic loss; it is not proof that this branch caused r3.",
+      "minimumActionForPilot": "Before cleanup, retain the first whitelisted source checkpoint and whitelisted error.code/fixed stage code. Throw explicit fixed source errors with code where needed. Cleanup/recovery errors append separate arrays and never replace the first source failure. Never export raw Error.message, HTTP body, owner or credentials."
+    },
+    {
+      "id": "ASYNC_UTF8_BOUNDARY_EXISTING",
+      "priority": "informational",
+      "source": "scripts/local-runtime.mjs:18-20,61-63",
+      "detail": "Async command still concatenates Buffer chunks into strings, while SQL uses execFileSync encoding:utf8. This is an existing non-ASCII chunk boundary risk, but FenceControl output is an ASCII envelope/Base64 and no r3 corruption proof exists. Do not relabel this as the historical cause or alter SQL delta/CAS standards."
+    }
+  ],
+  "minimumSafeObservationForNewPilot": {
+    "fixedStages": [
+      "ACTOR_CREATED",
+      "REGISTER_ACTOR_ENTER",
+      "FENCE_SCOPE",
+      "OWNER_DIRECTORY",
+      "OWNER_PROCESS_PROOF",
+      "OWNER_PUBLISH",
+      "CONTROL_TRANSPORT",
+      "CONTROL_HTTP",
+      "CONTROL_BODY",
+      "REGISTER_ACTOR_CONFIRMED",
+      "ACTOR_RECOVERY_PERSISTED"
+    ],
+    "allowOnly": [
+      "Fixed actor role label, fixed stage and fixed code.",
+      "Booleans for exact owner keys, actor match, generation match, capability-digest match without exporting digest, private directory/file checks and owner length within unchanged1MiB.",
+      "Closed/timedOut/exitCode class and HTTP status, bodyFinished, state OPEN/CLOSED and activeCount0 check.",
+      "Owner revision monotonicity as a boolean; do not export owner contents."
+    ],
+    "ordering": "Capture first failure before best-effort recovery or cleanup. A successful control response is recorded before register completion; recovery-persist completion has its own stage. A stage is not a commit or business success proof.",
+    "historicalRead": "No historical private read is necessary for source preparation. If exact r3 classification is later required, separately freeze only already-existing finite control header/status and exact limited journal stage metadata; no raw backend log/owner text/credential or broad directory sweep."
+  },
+  "originalTwentyMapping": [
+    {
+      "coverageKey": "permissions",
+      "function": "verifyPermissions",
+      "successAssignmentLine": 1056
+    },
+    {
+      "coverageKey": "draftCasNarrowCopy",
+      "function": "verifyDraftCasNarrowCopy",
+      "successAssignmentLine": 1129
+    },
+    {
+      "coverageKey": "validationGuards",
+      "function": "verifyValidationGuards",
+      "successAssignmentLine": 1170
+    },
+    {
+      "coverageKey": "zeroAmountRollback",
+      "function": "verifyZeroAmountAuditRollback",
+      "successAssignmentLine": 1196
+    },
+    {
+      "coverageKey": "saveVsSourceConcurrency",
+      "function": "verifySaveVsSourceConcurrency",
+      "successAssignmentLine": 1301
+    },
+    {
+      "coverageKey": "cnyUnreceived",
+      "function": "verifyMainCnyChain",
+      "successAssignmentLine": 1326
+    },
+    {
+      "coverageKey": "usdFullyReceived",
+      "function": "verifyUsdFullyReceivedChain",
+      "successAssignmentLine": 1354
+    },
+    {
+      "coverageKey": "partiallyReceived",
+      "function": "verifyPartiallyReceived",
+      "successAssignmentLine": 1386
+    },
+    {
+      "coverageKey": "concurrentReturnAudit",
+      "function": "verifyConcurrentReturnAudit",
+      "successAssignmentLine": 1419
+    },
+    {
+      "coverageKey": "arLockConcurrency",
+      "function": "verifyArLockConcurrency",
+      "successAssignmentLine": 1455
+    },
+    {
+      "coverageKey": "lifo",
+      "function": "verifyLifoReverseGuard",
+      "successAssignmentLine": 1474
+    },
+    {
+      "coverageKey": "redSourceConflict",
+      "function": "verifyRedAndSourceGuards",
+      "successAssignmentLine": 1500
+    },
+    {
+      "coverageKey": "inventoryAndRefundGuards",
+      "function": "verifyInventoryAndRefundGuards",
+      "successAssignmentLine": 1560
+    },
+    {
+      "coverageKey": "void",
+      "function": "verifyVoid",
+      "successAssignmentLine": 1574
+    },
+    {
+      "coverageKey": "tenantIsolation",
+      "function": "verifyTenantIsolation",
+      "successAssignmentLine": 1651
+    },
+    {
+      "coverageKey": "outputPermissions",
+      "function": "verifyListsAndOutput",
+      "successAssignmentLine": 1722
+    },
+    {
+      "coverageKey": "listsSelectorsOutput",
+      "function": "verifyListsAndOutput",
+      "successAssignmentLine": 1723
+    },
+    {
+      "coverageKey": "browser",
+      "function": "verifyBrowser",
+      "successAssignmentLine": 1877
+    },
+    {
+      "coverageKey": "reverseRestoration",
+      "function": "closeMainReturn",
+      "successAssignmentLine": 1889
+    },
+    {
+      "coverageKey": "operationLogs",
+      "function": "verifyOperationLogs",
+      "successAssignmentLine": 1926
+    }
+  ],
+  "mappingExactAgainstWr5Contract": true,
+  "shortFlowBoundaries": [
+    {
+      "step": "actualBusiness",
+      "requirement": "Use an original source operation and its original business/state assertions. Do not replace them with API200 or a synthetic receipt; preserve positive finance/stock baseline and frozen owned fixture identity."
+    },
+    {
+      "step": "normalLogout",
+      "source": "scripts/document-manual-sessions.mjs:65-69; helpers/a142-session-close.mjs:8-21",
+      "requirement": "Require normal POST logout200, completed body and subsequent authenticated=false before discarding the opaque handle/context. Browser close alone is insufficient."
+    },
+    {
+      "step": "normalUiRelogin",
+      "source": "scripts/document-owned-actors.mjs:25-30; RegressionActiveRequestTracker.java:164-185",
+      "requirement": "Perform required relogin before the final CLOSE_AND_DRAIN. Same-generation closed fence is terminal409; never force generation increments or use API password login/token export to evade it."
+    },
+    {
+      "step": "originalRecovery",
+      "source": "candidate/scripts/a142-sales-return-regression.mjs:2434-2534; helpers/a142-financial-restore.mjs:10-50",
+      "requirement": "Re-use original API lifecycle recovery, full five-table raw financial baseline/CAS, complete stock row and owned transaction proof, account initial metadata/data/numbering and original identity cleanup. Do not capture current state as the initial baseline."
+    },
+    {
+      "step": "identityAndExactCleanup",
+      "source": "scripts/document-owned-actors.mjs:31-43; helpers/regression-owned-account-set-fixture.mjs:368-503; scripts/document-native-driver.mjs:30,57",
+      "requirement": "Normal logout/session-empty, drained terminal fences, exact identity non-auth row/role/grant CAS, full owned tenant cleanup and other accounts/shared seed preservation must precede exact native/private-input cleanup. Unknown retains resources."
+    },
+    {
+      "step": "pilotMeaning",
+      "requirement": "Short pass can establish driverUsable only. Every skipped original coverage key stays NOT_EXECUTED, and whole/original20 acceptance remains false. Later original20 requires all20 source-mapped checkpoints plus original screenshots,11 normalUI/1VOID/5 identities and full recovery/cleanup contract, without phantom coverage."
+    }
+  ],
+  "failureReceiverBoundary": {
+    "source": "next-a142-execution-r5/contract.json and launch.py",
+    "requirement": "Keep PASS recoveryErrors/cleanupPhaseErrors exactly0, but accept finite FAILED error counts under a declared bound rather than rejecting the failed record. Capture public result pin before semantic validation. Known r3 receiver gap is distinct from the unknown primary business cause."
+  },
+  "operations": {
+    "sourceReadsOnly": true,
+    "privateReads": 0,
+    "privateStats": 0,
+    "dbOperations": 0,
+    "nativeOperations": 0,
+    "browserOperations": 0,
+    "tests": 0,
+    "candidateSourceChanges": 0,
+    "sharedDocsChanges": 0
+  },
+  "stopWriting": true
+}

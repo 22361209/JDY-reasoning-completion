@@ -1,0 +1,19 @@
+{
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a142-simple-pilot-20261020-0136",
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1",
+  "basePackage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6",
+  "baseWrapper": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5",
+  "baseCommit": "d899397d401238cc4d4eebe728f3a402bbe8eb8b",
+  "priorPostflight": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/POSTFLIGHT.json",
+  "priorStage": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058",
+  "phaseOneReviewAt": "2026-10-19T18:36:46.969051+00:00",
+  "proposalDir": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/admin-reuse-20261020-pilot-full",
+  "expectedNativeCounts": {
+    "containers": 41,
+    "volumes": 39,
+    "networks": 20
+  },
+  "formalTaskRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136",
+  "artifactPhase": "FULL_ORIGINAL20_WITHIN_SAME_PILOT_TASK"
+}

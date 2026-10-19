@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "2fc7ca1db0f1e164b2642b86bf1ec17a",
+  "mode": "short",
+  "status": "SHORT_DRIVER_USABLE_ACCEPTED_NOT_WHOLE",
+  "accepted": true,
+  "recordAccepted": true,
+  "driverUsableAccepted": true,
+  "businessAccepted": true,
+  "businessAcceptanceScope": "Only original cnyUnreceived and reverseRestoration short pilot; other eighteen not executed.",
+  "wholeOrdinalAccepted": false,
+  "original20Accepted": false,
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "reuseApproved": false,
+  "reuseExplanation": "This owned run was precisely removed; historical retained owners and UNKNOWN remain unchanged and are not reusable by this record.",
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T18:02:33.871935+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-RESULT.json",
+    "sha256": "2f6fd3d3ad0750e2b3b39759400a9cb736ebc5752ac41207671f0bd2f4051f1e",
+    "bytes": 6668
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-OUTER-RESULT.json",
+    "sha256": "fb98adb9a37f726006b1b55436f272262271df1720af780065300e075dc19842",
+    "bytes": 8126
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/RESULT-COLLECTION.json",
+    "sha256": "0196f9cdb032621ac6b0d623dfee8ab550c5115db4d5db77e14f528c257107ed",
+    "bytes": 701
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/POSTFLIGHT.json",
+    "sha256": "ee70a4d879ca3e4ff19885d4ed5044d45c7d8a2e43f70098ab6a0ba2d03df04f",
+    "bytes": 11483
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "df542b696506730659e6d70a5f6ae58d139e352e6bb5a3765f06172b15edeb7b",
+    "bytes": 9790
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/EXECUTION-SPEC.json",
+    "sha256": "f417dab2aa6fd3f605e66290f46c588c85847c4ef202d1773401e282955857f5",
+    "bytes": 1667
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/SOURCE-FREEZE.json",
+    "sha256": "4c5caae42786f14b774d349a7ea8c45e81dfeffc8dbf7d433ca5c8a405855867",
+    "bytes": 435325
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/NATIVE-BASELINE.json",
+    "sha256": "3caab11619dd07c8e1118c30c9161c8c0cc1cd4ec603af86e8ecc788bce592fd",
+    "bytes": 10740
+  },
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/DELIVERY.json",
+    "sha256": "8abcdf6842f703015340c4668e1324f044369cb3d4f1fbaf63ef26e5af4580f2",
+    "bytes": 21064
+  },
+  "contractPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/full-contract.json",
+    "sha256": "016d4ee34272c6e19284a2e8537b1e21dde01f1de1d47ffb795dedc9ac471d81",
+    "bytes": 4959
+  },
+  "finiteProducerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-report.mjs",
+    "sha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+    "bytes": 17614
+  },
+  "parentPin": {
+    "path": "/private/tmp/a224-a142-pilot-launch.py",
+    "sha256": "555a28d0760670f6146836f6cbeb76a54f28da95ded32edc3aa9f67454659279",
+    "bytes": 6111
+  },
+  "bindings": {
+    "finiteExactOuterEmbedded": true,
+    "resultPinCapturedInCollectionBeforeSemanticJudgmentByPinnedParent": true,
+    "collectionNoErrors": true,
+    "sourceRuntimePinsRehashed": 29,
+    "runtimeArtifactSourcePinsRehashed": 6,
+    "resultRunModeAdmissionExact": true,
+    "passTrueChecked": 41,
+    "passFalseChecked": 5,
+    "shortPassCountsChecked": 33,
+    "countLimitsChecked": 7,
+    "noAbsentFieldConvertedToPass": true
+  },
+  "observed": {
+    "groupsPassed": [
+      "cnyUnreceived",
+      "reverseRestoration"
+    ],
+    "notExecutedGroupCount": 18,
+    "assertions": 53,
+    "requests": 15,
+    "normalUiLogins": 8,
+    "seedUiLogins": 1,
+    "businessUiLogins": 7,
+    "normalUiVoids": 0,
+    "humanLogins": 0,
+    "apiPasswordSubmissions": 0,
+    "browserStarts": 1,
+    "peakBrowsers": 1,
+    "peakContexts": 4,
+    "businessRecoveryRecords": 24,
+    "ownedStockTransactions": 4,
+    "actorsCreated": 5,
+    "actorsRemaining": 0,
+    "registeredDrainedClosedActors": 5,
+    "fullRowStockRestored": true,
+    "ownedTransactionsRestored": true,
+    "financialFiveTableRetainedByOriginalProducer": true,
+    "replayNumberingAndOtherAccountsRestoredByOriginalDriver": true,
+    "normalLogoutAnonymousReloginSourcePredicatesSatisfied": true,
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "elapsedSeconds": 301.654762
+  },
+  "closure": {
+    "childClosed": true,
+    "exitCode": 0,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "watchdogOrCancellation": false,
+    "inventoryExactlyBaseline": true,
+    "baselineCounts": {
+      "containers": 41,
+      "volumes": 39,
+      "networks": 20
+    },
+    "allFourPortsClosed": true,
+    "fivePrivateInputsAbsent": true,
+    "nativeTestBrowserProcesses": 0,
+    "original6343Preserved": true,
+    "frozen1520Preserved": true,
+    "oldUnknownPreserved": true,
+    "ownerActualMetadataBytes": 738256,
+    "ownerWithinOriginalAndProjectedLimits": true,
+    "ownerContentsRead": false
+  },
+  "failureChannels": {
+    "firstFailure": null,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "unknown": false
+  },
+  "limits": [
+    "Short acceptance proves only this driver path and its complete restoration/cleanup. A142 whole acceptance still requires all original twenty groups and original full-mode predicates.",
+    "No historical failed owner, first cause, beforeimage or restoration eligibility is upgraded by this successful fresh short run."
+  ],
+  "reviewerOperations": {
+    "newTestsRun": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "sourceChanges": 0
+  }
+}

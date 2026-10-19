@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "kind": "A142_SINGLE_NODE_SHORT_FULL_SOURCE_PILOT",
+  "status": "SOURCE_READY_FOR_INDEPENDENT_REVIEW_NOT_ACTUAL_ADMISSION",
+  "sourceRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/TASK.json",
+    "sha256": "57a967b1a7793de28003aeb95f68ed8ec69083f5812cf9237dfd508e6df46a98",
+    "bytes": 4502
+  },
+  "actualRunApproved": false,
+  "driverUsable": false,
+  "wholeOrdinalAccepted": false,
+  "historicalUnknownCleared": false,
+  "runtimeSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "983274e87bf968f49997ef664c84bccb977140160d526e0d5e4f7904325d4ad1",
+      "bytes": 148708
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+      "bytes": 3057
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+      "bytes": 7419
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/candidate/scripts/helpers/a142-owned-fixture-binding.mjs",
+      "sha256": "e9cac8a63860200d443ec3be09f66002f848ac9825bccb41fbdb750b2fa67a7b",
+      "bytes": 3363
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/candidate/scripts/helpers/a142-session-close.mjs",
+      "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+      "bytes": 3229
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/full-contract.json",
+      "sha256": "016d4ee34272c6e19284a2e8537b1e21dde01f1de1d47ffb795dedc9ac471d81",
+      "bytes": 4959
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/pilot-entry.mjs",
+      "sha256": "a3d5c9507f465e030c08ceb890dec57e0aa2c9c62f49f4a9f19abe3281db7ae1",
+      "bytes": 4162
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/a142-empty-business-tables.json",
+      "sha256": "8b9133bca382fdba410d9b07d1f038f1ae2a95fdc53c9ebfef487927ff0f75c7",
+      "bytes": 2073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/a142-finance-baseline-contract.mjs",
+      "sha256": "cc4b7c04749b2989994508602b104cbced848f2cd5b7dd8ff2caf8d6cd5905d0",
+      "bytes": 504
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/a142-finance-producer.mjs",
+      "sha256": "f905eda8265b2a0831018dda7fc6446b4789b5d17bd7d4d33546169c931c6ff3",
+      "bytes": 16353
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/a142-opening-lock.mjs",
+      "sha256": "420547431561c7620ab223cf6a7e0417af83f467add1d7aba410dc6f4e829520",
+      "bytes": 10565
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/a142-owned-fixture.mjs",
+      "sha256": "ae18ed05b9ff979f06d78a971db52c9d505433cd46399b02c8859d49c3f71ec1",
+      "bytes": 17509
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/a142-seed-ui-operator.mjs",
+      "sha256": "5d8aca3c7af8799e86296f58209b8e7515d81cf83d40529e4dac10f88b78a489",
+      "bytes": 6043
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/build-document-proposals.mjs",
+      "sha256": "4e34b7b278e22fda62f8d9bb889092de9550bbc57f5ab653f6fc893d0185d50b",
+      "bytes": 6199
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/document-manual-sessions.mjs",
+      "sha256": "e6c961f74219241dad5d7045c502745494af5931e668f4b71e0e20d5cd01fbd0",
+      "bytes": 16799
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/document-native-driver.mjs",
+      "sha256": "b645fb5f729c3cb9f324b929b6c8cc445253cc31abd5263fa8b59656aa102703",
+      "bytes": 30546
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/document-normal-ui-operator.mjs",
+      "sha256": "5a88678108ed0df2791a6588e0a14030951543d14f9dd2ad8c745a3a520bbd08",
+      "bytes": 7145
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/document-owned-actors.mjs",
+      "sha256": "aa319ff0f85cd13eb8b548d68379edee30a82eae5b5c1d588e05092113651e60",
+      "bytes": 10726
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/document-proposal.mjs",
+      "sha256": "543481545cb3362a52dc077e42b8c9fd26743b175922f03c73a81df25e37811e",
+      "bytes": 10770
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/initialize-document-run.mjs",
+      "sha256": "dc64859a0eb9db736d6f93cdd84db0984e4fd699fd194e5e354861d28cd39e56",
+      "bytes": 7614
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/local-runtime.mjs",
+      "sha256": "d37b0764d639ba97dd832d6151fb95f40bfe3295a9a7dcb781e52cb0452ca11e",
+      "bytes": 34840
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/offline-preflight.mjs",
+      "sha256": "13d3994ab1186dc72266a8f5f4eaf4ac820aad2bd5ff20aafbb2ae04220b3c04",
+      "bytes": 1999
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-contract.json",
+      "sha256": "0816cafefc474ac114b6e4d850a42791386f78c0a2f86311b67c7a0aee3bb965",
+      "bytes": 10369
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-contract.mjs",
+      "sha256": "6a9c319af28ff29842fcac3c0b36c61a18711711dafa42721d7a125707e9e584",
+      "bytes": 616
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-report.mjs",
+      "sha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+      "bytes": 17614
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/prepare-document-inputs.mjs",
+      "sha256": "dce0c2cd1db726823fa7600b5b914c975d7b133f2e91768f64dbcd17e93ccd1f",
+      "bytes": 6343
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/run-approved-document.mjs",
+      "sha256": "fb1bf5039fbdbbe567e713a843afa560eb327c54d00ceb4d1d4b3e388a26b2ff",
+      "bytes": 4757
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/run-document-native.mjs",
+      "sha256": "d6e200a3b0fe844b71aaf887c45643a53137b13c637f7bb2a3ad9b57479e2e69",
+      "bytes": 2395
+    }
+  ],
+  "runtimeSourceCount": 29,
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/SOURCE-DELTA.json",
+    "sha256": "a007880205926ec323548d7225754039dc7182e844bd37b4dded1d0ea00f9c45",
+    "bytes": 19018
+  },
+  "exactPatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/EXACT-PATCH.diff",
+    "sha256": "4b385115e3061593c54e07e8027e5234b507a1c085474701e216891b768b23c5",
+    "bytes": 83180
+  },
+  "original20MappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/ORIGINAL20-MAPPING.json",
+    "sha256": "0169db494a860b188f2db0b0cb20ed7b0a9325be9286f65c6f41939bdb018f02",
+    "bytes": 8438
+  },
+  "entry": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/pilot-entry.mjs",
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "--experimental-vm-modules",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/pilot-entry.mjs",
+      "--spec",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/EXECUTION-SPEC.json"
+    ],
+    "specFields": [
+      "task=A142",
+      "status=AUTHORIZED_SINGLE_ATTEMPT",
+      "runId",
+      "mode=short|full",
+      "proposalPin",
+      "approvalPin",
+      "readyPath",
+      "outputRoot",
+      "sourceFreezePin",
+      "preflightReviewPath",
+      "entryPin"
+    ],
+    "reviewBinding": "actualRunApproved/open0/task/run + exact specPin/sourceFreezePin; ready checked by original initializer; source input pins checked before claim/entropy.",
+    "resultPath": "spec.outputRoot/evidence/A142-RESULT.json",
+    "resultWrite": "wx/O_NOFOLLOW0600 + file/directory fsync; parent pins before schema/binding/judgment; no legacy finite receiver.",
+    "secretOutput": "Only finite result summary and resultPin reach entry stdout; raw leaf/body/stderr stay original private child streams. Existing original app guards and opaque session provider remain."
+  },
+  "fileOnlyPreparation": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/build-document-proposals.mjs",
+      "--evidence-root",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task",
+      "--project-root",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+      "--output-dir",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/admin-reuse-20261020-pilot-short",
+      "--fixture-ids-file",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/OWNED-FIXTURE-IDS.json",
+      "--mode",
+      "short"
+    ],
+    "modes": "Append --mode short or --mode full. inputs.executionMode is proposal-bound; spec.mode must equal it. No environment mode switch. Different fresh output for full.",
+    "writes": "Public proposal + BROWSER-PINS only; no approval/READY templates, credentials or native. Not executed by source author.",
+    "copiedFiles": 385,
+    "copyBreakdown": {
+      "leafAndOriginalHelpers": 6,
+      "configs": 3,
+      "originalLeaf": 1,
+      "frontend": 375
+    },
+    "scriptsMjsDuplicatePins": 19,
+    "preparedExtraPinsBeyondProposal": 409,
+    "preparedExtraFormula": "385 target copies +19 original module duplicate pins +2 JAR/config +3 original initialization pins; preserve duplicate order/digests and all23owner fields.",
+    "otherInputPins": "builder includes root pilot-entry.mjs/full-contract.json and all scripts/candidate files, including pilot-contract.json. Original initializer receipt/claim/source digest still binding."
+  },
+  "ports": {
+    "pg": 55142,
+    "redis": 64142,
+    "backend": 19142,
+    "frontend": 16142
+  },
+  "portObservationPerformedByAuthor": false,
+  "shortFlow": [
+    "Original seed opening1row/SALE+INVENTORY ownedSKU/zero balance→normal seed UI login→one test adjustment qty5→real source order/notice/out6API→positive AR0.01→normal seed logout, source graph/raw five-table retained.",
+    "Original setupFixtures creates owned tenant, role,5actors and all original fixture masters; fixed actor create/register/fence subphases retained. Original public+replay finance capture and full raw CAS unchanged.",
+    "Original loginFixtures4; original captureSharedStockBaseline still requires available>=4. Short skips prepareDirectSources and the18 unrelated groups; no fake coverage.",
+    "Original createSalesChain(CNY)→verifyMainCnyChain (real+0.5 stock/AR offset/idempotence)→normal ADMIN HTTP200/bodyFinished logout before any terminal fence→fresh anonymous GET/session false.",
+    "Normal ADMIN UI relogin + original adminSessionReuse.remember→original closeMainReturn precise reverse(-0.5)/AR restore/delete assertions. Reverse occurs before original generic recovery can remove that return.",
+    "Original cleanup: recoverFailureSafeState using valid ADMIN handle plus original replay UI relogin→full stock/owned txn CAS restore→normal final logout/session false→fence CLOSED+active0/drain→financial/stock row recheck→owned business/5identity/role/log/tenant exact cleanup.",
+    "Original producer.verifyRetained after leaf cleanup→exact backend/2C2V1N removal→original5private input CAS cleanup→root postflight original6343/native41C39V20N/ports/group/FD protection."
+  ],
+  "authenticationBudgets": {
+    "short": {
+      "seedUiLogins": 1,
+      "creatorUiLogins": 1,
+      "loginFixturesUiLogins": 4,
+      "explicitAdminUiRelogin": 1,
+      "originalRecoveryReplayUiRelogin": 1,
+      "businessUiLogins": 7,
+      "totalNormalUiLogins": 8,
+      "normalVoid": 0,
+      "passwordUiSubmissions": 8,
+      "browserStartsMax": 2,
+      "peakBrowsers": 1,
+      "peakContextsMax": 6
+    },
+    "full": {
+      "seedUiLogins": 1,
+      "originalBusinessUiLogins": 10,
+      "totalNormalUiLogins": 11,
+      "normalVoid": 1,
+      "passwordUiSubmissions": 12,
+      "realPng": 2,
+      "groups": 20
+    },
+    "shared": {
+      "createdUsers": 5,
+      "existingSeedUsers": 3,
+      "additionalInitialActivationRows": 1,
+      "additionalFixtureAdjustmentRequests": 1,
+      "additionalFixtureAdjustmentQuantity": 5,
+      "originalBusinessAdditionalAdjustments": 0,
+      "apiPasswordLogin": 0,
+      "cookieExport": 0,
+      "humanReadinessClaim": false
+    }
+  },
+  "successContracts": {
+    "short": "Exact mode-specific observed counts + original cleanup/restoration/identity/native/private pass predicates (only absent full screenshots excluded) + explicit normal logout/anonymous/UIrelogin + exactly CNY and reverse groups; driverUsable only,18 notExecutedGroups, no whole credit.",
+    "full": "Original all20/passTrue/passFalse/passCounts/countLimits and original success expression byte-identical. Original six public source bytes/digests and2exact full-page PNG paths/signature/positive dimensions; no extra height gate. New firstFailure/restorationErrors/cleanupErrors must also be empty.",
+    "failure": "No PASS0 receiver. Original count() bounded observations/null are retained even when actors/recovery/pending/proxy counts nonzero. Exact safe code whitelist accepts known error.message codes without outputting raw messages, preserving DOCUMENT_FENCE_UNKNOWN. firstFailure before cleanup, independent restorationErrors/cleanupErrors; unavailable point stays UNCLASSIFIED/source-bound lower-bound, sqlState always null.",
+    "owner": "Original all23 fields and complete inputPins preserved; both UTF8 bytes includingLF and JS/Java UTF16 code units <=1048576 checked before publication; no compact/drop/limit change."
+  },
+  "reuseAndChanges": {
+    "unchangedOriginalFiles": 15,
+    "modifiedOriginalFiles": 9,
+    "originalHelpersUnchanged": 5,
+    "twentyFunctionsAndOriginalRecoverySqlUnchanged": true,
+    "newRuntimeSources": [
+      "full-contract.json",
+      "pilot-entry.mjs",
+      "scripts/pilot-contract.json",
+      "scripts/pilot-contract.mjs",
+      "scripts/pilot-report.mjs"
+    ],
+    "noNewNativeEngine": true,
+    "noNewPythonFiniteReceiver": true,
+    "preservedOldSources": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6 and /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5 unchanged",
+    "legacyFunctionLayers": "Entry reuses original runApprovedDocument initializer/native APIs; not the old Python admission/finite receiver. Only new root entry is approved by future spec/entryPin."
+  },
+  "pureFirst": {
+    "pin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/pilot-FIRST.json",
+      "sha256": "926b9a3c68fb2f01dd86054a33f4945ddee01869639d47257fc31074b35bd05b",
+      "bytes": 2769
+    },
+    "status": "PASS",
+    "checks": 48,
+    "attempts": 1,
+    "automaticRetries": 0,
+    "elapsedSeconds": 0.817642708,
+    "sourcePinsPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/pilot-SOURCE-PINS-FIRST.json",
+      "sha256": "b1a9578f8d4f9a7d2eb25e21ba2b9db01dc34c07babf70c1b444f22aaad96028",
+      "bytes": 8805
+    },
+    "testPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/tests/pilot-first.mjs",
+      "sha256": "70485ed683aff735b27f8cf48609232feae5fbdb1f9e5d5f5f24d2ad5bf09781",
+      "bytes": 11689
+    },
+    "stdoutPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/pilot-FIRST.stdout",
+      "sha256": "f5f5742965c598f9493a920c5992fac115dec5ba3eb94c7e6cf6cca23c57ec16",
+      "bytes": 43
+    },
+    "stderrPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/pilot-FIRST.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "appNativeEntryImports": 0,
+    "realBrowserDbNative": 0,
+    "positiveShortDtoUsedOnlyInMemoryFakePublicFs": true,
+    "oldSuitesRun": 0
+  },
+  "limitations": [
+    "No actual resource/proposal/approval/READY/credential preparation was performed by source author. Root independent source review and formal admission required.",
+    "Pure source/DTO/call-order proof is not a normal UI/DB/business recovery pass. Old r2/r3 failure scenes and old UNKNOWN are untouched.",
+    "FirstFailure identifies fixed source checkpoint/operation boundary, not an invented exact hidden SQL assertion. No dynamic private exception details or SQLSTATE are reconstructed.",
+    "Original full entry remains available in the independent copy, but whole acceptance requires future actually observed all20+alloriginalclosure. Short counts cannot be projected as full.",
+    "First phase60min assessment remains root-owned, no automatic refactor/promotion."
+  ],
+  "operations": {
+    "actualRuns": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentReads": 0,
+    "proposalsBuilt": 0,
+    "approvals": 0,
+    "ready": 0,
+    "git": 0,
+    "newPureGroups": 1,
+    "newPureAttempts": 1,
+    "oldSuiteRuns": 0
+  },
+  "stopWriting": true
+}

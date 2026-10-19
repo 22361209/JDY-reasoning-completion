@@ -1,0 +1,423 @@
+{
+  "task": "A142",
+  "publicOnly": true,
+  "rawJournalsPrivateStreamsAndCredentialsCopied": false,
+  "files": [
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/EXECUTION-SPEC.json",
+        "sha256": "f414d05371323831df052e340fe276b86e8cb2bfc4951eb66b68a46f4b687962",
+        "bytes": 1691
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/PHASE.json",
+        "sha256": "2fe8a67587b7dd17e9049bbc9147942b8b66b3822f6c40a6edc88711b1ba2411",
+        "bytes": 430
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/PHASE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/SOURCE-FREEZE.json",
+        "sha256": "0f772a9926c8c351e9a4fd43ab5643a6bbe01aef4d3f3a9845d96c1750ae4411",
+        "bytes": 435811
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-APPROVAL.json",
+        "sha256": "d09c6d5873ba5199fd763bb0932466b2e418b235452f47c784426d052a080621",
+        "bytes": 2436
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/A142-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-ATTEMPT.json",
+        "sha256": "d5494147336444feb1e537be2268e42f51f3d5795366979b50bf5b73738ab50e",
+        "bytes": 421
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/A142-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-OUTER-RESULT.json",
+        "sha256": "3b0a38a35c1a634303a51573a2e335c53bc894c999b78b79d8a8ec1d3738ec7c",
+        "bytes": 8695
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/A142-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-READY.json",
+        "sha256": "c770fec78924f340ba0ec5688c5e0ab25b1a51add06506e22c94789fe7bb02d6",
+        "bytes": 882
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/A142-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-RESULT.json",
+        "sha256": "798a7e59938d9e87f5722377a2a587e85af374486f308bd17a72ff14bcb190b3",
+        "bytes": 7241
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/A142-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/ACTUAL-REVIEW.json",
+        "sha256": "313b23c2a45001debef668a711b23f9a28c619129eb613ac599bae6c1080ae7b",
+        "bytes": 8839
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "d4643a5980fe0771c6bc04b95aa304300d0b48cb8d033dc96a63e2c8a8321af9",
+        "bytes": 7759
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/NATIVE-BASELINE.json",
+        "sha256": "fb4048c8870645111aee474b85d88239cc1f3a6f90a9e8fc71a667c23e73d2ca",
+        "bytes": 10739
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/OWNED-FIXTURE-IDS.json",
+        "sha256": "8e20811c45e222794f217f2be0747adaccad1bdc1c193ed18b4a954efe6007e0",
+        "bytes": 113
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/OWNED-FIXTURE-IDS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "7896bce3a4166b01eb73b57d9de623c119141cddce93b287e44ce33898e32746",
+        "bytes": 804754
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/POSTFLIGHT.json",
+        "sha256": "71140c70d47e2b6c5c4637cae47b19d9881b319526242ec0c4db1d01efc75119",
+        "bytes": 11484
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/PROPOSAL-BUILD.json",
+        "sha256": "771a1dd8806139f2e9445ff25dc5ee4bd1272b5c267febbbaa9f11fa7e599bd8",
+        "bytes": 572
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/PROPOSAL-BUILD.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/RESULT-COLLECTION.json",
+        "sha256": "865c29b28cc092d1bf679aa3e788ea92bdd32e5ef2a5c1a26050e4dba5dffd17",
+        "bytes": 706
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/full/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-current-a142-simple-full.json",
+        "sha256": "2aaabfe48dc65f1625d98c50a63e3710125d54c66b2336e059571997905487cf",
+        "bytes": 1456
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/root-helpers/a224-current-a142-simple-full.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-current-a142-simple-pilot.json",
+        "sha256": "831ea64df2efcd388872e0c7be3c0e28235b9538acfad754fc1b63def75d4f8b",
+        "bytes": 1279
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/root-helpers/a224-current-a142-simple-pilot.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/verification/a142-sales-return/f114595b7ce7a7573d85bc975033e3cf/screenshots/a142-sales-return-1366x768-f114595b7ce7a7573d85bc975033e3cf.png",
+        "sha256": "52380caea75ba12a8b7af02438083cea10d067ffeb31c624afa970b6d2aa0537",
+        "bytes": 102671
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/screenshots/a142-sales-return-1366x768-f114595b7ce7a7573d85bc975033e3cf.png"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/verification/a142-sales-return/f114595b7ce7a7573d85bc975033e3cf/screenshots/a142-sales-return-list-1920x1080-f114595b7ce7a7573d85bc975033e3cf.png",
+        "sha256": "8d0fd4be475cb2db4ec69d1158739edb5242296470415255b74e7bf86b61dadc",
+        "bytes": 109179
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/screenshots/a142-sales-return-list-1920x1080-f114595b7ce7a7573d85bc975033e3cf.png"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/CURRENT-14-STATUS.json",
+        "sha256": "f69b208b25e0e7c2bb8a03cd472217f8cf05c574ea9e53cce1efb60860fb9fb6",
+        "bytes": 75602
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/EXECUTION-SPEC.json",
+        "sha256": "f417dab2aa6fd3f605e66290f46c588c85847c4ef202d1773401e282955857f5",
+        "bytes": 1667
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/PROMOTION-DECISION.json",
+        "sha256": "8c50c8c3f7f2de5320ad51228da0e22cd5b8953933b04be1d05fd9d263688915",
+        "bytes": 2535
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/PROMOTION-DECISION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/RESULT.md",
+        "sha256": "a4ee975dc8e56a2e09b0ec245271550785f32f97c62f4323820c8e4883b1d72f",
+        "bytes": 1838
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/RESULT.md"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ROOT-ACCEPTANCE.json",
+        "sha256": "fd9087e651a625703431bafec41eec12132b034e63d4b65da5d7180ecb3290ed",
+        "bytes": 4170
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/ROOT-ACCEPTANCE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/SOURCE-FREEZE.json",
+        "sha256": "4c5caae42786f14b774d349a7ea8c45e81dfeffc8dbf7d433ca5c8a405855867",
+        "bytes": 435325
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/STATUS.json",
+        "sha256": "9f1ed15694fe40a8bdc812ce5ed9a492e7ffba5804a4e8f09e971011ebd406ac",
+        "bytes": 632
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/TASK.json",
+        "sha256": "57a967b1a7793de28003aeb95f68ed8ec69083f5812cf9237dfd508e6df46a98",
+        "bytes": 4502
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/TASK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-APPROVAL.json",
+        "sha256": "7545e38f875118ed8adc5c17ab5a5b4e817ebc9056f61d480e7caf11a890d5e4",
+        "bytes": 2434
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/A142-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-ATTEMPT.json",
+        "sha256": "3125ebdf5c832a63ec956fe8627d71c472ab5f9f4162baef1a66fecd163cdde4",
+        "bytes": 417
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/A142-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-OUTER-RESULT.json",
+        "sha256": "fb98adb9a37f726006b1b55436f272262271df1720af780065300e075dc19842",
+        "bytes": 8126
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/A142-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-READY.json",
+        "sha256": "e88ebb1f9f2bd3a2f76212880b777eb2fe2f64f36dd483c57ce2ffa38e16cd4d",
+        "bytes": 883
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/A142-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-RESULT.json",
+        "sha256": "2f6fd3d3ad0750e2b3b39759400a9cb736ebc5752ac41207671f0bd2f4051f1e",
+        "bytes": 6668
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/A142-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "df542b696506730659e6d70a5f6ae58d139e352e6bb5a3765f06172b15edeb7b",
+        "bytes": 9790
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+        "sha256": "0dca78d897224f96ffd241138b8fccfb968157e15a94793fa4784495fc12f2ae",
+        "bytes": 1953
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/NATIVE-BASELINE.json",
+        "sha256": "3caab11619dd07c8e1118c30c9161c8c0cc1cd4ec603af86e8ecc788bce592fd",
+        "bytes": 10740
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/NEXT-ITEM-READINESS.json",
+        "sha256": "a781712e61b0e69114973e22c982b51f4b76bda35892506a8cb666c5d6d1e73e",
+        "bytes": 14787
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/NEXT-ITEM-READINESS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/OWNED-FIXTURE-IDS.json",
+        "sha256": "c4643f1aab367349a1ba03803c75ee6f3ab35aeee1377b2356cf1e90e14430ee",
+        "bytes": 113
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/OWNED-FIXTURE-IDS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "d64e4e0904e8996afda6526e6bd8e4647369048d4d195b6d61aff301bb807ddc",
+        "bytes": 804750
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/POSTFLIGHT.json",
+        "sha256": "ee70a4d879ca3e4ff19885d4ed5044d45c7d8a2e43f70098ab6a0ba2d03df04f",
+        "bytes": 11483
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/PREPARATION-BASELINE.json",
+        "sha256": "cc6ffd01afb8ac7967573b58d93192d098093443424dc8aba99c1d97bf846bd2",
+        "bytes": 10452
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/PROPOSAL-BUILD.json",
+        "sha256": "66a360290b2801ba84e460d8ad2eba3cd33991f0cd6a331746ae79cd6d61ab8c",
+        "bytes": 457
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/PROPOSAL-BUILD.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/RESULT-COLLECTION.json",
+        "sha256": "0196f9cdb032621ac6b0d623dfee8ab550c5115db4d5db77e14f528c257107ed",
+        "bytes": 701
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/ROOT-THIN-PATH-REVIEW.json",
+        "sha256": "a0dfe46db4ca387a6c7b96bdd4cc04ba006cb64e1ba23ca2508dedba6576acd6",
+        "bytes": 4016
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/ROOT-THIN-PATH-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/SHORT-ACTUAL-REVIEW.json",
+        "sha256": "5ea2c8769948aa88b7fab1e406fb13e9daec32458c58bda524fc8f1506b9bc69",
+        "bytes": 6499
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/SHORT-ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+        "sha256": "fb54d5bc944e9636694554d5173e396b50b21b77fcdcc9fd9b4cfacbf375b857",
+        "bytes": 18800
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "a0ad5299a583161b6c05b5023de96db52a0bb3d883c62787b02a42dc2ce1d465",
+        "bytes": 163170
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/frozen-public-inputs/docs/09-交接清单.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "62197f14a798141b3f498f3ba4dc81215fe0dad971eee9ba1fd9c755f4a5fd30",
+        "bytes": 26019
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "9839e4723427351538a6f4a89c9db0b4b2db1ec4ef5db5a0c8ed0c34391b103a",
+        "bytes": 71230
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/GOVERNANCE-CHECK.json",
+        "sha256": "fd542ac367948b0b46d4a12d489a570bff10cc311b1f42d89bcf470834de23d1",
+        "bytes": 463482
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/governance/GOVERNANCE-CHECK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/GOVERNANCE-CHECK-CURRENT.json",
+        "sha256": "65d84fbc7e3b9ca04e07b8c9b7862f8662e5cf9d52d84fe8902ddc406598321d",
+        "bytes": 429272
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/governance/GOVERNANCE-CHECK-CURRENT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ARCHIVED-TEXT-CLASSIFICATION.json",
+        "sha256": "adf52235fb0fb835434b11d349965737086cb26317e8f25931165fbfaa402173",
+        "bytes": 850
+      },
+      "archiveRelative": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/governance/ARCHIVED-TEXT-CLASSIFICATION.json"
+    }
+  ]
+}

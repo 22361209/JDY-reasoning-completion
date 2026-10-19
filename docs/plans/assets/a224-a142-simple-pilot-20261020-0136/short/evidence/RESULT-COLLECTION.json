@@ -1,0 +1,24 @@
+{
+  "task": "A142",
+  "runId": "2fc7ca1db0f1e164b2642b86bf1ec17a",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-RESULT.json",
+    "sha256": "2f6fd3d3ad0750e2b3b39759400a9cb736ebc5752ac41207671f0bd2f4051f1e",
+    "bytes": 6668
+  },
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792432563423827000,
+    "endedNs": 1792432865078589000
+  },
+  "collectionErrors": [],
+  "firstFailureNotReplaced": true
+}

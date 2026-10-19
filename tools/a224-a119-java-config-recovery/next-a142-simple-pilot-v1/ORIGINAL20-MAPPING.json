@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "sourceReadinessPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A142-READONLY-READINESS.json",
+    "sha256": "8aeea2d9458c0d3e773b26f6067d8712afea72287660185cb98863e191c6f32f",
+    "bytes": 15953
+  },
+  "groups": [
+    {
+      "group": "permissions",
+      "function": "verifyPermissions",
+      "originalLocation": "verifyPermissions:1028-1056",
+      "sha256": "cb01630a0dfb5a1013c1679b89fcc7089b40a25b04e666b7d1879089e01edaf2",
+      "bytes": 2095,
+      "unchanged": true,
+      "contract": "sales.out.audit角色矩阵/匿名与低权限拒绝、未知list404"
+    },
+    {
+      "group": "draftCasNarrowCopy",
+      "function": "verifyDraftCasNarrowCopy",
+      "originalLocation": "verifyDraftCasNarrowCopy:1059-1129",
+      "sha256": "f11c04c77ba4b7fcc47fd1bf2053a5609dae658feddb671d790c2d3e634a9526",
+      "bytes": 3835,
+      "unchanged": true,
+      "contract": "窄载荷与来源事实、草稿零库存/财务副作用、规范version及stale409原值不变"
+    },
+    {
+      "group": "validationGuards",
+      "function": "verifyValidationGuards",
+      "originalLocation": "verifyValidationGuards:1132-1170",
+      "sha256": "349806697c07263f4476bae7c3e2a0222554c694918ed14e8b895c1f74d3e314",
+      "bytes": 1731,
+      "unchanged": true,
+      "contract": "原逐项非法来源/数量/字段等状态码与零残留"
+    },
+    {
+      "group": "zeroAmountRollback",
+      "function": "verifyZeroAmountAuditRollback",
+      "originalLocation": "verifyZeroAmountAuditRollback:1173-1196",
+      "sha256": "633a48e36b7bc8578662b492ad88f7a30e1c2491a5a74b7720905620c25de532",
+      "bytes": 2190,
+      "unchanged": true,
+      "contract": "零金额草稿可存、审核409且库存/完整AR/成功审核日志全不变"
+    },
+    {
+      "group": "saveVsSourceConcurrency",
+      "function": "verifySaveVsSourceConcurrency",
+      "originalLocation": "verifySaveVsSourceConcurrency:1199-1301",
+      "sha256": "cef572f3db61e7932de97091caeb935dc533df0fa2a1caf35c0c94f7b4968f06",
+      "bytes": 7431,
+      "unchanged": true,
+      "contract": "保存vs源反审核、保存vs红冲各原Promise.all实并发，唯一赢家/409/库存与完整AR终态"
+    },
+    {
+      "group": "cnyUnreceived",
+      "function": "verifyMainCnyChain",
+      "originalLocation": "verifyMainCnyChain:1304-1326",
+      "sha256": "dceb39847ab602ca814275032a18b51e47bb65e3efd68d5d481fea9114bca56e",
+      "bytes": 2546,
+      "unchanged": true,
+      "contract": "CNY草稿无副作用，审核精确+0.5库存/应收冲销，非收款，重复审核幂等无新增日志"
+    },
+    {
+      "group": "usdFullyReceived",
+      "function": "verifyUsdFullyReceivedChain",
+      "originalLocation": "verifyUsdFullyReceivedChain:1329-1354",
+      "sha256": "78e308c4661f6340df4ecdabe59ce3a84c6c2f0a9ec37d8dcd69d50e3a7ae5b0",
+      "bytes": 1763,
+      "unchanged": true,
+      "contract": "正式USD收款、原币继承、全额待退款、收款反审核409"
+    },
+    {
+      "group": "partiallyReceived",
+      "function": "verifyPartiallyReceived",
+      "originalLocation": "verifyPartiallyReceived:1357-1386",
+      "sha256": "a50db450b4a50e47b7b6f7042e71b7e5c858ad44fb52c2b12c132158324874a2",
+      "bytes": 2021,
+      "unchanged": true,
+      "contract": "真实已收不改写、冲应收+待退款精确分摊、正式已退/剩余数量"
+    },
+    {
+      "group": "concurrentReturnAudit",
+      "function": "verifyConcurrentReturnAudit",
+      "originalLocation": "verifyConcurrentReturnAudit:1389-1419",
+      "sha256": "b987724eda7b3aebd7698f1bc2a6b53caf709f8ae6a3a5edb9d0b3c2573116c6",
+      "bytes": 2119,
+      "unchanged": true,
+      "contract": "原真实并发两草稿仅一200一409、一次0.75库存/一次AR冲销、失败草稿完整"
+    },
+    {
+      "group": "arLockConcurrency",
+      "function": "verifyArLockConcurrency",
+      "originalLocation": "verifyArLockConcurrency:1422-1455",
+      "sha256": "34bf97328565da2285e3a5aa1b7761324e4f0d85029cb44c6a3e2b52a3a728a3",
+      "bytes": 1898,
+      "unchanged": true,
+      "contract": "收款与退货审核原并发均200、同AR行锁后的真实资金/冲销分摊"
+    },
+    {
+      "group": "lifo",
+      "function": "verifyLifoReverseGuard",
+      "originalLocation": "verifyLifoReverseGuard:1458-1474",
+      "sha256": "9ecb1834262e673b0f501adacbe5cde85b150f79078fd74c9a4e3a08c3c20ac0",
+      "bytes": 1293,
+      "unchanged": true,
+      "contract": "较早退货反审409保持两单AUDITED，后单先反审再恢复"
+    },
+    {
+      "group": "redSourceConflict",
+      "function": "verifyRedAndSourceGuards",
+      "originalLocation": "verifyRedAndSourceGuards:1477-1500",
+      "sha256": "b702c2d69967b29feeb0702fab589074fec9666ad916b5086506cb4436e9c318",
+      "bytes": 2124,
+      "unchanged": true,
+      "contract": "红字来源拒绝、非VOID退货阻断源反审/红冲且原事实保留"
+    },
+    {
+      "group": "inventoryAndRefundGuards",
+      "function": "verifyInventoryAndRefundGuards",
+      "originalLocation": "verifyInventoryAndRefundGuards:1503-1560",
+      "sha256": "0766e737c93fc7500b9b83f5eb587fa2dddfff377ab146a114ac388fe2f5d3e8",
+      "bytes": 3663,
+      "unchanged": true,
+      "contract": "库存不足/退款已消费反审409及精确原状态/库存/财务"
+    },
+    {
+      "group": "void",
+      "function": "verifyVoid",
+      "originalLocation": "verifyVoid:1563-1574+financial helper:59-98",
+      "sha256": "2a949533553f87c181f0c444592b1f37b4d46f023ef6e86d4af927bad15535d0",
+      "bytes": 1228,
+      "unchanged": true,
+      "contract": "正常敏感UI表单真实HTTP200+bodyFinished+VOID；原完整header允许字段/版本/全side-effect/唯一日志guard"
+    },
+    {
+      "group": "tenantIsolation",
+      "function": "verifyTenantIsolation",
+      "originalLocation": "verifyTenantIsolation:1617-1651",
+      "sha256": "5fe12cb192a9fccfbd6ee526a55b084aba635e62330b4e2b416d7e9c32e32889",
+      "bytes": 2128,
+      "unchanged": true,
+      "contract": "public/replay同号详情、列表、选择器和金额/客户/币种严格各tenant隔离"
+    },
+    {
+      "group": "outputPermissions",
+      "function": "verifyListsAndOutput",
+      "originalLocation": "verifyListsAndOutput:1654-1723",
+      "sha256": "e032c4fa35682e6b89794f3b9cddb4c0ff1d899d521301963bcff82aaf384bb2",
+      "bytes": 4429,
+      "unchanged": true,
+      "contract": "原角色CSV/HTML/PDF许可矩阵、正式内容/PDF签名"
+    },
+    {
+      "group": "listsSelectorsOutput",
+      "function": "verifyListsAndOutput",
+      "originalLocation": "verifyListsAndOutput:1654-1723",
+      "sha256": "e032c4fa35682e6b89794f3b9cddb4c0ff1d899d521301963bcff82aaf384bb2",
+      "bytes": 4429,
+      "unchanged": true,
+      "contract": "整单/明细、正式来源/应收选择器、分数0.5 CSV不格式化为1"
+    },
+    {
+      "group": "browser",
+      "function": "verifyBrowser",
+      "originalLocation": "verifyBrowser:1738-1877",
+      "sha256": "3a7a532c42237775efa5338397f62d58d5e6430118cc04e0bc699e84cf697d72",
+      "bytes": 11667,
+      "unchanged": true,
+      "contract": "两原真实PNG路径、窄序列化/CAS/来源锁定/追溯/锁释放/横向无溢出/列表切换/低权限入口；无新增高度门禁"
+    },
+    {
+      "group": "reverseRestoration",
+      "function": "closeMainReturn",
+      "originalLocation": "closeMainReturn:1880-1889",
+      "sha256": "99760ff70f1ba9c52f17bcbf855913f9f3ca530bafffa58a5cf0600a70b0eb9a",
+      "bytes": 1100,
+      "unchanged": true,
+      "contract": "反审精确-0.5库存、AR原像和真实收款不变，再原删除断言"
+    },
+    {
+      "group": "operationLogs",
+      "function": "verifyOperationLogs",
+      "originalLocation": "verifyOperationLogs:1892-1926",
+      "sha256": "a113d02718d5d9b67b7c1a41e8b75d7683fa7d94a3b9240ac7a05ee1c254d7da",
+      "bytes": 2024,
+      "unchanged": true,
+      "contract": "原成功动作全集/真实actor账套/审核前后状态/失败日志/秘密标记缺席"
+    }
+  ],
+  "shortExecutesOnly": [
+    "cnyUnreceived",
+    "reverseRestoration"
+  ],
+  "shortNotWhole": true,
+  "originalRecoveryFunctionsByteIdentical": [
+    "captureSharedStockBaseline",
+    "expectedSharedStockState",
+    "restoreSharedStockBaseline",
+    "recoverFailureSafeState",
+    "cleanupSchema",
+    "residueCounts"
+  ]
+}

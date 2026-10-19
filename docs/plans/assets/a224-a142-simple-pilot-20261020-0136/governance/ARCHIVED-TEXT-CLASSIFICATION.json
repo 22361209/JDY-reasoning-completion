@@ -1,0 +1,16 @@
+{
+  "task": "A142",
+  "reason": "Exact historical Markdown snapshots are evidence text, not active linked docs. Preserve bytes and classify extension; do not rewrite historical originals.",
+  "renames": [
+    {
+      "from": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/frozen-public-inputs/docs/09-交接清单.md",
+      "to": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/frozen-public-inputs/docs/09-交接清单.md.txt",
+      "bytesPreserved": true
+    },
+    {
+      "from": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+      "to": "docs/plans/assets/a224-a142-simple-pilot-20261020-0136/short/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md.txt",
+      "bytesPreserved": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "A142",
+  "kind": "SIMPLIFIED_EXECUTION_PILOT_PROMOTION_DECISION",
+  "at": "2026-10-19T18:20:17.437202+00:00",
+  "worthPromoting": true,
+  "approvedPattern": "Reuse original business functions and one source-bound success predicate, use a thin native entry and one finite collector, save result pin before judgment, retain first failure separately from restoration/cleanup errors, smallest real failing branch before original complete item.",
+  "evidence": {
+    "shortReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/SHORT-ACTUAL-REVIEW.json",
+      "sha256": "5ea2c8769948aa88b7fab1e406fb13e9daec32458c58bda524fc8f1506b9bc69",
+      "bytes": 6499
+    },
+    "fullReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/ACTUAL-REVIEW.json",
+      "sha256": "313b23c2a45001debef668a711b23f9a28c619129eb613ac599bae6c1080ae7b",
+      "bytes": 8839
+    },
+    "mapping": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/ORIGINAL20-MAPPING.json",
+      "sha256": "0169db494a860b188f2db0b0cb20ed7b0a9325be9286f65c6f41939bdb018f02",
+      "bytes": 8438
+    }
+  },
+  "observedBenefit": "One stable short loop then one original20 execution completed with complete recovery and precise cleanup; legacy FAILED receiver is no longer in the collection path. No product changes or weakened assertions.",
+  "limitations": "Failure partitioning is source/minimum-test verified; these two native executions passed, so no new actual failed-run behavior is claimed. Historical r3 exact cause and retained UNKNOWN remain unresolved.",
+  "next": "After this stage is independently archived and locally committed, recheck ledger and select A105 ordinal93. Reuse its existing fixed entry and original13 checks; make only required minimal failure/call/collection changes.",
+  "scope": [
+    "A105",
+    "A119 account-set UI",
+    "A220"
+  ],
+  "notApproved": [
+    "generic test framework",
+    "blindly replace other existing drivers",
+    "weaken business/permission/consistency/recovery/identity/cleanup assertions",
+    "clear historical UNKNOWN",
+    "auth bypass",
+    "A153 before all prerequisites",
+    "A225"
+  ],
+  "eachItemRequires": "Own original-checkpoint mapping, current source/baseline admission, native serial execution, real restoration and exact cleanup evidence, independent acceptance."
+}

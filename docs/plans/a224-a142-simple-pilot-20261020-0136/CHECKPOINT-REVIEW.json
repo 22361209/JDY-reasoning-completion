@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "status": "ACCEPTED_STAGE_ARCHIVE_WITH_RECORDED_INHERITED_DOCUMENT_GOVERNANCE_FAILURE",
+  "accepted": true,
+  "archiveAccepted": true,
+  "recordAccepted": true,
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "overallGatesAllGreen": false,
+  "documentationGovernancePassed": false,
+  "knownInheritedGovernanceFailure": 2236,
+  "reviewedAt": "2026-10-19T18:26:51.133693+00:00",
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/CHECKPOINT-FILES.json",
+    "sha256": "f3299fe6f525ddbd10c9d14c9c870cb98e6bfc603951d699e2f23537b2a09687",
+    "bytes": 44338
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ARCHIVE-ORIGINS.json",
+    "sha256": "718b16c4d740809c5633ad7d11b9a025e763099ba6dcf1778ceb4fed2db63d8d",
+    "bytes": 21434
+  },
+  "rootAcceptancePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ROOT-ACCEPTANCE.json",
+    "sha256": "fd9087e651a625703431bafec41eec12132b034e63d4b65da5d7180ecb3290ed",
+    "bytes": 4170
+  },
+  "statusPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/STATUS.json",
+    "sha256": "9f1ed15694fe40a8bdc812ce5ed9a492e7ffba5804a4e8f09e971011ebd406ac",
+    "bytes": 632
+  },
+  "ledgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/CURRENT-14-STATUS.json",
+    "sha256": "f69b208b25e0e7c2bb8a03cd472217f8cf05c574ea9e53cce1efb60860fb9fb6",
+    "bytes": 75602
+  },
+  "promotionDecisionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/PROMOTION-DECISION.json",
+    "sha256": "8c50c8c3f7f2de5320ad51228da0e22cd5b8953933b04be1d05fd9d263688915",
+    "bytes": 2535
+  },
+  "shortActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/SHORT-ACTUAL-REVIEW.json",
+    "sha256": "5ea2c8769948aa88b7fab1e406fb13e9daec32458c58bda524fc8f1506b9bc69",
+    "bytes": 6499
+  },
+  "fullActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/ACTUAL-REVIEW.json",
+    "sha256": "313b23c2a45001debef668a711b23f9a28c619129eb613ac599bae6c1080ae7b",
+    "bytes": 8839
+  },
+  "frozenPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "0dca78d897224f96ffd241138b8fccfb968157e15a94793fa4784495fc12f2ae",
+    "bytes": 1953
+  },
+  "archivedTextClassificationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ARCHIVED-TEXT-CLASSIFICATION.json",
+    "sha256": "adf52235fb0fb835434b11d349965737086cb26317e8f25931165fbfaa402173",
+    "bytes": 850
+  },
+  "governanceFirstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/GOVERNANCE-CHECK.json",
+    "sha256": "fd542ac367948b0b46d4a12d489a570bff10cc311b1f42d89bcf470834de23d1",
+    "bytes": 463482
+  },
+  "governanceCurrentFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/GOVERNANCE-CHECK-CURRENT.json",
+    "sha256": "65d84fbc7e3b9ca04e07b8c9b7862f8662e5cf9d52d84fe8902ddc406598321d",
+    "bytes": 429272
+  },
+  "verification": {
+    "all109ManifestFilesHashAndByteSizesExact": true,
+    "manifestRelativePathsMatchCanonicalRepositoryTargets": true,
+    "all52ArchiveOriginsAndArchivedBytesExact": true,
+    "all52ArchiveTargetsIncludedInManifest": true,
+    "originalPublicSourceAndEvidenceNotRewritten": true,
+    "privateStreamsCredentialsNativePlanAndJournalsExcluded": true,
+    "futureCandidatesExcluded": true,
+    "bothActualReviewsAndAcceptancePinsExact": true,
+    "twoPublicPngArchiveBytesMatchAcceptedOriginalPaths": true,
+    "original25FunctionsAndFiveHelpersAnd20MappingEvidencePresent": true,
+    "threeMutablePublicSnapshotsOriginalBytesPreserved": true,
+    "shortFreezeProtected": {
+      "total": 1520,
+      "mappedOriginalByteSnapshots": 3,
+      "otherActualHashesUnchanged": 1517
+    },
+    "fullFreezeProtected": {
+      "total": 1522,
+      "mappedOriginalByteSnapshots": 3,
+      "otherActualHashesUnchanged": 1519
+    },
+    "twoSnapshotMarkdownArchiveCopiesClassifiedAsMdTxtOnly": true,
+    "sourceFrozenMarkdownAndExternalOriginalPathsUnchanged": true,
+    "noTrackedSourcePathsDeletedSinceBase": true,
+    "ledgerOther13EntriesDeepEqualPriorFrozenLedger": true,
+    "priorA142AttemptHistoryPrefixExact": true,
+    "oldUnknownPreserved": true,
+    "promotionDecisionRequiresEachOtherItemsOwnAdmissionAndOriginalAssertions": true
+  },
+  "acceptedAccounting": {
+    "wholeAcceptedItems": 10,
+    "totalItems": 14,
+    "pendingWholeItems": 4,
+    "originalTargetedBusinessCalls": 39,
+    "pilotShortBusinessCalls": 1,
+    "totalRealBusinessCallsIncludingPilot": 40,
+    "stageOriginalCalls": 1,
+    "stageShortCalls": 1,
+    "stageTotalCalls": 2,
+    "offlineAndReadonlyNotCountedAsBusinessAcceptance": true
+  },
+  "knownOutOfScopeFailures": [
+    {
+      "kind": "INHERITED_DOCUMENT_RELATIVE_LINK_CLOSURE",
+      "count": 2236,
+      "uniqueSourcePaths": 29,
+      "allSourcePathsPresentInBaseCommit": "d899397d401238cc4d4eebe728f3a402bbe8eb8b",
+      "remainingAllLinkFailures": true,
+      "currentStageNewGovernanceFailures": 0,
+      "firstFailureAndCurrentFailureUnmodifiedAndArchived": true,
+      "currentMetadataAndNewEvidenceClassificationCorrectionRecorded": true,
+      "failureRemainsFailNotAllGreen": true,
+      "businessAcceptanceMeaning": false,
+      "followup": "Separate documentation closure dependency; no historical artifact rewriting or expansion of A142 business scope."
+    }
+  ],
+  "whitespaceScan": {
+    "manifestFilesScanned": 109,
+    "utf8TextFilesScanned": 107,
+    "binaryPngFiles": 2,
+    "filesWithTrailingWhitespace": 1,
+    "totalPreservedLines": 8,
+    "allOtherTextHasNoTrailingWhitespace": true,
+    "artifactBytesChangedByReviewer": false
+  },
+  "whitespacePreservationExceptions": [
+    {
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/EXACT-PATCH.diff",
+        "sha256": "4b385115e3061593c54e07e8027e5234b507a1c085474701e216891b768b23c5",
+        "bytes": 83180
+      },
+      "lines": [
+        6,
+        24,
+        73,
+        151,
+        162,
+        234,
+        275,
+        280
+      ],
+      "reason": "exact frozen source/generated patch context",
+      "detail": "Every listed line consists of the one unified-diff context prefix space. No other line or path is exempt."
+    }
+  ],
+  "saveScope": {
+    "manifestFiles": 109,
+    "rootPlannedAddedManifestReviewOriginFiles": 3,
+    "plannedTotalFiles": 112,
+    "oneStageLocalCommitBundleBareVerification": true,
+    "commitOrBundlePerformedByReviewer": false,
+    "rootOnlySave": true,
+    "sourceChangesApprovedByThisReview": false,
+    "noNativeReexecutionRequired": true
+  },
+  "reviewerOperations": {
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "testsRun": 0,
+    "artifactBytesChanged": 0
+  }
+}

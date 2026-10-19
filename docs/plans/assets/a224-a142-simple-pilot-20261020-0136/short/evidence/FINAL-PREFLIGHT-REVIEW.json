@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "2fc7ca1db0f1e164b2642b86bf1ec17a",
+  "mode": "short",
+  "status": "ACCEPTED_SINGLE_SHORT_DRIVER_PILOT_ADMISSION",
+  "accepted": true,
+  "sourceAccepted": true,
+  "independentReview": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T17:55:44.513463+00:00",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/EXECUTION-SPEC.json",
+    "sha256": "f417dab2aa6fd3f605e66290f46c588c85847c4ef202d1773401e282955857f5",
+    "bytes": 1667
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/SOURCE-FREEZE.json",
+    "sha256": "4c5caae42786f14b774d349a7ea8c45e81dfeffc8dbf7d433ca5c8a405855867",
+    "bytes": 435325
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/admin-reuse-20261020-pilot-short/A142-PROPOSAL.json",
+    "sha256": "0b882dd7ad89e4bfc8b0ef5f18d81168f17691a6f326b2164dc02eac8dba73d6",
+    "bytes": 1373719
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/A142-APPROVAL.json",
+    "sha256": "7545e38f875118ed8adc5c17ab5a5b4e817ebc9056f61d480e7caf11a890d5e4",
+    "bytes": 2434
+  },
+  "ownerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "d64e4e0904e8996afda6526e6bd8e4647369048d4d195b6d61aff301bb807ddc",
+    "bytes": 804750
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/NATIVE-BASELINE.json",
+    "sha256": "3caab11619dd07c8e1118c30c9161c8c0cc1cd4ec603af86e8ecc788bce592fd",
+    "bytes": 10740
+  },
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/DELIVERY.json",
+    "sha256": "8abcdf6842f703015340c4668e1324f044369cb3d4f1fbaf63ef26e5af4580f2",
+    "bytes": 21064
+  },
+  "thinPathReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/ROOT-THIN-PATH-REVIEW.json",
+    "sha256": "a0dfe46db4ca387a6c7b96bdd4cc04ba006cb64e1ba23ca2508dedba6576acd6",
+    "bytes": 4016
+  },
+  "original20MappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/ORIGINAL20-MAPPING.json",
+    "sha256": "0169db494a860b188f2db0b0cb20ed7b0a9325be9286f65c6f41939bdb018f02",
+    "bytes": 8438
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/SOURCE-DELTA.json",
+    "sha256": "a007880205926ec323548d7225754039dc7182e844bd37b4dded1d0ea00f9c45",
+    "bytes": 19018
+  },
+  "pureFirstPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/pilot-FIRST.json",
+    "sha256": "926b9a3c68fb2f01dd86054a33f4945ddee01869639d47257fc31074b35bd05b",
+    "bytes": 2769
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/TASK.json",
+    "sha256": "57a967b1a7793de28003aeb95f68ed8ec69083f5812cf9237dfd508e6df46a98",
+    "bytes": 4502
+  },
+  "reviewScope": {
+    "oneRun": true,
+    "mode": "short",
+    "entry": "single pinned Node pilot-entry --spec under reused child/group/FD supervision",
+    "fullModeActualApproved": false,
+    "wholeOrdinalAccepted": false,
+    "driverUsableAlreadyProven": false,
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "maximumSeconds": 900,
+    "sourceOnlyReviewer": true,
+    "reviewerActualRuns": 0,
+    "reviewerTestsRun": 0,
+    "reviewerNativeOrDatabaseOrBrowserOperations": 0,
+    "reviewerPrivateContentsRead": 0
+  },
+  "bindingsVerified": {
+    "runtimeSourcePins": 29,
+    "proposalInputPins": 1502,
+    "sourceFreezePins": 1520,
+    "allActualHashesAndSizesExact": true,
+    "canonicalProposalInputPathsExact": true,
+    "specEntryProposalApprovalFreezeBindingsExact": true,
+    "approvalScope": "A224_A142_SHORT_DRIVER_PILOT_SINGLE_FUTURE_RUN",
+    "proposalCompactDigestMatchesApproval": true,
+    "proposalDigestDerivation": "documentSha uses JSON.stringify; approval uses equivalent UTF-8 compact public JSON preserving object order; exact public schema has no float/nonfinite values",
+    "proposalCompactSha256": "7cd9d51eb718f4c1f5487b62945c308c5cb2c9d8dddd2ca2fe46a298c875b91e",
+    "newRunAndAllSevenAttemptStreamResultPathsFresh": true,
+    "readyMayBeAbsentAtSourceAdmission": true,
+    "readyRequiredAtDispatch": {
+      "operator": "codex",
+      "task": "A142",
+      "mode": "short",
+      "runId": "2fc7ca1db0f1e164b2642b86bf1ec17a",
+      "status": "CODEX_READY",
+      "maximumAgeSeconds": 120,
+      "recheckedImmediatelyBeforeSpawn": true
+    }
+  },
+  "ownerVerification": {
+    "completeArrayReconstructedIndependently": true,
+    "proposalPins": 1502,
+    "initializerAddedPins": 3,
+    "copiedInputs": 385,
+    "duplicateScriptModulePins": 19,
+    "externalJarAndPhaseConfigPins": 2,
+    "finalPreparedPins": 1911,
+    "uniquePaths": 1892,
+    "conflictingDuplicates": 0,
+    "ownerMetadataKeys": 23,
+    "allFiveOriginalActorUsernameBoundsIncluded": true,
+    "seedUsers": 3,
+    "peakTotalUsers": 8,
+    "utf8BytesUpperBound": 738300,
+    "javaUtf16CodeUnitsUpperBound": 738252,
+    "unchangedLimit": 1048576,
+    "actualOwnerObserved": false,
+    "noFakeCredentialsCreated": true,
+    "actualRuntimeDualLimitBeforeAtomicPublication": true,
+    "wx0600FileFsyncRenameDirectoryFsyncPreserved": true
+  },
+  "sourceStandardsVerified": {
+    "original20Groups": 20,
+    "originalBusinessAndRecoveryFunctionsByteEqual": 25,
+    "originalHelpersByteEqual": 5,
+    "originalFullSuccessContractKeysEqual": [
+      "groups",
+      "passTrue",
+      "passFalse",
+      "passCounts",
+      "countLimits"
+    ],
+    "originalFullPassExpressionByteEqual": true,
+    "normalUiAuthenticationOnly": true,
+    "apiPasswordSubmissions": 0,
+    "shortTotalUiLogins": 8,
+    "shortSeedUiLogins": 1,
+    "shortBusinessUiLogins": 7,
+    "shortVoidSubmissions": 0,
+    "originalFullTotalUiLogins": 11,
+    "originalFullBusinessUiLogins": 10,
+    "originalFullVoidSubmissions": 1,
+    "shortOriginalGroups": [
+      "cnyUnreceived",
+      "reverseRestoration"
+    ],
+    "other18NotExecutedNeverWhole": true,
+    "shortSequence": [
+      "original setup/login fixtures and stock baseline",
+      "original CNY source chain and original exact audit assertions",
+      "normal HTTP logout and anonymous session proof",
+      "normal UI relogin plus remember new bound handle",
+      "original exact reverse",
+      "unchanged financial stock numbering and tenant recovery",
+      "normal session closure and fence identity CAS cleanup",
+      "original producer retained verification and native/private cleanup"
+    ],
+    "originalFinancialFiveTablesStockNumberingReplayFullRowCASIdentityRestorationUnchanged": true,
+    "shortRequiresAllOriginalNonScreenshotRestorationAndIdentitySuccessPredicates": true,
+    "fullRequiresAllOriginal20AndTwoPngArtifacts": true,
+    "failedLeafDoesNotRequireFuturePng": true,
+    "failedNonzeroObservationsRetainedWithoutPassZeroReceiver": true,
+    "primaryRestorationCleanupSeparated": true,
+    "fixedWhitelistedCodesOnlySqlStateNull": true,
+    "rawErrorMessageRowsCredentialsNeverExported": true,
+    "resultPinCapturedBeforeSemanticJudgment": true,
+    "childGroupDescriptorsTermKillClosureReused": true,
+    "signalCancellationReachesDonorSupervisor": true
+  },
+  "baselineVerification": {
+    "original6343Preserved": true,
+    "frozen1520Preserved": true,
+    "inventoryExactlyPriorA136Postflight": true,
+    "counts": {
+      "containers": 41,
+      "volumes": 39,
+      "networks": 20
+    },
+    "ports": [
+      {
+        "port": 19142,
+        "closed": true
+      },
+      {
+        "port": 16142,
+        "closed": true
+      },
+      {
+        "port": 55142,
+        "closed": true
+      },
+      {
+        "port": 64142,
+        "closed": true
+      }
+    ],
+    "testBrowserProcesses": 0,
+    "priorA136ChildGroupDescriptorsClosed": true,
+    "oldUnknownCleared": false,
+    "oldNativeResourcesReused": false,
+    "newBuilds": 0
+  },
+  "postActualAcceptanceRequirements": {
+    "recordAndDriverUsableSeparatedFromWhole": true,
+    "shortDriverUsableRequiresAllStrictShortProducerAndClosurePredicates": true,
+    "independentPostflightInventoryEquals41_39_20": true,
+    "allFourNewPortsClosed": true,
+    "allFivePrivateInputsAbsent": true,
+    "testBrowserProcessesZero": true,
+    "original6343AndFrozen1520Preserved": true,
+    "childGroupDescriptorsClosed": true,
+    "primaryRestorationCleanupErrorsSeparatelyRetainedOnFailure": true,
+    "wholeOrdinalNeedsLaterOriginal20ActualAcceptance": true
+  },
+  "knownUnresolvedHistory": [
+    "Prior A142 failed scenes and UNKNOWN remain unchanged; this fresh short run does not grant old restoration or reuse.",
+    "Original 20 checks have not been run by this candidate; pure 48-check evidence establishes only affected source and finite seams."
+  ],
+  "limitations": [
+    "Approval covers only the current pinned short spec. A full-mode actual needs its own frozen proposal/spec and final admission.",
+    "Fresh READY is generated by root after this review; observed current owner size and runtime outcome remain future facts."
+  ],
+  "noSourceChangesByReviewer": true
+}

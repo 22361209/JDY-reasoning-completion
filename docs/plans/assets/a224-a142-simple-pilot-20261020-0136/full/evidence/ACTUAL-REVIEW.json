@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "f114595b7ce7a7573d85bc975033e3cf",
+  "mode": "full",
+  "status": "ACCEPTED_ORIGINAL20_WITH_COMPLETE_RESTORATION_AND_EXACT_CLEANUP",
+  "accepted": true,
+  "recordAccepted": true,
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "driverUsableAccepted": true,
+  "reuseApproved": false,
+  "reuseExplanation": "The fresh owned resources were removed. This record grants no reuse or restoration eligibility to historical retained UNKNOWN scenes.",
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T18:19:29.327441+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-RESULT.json",
+    "sha256": "798a7e59938d9e87f5722377a2a587e85af374486f308bd17a72ff14bcb190b3",
+    "bytes": 7241
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-OUTER-RESULT.json",
+    "sha256": "3b0a38a35c1a634303a51573a2e335c53bc894c999b78b79d8a8ec1d3738ec7c",
+    "bytes": 8695
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/RESULT-COLLECTION.json",
+    "sha256": "865c29b28cc092d1bf679aa3e788ea92bdd32e5ef2a5c1a26050e4dba5dffd17",
+    "bytes": 706
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/POSTFLIGHT.json",
+    "sha256": "71140c70d47e2b6c5c4637cae47b19d9881b319526242ec0c4db1d01efc75119",
+    "bytes": 11484
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/NATIVE-BASELINE.json",
+    "sha256": "fb4048c8870645111aee474b85d88239cc1f3a6f90a9e8fc71a667c23e73d2ca",
+    "bytes": 10739
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/EXECUTION-SPEC.json",
+    "sha256": "f414d05371323831df052e340fe276b86e8cb2bfc4951eb66b68a46f4b687962",
+    "bytes": 1691
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/SOURCE-FREEZE.json",
+    "sha256": "0f772a9926c8c351e9a4fd43ab5643a6bbe01aef4d3f3a9845d96c1750ae4411",
+    "bytes": 435811
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "d4643a5980fe0771c6bc04b95aa304300d0b48cb8d033dc96a63e2c8a8321af9",
+    "bytes": 7759
+  },
+  "inheritedSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "df542b696506730659e6d70a5f6ae58d139e352e6bb5a3765f06172b15edeb7b",
+    "bytes": 9790
+  },
+  "shortActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/SHORT-ACTUAL-REVIEW.json",
+    "sha256": "5ea2c8769948aa88b7fab1e406fb13e9daec32458c58bda524fc8f1506b9bc69",
+    "bytes": 6499
+  },
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/DELIVERY.json",
+    "sha256": "8abcdf6842f703015340c4668e1324f044369cb3d4f1fbaf63ef26e5af4580f2",
+    "bytes": 21064
+  },
+  "fullContractPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/full-contract.json",
+    "sha256": "016d4ee34272c6e19284a2e8537b1e21dde01f1de1d47ffb795dedc9ac471d81",
+    "bytes": 4959
+  },
+  "collectorSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-report.mjs",
+    "sha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+    "bytes": 17614
+  },
+  "parentPin": {
+    "path": "/private/tmp/a224-a142-pilot-launch.py",
+    "sha256": "555a28d0760670f6146836f6cbeb76a54f28da95ded32edc3aa9f67454659279",
+    "bytes": 6111
+  },
+  "publicScreenshotPins": [
+    {
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/verification/a142-sales-return/f114595b7ce7a7573d85bc975033e3cf/screenshots/a142-sales-return-1366x768-f114595b7ce7a7573d85bc975033e3cf.png",
+      "sha256": "52380caea75ba12a8b7af02438083cea10d067ffeb31c624afa970b6d2aa0537",
+      "bytes": 102671
+    },
+    {
+      "path": "/private/tmp/a142-f114595b7ce7a7573d85bc975033e3cf/project/verification/a142-sales-return/f114595b7ce7a7573d85bc975033e3cf/screenshots/a142-sales-return-list-1920x1080-f114595b7ce7a7573d85bc975033e3cf.png",
+      "sha256": "8d0fd4be475cb2db4ec69d1158739edb5242296470415255b74e7bf86b61dadc",
+      "bytes": 109179
+    }
+  ],
+  "verification": {
+    "resultRunAndModeExact": true,
+    "outerEmbeddedFiniteExact": true,
+    "resultPinCapturedBeforeSemanticJudgmentByPinnedParent": true,
+    "collectionNoErrors": true,
+    "allOriginalPassTrueChecked": 43,
+    "allOriginalPassFalseChecked": 5,
+    "allOriginalPassCountsChecked": 33,
+    "allOriginalCountLimitsChecked": 7,
+    "allOriginal20GroupsTrue": true,
+    "runtimeSourcePinsRehashed": 29,
+    "runtimePublicSourceCopiesRehashed": 6,
+    "realScreenshotPinsAndPngHeadersVerified": 2,
+    "inheritedOriginalBusinessAndRecoveryFunctionsByteEqual": 25,
+    "inheritedOriginalHelpersByteEqual": 5,
+    "fullSuccessConjunctionUnchanged": true,
+    "noAbsentFieldsConvertedToPass": true,
+    "rawFiniteWholeFalseIsPreReviewProtection": true,
+    "rawFiniteDriverUsableFalseIsShortOnlyDefaultNotFullFailure": true,
+    "original20AcceptedTrueAndOuterWholeTrueVerified": true
+  },
+  "observed": {
+    "originalGroupsPassed": 20,
+    "originalGroupsRequired": 20,
+    "successfulAssertionRecords": 402,
+    "assertionCountContract": "nonempty and every original record has a successful message; no fixed 403 threshold",
+    "requests": 164,
+    "normalUiLogins": 11,
+    "seedUiLogins": 1,
+    "businessUiLogins": 10,
+    "normalUiVoidSubmissions": 1,
+    "humanLogins": 0,
+    "apiPasswordSubmissions": 0,
+    "screenshots": 2,
+    "browserStarts": 2,
+    "peakBrowsers": 1,
+    "peakContexts": 5,
+    "actorsCreated": 5,
+    "actorsRemaining": 0,
+    "registeredDrainedClosedActors": 5,
+    "openingRows": 1,
+    "fixtureAdjustmentRequests": 1,
+    "fixtureAdjustmentQuantity": 5,
+    "ownedStockTransactions": 23,
+    "cleanupRecoveryRecords": 145,
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "elapsedSeconds": 569.729237
+  },
+  "businessRestoration": {
+    "businessRestored": true,
+    "financialFiveTableRetainedVerifiedByOriginalProducer": true,
+    "stockFullRowRestored": true,
+    "ownedTransactionsRestored": true,
+    "sharedStockRecheckedBeforeDeletion": true,
+    "publicAndReplayResidueZero": true,
+    "replayInitialStateAndNumberingRestoredByOriginalDriver": true,
+    "normalSessionsClosedAndRequestsDrained": true,
+    "tenantFullIdentityAndOwnedRowsCasCleanup": true,
+    "otherAccountsAndSeedAdminUnchanged": true,
+    "producerRetainedVerified": true
+  },
+  "closure": {
+    "childClosed": true,
+    "exitCode": 0,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "cancelledOrWatchdog": false,
+    "inventoryExactlyBaseline": true,
+    "baselineCounts": {
+      "containers": 41,
+      "volumes": 39,
+      "networks": 20
+    },
+    "allFourPortsClosed": true,
+    "fivePrivateInputsAbsent": true,
+    "nativeTestBrowserProcesses": 0,
+    "original6343Preserved": true,
+    "frozen1522Preserved": true,
+    "oldUnknownPreserved": true,
+    "ownerActualMetadataBytes": 738262,
+    "ownerWithinOriginalAndProjectedLimits": true,
+    "ownerContentsRead": false
+  },
+  "failureChannels": {
+    "firstFailure": null,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "unknown": false
+  },
+  "ledgerRecommendation": {
+    "acceptedOriginalOrdinal": 121,
+    "acceptedCountAfterRootUpdate": 10,
+    "totalCount": 14,
+    "pendingAfterRootUpdate": 4,
+    "ledgerWrittenByReviewer": false
+  },
+  "limitations": [
+    "This is original A142 targeted acceptance, not a full regression-tier run.",
+    "Historical failed scenes, UNKNOWN records and missing beforeimages remain unchanged; no cleanup or reuse of those scenes is approved.",
+    "Screenshot bytes are verified at their original paths and must remain hash-identical when root archives them."
+  ],
+  "reviewerOperations": {
+    "newTestsRun": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "sourceChanges": 0
+  }
+}

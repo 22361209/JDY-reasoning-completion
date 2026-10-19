@@ -1,0 +1,18 @@
+{
+  "task": "A142",
+  "status": "ACCEPTED_ORIGINAL20_AND_COMPLETE_RECOVERY_STAGE_SAVE_PENDING",
+  "wholeOrdinalAccepted": true,
+  "a224AcceptedItems": 10,
+  "pending": 4,
+  "totalOriginalInvocations": 39,
+  "shortInvocations": 1,
+  "totalActualBusinessInvocations": 40,
+  "rootReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ROOT-ACCEPTANCE.json",
+    "sha256": "fd9087e651a625703431bafec41eec12132b034e63d4b65da5d7180ecb3290ed",
+    "bytes": 4170
+  },
+  "historicalUnknownsPreserved": true,
+  "documentationGovernancePassed": false,
+  "inheritedLinkFailures": 2236
+}

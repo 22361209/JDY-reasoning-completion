@@ -1,0 +1,65 @@
+{
+  "task": "A142",
+  "kind": "ROOT_THIN_PATH_SOURCE_REVIEW",
+  "at": "2026-10-19T17:46:08.197817+00:00",
+  "accepted": true,
+  "sourceAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/a224-a142-pilot-launch.py",
+      "sha256": "555a28d0760670f6146836f6cbeb76a54f28da95ded32edc3aa9f67454659279",
+      "bytes": 6111
+    },
+    {
+      "path": "/private/tmp/a224-a142-pilot-protection.py",
+      "sha256": "1f91b06525695f07a9175a0422d944a7b380ac78f2d6686ec5c634d68867e434",
+      "bytes": 6478
+    }
+  ],
+  "donorPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/launch.py",
+      "sha256": "fdec894861b44874d3eaba1f835e6a1f62f050dce1646770355535e92564813f",
+      "bytes": 18355
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+      "bytes": 32936
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/protection.py",
+      "sha256": "d97dcc13246db22b5afcac85b47416acece331e4a4ecd4d64bb57f44888a993d",
+      "bytes": 8506
+    }
+  ],
+  "checks": {
+    "priorP1ParentSignalGapResolved": "Launch34-40 installs SIGINT/SIGTERM/SIGHUP handlers that set old.CANCELLED and raise old.Refused; old.run_process retains child handle/identity, TERM/KILL/wait and group/FD closure; handlers restore in finally.",
+    "resultPinSavedBeforeSemanticAcceptance": "Launch43-47 verifies0600/same uid/nlink1/fresh mtime and pins exact result, durably writes RESULT-COLLECTION before parse/semantic tests.",
+    "failedCountsNotComparedToPassZeros": "Launch50-55 binds task/run/mode and minimally checks bool/null-or-dict/error arrays; FAILED nonzero errors are retained. ok=true with any first/restoration/cleanup error is rejected.",
+    "firstFailurePreservedSeparately": "Outer carries producer firstFailure/restorationErrors/cleanupErrors separately. Parent collection errors and lifecycle do not replace the producer firstFailure.",
+    "canonicalOutputAndOnce": "Launch28 requires old.directory(O/E), canonical0700/same uid; O_EXCL attempt/streams/results reject reuse.",
+    "pinsModeAndReady": "Launch15-22 rehashes proposal/approval/freeze/entry and every frozen file, binds approved final review specPin, proposal run+executionMode, CODEX_READY task/run/mode and UTC age0..120s; same check runs immediately before spawn.",
+    "protection": "Protection7 binds its SOURCE-FREEZE exact3pin to spec; baseline/ready require exact inventory and counts, prior A136 child/group/FD closure, free ports/CFT0, unused paths, HEAD/index. Postflight preserves original/source and preexisting inventory, emits only private-file metadata, never owner content.",
+    "modeSemantics": "short can only SHORT_DRIVER_USABLE; wholeOrdinalAccepted can be true only for full plus closed exit0/error-free producer ok result."
+  },
+  "finalAdmissionRequirements": [
+    "This accepts only these two stopped root helpers, not the unfinished pilot entry or an actual launch.",
+    "Final agent2 review must verify pinned pilot-entry finite outputs contain only fixed source enums/bools/counts and its full mode success is the unchanged all20/business/recovery/identity/exact-cleanup conjunction. Thin parent intentionally does not duplicate that receiver.",
+    "Final SOURCE-FREEZE must include these helpers, context, old Wr5 launcher/resume donor and required pilot sources; signed proposal/approval/spec/fresh READY and final independent approval remain required."
+  ],
+  "operations": {
+    "executedReviewedScripts": false,
+    "importsExecuted": false,
+    "tests": 0,
+    "privateReadsOrStats": 0,
+    "nativeOperations": 0,
+    "dbOperations": 0,
+    "browserOperations": 0,
+    "sourceChanges": 0
+  },
+  "stopWriting": true
+}

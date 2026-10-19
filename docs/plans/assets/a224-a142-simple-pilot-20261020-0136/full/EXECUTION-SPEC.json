@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "status": "AUTHORIZED_SINGLE_ATTEMPT",
+  "task": "A142",
+  "mode": "full",
+  "runId": "f114595b7ce7a7573d85bc975033e3cf",
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/evidence/admin-reuse-20261020-pilot-full/A142-PROPOSAL.json",
+    "sha256": "ff7d0d0074822deeb085b72695ccb2307c18d219a33633455d28fcba7f8c13de",
+    "bytes": 1373798
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-APPROVAL.json",
+    "sha256": "d09c6d5873ba5199fd763bb0932466b2e418b235452f47c784426d052a080621",
+    "bytes": 2436
+  },
+  "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-READY.json",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full",
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/SOURCE-FREEZE.json",
+    "sha256": "0f772a9926c8c351e9a4fd43ab5643a6bbe01aef4d3f3a9845d96c1750ae4411",
+    "bytes": 435811
+  },
+  "preflightReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/FINAL-PREFLIGHT-REVIEW.json",
+  "maximumSeconds": 1900,
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/pilot-entry.mjs",
+    "sha256": "a3d5c9507f465e030c08ceb890dec57e0aa2c9c62f49f4a9f19abe3281db7ae1",
+    "bytes": 4162
+  }
+}

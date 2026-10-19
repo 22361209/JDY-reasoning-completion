@@ -1,0 +1,21 @@
+{
+  "task": "A142",
+  "mode": "short",
+  "runId": "2fc7ca1db0f1e164b2642b86bf1ec17a",
+  "status": "CODEX_READY",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "userProvided": false,
+  "operator": "codex",
+  "directUserAuthorization": true,
+  "sourceThreadId": "01a14f64-c52e-7d11-96f6-f733ca3e6453",
+  "userMessageId": "sha256:ed6e451d8c626005afc1d240bfa1e9c534cd7dc3daf731b2b944cec3f171cf18",
+  "userMessageIdKind": "content-sha256-not-server-id",
+  "authorizationQuote": "\u6709\u4e2a\u8981\u6c42\uff0c\u8fd9\u4e9b\u4efb\u52a1\u91cc\uff0c\u767b\u9646\u6216\u8005\u8f93\u5165\u5bc6\u7801\u7531\u4f60\u6765\u64cd\u4f5c\u3002",
+  "observedAt": "2026-10-19T17:56:03.069935+00:00",
+  "nativeBaselineReverified": true,
+  "original6343Reverified": true,
+  "frozenFilesReverified": 1520,
+  "nativeTestBrowserProcesses": 0,
+  "passwordSubmissionByTool": true,
+  "humanReadinessClaim": false
+}
