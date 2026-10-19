@@ -1,0 +1,24 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "kind": "PRIVATE_STAGE_PRESENCE_ONLY",
+  "privateJournalFilesRead": 17,
+  "stageCounts": {
+    "database-proof": 1,
+    "fixture-before": 0,
+    "fixture-intent": 0,
+    "fixture-commit": 0,
+    "fixture-verified": 0,
+    "fixture-unknown": 1,
+    "hook-unknown": 1
+  },
+  "credentialFilesRead": 0,
+  "rawRowsExported": false,
+  "privateValuesExported": false,
+  "databaseCommands": 0,
+  "nativeMutations": 0,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "sourceSha256": "d59e74c183ad070fa62615d9bb4786d10d15d16a76fe9783e4b3a9c0d9466c4d"
+}

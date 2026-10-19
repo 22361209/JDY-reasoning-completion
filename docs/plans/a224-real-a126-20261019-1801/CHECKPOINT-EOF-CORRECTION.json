@@ -1,0 +1,44 @@
+{
+  "kind": "CURRENT_DOC_EOF_ONLY_CORRECTION",
+  "changes": [
+    {
+      "old": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-\u4ea4\u63a5\u6e05\u5355.md",
+        "relative": "docs/09-\u4ea4\u63a5\u6e05\u5355.md",
+        "sha256": "dcabc6c6aa59bba3d89ad086215dcccf4260e8ddec9e61f71cbfc361f1e2abeb",
+        "bytes": 153361
+      },
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-\u4ea4\u63a5\u6e05\u5355.md",
+        "relative": "docs/09-\u4ea4\u63a5\u6e05\u5355.md",
+        "sha256": "16a09de4e2c6a49b7a0998d9eae5b09fb21cd4cf7c325640d8c54374b0a81419",
+        "bytes": 153360
+      },
+      "oldBytesPreserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/checkpoint-first-doc-bytes/09-\u4ea4\u63a5\u6e05\u5355.md",
+      "delta": "Remove exactly one terminal LF;all preceding bytes identical."
+    },
+    {
+      "old": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-\u5f53\u524d\u6279\u6b21\u9a8c\u6536\u6e05\u5355.md",
+        "relative": "docs/12-\u5f53\u524d\u6279\u6b21\u9a8c\u6536\u6e05\u5355.md",
+        "sha256": "f75560ac411926c4a40b05a40e89a11a12cbbf6da3cd5b80b1580e4d1f38928f",
+        "bytes": 4982
+      },
+      "new": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-\u5f53\u524d\u6279\u6b21\u9a8c\u6536\u6e05\u5355.md",
+        "relative": "docs/12-\u5f53\u524d\u6279\u6b21\u9a8c\u6536\u6e05\u5355.md",
+        "sha256": "82836d0469a7daf9d7ff1569f7f45a0f88712233a07b68700a818d6b136b7b43",
+        "bytes": 4981
+      },
+      "oldBytesPreserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/checkpoint-first-doc-bytes/12-\u5f53\u524d\u6279\u6b21\u9a8c\u6536\u6e05\u5355.md",
+      "delta": "Remove exactly one terminal LF;all preceding bytes identical."
+    }
+  ],
+  "unchangedFiles": 152,
+  "correctedFiles": 2,
+  "minimalDiffCheckExitCode": 0,
+  "businessGateReruns": 0,
+  "fullRuns": 0,
+  "originalManifestPreserved": true,
+  "originalReviewPreserved": true
+}

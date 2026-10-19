@@ -1,0 +1,30 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "cc652be57e17831d1c6a3dce9128c31e",
+  "observedAt": "2026-10-19T10:53:46.571066+00:00",
+  "originalActualDispatch": {
+    "chunk": "9ce50f",
+    "sessionId": 8122,
+    "finalChunk": "1d8fe8",
+    "exitCode": 0
+  },
+  "originalExecutionSeconds": 257.801124,
+  "postflightDispatch": {
+    "chunk": "7990da",
+    "sessionId": 30010,
+    "finalChunk": "bf2402",
+    "exitCode": 0
+  },
+  "rootVisualReview": {
+    "realScreenshotsInspected": 3,
+    "orderNoticeOutConsistent": true,
+    "quantitiesAndUntaxedTaxedAmountsConsistent": true,
+    "scopePendingNoticeBannerPresent": true,
+    "syntheticOrPlaceholderImages": false
+  },
+  "currentScopeBusinessResultAcceptedByRuntime": true,
+  "independentActualReviewPending": true,
+  "wholeOrdinalAccepted": false,
+  "fullRuns": 0
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "A126_V4_EXECUTION_WRAPPER_PREPARATION",
+  "status": "SOURCE_ONLY",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution-r2/launch.py",
+      "sha256": "feb091a5d092275824745fa7229925fdffe9c636bbd86c18b1bf34f644791204",
+      "bytes": 19699,
+      "priorSha256": "310975c0774233cd3b05c471cba2d7ab1808bdcb40ca2e5abfe61f9a7421cd85",
+      "changes": [
+        "runtime-v3 to frozen runtime-v4",
+        "require exact approved opening initialization budget1"
+      ]
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution-r2/bootstrap.mjs",
+      "sha256": "63415911cc9484aeb1ecf376c36d945ed80b9c8232ebb6d74ded684662723bd4",
+      "bytes": 12638,
+      "priorSha256": "020749fcaa1cd9a9cd12f2a93d54b84d322dfe27a6ec97179b3b13c87f6da6d8",
+      "changes": [
+        "runtime-v3 to frozen runtime-v4"
+      ]
+    }
+  ],
+  "originalProjectAndFiniteAcceptanceUnchanged": true,
+  "originalLifecycleUnchanged": true,
+  "fullRuns": 0,
+  "actualRuns": 0,
+  "newFocusedChecksPending": true
+}

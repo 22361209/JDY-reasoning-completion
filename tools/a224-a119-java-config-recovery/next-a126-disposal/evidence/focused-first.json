@@ -1,0 +1,27 @@
+{
+  "status": "FIRST_NEW_AFFECTED_GROUP_ONLY",
+  "argv": [
+    "/opt/homebrew/bin/node",
+    "--test",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/test-controller.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.10760754183866084,
+  "stdout": "\u2714 original createRuntime.cleanup consumes exact adopted two-container,two-volume,one-network identities only (1.145167ms)\n\u2714 original pending backend gate refuses disposal before any destructive dispatch (0.268125ms)\n\u2714 mutation boundary rejects wildcard,force,foreign identity,changed timeout and unowned volume (0.085917ms)\n\u2139 tests 3\n\u2139 suites 0\n\u2139 pass 3\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 63.159625\n",
+  "stderr": "",
+  "nativeActualCommands": 0,
+  "privateActualReads": 0,
+  "oldSuites": 0,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/controller.mjs",
+      "sha256": "8315a043158340c81dec6e620435f02109e92947f0a8e4a86e37267c4202a7c1",
+      "bytes": 23896
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/test-controller.mjs",
+      "sha256": "2f7b71bc1f07ab13975e5a45ecc4829f25ed912cdd12b53857db2c86583e9efe",
+      "bytes": 3278
+    }
+  ]
+}

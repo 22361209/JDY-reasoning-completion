@@ -1,0 +1,51 @@
+{
+  "task": "A126",
+  "runId": "cc652be57e17831d1c6a3dce9128c31e",
+  "reason": "Authorized post-acceptance current-doc/ledger update;exact original frozen execution bytes retained,not overwritten in historical evidence.",
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/SOURCE-FREEZE.json",
+    "sha256": "51f7c717c296345038eb96da7a0b70d4bc3573d26834206b9e665ed37e9d10aa",
+    "bytes": 434234
+  },
+  "files": [
+    {
+      "originalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "frozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "e5b59a2ebc4d56e77e3272fe4a6e0dc849ef57fcb84cc6383623fe7e68c9f632",
+        "bytes": 151372
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/r2-public-frozen-inputs/0-09-交接清单.md",
+        "sha256": "e5b59a2ebc4d56e77e3272fe4a6e0dc849ef57fcb84cc6383623fe7e68c9f632",
+        "bytes": 151372
+      }
+    },
+    {
+      "originalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "frozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "1cffaf99f9de3b39c4091453cb8962e7c3f34a228f6b2414031d59fff100bc52",
+        "bytes": 3011
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/r2-public-frozen-inputs/1-12-当前批次验收清单.md",
+        "sha256": "1cffaf99f9de3b39c4091453cb8962e7c3f34a228f6b2414031d59fff100bc52",
+        "bytes": 3011
+      }
+    },
+    {
+      "originalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/CURRENT-14-STATUS.json",
+      "frozenPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/CURRENT-14-STATUS.json",
+        "sha256": "a3812f2ea5374487e37da873128450fc69473235d16ed65dc59a43a6fc9bd319",
+        "bytes": 45444
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/r2-public-frozen-inputs/2-CURRENT-14-STATUS.json",
+        "sha256": "a3812f2ea5374487e37da873128450fc69473235d16ed65dc59a43a6fc9bd319",
+        "bytes": 45444
+      }
+    }
+  ]
+}

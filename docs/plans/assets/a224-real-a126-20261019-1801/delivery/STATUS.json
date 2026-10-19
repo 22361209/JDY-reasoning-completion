@@ -1,0 +1,13 @@
+{
+  "task": "A224_REAL_A126",
+  "status": "BUSINESS_AND_CLEANUP_ACCEPTED_STAGE_SAVE_PENDING",
+  "acceptancePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-ACCEPTANCE.json",
+    "sha256": "ef06d87008273125f064bc3a2c7185648b22f9b0dc6742b2f795a254ecab19ca",
+    "bytes": 3164
+  },
+  "acceptedItems": 8,
+  "pendingItems": 6,
+  "businessInvocations": 29,
+  "stageSaveReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/DELIVERY-RECEIPT.json"
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "kind": "A126_CHECKPOINT_EOF_ONLY_DELTA_REVIEW",
+  "task": "A224_REAL_A126",
+  "reviewedAt": "2026-10-19T11:48:09.951276+00:00",
+  "accepted": true,
+  "openP0": 0,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "originalCheckpointPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/CHECKPOINT-FILES.json",
+    "sha256": "d592b8ca4aeb4783d393b574635f8fcac85441608f062da5cb709cfdea59f2cd",
+    "bytes": 61933
+  },
+  "originalCheckpointReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/CHECKPOINT-REVIEW.json",
+    "sha256": "9c9793bbb761d4fc3de94584f3f439db8d587ed7624d0c9ce6f7dc46d2dd803e",
+    "bytes": 42227
+  },
+  "correctedCheckpointPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/CHECKPOINT-FILES-R2.json",
+    "sha256": "6c2d04e2af2be232bd7779a5dbac3b95b325f68e2bbaabf8e3be81d808152f95",
+    "bytes": 62066
+  },
+  "firstDiffFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/CHECKPOINT-DIFF-FIRST-FAILURE.json",
+    "sha256": "296eeec302cebd89fb6bf9709a9fceff33b9ff1754566e5348a356e071a6968e",
+    "bytes": 429
+  },
+  "correctionReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/CHECKPOINT-EOF-CORRECTION.json",
+    "sha256": "533ca13b4ea4466d433c03200a85d07329c3e7c1d4711d185903abf86d41ef05",
+    "bytes": 2144
+  },
+  "identicalFileSet": true,
+  "fileCount": 154,
+  "unchangedManifestEntries": 152,
+  "onlyChangedCurrentDocs": [
+    {
+      "oldPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "relative": "docs/09-交接清单.md",
+        "sha256": "dcabc6c6aa59bba3d89ad086215dcccf4260e8ddec9e61f71cbfc361f1e2abeb",
+        "bytes": 153361
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "relative": "docs/09-交接清单.md",
+        "sha256": "16a09de4e2c6a49b7a0998d9eae5b09fb21cd4cf7c325640d8c54374b0a81419",
+        "bytes": 153360
+      },
+      "preservedOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/checkpoint-first-doc-bytes/09-交接清单.md",
+        "sha256": "dcabc6c6aa59bba3d89ad086215dcccf4260e8ddec9e61f71cbfc361f1e2abeb",
+        "bytes": 153361
+      },
+      "terminalLfBytesRemoved": 1,
+      "allPrecedingBytesIdentical": true
+    },
+    {
+      "oldPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "relative": "docs/12-当前批次验收清单.md",
+        "sha256": "f75560ac411926c4a40b05a40e89a11a12cbbf6da3cd5b80b1580e4d1f38928f",
+        "bytes": 4982
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "relative": "docs/12-当前批次验收清单.md",
+        "sha256": "82836d0469a7daf9d7ff1569f7f45a0f88712233a07b68700a818d6b136b7b43",
+        "bytes": 4981
+      },
+      "preservedOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/checkpoint-first-doc-bytes/12-当前批次验收清单.md",
+        "sha256": "f75560ac411926c4a40b05a40e89a11a12cbbf6da3cd5b80b1580e4d1f38928f",
+        "bytes": 4982
+      },
+      "terminalLfBytesRemoved": 1,
+      "allPrecedingBytesIdentical": true
+    }
+  ],
+  "correctedTotalBytes": 6294861,
+  "originalManifestAndReviewUnmodified": true,
+  "rootMinimalDiffCheckExitCode": 0,
+  "noOtherSourceOrBusinessAssertionChanges": true,
+  "previous154FileBoundaryAndActualAcceptanceReviewRemainApplicable": true,
+  "scope": "Only two current-doc terminal LF removals and exact retained old/new pins checked;152 entries compared for exact pin equality without repeating full154 business/source review.",
+  "actions": {
+    "businessRuns": 0,
+    "tests": 0,
+    "nativeCommands": 0,
+    "databaseQueries": 0,
+    "browserStarts": 0,
+    "privateContentReads": 0,
+    "commits": 0,
+    "indexMutations": 0,
+    "onlyWrite": "CHECKPOINT-EOF-REVIEW.json"
+  },
+  "disposition": "Root may continue the one stage commit/bundle/bare-tree verification using CHECKPOINT-FILES-R2.json;this review does not claim those steps complete."
+}

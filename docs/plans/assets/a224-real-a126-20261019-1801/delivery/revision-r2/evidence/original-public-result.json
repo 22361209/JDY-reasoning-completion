@@ -1,0 +1,4152 @@
+{
+  "batch": "20261019104753-cc652be5",
+  "batchTimestamp": "20261019104753",
+  "runId": "cc652be57e17831d1c6a3dce9128c31e",
+  "marker": "A126:cc652be57e17831d1c6a3dce9128c31e",
+  "generatedAt": "2026-10-19T10:47:53.858Z",
+  "data": {
+    "ownedFixture": {
+      "runId": "cc652be57e17831d1c6a3dce9128c31e",
+      "actorId": "a332bf4c-7f64-419a-a1e8-5bac6a98d91b",
+      "accountSetId": "00000000-0000-0000-0000-000000000001",
+      "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+      "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+      "balanceId": "2d051670-4301-4145-8331-ac39d3b1eca5",
+      "warehouseId": "49529c9e-de7f-4853-9e48-3e1e9b035607",
+      "customerId": "0e26e1a8-0807-46e8-aa2c-c4099a17fa59",
+      "productRowSha256": "43fb088634e96d053ff3e0c8008176a51d785ee3fa5c9037ef2674435a3226bc",
+      "balanceRowSha256": "f77db55173db756eea15ec4e29ed1e74fdb6189dc1aac26f67f7ee168add00fe",
+      "metadataSha256": "702d5a5f7f98604401c178fb132c5eaa13370d1ee87366b6178fb8af94b3b8e4"
+    },
+    "permissionPreconditions": {
+      "warehouseLacksSalesOrderRead": true
+    },
+    "mainFlow": {
+      "orderNo": "XSDD000001",
+      "noticeNo": "FHTZD000001",
+      "outNo": "XSCKD000001",
+      "blockedNoticeAfterAutoClose": "FHTZD000002",
+      "before": {
+        "onHand": 300,
+        "reserved": 0,
+        "available": 300
+      },
+      "afterNotice": {
+        "onHand": 300,
+        "reserved": 12,
+        "available": 288
+      },
+      "afterOut": {
+        "onHand": 288,
+        "reserved": 0,
+        "available": 288
+      },
+      "stats": {
+        "status": "AUDITED",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "frozenStatus": "NORMAL",
+        "outStatus": "ALL_OUT",
+        "qty": 12,
+        "shippedQty": 12,
+        "remainingQty": 0,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    "partialFlow": {
+      "orderNo": "XSDD000002",
+      "notices": [
+        "FHTZD000003",
+        "FHTZD000004"
+      ],
+      "outs": [
+        "XSCKD000002",
+        "XSCKD000003"
+      ],
+      "afterFirst": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 30,
+        "remainingQty": 70,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      },
+      "afterSecond": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 80,
+        "remainingQty": 20,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      },
+      "headerRow": {
+        "id": "01dd9e8a-d8ef-4bc4-b31a-2fecdbaac73f",
+        "billNo": "XSDD000002",
+        "pendingTodo": "true",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "outStatus": "部分出库",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "closeStatusLabel": "未关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "qty": "100",
+        "shippedQty": "80",
+        "remainingQty": "20",
+        "amount": "8600.00",
+        "priceTaxTotal": "9718.00",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+        "owner": "a126_admin"
+      },
+      "detailRow": {
+        "id": "01dd9e8a-d8ef-4bc4-b31a-2fecdbaac73f-1",
+        "billNo": "XSDD000002",
+        "pendingTodo": "true",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "closeStatusLabel": "未关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "100",
+        "shippedQty": "80",
+        "remainingQty": "20",
+        "unitPrice": "86.00",
+        "taxInclusiveUnitPrice": "97.18",
+        "amount": "8600.00",
+        "priceTaxTotal": "9718.00",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "",
+        "sourceLineNo": ""
+      }
+    },
+    "fullyNoticedPendingShipment": {
+      "orderNo": "XSDD000003",
+      "noticeNo": "FHTZD000006",
+      "stats": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "NOT_OUT",
+        "qty": 100,
+        "shippedQty": 0,
+        "remainingQty": 100,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      },
+      "detailLine": {
+        "sourceLineNo": null,
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "stockAvailable": 528,
+        "productName": "控制臂总成",
+        "spec": "",
+        "warehouseCode": "CK-001",
+        "lineNo": 1,
+        "availableNoticeQty": 0,
+        "customerMaterialCode": "",
+        "priceTaxTotal": 9718,
+        "stockOnHand": 628,
+        "lineFrozenStatus": "NORMAL",
+        "remainingQty": 100,
+        "shippedQty": 0,
+        "unitPrice": 86,
+        "amount": 8600,
+        "stockReserved": 100,
+        "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "taxInclusiveUnitPrice": 97.18,
+        "planDeliveryDate": "2026-07-10",
+        "lineCloseStatus": "OPEN",
+        "downstreamDocs": [
+          {
+            "redReverseImpact": "发货通知单不支持红冲；如已下推出库需先处理销售出库。",
+            "amount": 8600,
+            "riskLevel": "HIGH",
+            "sourceLineNo": 1,
+            "reverseImpact": "反审核发货通知将释放预留库存，并恢复源销售订单第 1 行可通知数量 100.0000。",
+            "billDate": "2026-07-01",
+            "type": "deliveryNotice",
+            "qty": 100,
+            "priceTaxTotal": 9718,
+            "typeLabel": "发货通知单",
+            "billNo": "FHTZD000006",
+            "downstreamLineNo": 1,
+            "status": "AUDITED"
+          }
+        ],
+        "taxRate": 13,
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "stockInTransit": 0,
+        "qty": 100,
+        "sourceOrderNo": null,
+        "taxAmount": 1118,
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e"
+      },
+      "headerRow": {
+        "id": "ff31f4a2-0c52-4d95-bca5-95ae9ac0fb66",
+        "billNo": "XSDD000003",
+        "pendingTodo": "true",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "outStatus": "未出库",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "closeStatusLabel": "未关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "qty": "100",
+        "shippedQty": "0",
+        "remainingQty": "100",
+        "amount": "8600.00",
+        "priceTaxTotal": "9718.00",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+        "owner": "a126_admin"
+      },
+      "detailRow": {
+        "id": "ff31f4a2-0c52-4d95-bca5-95ae9ac0fb66-1",
+        "billNo": "XSDD000003",
+        "pendingTodo": "true",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "closeStatusLabel": "未关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "100",
+        "shippedQty": "0",
+        "remainingQty": "100",
+        "unitPrice": "86.00",
+        "taxInclusiveUnitPrice": "97.18",
+        "amount": "8600.00",
+        "priceTaxTotal": "9718.00",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "",
+        "sourceLineNo": ""
+      }
+    },
+    "noticeDraftAndGroupedAuditGuard": {
+      "draftOrderNo": "XSDD000004",
+      "draftNoticeNo": "FHTZD000007",
+      "groupedOrderNo": "XSDD000005",
+      "overNoticeNo": "FHTZD000008",
+      "okNoticeNo": "FHTZD000009"
+    },
+    "closeRemaining": {
+      "orderNo": "XSDD000006",
+      "shippedOut": "XSCKD000005",
+      "afterClose": {
+        "status": "AUDITED",
+        "closeStatus": "CLOSED",
+        "closeMode": "MANUAL",
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 80,
+        "remainingQty": 20,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      },
+      "afterUnclose": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 80,
+        "remainingQty": 20,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    "redReverse": {
+      "orderNo": "XSDD000007",
+      "noticeNo": "FHTZD000012",
+      "outNo": "XSCKD000006",
+      "redNo": "XSCKD000007",
+      "beforeOut": {
+        "onHand": 848,
+        "reserved": 310,
+        "available": 538
+      },
+      "afterOut": {
+        "onHand": 838,
+        "reserved": 300,
+        "available": 538
+      },
+      "afterRedDraft": {
+        "onHand": 838,
+        "reserved": 300,
+        "available": 538
+      },
+      "afterTamperedSaveBlocked": {
+        "onHand": 838,
+        "reserved": 300,
+        "available": 538
+      },
+      "afterRed": {
+        "onHand": 848,
+        "reserved": 310,
+        "available": 538
+      },
+      "afterRedOrder": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "NOT_OUT",
+        "qty": 10,
+        "shippedQty": 0,
+        "remainingQty": 10,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    "freeze": {
+      "orderNo": "XSDD000008",
+      "blockedNotice": "FHTZD000013",
+      "noticeNo": "FHTZD000014",
+      "afterFreeze": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "FROZEN",
+        "outStatus": "NOT_OUT",
+        "qty": 10,
+        "shippedQty": 0,
+        "remainingQty": 10,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "FROZEN"
+      }
+    },
+    "void": {
+      "draftNo": "XSDD000010",
+      "auditedNo": "XSDD000009",
+      "downstreamNo": "XSDD000011",
+      "downstreamNotice": "FHTZD000015",
+      "outDraftNo": "XSCKD000008",
+      "outNotice": "FHTZD000016"
+    },
+    "permissions": {
+      "salesOperator": "r_a126_cc652be57e17831d1c6a3dce9128c31e_admin_a332bf4c7f64/系统管理员模拟销售人员",
+      "warehouseOperator": "r_a126_cc652be57e17831d1c6a3dce9128c31e_warehouse_ad017f2c76c6/仓库员",
+      "warehouseSalesOrderDraftBlocked": true,
+      "warehouseSalesOrderAuditBlocked": true
+    },
+    "pageUsability": {
+      "lists": {
+        "salesOrderHeader": {
+          "id": "51df2506-7689-42af-b06a-0496bf0b129c",
+          "billNo": "XSDD000001",
+          "pendingTodo": "false",
+          "customerCode": "KH-001",
+          "customer": "广州测试客户",
+          "billDate": "2026-07-01",
+          "planDeliveryDate": "2026-07-10",
+          "statusCode": "AUDITED",
+          "status": "已审核",
+          "auditStatus": "已审核",
+          "voidStatus": "未作废",
+          "outStatus": "全部出库",
+          "closeStatus": "CLOSED",
+          "closeMode": "AUTO",
+          "closeStatusLabel": "自动关闭",
+          "frozenStatus": "NORMAL",
+          "frozenStatusLabel": "未冻结",
+          "qty": "12",
+          "shippedQty": "12",
+          "remainingQty": "0",
+          "amount": "1032.00",
+          "priceTaxTotal": "1166.16",
+          "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+          "owner": "a126_admin"
+        },
+        "salesOrderDetail": {
+          "id": "51df2506-7689-42af-b06a-0496bf0b129c-1",
+          "billNo": "XSDD000001",
+          "pendingTodo": "false",
+          "customerCode": "KH-001",
+          "customerMaterialCode": "",
+          "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+          "billDate": "2026-07-01",
+          "planDeliveryDate": "2026-07-10",
+          "partner": "广州测试客户",
+          "statusCode": "AUDITED",
+          "status": "已审核",
+          "auditStatus": "已审核",
+          "voidStatus": "未作废",
+          "closeStatus": "CLOSED",
+          "closeMode": "AUTO",
+          "closeStatusLabel": "自动关闭",
+          "frozenStatus": "NORMAL",
+          "frozenStatusLabel": "未冻结",
+          "lineNo": 1,
+          "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+          "productName": "控制臂总成",
+          "spec": "",
+          "unit": "只",
+          "netWeight": null,
+          "grossWeight": null,
+          "warehouse": "冲压区材料仓",
+          "qty": "12",
+          "shippedQty": "12",
+          "remainingQty": "0",
+          "unitPrice": "86.00",
+          "taxInclusiveUnitPrice": "97.18",
+          "amount": "1032.00",
+          "priceTaxTotal": "1166.16",
+          "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+          "sourceBillNo": "",
+          "sourceLineNo": ""
+        },
+        "deliveryNoticeHeader": {
+          "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db",
+          "billNo": "FHTZD000001",
+          "customerCode": "KH-001",
+          "customer": "广州测试客户",
+          "billDate": "2026-07-01",
+          "currency": "CNY",
+          "planDeliveryDate": "2026-07-10",
+          "status": "已审核",
+          "closeStatus": "OPEN",
+          "frozenStatus": "NORMAL",
+          "amount": "1032.00",
+          "priceTaxTotal": "1166.16",
+          "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:notice",
+          "sourceBillNo": "XSDD000001",
+          "warehouse": "冲压区材料仓",
+          "auditStatus": "已审核",
+          "closeStatusLabel": "未关闭",
+          "frozenStatusLabel": "未冻结",
+          "voidStatus": "未作废"
+        },
+        "deliveryNoticeDetail": {
+          "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db-1",
+          "billNo": "FHTZD000001",
+          "customerCode": "KH-001",
+          "customerMaterialCode": "",
+          "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+          "billDate": "2026-07-01",
+          "planDeliveryDate": "2026-07-10",
+          "partner": "广州测试客户",
+          "status": "已审核",
+          "lineNo": 1,
+          "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+          "productName": "控制臂总成",
+          "spec": "",
+          "unit": "只",
+          "netWeight": null,
+          "grossWeight": null,
+          "warehouse": "冲压区材料仓",
+          "qty": "12",
+          "unitPrice": "86.00",
+          "taxRate": "13",
+          "amount": "1032.00",
+          "priceTaxTotal": "1166.16",
+          "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+          "sourceBillNo": "XSDD000001",
+          "sourceLineNo": "1"
+        },
+        "salesOutHeader": {
+          "id": "7f358f17-d157-498b-8335-eeda3b7784e2",
+          "billNo": "XSCKD000001",
+          "customerCode": "KH-001",
+          "customer": "广州测试客户",
+          "billDate": "2026-07-01",
+          "currency": "CNY",
+          "planDeliveryDate": "2026-07-10",
+          "status": "已审核",
+          "amount": "1032.00",
+          "priceTaxTotal": "1166.16",
+          "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:out",
+          "sourceBillNo": "FHTZD000001",
+          "warehouse": "冲压区材料仓",
+          "auditStatus": "已审核",
+          "closeStatusLabel": "未关闭",
+          "frozenStatusLabel": "未冻结",
+          "voidStatus": "未作废"
+        },
+        "salesOutDetail": {
+          "id": "7f358f17-d157-498b-8335-eeda3b7784e2-1",
+          "billNo": "XSCKD000001",
+          "customerCode": "KH-001",
+          "customerMaterialCode": "",
+          "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+          "billDate": "2026-07-01",
+          "planDeliveryDate": "2026-07-10",
+          "partner": "广州测试客户",
+          "status": "已审核",
+          "lineNo": 1,
+          "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+          "productName": "控制臂总成",
+          "spec": "",
+          "unit": "只",
+          "netWeight": null,
+          "grossWeight": null,
+          "warehouse": "冲压区材料仓",
+          "qty": "12",
+          "unitPrice": "86.00",
+          "taxRate": "13",
+          "amount": "1032.00",
+          "priceTaxTotal": "1166.16",
+          "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+          "sourceBillNo": "FHTZD000001",
+          "sourceLineNo": "1"
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "intents": [
+      {
+        "id": "7568b0b0-744c-4d27-8885-967dbf773116",
+        "kind": "inventory_seed",
+        "operation": "main",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:48:51.259Z",
+        "completedAt": "2026-10-19T10:48:52.316Z",
+        "qtyDelta": 300,
+        "sourceBillType": "A126_SEED:cc652be57e17831d1c6a3dce9128c31e:main"
+      },
+      {
+        "id": "51df2506-7689-42af-b06a-0496bf0b129c",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:48:52.731Z",
+        "completedAt": "2026-10-19T10:48:54.723Z",
+        "billNo": "XSDD000001"
+      },
+      {
+        "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:48:54.724Z",
+        "completedAt": "2026-10-19T10:48:55.681Z",
+        "billNo": "FHTZD000001"
+      },
+      {
+        "id": "81e9e2a5-3b9a-42a2-8cc5-2d46cab7b39e",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000001",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:48:55.682Z",
+        "completedAt": "2026-10-19T10:48:56.682Z",
+        "billNo": "FHTZD000001"
+      },
+      {
+        "id": "7f358f17-d157-498b-8335-eeda3b7784e2",
+        "kind": "sales_out",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:48:57.088Z",
+        "completedAt": "2026-10-19T10:48:58.075Z",
+        "billNo": "XSCKD000001"
+      },
+      {
+        "id": "9622cce6-9e8d-4d4f-b062-30de4725a4ff",
+        "kind": "sales_out",
+        "operation": "audit:XSCKD000001",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:48:58.076Z",
+        "completedAt": "2026-10-19T10:48:59.073Z",
+        "billNo": "XSCKD000001"
+      },
+      {
+        "id": "70a01fc3-f71d-4bb5-9533-11ff2a76340c",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:48:59.926Z",
+        "completedAt": "2026-10-19T10:49:00.935Z",
+        "billNo": "FHTZD000002"
+      },
+      {
+        "id": "be75773a-1507-4b32-bc37-8afc38c704a3",
+        "kind": "inventory_seed",
+        "operation": "partial",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:04.993Z",
+        "completedAt": "2026-10-19T10:49:05.986Z",
+        "qtyDelta": 300,
+        "sourceBillType": "A126_SEED:cc652be57e17831d1c6a3dce9128c31e:partial"
+      },
+      {
+        "id": "01dd9e8a-d8ef-4bc4-b31a-2fecdbaac73f",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:05.987Z",
+        "completedAt": "2026-10-19T10:49:07.965Z",
+        "billNo": "XSDD000002"
+      },
+      {
+        "id": "cd21a172-07a7-41f4-93ab-58216bffffc0",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:07.966Z",
+        "completedAt": "2026-10-19T10:49:08.944Z",
+        "billNo": "FHTZD000003"
+      },
+      {
+        "id": "aa163ecf-2701-4ab3-a032-d6ddc995e430",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000003",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:08.945Z",
+        "completedAt": "2026-10-19T10:49:09.930Z",
+        "billNo": "FHTZD000003"
+      },
+      {
+        "id": "5bb048cd-c1c9-4597-a885-7b64c653597b",
+        "kind": "sales_out",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:09.931Z",
+        "completedAt": "2026-10-19T10:49:10.911Z",
+        "billNo": "XSCKD000002"
+      },
+      {
+        "id": "a103b43e-8b77-4841-8fd0-6d83f5c8e4a1",
+        "kind": "sales_out",
+        "operation": "audit:XSCKD000002",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:10.912Z",
+        "completedAt": "2026-10-19T10:49:11.918Z",
+        "billNo": "XSCKD000002"
+      },
+      {
+        "id": "9a8a5ae1-54e9-41b9-bc60-ac9a479d0c21",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:12.306Z",
+        "completedAt": "2026-10-19T10:49:13.267Z",
+        "billNo": "FHTZD000004"
+      },
+      {
+        "id": "287f558f-5024-4ba2-9b0b-de4ee2057680",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000004",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:13.268Z",
+        "completedAt": "2026-10-19T10:49:14.221Z",
+        "billNo": "FHTZD000004"
+      },
+      {
+        "id": "95d53bea-bdea-46c7-9b09-ca209e6a07a7",
+        "kind": "sales_out",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:14.221Z",
+        "completedAt": "2026-10-19T10:49:15.188Z",
+        "billNo": "XSCKD000003"
+      },
+      {
+        "id": "ce20cd10-b072-4112-afc8-afc7f3cef196",
+        "kind": "sales_out",
+        "operation": "audit:XSCKD000003",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:15.189Z",
+        "completedAt": "2026-10-19T10:49:16.163Z",
+        "billNo": "XSCKD000003"
+      },
+      {
+        "id": "9d998ea6-7425-4ae2-91c6-3aa4cabe9072",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:16.548Z",
+        "completedAt": "2026-10-19T10:49:17.517Z",
+        "billNo": "FHTZD000005"
+      },
+      {
+        "id": "8e0833ab-694f-491b-b349-33cadb20fef0",
+        "kind": "sales_out",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:18.458Z",
+        "completedAt": "2026-10-19T10:49:19.423Z",
+        "billNo": "XSCKD000004"
+      },
+      {
+        "id": "d0cad6af-866d-428f-ba88-5170196d0738",
+        "kind": "inventory_seed",
+        "operation": "fully-noticed-pending-shipment",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:22.307Z",
+        "completedAt": "2026-10-19T10:49:23.260Z",
+        "qtyDelta": 120,
+        "sourceBillType": "A126_SEED:cc652be57e17831d1c6a3dce9128c31e:fully-noticed-pending-shipment"
+      },
+      {
+        "id": "ff31f4a2-0c52-4d95-bca5-95ae9ac0fb66",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:23.261Z",
+        "completedAt": "2026-10-19T10:49:25.209Z",
+        "billNo": "XSDD000003"
+      },
+      {
+        "id": "7afb3bb9-f4e8-4f2f-804d-783d485fdd9a",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:25.210Z",
+        "completedAt": "2026-10-19T10:49:26.214Z",
+        "billNo": "FHTZD000006"
+      },
+      {
+        "id": "c9f2d9c4-a8ec-4ef4-a02d-52c6b6a97d4a",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000006",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:26.214Z",
+        "completedAt": "2026-10-19T10:49:27.172Z",
+        "billNo": "FHTZD000006"
+      },
+      {
+        "id": "70f97868-c140-4a5f-bad9-2ac452b5b81d",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:31.383Z",
+        "completedAt": "2026-10-19T10:49:33.339Z",
+        "billNo": "XSDD000004"
+      },
+      {
+        "id": "5b10b395-06e6-4d96-9d7e-7e1059a42c40",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:33.340Z",
+        "completedAt": "2026-10-19T10:49:34.339Z",
+        "billNo": "FHTZD000007"
+      },
+      {
+        "id": "47fd4379-ce97-4d54-925f-8d03dbae1c9c",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:38.322Z",
+        "completedAt": "2026-10-19T10:49:40.303Z",
+        "billNo": "XSDD000005"
+      },
+      {
+        "id": "89503c88-06be-424d-84fc-bd8f12f654b7",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:40.304Z",
+        "completedAt": "2026-10-19T10:49:41.283Z",
+        "billNo": "FHTZD000008"
+      },
+      {
+        "id": "d4ecc1eb-7f39-4ae8-996d-d8ca02af1b66",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:42.256Z",
+        "completedAt": "2026-10-19T10:49:43.226Z",
+        "billNo": "FHTZD000009"
+      },
+      {
+        "id": "69f599c3-2762-42be-ba07-77d3c22b43d6",
+        "kind": "inventory_seed",
+        "operation": "close",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:45.732Z",
+        "completedAt": "2026-10-19T10:49:47.019Z",
+        "qtyDelta": 200,
+        "sourceBillType": "A126_SEED:cc652be57e17831d1c6a3dce9128c31e:close"
+      },
+      {
+        "id": "571b8abe-91e8-4e86-a471-ebc0ffae0b2c",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:47.020Z",
+        "completedAt": "2026-10-19T10:49:49.626Z",
+        "billNo": "XSDD000006"
+      },
+      {
+        "id": "68ef5c8b-aa4a-4622-ab78-d75ac9de9655",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:49.626Z",
+        "completedAt": "2026-10-19T10:49:50.745Z",
+        "billNo": "FHTZD000010"
+      },
+      {
+        "id": "b0e18576-3c7b-44bb-978b-5a3ba943160e",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000010",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:50.746Z",
+        "completedAt": "2026-10-19T10:49:51.883Z",
+        "billNo": "FHTZD000010"
+      },
+      {
+        "id": "4dc8f41a-34fc-40c0-ab26-9f77399e81aa",
+        "kind": "sales_out",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:51.883Z",
+        "completedAt": "2026-10-19T10:49:52.983Z",
+        "billNo": "XSCKD000005"
+      },
+      {
+        "id": "2eee673f-0427-4751-b79f-d8f825d5df6e",
+        "kind": "sales_out",
+        "operation": "audit:XSCKD000005",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:52.984Z",
+        "completedAt": "2026-10-19T10:49:54.090Z",
+        "billNo": "XSCKD000005"
+      },
+      {
+        "id": "be5fd1ab-5f67-4bec-8c3d-ae67a7e128f9",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:55.678Z",
+        "completedAt": "2026-10-19T10:49:56.859Z",
+        "billNo": "FHTZD000011"
+      },
+      {
+        "id": "eb5fe656-cf42-4c30-a12c-8a192cd3a13a",
+        "kind": "inventory_seed",
+        "operation": "red",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:49:59.770Z",
+        "completedAt": "2026-10-19T10:50:00.862Z",
+        "qtyDelta": 100,
+        "sourceBillType": "A126_SEED:cc652be57e17831d1c6a3dce9128c31e:red"
+      },
+      {
+        "id": "7202506d-6470-4655-8625-c2ea20e86606",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:00.863Z",
+        "completedAt": "2026-10-19T10:50:02.979Z",
+        "billNo": "XSDD000007"
+      },
+      {
+        "id": "b690123f-75bf-4696-96f2-414f480dd2da",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:02.980Z",
+        "completedAt": "2026-10-19T10:50:04.018Z",
+        "billNo": "FHTZD000012"
+      },
+      {
+        "id": "4d06f6d1-ba11-47d7-b75c-d50d8a9e54c1",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000012",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:04.019Z",
+        "completedAt": "2026-10-19T10:50:05.096Z",
+        "billNo": "FHTZD000012"
+      },
+      {
+        "id": "b98e86e2-0af2-4343-b36d-72e90c785a34",
+        "kind": "sales_out",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:05.507Z",
+        "completedAt": "2026-10-19T10:50:06.514Z",
+        "billNo": "XSCKD000006"
+      },
+      {
+        "id": "b64d2dd2-7d8d-43a4-bfe9-6325956eb754",
+        "kind": "sales_out",
+        "operation": "audit:XSCKD000006",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:06.515Z",
+        "completedAt": "2026-10-19T10:50:07.566Z",
+        "billNo": "XSCKD000006"
+      },
+      {
+        "id": "8d05285f-0ad8-4d12-a8c8-6fd321191e75",
+        "kind": "sales_out_red",
+        "operation": "create-from:XSCKD000006",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:08.003Z",
+        "completedAt": "2026-10-19T10:50:09.048Z",
+        "billNo": "XSCKD000007",
+        "sourceBillNo": "XSCKD000006"
+      },
+      {
+        "id": "77146fcc-0f0a-4287-93ca-e79828f70c92",
+        "kind": "sales_out_red",
+        "operation": "audit:XSCKD000007",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:11.979Z",
+        "completedAt": "2026-10-19T10:50:13.031Z",
+        "billNo": "XSCKD000007"
+      },
+      {
+        "id": "214d7ce5-3db6-4f9f-8828-077be20ade96",
+        "kind": "inventory_seed",
+        "operation": "freeze",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:16.101Z",
+        "completedAt": "2026-10-19T10:50:17.134Z",
+        "qtyDelta": 100,
+        "sourceBillType": "A126_SEED:cc652be57e17831d1c6a3dce9128c31e:freeze"
+      },
+      {
+        "id": "8a97a03b-67fd-491e-a45d-21b809631ff5",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:17.135Z",
+        "completedAt": "2026-10-19T10:50:19.221Z",
+        "billNo": "XSDD000008"
+      },
+      {
+        "id": "cdc4a1a4-c5ac-4185-9fa8-1baf367534d2",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:21.591Z",
+        "completedAt": "2026-10-19T10:50:22.678Z",
+        "billNo": "FHTZD000013"
+      },
+      {
+        "id": "ca35a813-92fb-4395-9255-bca032c2c595",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:24.782Z",
+        "completedAt": "2026-10-19T10:50:25.809Z",
+        "billNo": "FHTZD000014"
+      },
+      {
+        "id": "efaada08-cb86-4d0a-8b02-4dfe6cba874e",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000014",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:25.811Z",
+        "completedAt": "2026-10-19T10:50:26.913Z",
+        "billNo": "FHTZD000014"
+      },
+      {
+        "id": "9f31e82a-d9e8-443a-b976-693084e15cfa",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:26.914Z",
+        "completedAt": "2026-10-19T10:50:29.018Z",
+        "billNo": "XSDD000009"
+      },
+      {
+        "id": "11794f27-8933-48ea-a277-6082cad77123",
+        "kind": "sales_order",
+        "operation": "save-voidable-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:37.439Z",
+        "completedAt": "2026-10-19T10:50:38.551Z",
+        "billNo": "XSDD000010"
+      },
+      {
+        "id": "246647bd-b6be-4a55-8c1c-facbcf82a01d",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:57.154Z",
+        "completedAt": "2026-10-19T10:50:59.281Z",
+        "billNo": "XSDD000011"
+      },
+      {
+        "id": "e3b44e4b-86fc-482d-a90d-17d1d4000ccf",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:50:59.282Z",
+        "completedAt": "2026-10-19T10:51:00.397Z",
+        "billNo": "FHTZD000015"
+      },
+      {
+        "id": "b9cb0f7e-97c8-48e4-affe-64294847782f",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000015",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:51:00.399Z",
+        "completedAt": "2026-10-19T10:51:01.513Z",
+        "billNo": "FHTZD000015"
+      },
+      {
+        "id": "ce58db79-0403-4c27-be5d-c8b86b739a3f",
+        "kind": "inventory_seed",
+        "operation": "void-sales-out",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:51:10.346Z",
+        "completedAt": "2026-10-19T10:51:11.421Z",
+        "qtyDelta": 50,
+        "sourceBillType": "A126_SEED:cc652be57e17831d1c6a3dce9128c31e:void-sales-out"
+      },
+      {
+        "id": "f3dd8dcc-dbe4-471b-92f4-685f45260075",
+        "kind": "sales_order",
+        "operation": "create-and-audit",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:51:11.422Z",
+        "completedAt": "2026-10-19T10:51:13.670Z",
+        "billNo": "XSDD000012"
+      },
+      {
+        "id": "fedac6bd-da94-4140-ab96-37d89827a615",
+        "kind": "delivery_notice",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:51:13.671Z",
+        "completedAt": "2026-10-19T10:51:14.781Z",
+        "billNo": "FHTZD000016"
+      },
+      {
+        "id": "8ef2b4f5-84dd-4f6c-895e-83bdeb8c1676",
+        "kind": "delivery_notice",
+        "operation": "audit:FHTZD000016",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:51:14.782Z",
+        "completedAt": "2026-10-19T10:51:15.928Z",
+        "billNo": "FHTZD000016"
+      },
+      {
+        "id": "c0b39365-8c31-4447-a88c-eace3fc35e4d",
+        "kind": "sales_out",
+        "operation": "save-draft",
+        "state": "COMPLETED",
+        "createdAt": "2026-10-19T10:51:15.929Z",
+        "completedAt": "2026-10-19T10:51:17.054Z",
+        "billNo": "XSCKD000008"
+      }
+    ]
+  },
+  "cleanup": {
+    "attempted": true,
+    "success": true,
+    "phases": [
+      {
+        "label": "admin logout",
+        "ok": true,
+        "result": {
+          "status": 200,
+          "bodyFinished": true
+        }
+      },
+      {
+        "label": "warehouse logout",
+        "ok": true,
+        "result": {
+          "status": 200,
+          "bodyFinished": true
+        }
+      },
+      {
+        "label": "admin fence",
+        "ok": true,
+        "result": {
+          "state": "CLOSED",
+          "activeCount": 0
+        }
+      },
+      {
+        "label": "warehouse fence",
+        "ok": true,
+        "result": {
+          "state": "CLOSED",
+          "activeCount": 0
+        }
+      },
+      {
+        "label": "business facts and stock baseline",
+        "ok": true,
+        "result": {
+          "logs": 45,
+          "outs": 8,
+          "locks": 0,
+          "orders": 12,
+          "quotes": 0,
+          "notices": 16,
+          "restored": true,
+          "receivables": 6,
+          "transactions": 25,
+          "snapshotDigest": "fbf7cc0a7838219c03b71061f0d22ae4c0f2882889c34e4e4d45a4c8e93c59e1"
+        }
+      },
+      {
+        "label": "warehouse identity",
+        "ok": true,
+        "result": {
+          "closed": true,
+          "principalDeleted": true,
+          "requestFenceClosed": true
+        }
+      },
+      {
+        "label": "admin identity",
+        "ok": true,
+        "result": {
+          "closed": true,
+          "principalDeleted": true,
+          "requestFenceClosed": true
+        }
+      },
+      {
+        "label": "manual clients",
+        "ok": true,
+        "result": {
+          "resourcesRemaining": 0
+        }
+      }
+    ],
+    "phaseErrors": [],
+    "frozen": {
+      "snapshotDigest": "fbf7cc0a7838219c03b71061f0d22ae4c0f2882889c34e4e4d45a4c8e93c59e1",
+      "transform": {
+        "onHandDelta": 998,
+        "reservedDelta": 315,
+        "availableDelta": 683,
+        "versionDelta": 25,
+        "counts": {
+          "quotes": 0,
+          "orders": 12,
+          "notices": 16,
+          "outs": 8,
+          "receivables": 6,
+          "transactions": 25,
+          "logs": 45,
+          "locks": 0
+        }
+      },
+      "allowlist": {
+        "quotes": [],
+        "orders": [
+          {
+            "id": "01dd9e8a-d8ef-4bc4-b31a-2fecdbaac73f",
+            "billNo": "XSDD000002"
+          },
+          {
+            "id": "11794f27-8933-48ea-a277-6082cad77123",
+            "billNo": "XSDD000010"
+          },
+          {
+            "id": "246647bd-b6be-4a55-8c1c-facbcf82a01d",
+            "billNo": "XSDD000011"
+          },
+          {
+            "id": "47fd4379-ce97-4d54-925f-8d03dbae1c9c",
+            "billNo": "XSDD000005"
+          },
+          {
+            "id": "51df2506-7689-42af-b06a-0496bf0b129c",
+            "billNo": "XSDD000001"
+          },
+          {
+            "id": "571b8abe-91e8-4e86-a471-ebc0ffae0b2c",
+            "billNo": "XSDD000006"
+          },
+          {
+            "id": "70f97868-c140-4a5f-bad9-2ac452b5b81d",
+            "billNo": "XSDD000004"
+          },
+          {
+            "id": "7202506d-6470-4655-8625-c2ea20e86606",
+            "billNo": "XSDD000007"
+          },
+          {
+            "id": "8a97a03b-67fd-491e-a45d-21b809631ff5",
+            "billNo": "XSDD000008"
+          },
+          {
+            "id": "9f31e82a-d9e8-443a-b976-693084e15cfa",
+            "billNo": "XSDD000009"
+          },
+          {
+            "id": "f3dd8dcc-dbe4-471b-92f4-685f45260075",
+            "billNo": "XSDD000012"
+          },
+          {
+            "id": "ff31f4a2-0c52-4d95-bca5-95ae9ac0fb66",
+            "billNo": "XSDD000003"
+          }
+        ],
+        "notices": [
+          {
+            "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db",
+            "billNo": "FHTZD000001"
+          },
+          {
+            "id": "5b10b395-06e6-4d96-9d7e-7e1059a42c40",
+            "billNo": "FHTZD000007"
+          },
+          {
+            "id": "68ef5c8b-aa4a-4622-ab78-d75ac9de9655",
+            "billNo": "FHTZD000010"
+          },
+          {
+            "id": "70a01fc3-f71d-4bb5-9533-11ff2a76340c",
+            "billNo": "FHTZD000002"
+          },
+          {
+            "id": "7afb3bb9-f4e8-4f2f-804d-783d485fdd9a",
+            "billNo": "FHTZD000006"
+          },
+          {
+            "id": "89503c88-06be-424d-84fc-bd8f12f654b7",
+            "billNo": "FHTZD000008"
+          },
+          {
+            "id": "9a8a5ae1-54e9-41b9-bc60-ac9a479d0c21",
+            "billNo": "FHTZD000004"
+          },
+          {
+            "id": "9d998ea6-7425-4ae2-91c6-3aa4cabe9072",
+            "billNo": "FHTZD000005"
+          },
+          {
+            "id": "b690123f-75bf-4696-96f2-414f480dd2da",
+            "billNo": "FHTZD000012"
+          },
+          {
+            "id": "be5fd1ab-5f67-4bec-8c3d-ae67a7e128f9",
+            "billNo": "FHTZD000011"
+          },
+          {
+            "id": "ca35a813-92fb-4395-9255-bca032c2c595",
+            "billNo": "FHTZD000014"
+          },
+          {
+            "id": "cd21a172-07a7-41f4-93ab-58216bffffc0",
+            "billNo": "FHTZD000003"
+          },
+          {
+            "id": "cdc4a1a4-c5ac-4185-9fa8-1baf367534d2",
+            "billNo": "FHTZD000013"
+          },
+          {
+            "id": "d4ecc1eb-7f39-4ae8-996d-d8ca02af1b66",
+            "billNo": "FHTZD000009"
+          },
+          {
+            "id": "e3b44e4b-86fc-482d-a90d-17d1d4000ccf",
+            "billNo": "FHTZD000015"
+          },
+          {
+            "id": "fedac6bd-da94-4140-ab96-37d89827a615",
+            "billNo": "FHTZD000016"
+          }
+        ],
+        "outs": [
+          {
+            "id": "4dc8f41a-34fc-40c0-ab26-9f77399e81aa",
+            "billNo": "XSCKD000005"
+          },
+          {
+            "id": "5bb048cd-c1c9-4597-a885-7b64c653597b",
+            "billNo": "XSCKD000002"
+          },
+          {
+            "id": "7f358f17-d157-498b-8335-eeda3b7784e2",
+            "billNo": "XSCKD000001"
+          },
+          {
+            "id": "8d05285f-0ad8-4d12-a8c8-6fd321191e75",
+            "billNo": "XSCKD000007"
+          },
+          {
+            "id": "8e0833ab-694f-491b-b349-33cadb20fef0",
+            "billNo": "XSCKD000004"
+          },
+          {
+            "id": "95d53bea-bdea-46c7-9b09-ca209e6a07a7",
+            "billNo": "XSCKD000003"
+          },
+          {
+            "id": "b98e86e2-0af2-4343-b36d-72e90c785a34",
+            "billNo": "XSCKD000006"
+          },
+          {
+            "id": "c0b39365-8c31-4447-a88c-eace3fc35e4d",
+            "billNo": "XSCKD000008"
+          }
+        ],
+        "receivableIds": [
+          "0009e9ff-fd65-4286-b4f5-580053cf0eb1",
+          "27ab0a7a-8d00-45a3-be3a-cb409ca57c49",
+          "402e7050-8afc-49a3-b04c-7affbce52f39",
+          "5410304a-960d-4c1b-a291-7ba316126705",
+          "554019e1-223c-473c-9386-ed762f83b1ba",
+          "f2f5f466-4098-4209-9702-6e7abf60f1a5"
+        ],
+        "transactionIds": [
+          "02227edf-1c02-4dc0-bf99-40f65b3a11e3",
+          "07f0880d-55d9-42a0-9262-cd2e451d0fb3",
+          "0c6d5b27-a06e-47d9-badb-3b412fb5f551",
+          "0d4061c6-b4e2-4fc0-93bb-a93a2b788386",
+          "11c66bf0-643f-4420-896c-378acc3007af",
+          "129d6302-7617-4fde-b77e-9954345bd5a6",
+          "1517f69d-1e09-4055-b992-3b627ea22000",
+          "1b664ec2-c650-4b32-a839-49582a9cc4a7",
+          "372f12f5-663e-42ed-a440-9d116ce80a16",
+          "3bd8d5ed-443c-4acb-ac02-06b1c7f30520",
+          "404010b4-7fea-400b-8fb2-3cc2cf7e8425",
+          "4ee0e740-efef-4332-9007-1b4dc843d230",
+          "59ba9368-b12d-4e79-a477-fb2afc30392b",
+          "606b92ca-696d-42dd-acfb-25789683359a",
+          "627b24a1-4af9-45be-9bef-dce375aa5810",
+          "681c2b4a-58e2-4727-84e8-053ac77e4051",
+          "69ede2fc-d4e8-4b75-ae47-43a60dd58040",
+          "870e8c44-47cc-491d-ad73-bc3a2354f75f",
+          "ac40c361-6b6c-44a7-bcf0-1f3475747991",
+          "b176d041-aae5-41ad-8f7a-f2f9a963b30d",
+          "bea93498-e860-4802-acbd-fed74eae1c7a",
+          "bff5eee3-2eb6-4d1b-9180-7b5f3e774f02",
+          "cadb92d6-76b6-417e-ac28-0945b7a85d00",
+          "d2da5eeb-cc8a-4802-ad88-fa59e40042c2",
+          "e7872f8e-6fb6-406a-b0a4-7ec6fd89872e"
+        ],
+        "operationLogIds": [
+          "04f461c3-06c5-4930-9870-9f1d0188198d",
+          "05604797-c1be-4a46-982d-559df8eb7e08",
+          "0661e4a3-1218-4e77-8df4-199c232ebc13",
+          "0a9d2511-f022-4cf5-927c-57f3185f1fe6",
+          "1d38eecd-5373-41b0-ba54-b6e442cf8929",
+          "32df35ed-9566-49e5-ac62-dbe75a9300e3",
+          "385e37b2-6a46-4542-9e68-914ef6d1014d",
+          "434ebe6a-3efd-496f-a122-23652bb887ad",
+          "455e2fdc-0282-485b-aab7-c23259f5d80f",
+          "48758154-8e2e-4c8b-9b01-abc22df594c0",
+          "4a03872b-508c-485d-88e8-315acc63c25d",
+          "5123ebcb-9a39-41f3-9fcc-5f93d6ef0e4b",
+          "52f636b6-3fca-473d-a1d7-38fc809737a3",
+          "557df913-3e36-4108-a733-5e403ab51e8e",
+          "559cf38c-3bc3-48d8-9996-7d91dacd6b4a",
+          "5907d959-1312-44dc-9882-0109f2087ae8",
+          "5c964941-4957-48fe-b437-a7ce400342ab",
+          "5daa742e-2bdd-4a7f-b87c-2d5521bbe830",
+          "640a9fa3-e8bd-42c9-8c46-bac1afdcb119",
+          "65b17bb2-42cb-4c75-8108-bbe5f6841281",
+          "72cf8ca4-0421-41fc-9ba6-932f97e05ce2",
+          "7e6ea174-5488-42a8-97cb-7185874d79d2",
+          "80772b68-69ec-4a43-8590-790c26a5a50e",
+          "85cfbe8a-278d-40b5-baef-19628aee89a3",
+          "9e3a5d38-07dd-4fc2-b10b-283e47ddb502",
+          "a0f7d656-f55d-45ed-8ea9-ab700f0fd437",
+          "a83e9966-69cf-41b2-9b9d-dd5009bee8dd",
+          "aac7ca87-3ab3-4e14-bc3e-8fff70f5500a",
+          "acba3af0-b20f-4af8-971d-2aebbc20f2e0",
+          "b55870c6-3b6b-4b9f-a467-83e919aeb0d7",
+          "b627620a-048a-45b4-957b-aafc537ab916",
+          "b7eea9db-8da1-41e0-9b8a-95c3fda04c5e",
+          "be0007db-170f-4e0b-b0a0-55afab35ab78",
+          "c5f11b19-fb17-4570-812d-63df4df36085",
+          "dce02898-5299-4d01-ad0b-1fbb034102d8",
+          "dfde3ed8-e88b-474d-b565-93b5ed1ccc6e",
+          "dff6b6bb-aa83-4687-9e5e-0f490e0a8f1b",
+          "e35f9cac-d520-4c24-92ee-e7288d4d0cbb",
+          "e86f3e2a-29bd-4895-930f-c55238f55ece",
+          "eb2bac17-31b0-4311-998d-7a4a0ae38034",
+          "eb5552fc-a74c-46a1-88f7-d5caf4961021",
+          "ef6fd58e-9ae8-4591-aa07-761f9b078e52",
+          "f1180be5-e2c9-4d47-bfa7-ea0f79b0b2b8",
+          "f1de36bb-0df9-4c0c-a5ac-4e311faa9dce",
+          "fe52038a-2fcc-4277-a7f8-bc6e2492de20"
+        ],
+        "locks": []
+      },
+      "external": {
+        "salesOuts": 0,
+        "salesOrders": 0,
+        "foreignLocks": 0,
+        "outboxEvents": 0,
+        "redSalesOuts": 0,
+        "salesReturns": 0,
+        "notifications": 0,
+        "legacyReceipts": 0,
+        "deliveryNotices": 0,
+        "salesOutHeaders": 0,
+        "returnAllocations": 0,
+        "receiptAllocations": 0
+      },
+      "nonOwnedTransactions": {
+        "count": 0,
+        "idDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rowDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "currentBalance": {
+        "id": "2d051670-4301-4145-8331-ac39d3b1eca5",
+        "amount": null,
+        "version": "25",
+        "unit_cost": null,
+        "created_at": "2026-10-19T10:48:10.372035+00:00",
+        "product_id": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "updated_at": "2026-10-19T10:51:15.920618+00:00",
+        "qty_on_hand": "998.0000",
+        "qty_reserved": "315.0000",
+        "warehouse_id": "49529c9e-de7f-4853-9e48-3e1e9b035607",
+        "qty_available": "683.0000",
+        "account_set_id": "00000000-0000-0000-0000-000000000001"
+      }
+    }
+  },
+  "assertions": [
+    {
+      "ok": true,
+      "message": "A126 owned fixture runtime hook is not connected"
+    },
+    {
+      "ok": true,
+      "message": "current session should expose account set id",
+      "details": {
+        "accountSetId": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 ADMIN route must be BLD-TEST/public",
+      "details": {
+        "authenticated": true,
+        "user": {
+          "username": "r_a126_cc652be57e17831d1c6a3dce9128c31e_admin_a332bf4c7f64",
+          "roleCode": "ADMIN",
+          "name": "a126_admin",
+          "role": "系统管理员",
+          "permissionCodes": [
+            "sales.order.audit",
+            "sales.order.create",
+            "sales.order.delete",
+            "sales.order.read",
+            "sales.order.reverse",
+            "system.account_set.manage",
+            "system.numbering_rule.manage",
+            "sales.out.audit",
+            "sales.out.create",
+            "sales.out.delete",
+            "sales.out.read",
+            "sales.out.reverse",
+            "purchase.order.audit",
+            "purchase.order.create",
+            "purchase.order.delete",
+            "purchase.order.read",
+            "purchase.order.reverse",
+            "purchase.in.audit",
+            "purchase.in.create",
+            "purchase.in.delete",
+            "purchase.in.read",
+            "purchase.in.reverse",
+            "purchase.return.audit",
+            "purchase.return.create",
+            "purchase.return.delete",
+            "purchase.return.read",
+            "purchase.return.reverse",
+            "inventory.stock.view",
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_out.audit",
+            "inventory.stock_transfer.audit",
+            "inventory.stock_count.audit",
+            "inventory.stock_count_gain.audit",
+            "finance.settle",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_alert.manage",
+            "finance.cash_transfer.audit",
+            "finance.report.view",
+            "production.task.audit",
+            "production.task.create",
+            "production.task.delete",
+            "production.task.read",
+            "production.task.reverse",
+            "production.document.audit",
+            "production.document.create",
+            "production.document.delete",
+            "production.document.read",
+            "production.document.reverse",
+            "master.data.manage",
+            "system.audit_log.view",
+            "system.print_template.manage",
+            "system.role_permission.manage",
+            "document.lock.override",
+            "system.security.manage",
+            "system.notification_provider.manage",
+            "inventory.other_stock_in.create",
+            "inventory.other_stock_in.delete",
+            "inventory.other_stock_in.read",
+            "inventory.other_stock_in.reverse",
+            "inventory.other_stock_out.create",
+            "inventory.other_stock_out.delete",
+            "inventory.other_stock_out.read",
+            "inventory.other_stock_out.reverse",
+            "inventory.stock_transfer.create",
+            "inventory.stock_transfer.delete",
+            "inventory.stock_transfer.read",
+            "inventory.stock_transfer.reverse",
+            "inventory.stock_count.create",
+            "inventory.stock_count.delete",
+            "inventory.stock_count.read",
+            "inventory.stock_count.reverse",
+            "inventory.stock_count_gain.create",
+            "inventory.stock_count_gain.delete",
+            "inventory.stock_count_gain.read",
+            "inventory.stock_count_gain.reverse",
+            "inventory.stock_count_loss.create",
+            "inventory.stock_count_loss.delete",
+            "inventory.stock_count_loss.read",
+            "inventory.stock_count_loss.reverse"
+          ]
+        },
+        "tenant": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "code": "BLD-TEST",
+          "name": "博莱德机械测试账套",
+          "schemaName": "public",
+          "databaseName": "jdy_erp"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 WAREHOUSE route must be BLD-TEST/public",
+      "details": {
+        "authenticated": true,
+        "user": {
+          "username": "r_a126_cc652be57e17831d1c6a3dce9128c31e_warehouse_ad017f2c76c6",
+          "roleCode": "WAREHOUSE",
+          "name": "a126_warehouse",
+          "role": "仓库员",
+          "permissionCodes": [
+            "sales.out.audit",
+            "sales.out.create",
+            "sales.out.delete",
+            "sales.out.read",
+            "sales.out.reverse",
+            "purchase.in.audit",
+            "purchase.in.create",
+            "purchase.in.delete",
+            "purchase.in.read",
+            "purchase.in.reverse",
+            "inventory.stock.view",
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_out.audit",
+            "inventory.stock_transfer.audit",
+            "inventory.stock_count.audit",
+            "inventory.stock_count_gain.audit",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_alert.manage",
+            "production.document.audit",
+            "production.document.create",
+            "production.document.delete",
+            "production.document.read",
+            "production.document.reverse",
+            "inventory.other_stock_in.create",
+            "inventory.other_stock_in.delete",
+            "inventory.other_stock_in.read",
+            "inventory.other_stock_in.reverse",
+            "inventory.other_stock_out.create",
+            "inventory.other_stock_out.delete",
+            "inventory.other_stock_out.read",
+            "inventory.other_stock_out.reverse",
+            "inventory.stock_transfer.create",
+            "inventory.stock_transfer.delete",
+            "inventory.stock_transfer.read",
+            "inventory.stock_transfer.reverse",
+            "inventory.stock_count.create",
+            "inventory.stock_count.delete",
+            "inventory.stock_count.read",
+            "inventory.stock_count.reverse",
+            "inventory.stock_count_gain.create",
+            "inventory.stock_count_gain.delete",
+            "inventory.stock_count_gain.read",
+            "inventory.stock_count_gain.reverse",
+            "inventory.stock_count_loss.create",
+            "inventory.stock_count_loss.delete",
+            "inventory.stock_count_loss.read",
+            "inventory.stock_count_loss.reverse"
+          ]
+        },
+        "tenant": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "code": "BLD-TEST",
+          "name": "博莱德机械测试账套",
+          "schemaName": "public",
+          "databaseName": "jdy_erp"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 WAREHOUSE permission fixture must explicitly lack sales.order.read before denied writes"
+    },
+    {
+      "ok": true,
+      "message": "A126 baseline stock quantities must satisfy available = on-hand - reserved",
+      "details": {
+        "id": "2d051670-4301-4145-8331-ac39d3b1eca5",
+        "amount": null,
+        "version": "0",
+        "unit_cost": null,
+        "created_at": "2026-10-19T10:48:10.372035+00:00",
+        "product_id": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "updated_at": "2026-10-19T10:48:10.372035+00:00",
+        "qty_on_hand": "0.0000",
+        "qty_reserved": "0.0000",
+        "warehouse_id": "49529c9e-de7f-4853-9e48-3e1e9b035607",
+        "qty_available": "0.0000",
+        "account_set_id": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "300.0000|0.0000|300.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "300.0000|0.0000|300.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "51df2506-7689-42af-b06a-0496bf0b129c",
+        "billNo": "XSDD000001",
+        "totalAmount": 1166.16,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db",
+        "billNo": "FHTZD000001",
+        "totalAmount": 1166.16,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "300.0000|12.0000|288.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "300.0000|12.0000|288.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales out should return a system bill number",
+      "details": {
+        "id": "7f358f17-d157-498b-8335-eeda3b7784e2",
+        "billNo": "XSCKD000001",
+        "totalAmount": 1166.16,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "288.0000|0.0000|288.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "288.0000|0.0000|288.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "发货通知审核不改变即时库存",
+      "details": {
+        "before": {
+          "onHand": 300,
+          "reserved": 0,
+          "available": 300
+        },
+        "afterNotice": {
+          "onHand": 300,
+          "reserved": 12,
+          "available": 288
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "发货通知审核增加预留库存",
+      "details": {
+        "before": {
+          "onHand": 300,
+          "reserved": 0,
+          "available": 300
+        },
+        "afterNotice": {
+          "onHand": 300,
+          "reserved": 12,
+          "available": 288
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售出库审核扣减即时库存",
+      "details": {
+        "afterNotice": {
+          "onHand": 300,
+          "reserved": 12,
+          "available": 288
+        },
+        "afterOut": {
+          "onHand": 288,
+          "reserved": 0,
+          "available": 288
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售出库审核释放对应预留库存",
+      "details": {
+        "afterNotice": {
+          "onHand": 300,
+          "reserved": 12,
+          "available": 288
+        },
+        "afterOut": {
+          "onHand": 288,
+          "reserved": 0,
+          "available": 288
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "主流程销售订单已出库/未出库数量正确",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "frozenStatus": "NORMAL",
+        "outStatus": "ALL_OUT",
+        "qty": 12,
+        "shippedQty": 12,
+        "remainingQty": 0,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单全部出库后自动关闭",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "frozenStatus": "NORMAL",
+        "outStatus": "ALL_OUT",
+        "qty": 12,
+        "shippedQty": 12,
+        "remainingQty": 0,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "70a01fc3-f71d-4bb5-9533-11ff2a76340c",
+        "billNo": "FHTZD000002",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000002/audit should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+          "reason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000002/audit should report the formal business reason",
+      "details": {
+        "expectedReason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+          "reason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/document-lifecycle/salesOrder/XSDD000001/unclose should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "只有手动关闭的销售订单可以反关闭",
+          "reason": "只有手动关闭的销售订单可以反关闭"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/document-lifecycle/salesOrder/XSDD000001/unclose should report the formal business reason",
+      "details": {
+        "expectedReason": "只有手动关闭的销售订单可以反关闭",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "只有手动关闭的销售订单可以反关闭",
+          "reason": "只有手动关闭的销售订单可以反关闭"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单行能追踪到发货通知单",
+      "details": [
+        {
+          "redReverseImpact": "发货通知单不支持红冲；如已下推出库需先处理销售出库。",
+          "amount": 1032,
+          "riskLevel": "HIGH",
+          "sourceLineNo": 1,
+          "reverseImpact": "反审核发货通知将释放预留库存，并恢复源销售订单第 1 行可通知数量 12.0000。",
+          "billDate": "2026-07-01",
+          "type": "deliveryNotice",
+          "qty": 12,
+          "priceTaxTotal": 1166.16,
+          "typeLabel": "发货通知单",
+          "billNo": "FHTZD000001",
+          "downstreamLineNo": 1,
+          "status": "AUDITED"
+        }
+      ]
+    },
+    {
+      "ok": true,
+      "message": "销售出库行保留发货通知和销售订单来源",
+      "details": {
+        "lineNo": 1,
+        "sourceOrderNo": "XSDD000001",
+        "sourceLineNo": 1,
+        "sourceDeliveryNoticeNo": "FHTZD000001",
+        "sourceDeliveryLineNo": 1,
+        "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouseCode": "CK-001",
+        "qty": 12,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL",
+        "unitPrice": 86,
+        "taxInclusiveUnitPrice": 97.18,
+        "amount": 1032,
+        "taxRate": 13,
+        "taxAmount": 134.16,
+        "priceTaxTotal": 1166.16,
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "planDeliveryDate": "2026-07-10"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "01dd9e8a-d8ef-4bc4-b31a-2fecdbaac73f",
+        "billNo": "XSDD000002",
+        "totalAmount": 9718,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "cd21a172-07a7-41f4-93ab-58216bffffc0",
+        "billNo": "FHTZD000003",
+        "totalAmount": 2915.4,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales out should return a system bill number",
+      "details": {
+        "id": "5bb048cd-c1c9-4597-a885-7b64c653597b",
+        "billNo": "XSCKD000002",
+        "totalAmount": 2915.4,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "第一次出库后未出库数量为 70",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 30,
+        "remainingQty": 70,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "9a8a5ae1-54e9-41b9-bc60-ac9a479d0c21",
+        "billNo": "FHTZD000004",
+        "totalAmount": 4859,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales out should return a system bill number",
+      "details": {
+        "id": "95d53bea-bdea-46c7-9b09-ca209e6a07a7",
+        "billNo": "XSCKD000003",
+        "totalAmount": 4859,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "第二次出库后未出库数量为 20",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 80,
+        "remainingQty": 20,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "9d998ea6-7425-4ae2-91c6-3aa4cabe9072",
+        "billNo": "FHTZD000005",
+        "totalAmount": 2429.5,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000005/audit should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "发货通知数量不能超过销售订单剩余可通知数量",
+          "reason": "发货通知数量不能超过销售订单剩余可通知数量"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000005/audit should report the formal business reason",
+      "details": {
+        "expectedReason": "发货通知数量不能超过销售订单剩余可通知数量",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "发货通知数量不能超过销售订单剩余可通知数量",
+          "reason": "发货通知数量不能超过销售订单剩余可通知数量"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales out should return a system bill number",
+      "details": {
+        "id": "8e0833ab-694f-491b-b349-33cadb20fef0",
+        "billNo": "XSCKD000004",
+        "totalAmount": 5830.8,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-outs/XSCKD000004/audit should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "销售出库数量不能超过发货通知剩余可出数量",
+          "reason": "销售出库数量不能超过发货通知剩余可出数量"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-outs/XSCKD000004/audit should report the formal business reason",
+      "details": {
+        "expectedReason": "销售出库数量不能超过发货通知剩余可出数量",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "销售出库数量不能超过发货通知剩余可出数量",
+          "reason": "销售出库数量不能超过发货通知剩余可出数量"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单整单列表显示已出库/未出库数量",
+      "details": {
+        "id": "01dd9e8a-d8ef-4bc4-b31a-2fecdbaac73f",
+        "billNo": "XSDD000002",
+        "pendingTodo": "true",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "outStatus": "部分出库",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "closeStatusLabel": "未关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "qty": "100",
+        "shippedQty": "80",
+        "remainingQty": "20",
+        "amount": "8600.00",
+        "priceTaxTotal": "9718.00",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+        "owner": "a126_admin"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单明细列表显示已出库/未出库数量",
+      "details": {
+        "id": "01dd9e8a-d8ef-4bc4-b31a-2fecdbaac73f-1",
+        "billNo": "XSDD000002",
+        "pendingTodo": "true",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "closeStatusLabel": "未关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "100",
+        "shippedQty": "80",
+        "remainingQty": "20",
+        "unitPrice": "86.00",
+        "taxInclusiveUnitPrice": "97.18",
+        "amount": "8600.00",
+        "priceTaxTotal": "9718.00",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "",
+        "sourceLineNo": ""
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "ff31f4a2-0c52-4d95-bca5-95ae9ac0fb66",
+        "billNo": "XSDD000003",
+        "totalAmount": 9718,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "7afb3bb9-f4e8-4f2f-804d-783d485fdd9a",
+        "billNo": "FHTZD000006",
+        "totalAmount": 9718,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "已全量发货通知但未出库时，销售订单未出库数量仍按已出库事实计算",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "NOT_OUT",
+        "qty": 100,
+        "shippedQty": 0,
+        "remainingQty": 100,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "已通知未出库不应自动关闭销售订单",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "NOT_OUT",
+        "qty": 100,
+        "shippedQty": 0,
+        "remainingQty": 100,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单详情显示已出库数量为 0",
+      "details": {
+        "sourceLineNo": null,
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "stockAvailable": 528,
+        "productName": "控制臂总成",
+        "spec": "",
+        "warehouseCode": "CK-001",
+        "lineNo": 1,
+        "availableNoticeQty": 0,
+        "customerMaterialCode": "",
+        "priceTaxTotal": 9718,
+        "stockOnHand": 628,
+        "lineFrozenStatus": "NORMAL",
+        "remainingQty": 100,
+        "shippedQty": 0,
+        "unitPrice": 86,
+        "amount": 8600,
+        "stockReserved": 100,
+        "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "taxInclusiveUnitPrice": 97.18,
+        "planDeliveryDate": "2026-07-10",
+        "lineCloseStatus": "OPEN",
+        "downstreamDocs": [
+          {
+            "redReverseImpact": "发货通知单不支持红冲；如已下推出库需先处理销售出库。",
+            "amount": 8600,
+            "riskLevel": "HIGH",
+            "sourceLineNo": 1,
+            "reverseImpact": "反审核发货通知将释放预留库存，并恢复源销售订单第 1 行可通知数量 100.0000。",
+            "billDate": "2026-07-01",
+            "type": "deliveryNotice",
+            "qty": 100,
+            "priceTaxTotal": 9718,
+            "typeLabel": "发货通知单",
+            "billNo": "FHTZD000006",
+            "downstreamLineNo": 1,
+            "status": "AUDITED"
+          }
+        ],
+        "taxRate": 13,
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "stockInTransit": 0,
+        "qty": 100,
+        "sourceOrderNo": null,
+        "taxAmount": 1118,
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单详情未出库数量不被发货通知扣减",
+      "details": {
+        "sourceLineNo": null,
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "stockAvailable": 528,
+        "productName": "控制臂总成",
+        "spec": "",
+        "warehouseCode": "CK-001",
+        "lineNo": 1,
+        "availableNoticeQty": 0,
+        "customerMaterialCode": "",
+        "priceTaxTotal": 9718,
+        "stockOnHand": 628,
+        "lineFrozenStatus": "NORMAL",
+        "remainingQty": 100,
+        "shippedQty": 0,
+        "unitPrice": 86,
+        "amount": 8600,
+        "stockReserved": 100,
+        "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "taxInclusiveUnitPrice": 97.18,
+        "planDeliveryDate": "2026-07-10",
+        "lineCloseStatus": "OPEN",
+        "downstreamDocs": [
+          {
+            "redReverseImpact": "发货通知单不支持红冲；如已下推出库需先处理销售出库。",
+            "amount": 8600,
+            "riskLevel": "HIGH",
+            "sourceLineNo": 1,
+            "reverseImpact": "反审核发货通知将释放预留库存，并恢复源销售订单第 1 行可通知数量 100.0000。",
+            "billDate": "2026-07-01",
+            "type": "deliveryNotice",
+            "qty": 100,
+            "priceTaxTotal": 9718,
+            "typeLabel": "发货通知单",
+            "billNo": "FHTZD000006",
+            "downstreamLineNo": 1,
+            "status": "AUDITED"
+          }
+        ],
+        "taxRate": 13,
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "stockInTransit": 0,
+        "qty": 100,
+        "sourceOrderNo": null,
+        "taxAmount": 1118,
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单详情可通知数量已被发货通知扣完",
+      "details": {
+        "sourceLineNo": null,
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "stockAvailable": 528,
+        "productName": "控制臂总成",
+        "spec": "",
+        "warehouseCode": "CK-001",
+        "lineNo": 1,
+        "availableNoticeQty": 0,
+        "customerMaterialCode": "",
+        "priceTaxTotal": 9718,
+        "stockOnHand": 628,
+        "lineFrozenStatus": "NORMAL",
+        "remainingQty": 100,
+        "shippedQty": 0,
+        "unitPrice": 86,
+        "amount": 8600,
+        "stockReserved": 100,
+        "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "taxInclusiveUnitPrice": 97.18,
+        "planDeliveryDate": "2026-07-10",
+        "lineCloseStatus": "OPEN",
+        "downstreamDocs": [
+          {
+            "redReverseImpact": "发货通知单不支持红冲；如已下推出库需先处理销售出库。",
+            "amount": 8600,
+            "riskLevel": "HIGH",
+            "sourceLineNo": 1,
+            "reverseImpact": "反审核发货通知将释放预留库存，并恢复源销售订单第 1 行可通知数量 100.0000。",
+            "billDate": "2026-07-01",
+            "type": "deliveryNotice",
+            "qty": 100,
+            "priceTaxTotal": 9718,
+            "typeLabel": "发货通知单",
+            "billNo": "FHTZD000006",
+            "downstreamLineNo": 1,
+            "status": "AUDITED"
+          }
+        ],
+        "taxRate": 13,
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "stockInTransit": 0,
+        "qty": 100,
+        "sourceOrderNo": null,
+        "taxAmount": 1118,
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单整单列表未出库数量不被发货通知扣减",
+      "details": {
+        "id": "ff31f4a2-0c52-4d95-bca5-95ae9ac0fb66",
+        "billNo": "XSDD000003",
+        "pendingTodo": "true",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "outStatus": "未出库",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "closeStatusLabel": "未关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "qty": "100",
+        "shippedQty": "0",
+        "remainingQty": "100",
+        "amount": "8600.00",
+        "priceTaxTotal": "9718.00",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+        "owner": "a126_admin"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单明细列表未出库数量不被发货通知扣减",
+      "details": {
+        "id": "ff31f4a2-0c52-4d95-bca5-95ae9ac0fb66-1",
+        "billNo": "XSDD000003",
+        "pendingTodo": "true",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "closeStatusLabel": "未关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "100",
+        "shippedQty": "0",
+        "remainingQty": "100",
+        "unitPrice": "86.00",
+        "taxInclusiveUnitPrice": "97.18",
+        "amount": "8600.00",
+        "priceTaxTotal": "9718.00",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "",
+        "sourceLineNo": ""
+      }
+    },
+    {
+      "ok": true,
+      "message": "已全量发货通知的销售订单不再进入发货通知选源",
+      "details": []
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "70f97868-c140-4a5f-bad9-2ac452b5b81d",
+        "billNo": "XSDD000004",
+        "totalAmount": 9718,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "5b10b395-06e6-4d96-9d7e-7e1059a42c40",
+        "billNo": "FHTZD000007",
+        "totalAmount": 9718,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "发货通知草稿不占用销售订单可通知量",
+      "details": {
+        "sourceLineNo": null,
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "stockAvailable": 528,
+        "productName": "控制臂总成",
+        "spec": "",
+        "warehouseCode": "CK-001",
+        "lineNo": 1,
+        "availableNoticeQty": 100,
+        "customerMaterialCode": "",
+        "priceTaxTotal": 9718,
+        "stockOnHand": 628,
+        "lineFrozenStatus": "NORMAL",
+        "remainingQty": 100,
+        "shippedQty": 0,
+        "unitPrice": 86,
+        "amount": 8600,
+        "stockReserved": 100,
+        "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "taxInclusiveUnitPrice": 97.18,
+        "planDeliveryDate": "2026-07-10",
+        "lineCloseStatus": "OPEN",
+        "downstreamDocs": [],
+        "taxRate": 13,
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "stockInTransit": 0,
+        "qty": 100,
+        "sourceOrderNo": null,
+        "taxAmount": 1118,
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e"
+      }
+    },
+    {
+      "ok": true,
+      "message": "草稿发货通知不影响销售订单选源可通知量",
+      "details": {
+        "billNo": "XSDD000004",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "department": "销售部",
+        "currency": "CNY",
+        "lineNo": 1,
+        "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouseCode": "CK-001",
+        "remainingQty": 100,
+        "unitPrice": 86,
+        "taxInclusiveUnitPrice": 97.18,
+        "taxRate": 13,
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "planDeliveryDate": "2026-07-10"
+      }
+    },
+    {
+      "ok": true,
+      "message": "发货通知审核后才占用销售订单可通知量",
+      "details": {
+        "sourceLineNo": null,
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "stockAvailable": 428,
+        "productName": "控制臂总成",
+        "spec": "",
+        "warehouseCode": "CK-001",
+        "lineNo": 1,
+        "availableNoticeQty": 0,
+        "customerMaterialCode": "",
+        "priceTaxTotal": 9718,
+        "stockOnHand": 628,
+        "lineFrozenStatus": "NORMAL",
+        "remainingQty": 100,
+        "shippedQty": 0,
+        "unitPrice": 86,
+        "amount": 8600,
+        "stockReserved": 200,
+        "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+        "taxInclusiveUnitPrice": 97.18,
+        "planDeliveryDate": "2026-07-10",
+        "lineCloseStatus": "OPEN",
+        "downstreamDocs": [
+          {
+            "redReverseImpact": "发货通知单不支持红冲；如已下推出库需先处理销售出库。",
+            "amount": 8600,
+            "riskLevel": "HIGH",
+            "sourceLineNo": 1,
+            "reverseImpact": "反审核发货通知将释放预留库存，并恢复源销售订单第 1 行可通知数量 100.0000。",
+            "billDate": "2026-07-01",
+            "type": "deliveryNotice",
+            "qty": 100,
+            "priceTaxTotal": 9718,
+            "typeLabel": "发货通知单",
+            "billNo": "FHTZD000007",
+            "downstreamLineNo": 1,
+            "status": "AUDITED"
+          }
+        ],
+        "taxRate": 13,
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "stockInTransit": 0,
+        "qty": 100,
+        "sourceOrderNo": null,
+        "taxAmount": 1118,
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "47fd4379-ce97-4d54-925f-8d03dbae1c9c",
+        "billNo": "XSDD000005",
+        "totalAmount": 9718,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "89503c88-06be-424d-84fc-bd8f12f654b7",
+        "billNo": "FHTZD000008",
+        "totalAmount": 10689.8,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000008/audit should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "发货通知数量不能超过销售订单剩余可通知数量",
+          "reason": "发货通知数量不能超过销售订单剩余可通知数量"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000008/audit should report the formal business reason",
+      "details": {
+        "expectedReason": "发货通知数量不能超过销售订单剩余可通知数量",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "发货通知数量不能超过销售订单剩余可通知数量",
+          "reason": "发货通知数量不能超过销售订单剩余可通知数量"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "d4ecc1eb-7f39-4ae8-996d-d8ca02af1b66",
+        "billNo": "FHTZD000009",
+        "totalAmount": 9718,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "571b8abe-91e8-4e86-a471-ebc0ffae0b2c",
+        "billNo": "XSDD000006",
+        "totalAmount": 9718,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "68ef5c8b-aa4a-4622-ab78-d75ac9de9655",
+        "billNo": "FHTZD000010",
+        "totalAmount": 7774.4,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales out should return a system bill number",
+      "details": {
+        "id": "4dc8f41a-34fc-40c0-ab26-9f77399e81aa",
+        "billNo": "XSCKD000005",
+        "totalAmount": 7774.4,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单剩余未发可手动关闭整单",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "CLOSED",
+        "closeMode": "MANUAL",
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 80,
+        "remainingQty": 20,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "手动关闭后未出库数量保留且不关闭行",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "CLOSED",
+        "closeMode": "MANUAL",
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 80,
+        "remainingQty": 20,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "be5fd1ab-5f67-4bec-8c3d-ae67a7e128f9",
+        "billNo": "FHTZD000011",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000011/audit should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+          "reason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000011/audit should report the formal business reason",
+      "details": {
+        "expectedReason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+          "reason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "手动关闭的销售订单可以反关闭且保留未出库数量",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "PART_OUT",
+        "qty": 100,
+        "shippedQty": 80,
+        "remainingQty": 20,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "7202506d-6470-4655-8625-c2ea20e86606",
+        "billNo": "XSDD000007",
+        "totalAmount": 971.8,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "b690123f-75bf-4696-96f2-414f480dd2da",
+        "billNo": "FHTZD000012",
+        "totalAmount": 971.8,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "848.0000|310.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "848.0000|310.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales out should return a system bill number",
+      "details": {
+        "id": "b98e86e2-0af2-4343-b36d-72e90c785a34",
+        "billNo": "XSCKD000006",
+        "totalAmount": 971.8,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "838.0000|300.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "838.0000|300.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 red sales out should return a system bill number",
+      "details": {
+        "id": "8d05285f-0ad8-4d12-a8c8-6fd321191e75",
+        "billNo": "XSCKD000007",
+        "status": "DRAFT",
+        "totalAmount": -971.8,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "838.0000|300.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "838.0000|300.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-outs/XSCKD000006/reverse should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "销售出库单已存在非作废红字单，不能反审核",
+          "reason": "销售出库单已存在非作废红字单，不能反审核"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-outs/XSCKD000006/reverse should report the formal business reason",
+      "details": {
+        "expectedReason": "销售出库单已存在非作废红字单，不能反审核",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "销售出库单已存在非作废红字单，不能反审核",
+          "reason": "销售出库单已存在非作废红字单，不能反审核"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-outs/draft should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "销售出库单红字草稿由来源单生成，不能通过普通保存修改",
+          "reason": "销售出库单红字草稿由来源单生成，不能通过普通保存修改"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-outs/draft should report the formal business reason",
+      "details": {
+        "expectedReason": "销售出库单红字草稿由来源单生成，不能通过普通保存修改",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "销售出库单红字草稿由来源单生成，不能通过普通保存修改",
+          "reason": "销售出库单红字草稿由来源单生成，不能通过普通保存修改"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "838.0000|300.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "838.0000|300.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "848.0000|310.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "848.0000|310.0000|538.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "错发场景原销售出库扣减库存",
+      "details": {
+        "beforeOut": {
+          "onHand": 848,
+          "reserved": 310,
+          "available": 538
+        },
+        "afterOut": {
+          "onHand": 838,
+          "reserved": 300,
+          "available": 538
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "红字草稿保存不动库存",
+      "details": {
+        "afterOut": {
+          "onHand": 838,
+          "reserved": 300,
+          "available": 538
+        },
+        "afterRedDraft": {
+          "onHand": 838,
+          "reserved": 300,
+          "available": 538
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "篡改红字草稿保存失败不动库存",
+      "details": {
+        "afterRedDraft": {
+          "onHand": 838,
+          "reserved": 300,
+          "available": 538
+        },
+        "afterTamperedSaveBlocked": {
+          "onHand": 838,
+          "reserved": 300,
+          "available": 538
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "红冲后库存回退到出库前",
+      "details": {
+        "beforeOut": {
+          "onHand": 848,
+          "reserved": 310,
+          "available": 538
+        },
+        "afterRed": {
+          "onHand": 848,
+          "reserved": 310,
+          "available": 538
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "原销售出库能看到红字单",
+      "details": {
+        "id": "b98e86e2-0af2-4343-b36d-72e90c785a34",
+        "billNo": "XSCKD000006",
+        "sourceOrderNo": null,
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "department": "仓储部",
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "totalAmount": 971.8,
+        "currency": "CNY",
+        "ownerName": "a126_warehouse",
+        "createdByName": "a126_warehouse",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:out",
+        "redReverseBillNo": "XSCKD000007",
+        "redSourceBillNo": null
+      }
+    },
+    {
+      "ok": true,
+      "message": "红字单能追溯原销售出库且审核后生效",
+      "details": {
+        "id": "8d05285f-0ad8-4d12-a8c8-6fd321191e75",
+        "billNo": "XSCKD000007",
+        "sourceOrderNo": null,
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "department": "仓储部",
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "totalAmount": -971.8,
+        "currency": "CNY",
+        "ownerName": "仓库员",
+        "createdByName": "仓库员",
+        "remark": "",
+        "redReverseBillNo": null,
+        "redSourceBillNo": "XSCKD000006"
+      }
+    },
+    {
+      "ok": true,
+      "message": "红冲导致未出库数量回升后自动关闭订单恢复未关闭",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "outStatus": "NOT_OUT",
+        "qty": 10,
+        "shippedQty": 0,
+        "remainingQty": 10,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "NORMAL"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "8a97a03b-67fd-491e-a45d-21b809631ff5",
+        "billNo": "XSDD000008",
+        "totalAmount": 971.8,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "948.0000|310.0000|638.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "948.0000|310.0000|638.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is unavailable",
+      "details": {
+        "raw": "948.0000|310.0000|638.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 controlled stock balance is invalid",
+      "details": {
+        "raw": "948.0000|310.0000|638.0000"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单冻结状态写入单头和分录",
+      "details": {
+        "status": "AUDITED",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "FROZEN",
+        "outStatus": "NOT_OUT",
+        "qty": 10,
+        "shippedQty": 0,
+        "remainingQty": 10,
+        "lineCloseStatus": "OPEN",
+        "lineFrozenStatus": "FROZEN"
+      }
+    },
+    {
+      "ok": true,
+      "message": "冻结不改变库存数量",
+      "details": {
+        "beforeFreeze": {
+          "onHand": 948,
+          "reserved": 310,
+          "available": 638
+        },
+        "frozenStock": {
+          "onHand": 948,
+          "reserved": 310,
+          "available": 638
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "cdc4a1a4-c5ac-4185-9fa8-1baf367534d2",
+        "billNo": "FHTZD000013",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000013/audit should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+          "reason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/delivery-notices/FHTZD000013/audit should report the formal business reason",
+      "details": {
+        "expectedReason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行",
+          "reason": "源单或源单行已关闭/冻结，或源单未审核，不能继续下推或执行"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "ca35a813-92fb-4395-9255-bca032c2c595",
+        "billNo": "FHTZD000014",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "9f31e82a-d9e8-443a-b976-693084e15cfa",
+        "billNo": "XSDD000009",
+        "totalAmount": 485.9,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 manual password response must finish"
+    },
+    {
+      "ok": true,
+      "message": "POST /api/document-lifecycle/salesOrder/XSDD000009/void should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "只有草稿且无下游影响的单据可以作废",
+          "reason": "只有草稿且无下游影响的单据可以作废"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/document-lifecycle/salesOrder/XSDD000009/void should report the formal business reason",
+      "details": {
+        "expectedReason": "只有草稿且无下游影响的单据可以作废",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "只有草稿且无下游影响的单据可以作废",
+          "reason": "只有草稿且无下游影响的单据可以作废"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 voidable sales order should return a system bill number",
+      "details": {
+        "id": "11794f27-8933-48ea-a277-6082cad77123",
+        "billNo": "XSDD000010",
+        "totalAmount": 291.54,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 manual password response must finish"
+    },
+    {
+      "ok": true,
+      "message": "POST /api/document-lifecycle/salesOrder/XSDD000010/void should fail with 400/401/403/409",
+      "details": {
+        "actualStatus": 401,
+        "response": {
+          "status": 401,
+          "error": "401 UNAUTHORIZED",
+          "message": "当前密码不正确",
+          "reason": "当前密码不正确"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/document-lifecycle/salesOrder/XSDD000010/void should report the formal business reason",
+      "details": {
+        "expectedReason": "当前密码不正确",
+        "response": {
+          "status": 401,
+          "error": "401 UNAUTHORIZED",
+          "message": "当前密码不正确",
+          "reason": "当前密码不正确"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 manual password response must finish"
+    },
+    {
+      "ok": true,
+      "message": "草稿销售订单经账号密码原因校验后可作废",
+      "details": {
+        "id": "11794f27-8933-48ea-a277-6082cad77123",
+        "billNo": "XSDD000010",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "department": "销售部",
+        "status": "VOID",
+        "closeStatus": "OPEN",
+        "closeMode": null,
+        "frozenStatus": "NORMAL",
+        "totalAmount": 291.54,
+        "currency": "CNY",
+        "ownerName": "a126_admin",
+        "createdByName": "a126_admin",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "246647bd-b6be-4a55-8c1c-facbcf82a01d",
+        "billNo": "XSDD000011",
+        "totalAmount": 485.9,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "e3b44e4b-86fc-482d-a90d-17d1d4000ccf",
+        "billNo": "FHTZD000015",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 manual password response must finish"
+    },
+    {
+      "ok": true,
+      "message": "POST /api/document-lifecycle/salesOrder/XSDD000011/void should fail with 409",
+      "details": {
+        "actualStatus": 409,
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "已有下游影响，禁止作废：已下推",
+          "reason": "已有下游影响，禁止作废：已下推"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/document-lifecycle/salesOrder/XSDD000011/void should report the formal business reason",
+      "details": {
+        "expectedReason": "已有下游影响，禁止作废",
+        "response": {
+          "status": 409,
+          "error": "409 CONFLICT",
+          "message": "已有下游影响，禁止作废：已下推",
+          "reason": "已有下游影响，禁止作废：已下推"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales order should return a system bill number",
+      "details": {
+        "id": "f3dd8dcc-dbe4-471b-92f4-685f45260075",
+        "billNo": "XSDD000012",
+        "totalAmount": 291.54,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery notice should return a system bill number",
+      "details": {
+        "id": "fedac6bd-da94-4140-ab96-37d89827a615",
+        "billNo": "FHTZD000016",
+        "totalAmount": 291.54,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales out should return a system bill number",
+      "details": {
+        "id": "c0b39365-8c31-4447-a88c-eace3fc35e4d",
+        "billNo": "XSCKD000008",
+        "totalAmount": 291.54,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-outs/XSCKD000008/void should fail with 400/401/403/409",
+      "details": {
+        "actualStatus": 401,
+        "response": {
+          "status": 401,
+          "error": "401 UNAUTHORIZED",
+          "message": "当前密码不正确",
+          "reason": "当前密码不正确"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-outs/XSCKD000008/void should report the formal business reason",
+      "details": {
+        "expectedReason": "当前密码不正确",
+        "response": {
+          "status": 401,
+          "error": "401 UNAUTHORIZED",
+          "message": "当前密码不正确",
+          "reason": "当前密码不正确"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 manual password response must finish"
+    },
+    {
+      "ok": true,
+      "message": "销售出库旧作废入口同样要求账号密码原因并走统一作废",
+      "details": {
+        "id": "c0b39365-8c31-4447-a88c-eace3fc35e4d",
+        "billNo": "XSCKD000008",
+        "sourceOrderNo": null,
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "department": "仓储部",
+        "status": "VOID",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "totalAmount": 291.54,
+        "currency": "CNY",
+        "ownerName": "a126_warehouse",
+        "createdByName": "a126_warehouse",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:out",
+        "redReverseBillNo": null,
+        "redSourceBillNo": null
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-orders/draft should fail with 403",
+      "details": {
+        "actualStatus": 403,
+        "response": {
+          "status": 403,
+          "error": "403 FORBIDDEN",
+          "message": "当前角色无权执行该操作：sales.order.read",
+          "reason": "当前角色无权执行该操作：sales.order.read"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-orders/draft should report the formal business reason",
+      "details": {
+        "expectedReason": "当前角色无权执行该操作：sales.order.read",
+        "response": {
+          "status": 403,
+          "error": "403 FORBIDDEN",
+          "message": "当前角色无权执行该操作：sales.order.read",
+          "reason": "当前角色无权执行该操作：sales.order.read"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-orders/XSDD000001/audit should fail with 403",
+      "details": {
+        "actualStatus": 403,
+        "response": {
+          "status": 403,
+          "error": "403 FORBIDDEN",
+          "message": "当前角色无权执行该操作：sales.order.read",
+          "reason": "当前角色无权执行该操作：sales.order.read"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "POST /api/sales-orders/XSDD000001/audit should report the formal business reason",
+      "details": {
+        "expectedReason": "当前角色无权执行该操作：sales.order.read",
+        "response": {
+          "status": 403,
+          "error": "403 FORBIDDEN",
+          "message": "当前角色无权执行该操作：sales.order.read",
+          "reason": "当前角色无权执行该操作：sales.order.read"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 denied order save/audit must leave all business/stock/finance rows unchanged"
+    },
+    {
+      "ok": true,
+      "message": "销售订单列表可见状态、客户、数量",
+      "details": {
+        "id": "51df2506-7689-42af-b06a-0496bf0b129c",
+        "billNo": "XSDD000001",
+        "pendingTodo": "false",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "outStatus": "全部出库",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "closeStatusLabel": "自动关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "qty": "12",
+        "shippedQty": "12",
+        "remainingQty": "0",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+        "owner": "a126_admin"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单列表可见已出库/未出库数量",
+      "details": {
+        "id": "51df2506-7689-42af-b06a-0496bf0b129c",
+        "billNo": "XSDD000001",
+        "pendingTodo": "false",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "outStatus": "全部出库",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "closeStatusLabel": "自动关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "qty": "12",
+        "shippedQty": "12",
+        "remainingQty": "0",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+        "owner": "a126_admin"
+      }
+    },
+    {
+      "ok": true,
+      "message": "发货通知列表返回关闭/冻结状态",
+      "details": {
+        "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db",
+        "billNo": "FHTZD000001",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "currency": "CNY",
+        "planDeliveryDate": "2026-07-10",
+        "status": "已审核",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:notice",
+        "sourceBillNo": "XSDD000001",
+        "warehouse": "冲压区材料仓",
+        "auditStatus": "已审核",
+        "closeStatusLabel": "未关闭",
+        "frozenStatusLabel": "未冻结",
+        "voidStatus": "未作废"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售出库列表可见状态和源单",
+      "details": {
+        "id": "7f358f17-d157-498b-8335-eeda3b7784e2",
+        "billNo": "XSCKD000001",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "currency": "CNY",
+        "planDeliveryDate": "2026-07-10",
+        "status": "已审核",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:out",
+        "sourceBillNo": "FHTZD000001",
+        "warehouse": "冲压区材料仓",
+        "auditStatus": "已审核",
+        "closeStatusLabel": "未关闭",
+        "frozenStatusLabel": "未冻结",
+        "voidStatus": "未作废"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 salesOrderHeader exposes net and tax-inclusive amount",
+      "details": {
+        "id": "51df2506-7689-42af-b06a-0496bf0b129c",
+        "billNo": "XSDD000001",
+        "pendingTodo": "false",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "outStatus": "全部出库",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "closeStatusLabel": "自动关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "qty": "12",
+        "shippedQty": "12",
+        "remainingQty": "0",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+        "owner": "a126_admin"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 salesOrderHeader amounts match 12 × 86 and 13% tax",
+      "details": {
+        "id": "51df2506-7689-42af-b06a-0496bf0b129c",
+        "billNo": "XSDD000001",
+        "pendingTodo": "false",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "outStatus": "全部出库",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "closeStatusLabel": "自动关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "qty": "12",
+        "shippedQty": "12",
+        "remainingQty": "0",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:order",
+        "owner": "a126_admin"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 salesOrderDetail exposes net and tax-inclusive amount",
+      "details": {
+        "id": "51df2506-7689-42af-b06a-0496bf0b129c-1",
+        "billNo": "XSDD000001",
+        "pendingTodo": "false",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "closeStatusLabel": "自动关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "12",
+        "shippedQty": "12",
+        "remainingQty": "0",
+        "unitPrice": "86.00",
+        "taxInclusiveUnitPrice": "97.18",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "",
+        "sourceLineNo": ""
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 salesOrderDetail amounts match 12 × 86 and 13% tax",
+      "details": {
+        "id": "51df2506-7689-42af-b06a-0496bf0b129c-1",
+        "billNo": "XSDD000001",
+        "pendingTodo": "false",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "statusCode": "AUDITED",
+        "status": "已审核",
+        "auditStatus": "已审核",
+        "voidStatus": "未作废",
+        "closeStatus": "CLOSED",
+        "closeMode": "AUTO",
+        "closeStatusLabel": "自动关闭",
+        "frozenStatus": "NORMAL",
+        "frozenStatusLabel": "未冻结",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "12",
+        "shippedQty": "12",
+        "remainingQty": "0",
+        "unitPrice": "86.00",
+        "taxInclusiveUnitPrice": "97.18",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "",
+        "sourceLineNo": ""
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 deliveryNoticeHeader exposes net and tax-inclusive amount",
+      "details": {
+        "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db",
+        "billNo": "FHTZD000001",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "currency": "CNY",
+        "planDeliveryDate": "2026-07-10",
+        "status": "已审核",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:notice",
+        "sourceBillNo": "XSDD000001",
+        "warehouse": "冲压区材料仓",
+        "auditStatus": "已审核",
+        "closeStatusLabel": "未关闭",
+        "frozenStatusLabel": "未冻结",
+        "voidStatus": "未作废"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 deliveryNoticeHeader amounts match 12 × 86 and 13% tax",
+      "details": {
+        "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db",
+        "billNo": "FHTZD000001",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "currency": "CNY",
+        "planDeliveryDate": "2026-07-10",
+        "status": "已审核",
+        "closeStatus": "OPEN",
+        "frozenStatus": "NORMAL",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:notice",
+        "sourceBillNo": "XSDD000001",
+        "warehouse": "冲压区材料仓",
+        "auditStatus": "已审核",
+        "closeStatusLabel": "未关闭",
+        "frozenStatusLabel": "未冻结",
+        "voidStatus": "未作废"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 deliveryNoticeDetail exposes net and tax-inclusive amount",
+      "details": {
+        "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db-1",
+        "billNo": "FHTZD000001",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "status": "已审核",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "12",
+        "unitPrice": "86.00",
+        "taxRate": "13",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "XSDD000001",
+        "sourceLineNo": "1"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 deliveryNoticeDetail amounts match 12 × 86 and 13% tax",
+      "details": {
+        "id": "4997486a-3ab3-4294-a6d6-62fe57d3e0db-1",
+        "billNo": "FHTZD000001",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "status": "已审核",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "12",
+        "unitPrice": "86.00",
+        "taxRate": "13",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "XSDD000001",
+        "sourceLineNo": "1"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 salesOutHeader exposes net and tax-inclusive amount",
+      "details": {
+        "id": "7f358f17-d157-498b-8335-eeda3b7784e2",
+        "billNo": "XSCKD000001",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "currency": "CNY",
+        "planDeliveryDate": "2026-07-10",
+        "status": "已审核",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:out",
+        "sourceBillNo": "FHTZD000001",
+        "warehouse": "冲压区材料仓",
+        "auditStatus": "已审核",
+        "closeStatusLabel": "未关闭",
+        "frozenStatusLabel": "未冻结",
+        "voidStatus": "未作废"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 salesOutHeader amounts match 12 × 86 and 13% tax",
+      "details": {
+        "id": "7f358f17-d157-498b-8335-eeda3b7784e2",
+        "billNo": "XSCKD000001",
+        "customerCode": "KH-001",
+        "customer": "广州测试客户",
+        "billDate": "2026-07-01",
+        "currency": "CNY",
+        "planDeliveryDate": "2026-07-10",
+        "status": "已审核",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "remark": "A126:cc652be57e17831d1c6a3dce9128c31e:out",
+        "sourceBillNo": "FHTZD000001",
+        "warehouse": "冲压区材料仓",
+        "auditStatus": "已审核",
+        "closeStatusLabel": "未关闭",
+        "frozenStatusLabel": "未冻结",
+        "voidStatus": "未作废"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 salesOutDetail exposes net and tax-inclusive amount",
+      "details": {
+        "id": "7f358f17-d157-498b-8335-eeda3b7784e2-1",
+        "billNo": "XSCKD000001",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "status": "已审核",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "12",
+        "unitPrice": "86.00",
+        "taxRate": "13",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "FHTZD000001",
+        "sourceLineNo": "1"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 salesOutDetail amounts match 12 × 86 and 13% tax",
+      "details": {
+        "id": "7f358f17-d157-498b-8335-eeda3b7784e2-1",
+        "billNo": "XSCKD000001",
+        "customerCode": "KH-001",
+        "customerMaterialCode": "",
+        "customerOrderNo": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "billDate": "2026-07-01",
+        "planDeliveryDate": "2026-07-10",
+        "partner": "广州测试客户",
+        "status": "已审核",
+        "lineNo": 1,
+        "productCode": "A126-SALE-CC652BE57E17831D1C6A3DCE9128C31E",
+        "productName": "控制臂总成",
+        "spec": "",
+        "unit": "只",
+        "netWeight": null,
+        "grossWeight": null,
+        "warehouse": "冲压区材料仓",
+        "qty": "12",
+        "unitPrice": "86.00",
+        "taxRate": "13",
+        "amount": "1032.00",
+        "priceTaxTotal": "1166.16",
+        "lineRemark": "A126:cc652be57e17831d1c6a3dce9128c31e",
+        "sourceBillNo": "FHTZD000001",
+        "sourceLineNo": "1"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 browser session must use the run-owned ADMIN in BLD-TEST",
+      "details": {
+        "authenticated": true,
+        "user": {
+          "username": "r_a126_cc652be57e17831d1c6a3dce9128c31e_admin_a332bf4c7f64",
+          "roleCode": "ADMIN",
+          "name": "a126_admin",
+          "role": "系统管理员",
+          "permissionCodes": [
+            "sales.order.audit",
+            "sales.order.create",
+            "sales.order.delete",
+            "sales.order.read",
+            "sales.order.reverse",
+            "system.account_set.manage",
+            "system.numbering_rule.manage",
+            "sales.out.audit",
+            "sales.out.create",
+            "sales.out.delete",
+            "sales.out.read",
+            "sales.out.reverse",
+            "purchase.order.audit",
+            "purchase.order.create",
+            "purchase.order.delete",
+            "purchase.order.read",
+            "purchase.order.reverse",
+            "purchase.in.audit",
+            "purchase.in.create",
+            "purchase.in.delete",
+            "purchase.in.read",
+            "purchase.in.reverse",
+            "purchase.return.audit",
+            "purchase.return.create",
+            "purchase.return.delete",
+            "purchase.return.read",
+            "purchase.return.reverse",
+            "inventory.stock.view",
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_out.audit",
+            "inventory.stock_transfer.audit",
+            "inventory.stock_count.audit",
+            "inventory.stock_count_gain.audit",
+            "finance.settle",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_alert.manage",
+            "finance.cash_transfer.audit",
+            "finance.report.view",
+            "production.task.audit",
+            "production.task.create",
+            "production.task.delete",
+            "production.task.read",
+            "production.task.reverse",
+            "production.document.audit",
+            "production.document.create",
+            "production.document.delete",
+            "production.document.read",
+            "production.document.reverse",
+            "master.data.manage",
+            "system.audit_log.view",
+            "system.print_template.manage",
+            "system.role_permission.manage",
+            "document.lock.override",
+            "system.security.manage",
+            "system.notification_provider.manage",
+            "inventory.other_stock_in.create",
+            "inventory.other_stock_in.delete",
+            "inventory.other_stock_in.read",
+            "inventory.other_stock_in.reverse",
+            "inventory.other_stock_out.create",
+            "inventory.other_stock_out.delete",
+            "inventory.other_stock_out.read",
+            "inventory.other_stock_out.reverse",
+            "inventory.stock_transfer.create",
+            "inventory.stock_transfer.delete",
+            "inventory.stock_transfer.read",
+            "inventory.stock_transfer.reverse",
+            "inventory.stock_count.create",
+            "inventory.stock_count.delete",
+            "inventory.stock_count.read",
+            "inventory.stock_count.reverse",
+            "inventory.stock_count_gain.create",
+            "inventory.stock_count_gain.delete",
+            "inventory.stock_count_gain.read",
+            "inventory.stock_count_gain.reverse",
+            "inventory.stock_count_loss.create",
+            "inventory.stock_count_loss.delete",
+            "inventory.stock_count_loss.read",
+            "inventory.stock_count_loss.reverse"
+          ]
+        },
+        "tenant": {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "code": "BLD-TEST",
+          "name": "博莱德机械测试账套",
+          "schemaName": "public",
+          "databaseName": "jdy_erp"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales-order-list amount cell is visible",
+      "details": {
+        "billNo": "XSDD000001",
+        "amount": "/^\\s*1,?032\\.00\\s*$/"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales-order-list amount cell is visible",
+      "details": {
+        "billNo": "XSDD000001",
+        "amount": "/^\\s*1,?166\\.16\\s*$/"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery-notice-list amount cell is visible",
+      "details": {
+        "billNo": "FHTZD000001",
+        "amount": "/^\\s*1,?032\\.00\\s*$/"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 delivery-notice-list amount cell is visible",
+      "details": {
+        "billNo": "FHTZD000001",
+        "amount": "/^\\s*1,?166\\.16\\s*$/"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales-out-list amount cell is visible",
+      "details": {
+        "billNo": "XSCKD000001",
+        "amount": "/^\\s*1,?032\\.00\\s*$/"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 sales-out-list amount cell is visible",
+      "details": {
+        "billNo": "XSCKD000001",
+        "amount": "/^\\s*1,?166\\.16\\s*$/"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A126 complete business cleanup baseline is required"
+    }
+  ],
+  "screenshots": [
+    "verification/playwright/a126-sales-order-list-20261019104753-cc652be5.png",
+    "verification/playwright/a126-delivery-notice-list-20261019104753-cc652be5.png",
+    "verification/playwright/a126-sales-out-list-20261019104753-cc652be5.png"
+  ],
+  "notes": [
+    "CURRENT_APPROVED_SCOPE: F021 deferred; no quote requests; A112 one-run authorization is not A126 runtime authority",
+    "当前系统尚无独立 SALES 角色/账号，本轮以 run-owned ADMIN 模拟销售人员，以 run-owned WAREHOUSE 执行仓库链路。"
+  ],
+  "identities": {
+    "admin": {
+      "userId": "a332bf4c-7f64-419a-a1e8-5bac6a98d91b",
+      "username": "r_a126_cc652be57e17831d1c6a3dce9128c31e_admin_a332bf4c7f64",
+      "roleCode": "ADMIN"
+    },
+    "warehouse": {
+      "userId": "ad017f2c-76c6-4331-ae94-3cd9fe40da97",
+      "username": "r_a126_cc652be57e17831d1c6a3dce9128c31e_warehouse_ad017f2c76c6",
+      "roleCode": "WAREHOUSE"
+    }
+  },
+  "baseline": {
+    "balance": {
+      "id": "2d051670-4301-4145-8331-ac39d3b1eca5",
+      "amount": null,
+      "version": "0",
+      "unit_cost": null,
+      "created_at": "2026-10-19T10:48:10.372035+00:00",
+      "product_id": "7ed5d76b-d420-4347-8082-39d208e214d2",
+      "updated_at": "2026-10-19T10:48:10.372035+00:00",
+      "qty_on_hand": "0.0000",
+      "qty_reserved": "0.0000",
+      "warehouse_id": "49529c9e-de7f-4853-9e48-3e1e9b035607",
+      "qty_available": "0.0000",
+      "account_set_id": "00000000-0000-0000-0000-000000000001"
+    },
+    "productId": "7ed5d76b-d420-4347-8082-39d208e214d2",
+    "capturedAt": "2026-10-19T10:48:51.251468+00:00",
+    "customerId": "0e26e1a8-0807-46e8-aa2c-c4099a17fa59",
+    "warehouseId": "49529c9e-de7f-4853-9e48-3e1e9b035607",
+    "accountSetId": "00000000-0000-0000-0000-000000000001",
+    "transactions": {
+      "count": 0,
+      "idDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rowDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "ok": true,
+  "completedAt": "2026-10-19T10:51:54.493Z"
+}

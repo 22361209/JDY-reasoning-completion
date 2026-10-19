@@ -1,0 +1,46 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "status": "SOURCE_ONLY_STOPPED_AWAITING_INDEPENDENT_REVIEW",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-diagnostic/predicates.mjs",
+    "sha256": "a0ae1d6177870291af40391909d2def42f8c0166c195f8f67b0f6f0b6d35b0fa",
+    "bytes": 12251
+  },
+  "staticSourceBasis": [
+    "exact previous fixture hook A126_DATABASE_PROOF_SQL",
+    "exact previous owned fixture buildA126FixtureObservationSql/validateA126FixtureBefore",
+    "public frozen proposal/EXECUTION-SPEC/stage-presence/postflight exact pinned bytes"
+  ],
+  "prospectiveBudget": {
+    "dockerInfo": 1,
+    "limitedContainerInspect": 2,
+    "lsofProxy15426Closed": 2,
+    "originalReadOnlySqlTransactions": 2,
+    "pgControl": 1,
+    "totalCommands": 8,
+    "maxPerCommandMs": 10000,
+    "maxBytesPerCommand": 8388608,
+    "newResources": 0,
+    "businessWrites": 0,
+    "privateFilesRead": 0,
+    "logins": 0,
+    "browser": 0,
+    "cleanup": 0,
+    "originalBusinessRetries": 0
+  },
+  "output": "Fixed booleans/counts,2table identifier column differences,original validator fixed-code enum; no row,OID,systemID,private values,exception text or stderr. Unix socket identity proof is explicitly not TCP/password proof.",
+  "syntax": {
+    "argv": [
+      "/opt/homebrew/bin/node",
+      "--check",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-diagnostic/predicates.mjs"
+    ],
+    "exitCode": 0,
+    "actualCommands": 0
+  },
+  "actualReadOrRunByPreparer": false,
+  "wholeOrdinalAccepted": false,
+  "at": "2026-10-19T10:18:24.547532+00:00"
+}

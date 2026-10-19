@@ -1,0 +1,156 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "status": "PROJECTED",
+  "predicates": {
+    "originalValidatorAccepted": false,
+    "validatorCode": "A126_FIXTURE_ACCOUNT",
+    "databaseProofMatches": true,
+    "metadataArray": true,
+    "columns": {
+      "md_product": {
+        "exact": true,
+        "missing": [],
+        "extra": []
+      },
+      "inv_stock_balance": {
+        "exact": true,
+        "missing": [],
+        "extra": []
+      }
+    },
+    "account": {
+      "id": true,
+      "code": true,
+      "schemaPublic": true,
+      "databaseMatches": true,
+      "enabled": true,
+      "initialized": true,
+      "openingLocked": false
+    },
+    "actor": {
+      "id": true,
+      "username": true,
+      "enabled": true,
+      "generationZero": true,
+      "createdBySelf": true,
+      "updatedBySelf": true,
+      "sessionEmpty": true,
+      "roleCountOne": true,
+      "adminCountOne": true,
+      "grantCountOne": true,
+      "ownedGrantCountOne": true,
+      "scopeEmpty": true
+    },
+    "references": {
+      "category": {
+        "count": 1,
+        "exactlyOne": true,
+        "canonical": true,
+        "enabled": true,
+        "audited": true,
+        "codeOrName": true,
+        "name": true
+      },
+      "unit": {
+        "count": 1,
+        "exactlyOne": true,
+        "canonical": true,
+        "enabled": true,
+        "audited": true,
+        "codeOrName": true,
+        "name": true
+      },
+      "name": {
+        "count": 1,
+        "exactlyOne": true,
+        "canonical": true,
+        "enabled": true,
+        "audited": true,
+        "codeOrName": true
+      },
+      "customer": {
+        "count": 1,
+        "exactlyOne": true,
+        "canonical": true,
+        "enabled": true,
+        "audited": true,
+        "codeOrName": true
+      },
+      "warehouse": {
+        "count": 1,
+        "exactlyOne": true,
+        "canonical": true,
+        "enabled": true,
+        "audited": true,
+        "codeOrName": true
+      }
+    },
+    "canonicalRows": {
+      "products": true,
+      "balances": true,
+      "transactions": true
+    },
+    "duplicateIdsAbsent": {
+      "products": true,
+      "balances": true,
+      "transactions": true
+    },
+    "originalCP001Count": 1,
+    "ownedProductIdAndCodeAbsent": true,
+    "ownedBalanceAndTransactionsAbsent": true
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/evidence/A126-PROPOSAL.json",
+      "sha256": "5eb9de65a85d70cfed1e14e7480bb27968931f1ff199b6154e657ca3f8b13149",
+      "bytes": 1368849
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/EXECUTION-SPEC.json",
+      "sha256": "c7b7ba40f99f0a247d95d8af26aae12d073df9ebab293c7cb793dd71eeba59b1",
+      "bytes": 1297
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PRIVATE-STAGES.json",
+      "sha256": "0afc7c5ceaebca72b4ed7c68d13b0e693d03875a69dd1933066c9a4939efcb76",
+      "bytes": 638
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/POSTFLIGHT.json",
+      "sha256": "fca6c6160ed68857285861aaa013e5e35f432b5f16de44dd1c3fd8dc36946e1d",
+      "bytes": 8900
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-a126-fixture-hook.mjs",
+      "sha256": "178574c44bb66ed20519a88edd0867c98f41b759efe6bb4cf5e7da8f8f4cd424",
+      "bytes": 4321
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/a126-owned-fixture.mjs",
+      "sha256": "01dae3292878598f0e380ba185bcd60db61bafc6de210c4634ee182bca74e031",
+      "bytes": 17554
+    }
+  ],
+  "statementSha256": [
+    "cb61f2fb04ed58dbf71cb53fb267f284db67fc1598aeb70ab09dc35fe2727e38",
+    "dc4fa9192c9e1656cbd60773f2ccd84a3cc8d2860ca607af837c91d355bf5089"
+  ],
+  "identityBeforeAndAfterMatches": true,
+  "proxy15426Closed": true,
+  "databaseControlIdentityMatches": true,
+  "commandCount": 8,
+  "readOnlySqlTransactions": 2,
+  "pgControlCommands": 1,
+  "privateFilesRead": 0,
+  "rawRowsExported": false,
+  "privateValuesExported": false,
+  "databaseIdentifiersExported": false,
+  "passwordAuthenticationProven": false,
+  "transport": "exact owned container Unix socket;not TCP password proof",
+  "businessWrites": 0,
+  "newResources": 0,
+  "cleanupOrReuseApproved": false,
+  "wholeOrdinalAccepted": false
+}

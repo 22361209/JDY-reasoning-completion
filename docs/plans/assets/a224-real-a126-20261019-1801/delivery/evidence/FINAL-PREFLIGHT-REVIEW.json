@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "kind": "A126_FINAL_SINGLE_ATTEMPT_PREFLIGHT_REVIEW",
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "reviewer": "/root/a136_a142_readiness",
+  "reviewedAt": "2026-10-19T10:09:01.733897+00:00",
+  "accepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/EXECUTION-SPEC.json",
+    "sha256": "c7b7ba40f99f0a247d95d8af26aae12d073df9ebab293c7cb793dd71eeba59b1",
+    "bytes": 1297
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/SOURCE-FREEZE.json",
+    "sha256": "06cb7778cab0392f08b569ed3cb91b114e1a0565ffdefbc2425fb949516b3f4a",
+    "bytes": 433521
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/evidence/A126-PROPOSAL.json",
+    "sha256": "5eb9de65a85d70cfed1e14e7480bb27968931f1ff199b6154e657ca3f8b13149",
+    "bytes": 1368849
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-APPROVAL.json",
+    "sha256": "7b3b52390f06906db2e15acd249051bf60803109b9ac56adcae5a1739126e6c0",
+    "bytes": 1646
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/TASK.json",
+    "sha256": "8d753c84c6ceccb00b3c3d3e92f5bfa048967ef2733194dd80cf11f261fba696",
+    "bytes": 3134
+  },
+  "scopeTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/TASK.md",
+    "sha256": "170eb8ee77a57aa049558f3865c1c89d6a037c36c6a0f21a09532b4c5be9cced",
+    "bytes": 1418
+  },
+  "admissionContextPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ADMISSION-CONTEXT.json",
+    "sha256": "ff69e33ec5291f1133beb043237c660ee3164bc099b77a572001dfa09a89df61",
+    "bytes": 1775
+  },
+  "rootPreparationReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-PREPARATION-REVIEW.json",
+    "sha256": "08c44e818bc56637cafe365e622df3f413a4e681714de2354f30eab87926e552",
+    "bytes": 2404
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/NATIVE-BASELINE.json",
+    "sha256": "ed49fc306969d2ca5a6c585257ebfd1d6371424826c3f43f66318650bccac6c1",
+    "bytes": 5959
+  },
+  "fixtureInputPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OWNED-FIXTURE-IDS.json",
+    "sha256": "5f7a87e5848db552abc44924b8a8f3f83ea6e76f20683698347f8c20003926ad",
+    "bytes": 113
+  },
+  "sourceVerification": {
+    "frozenFiles": 1515,
+    "regularCanonicalNonSymlinkCurrentFileHashesMatched": 1515,
+    "duplicatePaths": 0,
+    "proposalInputs": 1494,
+    "allProposalInputsCoveredAndExact": true,
+    "ownedExecutableRuntimeFilesCovered": 20,
+    "wrapperSourcesCovered": 5,
+    "privateCredentialOrEnvContentsRead": false,
+    "hashToolReceipt": "8dafdc",
+    "runtimeComparisonToolReceipt": "3ed5c1",
+    "sourceWritesByReviewer": 0,
+    "notRepeatedRuntimeValidation": true
+  },
+  "runtimeDeltaReview": {
+    "priorIndependentReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-integration-REVIEW.json",
+      "sha256": "763985d60ce2bfc310e01e2261fbadd8c8cd4e02fa1b418d4cb5c1808cd0339c",
+      "bytes": 25868
+    },
+    "prior21Sources": 21,
+    "byteIdenticalToReviewedV2": 20,
+    "onlyChangedSource": "scripts/build-document-proposals.mjs",
+    "newBuilderPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/build-document-proposals.mjs",
+      "sha256": "376fbaae90569282bb9d482c3e29f7c9cecd3ea403f08acf10453fd2db0619de",
+      "bytes": 7745
+    },
+    "exactChanges": [
+      "Candidate root integration-v2 -> runtime-v3",
+      "Fixed working A135 browser manifest source with exact157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8 byte guard and505-file count",
+      "Add that exact browser source manifest to proposal input pins"
+    ],
+    "notChanged": "Original leaf/VM/native driver/normal UI operator/fixture factory+binding/17-key renderer/actor ownership/cleanup/control/test source bytes remain exactly reviewed. No original business assertion or cleanup standard was changed.",
+    "provenance": "Working browser closure is the already diagnosed actual A135 source; old stale a141 manifest is not relabeled or overwritten. Candidate/source/frozen input maps cover both executing modules and source-copy origins."
+  },
+  "wrapperReview": {
+    "rootIndependentWrapperReviewAccepted": true,
+    "independentNormalizedLauncherFunctionsEqual": [
+      "arguments",
+      "check_pin",
+      "directory",
+      "environment",
+      "json_read",
+      "path",
+      "pin",
+      "put",
+      "read",
+      "require",
+      "run_process",
+      "signature",
+      "validate_spec"
+    ],
+    "normalizedTaskStringsOnly": true,
+    "otherFunctionASTDifferences": [],
+    "fixedEntry": "next-a126-execution/bootstrap.mjs imports runtime-v3 runApprovedDocument; Node requires --experimental-vm-modules. launch.py permits one exact root spec, validates all source/proposal/approval/READY/review pins and fresh paths before exclusive attempt claim.",
+    "finiteResult": "Bootstrap and outer validator require original10data groups, nonempty all-pass assertions,3original actual screenshot names,2observed logins+2submissions,5local confirmation responses/submissions,7exact original seed intents+1170quantity, fixture IDs/full verification, normal logout/body finish/fence drain, complete stock+business restoration,2identity CAS deletion and client/native/private closure. Missing/unknown proof cannot PASS.",
+    "processAndFd": "Original group/FD/signal/TERM-KILL handling retained; actual child closure, group empty and output descriptors closed are required for acceptance.1900seconds is a per-process watchdog, not a task wall-clock limit. Raw failed streams remain private; finite public record exports no secrets/rows.",
+    "existingFocusedEvidence": {
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/evidence/focused-first-result.json",
+        "sha256": "2880e379afadbf3b151234ecc1b1eb6f96a29e493e85e173378694e3f59f0237",
+        "bytes": 1980
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.105994,
+      "reviewerReruns": 0,
+      "oldSuitesRun": 0,
+      "actualRuntimeOperations": 0
+    },
+    "cycleReview": "Spec is bound by this review.specPin and includes sourceFreezePin; neither spec,source-freeze itself nor this final review is inside the source roster. Approval is separately pinned by spec, and root preparation review/task/native baseline/fixture IDs are frozen. There is no review/spec/hash cycle."
+  },
+  "scopeAndFixture": {
+    "activeTask": "Only A126 ordinal107 actual attempt; A224 accepted count remains7/14 before result. A220 failures remain failed checkpoints and retained UNKNOWN.",
+    "originalBusiness": "Ten original groups; F021 deferred and no sales-quotes requests; seven original nonzero adjustments300,300,120,200,100,100,50 total1170; no additional adjustment. Three original screenshots. Full flow/balance CAS and ordered recovery remain mandatory.",
+    "fixtureIds": {
+      "productId": "14244efb-8457-4338-95cd-3906560717fe",
+      "balanceId": "8e013997-e864-4d77-bb63-0d3b13952e99"
+    },
+    "fixtureSource": "One owned SALE+INVENTORY product +zero balance is created once after both owned actors are persisted, before first fence/login/original baseline. Four-field DB proof and matching pgcontrol use exact current PG identity; fixed guarded SQL has full preimage/metadata/reference/actor/account CAS. Before/intent/commit/verified use original private file+parentfsync. No nonzero stock or AR is fabricated by this fixture.",
+    "idsBinding": "The same two distinct UUIDs occur in separately frozen OWNED-FIXTURE-IDS, proposal.inputs, public plan, admission rebuild and scope digest. No runtime random fixture identity or callback enters plan data.",
+    "baselineLifetime": "Fixture remains in original baseline until exact owned native substrate removal. Original business restore, fixed advisory literal A126:BLD-TEST:CP-001:CK-001 and all original CAS logic remain; no individual fixture delete or105-table restore."
+  },
+  "authenticationAndApproval": {
+    "normalUiLogins": 2,
+    "fixedLocalConfirmations": 5,
+    "intentionallyWrongForm": 2,
+    "humanReadyClaim": false,
+    "apiPasswordLogin": false,
+    "erpVoidDialogClaim": false,
+    "realControls": "Original login controls and original fixed local trusted confirmation form submit script retained. Exact response observers arm before operator; body finishes and actor/role/tenant session verifies before opaque handle use. Local form script retains trusted user activation/once/same-origin fetch/clear. Local forms are not represented as product VOID dialogs.",
+    "privateBoundary": "Reader requires owned canonical700 directories,600 uid/nlink1 bounded credential file, descriptor/path/parent metadata CAS, exact actor blocks and independent close attempts. Public controls/origin/account/remember or local form/bill/actor binding are checked before private read and before submit. All errors fixed-code retain.",
+    "canonicalProposalSha256": "0ae6603f3648c59fb3202fea00a3495c037525fe146ece69b5a927804ab31a05",
+    "canonicalApprovalMatches": true,
+    "exactBudgetAndScopeMatches": true,
+    "operator": "codex",
+    "normalUiPasswordLoginApproved": true,
+    "normalUiSensitivePasswordApproved": true,
+    "automaticPasswordApiLogin": false,
+    "humanReadinessClaim": false,
+    "oneRun": true,
+    "readyBoundary": "READY does not exist and was not generated by reviewer. Root must create fresh exact CODEX_READY/direct-user-authorization/userProvided=false only after this review and immediately before dispatch. Original runtime validates <=120s freshness and run/source/explicit UI flags."
+  },
+  "artifacts": {
+    "backendProductionSourceFiles": 447,
+    "sanitizedMigrations": 128,
+    "originalP03FrontendFiles": 375,
+    "workingPinnedBrowserFiles": 505,
+    "acceptedJarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "allInCurrentFrozenRehash": true,
+    "newBuildPerformed": false,
+    "a220206VariantUsed": false,
+    "migrationEquivalenceClaim": false,
+    "renderer": "Reviewed complete17 reset keys,connect/read200ms and conservative limits; run-specific namespace and owned backend tmp/config remain original exact source contracts."
+  },
+  "resourcesAndFreshness": {
+    "currentBaseline": {
+      "containers": 21,
+      "volumes": 23,
+      "networks": 12
+    },
+    "preexistingOwnersPreserved": true,
+    "a220R2Retained": "3containers2volumes1network including18420/54420/63420; original A220 frontend15420closed. No clearing of old UNKNOWN or borrowed native resource.",
+    "plannedNew": {
+      "pgContainers": 1,
+      "redisContainers": 1,
+      "backendContainers": 1,
+      "volumes": 2,
+      "networks": 1,
+      "frontendProxy": 1,
+      "createdUsers": 2,
+      "seedUsers": 3,
+      "customRoles": 0,
+      "ownedTenants": 0,
+      "browsersPeak": 1,
+      "browserStarts": 1,
+      "contextsPeak": 2
+    },
+    "ports": {
+      "backend": 18426,
+      "frontend": 15426,
+      "pg": 54426,
+      "redis": 63426
+    },
+    "allFourClosedInRootNativeBaseline": true,
+    "reviewerLiveNativeProbePerformed": false,
+    "dispatchStillRequiresOriginalNativePreflight": true,
+    "absentPathsVerified": [
+      "/private/tmp/a126-2aa440484e58f6f93c4b2d8e68c7d3ae",
+      "/private/tmp/a126-2aa440484e58f6f93c4b2d8e68c7d3ae-approval",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-READY.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/.private-a126-stdout",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/.private-a126-stderr",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-ATTEMPT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-RESULT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-OUTER-RESULT.json"
+    ],
+    "singleAttemptNoAutomaticRetry": true,
+    "sourceHashAndApprovalChecksPrecedeEntropyAndProvisioning": true
+  },
+  "permissionMeaning": "Approve exactly this fresh A126 spec/run once, subject to the existing runtime fresh READY/pins/current native identity+port preflight and no concurrent real DB/permission/browser operation. This is admission only; business/whole-ordinal acceptance and cleanup must be independently reviewed from actual original evidence.",
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "a224ProgressAdded": 0,
+  "reviewerActualOperations": {
+    "businessRuns": 0,
+    "oldSuiteRuns": 0,
+    "focusedTestReruns": 0,
+    "browserLaunches": 0,
+    "httpRequests": 0,
+    "nativeCommands": 0,
+    "databaseConnections": 0,
+    "privateReads": 0,
+    "credentialGeneration": 0,
+    "readyCreated": 0,
+    "proposalApprovalWrites": 0,
+    "runtimeSourceWrites": 0,
+    "docsConfigWrites": 0
+  },
+  "stoppedWriting": true
+}

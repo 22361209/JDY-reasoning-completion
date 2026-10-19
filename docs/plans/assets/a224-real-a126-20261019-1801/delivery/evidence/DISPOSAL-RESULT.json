@@ -1,0 +1,39 @@
+{
+  "task": "A126_FAILED_OWNER_DISPOSAL",
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "status": "FAILED_OWNER_DISPOSED",
+  "resourceCleanupAccepted": true,
+  "backendRemoved": true,
+  "substrateReceipt": {
+    "closed": true,
+    "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+    "containers": [
+      "da253cb6c1a734d2b3419cc89153bbe03fdb54b7ddeec5e441836e119229aa18",
+      "d10405ab67354afd06e66297ce6aad793a7a41f8a39450a287f01fc657a48d00"
+    ],
+    "volumes": [
+      "a126-2aa440484e58f6f93c4b2d8e68c7d3ae-pg",
+      "a126-2aa440484e58f6f93c4b2d8e68c7d3ae-redis"
+    ],
+    "network": "db2af73172aede67694a384c9bcd0f0c2ccdf28c71ed8f0f9b6a75f0202905d6"
+  },
+  "privateInputFilesRemoved": 4,
+  "preexistingInventoryExactlyBaseline": true,
+  "portsClosed": true,
+  "clientProcessProofClosed": true,
+  "privateLogsAndJournalsRetained": true,
+  "openingProofRetained": true,
+  "adoptionEvidence": "CURRENT_TIME_NOT_CREATION",
+  "historicalUnknownCleared": false,
+  "businessRestoreAccepted": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "reuseApproved": false,
+  "commands": 61,
+  "readOnlyTransactions": 2,
+  "newNativeResources": 0,
+  "normalLogins": 0,
+  "adjustments": 0,
+  "businessRuns": 0,
+  "rawPrivateContentExported": false
+}

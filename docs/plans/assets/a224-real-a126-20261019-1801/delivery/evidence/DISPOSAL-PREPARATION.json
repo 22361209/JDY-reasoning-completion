@@ -1,0 +1,125 @@
+{
+  "task": "A126_FAILED_OWNER_DISPOSAL",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "status": "SOURCE_ONLY_STOPPED_AWAITING_INDEPENDENT_REVIEW",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/controller.mjs",
+      "sha256": "74bebdbf697063f692ad87f0a6b5051450223bc25b20c106068cf713282eb803",
+      "bytes": 23914
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/test-controller.mjs",
+      "sha256": "2f7b71bc1f07ab13975e5a45ecc4829f25ed912cdd12b53857db2c86583e9efe",
+      "bytes": 3278
+    }
+  ],
+  "focusedFirstResultPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/evidence/focused-first.json",
+    "sha256": "98a2aa468e7eca4a00ea35237c3b4c670350af7edbc0657e003e3010361d111d",
+    "bytes": 1458
+  },
+  "focused": {
+    "groups": 1,
+    "firstTests": 3,
+    "firstPassed": 3,
+    "firstFailed": 0,
+    "reruns": 0,
+    "oldSuiteRuns": 0,
+    "elapsedSeconds": 0.10760754183866084,
+    "afterFocusedStaticOnlyDelta": "Added pinned daemon recheck immediately before manual backend rm and final inventory;pure adoption/cleanup/allowlist seams unchanged,no retest."
+  },
+  "entry": {
+    "plan": [
+      "/opt/homebrew/bin/node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/controller.mjs",
+      "PLAN"
+    ],
+    "actual": [
+      "/opt/homebrew/bin/node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/controller.mjs",
+      "--approved-once"
+    ],
+    "requiredReviewFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/DISPOSAL-REVIEW.json",
+    "reviewFields": {
+      "accepted": true,
+      "openP1": 0,
+      "openP2": 0,
+      "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+      "disposalApproved": true,
+      "businessAccepted": false,
+      "wholeOrdinalAccepted": false,
+      "sourcePins": "exact ordered PLAN sourcePins",
+      "evidencePins": "exact ordered PLAN evidencePins"
+    },
+    "oneUseClaim": "/private/tmp/a126-2aa440484e58f6f93c4b2d8e68c7d3ae-disposal-once",
+    "result": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/DISPOSAL-RESULT.json"
+  },
+  "requiredCurrentProof": [
+    "exact VERIFIED_INITIAL_SETUP_ONLY opening result;old failed actual/outer process-group/FD closure",
+    "exact initial global inventory=original postflight;current daemon/CIDs/image/name/labels/start/mount/network/loopback ports",
+    "original Before validator plus fresh 83business0,twoownedactors generation0/no session/no scope,seed3/user5/account1/publicschema/0prepared/FK0",
+    "fresh no original-bootstrap/owned-host process and no15426 proxy listener",
+    "private metadata inventory internally crossbound tooriginal proposal/recipe/scopeDigest;four files fullhash+dev/ino/size/mtime/ctime CAS before native dispatch and before each unlink",
+    "backend original binding/security then exact stop/startedAt/finishedAt/closed18426 proof",
+    "original pinned createRuntime.cleanup consumes adopted two containers/two volumes/one network;exact global inventory restores original baseline and four portsclosed"
+  ],
+  "originalAlgorithmReused": {
+    "module": "next-a126/runtime-v3/scripts/local-runtime.mjs",
+    "entry": "createRuntime(plan,io).cleanup()",
+    "unchanged": true,
+    "adoptionTimeOnly": true,
+    "newBackendStop": "Only the exact third backend container,with original backendBindingMatches/backendSecurityMatches and original stop terminal assertions;no broad selector"
+  },
+  "futurePrivateReadScope": {
+    "metadataJsonOnly": [
+      "/private/tmp/a126-2aa440484e58f6f93c4b2d8e68c7d3ae/document-plan.json",
+      "/private/tmp/a126-2aa440484e58f6f93c4b2d8e68c7d3ae/initialization-receipt.json"
+    ],
+    "hashOnlyThenExactUnlink": [
+      "private/actor-hashes.json",
+      "private/login-credentials.txt",
+      "private/native-input.json",
+      "main/backend.properties"
+    ],
+    "oldJournalReads": 0,
+    "credentialParsing": false,
+    "rawPrivateContentExported": false
+  },
+  "preserved": [
+    "all old failed results/UNKNOWN flags",
+    "all private stdout/stderr and original journals",
+    "new opening-lock proof directory",
+    "all preexisting native resources",
+    "other owned run files/artifacts/config source"
+  ],
+  "budgets": {
+    "newNativeResources": 0,
+    "normalLogins": 0,
+    "adjustments": 0,
+    "businessRuns": 0,
+    "dbReadOnlyTransactions": 2,
+    "dbWrites": 0,
+    "pgControl": 1,
+    "backendStops": 1,
+    "backendRemovals": 1,
+    "originalCleanupContainers": 2,
+    "originalCleanupVolumes": 2,
+    "originalCleanupNetworks": 1,
+    "privateInputsDeleted": 4,
+    "perCommandTimeoutMs": 20000,
+    "maxCommandBytes": 8388608,
+    "forceRmOrPrune": 0,
+    "automaticRetry": 0
+  },
+  "resumeOrRestoreFrameworkAdded": false,
+  "businessRestoreAccepted": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "reuseApproved": false,
+  "preparerActualPrivateReads": 0,
+  "preparerActualNativeCommands": 0,
+  "sourceOnly": true,
+  "at": "2026-10-19T10:41:04.884993+00:00"
+}

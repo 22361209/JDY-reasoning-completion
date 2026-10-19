@@ -1,0 +1,19 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "dispatchChunkId": "6f3764",
+  "sessionId": 3560,
+  "completionChunkId": "43d828",
+  "exitCode": 1,
+  "elapsedSeconds": 26.179499,
+  "processGroupEmpty": true,
+  "outputDescriptorsClosed": true,
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-OUTER-RESULT.json",
+    "sha256": "4f5b9a71ed870c5141128e26ebd26c0b515f54027171f032fd8a8b5d5c10a179",
+    "bytes": 5673
+  },
+  "wholeOrdinalAccepted": false,
+  "automaticRetries": 0
+}

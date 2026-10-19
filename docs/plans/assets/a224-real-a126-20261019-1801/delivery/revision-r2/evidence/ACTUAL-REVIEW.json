@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "kind": "A126_INDEPENDENT_ACTUAL_RESULT_REVIEW",
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "cc652be57e17831d1c6a3dce9128c31e",
+  "reviewedAt": "2026-10-19T10:57:30.653061+00:00",
+  "accepted": true,
+  "currentScopedBusinessAccepted": true,
+  "cleanupAccepted": true,
+  "openP0": 0,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "wholeOrdinalRecommendation": {
+    "recommendation": "ACCEPT_ORDINAL_107_UNDER_CURRENT_APPROVED_A224_14_ITEM_SCOPE",
+    "currentApprovedScopeOrdinalAccepted": true,
+    "countAsOneCurrent14Item": true,
+    "originalWholeAccepted": false,
+    "f021Accepted": false,
+    "f021Excluded": true,
+    "globalLedgerMutationPerformed": false,
+    "reason": "The original A126 ten retained business groups completed in this real run. Existing global F021 deferral remains applicable; quote business and a broader original whole are not accepted."
+  },
+  "execution": {
+    "singleOriginalAttemptInThisRevision": true,
+    "actualExitCode": 0,
+    "elapsedSeconds": 257.801124,
+    "dispatch": {
+      "chunk": "9ce50f",
+      "sessionId": 8122,
+      "finalChunk": "1d8fe8",
+      "exitCode": 0
+    },
+    "processGroupClosed": true,
+    "outputDescriptorsClosed": true,
+    "cancelled": false,
+    "unknown": false,
+    "fullRuns": 0,
+    "automaticRetries": 0
+  },
+  "bindingReview": {
+    "pins": {
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-RESULT.json",
+        "sha256": "b5264ce85c6a9f194c7b7f3b85c4c4527bd88663429f0de9d18abe774d63fac9",
+        "bytes": 3039
+      },
+      "specPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/EXECUTION-SPEC.json",
+        "sha256": "a0fb11552406b14d6359876df90244cca723d48b2be7895c09e45b3a2ecc189b",
+        "bytes": 1357
+      },
+      "reviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "c27f2efa07042ca8292960b7b9e64be001b506c07db8af91bc4f90c2a1ff781e",
+        "bytes": 13878
+      },
+      "sourceFreezePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/SOURCE-FREEZE.json",
+        "sha256": "51f7c717c296345038eb96da7a0b70d4bc3573d26834206b9e665ed37e9d10aa",
+        "bytes": 434234
+      },
+      "proposalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/evidence/A126-PROPOSAL.json",
+        "sha256": "95a8fb4549e56c545dee339de3ba35d44d016767285a15385efe4cfaad9fd5c0",
+        "bytes": 1369907
+      },
+      "approvalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-APPROVAL.json",
+        "sha256": "496d8d241e99d8b2d28324619e7158013bd8045fe7c1591f0c123b82ddd6a334",
+        "bytes": 1837
+      },
+      "readyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-READY.json",
+        "sha256": "f93a583c82c32873040586b8b93cc816bddc0ea1a82500bfd38ca8e78bacede7",
+        "bytes": 218
+      }
+    },
+    "outerPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-OUTER-RESULT.json",
+      "sha256": "bd28ca63a16ba7a3d97fc4101cb1bde865e14708ab4a7a3b28d8b790c2ce742c",
+      "bytes": 5702
+    },
+    "taskRunSpecFreezeReviewApprovalReadyAllExact": true,
+    "readySource": "DIRECT_USER_AUTHORIZATION",
+    "operator": "codex",
+    "humanReadinessClaim": false,
+    "apiPasswordLoginClaim": false,
+    "proposalInputs": 1496,
+    "frozenFiles": 1518,
+    "sourceFreezeAndOriginalPreservationEvidence": "Pinned root POSTFLIGHT.json verifies all 1518 frozen files and 6343 original source files; the prior independent source/preflight review remains exact. No source or test rerun was performed by this actual review."
+  },
+  "business": {
+    "groups": [
+      "mainFlow",
+      "partialFlow",
+      "fullyNoticedPendingShipment",
+      "noticeDraftAndGroupedAuditGuard",
+      "closeRemaining",
+      "redReverse",
+      "freeze",
+      "void",
+      "permissions",
+      "pageUsability"
+    ],
+    "groupCount": 10,
+    "originalLeafGroupsAgree": true,
+    "assertionCount": 159,
+    "allAssertionsPassed": true,
+    "originalLeafOk": true,
+    "originalLeafFailurePresent": false,
+    "normalUiLogins": 2,
+    "loginSubmissions": 2,
+    "localPasswordConfirmations": 5,
+    "localConfirmationResponses": 5,
+    "localConfirmationSubmissions": 5,
+    "localFormsAreErpVoidDialogs": false,
+    "humanLogins": 0,
+    "apiPasswordSubmissions": 0,
+    "operatorApiPasswordSubmissions": 0,
+    "notExecutedCount": 0,
+    "stockAdjustmentRequests": 7,
+    "stockAdjustmentCompleted": 7,
+    "stockAdjustmentQuantityTotal": 1170,
+    "exactOriginalSevenAdjustments": true,
+    "apiRequests": 113,
+    "fixtureVerified": true,
+    "fixtureCommitted": true,
+    "fixtureApprovedIdsMatched": true,
+    "fixtureBaselineProtectedUntilSubstrateRemoval": true,
+    "f021QuoteBusinessExcluded": true,
+    "reusedA112Runtime": false
+  },
+  "artifacts": {
+    "originalFiniteProjectionPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/ORIGINAL-LEAF-FINITE.json",
+      "sha256": "efb235dd2119f31839eaec0f8bdc79e69655da9b81bf11d1e6bf671656ca43f8",
+      "bytes": 2700
+    },
+    "publicOriginalResultPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/original-public-result.json",
+      "sha256": "9c7a34bab509a0eb9de0815e8a6a0dde4b5837346ede22cb880d0ae0304d1642",
+      "bytes": 134685
+    },
+    "originalResultMatchesPublicCopy": true,
+    "originalRawRowsReadIntoModel": false,
+    "originalRawRowsParsedByReviewer": false,
+    "publicBoundaryCheckPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/PUBLIC-ORIGINAL-ARTIFACT-CHECK.json",
+      "sha256": "41d11301c77924637c3b98b44e46f71ce3bcee90d58c5d96b366cd607d255208",
+      "bytes": 752
+    },
+    "forbiddenSecretFieldCount": 0,
+    "credentialValueMarkerPresent": false,
+    "screenshots": [
+      {
+        "originalPin": {
+          "path": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-sales-order-list-20261019104753-cc652be5.png",
+          "sha256": "c6a8b513bdcd4f306eed5271def8e1e908a3cb30e64b9973b9f2b7aad6e1fc2b",
+          "bytes": 102572
+        },
+        "publicCopyPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/a126-sales-order-list-20261019104753-cc652be5.png",
+          "sha256": "c6a8b513bdcd4f306eed5271def8e1e908a3cb30e64b9973b9f2b7aad6e1fc2b",
+          "bytes": 102572
+        },
+        "pngHeaderValid": true,
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "originalPin": {
+          "path": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-delivery-notice-list-20261019104753-cc652be5.png",
+          "sha256": "cf617df0b09b56982058d7fda058c2eff02a57e1cc68da151a6f695444c0f49f",
+          "bytes": 120714
+        },
+        "publicCopyPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/a126-delivery-notice-list-20261019104753-cc652be5.png",
+          "sha256": "cf617df0b09b56982058d7fda058c2eff02a57e1cc68da151a6f695444c0f49f",
+          "bytes": 120714
+        },
+        "pngHeaderValid": true,
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "originalPin": {
+          "path": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-sales-out-list-20261019104753-cc652be5.png",
+          "sha256": "8c25cf349975180c380c75b3fff6b146160ac46df014021712824a167431f250",
+          "bytes": 104319
+        },
+        "publicCopyPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/a126-sales-out-list-20261019104753-cc652be5.png",
+          "sha256": "8c25cf349975180c380c75b3fff6b146160ac46df014021712824a167431f250",
+          "bytes": 104319
+        },
+        "pngHeaderValid": true,
+        "width": 1440,
+        "height": 900
+      }
+    ],
+    "realScreenshotCount": 3,
+    "rootVisualAttestationPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/ROOT-ACTUAL-ATTESTATION.json",
+      "sha256": "24489925b9012eef06e0733cceabbbf30641875d64e1170b2bdecff5d39674ae",
+      "bytes": 823
+    },
+    "visualReviewBy": "root",
+    "rootObservedOrderNoticeOutQuantityAndAmountConsistency": true,
+    "reviewerIndependentImageChecks": "Canonical regular files, matching original/public-copy bytes and SHA-256, valid PNG signatures and 1440x900 headers. Visual business comparison is explicitly attributed to the pinned root attestation."
+  },
+  "restorationAndCleanup": {
+    "originalCleanupSuccess": true,
+    "originalCleanupPhasesSucceeded": 8,
+    "cleanupPhaseErrors": 0,
+    "fullBusinessRestorationAccepted": true,
+    "sourceBoundOriginalFullStockAndBusinessCasCriteriaRetained": true,
+    "adminNormalLogoutAndAnonymousFence": true,
+    "warehouseNormalLogoutAndAnonymousFence": true,
+    "adminIdentityRemoved": true,
+    "warehouseIdentityRemoved": true,
+    "createdActors": 2,
+    "remainingActors": 0,
+    "manualClientsClosed": true,
+    "frontendBackendAndProcessGroupClosed": true,
+    "nativeContainersRemoved": 2,
+    "nativeVolumesRemoved": 2,
+    "nativeNetworkRemoved": true,
+    "fourPrivateInputsRemoved": true,
+    "privateInputsRetained": false,
+    "postflightPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/POSTFLIGHT.json",
+      "sha256": "da5c6ecb605631a77797d64ec5822a53c25f2665b8c431701381880c5c1ee70f",
+      "bytes": 7394
+    },
+    "baselinePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/NATIVE-BASELINE.json",
+      "sha256": "e5362e8d83c794f96ee501c2168ad71a9236b672df7d9ae39b4e636667350b6f",
+      "bytes": 6348
+    },
+    "nativeInventoryExactlyBaseline": true,
+    "nativeBaselineCounts": {
+      "containers": 21,
+      "volumes": 23,
+      "networks": 12
+    },
+    "nativeAdditions": {
+      "containers": [],
+      "volumes": [],
+      "networks": []
+    },
+    "ports": [
+      {
+        "port": 18426,
+        "closed": true
+      },
+      {
+        "port": 15426,
+        "closed": true
+      },
+      {
+        "port": 54426,
+        "closed": true
+      },
+      {
+        "port": 63426,
+        "closed": true
+      }
+    ],
+    "nativeTestBrowserProcesses": 0,
+    "originalSourceFilesPreserved": 6343,
+    "frozenFilesPreserved": 1518,
+    "originalHeadAndStatusPreserved": true,
+    "oldUnknownCleared": false,
+    "preexistingOwnersAndA220R2Retained": true
+  },
+  "history": {
+    "pins": {
+      "firstActual": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-OUTER-RESULT.json",
+        "sha256": "4f5b9a71ed870c5141128e26ebd26c0b515f54027171f032fd8a8b5d5c10a179",
+        "bytes": 5673
+      },
+      "minimalInitialization": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OPENING-LOCK-RESULT.json",
+        "sha256": "0e4c0fb66dbcb928b886ea49284d03dd724b511cb7f64728f25b715023697282",
+        "bytes": 3561
+      },
+      "exactFailedOwnerDisposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/DISPOSAL-RESULT.json",
+        "sha256": "63be8351e685219e699b54f3608b06fc4aa4b9e3224806aaad5d8665ae30aaea",
+        "bytes": 1267
+      },
+      "independentDisposalReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/DISPOSAL-REVIEW.json",
+        "sha256": "ffa72dbace6cfa180e4cfc957034542e05b51a9434f0c0975a03d8e86a074d6e",
+        "bytes": 9088
+      }
+    },
+    "firstFailedRunRemainsFailed": true,
+    "minimalInitializationIsNotBusinessAcceptance": true,
+    "oldFailedOwnerDisposalIsNotBusinessRestorationAcceptance": true,
+    "oldFailureLogsAndPrivateJournalsUntouched": true,
+    "onlyThisRunCurrentScopeBusinessAndCleanupAccepted": true
+  },
+  "reviewActions": {
+    "readOnlyPublicEvidenceAndPublicArtifactHashing": true,
+    "nativeQueries": 0,
+    "nativeMutations": 0,
+    "databaseQueries": 0,
+    "browserStarts": 0,
+    "businessApiRequests": 0,
+    "privateContentReads": 0,
+    "credentialReads": 0,
+    "rawRowsExported": false,
+    "tests": 0,
+    "builds": 0,
+    "commits": 0,
+    "proposalsOrApprovalsGenerated": 0,
+    "runtimeRetries": 0,
+    "writes": [
+      "ACTUAL-REVIEW.json"
+    ]
+  },
+  "limits": [
+    "This accepts A126 ordinal107 for the already approved current scope only; F021 quote business remains deferred and originalWholeAccepted remains false.",
+    "The review does not clear prior unknown owners, accept A220, prove a full regression, authorize deployment, or authorize a further actual attempt.",
+    "Root alone owns ledger/docs/commit/archival updates."
+  ]
+}

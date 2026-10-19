@@ -1,0 +1,19 @@
+{
+  "kind": "PUBLIC_CURRENT_DOC_EOF_ONLY",
+  "toolChunk": "2b2db7",
+  "exitCode": 2,
+  "findings": [
+    {
+      "path": "docs/09-\u4ea4\u63a5\u6e05\u5355.md",
+      "line": 793,
+      "code": "NEW_BLANK_LINE_AT_EOF"
+    },
+    {
+      "path": "docs/12-\u5f53\u524d\u6279\u6b21\u9a8c\u6536\u6e05\u5355.md",
+      "line": 37,
+      "code": "NEW_BLANK_LINE_AT_EOF"
+    }
+  ],
+  "businessTestsRerun": 0,
+  "sourceFilesChanged": 0
+}

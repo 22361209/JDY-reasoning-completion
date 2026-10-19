@@ -1,0 +1,16 @@
+{
+  "task": "A126",
+  "runId": "cc652be57e17831d1c6a3dce9128c31e",
+  "kind": "PUBLIC_ORIGINAL_ARTIFACT_BOUNDARY_CHECK",
+  "sourcePin": {
+    "path": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/a126-sales-daily-usability-20261019104753-cc652be5.json",
+    "realpath": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/a126-sales-daily-usability-20261019104753-cc652be5.json",
+    "sha256": "9c7a34bab509a0eb9de0815e8a6a0dde4b5837346ede22cb880d0ae0304d1642",
+    "bytes": 134685
+  },
+  "forbiddenSecretFieldCount": 0,
+  "credentialValueMarkerPresent": false,
+  "sourceRawRowsExportedToModel": false,
+  "safePublicArtifactCopy": true,
+  "modelReads": "finite result and three actual screenshots only"
+}

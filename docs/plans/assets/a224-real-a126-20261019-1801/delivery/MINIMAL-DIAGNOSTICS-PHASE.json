@@ -1,0 +1,30 @@
+{
+  "task": "A224_REAL_A126",
+  "status": "MINIMAL_POSTFAILURE_DIAGNOSIS",
+  "at": "2026-10-19T10:12:29.857742+00:00",
+  "sameRetainedEnvironment": true,
+  "originalBusinessRetryAllowed": false,
+  "diagnostics": [
+    {
+      "target": "A126 fixture",
+      "scope": "Exact owned private journal top-level kind/stage booleans only;no credential/private row export. Follow with one fixed read-only database/control predicate probe only if stages identify its need.",
+      "newResources": 0,
+      "businessWrites": 0,
+      "normalLogins": 0
+    },
+    {
+      "target": "A220 startup independent",
+      "scope": "One GET/HEAD-only anonymous new browser context against exact retained R2 backend and206 fixed static assets,strictly after A126 process/browser/proxy stopped. No passwords/permissions/DB writes/whole28 retry.",
+      "browserStarts": 1,
+      "contexts": 1,
+      "proxyPort": 15421,
+      "mainProcessWatchdogSeconds": 90,
+      "nativeMutation": 0,
+      "businessAccepted": false
+    }
+  ],
+  "userAuthority": "Latest explicit A224 independent diagnostics and serial real execution;autonomous normal login/password authorization;no lowered criteria.",
+  "stagePackaging": "No additional small-fix bundle;single package stage delivery only.",
+  "wholeOrdinalAccepted": false,
+  "fullRuns": 0
+}

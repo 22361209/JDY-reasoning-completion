@@ -1,0 +1,34 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "phase": "R2_MINIMAL_FIX_PROVEN_ORIGINAL_ITEM_PREPARATION",
+  "createdAt": "2026-10-19T10:38:06.955893+00:00",
+  "baseCommit": "61578b929c332c8fc8015b546225345ccdf3f92f",
+  "timeStrategy": "No wall-clock stop; small failed case first, original corresponding item once; no repeated bundle/restore for this correction. Original business restoration remains mandatory.",
+  "goalTokenBudget": null,
+  "maximumCommits": null,
+  "concurrentChildSlots": 3,
+  "cumulativeChildren": "unlimited;source preparation and review only; actual DB/auth/browser serialized",
+  "fullRuns": 0,
+  "plannedOriginalItemInvocations": 1,
+  "automaticRetries": 0,
+  "scope": "Only omitted non-business initial activation1 row and existing A126 current-scope original10; F021 excluded as original authority.",
+  "minimalActualProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OPENING-LOCK-RESULT.json",
+    "sha256": "0e4c0fb66dbcb928b886ea49284d03dd724b511cb7f64728f25b715023697282",
+    "bytes": 3561
+  },
+  "failedOwnerDispositionRequired": true,
+  "reuseDecision": "Original consumed claims/lexical owner cannot resume. Exact previous owner disposal requires fresh independent checks; then fresh one-shot owner with accepted unchanged JAR/frontend/browser, no build.",
+  "mustNot": [
+    "full regression",
+    "push",
+    "merge",
+    "deploy",
+    "new business decisions",
+    "skip original restoration",
+    "clear historical unknown",
+    "reuse unknown failed database"
+  ],
+  "state": "PREPARATION_ONLY_NO_FRESH_NATIVE_OPERATIONS"
+}

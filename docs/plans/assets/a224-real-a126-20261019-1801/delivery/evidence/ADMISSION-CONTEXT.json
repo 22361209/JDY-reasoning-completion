@@ -1,0 +1,42 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/EXECUTION-SPEC.json",
+    "sha256": "c7b7ba40f99f0a247d95d8af26aae12d073df9ebab293c7cb793dd71eeba59b1",
+    "bytes": 1297
+  },
+  "freezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/SOURCE-FREEZE.json",
+    "sha256": "06cb7778cab0392f08b569ed3cb91b114e1a0565ffdefbc2425fb949516b3f4a",
+    "bytes": 433521
+  },
+  "sourcePins": 1515,
+  "proposalInputPins": 1494,
+  "preparationReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-PREPARATION-REVIEW.json",
+    "sha256": "08c44e818bc56637cafe365e622df3f413a4e681714de2354f30eab87926e552",
+    "bytes": 2404
+  },
+  "originalIntegrationReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-integration-REVIEW.json",
+    "sha256": "763985d60ce2bfc310e01e2261fbadd8c8cd4e02fa1b418d4cb5c1808cd0339c",
+    "bytes": 25868
+  },
+  "builderObserved": {
+    "chunkId": "dc7bcd",
+    "exitCode": 0,
+    "actualRuns": 0,
+    "credentialsGenerated": 0
+  },
+  "resourceBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/NATIVE-BASELINE.json",
+    "sha256": "ed49fc306969d2ca5a6c585257ebfd1d6371424826c3f43f66318650bccac6c1",
+    "bytes": 5959
+  },
+  "directUserAuthority": "User authorizes agent normal login/password operations and unattended A224 completion;latest business scope/acceptance standards preserved.",
+  "f021Deferred": true,
+  "wholeOrdinalAccepted": false,
+  "actualRunApproved": false
+}

@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 1,
+  "task": "A126",
+  "ordinal": 107,
+  "kind": "A126_WRAPPER_SOURCE_PREPARATION",
+  "at": "2026-10-19T10:01:55.136570+00:00",
+  "status": "NOT_AUTHORIZED_SOURCE_REVIEW_PENDING",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/SPEC-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "448e24a35116b47b1272dcf018e3460b320e2df06028a9cd3a5664906bc0e421",
+      "bytes": 263
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/bootstrap.mjs",
+      "sha256": "020749fcaa1cd9a9cd12f2a93d54b84d322dfe27a6ec97179b3b13c87f6da6d8",
+      "bytes": 12638
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/launch.py",
+      "sha256": "310975c0774233cd3b05c471cba2d7ab1808bdcb40ca2e5abfe61f9a7421cd85",
+      "bytes": 19547
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/test_focused.py",
+      "sha256": "5d04f7f22185f7e67f24c35c5fe89b492d7f3d8ee44868fb33df3ac0f5a0bcdc",
+      "bytes": 3060
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/test_projection.mjs",
+      "sha256": "93f32b0a43b14a9a8c2568632826c28a407b9613bf2dfabc5716d5adb719610f",
+      "bytes": 5463
+    }
+  ],
+  "sourceFiles": 5,
+  "runtimeRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3",
+  "runtimePreparationDeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-runtime-preparation-DELIVERY.json",
+    "sha256": "044017dfce0b2ef539f0b00887440f3b214b21b301c22232a90312094d757898",
+    "bytes": 21635
+  },
+  "runtimeDeliveryOrdinalErratum": "The preserved runtime preparation delivery contains ordinal105; root corrected that metadata to107. Wrapper/spec are taskA126 and finite result ordinal107. No old delivery was rewritten.",
+  "scope": "Single original A126 current approved-scope item only, no real execution authorized by this delivery.",
+  "execution": {
+    "launcher": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/launch.py",
+    "bootstrap": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/bootstrap.mjs",
+    "futureExactArgv": [
+      "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "-I",
+      "-B",
+      "-S",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/launch.py",
+      "--execute",
+      "ROOT_FRESH_A126_EXECUTION_SPEC.json"
+    ],
+    "childNodeFlag": "--experimental-vm-modules",
+    "privateStreams": [
+      "outputRoot/.private-a126-stdout",
+      "outputRoot/.private-a126-stderr"
+    ],
+    "publicResults": [
+      "outputRoot/evidence/A126-ATTEMPT.json",
+      "outputRoot/evidence/A126-RESULT.json",
+      "outputRoot/evidence/A126-OUTER-RESULT.json"
+    ],
+    "maximumSeconds": 1900,
+    "automaticRetries": 0
+  },
+  "interface": {
+    "specKeys": [
+      "schemaVersion",
+      "status",
+      "task",
+      "runId",
+      "proposalPin",
+      "approvalPin",
+      "readyPath",
+      "outputRoot",
+      "sourceFreezePin",
+      "preflightReviewPath",
+      "maximumSeconds"
+    ],
+    "specTemplatePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/SPEC-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "448e24a35116b47b1272dcf018e3460b320e2df06028a9cd3a5664906bc0e421",
+      "bytes": 263
+    },
+    "actualSpecStatus": "AUTHORIZED_SINGLE_ATTEMPT",
+    "task": "A126",
+    "runId": "fresh32lowerhex;original runtime-v3 proposal derives it from the new proposal path",
+    "pinShape": {
+      "path": "canonical absolute path",
+      "sha256": "exact sha256",
+      "bytes": "exact integer size"
+    },
+    "sourceFreezeShape": {
+      "task": "A126",
+      "runId": "same as spec",
+      "packageRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery",
+      "files": "current stable pins, including all proposal.inputPins, wrapper files, runtime scripts/candidate/control, fixed tools and resume/runner.py"
+    },
+    "rootPreflightReviewShape": {
+      "task": "A126",
+      "runId": "same as spec",
+      "actualRunApproved": true,
+      "openP1": 0,
+      "openP2": 0,
+      "specPin": "exact three-key pin",
+      "sourceFreezePin": "exact three-key pin"
+    },
+    "readyShape": {
+      "status": "CODEX_READY",
+      "userProvided": false,
+      "operator": "codex",
+      "source": "DIRECT_USER_AUTHORIZATION",
+      "runId": "same as spec",
+      "observedAt": "Root fresh UTC,existing runtime validator max120seconds"
+    },
+    "outputRoot": "Root precreates owned0700 outputRoot/evidence; TASK and unrelated evidence may already exist; target streams/attempt/results and run/claim paths must all be fresh.",
+    "approval": "Use existing runtime-v3 original approval recipe,including oneRun/initialization/normal UI grants. No new approval framework,API login or human handoff layer.",
+    "admissionAdditionalBounds": "2normalUIlogins,5localpasswordconfirmations,2actors,7adjustments,extraAdjustments0,1ownedproduct+1zerobalance,failurePoint=null,full0,retry0."
+  },
+  "originalA126ContractProjection": {
+    "statusOnSuccess": "SCOPED_BUSINESS_ACCEPTED",
+    "originalWholeAcceptedRequired": false,
+    "excludedFeatureIdsExactly": [
+      "F021"
+    ],
+    "runtimeAuthority": "Current A126 scope applicability pin/current approval path+SHA/current candidate+executed leaf SHA must match; A112 reuse must be explicitly false.",
+    "groups": [
+      "mainFlow",
+      "partialFlow",
+      "fullyNoticedPendingShipment",
+      "noticeDraftAndGroupedAuditGuard",
+      "closeRemaining",
+      "redReverse",
+      "freeze",
+      "void",
+      "permissions",
+      "pageUsability"
+    ],
+    "coverage": "All10 actual leaf data fields plus leaf.ok,nonempty all-true original assertions,3 original screenshot labels. No A220 matrix field or fabricated group result.",
+    "authentication": "2observed normalUIlogins+2submissions;5observed fixed localconfirmationresponses+5submissions,including original second intentionally incorrect input. Both normal operator and session adapter APIpassword/human/ERPVOIDdialog claims stay0/false.",
+    "adjustments": "Observed7completed inventory_seed intents in original label/order/qty300+300+120+200+100+100+50=1170;manual adjustmentcounter7,API budget256;fixture initial stockpostings0;extraadjustment0.",
+    "fixture": "Host verified COMMIT/owned approved product+balance IDs/zero quantities; fixture stays in A126 baseline until verified exact substrate removal. No invented fixture-row deletion receipt.",
+    "recovery": "Direct original cleanup.success and no phase errors; original business restored=true/quotes0;2identity closed/principalDeleted/requestFenceClosed;both logout status200/bodyFinished and fences CLOSED/active0;manual clients resourcesRemaining0;actors remaining0. No arbitrary phase-count gate.",
+    "native": "Original nativecleanup closed,2PG/Redis containers+2volumes+network removed;driver explicitly stopped backend/proxy and closed clients. Unknown/partial blocks scoped acceptance.",
+    "privateInputDisposition": "Original success emits removed=true without retained=false; finite retained=false is derived only from explicit removed=true, never from absence. Missing removed proof yields null and fails.",
+    "finiteWhitelistOnly": "Only booleans/counts/fixed flow and scope enums; no raw rows,credentials,tokens,usernames,error messages,hashes,fingerprints or request bodies.",
+    "partial": "Missing counts/proofs remain null or conservative false,FAILED_RETAIN/unknown=true. No missing field is promoted to business acceptance."
+  },
+  "reuse": {
+    "baseLauncherPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/launch.py",
+      "sha256": "bc4fc27dd8003f514e6373f9a9a865fd1ba25ae80c964ada1e8b8f2e2f75b985",
+      "bytes": 16927
+    },
+    "baseBootstrapPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/bootstrap.mjs",
+      "sha256": "9050490e532a9f709cd17661704c6d21e93860c1c67a7424472e656c0a2293a2",
+      "bytes": 5845
+    },
+    "resumeRunnerPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+      "bytes": 32936
+    },
+    "normalizedFunctions": [
+      {
+        "function": "path",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "587ec2b178722212a7b6b3c7668b20c32af210cfc75c75621d762e93dd2ca427"
+      },
+      {
+        "function": "signature",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "cc7e5dff75ec40f727bba68d4b1bcec07a3e501584872eda16ddc4738f5af284"
+      },
+      {
+        "function": "read",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "3f0c55fc55d3112d64652830592416805d21c52eec4e6aa2e337510d28f571f6"
+      },
+      {
+        "function": "json_read",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "927bfa86663ec8fccb115a0151c4323ad51af84b4c4492f010e392d35eaef276"
+      },
+      {
+        "function": "pin",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "da18fa215d61274f6dc5cdac13083d072b4c3f68411853fd42fdbb62f99f06c5"
+      },
+      {
+        "function": "check_pin",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "71c0db3595d7de21fbfcc204e589556175dd3910d9271fa16b04d6c58ab8c76c"
+      },
+      {
+        "function": "directory",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "a4edcc4c842fd985ec655a8a289dcc9a45cb27d6e432ead21d6e6209006a4289"
+      },
+      {
+        "function": "put",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "132349aaa1e707b0f5677788acb3dff651d0c426e0a38915f8ef0509f91c5f57"
+      },
+      {
+        "function": "environment",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "bb298875d08717dbe93aedc897f10a1d11d7bd01597b35b132cdefc0a0669465"
+      },
+      {
+        "function": "arguments",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "dadd8aee5134b8ca9ff7b5d6a5c3be1120abc1bdc4577eae54ceebdb033d65f9"
+      },
+      {
+        "function": "run_process",
+        "normalizedByteIdentical": true,
+        "normalizedSha256": "df540d264b6bddef4f63cdff303bb000f3b6d70ff413c25577653256257a653a"
+      }
+    ],
+    "literalOnlyLifecycleChanges": "A220/a220 labels renamed A126/a126 for finite error codes/private paths; run_process algorithm including signal deferral,direct child fallback,TERM/KILL/wait,group-empty andFD-close is byte identical after that normalization.",
+    "limitedLauncherDifferences": [
+      "Task/package selector becomes A126/runtime-v3",
+      "owned_sources additionally covers runtime-v3/control",
+      "A1262/5/7 fixture/failurePoint budget guard",
+      "A126 strict finite-result schema and scoped accepted status"
+    ],
+    "noChangesToReviewedRuntimeOrBusinessOrPermissionsOrRestore": true,
+    "launcherDiff": [
+      "--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/launch.py\n",
+      "+++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/launch.py\n",
+      "@@ -1,2 +1,2 @@\n",
+      "-\"\"\"One root-specified A220 attempt; all legacy output remains private.\"\"\"",
+      "+\"\"\"One root-specified A126 ordinal107 scoped attempt; all legacy output remains private.\"\"\"",
+      " import hashlib",
+      "@@ -15,3 +15,3 @@\n",
+      " T=HERE.parent",
+      "-PACKAGE=T/'next-a220-inspection'",
+      "+PACKAGE=T/'next-a126/runtime-v3'",
+      " PYTHON=Path('/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11')",
+      "@@ -22,3 +22,3 @@\n",
+      "  {'path':str(DOCKER),'sha256':'7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0'}]",
+      "-module=importlib.util.spec_from_file_location('a220_closed_process_reuse',T/'resume/runner.py')",
+      "+module=importlib.util.spec_from_file_location('a126_closed_process_reuse',T/'resume/runner.py')",
+      " reuse=importlib.util.module_from_spec(module);module.loader.exec_module(reuse)",
+      "@@ -26,3 +26,3 @@\n",
+      " SPEC_KEYS=set('schemaVersion status task runId proposalPin approvalPin readyPath outputRoot sourceFreezePin preflightReviewPath maximumSeconds'.split())",
+      "-ERRORS=set('DOCUMENT_CANCELLED DOCUMENT_TARGET_FAILED DOCUMENT_NORMAL_UI_OPERATION_FAILED DOCUMENT_SQL_OUTCOME_UNKNOWN DOCUMENT_FENCE_UNKNOWN DOCUMENT_READINESS_UNKNOWN DOCUMENT_SUBSTRATE_READINESS_TIMEOUT DOCUMENT_CURRENT_JAR_HEALTH_TIMEOUT DOCUMENT_LEAF_RESULT_REQUIRED DOCUMENT_PRE_NATIVE_PRIVATE_CLEANUP_FAILED A220_BOOTSTRAP_FAILED_RETAIN'.split())",
+      "+ERRORS=set('DOCUMENT_CANCELLED DOCUMENT_TARGET_FAILED DOCUMENT_NORMAL_UI_OPERATION_FAILED DOCUMENT_SQL_OUTCOME_UNKNOWN DOCUMENT_FENCE_UNKNOWN DOCUMENT_READINESS_UNKNOWN DOCUMENT_SUBSTRATE_READINESS_TIMEOUT DOCUMENT_CURRENT_JAR_HEALTH_TIMEOUT DOCUMENT_LEAF_RESULT_REQUIRED DOCUMENT_PRE_NATIVE_PRIVATE_CLEANUP_FAILED DOCUMENT_ORIGINAL_COVERAGE_INCOMPLETE A126_FIXTURE_HOOK_RETAIN A126_ORIGINAL_UI_AND_FIXTURE_COUNTS_REQUIRED A126_BOOTSTRAP_FAILED_RETAIN'.split())",
+      " ",
+      "@@ -103,3 +103,3 @@\n",
+      " def validate_spec(spec):",
+      "-    require(type(spec) is dict and set(spec)==SPEC_KEYS and type(spec['schemaVersion']) is int and spec['schemaVersion']==1 and spec['status']=='AUTHORIZED_SINGLE_ATTEMPT' and spec['task']=='A220')",
+      "+    require(type(spec) is dict and set(spec)==SPEC_KEYS and type(spec['schemaVersion']) is int and spec['schemaVersion']==1 and spec['status']=='AUTHORIZED_SINGLE_ATTEMPT' and spec['task']=='A126')",
+      "     require(type(spec['runId']) is str and re.fullmatch('[a-f0-9]{32}',spec['runId']) and spec['maximumSeconds']==1900)",
+      "@@ -111,3 +111,3 @@\n",
+      "     files=[]",
+      "-    for root in (HERE,PACKAGE/'scripts',PACKAGE/'candidate'):",
+      "+    for root in (HERE,PACKAGE/'scripts',PACKAGE/'candidate',PACKAGE/'control'):",
+      "         for base,dirs,names in os.walk(root,followlinks=False):",
+      "@@ -125,3 +125,3 @@\n",
+      "     freeze_pin=check_pin(spec['sourceFreezePin']);freeze=json_read(freeze_pin['path'])",
+      "-    require(freeze['task']=='A220' and freeze['runId']==spec['runId'] and freeze['packageRoot']==str(T))",
+      "+    require(freeze['task']=='A126' and freeze['runId']==spec['runId'] and freeze['packageRoot']==str(T))",
+      "     frozen={}",
+      "@@ -132,5 +132,5 @@\n",
+      "     proposal=json_read(proposal_pin['path']);approval=json_read(approval_pin['path']);ready=json_read(spec['readyPath'])",
+      "-    require(proposal['task']=='A220' and proposal['runId']==approval['runId']==ready['runId']==spec['runId'])",
+      "-    require(proposal['runDir']=='/private/tmp/a220-'+spec['runId'] and proposal['privateRoot']==proposal['runDir']+'/private' and proposal['claimDirectory']==proposal['runDir']+'-approval')",
+      "-    budget=proposal['budget'];require(budget['normalUiLogins']==26 and budget['normalUiVoidConfirmations']==3 and budget['users']==8 and budget['fullRuns']==0 and budget['automaticRetries']==0)",
+      "+    require(proposal['task']=='A126' and proposal['runId']==approval['runId']==ready['runId']==spec['runId'])",
+      "+    require(proposal['runDir']=='/private/tmp/a126-'+spec['runId'] and proposal['privateRoot']==proposal['runDir']+'/private' and proposal['claimDirectory']==proposal['runDir']+'-approval')",
+      "+    budget=proposal['budget'];require(budget['normalUiLogins']==2 and budget['normalUiLocalPasswordConfirmations']==5 and budget['humanLogins']==0 and budget['users']==2 and budget['adjustmentRequests']==7 and budget['extraAdjustmentRequests']==0 and budget['fixtureProductRows']==1 and budget['fixtureZeroBalanceRows']==1 and budget['fullRuns']==0 and budget['automaticRetries']==0 and proposal['failurePoint'] is None)",
+      "     for item in proposal['inputs']['inputPins']:",
+      "@@ -139,5 +139,5 @@\n",
+      "     review=json_read(spec['preflightReviewPath'])",
+      "-    require(review['actualRunApproved'] is True and review['openP1']==0 and review['openP2']==0 and review['task']=='A220' and review['runId']==spec['runId'] and review['specPin']==pin(spec_file) and review['sourceFreezePin']==freeze_pin)",
+      "+    require(review['actualRunApproved'] is True and review['openP1']==0 and review['openP2']==0 and review['task']=='A126' and review['runId']==spec['runId'] and review['specPin']==pin(spec_file) and review['sourceFreezePin']==freeze_pin)",
+      "     if fresh:",
+      "-        for p in [Path(proposal['runDir']),Path(proposal['claimDirectory']),root/'.private-a220-stdout',root/'.private-a220-stderr',root/'evidence/A220-ATTEMPT.json',root/'evidence/A220-RESULT.json',root/'evidence/A220-OUTER-RESULT.json']:",
+      "+        for p in [Path(proposal['runDir']),Path(proposal['claimDirectory']),root/'.private-a126-stdout',root/'.private-a126-stderr',root/'evidence/A126-ATTEMPT.json',root/'evidence/A126-RESULT.json',root/'evidence/A126-OUTER-RESULT.json']:",
+      "             require(not os.path.lexists(p))",
+      "@@ -161,3 +161,3 @@\n",
+      "     proc=proof=None;code=None;failure=None;started=time.time_ns()",
+      "-    stdout=root/'.private-a220-stdout';stderr=root/'.private-a220-stderr'",
+      "+    stdout=root/'.private-a126-stdout';stderr=root/'.private-a126-stderr'",
+      "     out=err=None",
+      "@@ -177,3 +177,3 @@\n",
+      "     except BaseException as error:",
+      "-        failure='A220_TIMED_OUT_RETAIN' if isinstance(error,subprocess.TimeoutExpired) else 'A220_CANCELLED_RETAIN' if CANCELLED else 'A220_PROCESS_UNKNOWN_RETAIN'",
+      "+        failure='A126_TIMED_OUT_RETAIN' if isinstance(error,subprocess.TimeoutExpired) else 'A126_CANCELLED_RETAIN' if CANCELLED else 'A126_PROCESS_UNKNOWN_RETAIN'",
+      "         prior={n:signal.signal(n,signal.SIG_IGN) for n in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP)}",
+      "@@ -182,3 +182,3 @@\n",
+      "                 try:code=reuse.stop_child(proc,proof)",
+      "-                except BaseException:failure='A220_PROCESS_CLOSURE_UNKNOWN_RETAIN'",
+      "+                except BaseException:failure='A126_PROCESS_CLOSURE_UNKNOWN_RETAIN'",
+      "         finally:",
+      "@@ -189,5 +189,5 @@\n",
+      "                 try:handle.flush();os.fsync(handle.fileno())",
+      "-                except BaseException:failure='A220_OUTPUT_CLOSURE_UNKNOWN_RETAIN'",
+      "+                except BaseException:failure='A126_OUTPUT_CLOSURE_UNKNOWN_RETAIN'",
+      "                 try:handle.close()",
+      "-                except BaseException:failure='A220_OUTPUT_CLOSURE_UNKNOWN_RETAIN'",
+      "+                except BaseException:failure='A126_OUTPUT_CLOSURE_UNKNOWN_RETAIN'",
+      "     child_closed=proc is None or proc.poll() is not None",
+      "@@ -209,6 +209,6 @@\n",
+      " def finite_result(value,run_id):",
+      "-    keys=set('schemaVersion kind task runId status ok started admitted bodyEntered closed unknown actors authentication matrix nativeCleanup leafCleanup error fullRuns automaticRetries privateRawContentExported'.split())",
+      "-    require(type(value) is dict and set(value)==keys and value['schemaVersion']==1 and value['kind']=='A220_TARGETED_FINITE' and value['task']=='A220' and value['runId']==run_id)",
+      "-    for k in ('ok','started','admitted','bodyEntered','closed','unknown'):require(type(value[k]) is bool)",
+      "-    require(value['status'] in ('PASSED','FAILED_RETAIN') and value['error'] in ERRORS|{None} and value['fullRuns']==0 and value['automaticRetries']==0 and value['privateRawContentExported'] is False)",
+      "+    keys=set('schemaVersion kind task ordinal runId status ok started admitted bodyEntered closed unknown scope sourceBinding actors authentication coverage adjustments fixture leafCleanup nativeCleanup privateInputs error fullRuns automaticRetries privateRawContentExported'.split())",
+      "+    require(type(value) is dict and set(value)==keys and value['schemaVersion']==1 and value['kind']=='A126_TARGETED_FINITE' and value['task']=='A126' and value['ordinal']==107 and value['runId']==run_id)",
+      "+    for key in ('ok','started','admitted','bodyEntered','closed','unknown'):require(type(value[key]) is bool)",
+      "+    require(value['status'] in ('SCOPED_BUSINESS_ACCEPTED','FAILED_RETAIN') and value['error'] in ERRORS|{None} and value['fullRuns']==0 and value['automaticRetries']==0 and value['privateRawContentExported'] is False)",
+      "     def fields(name,expected,limits={},booleans=()):",
+      "@@ -218,12 +218,31 @@\n",
+      "         return row",
+      "-    a=fields('actors',('created','remaining'),{'created':8,'remaining':8})",
+      "-    auth=fields('authentication',('normalUiLogins','loginSubmissions','voidSubmissions','humanLogins','apiPasswordSubmissions','operatorFailed'),{'normalUiLogins':26,'loginSubmissions':26,'voidSubmissions':3,'humanLogins':0,'apiPasswordSubmissions':0},('operatorFailed',))",
+      "-    matrix=fields('matrix',('count','passed','exact28','rows'),{'count':28,'passed':29},('exact28',))",
+      "-    require(type(matrix['rows']) is list and len(matrix['rows'])<=29)",
+      "-    for row in matrix['rows']:require(type(row) is dict and set(row)=={'domain','role','ok'} and row['domain'] in ('sales','purchase','inventory','production',None) and row['role'] in ('R','RC','RA','RV','RD','EMPTY','ADMIN',None) and (row['ok'] is None or type(row['ok']) is bool))",
+      "-    n=fields('nativeCleanup',('closed','containerCount','volumeCount','networkRemoved'),{'containerCount':2,'volumeCount':2},('closed','networkRemoved'))",
+      "-    l=fields('leafCleanup',('clientsClosed','unknownWrite','recoveryFailed','ownedRolesRemoved','fixtureCount','fixturesOk','privateInputsRemoved','privateInputsRetained'),{'fixtureCount':1},('clientsClosed','unknownWrite','recoveryFailed','ownedRolesRemoved','fixturesOk','privateInputsRemoved','privateInputsRetained'))",
+      "+    s=fields('scope',('outcome','businessAccepted','originalWholeAccepted','f021Excluded'),booleans=('businessAccepted','originalWholeAccepted','f021Excluded'));require(s['outcome'] in ('SCOPED_BUSINESS_ACCEPTED','CURRENT_SCOPE_NOT_ACCEPTED',None))",
+      "+    binding_fields=('candidateApproved','executedLeafMatches','approvalMatches','scopeApplicabilityMatches','runtimeEntry','reusedA112')",
+      "+    b=fields('sourceBinding',binding_fields,booleans=tuple(k for k in binding_fields if k!='runtimeEntry'));require(b['runtimeEntry'] in ('A126',None))",
+      "+    actors=fields('actors',('created','remaining'),{'created':2,'remaining':2})",
+      "+    auth_limits={'normalUiLogins':2,'loginSubmissions':2,'localConfirmations':5,'confirmationResponses':5,'localConfirmationSubmissions':5,'humanLogins':0,'apiPasswordSubmissions':0,'operatorApiPasswordSubmissions':0,'notExecutedCount':256}",
+      "+    auth_bools=('erpVoidDialogClaim','operatorErpVoidDialogClaim','operatorFailed')",
+      "+    a=fields('authentication',(*auth_limits,*auth_bools),auth_limits,auth_bools)",
+      "+    c=fields('coverage',('groups','assertionCount','allAssertionsPassed','screenshotCount','originalThreeScreenshotNames'),{'assertionCount':4096,'screenshotCount':3},('allAssertionsPassed','originalThreeScreenshotNames'))",
+      "+    flows=['mainFlow','partialFlow','fullyNoticedPendingShipment','noticeDraftAndGroupedAuditGuard','closeRemaining','redReverse','freeze','void','permissions','pageUsability']",
+      "+    require(type(c['groups']) is list and len(c['groups'])==10)",
+      "+    for expected,row in zip(flows,c['groups']):require(type(row) is dict and set(row)=={'group','present'} and row['group']==expected and type(row['present']) is bool)",
+      "+    adjustment_limits={'requests':7,'completedSeedCount':7,'quantityTotal':1170,'apiRequests':256}",
+      "+    adjustments=fields('adjustments',(*adjustment_limits,'exactOriginalSeven'),adjustment_limits,('exactOriginalSeven',))",
+      "+    fixture_fields=('entered','verified','unknown','committed','zeroBalanceAndNoPostings','approvedIdsMatch','baselineUntilSubstrateRemoval')",
+      "+    fixture=fields('fixture',fixture_fields,booleans=fixture_fields)",
+      "+    cleanup_bools=('attempted','success','adminLogout','warehouseLogout','adminFence','warehouseFence','businessRestored','adminIdentity','warehouseIdentity','manualClients')",
+      "+    cleanup=fields('leafCleanup',(*cleanup_bools,'phaseErrorCount','quotesRemoved'),{'phaseErrorCount':32,'quotesRemoved':0},cleanup_bools)",
+      "+    native=fields('nativeCleanup',('closed','containerCount','volumeCount','networkRemoved'),{'containerCount':2,'volumeCount':2},('closed','networkRemoved'))",
+      "+    private=fields('privateInputs',('removed','retained'),booleans=('removed','retained'))",
+      "     if value['ok']:",
+      "-        pairs={(r['domain'],r['role']) for r in matrix['rows']}",
+      "-        require(value['status']=='PASSED' and value['error'] is None and value['started'] and value['admitted'] and value['bodyEntered'] and value['closed'] and not value['unknown'] and a=={'created':8,'remaining':0} and auth=={'normalUiLogins':26,'loginSubmissions':26,'voidSubmissions':3,'humanLogins':0,'apiPasswordSubmissions':0,'operatorFailed':False} and matrix['count']==matrix['passed']==28 and matrix['exact28'] is True and pairs=={(d,r) for d in ('sales','purchase','inventory','production') for r in ('R','RC','RA','RV','RD','EMPTY','ADMIN')} and len(matrix['rows'])==28 and all(r['ok'] is True for r in matrix['rows']) and n=={'closed':True,'containerCount':2,'volumeCount':2,'networkRemoved':True} and l=={'clientsClosed':True,'unknownWrite':False,'recoveryFailed':False,'ownedRolesRemoved':True,'fixtureCount':1,'fixturesOk':True,'privateInputsRemoved':True,'privateInputsRetained':False})",
+      "+        expected_auth={**{k:0 for k in ('humanLogins','apiPasswordSubmissions','operatorApiPasswordSubmissions','notExecutedCount')},'normalUiLogins':2,'loginSubmissions':2,'localConfirmations':5,'confirmationResponses':5,'localConfirmationSubmissions':5,'erpVoidDialogClaim':False,'operatorErpVoidDialogClaim':False,'operatorFailed':False}",
+      "+        require(value['status']=='SCOPED_BUSINESS_ACCEPTED' and value['error'] is None and value['started'] and value['admitted'] and value['bodyEntered'] and value['closed'] and not value['unknown'])",
+      "+        require(s=={'outcome':'SCOPED_BUSINESS_ACCEPTED','businessAccepted':True,'originalWholeAccepted':False,'f021Excluded':True})",
+      "+        require(b=={'candidateApproved':True,'executedLeafMatches':True,'approvalMatches':True,'scopeApplicabilityMatches':True,'runtimeEntry':'A126','reusedA112':False} and actors=={'created':2,'remaining':0} and a==expected_auth)",
+      "+        require(all(r['present'] for r in c['groups']) and type(c['assertionCount']) is int and c['assertionCount']>0 and c['allAssertionsPassed'] is True and c['screenshotCount']==3 and c['originalThreeScreenshotNames'] is True)",
+      "+        require(adjustments['requests']==7 and adjustments['completedSeedCount']==7 and adjustments['quantityTotal']==1170 and adjustments['exactOriginalSeven'] is True and adjustments['apiRequests'] is not None)",
+      "+        require(fixture=={k:(False if k=='unknown' else True) for k in fixture_fields})",
+      "+        require(all(cleanup[k] is True for k in cleanup_bools) and cleanup['phaseErrorCount']==0 and cleanup['quotesRemoved']==0)",
+      "+        require(native=={'closed':True,'containerCount':2,'volumeCount':2,'networkRemoved':True} and private=={'removed':True,'retained':False})",
+      "     else:require(value['status']=='FAILED_RETAIN' and value['unknown'] is True)",
+      "@@ -236,3 +255,3 @@\n",
+      "     require(len(args)==2 and args[0]=='--execute');spec_file=path(args[1]);spec,snapshot=admission(spec_file,fresh=True);root=path(spec['outputRoot'])",
+      "-    put(root/'evidence/A220-ATTEMPT.json',{'task':'A220','runId':spec['runId'],'attempts':1,'automaticRetry':False,**snapshot})",
+      "+    put(root/'evidence/A126-ATTEMPT.json',{'task':'A126','runId':spec['runId'],'attempts':1,'automaticRetry':False,**snapshot})",
+      "     def cancel(_n,_frame):",
+      "@@ -246,9 +265,9 @@\n",
+      "         try:",
+      "-            admission(spec_file,snapshot);file=root/'evidence/A220-RESULT.json';s=file.lstat();require(s.st_uid==os.getuid() and stat.S_IMODE(s.st_mode)==0o600 and s.st_nlink==1 and s.st_mtime_ns>=lifecycle['startedNs'])",
+      "+            admission(spec_file,snapshot);file=root/'evidence/A126-RESULT.json';s=file.lstat();require(s.st_uid==os.getuid() and stat.S_IMODE(s.st_mode)==0o600 and s.st_nlink==1 and s.st_mtime_ns>=lifecycle['startedNs'])",
+      "             result=finite_result(json_read(file),spec['runId']);result_pin=pin(file)",
+      "-        except BaseException:failure='A220_FINITE_RESULT_UNKNOWN_RETAIN'",
+      "+        except BaseException:failure='A126_FINITE_RESULT_UNKNOWN_RETAIN'",
+      "         passed=bool(lifecycle['childStarted'] and lifecycle['closed'] and lifecycle['exitCode']==0 and not lifecycle['failureCode'] and not lifecycle['cancelled'] and not CANCELLED and result and result['ok'] and not failure)",
+      "-        receipt={'task':'A220','runId':spec['runId'],'status':'PASSED' if passed else 'FAILED_RETAIN','unknown':not passed,'lifecycle':lifecycle,'resultPin':result_pin,'finiteResult':result,'failureCode':failure,'fullRuns':0,'automaticRetries':0,'privateRawContentExported':False,**snapshot}",
+      "-        put(root/'evidence/A220-OUTER-RESULT.json',receipt)",
+      "-        print(json.dumps({'task':'A220','runId':spec['runId'],'status':receipt['status'],'unknown':receipt['unknown'],'closed':lifecycle['closed'],'resultPin':result_pin,'privateRawContentExported':False}))",
+      "+        receipt={'task':'A126','runId':spec['runId'],'status':'SCOPED_BUSINESS_ACCEPTED' if passed else 'FAILED_RETAIN','unknown':not passed,'lifecycle':lifecycle,'resultPin':result_pin,'finiteResult':result,'failureCode':failure,'fullRuns':0,'automaticRetries':0,'privateRawContentExported':False,**snapshot}",
+      "+        put(root/'evidence/A126-OUTER-RESULT.json',receipt)",
+      "+        print(json.dumps({'task':'A126','runId':spec['runId'],'status':receipt['status'],'unknown':receipt['unknown'],'closed':lifecycle['closed'],'resultPin':result_pin,'privateRawContentExported':False}))",
+      "         return 0 if passed and not CANCELLED else 1",
+      "@@ -262,2 +281,2 @@\n",
+      "     except BaseException:",
+      "-        print(json.dumps({'task':'A220','status':'FAILED_RETAIN','unknown':True,'error':'A220_OUTER_REFUSED','privateRawContentExported':False}));sys.exit(1)",
+      "+        print(json.dumps({'task':'A126','status':'FAILED_RETAIN','unknown':True,'error':'A126_OUTER_REFUSED','privateRawContentExported':False}));sys.exit(1)"
+    ]
+  },
+  "contractSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/run-approved-document.mjs",
+      "sha256": "4f8d9ccd5eeb631bdec53768d1c1deef155a1f527868c908dcf16a17b6808d03",
+      "bytes": 5089
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-native-driver.mjs",
+      "sha256": "afbf8d0b4150423ffbd8784f1eb28110b8dfa0376e9ca45bd0a40fb36f1fbedf",
+      "bytes": 25618
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-proposal.mjs",
+      "sha256": "67a7b8fba6a5ec6f609ffe400d6fb97249ce4e5ac30582fa7dc99b752ddea1b6",
+      "bytes": 9502
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-manual-sessions.mjs",
+      "sha256": "67a68caeb3bc391d9ada302c68486623dc45c846cdc46494ddccf4a8d8ad9412",
+      "bytes": 18621
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-normal-ui-operator.mjs",
+      "sha256": "94d414be6c208926031a1dd62a823da1cec9ad18ad133b9c1ee8cfafd31f7712",
+      "bytes": 6301
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-a126-fixture-hook.mjs",
+      "sha256": "178574c44bb66ed20519a88edd0867c98f41b759efe6bb4cf5e7da8f8f4cd424",
+      "bytes": 4321
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+      "bytes": 46285
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/candidate/scripts/helpers/a126-cleanup-order.mjs",
+      "sha256": "ffb34ed52ca53f10cec64799355db11b7f9abd1a6f66612704cae12ee87f2d63",
+      "bytes": 3954
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+      "sha256": "81ac62bac237493ac2b0623c5f1109ae2f2f0b816abe111d5433fe4a7e2bb2f9",
+      "bytes": 36591
+    }
+  ],
+  "validation": {
+    "firstAttemptPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/evidence/focused-first-attempt.json",
+      "sha256": "fabbac9d5d3aeb3fcdded68c1e78ce63691887931b563b471540bf6468b4e408",
+      "bytes": 1874
+    },
+    "firstResultPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/evidence/focused-first-result.json",
+      "sha256": "2880e379afadbf3b151234ecc1b1eb6f96a29e493e85e173378694e3f59f0237",
+      "bytes": 1980
+    },
+    "status": "PASS",
+    "topLevelCases": 2,
+    "nodePositiveCases": 1,
+    "nodeRejectionMutations": 18,
+    "nodeRedactionCases": 1,
+    "nodePartialCases": 1,
+    "pythonStrictCorruptionCases": 8,
+    "oldSuitesRun": 0,
+    "actualDriverRuns": 0,
+    "privateReads": 0,
+    "browser": 0,
+    "database": 0,
+    "native": 0,
+    "automaticRetries": 0
+  },
+  "futurePrerequisites": [
+    "Root independent review/source freeze and fresh proposal/approval/READY/spec",
+    "Formal A126 ordinal107 task and one actual original item scope",
+    "Root finite native baseline preserving every retained old environment and fresh A126 ports/run ownership",
+    "No business success from this synthetic wrapper validation"
+  ],
+  "actualRunApproved": false,
+  "businessAccepted": false,
+  "originalWholeAccepted": false,
+  "sourceWritesOutsideOwnedDirectory": false,
+  "frozenA220InputsModified": false,
+  "stoppedWriting": true
+}

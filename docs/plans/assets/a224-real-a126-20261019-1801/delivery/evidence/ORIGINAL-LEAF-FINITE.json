@@ -1,0 +1,62 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "originalResultPin": {
+    "path": "/private/tmp/a126-2aa440484e58f6f93c4b2d8e68c7d3ae/project/verification/a126-sales-daily-usability-20261019100937-2aa44048.json",
+    "realpath": "/private/tmp/a126-2aa440484e58f6f93c4b2d8e68c7d3ae/project/verification/a126-sales-daily-usability-20261019100937-2aa44048.json",
+    "sha256": "0eb783eeea73f084a5d6b8e9fb06ae4a1232e6ade04e6bb1573f13e770e34427",
+    "bytes": 2496
+  },
+  "ok": false,
+  "flowPresence": [
+    {
+      "flow": "mainFlow",
+      "present": false
+    },
+    {
+      "flow": "partialFlow",
+      "present": false
+    },
+    {
+      "flow": "fullyNoticedPendingShipment",
+      "present": false
+    },
+    {
+      "flow": "noticeDraftAndGroupedAuditGuard",
+      "present": false
+    },
+    {
+      "flow": "closeRemaining",
+      "present": false
+    },
+    {
+      "flow": "redReverse",
+      "present": false
+    },
+    {
+      "flow": "freeze",
+      "present": false
+    },
+    {
+      "flow": "void",
+      "present": false
+    },
+    {
+      "flow": "permissions",
+      "present": false
+    },
+    {
+      "flow": "pageUsability",
+      "present": false
+    }
+  ],
+  "assertions": 1,
+  "assertionsAllPassed": true,
+  "screenshotPins": [],
+  "failurePresent": true,
+  "cleanupSuccess": false,
+  "cleanupPhaseCount": 3,
+  "rawRowsExported": false,
+  "privateContentRead": false
+}

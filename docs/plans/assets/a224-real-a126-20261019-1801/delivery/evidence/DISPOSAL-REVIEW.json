@@ -1,0 +1,172 @@
+{
+  "task": "A126_FAILED_OWNER_DISPOSAL",
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "status": "ROOT_INDEPENDENT_DISPOSAL_REVIEW",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/controller.mjs",
+      "sha256": "13a502eb102aa884102dcd27b3a0c415d15ee70bc9caa823f9d20d711da7b2e5",
+      "bytes": 24759
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/a126-human-form.mjs",
+      "sha256": "13a33dd90e3b90544c502283e2b122c5163f747b3673e08010fe602a5b428d9f",
+      "bytes": 2693
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/a126-owned-fixture.mjs",
+      "sha256": "01dae3292878598f0e380ba185bcd60db61bafc6de210c4634ee182bca74e031",
+      "bytes": 17554
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/build-document-proposals.mjs",
+      "sha256": "376fbaae90569282bb9d482c3e29f7c9cecd3ea403f08acf10453fd2db0619de",
+      "bytes": 7745
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-a126-fixture-hook.mjs",
+      "sha256": "178574c44bb66ed20519a88edd0867c98f41b759efe6bb4cf5e7da8f8f4cd424",
+      "bytes": 4321
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-manual-sessions.mjs",
+      "sha256": "67a68caeb3bc391d9ada302c68486623dc45c846cdc46494ddccf4a8d8ad9412",
+      "bytes": 18621
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-native-driver.mjs",
+      "sha256": "afbf8d0b4150423ffbd8784f1eb28110b8dfa0376e9ca45bd0a40fb36f1fbedf",
+      "bytes": 25618
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-normal-ui-operator.mjs",
+      "sha256": "94d414be6c208926031a1dd62a823da1cec9ad18ad133b9c1ee8cfafd31f7712",
+      "bytes": 6301
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-owned-actors.mjs",
+      "sha256": "618d71ee9d6ad7b30f96051f7f4f988cf76a424079bbf2097f76bd683f7c153c",
+      "bytes": 10316
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-proposal.mjs",
+      "sha256": "67a7b8fba6a5ec6f609ffe400d6fb97249ce4e5ac30582fa7dc99b752ddea1b6",
+      "bytes": 9502
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/initialize-document-run.mjs",
+      "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+      "bytes": 6944
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/local-runtime.mjs",
+      "sha256": "8e5a0b5a462977d772f013d5b523a994b527d6e33ee611a1b6eb0ade6d9a322f",
+      "bytes": 34959
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/prepare-document-inputs.mjs",
+      "sha256": "472bd5da2e0857c0e19058d6a241ebcb520c04f9394dc9148301fac051219d06",
+      "bytes": 6033
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/run-approved-document.mjs",
+      "sha256": "4f8d9ccd5eeb631bdec53768d1c1deef155a1f527868c908dcf16a17b6808d03",
+      "bytes": 5089
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/run-document-native.mjs",
+      "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7",
+      "bytes": 2171
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-opening-lock.mjs",
+      "sha256": "e68438c2e0d8025decf2c3a57fe38bcd28f3459c22ef07d3575a4db849097c78",
+      "bytes": 10584
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-empty-business-tables.json",
+      "sha256": "8b9133bca382fdba410d9b07d1f038f1ae2a95fdc53c9ebfef487927ff0f75c7",
+      "bytes": 2073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-owned-fixture.mjs",
+      "sha256": "01dae3292878598f0e380ba185bcd60db61bafc6de210c4634ee182bca74e031",
+      "bytes": 17554
+    },
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/evidence/A126-PROPOSAL.json",
+      "sha256": "5eb9de65a85d70cfed1e14e7480bb27968931f1ff199b6154e657ca3f8b13149",
+      "bytes": 1368849
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-APPROVAL.json",
+      "sha256": "7b3b52390f06906db2e15acd249051bf60803109b9ac56adcae5a1739126e6c0",
+      "bytes": 1646
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-RESULT.json",
+      "sha256": "17c10d4341c2ba9aad0616c639de9d9517f8ffc730427d097f3ee827ef10d218",
+      "bytes": 3094
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/A126-OUTER-RESULT.json",
+      "sha256": "4f5b9a71ed870c5141128e26ebd26c0b515f54027171f032fd8a8b5d5c10a179",
+      "bytes": 5673
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-FIRST-EXIT-ATTESTATION.json",
+      "sha256": "bb4d9c0e50f3daceca0df6c1a83518e9e4b0822208a4588744b5235916f3dde1",
+      "bytes": 588
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/NATIVE-BASELINE.json",
+      "sha256": "ed49fc306969d2ca5a6c585257ebfd1d6371424826c3f43f66318650bccac6c1",
+      "bytes": 5959
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/POSTFLIGHT.json",
+      "sha256": "fca6c6160ed68857285861aaa013e5e35f432b5f16de44dd1c3fd8dc36946e1d",
+      "bytes": 8900
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PRIVATE-STAGES.json",
+      "sha256": "0afc7c5ceaebca72b4ed7c68d13b0e693d03875a69dd1933066c9a4939efcb76",
+      "bytes": 638
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PREDICATES.json",
+      "sha256": "358400f9b2a96ebcb81b26290616d2881d6842ebd1e3ad994c74c7e22ad33f4b",
+      "bytes": 4664
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OPENING-LOCK-RESULT.json",
+      "sha256": "0e4c0fb66dbcb928b886ea49284d03dd724b511cb7f64728f25b715023697282",
+      "bytes": 3561
+    }
+  ],
+  "oldPrivateFileReads": 0,
+  "actualNativeCommands": 0,
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "disposalApproved": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "reviewer": "root-independent",
+  "reviewedBoundaries": [
+    "Exact failed test owner only;new minimal actual proof verified strict originalBefore and no business writes before disposal.",
+    "Fresh identity/full substrate allocation/security/83business0/2actors0gen no sessions/scope required before destructive dispatch.",
+    "Original pinned runtime.cleanup unchanged;only exact stopped backend plus original2C2V1N;global baseline exact preserved.",
+    "Bounded private metadata plan+initialization receipt crossbound;four credential files internally hash-only/CAS and exact unlink;private raw logs/journals retained.",
+    "Root found public Docker binary size mismatch before PLAN/actual;fixed only this pinned path streaming32MiB with identical private8MiB boundary;old evidence retained.",
+    "Historical UNKNOWN remains;no business restoration or reuse/PASS claim."
+  ],
+  "rawPrivateContentExported": false
+}

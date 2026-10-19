@@ -1,0 +1,81 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "cc652be57e17831d1c6a3dce9128c31e",
+  "originalResultPin": {
+    "path": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/a126-sales-daily-usability-20261019104753-cc652be5.json",
+    "realpath": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/a126-sales-daily-usability-20261019104753-cc652be5.json",
+    "sha256": "9c7a34bab509a0eb9de0815e8a6a0dde4b5837346ede22cb880d0ae0304d1642",
+    "bytes": 134685
+  },
+  "ok": true,
+  "flowPresence": [
+    {
+      "flow": "mainFlow",
+      "present": true
+    },
+    {
+      "flow": "partialFlow",
+      "present": true
+    },
+    {
+      "flow": "fullyNoticedPendingShipment",
+      "present": true
+    },
+    {
+      "flow": "noticeDraftAndGroupedAuditGuard",
+      "present": true
+    },
+    {
+      "flow": "closeRemaining",
+      "present": true
+    },
+    {
+      "flow": "redReverse",
+      "present": true
+    },
+    {
+      "flow": "freeze",
+      "present": true
+    },
+    {
+      "flow": "void",
+      "present": true
+    },
+    {
+      "flow": "permissions",
+      "present": true
+    },
+    {
+      "flow": "pageUsability",
+      "present": true
+    }
+  ],
+  "assertions": 159,
+  "assertionsAllPassed": true,
+  "screenshotPins": [
+    {
+      "path": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-sales-order-list-20261019104753-cc652be5.png",
+      "realpath": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-sales-order-list-20261019104753-cc652be5.png",
+      "sha256": "c6a8b513bdcd4f306eed5271def8e1e908a3cb30e64b9973b9f2b7aad6e1fc2b",
+      "bytes": 102572
+    },
+    {
+      "path": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-delivery-notice-list-20261019104753-cc652be5.png",
+      "realpath": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-delivery-notice-list-20261019104753-cc652be5.png",
+      "sha256": "cf617df0b09b56982058d7fda058c2eff02a57e1cc68da151a6f695444c0f49f",
+      "bytes": 120714
+    },
+    {
+      "path": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-sales-out-list-20261019104753-cc652be5.png",
+      "realpath": "/private/tmp/a126-cc652be57e17831d1c6a3dce9128c31e/project/verification/playwright/a126-sales-out-list-20261019104753-cc652be5.png",
+      "sha256": "8c25cf349975180c380c75b3fff6b146160ac46df014021712824a167431f250",
+      "bytes": 104319
+    }
+  ],
+  "failurePresent": false,
+  "cleanupSuccess": true,
+  "cleanupPhaseCount": 8,
+  "rawRowsExported": false,
+  "privateContentRead": false
+}

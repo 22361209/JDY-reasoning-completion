@@ -1,0 +1,14 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "observedAt": "2026-10-19T10:10:11.311720+00:00",
+  "readyChunkId": "4ba154",
+  "dispatchChunkId": "6f3764",
+  "sessionId": 3560,
+  "singleOriginalItemDispatch": true,
+  "automaticRetries": 0,
+  "fullRuns": 0,
+  "status": "DISPATCHED_NO_RESULT_YET",
+  "wholeOrdinalAccepted": false
+}

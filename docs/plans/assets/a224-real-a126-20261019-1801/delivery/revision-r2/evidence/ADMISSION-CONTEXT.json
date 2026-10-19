@@ -1,0 +1,43 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "cc652be57e17831d1c6a3dce9128c31e",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/EXECUTION-SPEC.json",
+    "sha256": "a0fb11552406b14d6359876df90244cca723d48b2be7895c09e45b3a2ecc189b",
+    "bytes": 1357
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/SOURCE-FREEZE.json",
+    "sha256": "51f7c717c296345038eb96da7a0b70d4bc3573d26834206b9e665ed37e9d10aa",
+    "bytes": 434234
+  },
+  "sourcePins": 1518,
+  "proposalInputPins": 1496,
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/NATIVE-BASELINE.json",
+    "sha256": "e5362e8d83c794f96ee501c2168ad71a9236b672df7d9ae39b4e636667350b6f",
+    "bytes": 6348
+  },
+  "minimalActualProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OPENING-LOCK-RESULT.json",
+    "sha256": "0e4c0fb66dbcb928b886ea49284d03dd724b511cb7f64728f25b715023697282",
+    "bytes": 3561
+  },
+  "failedOwnerDisposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/DISPOSAL-RESULT.json",
+    "sha256": "63be8351e685219e699b54f3608b06fc4aa4b9e3224806aaad5d8665ae30aaea",
+    "bytes": 1267
+  },
+  "originalDisposalTool": {
+    "dispatchChunk": "4c6f80",
+    "sessionId": 40754,
+    "finalChunk": "abc1f9",
+    "exitCode": 0
+  },
+  "directUserAuthority": "Agent normal login/password and unattended A224 completion authorized. Existing business scope/acceptance remain;small failed case proved first,exact failed-owner disposal then fresh one-shot original item using unchanged artifacts.",
+  "actualRunApproved": false,
+  "businessRuns": 0,
+  "fullRuns": 0,
+  "wholeOrdinalAccepted": false
+}

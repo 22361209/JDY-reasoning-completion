@@ -1,0 +1,353 @@
+{
+  "kind": "A126_RETAINED_OWNER_OPENING_LOCK_INDEPENDENT_REVIEW",
+  "createdAt": "2026-10-19T10:36:32.222366+00:00",
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewScope": "Exact retained owner minimal non-business initial setup only; two reviewed executable modules and their embedded public prerequisites. This is not the full v4 business continuation review.",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/diagnostic/retained-owner-opening-lock.mjs",
+      "sha256": "208df037f2b9838a3e9d756106f0249477ebba1d63a8af1b42ed714779c75da6",
+      "bytes": 12714
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-opening-lock.mjs",
+      "sha256": "e68438c2e0d8025decf2c3a57fe38bcd28f3459c22ef07d3575a4db849097c78",
+      "bytes": 10584
+    }
+  ],
+  "deliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-integration-v4-DELIVERY.json",
+    "sha256": "37f5700be164362f23c95abfc882d2bfdc1d0c724ad552a93b1951180fbb60fe",
+    "bytes": 16551
+  },
+  "deliverySourcePinsVerified": 25,
+  "deliveryAllSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+      "bytes": 46285
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/helpers/a126-cleanup-order.mjs",
+      "sha256": "ffb34ed52ca53f10cec64799355db11b7f9abd1a6f66612704cae12ee87f2d63",
+      "bytes": 3954
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+      "sha256": "81ac62bac237493ac2b0623c5f1109ae2f2f0b816abe111d5433fe4a7e2bb2f9",
+      "bytes": 36591
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/helpers/a126-owned-fixture-binding.mjs",
+      "sha256": "78fef0fdf08c19b7588c5c4fb01520a1df49511577842613dcf58554907bbb92",
+      "bytes": 3058
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/control/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/control/FenceControl.java",
+      "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+      "bytes": 3023
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/diagnostic/retained-owner-opening-lock.mjs",
+      "sha256": "208df037f2b9838a3e9d756106f0249477ebba1d63a8af1b42ed714779c75da6",
+      "bytes": 12714
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-empty-business-tables.json",
+      "sha256": "8b9133bca382fdba410d9b07d1f038f1ae2a95fdc53c9ebfef487927ff0f75c7",
+      "bytes": 2073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-human-form.mjs",
+      "sha256": "13a33dd90e3b90544c502283e2b122c5163f747b3673e08010fe602a5b428d9f",
+      "bytes": 2693
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-opening-lock.mjs",
+      "sha256": "e68438c2e0d8025decf2c3a57fe38bcd28f3459c22ef07d3575a4db849097c78",
+      "bytes": 10584
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-owned-fixture.mjs",
+      "sha256": "01dae3292878598f0e380ba185bcd60db61bafc6de210c4634ee182bca74e031",
+      "bytes": 17554
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/build-document-proposals.mjs",
+      "sha256": "a7a4acff31561d77f473278f9d0f7b5381b3382c8e4cad69ac2956b14d7375f2",
+      "bytes": 7790
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/document-a126-fixture-hook.mjs",
+      "sha256": "22438cdb096aa34318ed16ad2cba2f1377a98926e9f188bd15e6429ca7b1cb88",
+      "bytes": 4750
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/document-manual-sessions.mjs",
+      "sha256": "67a68caeb3bc391d9ada302c68486623dc45c846cdc46494ddccf4a8d8ad9412",
+      "bytes": 18621
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/document-native-driver.mjs",
+      "sha256": "959d4e1934933ba3eccd59a65a7fce69d4bfc2eba2891c68081033881ed87688",
+      "bytes": 25921
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/document-normal-ui-operator.mjs",
+      "sha256": "94d414be6c208926031a1dd62a823da1cec9ad18ad133b9c1ee8cfafd31f7712",
+      "bytes": 6301
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/document-owned-actors.mjs",
+      "sha256": "618d71ee9d6ad7b30f96051f7f4f988cf76a424079bbf2097f76bd683f7c153c",
+      "bytes": 10316
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/document-proposal.mjs",
+      "sha256": "3e1bc504a3c74481f29a16e15d15eb26db4e8a5fb6163d9dc6a3ade7ff713c1b",
+      "bytes": 9734
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/initialize-document-run.mjs",
+      "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+      "bytes": 6944
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/local-runtime.mjs",
+      "sha256": "8e5a0b5a462977d772f013d5b523a994b527d6e33ee611a1b6eb0ade6d9a322f",
+      "bytes": 34959
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/prepare-document-inputs.mjs",
+      "sha256": "472bd5da2e0857c0e19058d6a241ebcb520c04f9394dc9148301fac051219d06",
+      "bytes": 6033
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/run-approved-document.mjs",
+      "sha256": "4f8d9ccd5eeb631bdec53768d1c1deef155a1f527868c908dcf16a17b6808d03",
+      "bytes": 5089
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/run-document-native.mjs",
+      "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7",
+      "bytes": 2171
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/tests/integration-focused.test.mjs",
+      "sha256": "e6c592094cee0d297fc6f1c09c343c22ace400fb5a73b440294e741d3a2b9e8e",
+      "bytes": 12861
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/tests/opening-lock-focused.test.mjs",
+      "sha256": "572a021eee3647e976bd4ce888b3f1dc315038060de9d45c8fbd1446983698fe",
+      "bytes": 5362
+    }
+  ],
+  "embeddedPrerequisitePinsVerified": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/evidence/A126-PROPOSAL.json",
+      "sha256": "5eb9de65a85d70cfed1e14e7480bb27968931f1ff199b6154e657ca3f8b13149",
+      "bytes": 1368849
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PRIVATE-STAGES.json",
+      "sha256": "0afc7c5ceaebca72b4ed7c68d13b0e693d03875a69dd1933066c9a4939efcb76",
+      "bytes": 638
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PREDICATES.json",
+      "sha256": "358400f9b2a96ebcb81b26290616d2881d6842ebd1e3ad994c74c7e22ad33f4b",
+      "bytes": 4664
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/POSTFLIGHT.json",
+      "sha256": "fca6c6160ed68857285861aaa013e5e35f432b5f16de44dd1c3fd8dc36946e1d",
+      "bytes": 8900
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/document-a126-fixture-hook.mjs",
+      "sha256": "178574c44bb66ed20519a88edd0867c98f41b759efe6bb4cf5e7da8f8f4cd424",
+      "bytes": 4321
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/scripts/a126-owned-fixture.mjs",
+      "sha256": "01dae3292878598f0e380ba185bcd60db61bafc6de210c4634ee182bca74e031",
+      "bytes": 17554
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-opening-lock.mjs",
+      "sha256": "e68438c2e0d8025decf2c3a57fe38bcd28f3459c22ef07d3575a4db849097c78",
+      "bytes": 10584
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-empty-business-tables.json",
+      "sha256": "8b9133bca382fdba410d9b07d1f038f1ae2a95fdc53c9ebfef487927ff0f75c7",
+      "bytes": 2073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/scripts/a126-owned-fixture.mjs",
+      "sha256": "01dae3292878598f0e380ba185bcd60db61bafc6de210c4634ee182bca74e031",
+      "bytes": 17554
+    }
+  ],
+  "focusedEvidencePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-integration-v4-opening-first.json",
+    "sha256": "a2603821d7b78c838e9925770b865399a16c5eff8d294dbbf314a5740626e400",
+    "bytes": 1801
+  },
+  "focusedEvidenceAdopted": {
+    "firstDeclaredTests": 3,
+    "pass": 3,
+    "fail": 0,
+    "exitCode": 0,
+    "rerunsByReviewer": 0,
+    "meaning": "Previously recorded pure synthetic core tests; not a DB/native acceptance."
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PRIVATE-STAGES.json",
+      "sha256": "0afc7c5ceaebca72b4ed7c68d13b0e693d03875a69dd1933066c9a4939efcb76",
+      "bytes": 638
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIXTURE-PREDICATES.json",
+      "sha256": "358400f9b2a96ebcb81b26290616d2881d6842ebd1e3ad994c74c7e22ad33f4b",
+      "bytes": 4664
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/POSTFLIGHT.json",
+      "sha256": "fca6c6160ed68857285861aaa013e5e35f432b5f16de44dd1c3fd8dc36946e1d",
+      "bytes": 8900
+    }
+  ],
+  "findings": [],
+  "reviewedContract": {
+    "singleAccountId": "00000000-0000-0000-0000-000000000001",
+    "initialPostconditionOnly": [
+      "inventory_opening_locked false to true",
+      "inventory_opening_locked_at null to transaction_timestamp()",
+      "inventory_opening_lock_reason null to MANUAL"
+    ],
+    "maximumAccountRowsChanged": 1,
+    "allOtherAccountColumnsUnchanged": true,
+    "originalBeforeValidatorHashUnchanged": true,
+    "beforeGuardHandling": "Before initialization, the same original validator is invoked on a copy whose sole openingLocked observation is true; the actual complete raw account row must separately equal false/null/null. After real initialization, the unchanged original Before validator runs against actual observed state. The original fixture validator itself is neither edited nor bypassed for subsequent fixture acceptance.",
+    "otherBeforeRequirements": [
+      "83 fixed business tables present exactly and all counts0",
+      "two exact proposal actors, enabled, generation0, one enabled expected role and one enabled default owned grant each",
+      "both actors have no active-session fields and no scope rows",
+      "three seed users plus two owned users exactly; one account set; no unexpected schema or prepared transaction",
+      "product created_by/updated_by foreign keys to sys_user count0",
+      "original database proof, product/balance metadata, canonical reference/master rows, absent owned fixture IDs and zero fixture postings preserved"
+    ],
+    "fullBeforeCas": "One SERIALIZABLE transaction, SHARE ROW EXCLUSIVE locks on the fixed observed account/user/role/grant/master/business table set, then exact equality of the complete projection including full raw account row before update.",
+    "postimageCas": "UPDATE ONLY exact sys_account_set UUID, false/null/null predicate, affected rows exactly1, other full account columns byte-equivalent as JSONB; lock timestamp exactly transaction timestamp, reason MANUAL; repeated post-commit observation must equal commit state and all other observed state must equal before.",
+    "noSilentRetry": "Initializer entered once; any uncertain write, response/persist/postimage/after-identity/FD-close failure retains unknown and never verifies. New private directory is the consumed one-time claim.",
+    "sourceAndSqlBinding": "Helper rehashes nine embedded public prerequisite pins. Database proof SQL is fixed from pinned original hook; readSQL built from pinned core; writeSQL must equal freshly rebuilt statement using captured durable before; exact statement whitelist binds readOnly flag and budgets.",
+    "commandCountContract": {
+      "total": 10,
+      "daemonInfo": 1,
+      "closedPort15426Checks": 2,
+      "limitedPgContainerInspect": 2,
+      "pgControl": 1,
+      "readOnlyTransactions": 3,
+      "initializationTransaction": 1,
+      "perCommandTimeoutMs": 10000,
+      "maxCapturedCommandBytes": 8388608
+    },
+    "nativeIdentity": "Exact daemon/socket/containerID/owner/name/image/networkID/loopback54426/mount-name and running+not-paused before; same complete limited inspect projection after; SQL database/OID/systemIdentifier shape and pg_controldata agreement; proxy15426 must be closed before/after. This is not TCP password authentication proof.",
+    "privateDurability": "New fixed0700 private directory, checked uid/realpath/dev/ino/gid/mode with held directory FD; every stage O_EXCL|O_NOFOLLOW0600 regular/single-link sameuid, file fsync+FD close, directory fsync; parent /private/tmp fsync after claim directory creation; opening-before and intent durable before dispatch, commit and verified durable after; directory FD close failure forces UNKNOWN.",
+    "secretBoundary": "Controlled SQL raw results, full account before/commit states and command stderr remain internal/private; public result contains only finite counters/stages/booleans/public source pins. Catch does not echo original errors/rows/credentials.",
+    "uiAndScope": "No browser, login, session token export, stock adjustment, SKU/balance insert, whole original item, cleanup or database reuse implementation in helper."
+  },
+  "historicalFreezeHandling": {
+    "originalFreezePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/SOURCE-FREEZE.json",
+      "sha256": "06cb7778cab0392f08b569ed3cb91b114e1a0565ffdefbc2425fb949516b3f4a",
+      "bytes": 433521
+    },
+    "preservationMapPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/FIRST-REVISION-INPUTS-PRESERVATION.json",
+      "sha256": "3e2f46c84151e32997dce2cddc0530e5a9f90e42eef1d9b4580f76964ed03484",
+      "bytes": 1848
+    },
+    "allThreeHistoricalInputsVerified": [
+      {
+        "originalFrozenPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+          "sha256": "55c11d96092faf5828b76a656cca094abf4e63072c7f9f62141757b2df20383f",
+          "bytes": 150009
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/first-revision-public-inputs/09-交接清单.md",
+          "sha256": "55c11d96092faf5828b76a656cca094abf4e63072c7f9f62141757b2df20383f",
+          "bytes": 150009
+        },
+        "matchesOriginalFrozenBytes": true
+      },
+      {
+        "originalFrozenPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+          "sha256": "eb07b9e8042b1f10ad8a2f6db2f6acae62c14cda242a97bf638398e5613f3425",
+          "bytes": 1648
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/first-revision-public-inputs/12-当前批次验收清单.md",
+          "sha256": "eb07b9e8042b1f10ad8a2f6db2f6acae62c14cda242a97bf638398e5613f3425",
+          "bytes": 1648
+        },
+        "matchesOriginalFrozenBytes": true
+      },
+      {
+        "originalFrozenPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/CURRENT-14-STATUS.json",
+          "sha256": "9df18ef66835c966c40e516b76eb75f7cb6f139049fb9a0d728d8fa958017741",
+          "bytes": 41628
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/first-revision-public-inputs/CURRENT-14-STATUS.json",
+          "sha256": "9df18ef66835c966c40e516b76eb75f7cb6f139049fb9a0d728d8fa958017741",
+          "bytes": 41628
+        },
+        "matchesOriginalFrozenBytes": true
+      }
+    ],
+    "currentDocsNotBlindlyRehashed": true,
+    "meaning": "These exact saved public bytes match the original1515 freeze. Later authorized current docs/ledger revisions do not make the minimal retained-owner helper a full old-freeze replay; helper pins its selected original sources/proposal/public diagnostics. New v4 whole-item inputs require their own later review."
+  },
+  "rootExecutionHandoff": {
+    "minimalSingleSetupSourceAccepted": true,
+    "rootMustPinRealNodeDockerAndLsofBeforeExecution": true,
+    "additionalApprovalLayerRequested": false,
+    "exactFutureEntry": [
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/diagnostic/retained-owner-opening-lock.mjs",
+      "--approved-once"
+    ],
+    "noFullBusinessExecutionApproved": true,
+    "noCleanupApproved": true,
+    "noSameOwnerResumeOrDatabaseReuseApproved": true,
+    "noUnknownClearanceApproved": true,
+    "independentReviewDoesNotReplaceActualResult": true
+  },
+  "reviewerOperations": {
+    "sourceReadOnly": true,
+    "publicPinsAndPreservedPublicBytesRehashed": true,
+    "helperRuns": 0,
+    "dbRequests": 0,
+    "nativeCommands": 0,
+    "browserRuns": 0,
+    "privateContentReads": 0,
+    "testsRun": 0,
+    "sourceWrites": 0
+  }
+}

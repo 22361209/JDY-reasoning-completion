@@ -1,0 +1,37 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "kind": "ROOT_ACTUAL_MINIMAL_FAILURE_RETEST",
+  "observedAt": "2026-10-19T10:38:35.261569+00:00",
+  "actualToolCall": {
+    "dispatchChunk": "e784ae",
+    "sessionId": 76906,
+    "finalChunk": "e3b13b",
+    "exitCode": 0
+  },
+  "admissionTools": {
+    "firstChunk": "eb14cf",
+    "sessionId": 17136,
+    "finalChunk": "32c7fd",
+    "exitCode": 0
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OPENING-LOCK-RESULT.json",
+    "sha256": "0e4c0fb66dbcb928b886ea49284d03dd724b511cb7f64728f25b715023697282",
+    "bytes": 3561
+  },
+  "scopeOutcome": "MISSING_INITIAL_ACTIVATION_ROOT_CAUSE_VERIFIED",
+  "originalBeforeValidatorPassed": true,
+  "accountRowsInitialized": 1,
+  "businessRows": 0,
+  "businessTableCount": 83,
+  "originalBusinessInvocations": 0,
+  "logins": 0,
+  "wholeOrdinalAccepted": false,
+  "originalUnknownRetained": true,
+  "sameProcessResumeSupported": false,
+  "freshOriginalRunPending": true,
+  "smallFixBundlingRuns": 0,
+  "smallFixRestoreDrills": 0,
+  "originalBusinessRestorationStillRequired": true
+}

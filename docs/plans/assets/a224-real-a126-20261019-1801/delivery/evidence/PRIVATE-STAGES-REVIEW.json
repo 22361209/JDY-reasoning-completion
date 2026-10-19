@@ -1,0 +1,38 @@
+{
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualReadApproved": true,
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-diagnostic/private-stages.py",
+    "sha256": "d59e74c183ad070fa62615d9bb4786d10d15d16a76fe9783e4b3a9c0d9466c4d",
+    "bytes": 2965
+  },
+  "allowedReadScope": {
+    "directory": "/private/tmp/a126-2aa440484e58f6f93c4b2d8e68c7d3ae/journal",
+    "basenames": "exactly eight decimal digits followed by .json;top level only",
+    "maxFiles": 512,
+    "maxFileBytes": 8388608,
+    "maxTotalBytes": 16777216,
+    "mode": "0600 owner uid regular file nlink1",
+    "projection": [
+      "kind equality A126_FIXTURE_PRIVATE",
+      "seven fixed stage counts",
+      "file count"
+    ],
+    "credentialPaths": 0,
+    "rawValuesExported": false,
+    "databaseOrNativeCommands": 0
+  },
+  "rationale": [
+    "Directory is canonical 0700 owner and held O_DIRECTORY/O_NOFOLLOW; listdir and each open/stat anchored by dir_fd; directory FD/path identity checked at completion.",
+    "Per-file bounded read size+1 with pre/post FD/path identity; only seven hard-coded stage count outputs. All errors reduce to fixed failure envelope; source and exact run binding verified.",
+    "O_EXCL finite evidence output; no journal mutation, credential access, database, native action or original business retry. This approves one metadata projection only; unknown remains historical until separate proof."
+  ],
+  "reviewedAt": "2026-10-19T10:14:33.108330+00:00",
+  "reviewerActualPrivateReads": 0,
+  "wholeOrdinalAccepted": false
+}

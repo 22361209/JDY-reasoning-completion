@@ -1,0 +1,205 @@
+{
+  "schema": "A126_EXISTING_APPROVED_SCOPE_APPLICABILITY_V1",
+  "policyExceptionId": "A126_F021_DEFERRED",
+  "decisionStatus": "EXISTING_GLOBAL_SCOPE_APPLIES",
+  "newBusinessDecisionRequired": false,
+  "businessScopeOnly": true,
+  "executionDisposition": "CURRENT_SCOPE_CANDIDATE_PENDING_RUNTIME_APPROVAL",
+  "excludedFeatureIds": [
+    "F021"
+  ],
+  "entireA126Deferred": false,
+  "sourcePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v3/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+  "sourceSha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+  "originalSource": {
+    "kind": "original-a126",
+    "path": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a126-sales-daily-usability-regression.mjs",
+    "sha256": "33343e388796d034298ba0d6e4a075d0c2b5e039c09eae7a74893d4fa498cbec"
+  },
+  "scope": {
+    "F021": {
+      "approval": "后面再说",
+      "decision": "later",
+      "targetVersion": "第二版",
+      "note": "若销售直接下订单可不做"
+    },
+    "F022": {
+      "approval": "要",
+      "decision": "build",
+      "targetVersion": "第一版",
+      "note": "销售主链路"
+    },
+    "F023": {
+      "approval": "要",
+      "decision": "build",
+      "targetVersion": "第一版",
+      "note": "库存影响关键"
+    }
+  },
+  "scopeAuthorityPins": [
+    {
+      "kind": "original-xlsx",
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/outputs/jdy-feature-approval/JDY复刻功能审批表.xlsx",
+      "sha256": "3583e7c1265644b792cbfeb2a8036062c616e44ab496317f3b72fa7320223825",
+      "worksheet": "xl/worksheets/sheet1.xml",
+      "row": 22,
+      "cells": {
+        "A22": "销售管理",
+        "B22": "销售报价单",
+        "C22": "给客户报价",
+        "D22": "可选",
+        "E22": "后面再说",
+        "F22": "P2",
+        "G22": "第二版",
+        "H22": "若销售直接下订单可不做",
+        "I22": "先保留入口或暂不实现，待审批后再展开"
+      }
+    },
+    {
+      "kind": "approved-feature-scope",
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/config/approved-feature-scope.json",
+      "sha256": "997e2ca50517c3cb3f59197b0b4155fb793e604ffd39e9315b634bd24c00c11b",
+      "lines": [
+        266,
+        276
+      ]
+    },
+    {
+      "kind": "effective-feature-scope",
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/config/effective-feature-scope.json",
+      "sha256": "8c104f0d8541c066bdcbf1c5dfcd4466f5c1c8f1a824f01cd6dcb032e33ef82b",
+      "lines": [
+        330,
+        375
+      ]
+    },
+    {
+      "kind": "implementation-overrides",
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/config/implementation-overrides.json",
+      "sha256": "790bf2ca9033ed0b2602dcaafb2bc0530d03f591e69489d5cf1e0e9676188569"
+    },
+    {
+      "kind": "feature-delivery-status",
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/config/feature-delivery-status.json",
+      "sha256": "ed5fc9591847d034b1a3c4cf14ebabc340825ce04833eb5e27f25e9e1e0ef8bf",
+      "lines": [
+        551,
+        621
+      ]
+    },
+    {
+      "kind": "a222-current-scope",
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a222-cloud-implementation.md",
+      "sha256": "10c57da165459872948df854a1d6537c07d209dec828c9b7ed5fb5169cc9eb23"
+    },
+    {
+      "kind": "a222-writeback-receipt",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-main-writeback-20261009/RESULT.json",
+      "sha256": "2d25efe10dada3958c09c235d48d3346d29cea90c7c8cf4ee6f1c151d967d743"
+    },
+    {
+      "kind": "a112-current-scope",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a112-cleanup-guard-offline-20261011-01/CURRENT-SCOPE.json",
+      "sha256": "53764dfb20e84afc3a6ab27c2a33dd594fdd06b627e384c9f726dd63445e8f90",
+      "lines": [
+        18,
+        82
+      ]
+    },
+    {
+      "kind": "a112-cumulative-acceptance",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a112-cleanup-guard-offline-20261011-01/docs/A112-当前范围累计接纳记录.md",
+      "sha256": "0354691e25a1663b951b9b1ded43ae3c693561b828c6c5f4b33f9b29c0b90569",
+      "lines": [
+        5,
+        13
+      ]
+    },
+    {
+      "kind": "a112-independent-review",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a112-cleanup-guard-offline-20261011-01/evidence/ACTUAL-INDEPENDENT-REVIEW.json",
+      "sha256": "aaf23195a41b2105b997cec9417eb3a373a5d3e87abd697e078d85b42723255d"
+    }
+  ],
+  "deferred": {
+    "status": "DEFERRED_NOT_TESTED",
+    "quoteRequestsAllowed": 0,
+    "originalLines": {
+      "createAuditNumbering": [
+        321,
+        340
+      ],
+      "mainQuoteSourceCall": [
+        454,
+        455
+      ],
+      "quoteEvidenceField": [
+        479
+      ],
+      "quoteCommitFaultPoint": [
+        35,
+        336
+      ]
+    },
+    "calls": [
+      "quote create",
+      "quote system-number assertion instance",
+      "quote audit",
+      "quote-source fields in main order fixture",
+      "quote-specific failure injection"
+    ]
+  },
+  "retained": {
+    "businessGroups": 10,
+    "directOrderHelperOriginalLines": [
+      347,
+      365
+    ],
+    "mainNonQuoteAssertionsOriginalLines": [
+      461,
+      478
+    ],
+    "cleanupOriginalLines": [
+      943,
+      990
+    ],
+    "deliveryNoticeScope": "EXISTING_TRIAL_SCOPE_EXCEPTION_NOT_NEW_FORMAL_DELIVERY"
+  },
+  "directOrderEvidence": [
+    {
+      "kind": "actual-order-service",
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+      "lines": [
+        66,
+        163,
+        397,
+        438
+      ]
+    },
+    {
+      "kind": "actual-cleanup-helper",
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/a126-fixture-cleanup.mjs",
+      "sha256": "b3dedc29248447a976425115e97d5b1855ed6188aa261c78849882d34ce3146e",
+      "lines": [
+        274,
+        314
+      ]
+    }
+  ],
+  "accepted": false,
+  "businessAccepted": false,
+  "actualRuns": 0,
+  "runtimeApprovalGranted": false,
+  "a112RuntimeApprovalReused": false,
+  "originalWholeAccepted": false,
+  "supersedesInterpretationOnly": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/return_roles_archive/evidence/A126-SCOPE-DECISION-PENDING.json",
+    "reason": "Prior pending-user choice was an over-broad interpretation; already approved global F021 deferral and direct-order path apply. Prior sealed bytes remain unchanged."
+  },
+  "previousSourceRecord": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/documents/a126/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json",
+    "sha256": "c6af243db53a593472629935fdb7568a9bee03bee5dab9e6617ae86b042de728"
+  },
+  "reboundFor": "TOOLS_ONLY_CLEANUP_ORDER_20261018"
+}

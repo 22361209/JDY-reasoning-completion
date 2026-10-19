@@ -1,0 +1,43 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "status": "PASS",
+  "exitCode": 0,
+  "seconds": 0.105994,
+  "stdout": "",
+  "stderr": "test_a126_spec_and_vm_dispatch_selector (__main__.A126Seams.test_a126_spec_and_vm_dispatch_selector) ... ok\ntest_new_projection_and_cross_language_finite_contract (__main__.A126Seams.test_new_projection_and_cross_language_finite_contract) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.062s\n\nOK\n",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/SPEC-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "448e24a35116b47b1272dcf018e3460b320e2df06028a9cd3a5664906bc0e421",
+      "bytes": 263
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/bootstrap.mjs",
+      "sha256": "020749fcaa1cd9a9cd12f2a93d54b84d322dfe27a6ec97179b3b13c87f6da6d8",
+      "bytes": 12638
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/launch.py",
+      "sha256": "310975c0774233cd3b05c471cba2d7ab1808bdcb40ca2e5abfe61f9a7421cd85",
+      "bytes": 19547
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/test_focused.py",
+      "sha256": "5d04f7f22185f7e67f24c35c5fe89b492d7f3d8ee44868fb33df3ac0f5a0bcdc",
+      "bytes": 3060
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/test_projection.mjs",
+      "sha256": "93f32b0a43b14a9a8c2568632826c28a407b9613bf2dfabc5716d5adb719610f",
+      "bytes": 5463
+    }
+  ],
+  "oldSuites": 0,
+  "actualRuns": 0,
+  "privateReads": 0,
+  "database": 0,
+  "browser": 0,
+  "native": 0,
+  "automaticRetries": 0
+}

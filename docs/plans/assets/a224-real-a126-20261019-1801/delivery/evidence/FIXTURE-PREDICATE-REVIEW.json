@@ -1,0 +1,44 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-diagnostic/predicates.mjs",
+    "sha256": "a0ae1d6177870291af40391909d2def42f8c0166c195f8f67b0f6f0b6d35b0fa",
+    "bytes": 12251
+  },
+  "fixedTools": [
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    },
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/usr/sbin/lsof",
+      "sha256": "deff85c7b4750a948a69fcd48eae3b394a37575e5048e5eb4a35b7a0482c3dc8",
+      "bytes": 470608
+    }
+  ],
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualReadApproved": true,
+  "singleReadOnlyDiagnostic": true,
+  "review": [
+    "Fixed CID/image/owner/daemon/net/volume/loopback identity before and after;15426 frontend stopped",
+    "Two original READ ONLY SQL transactions plus pg_control and8 total bounded metadata commands;PGOPTIONS makes writes fail",
+    "Only fixed original validator code and finite precondition predicates/column identifiers exported;no row/password/OID/system ID export",
+    "Source dependencies hash checked before original module import;no private file access",
+    "Original validator unchanged;projection proves diagnosis only,not fixture closure/reuse/whole acceptance",
+    "A220 anonymous browser/proxy fully stopped before these read-only database commands"
+  ],
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "normalLogins": 0,
+  "businessWrites": 0
+}

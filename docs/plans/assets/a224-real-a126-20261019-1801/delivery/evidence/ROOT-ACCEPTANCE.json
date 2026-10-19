@@ -1,0 +1,74 @@
+{
+  "task": "A224_REAL_A126",
+  "ordinal": 107,
+  "acceptedAt": "2026-10-19T11:20:49.916768+00:00",
+  "status": "ACCEPTED_CURRENT_APPROVED_SCOPE",
+  "wholeOrdinalAccepted": true,
+  "wholeOrdinalScope": "EXISTING_CURRENT_APPROVED_SCOPE_F021_EXCLUDED",
+  "originalWholeAccepted": false,
+  "f021StillDeferred": true,
+  "newlyAcceptedA224Items": 1,
+  "a224AcceptedCount": 8,
+  "a224PendingCount": 6,
+  "baseCommit": "61578b929c332c8fc8015b546225345ccdf3f92f",
+  "actualResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-RESULT.json",
+    "sha256": "b5264ce85c6a9f194c7b7f3b85c4c4527bd88663429f0de9d18abe774d63fac9",
+    "bytes": 3039
+  },
+  "originalLeafProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/ORIGINAL-LEAF-FINITE.json",
+    "sha256": "efb235dd2119f31839eaec0f8bdc79e69655da9b81bf11d1e6bf671656ca43f8",
+    "bytes": 2700
+  },
+  "actualIndependentReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/ACTUAL-REVIEW.json",
+    "sha256": "3e1796c1ceae66b71891fb8f17a7b9058f845580f54d208dc041307837dceb29",
+    "bytes": 13607
+  },
+  "rootActualAttestationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/ROOT-ACTUAL-ATTESTATION.json",
+    "sha256": "24489925b9012eef06e0733cceabbbf30641875d64e1170b2bdecff5d39674ae",
+    "bytes": 823
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/POSTFLIGHT.json",
+    "sha256": "da5c6ecb605631a77797d64ec5822a53c25f2665b8c431701381880c5c1ee70f",
+    "bytes": 7394
+  },
+  "minimalRootCauseProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/OPENING-LOCK-RESULT.json",
+    "sha256": "0e4c0fb66dbcb928b886ea49284d03dd724b511cb7f64728f25b715023697282",
+    "bytes": 3561
+  },
+  "failedOwnerDisposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/DISPOSAL-RESULT.json",
+    "sha256": "63be8351e685219e699b54f3608b06fc4aa4b9e3224806aaad5d8665ae30aaea",
+    "bytes": 1267
+  },
+  "businessGroups": 10,
+  "assertions": 159,
+  "realScreenshots": 3,
+  "normalUiLogins": 2,
+  "fixedLocalPasswordConfirmations": 5,
+  "erpVoidDialogClaim": false,
+  "originalAdjustments": 7,
+  "quantityTotal": 1170,
+  "fullBusinessAndStockRestorationAccepted": true,
+  "twoActorsRemoved": true,
+  "backendAndSubstrateRemoved": true,
+  "fourPrivateInputsRemoved": true,
+  "preexistingInventoryCounts": {
+    "containers": 21,
+    "volumes": 23,
+    "networks": 12
+  },
+  "originalWorktreeFilesPreserved": 6343,
+  "historicalFailuresAndUnknownsPreserved": true,
+  "stageOriginalItemCalls": 2,
+  "totalBusinessInvocations": 29,
+  "fullRegressions": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "finalStageCommitAndBundleReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/DELIVERY-RECEIPT.json"
+}

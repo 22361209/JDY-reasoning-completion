@@ -1,0 +1,23 @@
+{
+  "kind": "PUBLIC_DOCKER_PIN_LIMIT_CORRECTION_ONLY",
+  "reason": "Root static review found exact Docker binary 27841474B exceeds original generic8MiB bounded JSON/source read;PLAN had not been run.",
+  "priorControllerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/history/controller-74bebdbf.mjs",
+    "sha256": "74bebdbf697063f692ad87f0a6b5051450223bc25b20c106068cf713282eb803",
+    "bytes": 23914
+  },
+  "currentControllerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-disposal/controller.mjs",
+    "sha256": "13a502eb102aa884102dcd27b3a0c415d15ee70bc9caa823f9d20d711da7b2e5",
+    "bytes": 24759
+  },
+  "delta": "Only exact DOCKER path gets32MiB file-size bound and streaming64KiB hash with pre/post FD/path identity;all private JSON/four credential files remain8MiB and all other code unchanged.",
+  "oldPreparationAndFocusedEvidencePreserved": true,
+  "oldSourceSavedExact": true,
+  "testsRerun": 0,
+  "PLANRuns": 0,
+  "actualNativeCommands": 0,
+  "privateReads": 0,
+  "wholeOrdinalAccepted": false,
+  "at": "2026-10-19T10:42:09.871143+00:00"
+}

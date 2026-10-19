@@ -1,0 +1,72 @@
+{
+  "task": "A224_REAL_A126",
+  "ordinal": 107,
+  "startedAt": "2026-10-19T10:01:56.451704+00:00",
+  "baseCommit": "61578b929c332c8fc8015b546225345ccdf3f92f",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timePolicy": "unbounded wall time;1900-second process watchdog only",
+  "goalTokenBudget": "unbounded",
+  "commitStopThreshold": "unbounded",
+  "plannedStageCommits": 1,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded;exact exclusive source ownership;read-only otherwise",
+  "allowedFullRegressionRuns": 0,
+  "initialActualRunsPlanned": 1,
+  "automaticRetries": 0,
+  "realRunScope": "Original A126 ten groups within existing approved scope;F021 remains deferred. Original seven adjustments,total1170;full business/stock and two-actor CAS cleanup unchanged.",
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 2,
+    "fixedLocalPasswordForms": 5,
+    "oneIntentionallyIncorrectFormAsOriginalNegativeTest": true,
+    "humanReadyClaim": false,
+    "apiPasswordLogin": false,
+    "sessionTokenExport": false
+  },
+  "resources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "backendContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "createdUsers": 2,
+    "seedUsers": 3,
+    "customRoles": 0,
+    "newTenants": 0,
+    "existingSeedTenant": "BLD-TEST/public",
+    "peakBrowserContexts": 2,
+    "maxBrowserStarts": 1,
+    "adjustmentRequests": 7,
+    "extraAdjustmentRequests": 0,
+    "ownedProductRows": 1,
+    "ownedZeroBalanceRows": 1
+  },
+  "buildPolicy": "Reuse accepted backend jar and P03 original375 frontend;no new build. Working fixed505 browser closure. A220 new206 variant not used.",
+  "failurePolicy": "Preserve each failure/version/scene;minimum failed case after repair,then original item. Two no-progress attempts -> independent diagnosis. Unknown/contaminated state never PASS.",
+  "stagePackaging": "One local stage commit/bundle/restore check;no repeated bundles per small repair. Original backup/restore acceptance retained.",
+  "sharedResourcePolicy": "Actual DB/permission/browser operations serialized;all preexisting retained owners preserved. Source-only independent preparation may run concurrently.",
+  "explicitlyNotDoing": [
+    "full regression",
+    "push",
+    "merge",
+    "deployment",
+    "business expansion",
+    "A220 whole retry",
+    "A153 before prerequisites",
+    "A225 before A224 complete"
+  ],
+  "priorA220FailureCheckpoint": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/DELIVERY-RECEIPT.json",
+    "sha256": "8f9ad7a0c723cb935e3199d21d5d709e924202fb7d1cfef512076395e8c416b8",
+    "bytes": 2869
+  },
+  "preparedIntegrationReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-integration-REVIEW.json",
+    "sha256": "763985d60ce2bfc310e01e2261fbadd8c8cd4e02fa1b418d4cb5c1808cd0339c",
+    "bytes": 25868
+  },
+  "a224AcceptedItemsAtActivation": 7,
+  "a224PendingItemsAtActivation": 7
+}

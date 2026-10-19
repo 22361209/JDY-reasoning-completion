@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "kind": "A126_TARGETED_FINITE",
+  "task": "A126",
+  "ordinal": 107,
+  "runId": "2aa440484e58f6f93c4b2d8e68c7d3ae",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "started": true,
+  "admitted": true,
+  "bodyEntered": true,
+  "closed": false,
+  "unknown": true,
+  "scope": {
+    "outcome": "CURRENT_SCOPE_NOT_ACCEPTED",
+    "businessAccepted": false,
+    "originalWholeAccepted": false,
+    "f021Excluded": true
+  },
+  "sourceBinding": {
+    "candidateApproved": true,
+    "executedLeafMatches": true,
+    "approvalMatches": true,
+    "scopeApplicabilityMatches": true,
+    "runtimeEntry": "A126",
+    "reusedA112": false
+  },
+  "actors": {
+    "created": 2,
+    "remaining": 2
+  },
+  "authentication": {
+    "normalUiLogins": 0,
+    "loginSubmissions": 0,
+    "localConfirmations": 0,
+    "confirmationResponses": 0,
+    "localConfirmationSubmissions": 0,
+    "humanLogins": 0,
+    "apiPasswordSubmissions": 0,
+    "operatorApiPasswordSubmissions": 0,
+    "erpVoidDialogClaim": false,
+    "operatorErpVoidDialogClaim": false,
+    "operatorFailed": false,
+    "notExecutedCount": 0
+  },
+  "coverage": {
+    "groups": [
+      {
+        "group": "mainFlow",
+        "present": false
+      },
+      {
+        "group": "partialFlow",
+        "present": false
+      },
+      {
+        "group": "fullyNoticedPendingShipment",
+        "present": false
+      },
+      {
+        "group": "noticeDraftAndGroupedAuditGuard",
+        "present": false
+      },
+      {
+        "group": "closeRemaining",
+        "present": false
+      },
+      {
+        "group": "redReverse",
+        "present": false
+      },
+      {
+        "group": "freeze",
+        "present": false
+      },
+      {
+        "group": "void",
+        "present": false
+      },
+      {
+        "group": "permissions",
+        "present": false
+      },
+      {
+        "group": "pageUsability",
+        "present": false
+      }
+    ],
+    "assertionCount": null,
+    "allAssertionsPassed": false,
+    "screenshotCount": null,
+    "originalThreeScreenshotNames": false
+  },
+  "adjustments": {
+    "requests": 0,
+    "completedSeedCount": null,
+    "quantityTotal": null,
+    "exactOriginalSeven": false,
+    "apiRequests": 0
+  },
+  "fixture": {
+    "entered": true,
+    "verified": false,
+    "unknown": true,
+    "committed": false,
+    "zeroBalanceAndNoPostings": false,
+    "approvedIdsMatch": false,
+    "baselineUntilSubstrateRemoval": false
+  },
+  "leafCleanup": {
+    "attempted": null,
+    "success": null,
+    "phaseErrorCount": null,
+    "adminLogout": false,
+    "warehouseLogout": false,
+    "adminFence": false,
+    "warehouseFence": false,
+    "businessRestored": false,
+    "quotesRemoved": null,
+    "adminIdentity": false,
+    "warehouseIdentity": false,
+    "manualClients": false
+  },
+  "nativeCleanup": {
+    "closed": null,
+    "containerCount": null,
+    "volumeCount": null,
+    "networkRemoved": false
+  },
+  "privateInputs": {
+    "removed": null,
+    "retained": true
+  },
+  "error": "DOCUMENT_TARGET_FAILED",
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

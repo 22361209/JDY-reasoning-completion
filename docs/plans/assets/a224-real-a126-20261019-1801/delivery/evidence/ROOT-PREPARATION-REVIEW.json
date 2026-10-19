@@ -1,0 +1,57 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "kind": "ROOT_INDEPENDENT_WRAPPER_AND_RUNTIME_DELTA_REVIEW",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "runtimeSourcePinsVerified": 21,
+  "wrapperSourcePinsVerified": 5,
+  "normalizedOriginalLauncherFunctionsIdentical": [
+    "arguments",
+    "check_pin",
+    "directory",
+    "environment",
+    "json_read",
+    "path",
+    "pin",
+    "put",
+    "read",
+    "require",
+    "run_process",
+    "signature",
+    "validate_spec"
+  ],
+  "reviewedDifferences": [
+    "A126 exact package root and505 pinned browser manifest only in runtime builder;20 other runtime files equal reviewed integration-v2",
+    "A126 finite scope/source/10data+assertions/3original PNG names/2normalUI/5local confirmations/7seeds1170 verified from real source contracts",
+    "Original cleanup-order phase labels and returned proof fields checked;no invented phase-count gate",
+    "A126 lifecycle reuses original group/FD/signal/TERM-KILL handling;VM module selector required",
+    "Failure private streams retained;finite projection does not export private rows/password/token;missing proof cannot pass"
+  ],
+  "runtimePreparationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-runtime-preparation-DELIVERY.json",
+    "sha256": "044017dfce0b2ef539f0b00887440f3b214b21b301c22232a90312094d757898",
+    "bytes": 21635
+  },
+  "priorIndependentIntegrationReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-integration-REVIEW.json",
+    "sha256": "763985d60ce2bfc310e01e2261fbadd8c8cd4e02fa1b418d4cb5c1808cd0339c",
+    "bytes": 25868
+  },
+  "wrapperDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/DELIVERY.json",
+    "sha256": "92db963c5328119288476aafeeeea086091e861ed04e85d596e70fb019ce3172",
+    "bytes": 36113
+  },
+  "newFocusedFirstResultPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution/evidence/focused-first-result.json",
+    "sha256": "2880e379afadbf3b151234ecc1b1eb6f96a29e493e85e173378694e3f59f0237",
+    "bytes": 1980
+  },
+  "businessRuns": 0,
+  "oldSuiteRuns": 0,
+  "sourceFilesModified": 0
+}

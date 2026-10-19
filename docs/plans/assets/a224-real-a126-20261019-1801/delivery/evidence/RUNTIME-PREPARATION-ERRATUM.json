@@ -1,0 +1,13 @@
+{
+  "task": "A126",
+  "ordinal": 107,
+  "priorPreparationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a126-runtime-preparation-DELIVERY.json",
+    "sha256": "044017dfce0b2ef539f0b00887440f3b214b21b301c22232a90312094d757898",
+    "bytes": 21635
+  },
+  "priorReportedOrdinal": 105,
+  "correctOrdinal": 107,
+  "reason": "105 is A119 UI;A126 CURRENT14 item is107. Source21 pins,ports,scope and argv are unaffected;prior receipt unchanged.",
+  "sourceModified": false
+}
