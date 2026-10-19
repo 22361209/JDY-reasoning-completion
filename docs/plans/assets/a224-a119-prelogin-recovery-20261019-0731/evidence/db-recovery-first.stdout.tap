@@ -1,0 +1,15 @@
+✔ new state separates exact original seed and both receipt actors; every bounded count or seed/actor drift rejects readiness (3.705875ms)
+✔ new SQL uses pinned baseline extracts, original validator unchanged, one fixed PG16 parser run proves readonly full snapshot statement (19.621083ms)
+(node:41684) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real builder -> prepare -> artifact-only changes -> consume preserves normalized runtime shape and binds durable capability once (236.392ms)
+✔ unexpected state, password rejection ambiguity, resource/claim/private drift, unsafe output and failed durable publication cannot prepare (734.138375ms)
+✔ consume is one-shot CAS for exact resources, full private rows and retained files; cancellation and forged plan never gain consumed authority (795.580875ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1924.449667

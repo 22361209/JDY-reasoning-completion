@@ -1,0 +1,68 @@
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/agent-ui-login.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/agent-ui-login.mjs
+@@ -2,7 +2,12 @@
+ import {constants} from 'node:fs';
+ import {inspectLoginDom, publicDomDiagnostic} from './login-dom-contract.mjs';
+ 
+-const ORIGIN = 'http://127.0.0.1:15276';
++const SOURCE_RUN = 'f1454aea9d484aeea2479ac98adc1052';
++const ATTEMPT = 'b7dbd0adb3f7437d8449d056d3791432';
++const RUN_DIRECTORY = `/private/tmp/a224-a119_ui-recovery-${ATTEMPT}`;
++const CREDENTIAL_DIRECTORY = `/private/tmp/a224-a119_ui-${SOURCE_RUN}`;
++const ACTOR_IDS = Object.freeze({normal:'0f71c70d-ed18-4c16-a267-6b17feecdf30',fault:'210689be-6a0f-4e7a-89e6-5638679c6cdc'});
++const ORIGIN = 'http://127.0.0.1:15277';
+ const BASE_TENANT = '00000000-0000-0000-0000-000000000001';
+ const caseClaims = new Map();
+ const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+@@ -18,25 +23,26 @@
+   && Object.values(Object.getOwnPropertyDescriptors(value)).every(d => !d.get && !d.set);
+ const keys = (value, expected) => plain(value) && Object.keys(value).sort().join(',') === [...expected].sort().join(',');
+ const actorView = (actor, label, runId) => {
+-  check(plain(actor) && UUID.test(actor.userId) && actor.username === `r_a119_${label}_${runId}`
++  check(plain(actor) && UUID.test(actor.userId) && actor.userId === ACTOR_IDS[label] && actor.username === `r_a119_${label}_${runId}`
+     && actor.roleCode === 'ADMIN' && actor.generation === 0 && actor.accountSetId === BASE_TENANT
+     && actor.accountSetCode === 'BLD-TEST', 'AGENT_LOGIN_CASE_ACTOR');
+   return Object.fromEntries(['userId','username','roleCode','generation','accountSetId','accountSetCode'].map(k => [k, actor[k]]));
+ };
+ function pinnedPlan(plan, caseLabel) {
+-  check(plain(plan) && plan.task === 'A119_UI' && /^[a-f0-9]{32}$/.test(plan.runId)
++  check(plain(plan) && plan.task === 'A119_UI' && plan.runId === SOURCE_RUN && plan.sourceRunId === SOURCE_RUN && plan.attemptId === ATTEMPT
++    && plan.resourceMode === 'RETAINED_OWNED_PRELOGIN_SUBSTRATE'
+     && ['normal','fault'].includes(caseLabel), 'AGENT_LOGIN_SCOPE');
+   const a = plan.agentAuthorization;
+   check(keys(a, ['operator','normalUiLogin','originalForms','task','runId','maxLogins'])
+     && a.operator === 'codex' && a.normalUiLogin === true && a.originalForms === true
+     && a.task === plan.task && a.runId === plan.runId && a.maxLogins === 2, 'AGENT_LOGIN_AUTHORIZATION');
+   check(plan.approvedDriver === true && plain(plan.admission) && plan.admission.approved === true, 'AGENT_LOGIN_ADMISSION');
+-  check(plain(plan.ports) && plan.ports.frontend === 15276 && plan.ports.backend === 18276
+-    && plan.ports.pg === 54276 && plan.ports.redis === 63276 && plain(plan.scope)
+-    && plan.scope.frontendOrigin === ORIGIN && plan.scope.apiOrigin === 'http://127.0.0.1:18276', 'AGENT_LOGIN_ORIGIN');
+-  check(plan.runDir === `/private/tmp/a224-a119_ui-${plan.runId}` && plain(plan.pg)
++  check(plain(plan.ports) && plan.ports.frontend === 15277 && plan.ports.backend === 18277
++    && plan.ports.pg === 54277 && plan.ports.redis === 63277 && plain(plan.scope)
++    && plan.scope.frontendOrigin === ORIGIN && plan.scope.apiOrigin === 'http://127.0.0.1:18277', 'AGENT_LOGIN_ORIGIN');
++  check(plan.runDir === RUN_DIRECTORY && plan.owner === `a224-a119_ui-${SOURCE_RUN}` && plan.resourceOwner === plan.owner && plain(plan.pg)
+     && plan.pg.database === 'jdy_erp' && plan.pg.user === 'jdy'
+-    && plan.loginCredentialFile === `${plan.runDir}/private/login-credentials.json`, 'AGENT_LOGIN_RUN_BINDING');
++    && plan.loginCredentialFile === `${CREDENTIAL_DIRECTORY}/private/login-credentials.json`, 'AGENT_LOGIN_RUN_BINDING');
+   check(keys(plan.caseActors, ['normal','fault']) && keys(plan.initialActors, ['normal','fault']), 'AGENT_LOGIN_CASES');
+   const actors = Object.fromEntries(['normal','fault'].map(label => [label, actorView(plan.caseActors[label], label, plan.runId)]));
+   check(actors.normal.userId !== actors.fault.userId
+@@ -45,7 +51,7 @@
+     && ['sqlUnknown','sqlPending','httpUnknown','clientUnknown','receiptUnknown','retainRequired'].every(k => typeof plan.outcome[k] === 'boolean')
+     && Number.isInteger(plan.outcome.httpPending) && plan.outcome.httpPending >= 0, 'AGENT_LOGIN_OUTCOME_REQUIRED');
+   // No private environment, hash, credential object, or whole plan is serialized.
+-  return JSON.stringify({task:plan.task,runId:plan.runId,runDir:plan.runDir,caseLabel,
++  return JSON.stringify({task:plan.task,runId:plan.runId,attemptId:plan.attemptId,runDir:plan.runDir,caseLabel,
+     authorization:a,actors,origin:ORIGIN,credentialPath:plan.loginCredentialFile,database:plan.pg.database});
+ }
+ 
+@@ -139,7 +145,7 @@
+           const uid = process.getuid(), runDir = plan.runDir, credentialPath = plan.loginCredentialFile;
+           const privateDirectory = st => check(st.isDirectory() && !st.isSymbolicLink() && st.uid === uid && (st.mode & 0o7777) === 0o700, 'AGENT_LOGIN_PRIVATE_DIRECTORY');
+           const privateFile = st => check(st.isFile() && !st.isSymbolicLink() && st.uid === uid && (st.mode & 0o7777) === 0o600 && st.nlink === 1 && Number.isInteger(st.size) && st.size > 0 && st.size <= 2048, 'AGENT_LOGIN_PRIVATE_FILE');
+-          for (const path of [runDir, `${runDir}/private`]) {
++          for (const path of [runDir, CREDENTIAL_DIRECTORY, `${CREDENTIAL_DIRECTORY}/private`]) {
+             const initial = await step(() => fsIO.lstat(path)); privateDirectory(initial);
+             check(await step(() => fsIO.realpath(path)) === path, 'AGENT_LOGIN_DIRECTORY_REALPATH');
+             // Save late-open handles before checking cancellation, for finally.

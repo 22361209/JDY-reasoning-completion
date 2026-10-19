@@ -1,0 +1,10 @@
+{
+  "startedAt": "2026-10-18T23:54:54.681417+00:00",
+  "pid": 42844,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "automaticRetry": false
+}

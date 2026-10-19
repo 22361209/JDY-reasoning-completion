@@ -1,0 +1,173 @@
+{
+  "task": "A119_UI",
+  "ordinal": 105,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "resourceOwner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "resourceMode": "RETAINED_OWNED_PRELOGIN_SUBSTRATE",
+  "snapshotKind": "RETAINED_OWNED_PRELOGIN_RECOVERY",
+  "predecessorFailurePreserved": true,
+  "predecessorClientUnknownPreserved": true,
+  "oldPrivateCredentialFilesRemoved": false,
+  "plannedBaseResources": {
+    "pgContainers": 0,
+    "redisContainers": 0,
+    "volumes": 0,
+    "networks": 0
+  },
+  "actorBootstrapPerformed": false,
+  "passwordResetPerformed": false,
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "executionMode": "CODEX_NORMAL_UI_AUTH",
+  "body": {
+    "runId": "f1454aea9d484aeea2479ac98adc1052",
+    "ok": false,
+    "startedAt": "2026-10-18T23:55:21.783Z",
+    "snapshotPsqlCalls": 4,
+    "cases": [
+      {
+        "label": "normal",
+        "plan": {
+          "code": "A119-F1454AEA9D484AEE-NORMAL",
+          "schemaName": "tenant_a119_f1454aea9d484aee_normal",
+          "name": "A119 隔离切换 f1454aea9d484aee_normal",
+          "environment": "A119 owned f1454aea9d484aee_normal"
+        },
+        "ok": false,
+        "cleanup": {
+          "manualClients": {
+            "clientsClosed": true,
+            "directClosed": true,
+            "runtimeClosed": true,
+            "errors": []
+          },
+          "clientsClosed": true,
+          "requestFence": {
+            "actorUserId": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+            "generation": 0,
+            "state": "CLOSED",
+            "activeCount": 0,
+            "bodyFinished": true
+          },
+          "requestsDrained": true,
+          "recoveryPath": "verification/a119-f1454aea9d484aee_normal-before-cleanup.json",
+          "ownershipVerified": true,
+          "errors": [
+            "ERR_ASSERTION",
+            "A119_OUTCOME_RETAIN"
+          ]
+        },
+        "ownershipPath": "verification/a119-f1454aea9d484aee_normal-ownership.json",
+        "oldOrder": {
+          "kind": "A119_OWNED_OLD_ORDER",
+          "billNo": "XSDD000001",
+          "id": "345d3944-6e39-46d2-b8b1-2bba26edb0bb",
+          "actorId": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+          "accountSetId": "00000000-0000-0000-0000-000000000001",
+          "accountSetCode": "BLD-TEST",
+          "schema": "public",
+          "createStatus": 201,
+          "readStatus": 200,
+          "bodyFinished": true,
+          "fullRowsSha256": "6c2a6b2ff41f46dba584d93fab61df88390ef65f14d9c29ccc46907ec50d66d1",
+          "createdByThisRun": true
+        },
+        "createdAccountId": "784e68c5-bcf6-4538-a25c-c3efa4aaa32f",
+        "error": "A119_LATE_READ_TIMEOUT"
+      }
+    ],
+    "error": "A119_LATE_READ_TIMEOUT",
+    "finishedAt": "2026-10-18T23:56:24.623Z"
+  },
+  "bodyError": null,
+  "bodyErrorPhase": null,
+  "retainedFailure": null,
+  "closeout": {
+    "clientsClosed": false,
+    "backendClosed": true,
+    "proxyClosed": true,
+    "nativeCleanupAttempted": false,
+    "nativeCleanupCompleted": false,
+    "nativeCleanupReceiptPublished": false,
+    "cleanup": null,
+    "errors": [
+      {
+        "phase": "clients",
+        "code": "ERR_ASSERTION"
+      }
+    ],
+    "sharedOutcome": {
+      "sqlUnknown": false,
+      "sqlPending": false,
+      "httpUnknown": false,
+      "httpPending": 0,
+      "clientUnknown": true,
+      "receiptUnknown": false,
+      "retainRequired": true
+    },
+    "retentionRequired": true,
+    "retentionRecorded": true
+  },
+  "recoveryAdmissionCompleted": true,
+  "dispatch": {
+    "armed": true,
+    "backendCreateAttempted": true,
+    "backendStartAttempted": true,
+    "createdId": "2e0f584fc94df3b9d790e33d972f6fa760ca1e97f95a5329f21036ab1ab2ae8f",
+    "maximumCreates": 1,
+    "substrateCreationAllowed": false
+  },
+  "operatorOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": true,
+    "receiptUnknown": false,
+    "retainRequired": true,
+    "cases": [
+      {
+        "caseLabel": "normal",
+        "loginObserved": true,
+        "normalLogout": true,
+        "clientsClosed": true,
+        "closeErrors": 0,
+        "http": {
+          "attempts": {
+            "CREATE_ACCOUNT_SET": 1,
+            "SWITCH_ACCOUNT_SET": 1,
+            "CREATE_OLD_ORDER": 1,
+            "CREATE_MASTER_DATA": 1,
+            "AUDIT_MASTER_DATA": 1
+          },
+          "pending": 0,
+          "unknown": false,
+          "completed": 5,
+          "rejected": 0
+        }
+      }
+    ],
+    "clientsClosed": false
+  },
+  "screenshots": [],
+  "cancelled": false,
+  "finalSharedOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": true,
+    "receiptUnknown": false,
+    "retainRequired": true
+  },
+  "newPrivateConfigurationRemoved": false,
+  "privateArtifactsRetained": true,
+  "allPrivateSecretsErased": false,
+  "sourceManifestSha256": "31f345ca1f3bf089102ba3e88633027d0d1ecb18cb91250038662d50247e73a8",
+  "proposalScopeDigest": "cc104441509f9454184fde7f2fe8dee003a7e7e7e9d0e0a5d5992fd5d4d3c8ce",
+  "approvalSha256": "298426b87c19d06d2c65c6bdd68830104e2a2f442ff46742a6bace6fbc228975",
+  "originalWholeAccepted": false,
+  "rootAcceptanceReceiptRequired": true
+}

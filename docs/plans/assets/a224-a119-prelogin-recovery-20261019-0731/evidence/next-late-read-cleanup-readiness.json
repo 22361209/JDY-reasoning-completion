@@ -1,0 +1,47 @@
+{
+  "scope": "READ_ONLY_STATIC_DIAGNOSIS_AFTER_FAILED_ATTEMPT",
+  "actualPrivateReads": 0,
+  "actualResourceCommands": 0,
+  "actualFixOrRetry": false,
+  "lateRead": {
+    "known": "Successful SWITCH_ACCOUNT_SET completion follows late.ready in the frozen leaf, proving the owned old GET had been captured and its upstream body validated. Timeout therefore cannot be classified as initial URL mismatch.",
+    "unresolved": "Shared 15-second deadline may expire during reload/session proof or the terminal wait after release. No public stage/timing evidence distinguishes these.",
+    "productLeakProven": false,
+    "next": "Add finite phase/relative timing diagnostics; inspect actual browser cancellation and route completion semantics without weakening the owned bill or target-empty oracle."
+  },
+  "cleanup": {
+    "known": "First ERR_ASSERTION is in fixture.cleanup branch; subsequent retain guard blocks remaining-state query.",
+    "strongCandidate": "Native owner requires additional grant.version === 0, while fixed backend grants current ADMIN then upserts all ADMINs and increments that same grant to version 1.",
+    "actualInnerAssertionConfirmed": false,
+    "alternative": "Earlier old-order or product full-row CAS could have failed first; current public evidence does not prove either deletion occurred.",
+    "aggregate": "Strict drained requires two cases and clean shared outcome; only normal ran, so aggregate failure remains regardless of per-case closure."
+  },
+  "nextAttemptState": "Business writes occurred and cleanup inner state is unresolved; the earlier prelogin recovery state must not be reused as current proof.",
+  "sourcePins": [
+    {
+      "relative": "stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    {
+      "relative": "stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    },
+    {
+      "relative": "stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696
+    },
+    {
+      "relative": "stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057
+    }
+  ]
+}

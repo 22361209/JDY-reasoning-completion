@@ -1,0 +1,44 @@
+{
+  "contractVersion": 1,
+  "startedAt": "2026-10-18T23:42:40.168135+00:00",
+  "elapsedSeconds": 0.15820062486454844,
+  "exitCode": 0,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-prelogin-recovery/tests/recovery-runtime-integration.test.mjs"
+  ],
+  "sourcePins": [
+    {
+      "path": "tools/a224-a119-prelogin-recovery/tests/recovery-runtime-integration.test.mjs",
+      "sha256": "70848ae3915d40d4761c7bf53fe8a679d559abd9361a53afebdb987d8eaaa665",
+      "bytes": 15562
+    },
+    {
+      "path": "tools/a224-a119-prelogin-recovery/stage/scripts/local-runtime.mjs",
+      "sha256": "cb06068439016c676a564a026854cd374a2f308ade2149c22ff6695324eda4db",
+      "bytes": 46874
+    },
+    {
+      "path": "tools/a224-a119-prelogin-recovery/stage/scripts/recovery-native-dispatch.mjs",
+      "sha256": "e72ff7249e5eccda5f3220bdcf39a9ac4df6ffdf02c61f7831348cf530d5cb94",
+      "bytes": 2759
+    },
+    {
+      "path": "tools/a224-a119-prelogin-recovery/stage/scripts/recovery-plan.mjs",
+      "sha256": "fcaae3a354c6a4ee4a3be09300775a0e90ae87743f857f9575c67dc5ae73e16f",
+      "bytes": 7927
+    },
+    {
+      "path": "tools/a224-a119-prelogin-recovery/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    }
+  ],
+  "databaseCapabilityBoundary": "explicit offline stub; no real database admission tested",
+  "actualResourcesAccessed": false,
+  "privateFilesRead": false,
+  "oldSuitesRun": false
+}

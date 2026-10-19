@@ -1,0 +1,9 @@
+{
+  "kind": "A119_REQUIRED_CONFIGURATION_READY",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+  "requiredFieldsVerified": 17,
+  "conservativeValuesVerified": true,
+  "privateAllocationStarted": false
+}

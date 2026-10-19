@@ -1,0 +1,103 @@
+{
+  "contractVersion": 1,
+  "task": "A119_PRELOGIN_RECOVERY",
+  "ordinal": 105,
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "reviewedAt": "2026-10-18T23:53:27.837242+00:00",
+  "decision": "APPROVED",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "scope": "ONE_FROZEN_PRELOGIN_RECOVERY_ATTEMPT_AFTER_REAL_READONLY_CAPABILITY_ADMISSION",
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/SOURCE-FREEZE.json",
+      "sha256": "dbecf49b8cdc8f2b2112684e88a644580ca74caf84c656d0025d76c9789a20d3",
+      "bytes": 575250
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/RUNTIME-PINS.json",
+      "sha256": "31f345ca1f3bf089102ba3e88633027d0d1ecb18cb91250038662d50247e73a8",
+      "bytes": 17173
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/PROPOSAL.json",
+      "sha256": "ecf4bb53af10d6ce37686fff5602ed4e3b049fb26b78b6c254ef1424cf26dd56",
+      "bytes": 2986
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/APPROVAL.json",
+      "sha256": "298426b87c19d06d2c65c6bdd68830104e2a2f442ff46742a6bace6fbc228975",
+      "bytes": 3806
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/execute-once.py",
+      "sha256": "feff60f5a38472dea3e0b0895b00097a97ffaaf37bffa1aa035c24bd5a4ec9ea",
+      "bytes": 6762
+    },
+    "protection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/verify-protection.py",
+      "sha256": "b8b0a3ced7f7988318fdac2d3d528f431f059ec4f2684b67bcdbd08ba6d87c98",
+      "bytes": 6499
+    },
+    "preflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/preflight-protection.json",
+      "sha256": "929cd7386d0d079296fd000029a4f5f0da9cc3599a0fc9361bff63e566f0413e",
+      "bytes": 6064
+    },
+    "inheritance": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/source-inheritance.json",
+      "sha256": "b4d68add963b0e64240b9a3605ee447b1aa80659b80113a0fd6d99f7111cd32b",
+      "bytes": 6481
+    }
+  },
+  "verification": {
+    "allDeclaredFilePinsMatched": true,
+    "filePins": 1270,
+    "ownFiles": 40,
+    "externalFiles": 1226,
+    "auxiliaryFiles": 2,
+    "proposalApprovalFiles": 2,
+    "aliasesMatched": 7,
+    "scopeDigest": "cc104441509f9454184fde7f2fe8dee003a7e7e7e9d0e0a5d5992fd5d4d3c8ce",
+    "offlineDistinctContractsPassed": 19,
+    "affectedContractExecutionsPassed": 9,
+    "testsRunByReviewer": 0,
+    "actualOperationsByReviewer": 0,
+    "privateFilesReadByReviewer": 0
+  },
+  "closedFindings": [
+    {
+      "priority": "P2",
+      "id": "PGPASSFILE_NONREGULAR_WARNING",
+      "location": "stage/scripts/prelogin-recovery.mjs:66-67",
+      "resolution": "Exactly two fixed passfile literals changed to /dev/null/a224-no-password-file. Strict stderr rejection and sticky SQL unknown/pending remain; affected real-builder prepare/consume contract passes. No SQL or parser rerun."
+    }
+  ],
+  "conditions": [
+    "Use only the bound proposal, approval, freeze and new attempt claim; source run/actor/resource namespace remains f145 while attempt artifacts/control/fence/proxy identity are new.",
+    "PREPARE and one-shot CONSUME must verify current complete state, exact resources/old-process absence, stable private inputs and full private row CAS. Durable public adoption and runtime private persistence must finish before arming one backend creation/start.",
+    "No PG/Redis/volume/network creation/start, actor bootstrap, password reset or old private-file deletion. Any mismatch, cancellation, uncertainty or publication failure retains.",
+    "Only this attempt original business pass plus both verified normal logouts/client/fence/HTTP/SQL closure authorizes exact target cleanup. All failures remain immutable."
+  ],
+  "limits": [
+    "Code approval is limited to one concrete new attempt, after its real PREPARE and CONSUME observations pass. It is not actual DB admission, UI/business acceptance, ordinal 105 completion, A153 evidence acceptance, or cleanup completion.",
+    "19 distinct new offline contracts and 9 affected executions are kept separate. The first login VM realm failure (1 pass, 4 fail) is preserved; only the four affected contracts were repeated. No old suites or real resources were run by this reviewer.",
+    "Original COMPLETE_SEED_ONLY semantics remain unchanged. The independent five-user OWNED_PRELOGIN_RECOVERY_READY state requires exact original seed, both receipt actors, five private PBKDF2 checks, full private row CAS, empty business tables and Redis.",
+    "Current-state read-only observations are bounded checkpoints, not a guarantee that later same-JAR backend startup performs no writes. Actual normal/fault business predicates, eight snapshots, two PNGs and strict authenticated logout remain necessary.",
+    "Postflight protection pass protects non-target 12/15/8 resources and original files; it is explicitly not cleanup acceptance. Target resources may be retained, partially present or absent and must be assessed with final native cleanup and absence evidence.",
+    "Prior failed raw results, clientUnknown/retainRequired, old claim, old private credentials and historical reviews stay unchanged. A new independent capability grants current-attempt authority; it does not erase the predecessor unknown.",
+    "No private runtime files, raw logs, credentials, POMs, or live resources were read by the reviewer. The frozen V20 source was only hashed as an external pin, never decoded or displayed.",
+    "The launcher itself remains subject to its pinned outer invocation. Its Node child receives a fresh minimal environment; signals are forwarded only to its direct child, then awaited. The reviewer did not execute launcher/protection or any gate."
+  ],
+  "detail": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/REVIEW-DETAIL.json",
+    "sha256": "2288ba7ca7526cbdda5c1e763b67f7b3eada66c2d1edf68c9f60502ec01038de",
+    "bytes": 30880
+  }
+}

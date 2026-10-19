@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-name-pattern=consume is one-shot CAS",
+    "tools/a224-a119-prelogin-recovery/tests/prelogin-recovery.test.mjs"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 1.1403288841247559,
+  "reason": "Bind unchanged public scope, target, sourceRoot and toolPath across prepare/consume; add frontend-origin drift rejection",
+  "parserRepeated": false,
+  "actualResourceCommands": 0,
+  "actualPrivateReads": 0,
+  "actualSqlExecutions": 0
+}

@@ -1,0 +1,79 @@
+{
+  "contractVersion": 1,
+  "task": "A119_PRELOGIN_RECOVERY",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "completedAt": "2026-10-18T23:43:03.216743+00:00",
+  "firstGate": {
+    "passed": 4,
+    "failed": 0,
+    "exitCode": 0,
+    "elapsedSeconds": 0.15820062486454844,
+    "reruns": 0
+  },
+  "sourcePins": [
+    {
+      "path": "tools/a224-a119-prelogin-recovery/tests/recovery-runtime-integration.test.mjs",
+      "sha256": "70848ae3915d40d4761c7bf53fe8a679d559abd9361a53afebdb987d8eaaa665",
+      "bytes": 15562
+    },
+    {
+      "path": "tools/a224-a119-prelogin-recovery/stage/scripts/local-runtime.mjs",
+      "sha256": "cb06068439016c676a564a026854cd374a2f308ade2149c22ff6695324eda4db",
+      "bytes": 46874
+    },
+    {
+      "path": "tools/a224-a119-prelogin-recovery/stage/scripts/recovery-native-dispatch.mjs",
+      "sha256": "e72ff7249e5eccda5f3220bdcf39a9ac4df6ffdf02c61f7831348cf530d5cb94",
+      "bytes": 2759
+    },
+    {
+      "path": "tools/a224-a119-prelogin-recovery/stage/scripts/recovery-plan.mjs",
+      "sha256": "fcaae3a354c6a4ee4a3be09300775a0e90ae87743f857f9575c67dc5ae73e16f",
+      "bytes": 7927
+    },
+    {
+      "path": "tools/a224-a119-prelogin-recovery/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/runtime-first.stdout.tap",
+      "sha256": "9b8ca0571bb9ebd025871a3ecb591c7afe816e07ffa782523cfea751572d8fff",
+      "bytes": 1483
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/runtime-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/runtime-first.result.json",
+      "sha256": "6c14078dc5bf5bc03e10e56d319f367a5c4eae144b36d3f3cad27802302361ac",
+      "bytes": 1598
+    }
+  ],
+  "coverage": [
+    "actual generic provision refuses retained mode before allocation and persistence",
+    "actual adoption consumes explicit opaque boundary once with original plan reference and same io/signal",
+    "consume, adoption persistence, missing or non-durable publication block arming and create/start",
+    "armed gate permits one exact backend only and refuses PG/Redis/network/volume creation",
+    "cancellation injected at pending receipt, input pins, network identity, pre-create daemon, created receipt and pre-start daemon blocks subsequent mutation",
+    "confirmed backend can still stop and remove after cancellation without touching retained substrate"
+  ],
+  "limitations": [
+    "prelogin-recovery capability internals explicitly replaced at module boundary; these tests do not prove real DB admission",
+    "OS/filesystem/resource operations use fake in-memory IO",
+    "actual entry/initializer integration covered separately by root"
+  ],
+  "writtenRepositoryFiles": [
+    "tools/a224-a119-prelogin-recovery/tests/recovery-runtime-integration.test.mjs"
+  ],
+  "productionFilesModified": false,
+  "oldSuitesRun": false,
+  "actualResourcesAccessed": false,
+  "privateFilesRead": false,
+  "status": "COMPLETE_STOPPED_WRITING"
+}

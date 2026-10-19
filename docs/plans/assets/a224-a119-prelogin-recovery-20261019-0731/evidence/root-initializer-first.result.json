@@ -1,0 +1,12 @@
+{
+  "gate": "recovery-initializer-public-plan-and-artifacts",
+  "newDistinctContracts": 2,
+  "exitCode": 0,
+  "elapsedSeconds": 0.22488895896822214,
+  "testSha256": "6e0fe60a9a5fda0ea179ef5686e3bfe9f0c8ac59f28d1ff82e4ed78fe96a6648",
+  "realResourceCommands": 0,
+  "privateReads": 0,
+  "immutablePublicInputRead": true,
+  "fsIoSynthetic": true,
+  "preparedCapabilityBoundaryStub": true
+}

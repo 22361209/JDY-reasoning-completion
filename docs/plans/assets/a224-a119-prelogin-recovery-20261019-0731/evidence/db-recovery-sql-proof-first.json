@@ -1,0 +1,26 @@
+{
+  "accepted": true,
+  "sqlSha256": "7e1db68653f66f6f9d7b08d2aafe5825aa7e440d844def6891e1efb44e3760ac",
+  "parserVersion": 160001,
+  "statements": 6,
+  "readonly": true,
+  "functions": [
+    "count",
+    "current_database",
+    "current_setting",
+    "jsonb_agg",
+    "jsonb_array_elements",
+    "jsonb_build_array",
+    "jsonb_build_object",
+    "md5",
+    "pg_catalog.pg_backend_pid",
+    "pg_catalog.pg_get_constraintdef",
+    "pg_catalog.pg_get_expr",
+    "sum",
+    "to_jsonb"
+  ],
+  "actualSqlExecutions": 0,
+  "originalValidatorUnchanged": true,
+  "seedPredicateChangesOnlyOriginalThreeForManagedTables": true,
+  "privateSnapshotNeverPublished": true
+}

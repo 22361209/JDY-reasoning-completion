@@ -1,0 +1,113 @@
+{
+  "schema": "A224_REAL_ACCEPTANCE_FAILURE_CHECKPOINT_V1",
+  "task": "A119_PRELOGIN_RECOVERY",
+  "ordinal": 105,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "baseCommit": "b5e3c84fcc555f816c6baa1eb68570a32e6cb66a",
+  "completedAt": "2026-10-18T23:58:45.893367+00:00",
+  "status": "FAILED_LATE_READ_TIMEOUT_RETAINED_RECOVERY_SUBSTRATE",
+  "checkpointAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "actualBusinessRuns": 1,
+  "actualElapsedSeconds": 91.04176791617647,
+  "actualAgentLogins": 1,
+  "actualAgentNormalLogouts": 1,
+  "snapshotPsqlCalls": 4,
+  "completeOwnedAccountSnapshots": 2,
+  "publicBusinessScreenshots": 0,
+  "faultCaseExecuted": false,
+  "fullRuns": 0,
+  "newDistinctOfflineContracts": 19,
+  "affectedContractRechecks": 9,
+  "initialFailedGateRecordsPreserved": true,
+  "newResourcesCreated": {
+    "pgContainers": 0,
+    "redisContainers": 0,
+    "volumes": 0,
+    "networks": 0,
+    "businessBackend": 1
+  },
+  "existingActorsReused": 2,
+  "actorBootstrapPerformed": false,
+  "passwordResetPerformed": false,
+  "recoveryAdmissionAccepted": true,
+  "recoveryAdmissionState": "OWNED_PRELOGIN_RECOVERY_READY",
+  "prepareConsumeSqlProbeCount": 6,
+  "privateSeedPasswordVerificationsPerRound": 3,
+  "privateActorPasswordVerificationsPerRound": 2,
+  "bridgePositiveAuthentications": 2,
+  "bridgeNegativeAuthentications": 2,
+  "businessBackendClosed": true,
+  "proxyClosed": true,
+  "normalCaseClientClosureObserved": true,
+  "aggregateClientClosureAccepted": false,
+  "cleanupAttempted": false,
+  "remainingTargetResources": {
+    "containers": 2,
+    "volumes": 2,
+    "networks": 1
+  },
+  "globalInventory": {
+    "containers": 14,
+    "volumes": 17,
+    "networks": 9
+  },
+  "priorResourcesPreserved": true,
+  "privateFilesRemoved": false,
+  "priorUnknownCleared": false,
+  "sharedOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": true,
+    "receiptUnknown": false,
+    "retainRequired": true
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/SOURCE-FREEZE.json",
+    "sha256": "dbecf49b8cdc8f2b2112684e88a644580ca74caf84c656d0025d76c9789a20d3",
+    "bytes": 575250
+  },
+  "actualResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/result.json",
+    "sha256": "0b36e223c4dccb00cc50633947ec90ef3d17bcae5947836ff12790e0fb7735c6",
+    "bytes": 5370
+  },
+  "execution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/actual-execution.json",
+    "sha256": "007c81c73adde732604e3b9d39d00befb51780ff2835a2684aab90c83de3cc44",
+    "bytes": 2386
+  },
+  "protection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/postflight-protection.json",
+    "sha256": "1f69c95c51bc63877af712fe6e502db24a80ba2b6323c7b5ddb20908712da77e",
+    "bytes": 6067
+  },
+  "independentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/ACTUAL-REVIEW.json",
+    "sha256": "f48a329810b67fc3f950cb6ef625b777d7a601c5d0777d4443df17263e6566aa",
+    "bytes": 17271
+  },
+  "recoveryAdmission": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/prelogin-recovery-consumed.json",
+    "sha256": "e5d4d53a52e46dc0e2e63759abdce557ad7607a63e88ef85e28b422f65f81deb",
+    "bytes": 4287
+  },
+  "backendStarted": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/recovery-backend-started.json",
+    "sha256": "b6bb27cd382eb420b31630b544374240b3d37177ab229107a0919ad67bc9c9da",
+    "bytes": 613
+  },
+  "limitations": [
+    "Normal browser login, five original business HTTP operations and normal logout succeeded; late-read assertion timed out and fault case did not execute.",
+    "Four snapshot psql calls represent two complete snapshots, not the required four snapshots/eight calls. No business screenshots were promoted to public acceptance evidence.",
+    "Per-case client/fence closure is proven, but aggregate closure remains clientUnknown/retainRequired; cleanup ERR_ASSERTION and A119_OUTCOME_RETAIN remain unresolved.",
+    "No native substrate cleanup was attempted; target PG/Redis/volumes/network and all private evidence remain. The current business data state is not the earlier pre-login baseline.",
+    "The consumed claim cannot be rerun. Diagnose the precise late-read wait and cleanup contract, then prove current state before choosing recovery or a separately owned fresh run."
+  ]
+}

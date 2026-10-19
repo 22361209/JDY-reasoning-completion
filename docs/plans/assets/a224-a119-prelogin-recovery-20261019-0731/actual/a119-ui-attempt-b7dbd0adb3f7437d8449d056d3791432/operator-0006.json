@@ -1,0 +1,18 @@
+{
+  "kind": "A119_CLIENT",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "caseLabel": "normal",
+  "phase": "LOGIN",
+  "success": true,
+  "errorCount": 0,
+  "contextTrack": "context-1",
+  "status": 200,
+  "bodyFinished": true,
+  "username": "r_a119_normal_f1454aea9d484aeea2479ac98adc1052",
+  "roleCode": "ADMIN",
+  "accountSetId": "00000000-0000-0000-0000-000000000001",
+  "accountSetCode": "BLD-TEST",
+  "actorUserId": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+  "actorUserIdSource": "OWNER_SQL_PIN",
+  "userIdVerifiedBySession": false
+}

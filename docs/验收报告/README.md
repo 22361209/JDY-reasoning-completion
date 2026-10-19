@@ -1,6 +1,6 @@
 ---
-reportCount: 331
-reportFileListSha256: 68139c68f28be5ea05c3a6c7e91c0c278fb96b3e89649ece56fdbdb73f5ce147
+reportCount: 332
+reportFileListSha256: 519c43589794793014d072c6683538573ff9dd623bf30bfd7e904d87b8050e37
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 68139c68f28be5ea05c3a6c7e91c0c278fb96b3e89649ece56fdbdb73f
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A119原环境恢复与延迟读取失败检查点](验收报告-A224-A119原环境恢复与延迟读取失败检查点-20261019.md)：双轮恢复准入和正常登录/注销已实测，延迟读取未通过，环境保留。
 
 - [A224 A119新隔离环境与销售夹具失败检查点](验收报告-A224-A119新隔离环境与销售夹具失败检查点-20261019.md)：基线与归属已实测，业务停在继承端口契约，环境保留。
 

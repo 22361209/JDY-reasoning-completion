@@ -1,0 +1,170 @@
+TAP version 13
+# (node:40883) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real recovery proposal/admission/binder feeds real helper: new attempt directories and old exact credentials submit once normal then fault
+not ok 1 - real recovery proposal/admission/binder feeds real helper: new attempt directories and old exact credentials submit once normal then fault
+  ---
+  duration_ms: 3.728125
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Values have same structure but are not reference-equal:
+    
+    {
+      backend: 18277,
+      frontend: 15277,
+      pg: 54277,
+      redis: 63277
+    }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    pg: 54277
+    redis: 63277
+    backend: 18277
+    frontend: 15277
+  actual:
+    pg: 54277
+    redis: 63277
+    backend: 18277
+    frontend: 15277
+  operator: 'deepStrictEqual'
+  stack: |-
+    assertRecoveryPlan (recovery-plan.mjs:26:143)
+    Module.bindRecoveryPublicPlan (recovery-plan.mjs:32:2)
+    fixture (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:33:31)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:69:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: old or mixed ports/origins, wrong source/attempt/owner/path/actors reject before private or owner operations
+not ok 2 - old or mixed ports/origins, wrong source/attempt/owner/path/actors reject before private or owner operations
+  ---
+  duration_ms: 1.886166
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Values have same structure but are not reference-equal:
+    
+    {
+      backend: 18277,
+      frontend: 15277,
+      pg: 54277,
+      redis: 63277
+    }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    pg: 54277
+    redis: 63277
+    backend: 18277
+    frontend: 15277
+  actual:
+    pg: 54277
+    redis: 63277
+    backend: 18277
+    frontend: 15277
+  operator: 'deepStrictEqual'
+  stack: |-
+    assertRecoveryPlan (recovery-plan.mjs:26:143)
+    Module.bindRecoveryPublicPlan (recovery-plan.mjs:32:2)
+    fixture (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:33:31)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:77:40)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: old page origin and attempt drift after hook construction are refused before any credential read
+not ok 3 - old page origin and attempt drift after hook construction are refused before any credential read
+  ---
+  duration_ms: 1.291542
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:80:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Values have same structure but are not reference-equal:
+    
+    {
+      backend: 18277,
+      frontend: 15277,
+      pg: 54277,
+      redis: 63277
+    }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    pg: 54277
+    redis: 63277
+    backend: 18277
+    frontend: 15277
+  actual:
+    pg: 54277
+    redis: 63277
+    backend: 18277
+    frontend: 15277
+  operator: 'deepStrictEqual'
+  stack: |-
+    assertRecoveryPlan (recovery-plan.mjs:26:143)
+    Module.bindRecoveryPublicPlan (recovery-plan.mjs:32:2)
+    fixture (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:33:31)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:81:12)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: new work directory and retained credential parents keep private identity guards and post-read drift refusal
+not ok 4 - new work directory and retained credential parents keep private identity guards and post-read drift refusal
+  ---
+  duration_ms: 1.2035
+  type: 'test'
+  location: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:85:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Values have same structure but are not reference-equal:
+    
+    {
+      backend: 18277,
+      frontend: 15277,
+      pg: 54277,
+      redis: 63277
+    }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    pg: 54277
+    redis: 63277
+    backend: 18277
+    frontend: 15277
+  actual:
+    pg: 54277
+    redis: 63277
+    backend: 18277
+    frontend: 15277
+  operator: 'deepStrictEqual'
+  stack: |-
+    assertRecoveryPlan (recovery-plan.mjs:26:143)
+    Module.bindRecoveryPublicPlan (recovery-plan.mjs:32:2)
+    fixture (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:33:31)
+    async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs:86:81)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: unchanged login safety body differs only in reviewed directory roots and carries attempt in the public binding pin
+ok 5 - unchanged login safety body differs only in reviewed directory roots and carries attempt in the public binding pin
+  ---
+  duration_ms: 0.608583
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60.843959

@@ -1,0 +1,80 @@
+{
+  "kind": "PRELOGIN_RECOVERY_PGPASSFILE_REVIEW_AMENDMENT",
+  "productionAndTestsStopped": true,
+  "reason": "Known libpq nonregular passfile warning can reject otherwise successful readonly probes under strict stderr rules.",
+  "oldProductionSha256": "1e08e372cf7006f321d7264e9af4a363c90fe7a8c73573cbde89a835195d8ae7",
+  "newProductionSha256": "c39c7406bae757dcc037386353146fd58b2476315a118e67d33f9ea6f453e016",
+  "newTestSha256": "72d27ef16c8fddfb746d7a1813f59c42bf70c0ff06504f4549ace232dd67b0c8",
+  "productionDifferenceExactlyTwoFixedLiteralReplacements": true,
+  "fixedPassfile": "/dev/null/a224-no-password-file",
+  "sqlProbeUsesPgpPassword": false,
+  "authenticationUsesExplicitPgpPassword": true,
+  "negativePasswordStillRandomAndMustExplicitlyReject": true,
+  "stderrStillStrict": true,
+  "warningRejectionTested": true,
+  "formerD1ActualRawStderrRead": false,
+  "formerD1WarningCauseClaimedConfirmed": false,
+  "priorR2ActualAccepted": true,
+  "sourceReferences": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-oid-contract/catalog-diagnostic-r2/catalog-diagnostic-runner.mjs",
+      "sha256": "e2de359fe70f9c9624448e080c825fc97f6742e84fe39d6c571a6567c241da29"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/native-source-readiness.json",
+      "sha256": "1d3a6123c97336e2c88f4e5acdd8bdda614cded99fe357d16965d0d2b0336a5e"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/native-r2-delivery.json",
+      "sha256": "1325e3f106a06fc21563bc57aed3b3d300ea23d6bc4de6d2f4920aecb1eb2b3c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/catalog-diagnostic-execution.json",
+      "sha256": "138913e8e607620b8bd07c8ab5d2b2304e3fedf73c65fdb0787695b0b923b7d5"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-oid-contract-20261019-0535/diagnostic-r2/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+      "sha256": "dd0206f0e07d7108404702bd01e99951b0b453f098bd46449029e0d3220ee172"
+    }
+  ],
+  "officialSourceEvidence": {
+    "tag": "REL_16_1",
+    "url": "https://raw.githubusercontent.com/postgres/postgres/REL_16_1/src/interfaces/libpq/fe-connect.c",
+    "downloadSha256": "00ffbe55a0efa8d94987b18474453a56ff7b8b649b3ef1a24b4c9f932c7f1383",
+    "evidenceFromPinnedReadiness": true,
+    "lines": [
+      1252,
+      7540,
+      7547,
+      7568
+    ],
+    "interpretation": "Explicit nonempty path skips default password file; stat failure returns without warning or fopen. A child path under /dev/null has a non-directory parent."
+  },
+  "gate": {
+    "command": [
+      "node",
+      "--experimental-vm-modules",
+      "--test",
+      "--test-name-pattern=real builder -> prepare",
+      "tools/a224-a119-prelogin-recovery/tests/prelogin-recovery.test.mjs"
+    ],
+    "exitCode": 0,
+    "durationSeconds": 0.7965519428253174,
+    "reason": "Use previously actual-accepted nonexistent passfile path for SQL and explicit-PGPASSWORD authentication; preserve strict stderr rejection",
+    "parserRepeated": false,
+    "actualResourceCommands": 0,
+    "actualPrivateReads": 0,
+    "actualSqlExecutions": 0
+  },
+  "sqlAndContractUnchanged": true,
+  "contractSha256": "1d5910f205fbd7212086b2922b41ef715fa306fbcc8ce0276591b4e8bdaf67ab",
+  "sqlSha256": "7e1db68653f66f6f9d7b08d2aafe5825aa7e440d844def6891e1efb44e3760ac",
+  "parserRepeated": false,
+  "actualPrivateReads": 0,
+  "actualResourceCommands": 0,
+  "actualSqlExecutions": 0,
+  "previousDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-delivery-before-passfile.json",
+    "sha256": "3e2c70420ec0b98bf6ff50987bde597024bacf9c75ff1a72cced2496814a6af4"
+  }
+}

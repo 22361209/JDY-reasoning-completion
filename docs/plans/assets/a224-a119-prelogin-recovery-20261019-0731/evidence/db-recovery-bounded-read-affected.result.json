@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-a119-prelogin-recovery/tests/prelogin-recovery.test.mjs"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 2.528917074203491,
+  "reason": "Fixed max+1 private read, O_NONBLOCK, growth rejection and buffer clearing; all three helper contracts directly affected",
+  "parserRepeated": false,
+  "pureContractRepeated": false,
+  "actualResourceCommands": 0,
+  "actualPrivateReads": 0,
+  "actualSqlExecutions": 0
+}

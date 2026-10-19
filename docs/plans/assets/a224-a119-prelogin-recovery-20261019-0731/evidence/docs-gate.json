@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "scripts/docs-governance-check.mjs"
+  ],
+  "exitCode": 0,
+  "runs": 1,
+  "output": {
+    "ok": true,
+    "currentDocCount": 136,
+    "taskState": "idle",
+    "reportCount": 332,
+    "reportFileListSha256": "519c43589794793014d072c6683538573ff9dd623bf30bfd7e904d87b8050e37"
+  }
+}

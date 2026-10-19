@@ -1,0 +1,398 @@
+{
+  "contractVersion": 1,
+  "reviewKind": "INDEPENDENT_ACTUAL_FAILURE_CHECKPOINT",
+  "reviewedAt": "2026-10-18T23:58:33.841430+00:00",
+  "task": "A119_PRELOGIN_RECOVERY",
+  "ordinal": 105,
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "decision": "FAILURE_CHECKPOINT_ACCEPTED",
+  "checkpointAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "openP1": 0,
+  "openP2": 1,
+  "execution": {
+    "startedAt": "2026-10-18T23:54:54.681417+00:00",
+    "finishedAt": "2026-10-18T23:56:25.723743+00:00",
+    "elapsedSeconds": 91.04176791617647,
+    "exitCode": 1,
+    "actualRuns": 1,
+    "fullRuns": 0,
+    "automaticRetry": false,
+    "childWaitCompleted": true,
+    "cancelled": false
+  },
+  "verifiedProgress": {
+    "admission": "PREPARE and CONSUME public receipts report the exact reused resources and two actors, 129 migrations, 105 tables, four functions, 21 seed-table mismatch counts zero, 83 empty business tables, three seed plus two actor credentials verified, Redis empty, and private prepare/consume CAS verified before business. This does not describe post-business database contents.",
+    "admissionSqlProbeCount": 6,
+    "positiveAuthentications": 2,
+    "negativeAuthentications": 2,
+    "actorBootstrapPerformed": false,
+    "passwordResetPerformed": false,
+    "baseResourcesCreated": 0,
+    "backend": {
+      "newBackendCount": 1,
+      "id": "2e0f584fc94df3b9d790e33d972f6fa760ca1e97f95a5329f21036ab1ab2ae8f",
+      "sourceJarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+      "closed": true,
+      "absentFromPostflightInventory": true,
+      "proxyClosed": true
+    },
+    "normalOperator": {
+      "loginCount": 1,
+      "loginStatus": 200,
+      "loginBodyFinished": true,
+      "role": "ADMIN",
+      "accountSetCode": "BLD-TEST",
+      "actorUserIdSource": "OWNER_SQL_PIN",
+      "userIdVerifiedBySession": false,
+      "normalLogoutCount": 1,
+      "logoutStatus": 200,
+      "logoutBodyFinished": true,
+      "anonymousSessionStatus": 200,
+      "authenticatedAfterLogout": false,
+      "contextClosed": true,
+      "fiveDomPhasesReady": true
+    },
+    "normalHttp": {
+      "attempts": 5,
+      "completed": 5,
+      "statuses": {
+        "CREATE_MASTER_DATA": 201,
+        "AUDIT_MASTER_DATA": 200,
+        "CREATE_OLD_ORDER": 201,
+        "CREATE_ACCOUNT_SET": 200,
+        "SWITCH_ACCOUNT_SET": 200
+      },
+      "allBodiesFinished": true,
+      "pending": 0,
+      "unknown": false
+    },
+    "oldOrderPublicReceipt": {
+      "kind": "A119_OWNED_OLD_ORDER",
+      "billNo": "XSDD000001",
+      "id": "345d3944-6e39-46d2-b8b1-2bba26edb0bb",
+      "actorId": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+      "accountSetId": "00000000-0000-0000-0000-000000000001",
+      "accountSetCode": "BLD-TEST",
+      "schema": "public",
+      "createStatus": 201,
+      "readStatus": 200,
+      "bodyFinished": true,
+      "fullRowsSha256": "6c2a6b2ff41f46dba584d93fab61df88390ef65f14d9c29ccc46907ec50d66d1",
+      "createdByThisRun": true
+    },
+    "createdAccountId": "784e68c5-bcf6-4538-a25c-c3efa4aaa32f",
+    "normalSnapshotSqlCalls": 4,
+    "normalCompleteSnapshotCapturesInferredFromFrozenFlow": 2,
+    "requiredTotalSnapshotSqlCalls": 8,
+    "faultCaseExecuted": false,
+    "publishedScreenshotCount": 0
+  },
+  "failure": {
+    "code": "A119_LATE_READ_TIMEOUT",
+    "bodyOk": false,
+    "normalCaseOk": false,
+    "normalCleanupErrors": [
+      "ERR_ASSERTION",
+      "A119_OUTCOME_RETAIN"
+    ],
+    "aggregateCloseoutErrors": [
+      {
+        "phase": "clients",
+        "code": "ERR_ASSERTION"
+      }
+    ],
+    "preciseTimedOutAwaitAndCleanupAssertionNotPubliclyLocated": true
+  },
+  "originalAcceptanceStandard": {
+    "leafSha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+    "requirements": "Both normal and controlled-fault cases must succeed; four complete independent snapshots require eight psql calls; original coverage, mandatory late old-order read with target-empty/old-bills-absent oracle, two published screenshots, and guarded fixture/native cleanup remain required.",
+    "notProven": "A119_LATE_READ_TIMEOUT prevents normal-case success; fault was not reached. Five completed HTTP operations and four psql calls cannot establish original UI acceptance, leakage prevention, frontend consumption, or completed fixture cleanup.",
+    "sourceLocations": [
+      "stage/project/scripts/a119-account-set-switch-ui-regression.mjs:243-315",
+      "stage/project/scripts/a119-account-set-switch-ui-regression.mjs:319-333",
+      "stage/project/scripts/helpers/a119-owned-account-snapshot.mjs:130-148",
+      "stage/project/scripts/helpers/a119-late-read.mjs:10-18"
+    ]
+  },
+  "cleanupAndProtection": {
+    "normalClientsClosed": true,
+    "normalRequestFence": {
+      "actorUserId": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+      "generation": 0,
+      "state": "CLOSED",
+      "activeCount": 0,
+      "bodyFinished": true
+    },
+    "aggregateClientsClosed": false,
+    "finalSharedOutcome": {
+      "sqlUnknown": false,
+      "sqlPending": false,
+      "httpUnknown": false,
+      "httpPending": 0,
+      "clientUnknown": true,
+      "receiptUnknown": false,
+      "retainRequired": true
+    },
+    "nativeCleanupAttempted": false,
+    "nativeCleanupCompleted": false,
+    "targetState": "ALL_RETAINED",
+    "targetPresent": {
+      "containers": [
+        "0b6ad96bef9605ae8df590a0c442ba7c5a2d815ec0a638d149acb332157c9810 a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-redis running",
+        "de95a662ad2d107f6a2ed36c59fdc559dca6fb3fdc2a37d1dd818b10dc5adb87 a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-pg running"
+      ],
+      "volumes": [
+        "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-pg",
+        "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-redis"
+      ],
+      "networks": [
+        "cb2003a984cb153b8c764f47c7751a2642605ea9ad86096cc4524dcf4576ddd7 a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-network"
+      ]
+    },
+    "inventoryCounts": {
+      "containers": 14,
+      "volumes": 17,
+      "networks": 9
+    },
+    "nonTargetBaselinePreserved": {
+      "containers": 12,
+      "volumes": 15,
+      "networks": 8
+    },
+    "sourceFilesVerifiedByPostflight": 6343,
+    "declaredPinsVerifiedByPostflight": 1270,
+    "originalHeadAndStatusPreserved": true,
+    "retainedStartsPreserved": true,
+    "targetPgRedisListening": true,
+    "backendFrontendPortsFree": true,
+    "newRunDirectoryRetained": true,
+    "newClaimConsumedAndRetained": true,
+    "privateArtifactsRetained": true,
+    "allPrivateSecretsErased": false,
+    "limitation": "Postflight proves inventory/listener/source protection, not database rollback or fixture deletion. Product, order, account/schema and actor cleanup are not accepted. Normal per-case client closure does not clear aggregate clientUnknown/retainRequired or historical unknown."
+  },
+  "findings": [
+    {
+      "id": "A119_PRELOGIN_ACTUAL_LATE_READ_INCOMPLETE",
+      "severity": "P2",
+      "status": "OPEN",
+      "evidence": "Normal case failed A119_LATE_READ_TIMEOUT after the five authorized HTTP operations; cleanup separately reports ERR_ASSERTION and A119_OUTCOME_RETAIN. Fault case, mandatory late-read oracle and final cleanup did not complete.",
+      "nextBoundary": "Preserve this attempt and all raw receipts. Locate the precise late-read and cleanup failure with bounded public diagnostics/source review in a separate package; do not relax assertions, reuse this consumed claim, clear old unknown, or infer deletion authority from this review."
+    }
+  ],
+  "limits": [
+    "Independent review read only public JSON receipts and directly relevant frozen source, and hashed public evidence/source. No test, resource, API, SQL, authentication or cleanup command was executed.",
+    "No private runDir snapshots, recovery/ownership records, configuration, credentials, raw logs or .private-actual-stdio content was read. Receipt paths into that directory are references only.",
+    "UUID identity is bound by the published ownership SQL pin; session receipt explicitly says userIdVerifiedBySession=false. Private full-row and credential evidence were not independently exposed or re-read.",
+    "snapshotPsqlCalls=4 counts SQL calls, not four complete snapshots. No published screenshots does not prove no private screenshot was created.",
+    "Existing CODE-REVIEW approval remains an execution-before-review result, not a business pass. Previous failed attempts and their sticky unknown remain unchanged.",
+    "This review rechecked the source/execution pins below and public result consistency; it relies on the earlier independent 1270-file closure verification plus current postflight for the full closure, without repeating that entire scan."
+  ],
+  "sourceBinding": {
+    "sourceFreeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/SOURCE-FREEZE.json",
+      "sha256": "dbecf49b8cdc8f2b2112684e88a644580ca74caf84c656d0025d76c9789a20d3",
+      "bytes": 575250
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/PROPOSAL.json",
+      "sha256": "ecf4bb53af10d6ce37686fff5602ed4e3b049fb26b78b6c254ef1424cf26dd56",
+      "bytes": 2986
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/APPROVAL.json",
+      "sha256": "298426b87c19d06d2c65c6bdd68830104e2a2f442ff46742a6bace6fbc228975",
+      "bytes": 3806
+    },
+    "codeReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/CODE-REVIEW.json",
+      "sha256": "4b69260ae99f7cba39481e31675695dd0f53aa1ae79b47c9f0d08a18153215ad",
+      "bytes": 6657
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/execute-once.py",
+      "sha256": "feff60f5a38472dea3e0b0895b00097a97ffaaf37bffa1aa035c24bd5a4ec9ea",
+      "bytes": 6762
+    }
+  },
+  "directSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/RUNTIME-PINS.json",
+      "sha256": "31f345ca1f3bf089102ba3e88633027d0d1ecb18cb91250038662d50247e73a8",
+      "bytes": 17173
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/prelogin-recovery.mjs",
+      "sha256": "c39c7406bae757dcc037386353146fd58b2476315a118e67d33f9ea6f453e016",
+      "bytes": 28027
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/actual-execution.json",
+      "sha256": "007c81c73adde732604e3b9d39d00befb51780ff2835a2684aab90c83de3cc44",
+      "bytes": 2386
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/postflight-protection.json",
+      "sha256": "1f69c95c51bc63877af712fe6e502db24a80ba2b6323c7b5ddb20908712da77e",
+      "bytes": 6067
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/result.json",
+      "sha256": "0b36e223c4dccb00cc50633947ec90ef3d17bcae5947836ff12790e0fb7735c6",
+      "bytes": 5370
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/business-result.json",
+      "sha256": "5b729c2b735d556d49674026ba841ec4a8624089061402af576779dd566d68a7",
+      "bytes": 1971
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/closeout.json",
+      "sha256": "c5dfbe50f0cc035081c0d6c2925d8df8beb907620403b932d2f6cf0e26e76311",
+      "bytes": 560
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/prelogin-recovery-ready.json",
+      "sha256": "be303ee49bde3dc112e47e6054956693f4a8a9b48fc140fac2ceec63ed67b27f",
+      "bytes": 4223
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/prelogin-recovery-consumed.json",
+      "sha256": "e5d4d53a52e46dc0e2e63759abdce557ad7607a63e88ef85e28b422f65f81deb",
+      "bytes": 4287
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/actual/a119-ui-attempt-b7dbd0adb3f7437d8449d056d3791432/recovery-backend-started.json",
+      "sha256": "b6bb27cd382eb420b31630b544374240b3d37177ab229107a0919ad67bc9c9da",
+      "bytes": 613
+    }
+  ],
+  "operatorEvidencePins": [
+    {
+      "file": "operator-0001.json",
+      "sha256": "801488c76739224d3535831967405f9432afedbb670102f6eabaaa629e44e48e",
+      "bytes": 372
+    },
+    {
+      "file": "operator-0002.json",
+      "sha256": "75fb57c37096364ea2981fd7d38720834df1ee1e6cb4784094017765030c876e",
+      "bytes": 372
+    },
+    {
+      "file": "operator-0003.json",
+      "sha256": "09f57855eb85b07f985d6068c40fdf8058ccf762f847acfe6b4804bc2896a598",
+      "bytes": 379
+    },
+    {
+      "file": "operator-0004.json",
+      "sha256": "c6baab80d41b47704e7d5f616ac7795a149f9a7a258bf263b25271e0f7b72f80",
+      "bytes": 378
+    },
+    {
+      "file": "operator-0005.json",
+      "sha256": "cd55b79e714e15798c2e1fcb06561c759e231471d26ec6f9629d5383bc214697",
+      "bytes": 372
+    },
+    {
+      "file": "operator-0006.json",
+      "sha256": "42e93e8a3a00feae20ed4f298ca3cc6868f53245af96a16997938fb6d054beda",
+      "bytes": 540
+    },
+    {
+      "file": "operator-0007.json",
+      "sha256": "4af2e24bdf0c9342fe3f83caadf5bf09e92a530b5823d4b7a0d522fb0d61f324",
+      "bytes": 200
+    },
+    {
+      "file": "operator-0008.json",
+      "sha256": "79e565c8b9364843225d9946cb1f9dc0e26d8d41cf46855730858f9eaf4b00f4",
+      "bytes": 199
+    },
+    {
+      "file": "operator-0009.json",
+      "sha256": "69d5b572e8d81b559270c0f87508555500dffe37de5cc0f43dbeecf6e7c69df6",
+      "bytes": 199
+    },
+    {
+      "file": "operator-0010.json",
+      "sha256": "2f7ab7230e8edafa19d8e357c8060076ff62ae0eed09b67f735f567de322e20f",
+      "bytes": 198
+    },
+    {
+      "file": "operator-0011.json",
+      "sha256": "c339f527e6c3f2aa17bbf7f7020525ebbb73037e5e6ead9353523fffe98d3329",
+      "bytes": 198
+    },
+    {
+      "file": "operator-0012.json",
+      "sha256": "83f73ead54a398baa8bf4dcedc91888f87aaeeaf6559170b6630a0c649721c1d",
+      "bytes": 197
+    },
+    {
+      "file": "operator-0013.json",
+      "sha256": "217d996c021a9b98a6b0dbebdae68e4f3ad76927b2aa55e1b8327aea2c19a00f",
+      "bytes": 200
+    },
+    {
+      "file": "operator-0014.json",
+      "sha256": "653938b0fe3c70ee1298cc2b58297b1ba99632028fbd26b3a22fc553ada546e3",
+      "bytes": 199
+    },
+    {
+      "file": "operator-0015.json",
+      "sha256": "cf41f00ffa1185541b302f9bdb13f617fd6b9357f6966d1f6ad43384cdd690cf",
+      "bytes": 200
+    },
+    {
+      "file": "operator-0016.json",
+      "sha256": "d99a1a8511bfacad1cafdd0bd408ca1b8616ae8fb199790ff300c0ff914dc7d0",
+      "bytes": 199
+    },
+    {
+      "file": "operator-0017.json",
+      "sha256": "dbc6f2f4564314fcd603911affdab479ad8fa3c2979d098ad45f75df29c56a4b",
+      "bytes": 344
+    },
+    {
+      "file": "operator-0018.json",
+      "sha256": "7ab2e9d7e2d38e2fcf5d2e2cc405c554be87639695cb421ec14db59ba1cdd952",
+      "bytes": 158
+    },
+    {
+      "file": "operator-0019.json",
+      "sha256": "7ab2e9d7e2d38e2fcf5d2e2cc405c554be87639695cb421ec14db59ba1cdd952",
+      "bytes": 158
+    },
+    {
+      "file": "operator-0020.json",
+      "sha256": "a781a9845c899d510f65d3fe6e1a535c4f842f50e142dd7d69ac07d38e5665d3",
+      "bytes": 165
+    }
+  ]
+}

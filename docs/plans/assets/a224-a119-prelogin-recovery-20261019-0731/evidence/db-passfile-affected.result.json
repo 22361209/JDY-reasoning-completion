@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-name-pattern=real builder -> prepare",
+    "tools/a224-a119-prelogin-recovery/tests/prelogin-recovery.test.mjs"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 0.7965519428253174,
+  "reason": "Use previously actual-accepted nonexistent passfile path for SQL and explicit-PGPASSWORD authentication; preserve strict stderr rejection",
+  "parserRepeated": false,
+  "actualResourceCommands": 0,
+  "actualPrivateReads": 0,
+  "actualSqlExecutions": 0
+}

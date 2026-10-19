@@ -1,0 +1,60 @@
+{
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "ok": false,
+  "startedAt": "2026-10-18T23:55:21.783Z",
+  "snapshotPsqlCalls": 4,
+  "cases": [
+    {
+      "label": "normal",
+      "plan": {
+        "code": "A119-F1454AEA9D484AEE-NORMAL",
+        "schemaName": "tenant_a119_f1454aea9d484aee_normal",
+        "name": "A119 隔离切换 f1454aea9d484aee_normal",
+        "environment": "A119 owned f1454aea9d484aee_normal"
+      },
+      "ok": false,
+      "cleanup": {
+        "manualClients": {
+          "clientsClosed": true,
+          "directClosed": true,
+          "runtimeClosed": true,
+          "errors": []
+        },
+        "clientsClosed": true,
+        "requestFence": {
+          "actorUserId": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+          "generation": 0,
+          "state": "CLOSED",
+          "activeCount": 0,
+          "bodyFinished": true
+        },
+        "requestsDrained": true,
+        "recoveryPath": "verification/a119-f1454aea9d484aee_normal-before-cleanup.json",
+        "ownershipVerified": true,
+        "errors": [
+          "ERR_ASSERTION",
+          "A119_OUTCOME_RETAIN"
+        ]
+      },
+      "ownershipPath": "verification/a119-f1454aea9d484aee_normal-ownership.json",
+      "oldOrder": {
+        "kind": "A119_OWNED_OLD_ORDER",
+        "billNo": "XSDD000001",
+        "id": "345d3944-6e39-46d2-b8b1-2bba26edb0bb",
+        "actorId": "0f71c70d-ed18-4c16-a267-6b17feecdf30",
+        "accountSetId": "00000000-0000-0000-0000-000000000001",
+        "accountSetCode": "BLD-TEST",
+        "schema": "public",
+        "createStatus": 201,
+        "readStatus": 200,
+        "bodyFinished": true,
+        "fullRowsSha256": "6c2a6b2ff41f46dba584d93fab61df88390ef65f14d9c29ccc46907ec50d66d1",
+        "createdByThisRun": true
+      },
+      "createdAccountId": "784e68c5-bcf6-4538-a25c-c3efa4aaa32f",
+      "error": "A119_LATE_READ_TIMEOUT"
+    }
+  ],
+  "error": "A119_LATE_READ_TIMEOUT",
+  "finishedAt": "2026-10-18T23:56:24.623Z"
+}

@@ -1,0 +1,16 @@
+{
+  "firstCachedDiffCheckExitCode": 2,
+  "sourceWhitespaceExceptions": 0,
+  "exactExceptions": [
+    {
+      "path": "docs/plans/assets/a224-a119-prelogin-recovery-20261019-0731/evidence/login-first.stdout.tap",
+      "sha256": "bfd3eda1e3ff6bb93d666bae660066f3e22e5d9b8f3b8f8ac022390180c399f0",
+      "reason": "Preserve original failed TAP output or original unified-diff context bytes; only captured evidence whitespace exempted."
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-prelogin-recovery-20261019-0731/evidence/login-source-diff.patch",
+      "sha256": "e3910dc2e1dccfb9d1a314922dd357cb6cd39bc92f5c1ada52e63076d2faea5c",
+      "reason": "Preserve original failed TAP output or original unified-diff context bytes; only captured evidence whitespace exempted."
+    }
+  ]
+}

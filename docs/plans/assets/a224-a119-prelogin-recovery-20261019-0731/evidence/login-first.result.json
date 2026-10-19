@@ -1,0 +1,44 @@
+{
+  "startedAt": "2026-10-18T23:36:26.137786+00:00",
+  "elapsedSeconds": 0.11617425014264882,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--test",
+    "--test-reporter=tap",
+    "tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs"
+  ],
+  "exitCode": 1,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/recovery-plan.mjs",
+      "sha256": "fcaae3a354c6a4ee4a3be09300775a0e90ae87743f857f9575c67dc5ae73e16f",
+      "bytes": 7927
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "cb0b09e555fd5a5b2813e938121d3ff58ec5cdb0adf0bd3f03281743281d687e",
+      "bytes": 16895
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs",
+      "sha256": "a65793c0471ff42e072facf41b80d2dbe40b88806e4d2107736f6bd16792b2f9",
+      "bytes": 13139
+    }
+  ],
+  "scope": "Real pure proposal/admission/public binder and helper in same VM; fake private filesystem/native ownership/DOM only",
+  "actualResources": 0,
+  "actualPrivateIo": 0,
+  "actualPasswordSubmissions": 0,
+  "oldSuitesRerun": 0
+}

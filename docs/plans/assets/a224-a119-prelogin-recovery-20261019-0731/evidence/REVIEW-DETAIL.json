@@ -1,0 +1,540 @@
+{
+  "contractVersion": 1,
+  "task": "A119_PRELOGIN_RECOVERY",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "reviewedAt": "2026-10-18T23:53:27.837242+00:00",
+  "decision": "APPROVED",
+  "codeReviewAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "sourceBinding": {
+    "freeze": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/SOURCE-FREEZE.json",
+      "sha256": "dbecf49b8cdc8f2b2112684e88a644580ca74caf84c656d0025d76c9789a20d3",
+      "bytes": 575250
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/RUNTIME-PINS.json",
+      "sha256": "31f345ca1f3bf089102ba3e88633027d0d1ecb18cb91250038662d50247e73a8",
+      "bytes": 17173
+    },
+    "proposal": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/PROPOSAL.json",
+      "sha256": "ecf4bb53af10d6ce37686fff5602ed4e3b049fb26b78b6c254ef1424cf26dd56",
+      "bytes": 2986
+    },
+    "approval": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/APPROVAL.json",
+      "sha256": "298426b87c19d06d2c65c6bdd68830104e2a2f442ff46742a6bace6fbc228975",
+      "bytes": 3806
+    },
+    "launcher": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/execute-once.py",
+      "sha256": "feff60f5a38472dea3e0b0895b00097a97ffaaf37bffa1aa035c24bd5a4ec9ea",
+      "bytes": 6762
+    },
+    "protection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/verify-protection.py",
+      "sha256": "b8b0a3ced7f7988318fdac2d3d528f431f059ec4f2684b67bcdbd08ba6d87c98",
+      "bytes": 6499
+    },
+    "preflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/preflight-protection.json",
+      "sha256": "929cd7386d0d079296fd000029a4f5f0da9cc3599a0fc9361bff63e566f0413e",
+      "bytes": 6064
+    },
+    "inheritance": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/source-inheritance.json",
+      "sha256": "b4d68add963b0e64240b9a3605ee447b1aa80659b80113a0fd6d99f7111cd32b",
+      "bytes": 6481
+    }
+  },
+  "completeBindingAudit": {
+    "errors": [],
+    "fileEntries": 1270,
+    "uniqueFiles": 1270,
+    "own": 40,
+    "external": 1226,
+    "auxiliary": 2,
+    "proposalApproval": 2,
+    "totalBytesHashed": 852129680,
+    "optionalPinFieldsVerified": {
+      "bytes": 384,
+      "realpath": 1270
+    },
+    "aliasCount": 7,
+    "aliases": [
+      {
+        "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Resources",
+        "target": "Versions/Current/Resources",
+        "realpath": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/151.0.7922.34/Resources",
+        "matched": true
+      },
+      {
+        "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Libraries",
+        "target": "Versions/Current/Libraries",
+        "realpath": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/151.0.7922.34/Libraries",
+        "matched": true
+      },
+      {
+        "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Helpers",
+        "target": "Versions/Current/Helpers",
+        "realpath": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/151.0.7922.34/Helpers",
+        "matched": true
+      },
+      {
+        "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Google Chrome for Testing Framework",
+        "target": "Versions/Current/Google Chrome for Testing Framework",
+        "realpath": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/151.0.7922.34/Google Chrome for Testing Framework",
+        "matched": true
+      },
+      {
+        "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/Current",
+        "target": "151.0.7922.34",
+        "realpath": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/151.0.7922.34",
+        "matched": true
+      },
+      {
+        "path": "/opt/homebrew/bin/docker",
+        "target": "../Cellar/docker/29.6.0/bin/docker",
+        "realpath": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+        "matched": true
+      },
+      {
+        "path": "/opt/homebrew/bin/node",
+        "target": "../Cellar/node/26.5.1/bin/node",
+        "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "matched": true
+      }
+    ],
+    "runtimeManifestFiles": 40,
+    "proposalScopeDigest": "cc104441509f9454184fde7f2fe8dee003a7e7e7e9d0e0a5d5992fd5d4d3c8ce",
+    "elapsedSeconds": 0.4144311659038067,
+    "sourceBinding": {
+      "freeze": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/SOURCE-FREEZE.json",
+        "sha256": "dbecf49b8cdc8f2b2112684e88a644580ca74caf84c656d0025d76c9789a20d3",
+        "bytes": 575250
+      },
+      "runtimeManifest": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/RUNTIME-PINS.json",
+        "sha256": "31f345ca1f3bf089102ba3e88633027d0d1ecb18cb91250038662d50247e73a8",
+        "bytes": 17173
+      },
+      "proposal": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/PROPOSAL.json",
+        "sha256": "ecf4bb53af10d6ce37686fff5602ed4e3b049fb26b78b6c254ef1424cf26dd56",
+        "bytes": 2986
+      },
+      "approval": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/APPROVAL.json",
+        "sha256": "298426b87c19d06d2c65c6bdd68830104e2a2f442ff46742a6bace6fbc228975",
+        "bytes": 3806
+      },
+      "launcher": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/execute-once.py",
+        "sha256": "feff60f5a38472dea3e0b0895b00097a97ffaaf37bffa1aa035c24bd5a4ec9ea",
+        "bytes": 6762
+      },
+      "protection": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/verify-protection.py",
+        "sha256": "b8b0a3ced7f7988318fdac2d3d528f431f059ec4f2684b67bcdbd08ba6d87c98",
+        "bytes": 6499
+      },
+      "preflight": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/preflight-protection.json",
+        "sha256": "929cd7386d0d079296fd000029a4f5f0da9cc3599a0fc9361bff63e566f0413e",
+        "bytes": 6064
+      },
+      "inheritance": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/source-inheritance.json",
+        "sha256": "b4d68add963b0e64240b9a3605ee447b1aa80659b80113a0fd6d99f7111cd32b",
+        "bytes": 6481
+      }
+    }
+  },
+  "reviewedProductionPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "bytes": 7145
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/actor-ownership.mjs",
+      "sha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+      "bytes": 10043
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/assembled-entry.mjs",
+      "sha256": "a6f99d646216948953f9d0dfd672b3cf2b07798f76ed27b475c58c553f63d2ff",
+      "bytes": 22142
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/backend-inspect-contract.mjs",
+      "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44",
+      "bytes": 11421
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/backend-inspect-diagnostic.mjs",
+      "sha256": "420d1c061b3b78f44249e2a55f3d7ee4c3377b90ab539a2b3b94030a2a418c50",
+      "bytes": 20497
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/fresh-backend-lifecycle.mjs",
+      "sha256": "eb7bc21db8ec5db138ee8632984ead008ef79e8251340454fee2ada9f1fb665b",
+      "bytes": 6084
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/fresh-baseline.mjs",
+      "sha256": "2912bc710c34efc1894549405e161a5d6ca502a2ae4e65d90ae0dc6167cfea41",
+      "bytes": 15662
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/fresh-native-dispatch.mjs",
+      "sha256": "bdd2c163fd6d12796ed2d9e83f3fb3f3c46adc5afdd88c2ec8050f8e6e009a00",
+      "bytes": 1388
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/future-initializer.mjs",
+      "sha256": "62c31b523a73af752c6695b8a39a059b65b9fb9f3d66c1c234777f4f1f035189",
+      "bytes": 13591
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "cb0b09e555fd5a5b2813e938121d3ff58ec5cdb0adf0bd3f03281743281d687e",
+      "bytes": 16895
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "bytes": 5109
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/local-runtime.mjs",
+      "sha256": "cb06068439016c676a564a026854cd374a2f308ade2149c22ff6695324eda4db",
+      "bytes": 46874
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/prelogin-recovery-contract.mjs",
+      "sha256": "1d5910f205fbd7212086b2922b41ef715fa306fbcc8ce0276591b4e8bdaf67ab",
+      "bytes": 106003
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/prelogin-recovery.mjs",
+      "sha256": "c39c7406bae757dcc037386353146fd58b2476315a118e67d33f9ea6f453e016",
+      "bytes": 28027
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/recovery-native-dispatch.mjs",
+      "sha256": "e72ff7249e5eccda5f3220bdcf39a9ac4df6ffdf02c61f7831348cf530d5cb94",
+      "bytes": 2759
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/recovery-plan.mjs",
+      "sha256": "fcaae3a354c6a4ee4a3be09300775a0e90ae87743f857f9575c67dc5ae73e16f",
+      "bytes": 7927
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/retained-db-contract.mjs",
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+      "bytes": 87939
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/retained-substrate.mjs",
+      "sha256": "a310c8f994153e8a62d0216f61f19f173a733255827ed32925608af88f89fdf2",
+      "bytes": 36046
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/seed-credential-verifier.mjs",
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "bytes": 6342
+    }
+  ],
+  "evidencePins": {
+    "login-delivery.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-delivery.json",
+      "sha256": "f956ff1928d413586da6bdea35a2722204bd7aaaf372a736b8d790b942c862e4",
+      "bytes": 4370
+    },
+    "login-inheritance-proof.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-inheritance-proof.json",
+      "sha256": "b447810e34668f96bf1f42157dfa174c9ab0d541b3b15cdd4b65fe22a44df47a",
+      "bytes": 2561
+    },
+    "login-first.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-first.result.json",
+      "sha256": "8c0a508edb8ce1f1d259ad55d3f03401d389749e3bf2db6a5edd40e6e9171a15",
+      "bytes": 1905
+    },
+    "login-affected-01.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-affected-01.result.json",
+      "sha256": "bae7ad168d037bc5ae043766de2b3ca493eb70fccf9c954128996a26e7ddc069",
+      "bytes": 2093
+    },
+    "runtime-delivery.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/runtime-delivery.json",
+      "sha256": "1e98c9d2f004ad079c26ac106b6d567d90aafb6f5502c0ef16424ed2f1e93bdc",
+      "bytes": 3463
+    },
+    "runtime-first.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/runtime-first.result.json",
+      "sha256": "6c14078dc5bf5bc03e10e56d319f367a5c4eae144b36d3f3cad27802302361ac",
+      "bytes": 1598
+    },
+    "db-delivery.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-delivery.json",
+      "sha256": "662db36798860d90e58e252aed34d77eb3267575b9e136f9fbc3e119c3a2f74d",
+      "bytes": 10789
+    },
+    "db-passfile-amendment.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-passfile-amendment.json",
+      "sha256": "765d3e01c299a52d0267220a022ea34a10e3a2dabe26534e65c125c73b6a258d",
+      "bytes": 3940
+    },
+    "db-passfile-affected.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-passfile-affected.result.json",
+      "sha256": "082247cf26da3066d7726db2ed48b5e7cf491cfa9a08f32e45b1e97574fa302a",
+      "bytes": 530
+    },
+    "db-recovery-first.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-first.result.json",
+      "sha256": "aa589fc9810ea0320e8f62fc59edf16584031735652055e11aceed48654be562",
+      "bytes": 381
+    },
+    "db-recovery-scope-affected.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-scope-affected.result.json",
+      "sha256": "25ea79494e86260b9d98daa2ace4672ecc44f12a9369b0a1eeb5b7c7f882c7ce",
+      "bytes": 513
+    },
+    "db-recovery-bounded-read-affected.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-bounded-read-affected.result.json",
+      "sha256": "e882626bd0f9c40232ef98190bec652625993ba5001add66bdb34ad95040b8b1",
+      "bytes": 494
+    },
+    "db-recovery-sql-proof-first.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-sql-proof-first.json",
+      "sha256": "abad3af01b82472da57d1f47bb259e33a4563f9245e6372c1803862ca07757f2",
+      "bytes": 661
+    },
+    "root-entry-first.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/root-entry-first.result.json",
+      "sha256": "e2b9db183eb292d6b7e346cc1303b3dca78bd395117cbc04c144f3e08edf35d8",
+      "bytes": 337
+    },
+    "root-initializer-first.result.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/root-initializer-first.result.json",
+      "sha256": "cf937d69f380ea394dd41723ac77da19077e15da9bc40593ef567dbb4eeb6ed5",
+      "bytes": 387
+    },
+    "preflight-protection.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/preflight-protection.json",
+      "sha256": "929cd7386d0d079296fd000029a4f5f0da9cc3599a0fc9361bff63e566f0413e",
+      "bytes": 6064
+    },
+    "source-inheritance.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/source-inheritance.json",
+      "sha256": "b4d68add963b0e64240b9a3605ee447b1aa80659b80113a0fd6d99f7111cd32b",
+      "bytes": 6481
+    }
+  },
+  "findings": [],
+  "closedFindings": [
+    {
+      "priority": "P2",
+      "id": "PGPASSFILE_NONREGULAR_WARNING",
+      "location": "stage/scripts/prelogin-recovery.mjs:66-67",
+      "resolution": "Exactly two fixed passfile literals changed to /dev/null/a224-no-password-file. Strict stderr rejection and sticky SQL unknown/pending remain; affected real-builder prepare/consume contract passes. No SQL or parser rerun."
+    }
+  ],
+  "callChainReview": [
+    {
+      "scope": "proposal/admission/public binder",
+      "locations": [
+        "recovery-plan.mjs:13-40",
+        "assembled-entry.mjs:107-118"
+      ],
+      "conclusion": "Exact source run and distinct attempt, four fixed ports and both loopback origins, two published actor UUIDs, retained owner and old credential path; new sourceRoot/work/claim/evidence/control paths. Actual entry and initializer both use the same tested public binder. Proposal scopeDigest and explicit recovery approval match."
+    },
+    {
+      "scope": "prepare/current state",
+      "locations": [
+        "prelogin-recovery.mjs:40-78",
+        "prelogin-recovery-contract.mjs:17-67"
+      ],
+      "conclusion": "Pinned predecessor public receipts and new claim; fixed bounded private files with no-follow/nonblock, descriptor/stat/realpath continuity and cleared buffers; exact daemon/CIDs/images/start/volumes/network/bridge/old-backend and old-process absence. Positive and genuinely negative password authentication, original 129-history/105-table/4-function/21-seed/7-sequence contract plus exact two prelogin actors, no extra users/grants/roles, zero 83-business rows and all Redis databases empty. Original seed verifier and validator bytes unchanged; three original and two actor PBKDF2 checks are private."
+    },
+    {
+      "scope": "capability and initialization",
+      "locations": [
+        "prelogin-recovery.mjs:73-79",
+        "future-initializer.mjs:47-62",
+        "local-runtime.mjs:38,53-54"
+      ],
+      "conclusion": "WeakMap capability binds original plan and identical IO; artifact-only mutations are allowed, resource/actor/credential/readiness scope remains pinned. Initializer creates only new attempt artifacts/config/control; no bootstrap/reset/new passwords and no original secret in cleanup list. CONSUME is one-shot even on failure, rechecks six total SQL probes/two rounds of auth/five credentials, exact raw private resource identity and full private DB rows. Generic runtime preserves original plan reference and refuses provisioning in recovery mode."
+    },
+    {
+      "scope": "durability, cancellation and dispatch",
+      "locations": [
+        "assembled-entry.mjs:70-97",
+        "recovery-native-dispatch.mjs:4-20"
+      ],
+      "conclusion": "Runtime private adoption persistence and exact durable public consumed receipt precede gate.arm, then proxy/new owner and exactly one backend. Fixed actual command wrapper forbids substrate creation/start and checks cancel/shared unknown immediately before backend create/start. Confirmed backend stop/remove is independent after failure; unknown never authorizes substrate deletion."
+    },
+    {
+      "scope": "login and unchanged business",
+      "locations": [
+        "helpers/agent-ui-login.mjs:31-69,145-201",
+        "a119-native-owner.mjs:89-136",
+        "stage/project/scripts/a119-account-set-switch-ui-regression.mjs"
+      ],
+      "conclusion": "New fixed ports and attempt binding feed original UI forms. New work dir and old credential root/private parents all guarded before read and after read; exactly one submit per case, five DOM checks, buffer clearing, normal runtime session/tenant verification unchanged. Original source-run actor/product/order/tenant namespace is retained. All 24 inherited stage files match, including original leaf/native owner/product/order/fence/manual runtime/strict validator/seed verifier; no old business assertions are counted as newly passed."
+    },
+    {
+      "scope": "closeout and cleanup",
+      "locations": [
+        "assembled-entry.mjs:56-68,120-125",
+        "future-initializer.mjs:74",
+        "local-runtime.mjs:59-61"
+      ],
+      "conclusion": "Only original body.ok plus client/drain/normal-logout/fence proof, backend/proxy closure and clean shared outcome can enter exact adopted-resource cleanup. Cleanup receipt publication is required before screenshots/new configuration removal and final success. New config-only inode/hash matched cleanup does not erase retained original credentials; public allPrivateSecretsErased remains false."
+    },
+    {
+      "scope": "launcher and protection",
+      "locations": [
+        "execute-once.py:46-82",
+        "verify-protection.py:8-33"
+      ],
+      "conclusion": "Launcher checks review/freeze/self pin, all source/external/aux/proposal pins, base and preflight before one minimal-env direct Node child. New claim/runDir cannot preexist; direct-child signals and wait terminal state retained; raw stdio never read by model. Protection compares exact current target against 14/17/9 preflight and protects non-target 12/15/8 plus original files/HEAD/status and retained starts, with explicit cleanupAccepted=false."
+    }
+  ],
+  "contractAccounting": {
+    "newDistinct": {
+      "login": 5,
+      "db": 5,
+      "runtime": 4,
+      "rootEntry": 3,
+      "rootInitializer": 2
+    },
+    "totalNewDistinctPassed": 19,
+    "affectedExecutions": {
+      "loginRealmModelCorrection": 4,
+      "dbScope": 1,
+      "dbBoundedReads": 3,
+      "dbPassfile": 1
+    },
+    "totalAffectedExecutions": 9,
+    "firstLoginFailurePreserved": {
+      "passed": 1,
+      "failed": 4,
+      "productionChangedForVmFailure": false
+    },
+    "sqlParser": "One frozen PG16.1 parser invocation for new complete SELECT; six transaction/SET/SELECT/COMMIT AST statements, read-only and allowlisted functions. This is parser evidence only, not real SQL execution.",
+    "reviewerRanTests": false
+  },
+  "inheritance": {
+    "unchangedStageFiles": 24,
+    "changedStageFiles": 4,
+    "newStageFiles": 4,
+    "originalLeafUnchanged": true,
+    "nativeOwnerUnchanged": true,
+    "retainedValidatorAndSeedVerifierUnchanged": true
+  },
+  "preflightAssessment": {
+    "rootReceiptPass": true,
+    "originalFiles": 6343,
+    "declaredPins": 1270,
+    "inventory": [
+      14,
+      17,
+      9
+    ],
+    "nonTargetProtectedInventory": [
+      12,
+      15,
+      8
+    ],
+    "target": "ALL_RETAINED",
+    "existingPgRedisListening": true,
+    "frontendBackendPortsFree": true,
+    "newPrivateAndClaimAbsent": true,
+    "liveChecksRepeatedByReviewer": false,
+    "cleanupAccepted": false
+  },
+  "auditMethodNote": "The first reviewer hash script assumed every pin had a bytes field; inherited entries omit that optional field. The read-only verifier was corrected to validate all declared fields. Final audit: 1270 SHA/realpaths and stable file stats, 384 declared byte counts, 7 aliases, zero mismatches. This was not a test or resource rerun.",
+  "evidenceLimits": [
+    "Code approval is limited to one concrete new attempt, after its real PREPARE and CONSUME observations pass. It is not actual DB admission, UI/business acceptance, ordinal 105 completion, A153 evidence acceptance, or cleanup completion.",
+    "19 distinct new offline contracts and 9 affected executions are kept separate. The first login VM realm failure (1 pass, 4 fail) is preserved; only the four affected contracts were repeated. No old suites or real resources were run by this reviewer.",
+    "Original COMPLETE_SEED_ONLY semantics remain unchanged. The independent five-user OWNED_PRELOGIN_RECOVERY_READY state requires exact original seed, both receipt actors, five private PBKDF2 checks, full private row CAS, empty business tables and Redis.",
+    "Current-state read-only observations are bounded checkpoints, not a guarantee that later same-JAR backend startup performs no writes. Actual normal/fault business predicates, eight snapshots, two PNGs and strict authenticated logout remain necessary.",
+    "Postflight protection pass protects non-target 12/15/8 resources and original files; it is explicitly not cleanup acceptance. Target resources may be retained, partially present or absent and must be assessed with final native cleanup and absence evidence.",
+    "Prior failed raw results, clientUnknown/retainRequired, old claim, old private credentials and historical reviews stay unchanged. A new independent capability grants current-attempt authority; it does not erase the predecessor unknown.",
+    "No private runtime files, raw logs, credentials, POMs, or live resources were read by the reviewer. The frozen V20 source was only hashed as an external pin, never decoded or displayed.",
+    "The launcher itself remains subject to its pinned outer invocation. Its Node child receives a fresh minimal environment; signals are forwarded only to its direct child, then awaited. The reviewer did not execute launcher/protection or any gate."
+  ]
+}

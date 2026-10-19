@@ -1,0 +1,57 @@
+{
+  "startedAt": "2026-10-18T23:54:54.681417+00:00",
+  "finishedAt": "2026-10-18T23:56:25.723743+00:00",
+  "elapsedSeconds": 91.04176791617647,
+  "exitCode": 1,
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/SOURCE-FREEZE.json",
+    "sha256": "dbecf49b8cdc8f2b2112684e88a644580ca74caf84c656d0025d76c9789a20d3",
+    "bytes": 575250
+  },
+  "proposal": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/PROPOSAL.json",
+    "sha256": "ecf4bb53af10d6ce37686fff5602ed4e3b049fb26b78b6c254ef1424cf26dd56",
+    "bytes": 2986
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/APPROVAL.json",
+    "sha256": "298426b87c19d06d2c65c6bdd68830104e2a2f442ff46742a6bace6fbc228975",
+    "bytes": 3806
+  },
+  "codeReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/CODE-REVIEW.json",
+    "sha256": "4b69260ae99f7cba39481e31675695dd0f53aa1ae79b47c9f0d08a18153215ad",
+    "bytes": 6657
+  },
+  "launcher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/execute-once.py",
+    "sha256": "feff60f5a38472dea3e0b0895b00097a97ffaaf37bffa1aa035c24bd5a4ec9ea",
+    "bytes": 6762
+  },
+  "stdioMetadataOnly": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/.private-actual-stdio/stdout",
+      "sha256": "a2e5fd1fe487494725bc36c8496039db13eb71b60b41512768f8e1b075d469d2",
+      "bytes": 237
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/.private-actual-stdio/stderr",
+      "sha256": "e500a8830e90097013e216e68ee014f4a4a0bab6bc5135805d0da496bcd53e35",
+      "bytes": 264
+    }
+  ],
+  "stdioContentReadByModel": false,
+  "actualRuns": 1,
+  "fullRuns": 0,
+  "automaticRetry": false,
+  "childWaitCompleted": true,
+  "startReceiptComplete": true,
+  "cleanupAttempted": false,
+  "cancelled": false,
+  "signals": [],
+  "signalReceiptsComplete": true,
+  "signalForwardingComplete": true
+}

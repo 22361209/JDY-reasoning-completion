@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-a119-prelogin-recovery/tests/prelogin-recovery-contract.test.mjs",
+    "tools/a224-a119-prelogin-recovery/tests/prelogin-recovery.test.mjs"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 1.972815752029419,
+  "actualResourceCommands": 0,
+  "actualPrivateReads": 0,
+  "actualSqlExecutions": 0
+}

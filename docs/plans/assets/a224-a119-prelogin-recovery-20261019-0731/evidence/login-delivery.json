@@ -1,0 +1,98 @@
+{
+  "contractVersion": 1,
+  "status": "STOPPED_FOR_INDEPENDENT_REVIEW",
+  "createdAt": "2026-10-18T23:37:36.973244+00:00",
+  "production": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/agent-ui-login.mjs",
+    "sha256": "cb0b09e555fd5a5b2813e938121d3ff58ec5cdb0adf0bd3f03281743281d687e",
+    "bytes": 16895
+  },
+  "test": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/recovery-login.test.mjs",
+    "sha256": "3ced1228eb1532710eefc1010172f41fab11b4d98f77b87a1e0a5409155c8b33",
+    "bytes": 13385
+  },
+  "realBuilder": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/recovery-plan.mjs",
+    "sha256": "fcaae3a354c6a4ee4a3be09300775a0e90ae87743f857f9575c67dc5ae73e16f",
+    "bytes": 7927
+  },
+  "realDom": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/helpers/login-dom-contract.mjs",
+    "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+    "bytes": 5122
+  },
+  "contracts": {
+    "distinctPassed": 5,
+    "firstAttempt": {
+      "pass": 1,
+      "fail": 4,
+      "cause": "Test-only host structuredClone injected into VM produced foreign object prototypes before helper entry; no production rejection defect",
+      "evidence": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-first.stdout.tap",
+          "sha256": "bfd3eda1e3ff6bb93d666bae660066f3e22e5d9b8f3b8f8ac022390180c399f0",
+          "bytes": 6472
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-first.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-first.result.json",
+          "sha256": "8c0a508edb8ce1f1d259ad55d3f03401d389749e3bf2db6a5edd40e6e9171a15",
+          "bytes": 1905
+        }
+      ]
+    },
+    "affectedRecheck": {
+      "pass": 4,
+      "fail": 0,
+      "change": "Use VM-realm clone for JSON-only fake builder inputs; production unchanged",
+      "evidence": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-affected-01.stdout.tap",
+          "sha256": "8c0dc84b23099172f36258438dff90d9609b6160d7d7bffc605beb838d073cf9",
+          "bytes": 1481
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-affected-01.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-affected-01.result.json",
+          "sha256": "bae7ad168d037bc5ae043766de2b3ca493eb70fccf9c954128996a26e7ddc069",
+          "bytes": 2093
+        }
+      ]
+    },
+    "unchangedBodyProofNotRerun": true,
+    "oldSuitesRerun": 0
+  },
+  "scope": {
+    "normalThenFaultFakeSubmissions": 2,
+    "actualPasswordSubmissions": 0,
+    "actualApi": 0,
+    "actualBrowser": 0,
+    "actualDocker": 0,
+    "actualPrivateRead": 0,
+    "secretInPublicReceipts": false,
+    "authenticationStillVerifiedByOriginalRuntime": true,
+    "newAndRetainedDirectoriesGuarded": 3
+  },
+  "proof": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-inheritance-proof.json",
+      "sha256": "b447810e34668f96bf1f42157dfa174c9ab0d541b3b15cdd4b65fe22a44df47a",
+      "bytes": 2561
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/login-source-diff.patch",
+      "sha256": "e3910dc2e1dccfb9d1a314922dd357cb6cd39bc92f5c1ada52e63076d2faea5c",
+      "bytes": 5818
+    }
+  ],
+  "next": "Independent review and root freeze; this agent performs no actual execution."
+}

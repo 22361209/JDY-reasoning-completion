@@ -1,0 +1,19 @@
+{
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+  "inputPinsVerified": true,
+  "jdk21Verified": true,
+  "imagesVerified": true,
+  "kind": "CODEX_MACHINE_PREFLIGHT",
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "observedAt": "2026-10-18T23:54:57.804Z",
+  "fixedPortsFree": [
+    18277,
+    15277
+  ],
+  "resourceMode": "RETAINED_OWNED_PRELOGIN_SUBSTRATE",
+  "privateAllocationStarted": false,
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432"
+}

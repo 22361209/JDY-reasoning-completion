@@ -1,0 +1,14 @@
+{
+  "kind": "A119_RECOVERY_BACKEND_STARTED",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "id": "2e0f584fc94df3b9d790e33d972f6fa760ca1e97f95a5329f21036ab1ab2ae8f",
+  "phase": "a119-recovery-b7dbd0adb3f7",
+  "jarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+  "configurationSha256": "365480390e6c2ceccd22e772800ca9f9d1b4a6f7ff55ad0829b9f7b4d453b1bf",
+  "newBackendCount": 1,
+  "substrateCreated": false,
+  "bootstrapPerformed": false,
+  "predecessorUnknownPreserved": true
+}

@@ -1,0 +1,261 @@
+{
+  "task": "A119_PRELOGIN_RECOVERY",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "productionAndTestsStopped": true,
+  "actualResourceCommands": 0,
+  "actualPrivateReads": 0,
+  "actualSqlExecutions": 0,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/prelogin-recovery.mjs",
+      "bytes": 28027,
+      "sha256": "c39c7406bae757dcc037386353146fd58b2476315a118e67d33f9ea6f453e016"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/prelogin-recovery-contract.mjs",
+      "bytes": 106003,
+      "sha256": "1d5910f205fbd7212086b2922b41ef715fa306fbcc8ce0276591b4e8bdaf67ab"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/retained-db-contract.mjs",
+      "bytes": 87939,
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/seed-credential-verifier.mjs",
+      "bytes": 6342,
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/prelogin-recovery.test.mjs",
+      "bytes": 17876,
+      "sha256": "72d27ef16c8fddfb746d7a1813f59c42bf70c0ff06504f4549ace232dd67b0c8"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/tests/prelogin-recovery-contract.test.mjs",
+      "bytes": 6455,
+      "sha256": "fe3d9ea149185f5ea794b4c66285d89ef34869d6d8b06b934da464a8b867cd25"
+    }
+  ],
+  "staticLocalDependencies": {
+    "prelogin-recovery.mjs": [
+      "prelogin-recovery-contract.mjs",
+      "seed-credential-verifier.mjs",
+      "retained-db-contract.mjs"
+    ],
+    "prelogin-recovery-contract.mjs": [
+      "retained-db-contract.mjs"
+    ],
+    "seed-credential-verifier.mjs": [],
+    "retained-db-contract.mjs": []
+  },
+  "newExports": [
+    "preparePreloginRecovery",
+    "assertPreloginRecoveryPrepared",
+    "consumePreloginRecovery",
+    "assertPreloginRecoveryConsumed",
+    "projectPreloginRecoveryFailure"
+  ],
+  "contractExports": [
+    "preloginMetadataSql",
+    "preloginRecoverySql",
+    "preloginRecoverySqlSha256",
+    "validatePreloginMetadata",
+    "projectPreloginRecoveryState",
+    "projectPreloginContractFailure",
+    "exactRecoveryRecord",
+    "recoverySourcePins"
+  ],
+  "sqlSha256": "7e1db68653f66f6f9d7b08d2aafe5825aa7e440d844def6891e1efb44e3760ac",
+  "metadataSqlSha256": "2f1d640b3577d9980997a2dd0c9668473a8da2935dcf95b015ecbfc5b9240ac5",
+  "sqlFunctions": [
+    "count",
+    "current_database",
+    "current_setting",
+    "jsonb_agg",
+    "jsonb_array_elements",
+    "jsonb_build_array",
+    "jsonb_build_object",
+    "md5",
+    "pg_catalog.pg_backend_pid",
+    "pg_catalog.pg_get_constraintdef",
+    "pg_catalog.pg_get_expr",
+    "sum",
+    "to_jsonb"
+  ],
+  "sqlParserInvocations": 1,
+  "sqlParserVersion": 160001,
+  "gates": [
+    {
+      "name": "first-new-contracts",
+      "passed": 5,
+      "failed": 0,
+      "durationSeconds": 1.972815752029419
+    },
+    {
+      "name": "scope-binding-affected",
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 1.1403288841247559
+    },
+    {
+      "name": "bounded-private-read-affected",
+      "passed": 3,
+      "failed": 0,
+      "durationSeconds": 2.528917074203491
+    },
+    {
+      "name": "passfile-review-affected",
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 0.7965519428253174
+    }
+  ],
+  "testBoundary": {
+    "realPublicBuilder": true,
+    "realPureContract": true,
+    "realActorPbkdf2ForSyntheticCredentials": true,
+    "originalSeedVerifierStubbed": true,
+    "privateFilesOnlyInMemory": true,
+    "testOnlyConfigShaSubstitutionInVm": true,
+    "originalValidatorAndVerifierUnchanged": true,
+    "actualPriorPublicReceiptsUsedByExactSha": true,
+    "oldSuitesRepeated": false
+  },
+  "admissionContract": {
+    "state": "OWNED_PRELOGIN_RECOVERY_READY",
+    "seedOnlyAcceptance": false,
+    "originalSeedUsers": 3,
+    "receiptActors": 2,
+    "flywayRecords": 129,
+    "tables": 105,
+    "functions": 4,
+    "seedTables": 21,
+    "emptyBusinessTables": 83,
+    "sequences": 7,
+    "probesPerSuccessfulRound": 3,
+    "successfulPrepareConsumeProbes": 6,
+    "positiveAndNegativeBridgeAuthPerRound": 1,
+    "originalSeedPbkdf2PerRound": 3,
+    "ownedActorPbkdf2PerRound": 2,
+    "redisAllDatabasesEmptyRequired": true,
+    "sameSnapshotRawPrivateRowsForCas": true,
+    "publicPrivateSnapshotDigest": false,
+    "privateSnapshotIncludesFullOriginalSeedOwnedRowsAndFlyway": true,
+    "samePlanAndIoObjectRequiredAtConsume": true,
+    "oneShotConsumeEvenFailure": true,
+    "noBootstrapOrPasswordReset": true,
+    "noBaseResourceCreateOrStart": true,
+    "originalFailureAndUnknownPreserved": true,
+    "cleanupAuthorized": false,
+    "explicitNonexistentPassfileForAllPsql": true
+  },
+  "privateReadBoundary": {
+    "fixedPathsOnly": true,
+    "maxPlusOneFixedBuffer": true,
+    "noFollowAndNonBlock": true,
+    "ownerModeNlinkStatFdAndRealpathContinuity": true,
+    "readBuffersCleared": true,
+    "fixedOldConfigSha": true,
+    "publicReceiptsExactSha": true,
+    "claimExactSixKeys": true
+  },
+  "normalization": {
+    "containerShapeMatchesCurrentParseDockerInspect": true,
+    "networkAndVolumesPreserveDockerRawAndId": true
+  },
+  "limitations": [
+    "No actual current resource/DB/Redis/private continuity admission performed by this agent.",
+    "Historical COMPLETE_SEED_ONLY remains the earlier migration checkpoint; current five-user state never enters or masquerades as that validator.",
+    "No proof that a later business backend startup cannot write; startup follows this prelogin checkpoint under the same fixed JAR/config.",
+    "Historical clientUnknown remains unchanged; new authority is one-shot capability-bound only after fresh current observations."
+  ],
+  "evidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-bounded-read-affected.result.json",
+      "bytes": 494,
+      "sha256": "e882626bd0f9c40232ef98190bec652625993ba5001add66bdb34ad95040b8b1"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-bounded-read-affected.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-bounded-read-affected.stdout.tap",
+      "bytes": 755,
+      "sha256": "f5b43628c0c3f45e6c6d8ac6269a5d525cc20a637a65b4a619f9ebc821f8f531"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-first.result.json",
+      "bytes": 381,
+      "sha256": "aa589fc9810ea0320e8f62fc59edf16584031735652055e11aceed48654be562"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-first.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-first.stdout.tap",
+      "bytes": 1045,
+      "sha256": "b7dd062b5d97eab4333d3a006c4a947833c0f3d3a5454add2d756bfb6188b55a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-scope-affected.result.json",
+      "bytes": 513,
+      "sha256": "25ea79494e86260b9d98daa2ace4672ecc44f12a9369b0a1eeb5b7c7f882c7ce"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-scope-affected.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-scope-affected.stdout.tap",
+      "bytes": 450,
+      "sha256": "3a7a194ebb6b2369ce322b2e1d186310bb789b3f227d036481b5b47683e93d73"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-sql-parser-first.json",
+      "bytes": 506455,
+      "sha256": "b92ee8ca5d7f4188b2a7a4e82625744ad98123ef0ab49f8c9eda8fdd429a585c"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-recovery-sql-proof-first.json",
+      "bytes": 661,
+      "sha256": "abad3af01b82472da57d1f47bb259e33a4563f9245e6372c1803862ca07757f2"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-passfile-affected.result.json",
+      "bytes": 530,
+      "sha256": "082247cf26da3066d7726db2ed48b5e7cf491cfa9a08f32e45b1e97574fa302a"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-passfile-affected.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-passfile-affected.stdout.tap",
+      "bytes": 436,
+      "sha256": "c76c5519d475b4e561730c0f01e38481b46650f525c115b33a5ad943e9738d00"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-passfile-amendment.json",
+      "bytes": 3940,
+      "sha256": "765d3e01c299a52d0267220a022ea34a10e3a2dabe26534e65c125c73b6a258d"
+    }
+  ],
+  "amendments": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-passfile-amendment.json",
+      "sha256": "765d3e01c299a52d0267220a022ea34a10e3a2dabe26534e65c125c73b6a258d"
+    }
+  ],
+  "previousDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-prelogin-recovery-20261019-0731/evidence/db-delivery-before-passfile.json",
+    "sha256": "3e2c70420ec0b98bf6ff50987bde597024bacf9c75ff1a72cced2496814a6af4"
+  }
+}

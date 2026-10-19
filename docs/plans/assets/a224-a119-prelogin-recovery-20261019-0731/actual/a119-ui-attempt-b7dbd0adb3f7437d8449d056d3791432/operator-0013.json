@@ -1,0 +1,9 @@
+{
+  "kind": "A119_HTTP",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "caseLabel": "normal",
+  "operation": "CREATE_ACCOUNT_SET",
+  "phase": "ATTEMPT",
+  "status": null,
+  "bodyFinished": false
+}

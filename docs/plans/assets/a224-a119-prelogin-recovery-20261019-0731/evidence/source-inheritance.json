@@ -1,0 +1,178 @@
+{
+  "createdAt": "2026-10-18T23:51:04.670584+00:00",
+  "unchangedInheritedStageFiles": [
+    {
+      "relative": "stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111
+    },
+    {
+      "relative": "stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070
+    },
+    {
+      "relative": "stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "bytes": 7145
+    },
+    {
+      "relative": "stage/scripts/a119-native-owner.mjs",
+      "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+      "bytes": 24814
+    },
+    {
+      "relative": "stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696
+    },
+    {
+      "relative": "stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778
+    },
+    {
+      "relative": "stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853
+    },
+    {
+      "relative": "stage/scripts/actor-ownership.mjs",
+      "sha256": "7a4f397c4dcd8beee0a60296aea328833d562e87981901b19c6e4f0d07dc66d0",
+      "bytes": 10043
+    },
+    {
+      "relative": "stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849
+    },
+    {
+      "relative": "stage/scripts/backend-inspect-contract.mjs",
+      "sha256": "f3e0a2edac759929ea2961b1ba046204b40e7eeec43d4830e1c753c9c31bcb44",
+      "bytes": 11421
+    },
+    {
+      "relative": "stage/scripts/backend-inspect-diagnostic.mjs",
+      "sha256": "420d1c061b3b78f44249e2a55f3d7ee4c3377b90ab539a2b3b94030a2a418c50",
+      "bytes": 20497
+    },
+    {
+      "relative": "stage/scripts/fresh-backend-lifecycle.mjs",
+      "sha256": "eb7bc21db8ec5db138ee8632984ead008ef79e8251340454fee2ada9f1fb665b",
+      "bytes": 6084
+    },
+    {
+      "relative": "stage/scripts/fresh-baseline.mjs",
+      "sha256": "2912bc710c34efc1894549405e161a5d6ca502a2ae4e65d90ae0dc6167cfea41",
+      "bytes": 15662
+    },
+    {
+      "relative": "stage/scripts/fresh-native-dispatch.mjs",
+      "sha256": "bdd2c163fd6d12796ed2d9e83f3fb3f3c46adc5afdd88c2ec8050f8e6e009a00",
+      "bytes": 1388
+    },
+    {
+      "relative": "stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "relative": "stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "relative": "stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "bytes": 5109
+    },
+    {
+      "relative": "stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057
+    },
+    {
+      "relative": "stage/scripts/required-properties.mjs",
+      "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+      "bytes": 3898
+    },
+    {
+      "relative": "stage/scripts/retained-db-contract.mjs",
+      "sha256": "bf31ecb8f3cbb2787d7bf0c1909383baeb55f555a1113ca18e359dcc26231d55",
+      "bytes": 87939
+    },
+    {
+      "relative": "stage/scripts/retained-substrate.mjs",
+      "sha256": "a310c8f994153e8a62d0216f61f19f173a733255827ed32925608af88f89fdf2",
+      "bytes": 36046
+    },
+    {
+      "relative": "stage/scripts/seed-credential-verifier.mjs",
+      "sha256": "0a5c3a16e0617d4444d9188e6f0479e853a3a02970128accc6f26f9e22180495",
+      "bytes": 6342
+    }
+  ],
+  "changedInheritedStageFiles": [
+    {
+      "relative": "stage/scripts/assembled-entry.mjs",
+      "sha256": "a6f99d646216948953f9d0dfd672b3cf2b07798f76ed27b475c58c553f63d2ff",
+      "bytes": 22142,
+      "priorSha256": "768d114c3d668b4fbebc4df2929ea4c4b642be949f842c5995ad69420b0903b8"
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "sha256": "62c31b523a73af752c6695b8a39a059b65b9fb9f3d66c1c234777f4f1f035189",
+      "bytes": 13591,
+      "priorSha256": "4ed4684402cf1edb7b4b23cf3607cb536dbcc0d615df05822b7046d9d5c7ccc7"
+    },
+    {
+      "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "cb0b09e555fd5a5b2813e938121d3ff58ec5cdb0adf0bd3f03281743281d687e",
+      "bytes": 16895,
+      "priorSha256": "5d0d69557c33ca82d8e5345f44a56f10d0ecce86a8f91968f09ade24e9d73529"
+    },
+    {
+      "relative": "stage/scripts/local-runtime.mjs",
+      "sha256": "cb06068439016c676a564a026854cd374a2f308ade2149c22ff6695324eda4db",
+      "bytes": 46874,
+      "priorSha256": "17982424e10f576a9a9c03301b1fd027d95c0fa24b4a81d06a2436498310bf0a"
+    }
+  ],
+  "newStageFiles": [
+    {
+      "relative": "stage/scripts/prelogin-recovery-contract.mjs",
+      "sha256": "1d5910f205fbd7212086b2922b41ef715fa306fbcc8ce0276591b4e8bdaf67ab",
+      "bytes": 106003
+    },
+    {
+      "relative": "stage/scripts/prelogin-recovery.mjs",
+      "sha256": "c39c7406bae757dcc037386353146fd58b2476315a118e67d33f9ea6f453e016",
+      "bytes": 28027
+    },
+    {
+      "relative": "stage/scripts/recovery-native-dispatch.mjs",
+      "sha256": "e72ff7249e5eccda5f3220bdcf39a9ac4df6ffdf02c61f7831348cf530d5cb94",
+      "bytes": 2759
+    },
+    {
+      "relative": "stage/scripts/recovery-plan.mjs",
+      "sha256": "fcaae3a354c6a4ee4a3be09300775a0e90ae87743f857f9575c67dc5ae73e16f",
+      "bytes": 7927
+    }
+  ],
+  "originalLeafUnchanged": true,
+  "originalNativeOwnerUnchanged": true,
+  "strictRetainedValidatorUnchanged": true,
+  "unchangedFilesMayBeUnreachable": true,
+  "actualBusinessAccepted": false
+}

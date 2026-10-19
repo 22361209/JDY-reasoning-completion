@@ -1,0 +1,31 @@
+{
+  "task": "A119_PRELOGIN_RECOVERY",
+  "ordinal": 105,
+  "startedAt": "2026-10-18T23:31:24.594419+00:00",
+  "baseCommit": "b5e3c84fcc555f816c6baa1eb68570a32e6cb66a",
+  "runId": "f1454aea9d484aeea2479ac98adc1052",
+  "sourceRunId": "f1454aea9d484aeea2479ac98adc1052",
+  "attemptId": "b7dbd0adb3f7437d8449d056d3791432",
+  "resourceOwner": "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052",
+  "resourceMode": "RETAINED_OWNED_PRELOGIN_SUBSTRATE",
+  "runDir": "/private/tmp/a224-a119_ui-recovery-b7dbd0adb3f7437d8449d056d3791432",
+  "claimDirectory": "/private/tmp/a224-a119_ui-recovery-b7dbd0adb3f7437d8449d056d3791432-approval",
+  "ports": {
+    "pg": 54277,
+    "redis": 63277,
+    "backend": 18277,
+    "frontend": 15277
+  },
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 1,
+  "plannedReadOnlyAdmission": 1,
+  "maxConcurrentChildren": 3,
+  "goalCumulativeAtActivation": 7970654,
+  "goalObservationCurrent": false,
+  "newPgRedisVolumeNetworkResources": 0,
+  "newBootstrapOrPasswordReset": false,
+  "oldUnknownPreserved": true
+}

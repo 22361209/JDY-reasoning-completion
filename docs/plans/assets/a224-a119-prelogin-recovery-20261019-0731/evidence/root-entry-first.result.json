@@ -1,0 +1,11 @@
+{
+  "gate": "recovery-entry-orchestration",
+  "newDistinctContracts": 3,
+  "exitCode": 0,
+  "elapsedSeconds": 0.11903479206375778,
+  "testSha256": "d0b438b5473344756aef86deb11d0ef2f6dc4bc5d9c57fabf6308ea58b014fb3",
+  "realResourceCommands": 0,
+  "privateReads": 0,
+  "dbModuleBoundaryStub": true,
+  "runtimeAndGateBoundaryStubs": true
+}
