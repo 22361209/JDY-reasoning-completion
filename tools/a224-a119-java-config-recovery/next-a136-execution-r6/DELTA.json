@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "kind": "A136_WR6_EXACT_SOURCE_DELTA",
+  "pairs": [
+    {
+      "oldPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/bootstrap.mjs",
+        "sha256": "4d34e3bf2658b1314be705fcd652dd7de049b037b55c391fa4bd80ba7573a065",
+        "bytes": 11665
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/bootstrap.mjs",
+        "sha256": "9de46a45b27e9636cdc6953542dc2ac706c04e849a1328a2e16fc999d0490f52",
+        "bytes": 14436
+      },
+      "same": false,
+      "inverseToOriginalExact": true,
+      "changedSpans": [
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            296,
+            296
+          ],
+          "newCharacterRange": [
+            296,
+            377
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            2711,
+            2711
+          ],
+          "newCharacterRange": [
+            2792,
+            5084
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            9600,
+            9600
+          ],
+          "newCharacterRange": [
+            11973,
+            12229
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            10081,
+            10081
+          ],
+          "newCharacterRange": [
+            12710,
+            12740
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            11439,
+            11439
+          ],
+          "newCharacterRange": [
+            14098,
+            14105
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            11490,
+            11490
+          ],
+          "newCharacterRange": [
+            14156,
+            14189
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            11495,
+            11495
+          ],
+          "newCharacterRange": [
+            14194,
+            14266
+          ]
+        }
+      ]
+    },
+    {
+      "oldPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/launch.py",
+        "sha256": "7d57c0b617764c4776d1c19fa4e4c25c9cd215dd86855a323053bc6455ec6001",
+        "bytes": 19113
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/launch.py",
+        "sha256": "83e3b12596041d6103d9d6d25f4f5f8a09de015eb09265cb240b9cb84d3e37c0",
+        "bytes": 21654
+      },
+      "same": false,
+      "inverseToOriginalExact": true,
+      "changedSpans": [
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            14275,
+            14275
+          ],
+          "newCharacterRange": [
+            14275,
+            14355
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            15244,
+            15244
+          ],
+          "newCharacterRange": [
+            15324,
+            15729
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            15250,
+            15250
+          ],
+          "newCharacterRange": [
+            15735,
+            15987
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            15251,
+            15251
+          ],
+          "newCharacterRange": [
+            15988,
+            16100
+          ]
+        },
+        {
+          "tag": "replace",
+          "oldCharacterRange": [
+            15256,
+            15260
+          ],
+          "newCharacterRange": [
+            16105,
+            16107
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            15312,
+            15312
+          ],
+          "newCharacterRange": [
+            16159,
+            16568
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            15399,
+            15399
+          ],
+          "newCharacterRange": [
+            16655,
+            17795
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            15967,
+            15967
+          ],
+          "newCharacterRange": [
+            18363,
+            18476
+          ]
+        },
+        {
+          "tag": "insert",
+          "oldCharacterRange": [
+            17753,
+            17753
+          ],
+          "newCharacterRange": [
+            20262,
+            20321
+          ]
+        },
+        {
+          "tag": "replace",
+          "oldCharacterRange": [
+            17774,
+            17777
+          ],
+          "newCharacterRange": [
+            20342,
+            20344
+          ]
+        },
+        {
+          "tag": "replace",
+          "oldCharacterRange": [
+            17778,
+            17780
+          ],
+          "newCharacterRange": [
+            20345,
+            20350
+          ]
+        },
+        {
+          "tag": "delete",
+          "oldCharacterRange": [
+            17781,
+            17789
+          ],
+          "newCharacterRange": [
+            20351,
+            20351
+          ]
+        },
+        {
+          "tag": "delete",
+          "oldCharacterRange": [
+            17803,
+            17824
+          ],
+          "newCharacterRange": [
+            20365,
+            20365
+          ]
+        }
+      ]
+    },
+    {
+      "oldPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/contract.json",
+        "sha256": "208b7699cb9806caaa922640be0331800c0d09b451b0fabf2a2e022ac1f49095",
+        "bytes": 5255
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/contract.json",
+        "sha256": "302983a8c8c8dec91f6bdc8e3c8be72f9fea388fbfc23e17dc5b1f97167a39d0",
+        "bytes": 5255
+      },
+      "same": false,
+      "inverseToOriginalExact": true,
+      "changedSpans": [
+        {
+          "tag": "replace",
+          "oldCharacterRange": [
+            212,
+            213
+          ],
+          "newCharacterRange": [
+            212,
+            213
+          ]
+        }
+      ]
+    },
+    {
+      "oldPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/candidate-source-closure.json",
+        "sha256": "bbf940c2c2dd4c518559b6f56375371e39d86f39307b9991d6862e4bff45ba09",
+        "bytes": 18795
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/candidate-source-closure.json",
+        "sha256": "bbf940c2c2dd4c518559b6f56375371e39d86f39307b9991d6862e4bff45ba09",
+        "bytes": 18795
+      },
+      "same": true,
+      "inverseToOriginalExact": true,
+      "changedSpans": []
+    }
+  ],
+  "newRuntimeFiles": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/failure-report-contract.json",
+      "sha256": "a05672fe8e98c175f14cc5fc66805c604033bb43deda987683991654ee5e25be",
+      "bytes": 6575
+    }
+  ],
+  "frozenP6Modified": false,
+  "businessSourceModified": false
+}

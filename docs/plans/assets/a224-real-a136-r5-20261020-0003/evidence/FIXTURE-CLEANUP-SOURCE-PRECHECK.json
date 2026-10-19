@@ -1,0 +1,99 @@
+{
+  "task": "A136_FIXTURE_CLEANUP_SOURCE_PRECHECK",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "status": "STATIC_ASSERTION_MAP_ONLY",
+  "reviewedAt": "2026-10-19T16:15:12.245853+00:00",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "cc0d0c56379661247d2da612ee60f5da017f264110de81165e15fe2f0ca65d8f",
+      "bytes": 26115
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-current-batch.mjs",
+      "sha256": "7bde0664a01634b10a33bbac974c84cf2bdccbd6ecba171892483d85d56a970f",
+      "bytes": 18822
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/bootstrap.mjs",
+      "sha256": "1f3805618a976458f44cabd2971360568f52d3cff732d12cfbf00920fa549147",
+      "bytes": 14436
+    }
+  ],
+  "sourceAssertionsInOrder": [
+    {
+      "source": "adapter:74",
+      "stage": "ENTRY_AND_SAVED_BASELINES",
+      "checks": "report.ok/!retain;finalAuthProven;clientsClosed/drained;terminal;backend !pending/!unknown;!sqlUncertain;substrate identity;cleanupRows/userCurrent/backupPin exist"
+    },
+    {
+      "source": "adapter:75",
+      "stage": "BACKUP_IDENTITY_AND_DIGEST",
+      "checks": "restoreReceipt.bodyFinished;id/accountSet/schema exact;whole current backupDigest deepEqual original backupPin.digest"
+    },
+    {
+      "source": "adapter:76",
+      "stage": "BACKUP_DEPENDENCIES",
+      "checks": "externalRelationDependents exactly[] (A136_EXTERNAL_BACKUP_DEPENDENCY);all table names legal/nonempty"
+    },
+    {
+      "source": "adapter:76;full-cas:4",
+      "stage": "BACKUP_CAS_TRANSACTION",
+      "checks": "ACCESS EXCLUSIVE locks;metadata equals original owned restore expectedRaw (A136_BACKUP_METADATA_CAS);whole namespace/relation/function/column/content digest unchanged (A136_BACKUP_CONTENT_CAS);drop exact backup schema/delete exact metadata;COMMIT"
+    },
+    {
+      "source": "adapter:77;full-cas:7",
+      "stage": "FIXTURE_ROW_AND_AUTH_CAS",
+      "checks": "authRows length5;selected owned rows and5 protected user full rows unchanged under table locks;scope rows0;exact per-id deletes/zeros (A136_FULL_ROW_CAS_n/A136_OWNED_AUTH_SCOPE_DRIFT/A136_EXACT_ROW_REMAINS);COMMIT"
+    },
+    {
+      "source": "adapter:77;full-cas:8",
+      "stage": "DISPLAY_RESTORE_AND_FINAL_ZERO",
+      "checks": "current username and renamed display exact;userId/projection CAS (A136_ACTOR_NONSECRET_CAS);restore original display/version+1;COMMIT;exact backup metadata+schema count0;persist fixture-cleanup-complete"
+    }
+  ],
+  "limits": [
+    "Generic FIXTURE_CLEANUP/A136_ASSERTION_FAILED does not identify which JavaScript assertion failed.9/9+7/7 proves current cases/clauses only, not fixture restoration or cleanup.",
+    "Backup drop,owned-row deletion and display restoration have separate COMMIT boundaries. A later assertion failure does not prove earlier writes rolled back; preserve scene and never rebuild CAS baselines from current state.",
+    "backupPin.digest/cleanupRows/authRows/userCurrent are lexical state. This source pass does not prove a durable complete original baseline exists for resume. No private report/journal was read."
+  ],
+  "narrowSourceRisk": {
+    "source": "full-cas:4 -> adapter:76",
+    "observation": "externalRelationDependents selects every outside pg_class namespace, without filtering dependency type or PostgreSQL internal namespaces;cleanup then requires an empty array.",
+    "hypothesisOnly": "Internal pg_toast dependency rows may therefore be classified with user-created external dependents. This is not established as the r5 cause by source alone; never delete/ignore real external dependents merely to pass."
+  },
+  "nextMinimalDiagnostic": {
+    "notAuthorizedByThisFile": true,
+    "noNewEnvironmentOrOriginalReplay": true,
+    "scope": "One separately reviewed read-only metadata transaction on the exact retained owner, if authorized after stage preservation/user resume.",
+    "finiteOutputsOnly": [
+      "exact owned backup metadata/schema present booleans",
+      "source-bound id/account/schema match booleans,restored actor/time present booleans",
+      "external dependent counts split pg_toast/pg_catalog/user namespace and internal dependency type;no OID/name/value output",
+      "owned fixture row categories present/counts and display renamed/original booleans only if needed to distinguish which COMMIT boundary passed"
+    ],
+    "baselineComparison": "Compare whole backup digest/raw-row CAS only if the original baseline can be pinned under a new explicit bounded private scope. Do not recapture current rows and call them original.",
+    "journalFallback": "If strictly needed, fixed current-tail scope may project only owned-postimage/exact-close/fixture-cleanup-complete/SQL-UNKNOWN/RESULT-UNKNOWN kind presence;absence applies only to that readset. No raw exception/SQL/row/ID/hash export."
+  },
+  "hardStopUtc": "2026-10-19T16:20:33Z",
+  "wholeOrdinalAccepted": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "reuseApproved": false,
+  "rootCauseProven": false,
+  "operations": {
+    "privateReads": 0,
+    "privateStats": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "tests": 0,
+    "sourceChanges": 0
+  },
+  "stopWriting": true
+}

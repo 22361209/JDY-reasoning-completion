@@ -1,0 +1,92 @@
+{
+  "task": "A136",
+  "kind": "A136_WR6_FAILURE_REPORT_INDEPENDENT_SOURCE_REVIEW",
+  "reviewedAt": "2026-10-19T15:56:29.594505+00:00",
+  "sourceAccepted": true,
+  "actualRunApproved": false,
+  "minimalReproductionApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/DELIVERY.json",
+    "sha256": "26debe20ec744718798098a221fa600b5f80abd404dce1fa8622111908f88957",
+    "bytes": 10708
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/bootstrap.mjs",
+      "sha256": "9de46a45b27e9636cdc6953542dc2ac706c04e849a1328a2e16fc999d0490f52",
+      "bytes": 14436
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/launch.py",
+      "sha256": "83e3b12596041d6103d9d6d25f4f5f8a09de015eb09265cb240b9cb84d3e37c0",
+      "bytes": 21654
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/contract.json",
+      "sha256": "302983a8c8c8dec91f6bdc8e3c8be72f9fea388fbfc23e17dc5b1f97167a39d0",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/candidate-source-closure.json",
+      "sha256": "bbf940c2c2dd4c518559b6f56375371e39d86f39307b9991d6862e4bff45ba09",
+      "bytes": 18795
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/failure-report-contract.json",
+      "sha256": "a05672fe8e98c175f14cc5fc66805c604033bb43deda987683991654ee5e25be",
+      "bytes": 6575
+    }
+  ],
+  "firstPureEvidencePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/evidence/failure-report-FIRST.json",
+    "sha256": "21b02945abb25fba54e2e327be2c122a1e24953e527e5ea1ee256be8deb13d68",
+    "bytes": 2221
+  },
+  "checks": {
+    "runtimePinsVerified": 5,
+    "totalDeliverySourceEvidenceAndProducerPinsVerified": 20,
+    "original53SourceClosureByteIdentical": true,
+    "contractOnlySelfClosurePathChanged": true,
+    "originalProducerPassExpressionByteIdentical": true,
+    "originalReceiverPassStatementsAstIdenticalAfterIntegrityGuard": true,
+    "bodyFailurePrecedesSecondaryCleanupAndAbort": true,
+    "retainedWithoutCodeIsUnprovenNotAttemptOrFailure": true,
+    "firstCaseIsLowerBoundOnlyNotFailureLocation": true,
+    "closeFailuresKeepSharedUnprovenOperationLabel": true,
+    "fixedEnumsOnlyNoRawSensitiveText": true,
+    "allSqlStateFieldsNullWithoutMessageParsing": true,
+    "failedCountsBoundByObservedBusinessPlus26": true,
+    "nullBusinessStaysNullUnknownNotZero": true,
+    "unknownCountCeilingIsRepresentationOnlyNotActionAllowance": true,
+    "passStillRequiresZeroActivePendingUncertainAndNoReportedErrors": true,
+    "resultPinCapturedBeforeFiniteSemanticValidation": true,
+    "finiteProjectionAndReceiverFieldSetsComplete": true,
+    "noHistoricalCauseOrUnknownReconstruction": true
+  },
+  "firstPureEvidence": {
+    "status": "PASS",
+    "checks": 26,
+    "attempts": 1,
+    "readOnlyReviewedNotRerun": true,
+    "historicalPublicFixtureSchemaAdaptationOnly": true
+  },
+  "limitsAndFollowup": [
+    "Future admission must freeze all five Wr6 runtime inputs including failure-report-contract.json; this review binds the delivered P6 closure and does not authorize a different producer revision.",
+    "If executeAssemblyFuture throws before returning body, the wrapper cannot recover that unavailable body; safe EXECUTION_CATCH/UNCLASSIFIED remains explicit.",
+    "Current report retains body primary, one fixture restoration category, up to two close-or-drain categories plus one abort category separately; no complete root-cause or restoration qualification is inferred.",
+    "Original9+7/authentication/restoration/native/private-cleanup success criteria and all old actual failures/UNKNOWN are unchanged."
+  ],
+  "reviewOperations": {
+    "sourceAndPublicEvidenceOnly": true,
+    "testsRun": 0,
+    "applicationImports": 0,
+    "privateReads": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "businessRuns": 0
+  }
+}

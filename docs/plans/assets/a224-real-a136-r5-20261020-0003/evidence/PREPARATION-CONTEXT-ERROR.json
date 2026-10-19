@@ -1,0 +1,15 @@
+{
+  "kind": "PRE_NATIVE_PUBLIC_PREPARATION_ERROR",
+  "firstStage": "ACTIVATION_CONTEXT_WRITE",
+  "sourceVersion": "preparation-first-context-path-error.py",
+  "firstFailure": "O_EXCL_FILE_EXISTS_OLD_R4_CONTEXT_PATH",
+  "secondaryPreparationFailures": [
+    "CURRENT_R5_CONTEXT_NOT_YET_CREATED_PUBLIC_PREPARATION_REFUSED",
+    "CURRENT_R5_CONTEXT_NOT_YET_CREATED_BASELINE_REFUSED"
+  ],
+  "oldR4ContextOverwritten": false,
+  "nativeOperations": 0,
+  "credentialsGenerated": 0,
+  "actualBusinessInvocations": 0,
+  "resolution": "Corrected only context output path and resumed activation after already-created TASK/ledger; originals preserved; native baseline and READY later independently passed. No environment recreation."
+}

@@ -1,0 +1,239 @@
+{
+  "task": "A136",
+  "publicOnly": true,
+  "rawJournalsPrivateStreamsAndCredentialsCopied": false,
+  "files": [
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/FAILURE-REPORT-WR6-INDEPENDENT-REVIEW.json",
+        "sha256": "968f09a950498cebc16bba49e75548fedd4041787e6cdea4b95c5aa8fd67d674",
+        "bytes": 4486
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/inherited/FAILURE-REPORT-WR6-INDEPENDENT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/P7-WR7-INDEPENDENT-REVIEW.json",
+        "sha256": "0a990d19316f24cfccd4bfa3be7052ce9ccde7d5b98e1f8dde378a4aa515131d",
+        "bytes": 23022
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/inherited/P7-WR7-INDEPENDENT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/CURRENT-14-STATUS.json",
+        "sha256": "c6c3c4d9d4f504cdf63806cc368e7178923b05f922916cb18e04e3f98a047ac8",
+        "bytes": 66826
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/EXECUTION-SPEC.json",
+        "sha256": "34d1dff6c624925abfe5753f0c5b97c7c58705add37b7e469736d4c7282074fc",
+        "bytes": 1273
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/RESULT.md",
+        "sha256": "746817642ef06a7c6acef5cdb5019a4fb302e15769b746b332fa4a62007913ef",
+        "bytes": 1437
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/RESULT.md"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/ROOT-FAILURE.json",
+        "sha256": "938ed57f3fb2813a47247396e6eb9693fb8c4dab2a49736a7745ae9f71be04c4",
+        "bytes": 3865
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/ROOT-FAILURE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/SOURCE-FREEZE.json",
+        "sha256": "2ee85e55a73c4c714c2b98c4045d3cf8eda92d4131d3ac7f722414affe1bd07c",
+        "bytes": 364498
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/STATUS.json",
+        "sha256": "bec3ef862a377f12751737d907da8bfac43f2c657ef123b9029246b65c5f1ec7",
+        "bytes": 521
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/TASK.json",
+        "sha256": "bc1548181755c8475add46ca8569529197b38eb92944ce26ae2bb494cb97b68d",
+        "bytes": 6798
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/TASK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-APPROVAL.json",
+        "sha256": "19d675fd034d6bb16398302d60cc6382b7de1a5e5a3e83121bc5261e2fed5c6f",
+        "bytes": 2259
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/A136-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-ATTEMPT.json",
+        "sha256": "06c8929cc9da7971e51028ce26bee1c702bf52402c007f69e44ebff3f445f4ad",
+        "bytes": 1591
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/A136-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-OUTER-RESULT.json",
+        "sha256": "dfa38871e8769d065f3ef1f4e200c03cc7ca94ed4060d45ea687d81bfda37d36",
+        "bytes": 7162
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/A136-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-PROPOSAL.json",
+        "sha256": "7e8f34edf4b32df394612b5c3cd25832e00df9af733eef790fc0662430e670f6",
+        "bytes": 2215
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/A136-PROPOSAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-READY-expired-r1.json",
+        "sha256": "93beee7862d73a517a8388d67904f92e69cd41e535f71cb59a7064eb3d891e32",
+        "bytes": 823
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/A136-READY-expired-r1.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-READY.json",
+        "sha256": "1c6efe398dff498f150c265bb0a39f537667e74dd211a5df16b47fcd50aa7620",
+        "bytes": 823
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/A136-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-RESULT.json",
+        "sha256": "d8268d4710e0123342e5a2533fa76458af896cab20b8f65cc898f539c85ec856",
+        "bytes": 4520
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/A136-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/ACTUAL-REVIEW.json",
+        "sha256": "2f9afd9cebd6ee5bc11c07c4c190b4739e52841a024be478c3726f2df13aabd0",
+        "bytes": 9557
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "2efab9e44d25443f06f88a96dc59775eea8aa9c29404777727535b6207ce7828",
+        "bytes": 5067
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/FIXTURE-CLEANUP-SOURCE-PRECHECK.json",
+        "sha256": "baa2b1926264bcfd90413bf6e861b51655ef52f9ecdee8b0d077c607621f8c5e",
+        "bytes": 5818
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/FIXTURE-CLEANUP-SOURCE-PRECHECK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+        "sha256": "a5f7c6209e90d2edec0aedf3b6d4092a7c7dc929ec65c5e105c7fdfbd3d690fb",
+        "bytes": 1892
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/NATIVE-BASELINE.json",
+        "sha256": "de627e239f58ccd1014c88784de4dae2c4c82f331bedc32e004c72d6c6cd7c30",
+        "bytes": 10239
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "1e92ac82eb751a4ca85e51dcf28c943c5288d19c29cd92ff21a12fd26deee615",
+        "bytes": 544307
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/POSTFLIGHT.json",
+        "sha256": "059e529b15a3a859f3a32c81f6efca6701e5e7dcae2b934ec827f14f70287b84",
+        "bytes": 12696
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/PREPARATION-CONTEXT-ERROR.json",
+        "sha256": "2497fd9aff1e69b81aa3a4dde6cf109aff990dc1039cf514157db5f2d8ebe310",
+        "bytes": 724
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/PREPARATION-CONTEXT-ERROR.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "f5884061e3ac1c44b07424d717e6a4551b65a34324d32ed0957dbe1e01148f93",
+        "bytes": 161514
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/09-交接清单.md"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "819978ef0ca5b52cbcb0a876b5329f173bf15e79b3deab01407c97c702d63f39",
+        "bytes": 21547
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "6812a22f632867c7223de4069459a1a517f47b2730fe87f59a51f834126709e9",
+        "bytes": 63706
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/preparation-first-context-path-error.py",
+        "sha256": "4e41700df1c05ad122c373662fa29d8e531b497f334d3db3824820fdfc96ff30",
+        "bytes": 6131
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/preparation-first-context-path-error.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-current-a136-r5.json",
+        "sha256": "10d09a3276ec5c19218a317ed3bb0486e09885670ff76720c3104592adbd4d30",
+        "bytes": 825
+      },
+      "archiveRelative": "docs/plans/assets/a224-real-a136-r5-20261020-0003/inherited/a224-current-a136-r5.json"
+    }
+  ]
+}

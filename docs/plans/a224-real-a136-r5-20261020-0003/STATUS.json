@@ -1,0 +1,16 @@
+{
+  "task": "A136",
+  "status": "FAILED_RETAINED_STAGE_SAVE_PENDING",
+  "wholeOrdinalAccepted": false,
+  "a224AcceptedItems": 8,
+  "pending": 6,
+  "actualBusinessCalls": 37,
+  "rootReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/ROOT-FAILURE.json",
+    "sha256": "938ed57f3fb2813a47247396e6eb9693fb8c4dab2a49736a7745ae9f71be04c4",
+    "bytes": 3865
+  },
+  "resourceCleanupAccepted": false,
+  "oldUnknownCleared": false,
+  "hardStopUtc": "2026-10-19T16:20:33Z"
+}

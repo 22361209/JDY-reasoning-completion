@@ -1,0 +1,47 @@
+{
+  "task": "A136_BACKUP_RESPONSE_GUARD_PURE",
+  "attempt": 1,
+  "exitCode": 1,
+  "closed": true,
+  "elapsedSeconds": 0.05455724988132715,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/backup-response-seam.mjs",
+      "sha256": "3d1fde0ff5a7406c216185f6175f8918c1be57b42253ec0d1f98ee10982f243b",
+      "bytes": 5833
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "cc0d0c56379661247d2da612ee60f5da017f264110de81165e15fe2f0ca65d8f",
+      "bytes": 26115
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+      "bytes": 26044
+    }
+  ],
+  "summary": null,
+  "stdoutPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/FIRST.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "stderrPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/FIRST.stderr",
+    "sha256": "5b96a099fdf6899d5b1141697f8729a3d6fc36a9b54574ca044979642d846d99",
+    "bytes": 3193
+  },
+  "testsOrCases": 4,
+  "privateReads": 0,
+  "native": 0,
+  "database": 0,
+  "browser": 0,
+  "oldSuites": 0,
+  "originalCases": 0
+}

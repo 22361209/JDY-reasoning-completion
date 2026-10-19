@@ -1,0 +1,67 @@
+{
+  "task": "A136_BACKUP_RESPONSE_GUARD_PURE",
+  "attempt": 2,
+  "reason": "Only focused harness lexical target/lit completion; candidate stage sources unchanged",
+  "exitCode": 0,
+  "closed": true,
+  "elapsedSeconds": 0.04943183297291398,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/backup-response-seam.mjs",
+      "sha256": "4cf8c9621826be06e68a4c307675692128838657e578254e448948ec1cd9529c",
+      "bytes": 5944
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "cc0d0c56379661247d2da612ee60f5da017f264110de81165e15fe2f0ca65d8f",
+      "bytes": 26115
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+      "bytes": 26044
+    }
+  ],
+  "firstSourcePreservedPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/backup-response-seam-FIRST.mjs",
+    "sha256": "3d1fde0ff5a7406c216185f6175f8918c1be57b42253ec0d1f98ee10982f243b",
+    "bytes": 5833
+  },
+  "summary": {
+    "task": "A136_BACKUP_RESPONSE_GUARD_PURE",
+    "status": "PASS",
+    "cases": 4,
+    "oldRestore200PostimageThenCreationNullRejected": true,
+    "newCreateInitializes": true,
+    "newRestorePreservesPinAndUpdatesPostimage": true,
+    "newMissing404LeavesPinUnchanged": true,
+    "actualRequestFunctionExtracted": true,
+    "actualSqlBuildersUsedAsStrings": true,
+    "privateReads": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "originalCasesRun": 0
+  },
+  "stdoutPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/AFFECTED.stdout",
+    "sha256": "ceafab057e8fcf83eaee0b513ac353b2223b6c0dbbdb34b4bf1a7563fc03e866",
+    "bytes": 389
+  },
+  "stderrPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/AFFECTED.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "privateReads": 0,
+  "native": 0,
+  "database": 0,
+  "browser": 0,
+  "oldSuites": 0,
+  "originalCases": 0
+}

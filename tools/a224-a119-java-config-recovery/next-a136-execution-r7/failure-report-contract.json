@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "codes": [
+    "A136_ACTION_BUDGET",
+    "A136_ACTION_FINAL_UNKNOWN",
+    "A136_ACTION_FINITE_PROOF",
+    "A136_ACTION_FOREIGN",
+    "A136_ACTION_METADATA",
+    "A136_ACTION_NOT_PENDING",
+    "A136_ACTION_PHASE_CLOSED",
+    "A136_ACTION_PHASE_PENDING",
+    "A136_ACTION_PHASE_UNKNOWN",
+    "A136_ACTION_PROOF",
+    "A136_ACTION_STICKY_UNKNOWN",
+    "A136_ACTION_UNKNOWN",
+    "A136_ACTOR_NONSECRET_CAS",
+    "A136_ASSERTION_FAILED",
+    "A136_AUTH_AUDIT_WINDOW",
+    "A136_AUTH_BOUNDARY_REQUIRED",
+    "A136_AUTH_BOUNDARY_UNKNOWN",
+    "A136_AUTH_POSTLOGOUT_ROW_UNPROVEN",
+    "A136_AUTH_POSTLOGOUT_SCOPE_REMAINS",
+    "A136_BACKUP_CONTENT_CAS",
+    "A136_BACKUP_FOREIGN_MUTATION",
+    "A136_BACKUP_METADATA_CAS",
+    "A136_BOOTSTRAP_CLOSE_UNKNOWN",
+    "A136_BOOTSTRAP_FENCE_UNKNOWN",
+    "A136_BOOTSTRAP_UNKNOWN",
+    "A136_CLIENT_OR_LOGOUT_CLOSE_UNKNOWN",
+    "A136_CURRENT_FIXTURE",
+    "A136_DENIED_BUSINESS_WRITE",
+    "A136_ENDPOINT_NOT_FROZEN",
+    "A136_EXACT_ROW_REMAINS",
+    "A136_EXACT_TEN_LOGIN_AUDIT_ROWS",
+    "A136_EXACT_WRONG_LOGIN_AUDIT_ROW",
+    "A136_EXECUTION_FAILED_RETAIN",
+    "A136_EXTERNAL_BACKUP_DEPENDENCY",
+    "A136_FENCE_DRAIN_UNKNOWN",
+    "A136_FINAL_AUTH_AND_AUDIT_PROOF_REQUIRED",
+    "A136_FIXTURE_UNIT_CODE_SCOPE",
+    "A136_FORM_OR_CONTEXT_UNKNOWN",
+    "A136_FORM_OR_RESPONSE_UNKNOWN",
+    "A136_FUTURE_OWNER_SQL_ACTOR_PINS_REQUIRED",
+    "A136_HEALTH_TIMEOUT",
+    "A136_INITIAL_CREDENTIAL_DURABILITY_UNKNOWN",
+    "A136_MANUAL_SESSION_PENDING",
+    "A136_MANUAL_SESSION_PROVIDER_REQUIRED",
+    "A136_NATIVE_FENCE_REQUIRED",
+    "A136_OWNED_AUTH_SCOPE_DRIFT",
+    "A136_OWNED_REQUEST_UNKNOWN",
+    "A136_OWNED_RESTORE_DELTA_UNPROVEN",
+    "A136_OWN_CHANGE_FENCE_GENERATION_PIN",
+    "A136_PENDING_AUTH_AT_CLOSE",
+    "A136_PREVIOUS_MANUAL_RUNTIME_ACTIVE",
+    "A136_PRIVATE_SCANNER_FAILED",
+    "A136_PRIVATE_SCANNER_SOURCE_PIN",
+    "A136_PRIVATE_SECRET_CUSTODY_APPROVAL_REQUIRED",
+    "A136_RAW_PG_ROW_REQUIRED",
+    "A136_RESPONSE_BODY_UNPROVEN",
+    "A136_RESTORE_POSTIMAGE_REQUIRED",
+    "A136_SESSION_ACQUISITION_UNKNOWN",
+    "A136_SESSION_RENEWAL_UNKNOWN",
+    "A136_SOURCE_CLOSURE_FAILED_RETAIN",
+    "A136_SQL_OUTCOME_UNKNOWN",
+    "A136_SQL_STICKY_UNKNOWN",
+    "A136_SUCCESSFUL_OWNED_RESTORE_RECEIPT_REQUIRED",
+    "A136_SYSTEM_RETRY_TIMEOUT",
+    "A136_UNOWNED_AUDIT_ROW_RETAIN",
+    "ASSEMBLY_ACTOR_SCOPE",
+    "ASSEMBLY_DATABASE_CONTAINER_CHANGED",
+    "ASSEMBLY_DATABASE_INSTANCE_OR_OID_CHANGED",
+    "ASSEMBLY_EXECUTION_FAILED",
+    "ASSEMBLY_HEALTH_TIMEOUT",
+    "ASSEMBLY_OWNED_TENANT_BOOTSTRAP",
+    "ASSEMBLY_PRE_NATIVE_PRIVATE_CLEANUP_FAILED_OR_RETAINED",
+    "ASSEMBLY_PROPOSAL_MUTATION",
+    "ASSEMBLY_TCP_READY_REQUIRED",
+    "ASSEMBLY_USER_READY_STALE",
+    "BACKEND_ALLOCATION_CHANGED",
+    "BACKEND_CONTAINER_OUTCOME_UNKNOWN",
+    "BACKEND_CONTAINER_PENDING",
+    "BACKEND_IDENTITY_CHANGED",
+    "BACKEND_INPUT_UNPINNED",
+    "BACKEND_PENDING",
+    "BACKEND_PHASE_OBSERVER_REQUIRED",
+    "BACKEND_RESTART_REFUSED",
+    "BACKEND_START_UNKNOWN",
+    "BACKEND_STICKY_UNKNOWN",
+    "BACKEND_TERMINAL_UNKNOWN",
+    "BACKEND_TMP_SCOPE",
+    "DOCKER_OUTCOME_UNKNOWN",
+    "DOCKER_SOCKET_TYPE",
+    "UNCLASSIFIED"
+  ],
+  "phases": [
+    "bootstrap",
+    "actor-write",
+    "restart-read",
+    "UNCLASSIFIED"
+  ],
+  "stages": [
+    "CASE_LOWER_BOUND",
+    "BODY_FAILURE",
+    "FIXTURE_CLEANUP",
+    "PHASE_CLOSE_OR_DRAIN",
+    "PHASE_ABORT",
+    "EXECUTION_CATCH"
+  ],
+  "dispositions": [
+    "OBSERVED_FAILURE",
+    "RETAINED_UNPROVEN"
+  ],
+  "maxRestorationErrors": 1,
+  "maxCleanupErrors": 3,
+  "failedActionBudget": {
+    "fixedAttemptFields": [
+      "normalUiLoginAttempts",
+      "localFormAttempts",
+      "normalLogoutAttempts",
+      "bootstrapAttempts"
+    ],
+    "fixedAttemptCeiling": 26,
+    "businessAttemptField": "businessAttempts",
+    "businessAttemptCeiling": 100000,
+    "countFields": [
+      "activeActions",
+      "pendingActions",
+      "uncertainActions"
+    ],
+    "unknownCountRepresentationCeiling": 100000,
+    "unknownBusinessPolicy": "MAXIMUM_NULL_UNKNOWN_RETAIN_OBSERVATIONS_ONLY_NOT_ACTION_BUDGET"
+  },
+  "sqlStateSource": "NO_STRUCTURED_PG_SQLSTATE_IN_UNCHANGED_P6_ALWAYS_NULL",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-action-ledger.mjs",
+      "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+      "bytes": 5965
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-current-batch.mjs",
+      "sha256": "7bde0664a01634b10a33bbac974c84cf2bdccbd6ecba171892483d85d56a970f",
+      "bytes": 18822
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "cc0d0c56379661247d2da612ee60f5da017f264110de81165e15fe2f0ca65d8f",
+      "bytes": 26115
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-manual-provider.mjs",
+      "sha256": "cbd84c9ec78462777e1ace52911d22b88ad7ed011ab744b5b8b0ce374fc9edc4",
+      "bytes": 10406
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/local-runtime.mjs",
+      "sha256": "3e494e8e73c6de23823315ff17f61077687d927f8859111e4189ba8510c4e26c",
+      "bytes": 41728
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/future-initializer.mjs",
+      "sha256": "cbea71ed9851e0bf751f634504ad00b823f94416d657fc54c7d97d3bbcf96f36",
+      "bytes": 26919
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-auth-boundary.mjs",
+      "sha256": "d9a895b00e467f8f56bea74e61c0af39f8d482b42e4cb19cc6ac86b99e1d31f1",
+      "bytes": 6143
+    }
+  ]
+}

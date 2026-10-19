@@ -1,0 +1,14 @@
+{
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a136-r5-20261020-0003",
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7",
+  "wrapper": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7",
+  "baseCommit": "68513ec10a95ab284ee5bae5893e28211cbbabdd",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "priorPostflight": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/POSTFLIGHT.json",
+  "expectedNativeCounts": {
+    "containers": 39,
+    "volumes": 37,
+    "networks": 19
+  }
+}

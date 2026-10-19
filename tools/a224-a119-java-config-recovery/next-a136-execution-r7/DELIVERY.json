@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "kind": "A136_WR7_P7_PATH_PORT_CLOSURE_SOURCE_ONLY",
+  "status": "AWAITING_INDEPENDENT_REVIEW_AND_FUTURE_FORMAL_ADMISSION",
+  "sourceRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7",
+  "baseRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6",
+  "packageRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7",
+  "runtimeReady": false,
+  "actualRunApproved": false,
+  "minimalReproductionApproved": false,
+  "wholeOrdinalAccepted": false,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/bootstrap.mjs",
+      "sha256": "1f3805618a976458f44cabd2971360568f52d3cff732d12cfbf00920fa549147",
+      "bytes": 14436
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/launch.py",
+      "sha256": "aeb0755842d183913b3857748aed7b1f6aacf25bceaf1011c6a4452d640c0fb3",
+      "bytes": 21654
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/contract.json",
+      "sha256": "91cdd68ec6c350965ccf1324037e93bd9edd699f0df53f5068c88056dae0e924",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/candidate-source-closure.json",
+      "sha256": "4f66cd1c8d94eccf80149c30e82072877290f8994d1817879305bdfae0516ea4",
+      "bytes": 20558
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/failure-report-contract.json",
+      "sha256": "0179c5f39ddb913b3a33d7e15b2314845fcc3cf1bfd0329daaba116d46e14158",
+      "bytes": 6575
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/DELTA.diff",
+      "sha256": "debf8bb50bb7e94f6cfc4a4c6b623cd136134b32ab336a1c2f43386f324ed7c8",
+      "bytes": 38907
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/BINDING-SOURCE-CHECK.json",
+      "sha256": "6bb03b7cb18fe92c14277fc0bb1b3a47b6490a5630202c7c4751fe7c40a896b9",
+      "bytes": 6198
+    }
+  ],
+  "baseWr6DeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/DELIVERY.json",
+    "sha256": "26debe20ec744718798098a221fa600b5f80abd404dce1fa8622111908f88957",
+    "bytes": 10708
+  },
+  "baseWr6PureTestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/evidence/failure-report-FIRST.json",
+    "sha256": "21b02945abb25fba54e2e327be2c122a1e24953e527e5ea1ee256be8deb13d68",
+    "bytes": 2221
+  },
+  "baseWr6PureTestReexecuted": false,
+  "p7DeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/DELIVERY.json",
+    "sha256": "64c7317788ae664c991a11b7d0268704c1baf0e46b820ac965fdbb5df84fded9",
+    "bytes": 32373
+  },
+  "p7RuntimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/RUNTIME-PINS.json",
+    "sha256": "6394b257e8c8d57b21a5bdaf2229d6e15ef9ff183023fc9e9966bdb0c449218b",
+    "bytes": 25986
+  },
+  "p7ExternalInputsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/EXTERNAL-INPUTS.json",
+    "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+    "bytes": 543398
+  },
+  "p7FocusedEvidence": {
+    "firstResultPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/FIRST.json",
+      "sha256": "9025cc275f7f547762f6cb0d57d3593fee8ab68ffd875029bedb9690c66a3cc6",
+      "bytes": 2041
+    },
+    "firstSourcePreservedPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/backup-response-seam-FIRST.mjs",
+      "sha256": "3d1fde0ff5a7406c216185f6175f8918c1be57b42253ec0d1f98ee10982f243b",
+      "bytes": 5833
+    },
+    "firstStdoutPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/FIRST.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "firstStderrPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/FIRST.stderr",
+      "sha256": "5b96a099fdf6899d5b1141697f8729a3d6fc36a9b54574ca044979642d846d99",
+      "bytes": 3193
+    },
+    "firstOutcome": "Harness ReferenceError target before guard assertions; both target and same lexical lit completed only in harness. Candidate stage bytes unchanged.",
+    "affectedResultPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/AFFECTED.json",
+      "sha256": "ae5ddf0af235ee73a502a8ba8205b8cff7de918141b086ec9d31d20035fe33aa",
+      "bytes": 2912
+    },
+    "finalSeamSourcePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/backup-response-seam.mjs",
+      "sha256": "4cf8c9621826be06e68a4c307675692128838657e578254e448948ec1cd9529c",
+      "bytes": 5944
+    },
+    "affectedStdoutPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/AFFECTED.stdout",
+      "sha256": "ceafab057e8fcf83eaee0b513ac353b2223b6c0dbbdb34b4bf1a7563fc03e866",
+      "bytes": 389
+    },
+    "affectedStderrPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/preparation/AFFECTED.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "affectedOutcome": "One affected pure group4cases PASS; actual old/new request function extracted, actual frozen SQL builders construct strings only. Old restore200+postimage rejects creation null; new create initializes, new restore preserves same backupPin/digest and updates expectedRaw+receipt, missing404 leaves it unchanged.",
+    "affectedSeconds": 0.04943183297291398,
+    "oldSuitesOrOriginalCasesRun": 0,
+    "databaseExecutions": 0
+  },
+  "sourceClosure": {
+    "stageCount": 53,
+    "sameContentAsP6": 51,
+    "changedSources": [
+      {
+        "relative": "stage/scripts/a136-native-adapter.mjs",
+        "oldPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+          "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+          "bytes": 26044
+        },
+        "newPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-native-adapter.mjs",
+          "sha256": "cc0d0c56379661247d2da612ee60f5da017f264110de81165e15fe2f0ca65d8f",
+          "bytes": 26115
+        }
+      },
+      {
+        "relative": "stage/scripts/future-initializer.mjs",
+        "oldPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/future-initializer.mjs",
+          "sha256": "b8a2979f7e0e4a62296510a4e78e2505bb288cb855e29eae1782112d7bca799a",
+          "bytes": 26919
+        },
+        "newPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/future-initializer.mjs",
+          "sha256": "cbea71ed9851e0bf751f634504ad00b823f94416d657fc54c7d97d3bbcf96f36",
+          "bytes": 26919
+        }
+      }
+    ],
+    "reportPolicySourceCount": 8,
+    "previousWr6ClosureAnd53HistoricalPinsRetained": true
+  },
+  "ports": {
+    "pg": 54936,
+    "redis": 63936,
+    "backend": 18936,
+    "frontend": 15936
+  },
+  "exactDeltas": [
+    "bootstrap: only two PACKAGE/import integration-v6→integration-v7 path bindings.",
+    "launch: only PACKAGE integration-v7 and fixed 54936/63936/18936/15936 admission port literals. All17 functions inverse byte-identical after these mechanical reversals.",
+    "contract: only closurePlanPin path/sha256/bytes for this Wr7 exact53-source closure. All original passTrue/passFalse/passCounts/countLimits/9+7 criteria unchanged.",
+    "candidate-source-closure: P7 exact53 hashes/bytes, fixed new ports, preserve old history and append P6→P7 adapter+initializer pins.",
+    "failure-report-contract: only eight sourcePins rebound to P7, six content hashes equal and adapter+initializer updated. Fixed codes/phases/limits/nullSQLSTATE/report logic unchanged."
+  ],
+  "preserved": [
+    "Wr6 primary/restoration/cleanup separation, UNCLASSIFIED and case lower-bound limits, known/null BUSINESS observation budget and unknown semantics.",
+    "Original exact PASS0 pending/active/uncertain and all original9+7/auth/CAS/identity/restoration/cleanup standards.",
+    "Outer resultPin capture before semantic finite validation, original group/FD/native lifecycle, one-attempt/no-retry.",
+    "P6/Wr5/Wr6/historical1286 and failed scenes unchanged."
+  ],
+  "readinessBoundary": [
+    "Public P7 stage+metadata source binding is complete. No formal spec/proposal/current native baseline/complete owner/fresh approval/READY is generated here.",
+    "Independent review and future exact scoped admission are required; runtimeReady and actualRunApproved remain false.",
+    "P7 source seam first harness failure and corrected harness affected4PASS are referenced exactly; no seam,Wr6 group,old suite or original9+7 is rerun.",
+    "Original P6 runtime has no structured PG SQLSTATE and inherited P7 runtime is byte-identical there. Reporting sqlState remains null.",
+    "User hard stop16:20:33Z remains; no standard is lowered to fit the deadline."
+  ],
+  "operations": {
+    "testsRun": 0,
+    "actualRuns": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentReads": 0,
+    "proposals": 0,
+    "approvals": 0,
+    "ready": 0,
+    "oldSuites": 0,
+    "original9plus7": 0
+  },
+  "stopWriting": true
+}

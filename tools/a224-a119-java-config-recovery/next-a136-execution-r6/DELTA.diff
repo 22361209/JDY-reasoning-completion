@@ -1,0 +1,130 @@
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/bootstrap.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/bootstrap.mjs
+@@ -5,6 +5,7 @@
+ import path from 'node:path';
+ import {fileURLToPath} from 'node:url';
+ import contract from './contract.json' with {type:'json'};
++import failureContract from './failure-report-contract.json' with {type:'json'};
+ import {executeAssemblyFuture} from '../next-a136/integration-v6/stage/scripts/assembled-entry.mjs';
+ 
+ const PACKAGE=fileURLToPath(new URL('../next-a136/integration-v6/',import.meta.url));
+@@ -31,6 +32,29 @@
+  for(const p of pins){require(p.path.startsWith(PACKAGE+'stage/')&&files.filter(f=>own(f,'path')===p.path&&own(f,'realpath')===p.path&&own(f,'sha256')===p.sha256).length===1);const b=await publicBytes(p.path,options);require(sha(b)===p.sha256&&b.length===p.bytes);}
+  return Object.freeze({verified:true,count:53});
+ }
++
++const safeCode=value=>value==='ERR_ASSERTION'?'A136_ASSERTION_FAILED':failureContract.codes.includes(value)?value:'UNCLASSIFIED';
++const safePhase=value=>failureContract.phases.includes(value)?value:'UNCLASSIFIED';
++// P6 supplies no structured PG SQLSTATE. Never parse messages or export a guessed
++// state. Case progress gives only a lower bound, never a synthetic failing site.
++function failureRecord(value,{phase='UNCLASSIFIED',stage='BODY_FAILURE',caseLowerBound=null,disposition='OBSERVED_FAILURE'}={}){
++ return {phase:safePhase(phase),stage,sourceCode:safeCode(value),caseLowerBound,sqlState:null,disposition};
++}
++export function projectFailure(raw,cases,caseMapBound){
++ const body=own(raw,'body'),primary=own(body,'failure'),fixture=own(body,'fixtureCleanup'),close=own(body,'closeFailures'),abort=own(body,'abort');
++ const phase=safePhase(own(primary,'phaseId'));
++ const lower=caseMapBound&&phase!=='UNCLASSIFIED'?contract.cases.find((c,i)=>c.phaseId===phase&&cases[i]?.passed!==true)?.id??null:null;
++ let firstFailure=primary&&typeof primary==='object'?failureRecord(own(primary,'code'),{phase,stage:lower?'CASE_LOWER_BOUND':'BODY_FAILURE',caseLowerBound:lower}):null;
++ const restorationErrors=[],cleanupErrors=[];
++ if(own(fixture,'retained')===true){const code=own(fixture,'code');restorationErrors.push(failureRecord(code,{phase,stage:'FIXTURE_CLEANUP',disposition:typeof code==='string'?'OBSERVED_FAILURE':'RETAINED_UNPROVEN'}));if(!firstFailure&&typeof code==='string')firstFailure=restorationErrors[0];}
++ if(Array.isArray(close))for(const entry of close.slice(0,2))cleanupErrors.push(failureRecord(own(entry,'code'),{phase,stage:'PHASE_CLOSE_OR_DRAIN'}));
++ const phaseAbort={present:abort!==undefined,closed:bool(own(abort,'closed')),sourceCode:abort===undefined?null:safeCode(own(abort,'code'))};
++ if(phaseAbort.present&&phaseAbort.closed!==true)cleanupErrors.push(failureRecord(own(abort,'code'),{phase,stage:'PHASE_ABORT',disposition:phaseAbort.closed===false?'OBSERVED_FAILURE':'RETAINED_UNPROVEN'}));
++ if(!firstFailure&&cleanupErrors.length)firstFailure=cleanupErrors[0];
++ if(!firstFailure&&own(raw,'error')!==undefined)firstFailure=failureRecord(own(own(raw,'error'),'code'),{stage:'EXECUTION_CATCH'});
++ return {firstFailure,restorationErrors,cleanupErrors,phaseAbort};
++}
++
+ function clauseEvidence(clauses,id){return own(Array.isArray(clauses)?clauses.find(c=>own(c,'id')===id):null,'evidence');}
+ function responseMatches(e,status){const r=own(e,'response');return own(r,'status')===status&&own(r,'bodyFinished')===true;}
+ export function project(raw,runId,sourceProof={verified:false,count:0}){
+@@ -63,8 +87,10 @@
+   nativeClosed:own(native,'closed')===true&&own(native,'runId')===runId,nativeContainerCount:Array.isArray(own(native,'containers'))?count(native.containers.length,2):null,nativeVolumeCount:Array.isArray(own(native,'volumes'))?count(native.volumes.length,2):null,nativeNetworkRemoved:typeof own(native,'network')==='string'&&native.network.length>0,
+   privateInputsRemovedBySource:rawSuccess&&sourceOk&&own(native,'closed')===true,
+   originalScriptPass:bool(own(body,'originalScriptPass')),fullPass:bool(own(body,'fullPass')),originalCoverageComplete:bool(own(body,'originalCoverageComplete')),unknown:own(auth,'unknown')!==false};
++ Object.assign(out,projectFailure(raw,caseRows,out.caseMapBound));
++ out.actionObservationBounds={status:out.businessAttempts===null?'UNKNOWN_BUSINESS_ATTEMPTS':'OBSERVED_BUSINESS_ATTEMPTS',maximum:out.businessAttempts===null?null:26+out.businessAttempts};
+  const passed=rawSuccess&&contract.passTrue.every(k=>out[k]===true)&&contract.passFalse.every(k=>out[k]===false)&&Object.entries(contract.passCounts).every(([k,n])=>out[k]===n)&&Object.entries(contract.countLimits).every(([k,n])=>Number.isSafeInteger(out[k])&&out[k]>=0&&out[k]<=n)&&out.businessAttempts===out.businessCompletions&&out.businessAttempts>0&&out.checkedAuditRows>=9;
+- if(passed){out.status='CURRENT_NINE_PLUS_SEVEN_PASSED';out.ok=true;}else{out.unknown=true;const code=own(own(raw,'error'),'code');out.error=contract.errorCodes.includes(code)?code:'A136_EXECUTION_FAILED_RETAIN';}
++ if(passed){out.status='CURRENT_NINE_PLUS_SEVEN_PASSED';out.ok=true;}else{out.unknown=true;const code=out.firstFailure?.sourceCode??own(own(raw,'error'),'code');out.error=contract.errorCodes.includes(code)?code:'A136_EXECUTION_FAILED_RETAIN';}
+  return out;
+ }
+ async function writeResult(file,value){let fd;try{fd=await fs.open(file,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);await fd.writeFile(JSON.stringify(value,null,2)+'\n');await fd.sync();}finally{if(fd)await fd.close();}const d=await fs.open(path.dirname(file),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await d.sync();}finally{await d.close();}}
+@@ -73,7 +99,7 @@
+  try{
+   require(process.argv.length===4&&process.argv[2]==='--spec');const spec=JSON.parse(await fs.readFile(process.argv[3],'utf8'));require(spec.status==='AUTHORIZED_SINGLE_ATTEMPT'&&spec.task==='A136'&&/^[a-f0-9]{32}$/.test(spec.runId));
+   const [proposal,ready]=await Promise.all([spec.proposalPin.path,spec.readyPath].map(async p=>JSON.parse(await fs.readFile(p,'utf8'))));let raw,result,sourceProof;
+-  try{sourceProof=await verifySourceClosure(proposal);raw=await executeAssemblyFuture({proposal,approvalFile:spec.approvalPin.path,ready,signal:controller.signal,onHumanReady:async()=>{}});result=project(raw,spec.runId,sourceProof);}catch{result=project(raw,spec.runId,sourceProof);result.error='A136_EXECUTION_FAILED_RETAIN';}
++  try{sourceProof=await verifySourceClosure(proposal);raw=await executeAssemblyFuture({proposal,approvalFile:spec.approvalPin.path,ready,signal:controller.signal,onHumanReady:async()=>{}});result=project(raw,spec.runId,sourceProof);}catch(error){result=project(raw,spec.runId,sourceProof);result.firstFailure??=failureRecord(own(error,'code')??own(error,'message'),{stage:'EXECUTION_CATCH'});result.error??='A136_EXECUTION_FAILED_RETAIN';}
+   await writeResult(spec.outputRoot+'/evidence/A136-RESULT.json',result);process.exitCode=result.ok?0:1;
+  }catch{process.exitCode=1;}
+ }
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/launch.py
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/launch.py
+@@ -232,16 +232,43 @@
+ 
+ def finite_result(value,run_id):
+     contract=json_read(HERE/'contract.json')
+-    metadata=set('schemaVersion kind task ordinal runId status ok error fullRuns automaticRetries privateRawContentExported rootAcceptanceReceiptRequired originalWholeAccepted cases clauses'.split())
++    metadata=set('schemaVersion kind task ordinal runId status ok error fullRuns automaticRetries privateRawContentExported rootAcceptanceReceiptRequired originalWholeAccepted cases clauses firstFailure restorationErrors cleanupErrors phaseAbort actionObservationBounds'.split())
+     fields=set(contract['passTrue'])|set(contract['passFalse'])|set(contract['passCounts'])|set(contract['countLimits'])
+     require(type(value) is dict and set(value)==metadata|fields and type(value['schemaVersion']) is int and value['schemaVersion']==1 and value['kind']=='A136_TARGETED_FINITE' and value['task']=='A136' and type(value['ordinal']) is int and value['ordinal']==112 and value['runId']==run_id)
+     require(type(value['ok']) is bool and value['status'] in ('CURRENT_NINE_PLUS_SEVEN_PASSED','FAILED_RETAIN') and value['error'] in ERRORS|{None} and type(value['fullRuns']) is int and value['fullRuns']==0 and type(value['automaticRetries']) is int and value['automaticRetries']==0 and value['privateRawContentExported'] is False and value['rootAcceptanceReceiptRequired'] is True and value['originalWholeAccepted'] is False)
+     for key in contract['passTrue']+contract['passFalse']:require(value[key] is None or type(value[key]) is bool)
+-    for key,limit in {**contract['passCounts'],**contract['countLimits']}.items():require(value[key] is None or type(value[key]) is int and 0<=value[key]<=limit)
++    failure=json_read(HERE/'failure-report-contract.json')
++    budget=failure['failedActionBudget'];business=value['businessAttempts']
++    require(business is None or type(business) is int and 0<=business<=contract['countLimits']['businessAttempts'])
++    bounds=value['actionObservationBounds']
++    require(type(bounds) is dict and set(bounds)=={'status','maximum'})
++    fixed=sum(contract['passCounts'][key] for key in budget['fixedAttemptFields'])
++    require(fixed==budget['fixedAttemptCeiling'] and budget['businessAttemptCeiling']==contract['countLimits']['businessAttempts'])
++    if business is None:
++        require(bounds=={'status':'UNKNOWN_BUSINESS_ATTEMPTS','maximum':None})
++    else:require(bounds=={'status':'OBSERVED_BUSINESS_ATTEMPTS','maximum':fixed+business})
++    limits={**contract['passCounts'],**contract['countLimits']}
++    if value['status']=='FAILED_RETAIN':
++        # No absent BUSINESS value becomes zero. Unknown-budget observations retain
++        # only the unchanged projector count() representation bound, never PASS.
++        action_limit=fixed+business if business is not None else budget['unknownCountRepresentationCeiling']
++        for key in budget['countFields']:limits[key]=action_limit
++    for key,limit in limits.items():require(value[key] is None or type(value[key]) is int and 0<=value[key]<=limit)
++    def error_record(row):
++        require(type(row) is dict and set(row)=={'phase','stage','sourceCode','caseLowerBound','sqlState','disposition'})
++        require(row['phase'] in failure['phases'] and row['stage'] in failure['stages'] and row['sourceCode'] in failure['codes'] and row['disposition'] in failure['dispositions'])
++        require(row['caseLowerBound'] is None or row['caseLowerBound'] in {c['id'] for c in contract['cases']})
++        require(row['sqlState'] is None) # unchanged P6 has no structured PG source
++    if value['firstFailure'] is not None:error_record(value['firstFailure'])
++    for field,maximum in [('restorationErrors',failure['maxRestorationErrors']),('cleanupErrors',failure['maxCleanupErrors'])]:
++        require(type(value[field]) is list and len(value[field])<=maximum)
++        for row in value[field]:error_record(row)
++    abort=value['phaseAbort'];require(type(abort) is dict and set(abort)=={'present','closed','sourceCode'} and type(abort['present']) is bool and (abort['closed'] is None or type(abort['closed']) is bool) and (abort['sourceCode'] is None or abort['sourceCode'] in failure['codes']))
+     require(type(value['cases']) is list and len(value['cases'])==9 and type(value['clauses']) is list and len(value['clauses'])==7)
+     for expected,row in zip(contract['cases'],value['cases']):require(type(row) is dict and set(row)=={'id','phaseId','passed'} and row['id']==expected['id'] and row['phaseId']==expected['phaseId'] and type(row['passed']) is bool)
+     for expected,row in zip(contract['clauses'],value['clauses']):require(type(row) is dict and set(row)=={'id','observed'} and row['id']==expected and type(row['observed']) is bool)
+     if value['ok']:
++        require(value['firstFailure'] is None and value['restorationErrors']==[] and value['cleanupErrors']==[])
+         require(value['status']=='CURRENT_NINE_PLUS_SEVEN_PASSED' and value['error'] is None)
+         require(all(value[k] is True for k in contract['passTrue']) and all(value[k] is False for k in contract['passFalse']))
+         require(all(type(value[k]) is int and value[k]==n for k,n in contract['passCounts'].items()))
+@@ -266,7 +293,8 @@
+         result=None;result_pin=None;failure=None
+         try:
+             admission(spec_file,snapshot);file=root/'evidence/A136-RESULT.json';s=file.lstat();require(s.st_uid==os.getuid() and stat.S_IMODE(s.st_mode)==0o600 and s.st_nlink==1 and s.st_mtime_ns>=lifecycle['startedNs'])
+-            result=finite_result(json_read(file),spec['runId']);result_pin=pin(file)
++            candidate=json_read(file);result_pin=pin(file)
++            result=finite_result(candidate,spec['runId'])
+         except BaseException:failure='A136_FINITE_RESULT_UNKNOWN_RETAIN'
+         passed=bool(lifecycle['childStarted'] and lifecycle['closed'] and lifecycle['exitCode']==0 and not lifecycle['failureCode'] and not lifecycle['cancelled'] and not CANCELLED and result and result['ok'] and not failure)
+         receipt={'task':'A136','runId':spec['runId'],'status':'CURRENT_NINE_PLUS_SEVEN_PASSED' if passed else 'FAILED_RETAIN','unknown':not passed,'lifecycle':lifecycle,'resultPin':result_pin,'finiteResult':result,'failureCode':failure,'fullRuns':0,'automaticRetries':0,'privateRawContentExported':False,**snapshot}
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/contract.json
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/contract.json
+@@ -3,7 +3,7 @@
+   "task": "A136",
+   "ordinal": 112,
+   "closurePlanPin": {
+-    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/candidate-source-closure.json",
++    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/candidate-source-closure.json",
+     "sha256": "bbf940c2c2dd4c518559b6f56375371e39d86f39307b9991d6862e4bff45ba09",
+     "bytes": 18795
+   },

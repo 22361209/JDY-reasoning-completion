@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "AUTHORIZED_SINGLE_ATTEMPT",
+  "task": "A136",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-PROPOSAL.json",
+    "sha256": "7e8f34edf4b32df394612b5c3cd25832e00df9af733eef790fc0662430e670f6",
+    "bytes": 2215
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-APPROVAL.json",
+    "sha256": "19d675fd034d6bb16398302d60cc6382b7de1a5e5a3e83121bc5261e2fed5c6f",
+    "bytes": 2259
+  },
+  "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-READY.json",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003",
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/SOURCE-FREEZE.json",
+    "sha256": "2ee85e55a73c4c714c2b98c4045d3cf8eda92d4131d3ac7f722414affe1bd07c",
+    "bytes": 364498
+  },
+  "preflightReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/FINAL-PREFLIGHT-REVIEW.json",
+  "maximumSeconds": 600
+}

@@ -1,0 +1,121 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "status": "ACCEPTED_SINGLE_CURRENT_SCOPE_ADMISSION",
+  "independentReview": true,
+  "reviewedAt": "2026-10-19T16:06:08.751756+00:00",
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/EXECUTION-SPEC.json",
+    "sha256": "34d1dff6c624925abfe5753f0c5b97c7c58705add37b7e469736d4c7282074fc",
+    "bytes": 1273
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/SOURCE-FREEZE.json",
+    "sha256": "2ee85e55a73c4c714c2b98c4045d3cf8eda92d4131d3ac7f722414affe1bd07c",
+    "bytes": 364498
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/TASK.json",
+    "sha256": "bc1548181755c8475add46ca8569529197b38eb92944ce26ae2bb494cb97b68d",
+    "bytes": 6798
+  },
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-PROPOSAL.json",
+    "sha256": "7e8f34edf4b32df394612b5c3cd25832e00df9af733eef790fc0662430e670f6",
+    "bytes": 2215
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-APPROVAL.json",
+    "sha256": "19d675fd034d6bb16398302d60cc6382b7de1a5e5a3e83121bc5261e2fed5c6f",
+    "bytes": 2259
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/NATIVE-BASELINE.json",
+    "sha256": "de627e239f58ccd1014c88784de4dae2c4c82f331bedc32e004c72d6c6cd7c30",
+    "bytes": 10239
+  },
+  "ownerProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "1e92ac82eb751a4ca85e51dcf28c943c5288d19c29cd92ff21a12fd26deee615",
+    "bytes": 544307
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/P7-WR7-INDEPENDENT-REVIEW.json",
+    "sha256": "0a990d19316f24cfccd4bfa3be7052ce9ccde7d5b98e1f8dde378a4aa515131d",
+    "bytes": 23022
+  },
+  "checks": {
+    "frozenFilesIndependentlyRehashed": 1290,
+    "frozenPinMismatches": 0,
+    "specProposalApprovalFreezeBindingsExact": true,
+    "publicProposalActualSchemaAndScopeDigestVerified": true,
+    "p7Wr7MinimumDeltaAndOriginalPassCasStandardsAccepted": true,
+    "completeOwnerArrayIndependentlyReconstructed": true,
+    "sourceModules": 53,
+    "runtimeFiles": 833,
+    "copiedFiles": 401,
+    "phaseConfigPins": 3,
+    "preparedOwnerPins": 1290,
+    "preparedOwnerUniquePaths": 1290,
+    "actualProducerThreeKeyPinShapesPreserved": true,
+    "all23OwnerMetadataFieldsBounded": true,
+    "ownerUtf8UpperBound": 499632,
+    "ownerJavaUtf16UpperBound": 499632,
+    "originalOwnerLimit": 1048576,
+    "noPrivateDigestOrCredentialConstructed": true,
+    "nativeInventoryEqualsPrior39C37V19N": true,
+    "original6343PreservedByRootReadonlyBaseline": true,
+    "allFourPortsFreeInBoundBaseline": true,
+    "nativeTestBrowserProcesses": 0,
+    "priorProcessGroupAndPrivateFdsClosedInBoundBaseline": true,
+    "current8Of14And36ActualCallsPreserved": true,
+    "normalUiLogin10LocalForms4NormalLogout9Bootstrap3Exact": true,
+    "apiPasswordLoginFalseAndNoTokenExport": true,
+    "freshSingleClaimAndStreamsAndResultGuardsPreserved": true,
+    "firstContextPathRefusalWasPreclaimAndOldSourceRetained": true,
+    "readyMayBeFreshlyReissuedByRootWithoutChangingSourceOrSpec": true
+  },
+  "scope": {
+    "oneAttempt": true,
+    "currentCases": 9,
+    "connectedOriginalTechnicalClauses": 7,
+    "originalScriptPass": false,
+    "fullPass": false,
+    "originalCoverageComplete": false,
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "builds": 0,
+    "maximumProcessWatchdogSeconds": 600,
+    "noStartAfterUtc": "2026-10-19T16:09:00Z",
+    "hardStopUtc": "2026-10-19T16:20:33Z",
+    "ports": {
+      "pg": 54936,
+      "redis": 63936,
+      "backend": 18936,
+      "frontend": 15936
+    },
+    "allActualResourcesAndBrowserOperationsSerial": true
+  },
+  "limits": [
+    "This approval is for the exact fresh P7/Wr7 current9+7 scope once and only if root starts before16:09Z with launch-required freshREADY. It is not a result or cleanup acceptance.",
+    "Existing retained scenes and historical UNKNOWN remain unchanged; no oldowner reuse, restore or cleanup authority follows from this review.",
+    "Root must preserve firstFailure/restorationErrors/cleanupErrors independently and perform exact current postflight. Whole acceptance requires the original predicates and independent actual review."
+  ],
+  "wholeOrdinalAccepted": false,
+  "oldUnknownCleared": false,
+  "reviewOperations": {
+    "privateReads": 0,
+    "privateStats": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "tests": 0,
+    "applicationImports": 0,
+    "sourceChanges": 0
+  }
+}

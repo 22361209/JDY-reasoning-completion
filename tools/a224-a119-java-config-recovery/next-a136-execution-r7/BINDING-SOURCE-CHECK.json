@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "kind": "A136_WR7_MECHANICAL_BINDING_SOURCE_CHECK",
+  "wr6Pin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/DELIVERY.json",
+    "sha256": "26debe20ec744718798098a221fa600b5f80abd404dce1fa8622111908f88957",
+    "bytes": 10708
+  },
+  "p7DeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/DELIVERY.json",
+    "sha256": "64c7317788ae664c991a11b7d0268704c1baf0e46b820ac965fdbb5df84fded9",
+    "bytes": 32373
+  },
+  "runtimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/RUNTIME-PINS.json",
+    "sha256": "6394b257e8c8d57b21a5bdaf2229d6e15ef9ff183023fc9e9966bdb0c449218b",
+    "bytes": 25986
+  },
+  "externalInputsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/EXTERNAL-INPUTS.json",
+    "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+    "bytes": 543398
+  },
+  "sourceModuleCount": 53,
+  "p6HashesUnchanged": 51,
+  "p7ChangedSources": [
+    {
+      "relative": "stage/scripts/a136-native-adapter.mjs",
+      "oldPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+        "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+        "bytes": 26044
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-native-adapter.mjs",
+        "sha256": "cc0d0c56379661247d2da612ee60f5da017f264110de81165e15fe2f0ca65d8f",
+        "bytes": 26115
+      }
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "oldPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/future-initializer.mjs",
+        "sha256": "b8a2979f7e0e4a62296510a4e78e2505bb288cb855e29eae1782112d7bca799a",
+        "bytes": 26919
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/future-initializer.mjs",
+        "sha256": "cbea71ed9851e0bf751f634504ad00b823f94416d657fc54c7d97d3bbcf96f36",
+        "bytes": 26919
+      }
+    }
+  ],
+  "bootstrapInverseExact": true,
+  "launchInverseExact": true,
+  "launchFunctionCount": 17,
+  "reportProjectionReceiverLogicByteUnchangedAfterPathPortReversal": true,
+  "contractOnlyClosurePinChanged": true,
+  "failureReportContractOnlyEightSourcePinsChanged": true,
+  "externalMetadataByteIdentical": true,
+  "ports": {
+    "pg": 54936,
+    "redis": 63936,
+    "backend": 18936,
+    "frontend": 15936
+  },
+  "testExecutions": 0,
+  "actualExecutions": 0,
+  "runtimeReady": false,
+  "pairs": [
+    {
+      "basePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/bootstrap.mjs",
+        "sha256": "9de46a45b27e9636cdc6953542dc2ac706c04e849a1328a2e16fc999d0490f52",
+        "bytes": 14436
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/bootstrap.mjs",
+        "sha256": "1f3805618a976458f44cabd2971360568f52d3cff732d12cfbf00920fa549147",
+        "bytes": 14436
+      }
+    },
+    {
+      "basePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/launch.py",
+        "sha256": "83e3b12596041d6103d9d6d25f4f5f8a09de015eb09265cb240b9cb84d3e37c0",
+        "bytes": 21654
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/launch.py",
+        "sha256": "aeb0755842d183913b3857748aed7b1f6aacf25bceaf1011c6a4452d640c0fb3",
+        "bytes": 21654
+      }
+    },
+    {
+      "basePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/contract.json",
+        "sha256": "302983a8c8c8dec91f6bdc8e3c8be72f9fea388fbfc23e17dc5b1f97167a39d0",
+        "bytes": 5255
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/contract.json",
+        "sha256": "91cdd68ec6c350965ccf1324037e93bd9edd699f0df53f5068c88056dae0e924",
+        "bytes": 5255
+      }
+    },
+    {
+      "basePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/candidate-source-closure.json",
+        "sha256": "bbf940c2c2dd4c518559b6f56375371e39d86f39307b9991d6862e4bff45ba09",
+        "bytes": 18795
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/candidate-source-closure.json",
+        "sha256": "4f66cd1c8d94eccf80149c30e82072877290f8994d1817879305bdfae0516ea4",
+        "bytes": 20558
+      }
+    },
+    {
+      "basePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/failure-report-contract.json",
+        "sha256": "a05672fe8e98c175f14cc5fc66805c604033bb43deda987683991654ee5e25be",
+        "bytes": 6575
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/failure-report-contract.json",
+        "sha256": "0179c5f39ddb913b3a33d7e15b2314845fcc3cf1bfd0329daaba116d46e14158",
+        "bytes": 6575
+      }
+    }
+  ]
+}

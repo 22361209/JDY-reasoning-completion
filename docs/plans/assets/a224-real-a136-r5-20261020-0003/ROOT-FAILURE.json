@@ -1,0 +1,108 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "status": "FAILED_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "oldUnknownCleared": false,
+  "a224AcceptedItems": 8,
+  "a224PendingItems": 6,
+  "totalActualBusinessInvocations": 37,
+  "stageActualInvocations": 1,
+  "actualSeconds": 305.718789,
+  "currentCasesPassed": 9,
+  "currentCasesRequired": 9,
+  "originalTechnicalClausesObserved": 7,
+  "originalTechnicalClausesRequired": 7,
+  "normalUiLogins": 10,
+  "localPasswordForms": 4,
+  "normalHttpLogouts": 9,
+  "businessCompletions": 65,
+  "failureObservation": {
+    "firstFailure": {
+      "phase": "UNCLASSIFIED",
+      "stage": "FIXTURE_CLEANUP",
+      "sourceCode": "A136_ASSERTION_FAILED",
+      "caseLowerBound": null,
+      "sqlState": null,
+      "disposition": "OBSERVED_FAILURE"
+    },
+    "restorationErrors": [
+      {
+        "phase": "UNCLASSIFIED",
+        "stage": "FIXTURE_CLEANUP",
+        "sourceCode": "A136_ASSERTION_FAILED",
+        "caseLowerBound": null,
+        "sqlState": null,
+        "disposition": "OBSERVED_FAILURE"
+      }
+    ],
+    "cleanupErrors": [],
+    "phaseAbort": {
+      "present": false,
+      "closed": null,
+      "sourceCode": null
+    },
+    "actionObservationBounds": {
+      "status": "OBSERVED_BUSINESS_ATTEMPTS",
+      "maximum": 91
+    }
+  },
+  "nativeCounts": {
+    "containers": 41,
+    "volumes": 39,
+    "networks": 20
+  },
+  "newRetainedNative": {
+    "containers": [
+      "54ed6f28032e6a84fb4dfcba71fd8ca39cc2d6ebf3dcafad686ffb48049ad4bf a224-a136-e13df28a80efd212b98820efa9c0395b-redis running",
+      "6b64d9242b75e945ca17cc1a9ed3fa68a21bb996fffa4d20a81d0209e6d6c1e9 a224-a136-e13df28a80efd212b98820efa9c0395b-pg running"
+    ],
+    "volumes": [
+      "a224-a136-e13df28a80efd212b98820efa9c0395b-pg",
+      "a224-a136-e13df28a80efd212b98820efa9c0395b-redis"
+    ],
+    "networks": [
+      "8f1b6286967c646f4978ac44c1a48a931dd7d1b9dd7244482f046cc3dc97cf73 a224-a136-e13df28a80efd212b98820efa9c0395b-network"
+    ]
+  },
+  "retainedPrivateInputs": 6,
+  "retainedActorCount": null,
+  "original6343Preserved": true,
+  "frozen1290PreservedViaThreeFileMap": true,
+  "processGroupAndDescriptorsClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-RESULT.json",
+    "sha256": "d8268d4710e0123342e5a2533fa76458af896cab20b8f65cc898f539c85ec856",
+    "bytes": 4520
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-OUTER-RESULT.json",
+    "sha256": "dfa38871e8769d065f3ef1f4e200c03cc7ca94ed4060d45ea687d81bfda37d36",
+    "bytes": 7162
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/ACTUAL-REVIEW.json",
+    "sha256": "2f9afd9cebd6ee5bc11c07c4c190b4739e52841a024be478c3726f2df13aabd0",
+    "bytes": 9557
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/POSTFLIGHT.json",
+    "sha256": "059e529b15a3a859f3a32c81f6efca6701e5e7dcae2b934ec827f14f70287b84",
+    "bytes": 12696
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/P7-WR7-INDEPENDENT-REVIEW.json",
+    "sha256": "0a990d19316f24cfccd4bfa3be7052ce9ccde7d5b98e1f8dde378a4aa515131d",
+    "bytes": 23022
+  },
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "hardStopUtc": "2026-10-19T16:20:33Z",
+  "next": "Preserve first failure and independent diagnosis only; if A136 not accepted by16:20:33Z pause all task work. No other actual item before then."
+}

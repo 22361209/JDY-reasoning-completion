@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "task": "A136",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "runDir": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b",
+  "sourceRoot": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/project",
+  "assemblyManifestSha256": "6394b257e8c8d57b21a5bdaf2229d6e15ef9ff183023fc9e9966bdb0c449218b",
+  "externalInputsSha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+  "ports": {
+    "pg": 54936,
+    "redis": 63936,
+    "backend": 18936,
+    "frontend": 15936
+  },
+  "readiness": {
+    "pgDeadlineMs": 60000,
+    "redisDeadlineMs": 30000,
+    "probeTimeoutMs": 2000,
+    "intervalMs": 250
+  },
+  "approvedDriver": false,
+  "admission": {
+    "approved": false,
+    "source": "A136",
+    "futureApprovalId": null
+  },
+  "originalClauses": true,
+  "manualOriginalClauses": [],
+  "budget": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "backendContainers": 3,
+    "backendPeak": 1,
+    "fixtureUsers": 5,
+    "migrationSeedUsers": 3,
+    "browserLaunches": 3,
+    "browserPeak": 1,
+    "browserContexts": 11,
+    "contextPeak": 4,
+    "humanSuccessfulLogins": 0,
+    "humanAdditionalSensitiveSubmissions": 0,
+    "operator": "codex",
+    "normalUiSuccessfulLogins": 10,
+    "normalUiLocalPasswordForms": 4,
+    "normalLogoutEndpointCalls": 9,
+    "existingNormalLogoutEndpointCalls": 2,
+    "addedTerminalNormalLogoutEndpointCalls": 7,
+    "bootstrapWrites": 3,
+    "a119OwnedOldSalesOrders": 0,
+    "a119OwnedOldSalesOrderLines": 0,
+    "a119OrderCleanup": null,
+    "a119NumberingSequenceRewind": false,
+    "initialCredentialGeneration": true,
+    "automaticPasswordApiLogin": false,
+    "passwordSubmissionByTool": true,
+    "formalWrites": false,
+    "fullRegressionRuns": 0,
+    "commits": 0,
+    "automaticReruns": 0,
+    "temporaryRequestFenceCapability": {
+      "activeProfile": "local",
+      "inventoryTestAdjustmentEnabled": true,
+      "allowedAccountSetCodes": [
+        "BLD-TEST"
+      ],
+      "inventoryAdjustmentRequests": 0
+    }
+  },
+  "claimDirectory": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b-approval",
+  "mode": "PROPOSAL_ONLY_NOT_AUTHORIZED"
+}

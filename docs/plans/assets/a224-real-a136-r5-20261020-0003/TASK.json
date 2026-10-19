@@ -1,0 +1,139 @@
+{
+  "task": "A224_REAL_A136_R5",
+  "ordinal": 112,
+  "startedAt": "2026-10-19T16:03:06.938961+00:00",
+  "baseCommit": "68513ec10a95ab284ee5bae5893e28211cbbabdd",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timePolicy": "User hard deadline2026-10-19T16:20:33Z; do not start after16:09Z; one600s process watchdog, whole acceptance required, otherwise pause task.",
+  "goalTokenBudget": "unbounded",
+  "commitStopThreshold": "unbounded",
+  "plannedStageCommits": 1,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded;exclusive source owner;read-only otherwise",
+  "allowedFullRegressionRuns": 0,
+  "initialActualRunsPlanned": 1,
+  "automaticRetries": 0,
+  "realRunScope": "Current approved A136 ordinal112 nine original current-actor/restart cases plus seven connected original technical clauses; raw originalScriptPass/fullPass/originalCoverageComplete remain false. Root ordinal acceptance requires all current scope predicates and independent actual review.",
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 10,
+    "localPasswordForms": 4,
+    "normalHttpLogoutCalls": 9,
+    "bootstrapWrites": 3,
+    "humanReadinessClaim": false,
+    "apiPasswordLogin": false,
+    "sessionTokenExport": false
+  },
+  "resources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "backendContainers": 3,
+    "backendPeak": 1,
+    "fixtureUsers": 5,
+    "migrationSeedUsers": 3,
+    "browserLaunches": 3,
+    "browserPeak": 1,
+    "browserContexts": 11,
+    "contextPeak": 4,
+    "humanSuccessfulLogins": 0,
+    "humanAdditionalSensitiveSubmissions": 0,
+    "operator": "codex",
+    "normalUiSuccessfulLogins": 10,
+    "normalUiLocalPasswordForms": 4,
+    "normalLogoutEndpointCalls": 9,
+    "existingNormalLogoutEndpointCalls": 2,
+    "addedTerminalNormalLogoutEndpointCalls": 7,
+    "bootstrapWrites": 3,
+    "a119OwnedOldSalesOrders": 0,
+    "a119OwnedOldSalesOrderLines": 0,
+    "a119OrderCleanup": null,
+    "a119NumberingSequenceRewind": false,
+    "initialCredentialGeneration": true,
+    "automaticPasswordApiLogin": false,
+    "passwordSubmissionByTool": true,
+    "formalWrites": false,
+    "fullRegressionRuns": 0,
+    "commits": 0,
+    "automaticReruns": 0,
+    "temporaryRequestFenceCapability": {
+      "activeProfile": "local",
+      "inventoryTestAdjustmentEnabled": true,
+      "allowedAccountSetCodes": [
+        "BLD-TEST"
+      ],
+      "inventoryAdjustmentRequests": 0
+    }
+  },
+  "buildPolicy": "Reuse exact accepted JAR and P03 original375/frontend833runtime incl505browser; no build. Fresh PG54936/Redis63936/backend18936/frontend15936 preserve every retained owner.",
+  "failurePolicy": "Preserve failures/version/scene. Minimum failed case first; two no-progress attempts -> independent diagnosis. Unknown neverPASS.",
+  "stagePackaging": "One local stage commit/bundle/bare-tree restoration; no repeat packaging per tiny fix. Original owned-backup/restore/audit preservation remains mandatory.",
+  "sharedResourcePolicy": "All actual DB/permission/browser runs serial; baseline39C37V19N preserves all old unknown scenes.",
+  "ownerPublicationPreflight": "Complete1290 prepared inputPins +23field owner bounded UTF8/JavaUTF16 <=1048576; no removed data or limit increase.",
+  "explicitlyNotDoing": [
+    "full regression",
+    "push",
+    "merge",
+    "deployment",
+    "business scope expansion",
+    "A142 original20 immediate retry",
+    "A220 original28 immediate retry",
+    "A153 combination before13 predecessors",
+    "A225 before A224 complete"
+  ],
+  "priorStage": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/DELIVERY-RECEIPT.json",
+    "sha256": "22532f2dc73491a14fe1d8d7f1e9b7d7e2ca17c5cd6263781e0f9307b3cbf420",
+    "bytes": 2377
+  },
+  "a224AcceptedItemsAtActivation": 8,
+  "a224PendingItemsAtActivation": 6,
+  "sourceDelivery": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/DELIVERY.json",
+    "sha256": "64c7317788ae664c991a11b7d0268704c1baf0e46b820ac965fdbb5df84fded9",
+    "bytes": 32373
+  },
+  "minimumTypedReceiverProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/UNIT-TYPEMOD-MINIMAL-r2-RESULT.json",
+    "sha256": "d4c9ed557a1683f9f6bc07ea81566f2d8df3e5a4a74198971bc162a90c3f6dd3",
+    "bytes": 1815
+  },
+  "minimumTypedReceiverReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/UNIT-TYPEMOD-MINIMAL-r2-REVIEW.json",
+    "sha256": "502650d3148a2877bd47d09ed31e1abcc1fdaa025f6f801a5c4c1702715ab9bf",
+    "bytes": 11486
+  },
+  "revisionContext": "P7/Wr7: creation-only backup DTO capture guard fixes deterministic restore200 response misclassification. First harness failure retained; four request-seam checks pass. Wr6 separated primary/restore/cleanup report inherited with PASS conditions unchanged. Fresh four ports; prior unknown scenes retained. Original9+7 and normal10UI/4forms/9logout, full105-table backup/restore/CAS/identity/native cleanup unchanged.",
+  "priorBusinessInvocations": 36,
+  "sourceIndependentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/P7-WR7-INDEPENDENT-REVIEW.json",
+    "sha256": "0a990d19316f24cfccd4bfa3be7052ce9ccde7d5b98e1f8dde378a4aa515131d",
+    "bytes": 23022
+  },
+  "wrapperDelivery": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/DELIVERY.json",
+    "sha256": "640f79feb2cca65084aa1c25c063d682a8e6f4036fa47f5482e511eb0da416c7",
+    "bytes": 11205
+  },
+  "minimumRetryPredicate": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/SYSTEM-RETRY-READONLY-RESULT.json",
+    "sha256": "9c9c0a65a647e93ad4af9839d356be9a9136bc5157929b9a1af53a20e32407f5",
+    "bytes": 2308
+  },
+  "historicalTaskBindings": {
+    "sourceReadinessReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A136-V5-W4-INDEPENDENT-REVIEW.json",
+      "sha256": "a1930f6ad27b56ad519e21c68e7d9ef17a1863507372416dfbd3f4292081c494",
+      "bytes": 51416
+    }
+  },
+  "hardStopUtc": "2026-10-19T16:20:33Z",
+  "minimumBackupDiagnostic": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-RESULT.json",
+    "sha256": "20a86659e67bea8cf9da7476f385c13dc1b4494b1886ded9a30d1d35b20e7118",
+    "bytes": 2864
+  }
+}
