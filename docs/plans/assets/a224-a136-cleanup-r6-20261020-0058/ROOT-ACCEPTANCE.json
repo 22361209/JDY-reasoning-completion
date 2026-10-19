@@ -1,0 +1,84 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "21619d427926930875bc9aafea1c554e",
+  "status": "ACCEPTED_CURRENT_NINE_PLUS_ORIGINAL_SEVEN",
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "oldUnknownCleared": false,
+  "a224AcceptedItems": 9,
+  "a224PendingItems": 5,
+  "totalActualBusinessInvocations": 38,
+  "stageActualInvocations": 1,
+  "actualSeconds": 306.051753,
+  "currentCasesPassed": 9,
+  "currentCasesRequired": 9,
+  "originalTechnicalClausesObserved": 7,
+  "originalTechnicalClausesRequired": 7,
+  "normalUiLogins": 10,
+  "localPasswordForms": 4,
+  "normalHttpLogouts": 9,
+  "businessCompletions": 65,
+  "failureObservation": {
+    "firstFailure": null,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "phaseAbort": {
+      "present": false,
+      "closed": null,
+      "sourceCode": null
+    },
+    "actionObservationBounds": {
+      "status": "OBSERVED_BUSINESS_ATTEMPTS",
+      "maximum": 91
+    }
+  },
+  "nativeCounts": {
+    "containers": 41,
+    "volumes": 39,
+    "networks": 20
+  },
+  "newRetainedNative": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "retainedPrivateInputs": 0,
+  "retainedActorCount": 0,
+  "original6343Preserved": true,
+  "frozen1296PreservedViaThreeFileMap": true,
+  "processGroupAndDescriptorsClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-RESULT.json",
+    "sha256": "2fe7f60220e7da2159c9a6a925562d42ce86d563f781ad0858edf7ab7f919cf4",
+    "bytes": 4085
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-OUTER-RESULT.json",
+    "sha256": "62493d28d0fa5efc92db35311ab02be575e41cd6a4e5b27a6560eca0483b8dfb",
+    "bytes": 6734
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/ACTUAL-REVIEW.json",
+    "sha256": "c64bae1d13ab5e9d3bf0b589b529f88276ae80ec5e64c68085c731bcb20016cb",
+    "bytes": 8445
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/POSTFLIGHT.json",
+    "sha256": "25fadc64b31e50b7ee6018e16f56ab7005a7efba0e0c98ea7b0c39fa2e90d313",
+    "bytes": 11578
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/P8-WR8-INDEPENDENT-REVIEW.json",
+    "sha256": "3fde1a1b219a8e08ec999d983ba0be474674ba78619a0eff8b74871116e94866",
+    "bytes": 25239
+  },
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "priorConditionalPauseRevokedByExplicitResume": true,
+  "next": "After stage delivery recheck ledger; A142 simplified execution-path pilot preferred if incomplete. First-phase approx60min for minimal real business/logout/recovery/identity/exactcleanup; all original20 required for whole acceptance. A153 last, A225 not started."
+}

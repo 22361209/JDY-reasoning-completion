@@ -1,0 +1,27 @@
+{
+  "sources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/a136-full-cas.mjs",
+      "sha256": "bb07c9140a5bbceb65166bfa808c7bbf7d1fe6b3d1ed7ecadfc06531b31726d7",
+      "bytes": 5463
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/exact-toast-focused.test.mjs",
+      "sha256": "0389317b20cca2611adde9ae176f35cc454bc502444448261c54b12621262020",
+      "bytes": 1910
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/build-retained-toast-query.mjs",
+      "sha256": "72f7c8099b708f98f4a10bb99735089ecddafcc8e712d6c946a1eca011887425",
+      "bytes": 3267
+    }
+  ],
+  "node": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "privateReads": 0,
+  "dbRuns": 0,
+  "nativeRuns": 0
+}

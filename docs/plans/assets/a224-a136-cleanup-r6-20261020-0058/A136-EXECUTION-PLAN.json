@@ -1,0 +1,91 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "stage": "R6_FIXED_DEPENDENCY_AND_PRECISE_CLEANUP",
+  "createdAt": "2026-10-19T17:20:53.729660+00:00",
+  "baseCommit": "e2f94acb8c6d55a5478ee73a67f086cee02166ba",
+  "runId": "21619d427926930875bc9aafea1c554e",
+  "maximumSeconds": 900,
+  "plannedOriginalInvocations": 1,
+  "automaticRetries": 0,
+  "wholeScope": "Original current9 plus originaltechnical7, all original assertions/auth/105table backup/fullCAS/identity/native/private cleanup unchanged.",
+  "priorOriginalInvocations": 37,
+  "priorAcceptedItems": 8,
+  "rootTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/TASK.json",
+    "sha256": "7488a8a4e7722ee3653765245bfd6fade5d8a0140a11085d0897943620613910",
+    "bytes": 6182
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/P8-WR8-INDEPENDENT-REVIEW.json",
+    "sha256": "3fde1a1b219a8e08ec999d983ba0be474674ba78619a0eff8b74871116e94866",
+    "bytes": 25239
+  },
+  "sourceDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/DELIVERY.json",
+    "sha256": "c1709e46aa172770e45e8ce520ffb9c6475d8faa8180eb930b372686837ae3d4",
+    "bytes": 37384
+  },
+  "wrapperDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/DELIVERY.json",
+    "sha256": "59e178ff5498f8f2252e41ba83a78d701882151530e21325b52db80598928176",
+    "bytes": 12640
+  },
+  "freshEnvironmentReasonPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/DEPENDENCY-CLASSIFICATION-FINDING.json",
+    "sha256": "04dec1b395ce6bc7e3e4327467d1d2f40930d4055d20432f162519b60817ed9d",
+    "bytes": 2661
+  },
+  "resources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "backendContainers": 3,
+    "backendPeak": 1,
+    "fixtureUsers": 5,
+    "migrationSeedUsers": 3,
+    "browserLaunches": 3,
+    "browserPeak": 1,
+    "browserContexts": 11,
+    "contextPeak": 4,
+    "humanSuccessfulLogins": 0,
+    "humanAdditionalSensitiveSubmissions": 0,
+    "operator": "codex",
+    "normalUiSuccessfulLogins": 10,
+    "normalUiLocalPasswordForms": 4,
+    "normalLogoutEndpointCalls": 9,
+    "existingNormalLogoutEndpointCalls": 2,
+    "addedTerminalNormalLogoutEndpointCalls": 7,
+    "bootstrapWrites": 3,
+    "a119OwnedOldSalesOrders": 0,
+    "a119OwnedOldSalesOrderLines": 0,
+    "a119OrderCleanup": null,
+    "a119NumberingSequenceRewind": false,
+    "initialCredentialGeneration": true,
+    "automaticPasswordApiLogin": false,
+    "passwordSubmissionByTool": true,
+    "formalWrites": false,
+    "fullRegressionRuns": 0,
+    "commits": 0,
+    "automaticReruns": 0,
+    "temporaryRequestFenceCapability": {
+      "activeProfile": "local",
+      "inventoryTestAdjustmentEnabled": true,
+      "allowedAccountSetCodes": [
+        "BLD-TEST"
+      ],
+      "inventoryAdjustmentRequests": 0
+    }
+  },
+  "buildPolicy": "Reuse exact accepted JAR/frontend375/runtime833/browser505. OldR5 originalbefore/CAS not qualified, old41C39V20N retained. Fresh own4ports only after minimum actual readonly predicate proof and independent source admission.",
+  "nativeBaselineCounts": {
+    "containers": 41,
+    "volumes": 39,
+    "networks": 20
+  },
+  "timePolicy": "Prior40min conditional stop was performed; direct user resume revoked that pause. No new A136 wall deadline. Process watchdog900sec only. A142 pilot60min starts only after A136 whole acceptance/stage delivery.",
+  "fullRuns": 0,
+  "pushMergeDeploy": 0
+}

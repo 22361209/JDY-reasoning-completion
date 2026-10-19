@@ -1,0 +1,16 @@
+{
+  "task": "A136",
+  "status": "ACCEPTED_CURRENT_NINE_PLUS_ORIGINAL_SEVEN_STAGE_SAVE_PENDING",
+  "wholeOrdinalAccepted": true,
+  "a224AcceptedItems": 9,
+  "pending": 5,
+  "actualBusinessCalls": 38,
+  "rootReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/ROOT-ACCEPTANCE.json",
+    "sha256": "732e92d68f6b338136cc9d9fec261e59a1c94896f76fdb796849168647bc4976",
+    "bytes": 3081
+  },
+  "resourceCleanupAccepted": true,
+  "oldUnknownCleared": false,
+  "priorConditionalPauseRevokedByExplicitResume": true
+}

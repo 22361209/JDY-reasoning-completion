@@ -1,0 +1,125 @@
+{
+  "task": "A136_CLEANUP_R6_DIAGNOSTIC_ACTUAL_REVIEW",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "reviewedAt": "2026-10-19T17:09:59.081921+00:00",
+  "recordAccepted": true,
+  "archiveAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "tailResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-RESULT.json",
+    "sha256": "22f451f9672200e5649f300cc06bb5a3fe01920a516115336f57e8cb71dfe962",
+    "bytes": 3053
+  },
+  "catalogResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/CLEANUP-CATALOG-READONLY-RESULT.json",
+    "sha256": "ef32bf91f38fdc6ddf2541dc1a4e691da5e2714d30335c91cca72180e9a710ac",
+    "bytes": 2435
+  },
+  "tailScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-SCOPE.json",
+    "sha256": "9e8a9b0fd5b7a81724e0404ce994b3c78ba7535cf199e878562edf5ad8c4dc42",
+    "bytes": 13058
+  },
+  "catalogScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/CLEANUP-CATALOG-READONLY-SCOPE.json",
+    "sha256": "0447d489637d4fdd2aa6172cabac92c58f0fe822df70030f1dadf6dd9f521755",
+    "bytes": 3098
+  },
+  "tailClaimPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-CLAIM.json",
+    "sha256": "b462a25f645230465192bc7e1a9ddd560b69c7a61ef6f7ef550e228fe37efafe",
+    "bytes": 967
+  },
+  "catalogClaimPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/CLEANUP-CATALOG-READONLY-CLAIM.json",
+    "sha256": "a6336bd411e2f481a0bc3b66590df742bb583ec24e5237992e632efac4e8f7b0",
+    "bytes": 640
+  },
+  "tailReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-REVIEW.json",
+    "sha256": "4e97975a6f7e2662386337759f62e6116c6348812de41b9d4c29109ebd00a0a1",
+    "bytes": 6757
+  },
+  "catalogReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/CLEANUP-CATALOG-READONLY-REVIEW.json",
+    "sha256": "0245f4039d62a4a390d3aa02ec1033a00865ada0f66e18ef0f54af6f2c5a0deb",
+    "bytes": 5819
+  },
+  "fixedBindingsVerified": true,
+  "actualObservations": {
+    "tailRuns": 1,
+    "tailFiles": 24,
+    "tailLogicalBytes": 7522,
+    "tailFileAndDirectoryMetadataStable": true,
+    "tailFinalAuthProofCount": 1,
+    "tailExactBackendCloseCount": 1,
+    "tailRestorePostimageCount": 1,
+    "tailCleanupCompleteCount": 0,
+    "tailAbsenceAppliesOnlyToReadSet": true,
+    "catalogRuns": 1,
+    "readonlyTransactions": 1,
+    "catalogElapsedSeconds": 2.8090924590360373,
+    "catalogSqlExitCode": 0,
+    "catalogSqlState": null,
+    "catalogPredicates": {
+      "databaseNameMatch": true,
+      "databaseUserMatch": true,
+      "readOnly": true,
+      "ownedSetCount": 1,
+      "backupMetadataCount": 1,
+      "backupSchemaCount": 1,
+      "restoredMetadataCount": 1,
+      "restoreActorMatchesOwnedRunCount": 1,
+      "originalExternalDependencyCount": 83,
+      "exactOwnedInternalToastCount": 83,
+      "pgToastOtherCount": 0,
+      "pgCatalogCount": 0,
+      "otherNamespaceCount": 0,
+      "nonInternalDependencyCount": 0,
+      "refclassOtherCount": 0,
+      "remainingAfterExactToastExclusionCount": 0,
+      "publicFixtureBillCount": 1
+    },
+    "nativeValuesAndPreexistingInventoryStable": true,
+    "originalSourceFilesVerified": 6343,
+    "businessInvocationsAdded": 0,
+    "acceptedItemsStill": 8,
+    "totalItems": 14
+  },
+  "conclusions": {
+    "currentDriverClassificationDefectConfirmed": true,
+    "explanation": "The exact original dependency selection currently counts83 dependencies, all83 matching the owned relation internalTOAST pointer/class/refclass/namespace constraints, with all other categories0. The original unfiltered external-dependency/empty-array predicate therefore includes owned PostgreSQL internal structure. This establishes the present classification defect when that predicate is reached.",
+    "r5HistoricalFirstAssertionFullyProven": false,
+    "specificHistoricalAssertion": "UNKNOWN",
+    "originalBackupDigestAndRawRowCasRecovered": false,
+    "independentBackupDropRowDeleteDisplayRestoreCommitsProven": false,
+    "rollbackOfIndependentCommitsProven": false,
+    "historicalDatabaseOidReproven": false,
+    "historicalSqlStateProven": false,
+    "currentCountsAreNotBeforeImages": true,
+    "tailCannotResolveAllSixAssertionClasses": true
+  },
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "newOriginalRunApproved": false,
+  "nextBoundary": "Review the author-owned exact internalTOAST filter and six-stage failure instrumentation source/minimum evidence once; no diagnosis result authorizes a recovery write, oldowner reuse, new environment or original9+7 replay.",
+  "reviewOperations": {
+    "publicRecordsOnly": true,
+    "privateReads": 0,
+    "privateStats": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "tests": 0,
+    "oldRuntimeRehashes": 0,
+    "sourceChanges": 0
+  }
+}

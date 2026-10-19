@@ -1,0 +1,238 @@
+{
+  "task": "A136_CLEANUP_TAIL_R6",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "createdAt": "2026-10-19T17:02:43.817135+00:00",
+  "status": "SOURCE_READY_NOT_AUTHORIZED",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/project_tail.py",
+    "sha256": "06ffd5c4204609bb446883a98bb18c293c1085e4fb4952c901e077a0ccf242b7",
+    "bytes": 11813
+  },
+  "scopeTemplatePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/SCOPE-NOT-AUTHORIZED.json",
+    "sha256": "d5bef53036e710856a2fdf4ea29986f9e4c0c4b858d5145d7a12f427a94b2ebb",
+    "bytes": 12893
+  },
+  "inspectionPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/SOURCE-INSPECTION.json",
+    "sha256": "383597e89f5c2ebf3cea01250052621f68faf4601121fd585d47ce960f23d1a6",
+    "bytes": 533
+  },
+  "basisReadFrameworkPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/project_tail_r2.py",
+    "sha256": "9f45de7477b75017088671a453c4179789b7174166a9cd285bd3cfd3d82dee41",
+    "bytes": 12720
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-action-ledger.mjs",
+      "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+      "bytes": 5965
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-auth-boundary.mjs",
+      "sha256": "d9a895b00e467f8f56bea74e61c0af39f8d482b42e4cb19cc6ac86b99e1d31f1",
+      "bytes": 6143
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-manual-provider.mjs",
+      "sha256": "cbd84c9ec78462777e1ace52911d22b88ad7ed011ab744b5b8b0ce374fc9edc4",
+      "bytes": 10406
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "cc0d0c56379661247d2da612ee60f5da017f264110de81165e15fe2f0ca65d8f",
+      "bytes": 26115
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-current-batch.mjs",
+      "sha256": "7bde0664a01634b10a33bbac974c84cf2bdccbd6ecba171892483d85d56a970f",
+      "bytes": 18822
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/local-runtime.mjs",
+      "sha256": "3e494e8e73c6de23823315ff17f61077687d927f8859111e4189ba8510c4e26c",
+      "bytes": 41728
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/assembled-entry.mjs",
+      "sha256": "389052d766f0f9defbdd5050f1891a08163c1f20f3402df63b76b98f11b75570",
+      "bytes": 11265
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/bootstrap.mjs",
+      "sha256": "1f3805618a976458f44cabd2971360568f52d3cff732d12cfbf00920fa549147",
+      "bytes": 14436
+    }
+  ],
+  "publicPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-RESULT.json",
+      "sha256": "d8268d4710e0123342e5a2533fa76458af896cab20b8f65cc898f539c85ec856",
+      "bytes": 4520
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-OUTER-RESULT.json",
+      "sha256": "dfa38871e8769d065f3ef1f4e200c03cc7ca94ed4060d45ea687d81bfda37d36",
+      "bytes": 7162
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/POSTFLIGHT.json",
+      "sha256": "059e529b15a3a859f3a32c81f6efca6701e5e7dcae2b934ec827f14f70287b84",
+      "bytes": 12696
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/TASK.json",
+      "sha256": "7488a8a4e7722ee3653765245bfd6fade5d8a0140a11085d0897943620613910",
+      "bytes": 6182
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/RESUME-READONLY-BASELINE.json",
+      "sha256": "d1125f7532e6a5819ea82ae53915ecea89aeafa2b4acb373e71d8e9f3898a972",
+      "bytes": 10447
+    }
+  ],
+  "metadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/R5-TAIL-METADATA-ONLY.json",
+    "sha256": "7b111e8e415ed3aa38a0b07d1319d18c58bd999445bd3002290e862a9adfc5ea",
+    "bytes": 8378
+  },
+  "selectionDecision": {
+    "first": "One fixed existing7522-byte tail, no native/DB access",
+    "why": "Lowest operational cost: witness final-auth/exact-backend-close/cleanup-complete or SQLunknown stages before proposing any retained-owner query.",
+    "cannotResolveAllSixByItself": true,
+    "sourceReason": "Successful SQL and three independentCOMMIT boundaries have no separate journal receipts. backupPin.digest/cleanupRows/authRows/userCurrent remain lexical and registerFrozenStatement stores statements in a Map, not durable before bytes. Tail absence cannot reconstruct these baselines.",
+    "ifInsufficient": "Return UNKNOWN. Root may separately scope one exact-owner read-only catalog aggregate to distinguish backup metadata/schema present, dependency namespace/type counts, fixture/display states. Never treat current rows/digest as original before/CAS; no original case/environment restart."
+  },
+  "readSet": {
+    "files": 24,
+    "names": [
+      "00000254.json",
+      "00000255.json",
+      "00000256.json",
+      "00000257.json",
+      "00000258.json",
+      "00000259.json",
+      "00000260.json",
+      "00000261.json",
+      "00000262.json",
+      "00000263.json",
+      "00000264.json",
+      "00000265.json",
+      "00000266.json",
+      "00000267.json",
+      "00000268.json",
+      "00000269.json",
+      "00000270.json",
+      "00000271.json",
+      "00000272.json",
+      "00000273.json",
+      "00000274.json",
+      "00000275.json",
+      "00000276.json",
+      "00000277.json"
+    ],
+    "logicalBytes": 7522,
+    "maximumPhysicalBytesIncludingOneByteGrowthGuards": 7546,
+    "maximumSingleBytes": 2234,
+    "directories": [
+      {
+        "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b",
+        "device": 16777230,
+        "inode": 154878998,
+        "bytes": 352,
+        "mode": 448,
+        "uid": 501,
+        "links": 11,
+        "mtimeNs": 1792426017403025278,
+        "ctimeNs": 1792426017403025278
+      },
+      {
+        "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal",
+        "device": 16777230,
+        "inode": 154879004,
+        "bytes": 8960,
+        "mode": 448,
+        "uid": 501,
+        "links": 280,
+        "mtimeNs": 1792426301736823164,
+        "ctimeNs": 1792426301736823164
+      }
+    ],
+    "noDirectoryEnumerationByCandidate": true,
+    "noOtherFilesOrFallback": true
+  },
+  "finiteOutputContract": {
+    "sourceBoundStages": [
+      "RESTORE_POSTIMAGE",
+      "FINAL_AUTH_AUDIT_PROOF",
+      "SQL_UNKNOWN",
+      "SQL_RESULT_UNKNOWN",
+      "EXACT_BACKEND_CLOSE",
+      "FIXTURE_CLEANUP_COMPLETE",
+      "ASSEMBLY_RETAINED",
+      "BACKEND_CLOSE_RECEIPT",
+      "BACKEND_REMOVED"
+    ],
+    "outputs": [
+      "fixed stage enums/counts/order within readset",
+      "restart-read exact close known bool",
+      "SQLunknown after restart-close known bool",
+      "cleanup-complete marker and three fixed flags known bool",
+      "delta ledger pending/completed/unknown event counts",
+      "unknown record count",
+      "original baseline/threeCOMMIT proof UNKNOWN enums"
+    ],
+    "absenceAppliesOnlyToReadset": true,
+    "arbitraryKindValuesExported": false,
+    "privateValuesIdsOidsSqlMessagesHashesExported": false,
+    "rootCauseOrSpecificAssertionProven": false
+  },
+  "safety": [
+    "Reuses independently reviewed R4r2 read/stat/openat/NOFOLLOW/metadataCAS/O_EXCL/fsync/independent FD-close framework. Private reads remain unbuffered and exact size+1 only.",
+    "Fixed new R5 run/248-oldnames replaced by exact254..277, current R6 scope/review/claim/result and P7/Wr7 nine source pins. No old deadline survives explicit user resume.",
+    "Current R6 TASK/resume-baseline and R5 finite/outer/postflight pinned; frame checks9/9+7/7/65business/FIXTURE_CLEANUP and exact priorclosed result.",
+    "All24 FDs anchor to frozen two-directory metadata before durable once claim; no content read before claim. Recheck all identity and public pins before fixed finite result.",
+    "Any error prints only A136_CLEANUP_TAIL_R6_REFUSED and retains claim; unknown content is never echoed."
+  ],
+  "rootNext": [
+    "Copy template to E/TAIL-DIAGNOSTIC-SCOPE.json, set approved=true only. Metadata already exact; do not expand24-file readset.",
+    "Independent reviewer writes E/TAIL-DIAGNOSTIC-REVIEW.json accepted/projectionApproved true,openP1/openP2=0,exact scopePin and sourcePin.",
+    "Root alone invokes the isolated command once. Claim/result must not exist. This delivery gives no runtime/DB/restore/cleanup authorization."
+  ],
+  "futureCommand": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/project_tail.py",
+    "--project"
+  ],
+  "futureClaim": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-CLAIM.json",
+  "futureResult": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-RESULT.json",
+  "actualRunApproved": false,
+  "projectionApproved": false,
+  "wholeOrdinalAccepted": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "operations": {
+    "privateReads": 0,
+    "privateStats": 0,
+    "projectorImports": 0,
+    "projectorExecutions": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "tests": 0,
+    "P7Changes": 0,
+    "wrappersCreated": 0
+  },
+  "stopWriting": true
+}

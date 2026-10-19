@@ -1,0 +1,26 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.095189,
+  "testGroups": 1,
+  "finitePredicateVectors": 10,
+  "oldSuiteRuns": 0,
+  "dbRuns": 0,
+  "nativeRuns": 0,
+  "browserRuns": 0,
+  "privateReads": 0,
+  "stdoutPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/focused-first.stdout",
+    "sha256": "e8b09a203d8a1788951f07664a8ffa401c741f040caf1ba7bd02fa83ce99e974",
+    "bytes": 198
+  },
+  "stderrPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/focused-first.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/focused-first-sourcepins.json",
+    "sha256": "48c4ba87d252d5b550cf3c0b366bfa18477bc337ef9f9d10af1e3508d47b63a8",
+    "bytes": 1133
+  }
+}

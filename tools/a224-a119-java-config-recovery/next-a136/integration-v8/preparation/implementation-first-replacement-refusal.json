@@ -1,0 +1,10 @@
+{
+  "operation": "source-only exact replacement",
+  "exitCode": 1,
+  "reason": "Expected two-space indentation did not match original one-space source. No adapter or initializer bytes written by first attempt; only new CAS candidate existed.",
+  "testRuns": 0,
+  "privateReads": 0,
+  "nativeRuns": 0,
+  "dbRuns": 0,
+  "oldSourceChanged": false
+}

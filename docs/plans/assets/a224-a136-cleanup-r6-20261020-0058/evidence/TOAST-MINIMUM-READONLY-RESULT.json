@@ -1,0 +1,61 @@
+{
+  "task": "A136_TOAST_MINIMUM_READONLY",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "status": "OBSERVED_CURRENT_TOAST_MINIMUM",
+  "sqlExitCode": 0,
+  "sqlState": null,
+  "predicates": {
+    "databaseNameMatch": true,
+    "databaseUserMatch": true,
+    "readOnly": true,
+    "ownedSetCount": 1,
+    "backupMetadataCount": 1,
+    "backupSchemaCount": 1,
+    "originalExternalDependencyCount": 83,
+    "exactOwnedInternalToastCount": 83,
+    "remainingAfterExactToastExclusionCount": 0,
+    "negativeAndPositiveVectorCount": 10,
+    "negativeAndPositiveVectorsMatchedCount": 10
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TOAST-MINIMUM-READONLY-SCOPE.json",
+    "sha256": "f30e68332b40a1d8c6c6df783a3a0cc9870ebfb3ae204e447e8e8365e18d1fdd",
+    "bytes": 3894
+  },
+  "queryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/retained-toast-readonly.sql",
+    "sha256": "7f12919338574716f6c716a564b2e20aa368a1278afefb20b8a4f52e4c063e83",
+    "bytes": 3053
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/minimum_readonly.py",
+    "sha256": "6fc439117a943e24dc80042cac5cd9333d12fdf003157bde6c24e63177869fa7",
+    "bytes": 7604
+  },
+  "nativeValuesStable": true,
+  "preexistingInventoryPreserved": true,
+  "sourceFilesVerified": 6343,
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "originalWritten": false,
+  "readonlyTransactions": 1,
+  "selectedCurrentBusinessRowsRead": true,
+  "rawBusinessRowsExported": false,
+  "databaseWrites": 0,
+  "nativeMutations": 0,
+  "browserStarts": 0,
+  "httpRequests": 0,
+  "privateContentsRead": false,
+  "originalAcceptanceReplayed": false,
+  "historicalDatabaseOidReproven": false,
+  "originalCasBaselineRecovered": false,
+  "rootCauseProven": false,
+  "historicalSqlStateProven": false,
+  "wholeOrdinalAccepted": false,
+  "oldUnknownCleared": false,
+  "reuseApproved": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "elapsedSeconds": 2.9259198328945786,
+  "at": "2026-10-19T17:19:04.671994+00:00"
+}

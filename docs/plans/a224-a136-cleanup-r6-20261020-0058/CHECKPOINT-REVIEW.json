@@ -1,0 +1,164 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "21619d427926930875bc9aafea1c554e",
+  "kind": "ACCEPTED_CURRENT_SCOPE_STAGE_CHECKPOINT_INDEPENDENT_REVIEW",
+  "reviewedAt": "2026-10-19T17:35:35.485977+00:00",
+  "accepted": true,
+  "archiveAccepted": true,
+  "recordAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/CHECKPOINT-FILES.json",
+    "sha256": "c57bb91f3f0ccf74be5f4a57dc98f2dce5479fdfa6891d49087295d1972094a2",
+    "bytes": 59006
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/ARCHIVE-ORIGINS.json",
+    "sha256": "29a4dcd65b9c577f26c30b74c10a9609e706387bc88322d73bc35a7d3265db2f",
+    "bytes": 17469
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/ACTUAL-REVIEW.json",
+    "sha256": "c64bae1d13ab5e9d3bf0b589b529f88276ae80ec5e64c68085c731bcb20016cb",
+    "bytes": 8445
+  },
+  "rootAcceptancePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/ROOT-ACCEPTANCE.json",
+    "sha256": "732e92d68f6b338136cc9d9fec261e59a1c94896f76fdb796849168647bc4976",
+    "bytes": 3081
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/POSTFLIGHT.json",
+    "sha256": "25fadc64b31e50b7ee6018e16f56ab7005a7efba0e0c98ea7b0c39fa2e90d313",
+    "bytes": 11578
+  },
+  "publicPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "e148425ac4db6833d0000315005af23cb2df69c112a660f0677d2a860f5d5c69",
+    "bytes": 1904
+  },
+  "verified": {
+    "checkpointFiles": 142,
+    "checkpointFilePinMismatches": 0,
+    "publicArchiveOrigins": 43,
+    "originAndArchiveByteMismatches": 0,
+    "rootAcceptanceAndIndependentActualBindingsExact": true,
+    "threePreservedPublicFilesMatchOriginal1296Freeze": true,
+    "otherFrozenInputsVerifiedUnchangedByBoundPostflight": 1293,
+    "other13LedgerItemsExactlyPreserved": true,
+    "allPreviousOrdinal112AttemptsExactlyFlattenedIntoPrior": true,
+    "prior112AttemptRecords": 4,
+    "currentOrdinal112ApprovedNinePlusOriginalSeven": true,
+    "original6343PreservedPerBoundPostflight": true,
+    "nativeInventoryExactlyPreviousBaseline": true,
+    "requiredPrivateInputsAllSixAbsent": true,
+    "allFourNewPortsClosed": true,
+    "nativeTestBrowserProcesses": 0,
+    "childGroupAndPrivateDescriptorsClosed": true,
+    "all142FilesScannedForTextTrailingWhitespace": true,
+    "unknownTextTrailingWhitespaceExceptions": 0,
+    "artifactBytesChangedByReviewer": false,
+    "privateStreamsRawJournalsCredentialsAndNativePlanExcluded": true,
+    "futureBusinessSourceCandidatesExcluded": true
+  },
+  "stageFacts": {
+    "stageActualBusinessInvocations": 1,
+    "priorActualBusinessInvocations": 37,
+    "totalActualBusinessInvocations": 38,
+    "acceptedItems": 9,
+    "totalItems": 14,
+    "pendingItems": 5,
+    "lifecycleSeconds": 306.051753,
+    "currentCasesPassed": 9,
+    "originalTechnicalClausesObserved": 7,
+    "normalUiLoginsCompleted": 10,
+    "localPasswordFormsCompleted": 4,
+    "normalHttpLogoutsCompleted": 9,
+    "businessCompletions": 65,
+    "checkedAuditRows": 27,
+    "firstFailure": null,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "currentNativeCounts": {
+      "containers": 41,
+      "volumes": 39,
+      "networks": 20
+    },
+    "newRetainedNative": {
+      "containers": 0,
+      "volumes": 0,
+      "networks": 0
+    },
+    "requiredRetainedPrivateInputs": 0,
+    "originalSourceFilesVerified": 6343,
+    "frozenFilesVerified": 1296
+  },
+  "sourcePreservationException": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+    "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+    "bytes": 33390,
+    "inheritedP5BytesExact": true,
+    "whitespaceOnlyLines": [
+      456,
+      481
+    ],
+    "reason": "Exact inherited A105 leaf bytes; historical two-space blank lines remain unchanged."
+  },
+  "generatedPatchPreservationExceptions": [
+    {
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/p7-to-p8.patch",
+        "sha256": "f39d7c6b0d605da4cadc25b9243209585e74c38b06efbae13550113eb8be9dd7",
+        "bytes": 16403
+      },
+      "lines": [
+        29
+      ],
+      "reason": "exact generated patch context"
+    },
+    {
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/DELTA.diff",
+        "sha256": "b9cadf8f7b90f78970e30e17043c875afbb8943384277e32056c14c7af0bb7d6",
+        "bytes": 41700
+      },
+      "lines": [
+        9,
+        27
+      ],
+      "reason": "exact generated patch context"
+    }
+  ],
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "rawOriginalScriptPass": false,
+  "rawFullPass": false,
+  "rawOriginalCoverageComplete": false,
+  "fullRegressionExecuted": false,
+  "actualRunApproved": false,
+  "acceptanceScope": "Only explicitly approved A136 ordinal112 current9 business cases plus7 connected original technical clauses and their complete restoration/CAS/identity/native/private cleanup gates. No full-regression or old-scene reuse/cleanup approval.",
+  "limits": [
+    "This review accepts the exact stage archive and carries the completed current-scope actual acceptance; it authorizes no additional execution.",
+    "All prior failed attempts and retained UNKNOWN scenes are preserved. New zero additions and six removed inputs apply only to this accepted run.",
+    "The exact generated patch context and inherited leaf exceptions above are finite path/hash/line exceptions; no regex or general whitespace exemption is granted."
+  ],
+  "reviewOperations": {
+    "publicSourceAndEvidenceOnly": true,
+    "privateReads": 0,
+    "privateStats": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "tests": 0,
+    "reviewedCandidatesImportedOrExecuted": 0,
+    "sourceChanges": 0,
+    "repeated1293ExternalHashAudit": false
+  }
+}

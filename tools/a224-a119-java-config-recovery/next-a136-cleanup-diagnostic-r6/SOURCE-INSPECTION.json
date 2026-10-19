@@ -1,0 +1,17 @@
+{
+  "kind": "AST_ONLY_STATIC_CHECK",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/project_tail.py",
+    "sha256": "06ffd5c4204609bb446883a98bb18c293c1085e4fb4952c901e077a0ccf242b7",
+    "bytes": 11813
+  },
+  "parsePassed": true,
+  "lines": 124,
+  "privateReadBuffering": 0,
+  "oldDeadlineRemoved": true,
+  "newNames254Through277": true,
+  "imported": false,
+  "executed": false,
+  "privateReadOrStat": 0,
+  "tests": 0
+}

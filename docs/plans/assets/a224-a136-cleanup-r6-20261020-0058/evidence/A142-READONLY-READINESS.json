@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "kind": "READONLY_SHORT_PATH_PILOT_READINESS",
+  "status": "CONDITIONAL_SOURCE_DESIGN_ONLY_NOT_ADMISSION",
+  "activeTask": "A136_R6_RECOVERY_ONLY",
+  "actualRunApproved": false,
+  "pilotStarted": false,
+  "sourceCandidateWritten": false,
+  "wholeOrdinalAccepted": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "unknownCleared": false,
+  "historicalFacts": {
+    "r2": "原20/20、403成功断言、2PNG、11正常UI；cleanup4/整体FAILED，不能把业务覆盖当恢复或整项通过。",
+    "r3": "117.908951s、0/20；11成功断言中仅前9主线，最后已知REPLAY_TABLES_READY/SETUP_FIXTURES。2created/2registered/2UI含seed1+business1，cleanup5首RECOVERY，recoveryErrors1，sessionClosure=true但requestsDrained=false。"
+  },
+  "firstCauseBoundary": {
+    "source": "leaf787-798；owned actors create:10-45；owned-account helper237-243；native driver fence:42",
+    "deduction": "low-role-created已落且无actor-registered；2created+2registered与源码Map变更顺序共同支持：首个业务actor已进入registerActor，在actor登记journal/openRequestFence及OPEN断言返回前失败。只能给此区间，不能认定具体SQL/FenceControl/owner/身份谓词。",
+    "unrecoverable": "controlledError:216和主catch:2583只保存A142_CONTROLLED_OPERATION_FAILED。旧动态首因不能从同一叶或现态重建；旧before、UNKNOWN保持。",
+    "minimumNextScope": "不再盲读旧leaf/广扫journal或重跑20。A136完成后、重查账本，再独立冻结约60min短试点；先在本轮唯一隔离输入的首actor create/register前后加固定checkpoint/安全code，失败立即保留首因与清理分栏。若root另需历史journal，仅先metadata确定固定readset，再独立审固定kind/status sanitizer；本回执不授权内容读取。"
+  },
+  "recommendedPilot": {
+    "purpose": "证明driverusable的一条真实过账及完整恢复/精确清理，不计原20整项。",
+    "existingReuse": "复用P6正常UI operator/manual sessions/owned actors、finance producer、原session closer、admin reuse、financial/stock/owned-tenant guards及native生命周期。原20函数与helper断言原字节保留在独立副本，仅改变调用编排与结果收集。",
+    "shortBusiness": "保留受控setup/原非空producer及所有owner/identity前置；用原createSalesChain(CNY)→verifyMainCnyChain→closeMainReturn，产生真实库存与应收变化再精确反审。不要以仅存草稿替代过账恢复证明。",
+    "minimalOuter": "一个独立source-bound入口与一份有限结果；不加通用框架。当前runDocumentPlan→createDocumentNativeDriver.run已有完整lifecycle；但run末尾还强绑全部11UI/1VOID，短试点不能直接套其成功标签。未来仅新副本的pilot编排/收集接缝明确driverUsable；原full入口与其全量门禁保留，不能将缺项置true。",
+    "checkpointFlow": [
+      "原schema/能力/DB身份→seed开期初1行/owned SKU/adjust1次qty5/合法6API来源图/正AR基线→seed正常logout闭合；之后才捕获原owner/tenant/adminDigest与stock/number/五表baseline。",
+      "原creator正常UI创建owned tenant→首业务actor create/register/open fence→其余原身份注册；每一步固定phase/code，主错误firstFailure不可被finally替换。",
+      "正常ADMIN UI/session/权限/tenant核验→上述原CNY业务与反审断言；若试点先演练正常logout，必须HTTP200+bodyFinished+sessionfalse后另预算正常UI重新登录，不能用closed handle。",
+      "在仍有效正常会话中复用recoverFailureSafeState/API恢复和adminSessionReuse；恢复所有原业务/完整stock/owned txn，然后最终正常logout/匿名复核→所有actor CLOSED+active0→requests/browser writes耗尽。",
+      "原locked financial/full stock CAS再核后清理owned业务→原5身份/角色及logs精确CAS删除→public/replay残留0→owned tenant初始metadata/data/numbering及其他账套/seed ADMIN不变→删本tenant。",
+      "producer.verifyRetained精确非空来源图保持→停止exact backend→2C2V1N exact IDs/image/labels/daemon/DB身份清理→5个本轮private inputs清理→端口/组/FD与保护基线后核；任一未知保留。"
+    ],
+    "authOrdering": "原verifyBrowser1867后1870-1871已经正常ADMIN UI重登录+remember；完整路径本来为后续API恢复建新会话，不应误报缺失。cleanup2450先closeBrowserClients仅在leaf browser非null才关闭；sessionCloser会正常logout其全部会话，故故障退路必须先确认恢复用handle仍活，失效只能再经预算正常UI登录。manual.closeAll是终态，只能在最后使用。",
+    "budgetBoundary": "短试点登录次数按实际编排另签：复用原loginFixtures4+creator1+seed1，原recovery replay正常重登录还有1；若业务后先ADMIN logout再重登录另加1，不能沿用完整20的11次当实测。原完整验收仍seed1+business10/VOID1、5created+3seed、opening1/adjust1qty5、最多2次browser累计/峰1/context6，权限/CAS不减。",
+    "successMeaning": "短链通过仅driverUsable=true。之后逐组下列20checkpoint覆盖并保留真实并发、两PNG、所有原断言和恢复清理，才可审wholeOrdinal。"
+  },
+  "original20CheckpointMap": [
+    [
+      "permissions",
+      "verifyPermissions:1028-1056",
+      "sales.out.audit角色矩阵/匿名与低权限拒绝、未知list404"
+    ],
+    [
+      "draftCasNarrowCopy",
+      "verifyDraftCasNarrowCopy:1059-1129",
+      "窄载荷与来源事实、草稿零库存/财务副作用、规范version及stale409原值不变"
+    ],
+    [
+      "validationGuards",
+      "verifyValidationGuards:1132-1170",
+      "原逐项非法来源/数量/字段等状态码与零残留"
+    ],
+    [
+      "zeroAmountRollback",
+      "verifyZeroAmountAuditRollback:1173-1196",
+      "零金额草稿可存、审核409且库存/完整AR/成功审核日志全不变"
+    ],
+    [
+      "saveVsSourceConcurrency",
+      "verifySaveVsSourceConcurrency:1199-1301",
+      "保存vs源反审核、保存vs红冲各原Promise.all实并发，唯一赢家/409/库存与完整AR终态"
+    ],
+    [
+      "cnyUnreceived",
+      "verifyMainCnyChain:1304-1326",
+      "CNY草稿无副作用，审核精确+0.5库存/应收冲销，非收款，重复审核幂等无新增日志"
+    ],
+    [
+      "usdFullyReceived",
+      "verifyUsdFullyReceivedChain:1329-1354",
+      "正式USD收款、原币继承、全额待退款、收款反审核409"
+    ],
+    [
+      "partiallyReceived",
+      "verifyPartiallyReceived:1357-1386",
+      "真实已收不改写、冲应收+待退款精确分摊、正式已退/剩余数量"
+    ],
+    [
+      "concurrentReturnAudit",
+      "verifyConcurrentReturnAudit:1389-1419",
+      "原真实并发两草稿仅一200一409、一次0.75库存/一次AR冲销、失败草稿完整"
+    ],
+    [
+      "arLockConcurrency",
+      "verifyArLockConcurrency:1422-1455",
+      "收款与退货审核原并发均200、同AR行锁后的真实资金/冲销分摊"
+    ],
+    [
+      "lifo",
+      "verifyLifoReverseGuard:1458-1474",
+      "较早退货反审409保持两单AUDITED，后单先反审再恢复"
+    ],
+    [
+      "redSourceConflict",
+      "verifyRedAndSourceGuards:1477-1500",
+      "红字来源拒绝、非VOID退货阻断源反审/红冲且原事实保留"
+    ],
+    [
+      "inventoryAndRefundGuards",
+      "verifyInventoryAndRefundGuards:1503-1560",
+      "库存不足/退款已消费反审409及精确原状态/库存/财务"
+    ],
+    [
+      "void",
+      "verifyVoid:1563-1574+financial helper:59-98",
+      "正常敏感UI表单真实HTTP200+bodyFinished+VOID；原完整header允许字段/版本/全side-effect/唯一日志guard"
+    ],
+    [
+      "tenantIsolation",
+      "verifyTenantIsolation:1617-1651",
+      "public/replay同号详情、列表、选择器和金额/客户/币种严格各tenant隔离"
+    ],
+    [
+      "outputPermissions",
+      "verifyListsAndOutput:1654-1723",
+      "原角色CSV/HTML/PDF许可矩阵、正式内容/PDF签名"
+    ],
+    [
+      "listsSelectorsOutput",
+      "verifyListsAndOutput:1654-1723",
+      "整单/明细、正式来源/应收选择器、分数0.5 CSV不格式化为1"
+    ],
+    [
+      "browser",
+      "verifyBrowser:1738-1877",
+      "两原真实PNG路径、窄序列化/CAS/来源锁定/追溯/锁释放/横向无溢出/列表切换/低权限入口；无新增高度门禁"
+    ],
+    [
+      "reverseRestoration",
+      "closeMainReturn:1880-1889",
+      "反审精确-0.5库存、AR原像和真实收款不变，再原删除断言"
+    ],
+    [
+      "operationLogs",
+      "verifyOperationLogs:1892-1926",
+      "原成功动作全集/真实actor账套/审核前后状态/失败日志/秘密标记缺席"
+    ]
+  ],
+  "receiverMinimumDelta": {
+    "confirmed": "Wr5 launch219-221将FAILED recoveryErrors1套PASS0，实际使finiteResult/resultPin=null；null本身不是拒绝原因。actors<=5/cleanupPhaseErrors<=13例外已存在但不完整。",
+    "futureSameLayer": "只在现receiver/collector修：先capture已核public resultPin；FAILED recoveryErrors/pendingRequests/pendingBrowserWrites/proxyClients与PASS精确0分开，接受原producer count()表示上限内的观测并显式unknown/violation，不能把上限当动作授权。若需更窄物理上限，必须从本轮source-bound集合/观测请求数推导，不虚构固定并发数。PASS全部原passTrue/passFalse/passCounts/countLimits/20组/2PNG/全恢复标准原样。",
+    "accurateFailure": "同一结果firstFailure={source-bound checkpoint,whitelisted code,sqlState:null}与restorationErrors/cleanupErrors分别收；原错误优先。只有结构化SQLSTATE来源才可输出5位状态，不解析rawmessage/SQL。缺未来artifact在FAILED可缺/null，不能伪coverage或压首因。"
+  },
+  "sharedDependencies": [
+    "A136 R6完全结束前不启动A142实际；未来60min起点/目标/停止点/预算由root另冻结，当前不占用任何真实资源。",
+    "复用当前已验证447后端/128迁移/375旧前端及505浏览器pins；A142没有setupState/__vueParentComponent探针，不默认借A220206或重建。",
+    "完整23owner字段及全部prepared输入/重复module pins/初始化收据双1MiB约束、scope逐次verifyInputPins、PG control/exact image/daemon/IDs、全部旧场景/原6343保护保持。",
+    "当前41C39V20N仅来自活动任务公开快照，未来必须fresh核；r3 18742/54742/63742为retained，不能借用、恢复、清理或猜端口空闲。root独占未来OUT/run/ports与资源授权。"
+  ],
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-RESULT.json",
+      "sha256": "8259287540c4a7e92c18809624462b3743194c6700d1f594265b1f92be67e789",
+      "bytes": 4242
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/A142-RESULT.json",
+      "sha256": "470554664b5a24dae549bb4d117147b4ba85ea76826f91e538a120b093daf3a1",
+      "bytes": 4261
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/ONE-LEAF-DIAGNOSTIC-RESULT.json",
+      "sha256": "e6bd0802fa77277976aa61160947f5dbe2b4b1e59de9a0643212d96a2e327a59",
+      "bytes": 6653
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/RECOVERY-STAGE-METADATA-ONLY.json",
+      "sha256": "4887d516b0e78455dccd9b5f2385f35e2b68290c94530eff0c27dcccab25ca90",
+      "bytes": 1099
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/ACTUAL-REVIEW.json",
+      "sha256": "d7064a4619a1617f256d5431ad4891f65dda91eafbb1463f13b6126e88e63d86",
+      "bytes": 8357
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "0df9b691c89072c43cdf51f294c199e989a9319d2d05bc6bd2e4b87f5e490044",
+      "bytes": 145150
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+      "bytes": 3057
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/helpers/a142-session-close.mjs",
+      "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+      "bytes": 3229
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+      "bytes": 7419
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-native-driver.mjs",
+      "sha256": "fb74efe0ccc5a01a7e5f9b7008f1d3913807fcfb2d375f0b447ac60e3f48670e",
+      "bytes": 28844
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-manual-sessions.mjs",
+      "sha256": "2e657df27634669de52e2ef8e8276f780da594d6ac886a3928c437bc95cf3707",
+      "bytes": 16709
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/run-document-native.mjs",
+      "sha256": "4b357b146488d7119819fbb251da579dedf17a16c631e6aa20d56a702b08bff6",
+      "bytes": 2227
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/a142-finance-producer.mjs",
+      "sha256": "f905eda8265b2a0831018dda7fc6446b4789b5d17bd7d4d33546169c931c6ff3",
+      "bytes": 16353
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/launch.py",
+      "sha256": "fdec894861b44874d3eaba1f835e6a1f62f050dce1646770355535e92564813f",
+      "bytes": 18355
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/bootstrap.mjs",
+      "sha256": "2472252a39684d33d899befea237c8ec9c4d75bb8c5a4799ac2ea8af88924593",
+      "bytes": 14718
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/contract.json",
+      "sha256": "b87ccabc1377765fb389f83f1841f7c9748ddf2f495d88cc40a9c148572e71d7",
+      "bytes": 4959
+    }
+  ],
+  "operations": {
+    "privateContentReads": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "tests": 0,
+    "sourceWrites": 0,
+    "newActualPackages": 0
+  },
+  "stopWriting": true
+}

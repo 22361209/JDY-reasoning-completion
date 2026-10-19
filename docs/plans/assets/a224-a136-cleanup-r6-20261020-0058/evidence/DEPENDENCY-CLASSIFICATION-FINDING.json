@@ -1,0 +1,45 @@
+{
+  "task": "A136_R6",
+  "status": "CURRENT_DRIVER_DEPENDENCY_CLASSIFICATION_DEFECT_CONFIRMED",
+  "at": "2026-10-19T17:10:30.147524+00:00",
+  "catalogPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/CLEANUP-CATALOG-READONLY-RESULT.json",
+    "sha256": "ef32bf91f38fdc6ddf2541dc1a4e691da5e2714d30335c91cca72180e9a710ac",
+    "bytes": 2435
+  },
+  "tailPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-RESULT.json",
+    "sha256": "22f451f9672200e5649f300cc06bb5a3fe01920a516115336f57e8cb71dfe962",
+    "bytes": 3053
+  },
+  "independentActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/DIAGNOSTIC-ACTUAL-REVIEW.json",
+    "sha256": "260179e0c20a4c7b1e1e311e20534e18c1610044cd34dd571615bec142987de4",
+    "bytes": 5454
+  },
+  "currentDriverDefectProven": true,
+  "exactR5HistoricalFirstAssertionProven": false,
+  "observedOriginalGuardWouldReject": true,
+  "originalGuardExternalCount": 83,
+  "exactOwnedInternalToastCount": 83,
+  "otherExternalCount": 0,
+  "originalBeforeCasRecovered": false,
+  "threeCommitOutcomesFullyReconstructed": false,
+  "oldCleanupOrReuseApproved": false,
+  "original6343AndNativeInventoryPreserved": true,
+  "fixBoundary": "Exclude only direct own TOAST relation proved by deptype i + both catalog classes pg_class + pg_toast namespace + owned.reltoastrelid pointer + dependent relkind t. Preserve every other original dependency edge and full metadata/namespace/relation/function/columns/content/owned-row/auth/display CAS. Add fixed cleanup-stage reporting without changing assertions/SQL order.",
+  "freshExecutionRationale": "R5 original backup digest and full-row/auth/display before-images were lexical state; no durable emitter proven. Do not recapture current state as original CAS or resume destructive cleanup. After minimum proof and independent source admission, a new isolated attempt may reuse accepted JAR/frontend/runtime while retaining old unknown scene.",
+  "officialContractSources": [
+    {
+      "url": "https://www.postgresql.org/docs/16/catalog-pg-depend.html",
+      "supports": "internal dependency represents an object created as part of referenced object; classid and refclassid name object catalogs."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/16/catalog-pg-class.html",
+      "supports": "reltoastrelid points to associated TOAST relation; relkind t marks a TOAST relation."
+    }
+  ],
+  "businessRuns": 0,
+  "a224AcceptedItems": 8,
+  "wholeOrdinalAccepted": false
+}

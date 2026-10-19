@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "AUTHORIZED_SINGLE_ATTEMPT",
+  "task": "A136",
+  "runId": "21619d427926930875bc9aafea1c554e",
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-PROPOSAL.json",
+    "sha256": "cee1755463a17009fa3dab6c29bf59830ebc8c4f1249ccf339683672b25af46d",
+    "bytes": 2215
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-APPROVAL.json",
+    "sha256": "b6618fc86fcdf34c569a4a2392f8bd1deae909a637d7433442536d9dbb62ae9b",
+    "bytes": 2259
+  },
+  "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-READY.json",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058",
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/SOURCE-FREEZE.json",
+    "sha256": "37bc250591ae9d0215620b02d9b75f7455dca2711838b0f5a9b06bf9be6560d9",
+    "bytes": 366154
+  },
+  "preflightReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/FINAL-PREFLIGHT-REVIEW.json",
+  "maximumSeconds": 900
+}

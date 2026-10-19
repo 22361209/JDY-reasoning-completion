@@ -1,0 +1,94 @@
+{
+  "task": "A136_CLEANUP_TAIL_R6",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "status": "PROJECTED_FIXED_TAIL_ONLY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-SCOPE.json",
+    "sha256": "9e8a9b0fd5b7a81724e0404ce994b3c78ba7535cf199e878562edf5ad8c4dc42",
+    "bytes": 13058
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/project_tail.py",
+    "sha256": "06ffd5c4204609bb446883a98bb18c293c1085e4fb4952c901e077a0ccf242b7",
+    "bytes": 11813
+  },
+  "projection": {
+    "sourceBoundStageCountsInReadSet": {
+      "RESTORE_POSTIMAGE": 1,
+      "FINAL_AUTH_AUDIT_PROOF": 1,
+      "SQL_UNKNOWN": 0,
+      "SQL_RESULT_UNKNOWN": 0,
+      "EXACT_BACKEND_CLOSE": 1,
+      "FIXTURE_CLEANUP_COMPLETE": 0,
+      "ASSEMBLY_RETAINED": 1,
+      "BACKEND_CLOSE_RECEIPT": 1,
+      "BACKEND_REMOVED": 1
+    },
+    "stageOrderWithinReadSet": [
+      {
+        "ordinalWithinReadSet": 4,
+        "stage": "RESTORE_POSTIMAGE"
+      },
+      {
+        "ordinalWithinReadSet": 20,
+        "stage": "FINAL_AUTH_AUDIT_PROOF"
+      },
+      {
+        "ordinalWithinReadSet": 21,
+        "stage": "BACKEND_CLOSE_RECEIPT"
+      },
+      {
+        "ordinalWithinReadSet": 22,
+        "stage": "BACKEND_REMOVED"
+      },
+      {
+        "ordinalWithinReadSet": 23,
+        "stage": "EXACT_BACKEND_CLOSE"
+      },
+      {
+        "ordinalWithinReadSet": 24,
+        "stage": "ASSEMBLY_RETAINED"
+      }
+    ],
+    "restartReadExactCloseKnownInReadSet": true,
+    "sqlUnknownAfterRestartCloseKnownInReadSet": false,
+    "cleanupCompleteMarkerKnownInReadSet": false,
+    "cleanupCompleteAllThreeFlagsTrueInReadSet": false,
+    "ledgerCompletedEventsInReadSet": 7,
+    "ledgerPendingEventsInReadSet": 6,
+    "ledgerUnknownEventsInReadSet": 0,
+    "unclassifiedRecordsInReadSet": 5,
+    "baselineAndCommitEvidence": {
+      "originalBackupDigest": "UNKNOWN_NO_SOURCE_EMITTER",
+      "originalOwnedRowAndAuthBeforeImages": "UNKNOWN_NO_SOURCE_EMITTER",
+      "backupDropCommit": "NO_SEPARATE_SOURCE_COMMIT_RECEIPT",
+      "ownedRowDeleteCommit": "NO_SEPARATE_SOURCE_COMMIT_RECEIPT",
+      "displayRestoreCommit": "NO_SEPARATE_SOURCE_COMMIT_RECEIPT"
+    },
+    "sixAssertionClassesResolved": false,
+    "globalKindAbsenceProven": false,
+    "absenceIsReadSetOnly": true,
+    "sourceFirstFailureClass": "FIXTURE_CLEANUP",
+    "specificFailedAssertion": "UNKNOWN",
+    "rootCauseProven": false
+  },
+  "filesRead": 24,
+  "logicalBytesRead": 7522,
+  "inputMetadataStable": true,
+  "directoryMetadataStable": true,
+  "rootCauseProven": false,
+  "wholeOrdinalAccepted": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "privateValuesOrHashesExported": false,
+  "operations": {
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "businessRuns": 0,
+    "credentialFiles": 0
+  }
+}

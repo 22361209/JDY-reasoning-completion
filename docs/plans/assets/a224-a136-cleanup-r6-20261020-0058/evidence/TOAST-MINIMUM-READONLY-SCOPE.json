@@ -1,0 +1,68 @@
+{
+  "task": "A136_TOAST_MINIMUM_READONLY",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "approved": true,
+  "maximumRuns": 1,
+  "maximumReadonlyTransactions": 1,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/minimum_readonly.py",
+    "sha256": "6fc439117a943e24dc80042cac5cd9333d12fdf003157bde6c24e63177869fa7",
+    "bytes": 7604
+  },
+  "queryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/retained-toast-readonly.sql",
+    "sha256": "7f12919338574716f6c716a564b2e20aa368a1278afefb20b8a4f52e4c063e83",
+    "bytes": 3053
+  },
+  "originalProtectionSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/protection.py",
+    "sha256": "d97dcc13246db22b5afcac85b47416acece331e4a4ecd4d64bb57f44888a993d",
+    "bytes": 8506
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/POSTFLIGHT.json",
+    "sha256": "059e529b15a3a859f3a32c81f6efca6701e5e7dcae2b934ec827f14f70287b84",
+    "bytes": 12696
+  },
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-PROPOSAL.json",
+    "sha256": "7e8f34edf4b32df394612b5c3cd25832e00df9af733eef790fc0662430e670f6",
+    "bytes": 2215
+  },
+  "currentClosedPostflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/RESUME-READONLY-BASELINE.json",
+    "sha256": "d1125f7532e6a5819ea82ae53915ecea89aeafa2b4acb373e71d8e9f3898a972",
+    "bytes": 10447
+  },
+  "currentClosedOuterPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/A136-OUTER-RESULT.json",
+    "sha256": "dfa38871e8769d065f3ef1f4e200c03cc7ca94ed4060d45ea687d81bfda37d36",
+    "bytes": 7162
+  },
+  "externalInputsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/EXTERNAL-INPUTS.json",
+    "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+    "bytes": 543398
+  },
+  "initializerSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/future-initializer.mjs",
+    "sha256": "cbea71ed9851e0bf751f634504ad00b823f94416d657fc54c7d97d3bbcf96f36",
+    "bytes": 26919
+  },
+  "scopeMeaning": "One exact retained r5 owner RR READONLY transaction/ROLLBACK exercising P8 actual six-condition TOAST predicate on current catalog plus10 positive/negative vectors. Fixed8counts3bool only. No originalCAS restoration, new business, private contents or resource mutation. Source pins must remain exact; no oldsource or current-state snapshot substitution.",
+  "candidateFullCasPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/a136-full-cas.mjs",
+    "sha256": "bb07c9140a5bbceb65166bfa808c7bbf7d1fe6b3d1ed7ecadfc06531b31726d7",
+    "bytes": 5463
+  },
+  "candidateRuntimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/RUNTIME-PINS.json",
+    "sha256": "46b497a7e2a8fa9edf34cbf717a18176f330a1b88dbaa3aa43e651a9c46d9908",
+    "bytes": 25986
+  },
+  "candidateDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/DELIVERY.json",
+    "sha256": "c1709e46aa172770e45e8ce520ffb9c6475d8faa8180eb930b372686837ae3d4",
+    "bytes": 37384
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "files": 53,
+  "same": 50,
+  "changed": [
+    "stage/scripts/a136-full-cas.mjs",
+    "stage/scripts/a136-native-adapter.mjs",
+    "stage/scripts/future-initializer.mjs"
+  ],
+  "inverseExact": true,
+  "externalByteExact": true,
+  "allOld53PinsCurrentMatch": true
+}

@@ -1,0 +1,14 @@
+{
+  "task": "A136_CLEANUP_CATALOG_READONLY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/CLEANUP-CATALOG-READONLY-SCOPE.json",
+    "sha256": "0447d489637d4fdd2aa6172cabac92c58f0fe822df70030f1dadf6dd9f521755",
+    "bytes": 3098
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/CLEANUP-CATALOG-READONLY-REVIEW.json",
+    "sha256": "0245f4039d62a4a390d3aa02ec1033a00865ada0f66e18ef0f54af6f2c5a0deb",
+    "bytes": 5819
+  },
+  "status": "SINGLE_CURRENT_SYSTEM_RETRY_READONLY_CLAIMED"
+}

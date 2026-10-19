@@ -1,0 +1,22 @@
+{
+  "task": "A136_CLEANUP_TAIL_R6",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "status": "CONSUMED_ONCE_NO_RETRY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-SCOPE.json",
+    "sha256": "9e8a9b0fd5b7a81724e0404ce994b3c78ba7535cf199e878562edf5ad8c4dc42",
+    "bytes": 13058
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TAIL-DIAGNOSTIC-REVIEW.json",
+    "sha256": "4e97975a6f7e2662386337759f62e6116c6348812de41b9d4c29109ebd00a0a1",
+    "bytes": 6757
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/project_tail.py",
+    "sha256": "06ffd5c4204609bb446883a98bb18c293c1085e4fb4952c901e077a0ccf242b7",
+    "bytes": 11813
+  },
+  "maximumFiles": 24,
+  "logicalBytes": 7522
+}

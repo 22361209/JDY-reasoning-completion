@@ -1,0 +1,128 @@
+{
+  "task": "A136_TOAST_MINIMUM_READONLY",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "reviewedAt": "2026-10-19T17:18:43.901384+00:00",
+  "accepted": true,
+  "readonlyDiagnosticApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TOAST-MINIMUM-READONLY-SCOPE.json",
+    "sha256": "f30e68332b40a1d8c6c6df783a3a0cc9870ebfb3ae204e447e8e8365e18d1fdd",
+    "bytes": 3894
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/minimum_readonly.py",
+    "sha256": "6fc439117a943e24dc80042cac5cd9333d12fdf003157bde6c24e63177869fa7",
+    "bytes": 7604
+  },
+  "queryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/retained-toast-readonly.sql",
+    "sha256": "7f12919338574716f6c716a564b2e20aa368a1278afefb20b8a4f52e4c063e83",
+    "bytes": 3053
+  },
+  "p8SourceAccepted": true,
+  "minimumProven": false,
+  "actualRunApproved": false,
+  "p8DeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/DELIVERY.json",
+    "sha256": "c1709e46aa172770e45e8ce520ffb9c6475d8faa8180eb930b372686837ae3d4",
+    "bytes": 37384
+  },
+  "candidateRuntimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/RUNTIME-PINS.json",
+    "sha256": "46b497a7e2a8fa9edf34cbf717a18176f330a1b88dbaa3aa43e651a9c46d9908",
+    "bytes": 25986
+  },
+  "candidateChangedStagePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/a136-full-cas.mjs",
+      "sha256": "bb07c9140a5bbceb65166bfa808c7bbf7d1fe6b3d1ed7ecadfc06531b31726d7",
+      "bytes": 5463
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "e4d77c1256af77cba8d2a2c7438faae2ed627876fd585bf8aa6c7e972ad30b16",
+      "bytes": 26425
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/future-initializer.mjs",
+      "sha256": "71a1f186eeae55ebb5ad82c2dec61119ff296316b3db017527f74688dc3d6618",
+      "bytes": 26919
+    }
+  ],
+  "pureFirstResultPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/focused-first-result.json",
+    "sha256": "9f8805e367b09a080a8b8fe615912d5c4f3fd551234b034a000df9961c11c77b",
+    "bytes": 1079
+  },
+  "checks": {
+    "stageCount": 53,
+    "stageByteSame": 50,
+    "stageChanges": 3,
+    "allStageAndScopePreparationPinsMatch": true,
+    "externalMetadataByteIdenticalNo833RuntimeRehash": true,
+    "fullCasInverseExactP7AfterOnlySixConjunctPredicateRemoval": true,
+    "adapterInverseExactP7AfterOnlySixStageAndCatchFieldRemoval": true,
+    "initializerInverseExactP7AfterOnlyFourPorts": true,
+    "onlyAllSixConditionsExcludeOwnInternalToast": true,
+    "noninternalForeignPointerClassRefclassNamespaceKindStillGuarded": true,
+    "originalEmptyExternalArrayGuardRemains": true,
+    "namespaceRelationFunctionColumnContent105RawCasPreserved": true,
+    "allAssertionsSqlBodiesOrderingAndThreeIndependentCommitsPreserved": true,
+    "original9Plus7AndNormal10Ui4Forms9LogoutAuthScansPreserved": true,
+    "sixStagesPreciselyMarkBeforeOriginalBlocks": true,
+    "stageDoesNotProveCommitOrHistoricalFirstCause": true,
+    "queryContainsActualExportedPredicateExactlyTwice": true,
+    "tenVectorSignsMatchReviewedPureEvidence": true,
+    "minimumExecutorDiffOnlyTaskPathsFieldsAndThreeCandidatePins": true,
+    "exactRetainedR5OwnerImagesNetworkSelectedNativeBeforeAfterAndInventoryGuardPreserved": true,
+    "queryIsOneRepeatableReadReadOnlyRollback": true,
+    "pgoptionsDefaultTransactionReadOnlyOn": true,
+    "statementTimeoutSeconds": 8,
+    "lockTimeoutSeconds": 2,
+    "processTimeoutSeconds": 18,
+    "maximumStdoutBytes": 4096,
+    "maximumStderrBytes": 8192,
+    "fixedOutputCounts": 8,
+    "fixedOutputBooleans": 3,
+    "onlyStructuredSqlstateOrNullNoRawValues": true,
+    "exclusiveClaimAndResultNoRetry": true
+  },
+  "expectedMinimumObservation": {
+    "databaseNameMatch": true,
+    "databaseUserMatch": true,
+    "readOnly": true,
+    "ownedSetCount": 1,
+    "backupMetadataCount": 1,
+    "backupSchemaCount": 1,
+    "originalExternalDependencyCount": 83,
+    "exactOwnedInternalToastCount": 83,
+    "remainingAfterExactToastExclusionCount": 0,
+    "negativeAndPositiveVectorCount": 10,
+    "negativeAndPositiveVectorsMatchedCount": 10
+  },
+  "boundaries": [
+    "Root may execute the exact retained-owner oneRR-READONLY minimum once. OBSERVED status alone is not proof: root and independent actual review must check all expected finite fields before minimumProven.",
+    "P8 source acceptance does not authorize original9+7, private reads, oldowner recovery writes, new resources, CAS baseline recapture, cleanup or reuse. Wr8 binding and later fresh formal admission remain separate.",
+    "Current exact owned internalTOAST exclusion and10vectors cannot reconstruct the r5 historical first failed assertion, original digest/raw beforeimages or separate COMMIT/rollback history.",
+    "Six-stage error reporting must remain a fixed whitelist; any unknown stage falls back to existing FIXTURE_CLEANUP, never raw detail."
+  ],
+  "wholeOrdinalAccepted": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "reviewOperations": {
+    "privateReads": 0,
+    "privateStats": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "tests": 0,
+    "applicationImports": 0,
+    "oldExternalRuntimeRehashes": 0,
+    "sourceChanges": 0
+  }
+}

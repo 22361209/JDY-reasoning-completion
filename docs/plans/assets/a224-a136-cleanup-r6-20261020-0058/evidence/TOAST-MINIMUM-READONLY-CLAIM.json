@@ -1,0 +1,14 @@
+{
+  "task": "A136_TOAST_MINIMUM_READONLY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TOAST-MINIMUM-READONLY-SCOPE.json",
+    "sha256": "f30e68332b40a1d8c6c6df783a3a0cc9870ebfb3ae204e447e8e8365e18d1fdd",
+    "bytes": 3894
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TOAST-MINIMUM-READONLY-REVIEW.json",
+    "sha256": "541c3325d31cadb0b47e73e15ba176f1eb7f90f87fef9db25fa34cd7edef7ea4",
+    "bytes": 6191
+  },
+  "status": "SINGLE_CURRENT_SYSTEM_RETRY_READONLY_CLAIMED"
+}

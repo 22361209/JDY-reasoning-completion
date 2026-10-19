@@ -1,0 +1,153 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "21619d427926930875bc9aafea1c554e",
+  "status": "ACCEPTED_SINGLE_CURRENT_SCOPE_ADMISSION",
+  "reviewedAt": "2026-10-19T17:22:53.745388+00:00",
+  "independentReview": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/EXECUTION-SPEC.json",
+    "sha256": "6def2036ca65e8eed59d12eb55690c1465c0ab05227d1fa469c2cc20b78bf80f",
+    "bytes": 1291
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/SOURCE-FREEZE.json",
+    "sha256": "37bc250591ae9d0215620b02d9b75f7455dca2711838b0f5a9b06bf9be6560d9",
+    "bytes": 366154
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/TASK.json",
+    "sha256": "7488a8a4e7722ee3653765245bfd6fade5d8a0140a11085d0897943620613910",
+    "bytes": 6182
+  },
+  "executionPlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/A136-EXECUTION-PLAN.json",
+    "sha256": "e11e2b5dbc4d6bfba6c247bdfb1ab4244cda7cdf465cbf2cef46b18abf9505b7",
+    "bytes": 3763
+  },
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-PROPOSAL.json",
+    "sha256": "cee1755463a17009fa3dab6c29bf59830ebc8c4f1249ccf339683672b25af46d",
+    "bytes": 2215
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-APPROVAL.json",
+    "sha256": "b6618fc86fcdf34c569a4a2392f8bd1deae909a637d7433442536d9dbb62ae9b",
+    "bytes": 2259
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/NATIVE-BASELINE.json",
+    "sha256": "f78a21b9c028dc610f371dd764d507ba39d4d30602f4193e2c98c882a6bfd28f",
+    "bytes": 10736
+  },
+  "ownerProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "4b9fce2087a80d30966832c67aad0ae1cb9d5ff27aeb9e53341962ab02c865d4",
+    "bytes": 544307
+  },
+  "sourceAndMinimumReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/P8-WR8-INDEPENDENT-REVIEW.json",
+    "sha256": "3fde1a1b219a8e08ec999d983ba0be474674ba78619a0eff8b74871116e94866",
+    "bytes": 25239
+  },
+  "minimumActualPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/TOAST-MINIMUM-READONLY-RESULT.json",
+    "sha256": "6e51622a56228a9b54282acbe6a3f68ff0e356f807e434373abee185b1bd1659",
+    "bytes": 2279
+  },
+  "freshIsolationReasonPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/DEPENDENCY-CLASSIFICATION-FINDING.json",
+    "sha256": "04dec1b395ce6bc7e3e4327467d1d2f40930d4055d20432f162519b60817ed9d",
+    "bytes": 2661
+  },
+  "checks": {
+    "frozenFilesIndependentlyRehashed": 1296,
+    "frozenPinMismatches": 0,
+    "specProposalApprovalExecutionPlanSourceBindingsExact": true,
+    "publicProposalScopeDigestAndResourceBudgetExact": true,
+    "historicalTaskPreservedNewExecutionPlanBound": true,
+    "fullPreparedOwnerArrayIndependentlyReconstructed": true,
+    "sourceModules": 53,
+    "runtimeFiles": 833,
+    "copiedFiles": 401,
+    "phaseConfigPins": 3,
+    "ownerArrayPins": 1290,
+    "ownerArrayUniquePaths": 1290,
+    "all23MetadataFieldsBounded": true,
+    "actualThreeKeyPreparedRowShapesPreserved": true,
+    "ownerUtf8BytesUpperBound": 499632,
+    "ownerJavaUtf16CodeUnitsUpperBound": 499632,
+    "originalLimit": 1048576,
+    "privateDigestsOnlyLengthPlaceholdersNotCredentials": true,
+    "p8SixConditionToastMinimumAll11ExpectedFieldsPassed": true,
+    "wr8FixedStagesPreservePrimaryAndIndependentRestoreCleanupErrors": true,
+    "originalPassCasAuthAndNativePrivateCleanupStandardsUnchanged": true,
+    "normalUiLogins10LocalForms4NormalLogout9Bootstrap3Exact": true,
+    "apiPasswordLoginFalseNoTokenExport": true,
+    "freshPorts55036_64036_19036_16036MatchInitializerWrapperProposal": true,
+    "nativeInventoryEqualsPrior41C39V20N": true,
+    "fourPortsFreeInBoundBaseline": true,
+    "original6343Reverified": true,
+    "frozen1296ReverifiedByRoot": true,
+    "nativeTestBrowserProcesses": 0,
+    "predecessorProcessGroupAndPrivateDescriptorsClosed": true,
+    "singleClaimStreamsAndResultsFreshGuardPreserved": true,
+    "newIsolationJustificationDoesNotAuthorizeOldOwnerWritesOrClearUnknown": true,
+    "rootHelpersOnlyNecessaryBindingsMetadataAnd900Seconds": true,
+    "prior37CallsAnd8Of14AcceptedUnchanged": true
+  },
+  "scope": {
+    "originalInvocations": 1,
+    "currentCases": 9,
+    "connectedOriginalTechnicalClauses": 7,
+    "originalScriptPass": false,
+    "fullPass": false,
+    "originalCoverageComplete": false,
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "newBuilds": 0,
+    "maximumProcessWatchdogSeconds": 900,
+    "prior40MinuteDeadlineRevokedByExplicitResume": true,
+    "noNewWallDeadlineIntroduced": true,
+    "ports": {
+      "pg": 55036,
+      "redis": 64036,
+      "backend": 19036,
+      "frontend": 16036
+    },
+    "allActualDbPermissionsAndBrowserRunsSerial": true
+  },
+  "readyContract": {
+    "rootIssuedCodexReadyRequired": true,
+    "lastReadObservedAt": "2026-10-19T17:21:57.527689+00:00",
+    "humanReadinessClaim": false,
+    "sourceThreadAndContentHashAuthorizationExplicit": true,
+    "rootMayPreserveExpiredReadyAndFreshlyReissueWithoutChangingSpecSource": true,
+    "readyPinIntentionallyNotFrozenInThisReview": true
+  },
+  "limits": [
+    "Only the exact fresh P8/Wr8 current9+7 single attempt is admitted. Root must enforce freshREADY and closed predecessor/serial actual operations at dispatch.",
+    "Old retained owners and historical UNKNOWN remain untouched. Lost original beforeimages prohibit old recovery writes; new fresh beforeimages are valid only for the new owner.",
+    "Complete fixture/full105-table backup raw-CAS restoration, identity, logout/fence closure, exact native/private cleanup and independent actual review remain required for ordinal acceptance. Nine cases plus seven clauses alone are insufficient.",
+    "Keep firstFailure, restorationErrors, cleanupErrors, phaseAbort and actionObservationBounds separate on any failure; no automatic retry."
+  ],
+  "wholeOrdinalAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "reviewOperations": {
+    "privateReads": 0,
+    "privateStats": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "tests": 0,
+    "reviewedSourcesImportedOrExecuted": 0,
+    "sourceChanges": 0
+  }
+}

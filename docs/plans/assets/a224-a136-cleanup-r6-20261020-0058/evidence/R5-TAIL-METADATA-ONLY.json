@@ -1,0 +1,300 @@
+{
+  "task": "A136_R6",
+  "runId": "e13df28a80efd212b98820efa9c0395b",
+  "directory": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal",
+  "directoryEntries": 278,
+  "directoryMetadata": [
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b",
+      "device": 16777230,
+      "inode": 154878998,
+      "bytes": 352,
+      "mode": 448,
+      "uid": 501,
+      "links": 11,
+      "mtimeNs": 1792426017403025278,
+      "ctimeNs": 1792426017403025278
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal",
+      "device": 16777230,
+      "inode": 154879004,
+      "bytes": 8960,
+      "mode": 448,
+      "uid": 501,
+      "links": 280,
+      "mtimeNs": 1792426301736823164,
+      "ctimeNs": 1792426301736823164
+    }
+  ],
+  "files": [
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000254.json",
+      "device": 16777230,
+      "inode": 154884470,
+      "bytes": 183,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426234077981207,
+      "ctimeNs": 1792426234082609259
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000255.json",
+      "device": 16777230,
+      "inode": 154884487,
+      "bytes": 393,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426238977720624,
+      "ctimeNs": 1792426238982803759
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000256.json",
+      "device": 16777230,
+      "inode": 154884490,
+      "bytes": 183,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426239502632527,
+      "ctimeNs": 1792426239510843961
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000257.json",
+      "device": 16777230,
+      "inode": 154884495,
+      "bytes": 270,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426240354213079,
+      "ctimeNs": 1792426240360734510
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000258.json",
+      "device": 16777230,
+      "inode": 154884516,
+      "bytes": 391,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426242742109801,
+      "ctimeNs": 1792426242747998856
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000259.json",
+      "device": 16777230,
+      "inode": 154884519,
+      "bytes": 183,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426242773175576,
+      "ctimeNs": 1792426242776709666
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000260.json",
+      "device": 16777230,
+      "inode": 154884570,
+      "bytes": 322,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426247132579473,
+      "ctimeNs": 1792426247137349608
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000261.json",
+      "device": 16777230,
+      "inode": 154884589,
+      "bytes": 106,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426248274588475,
+      "ctimeNs": 1792426248280924946
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000262.json",
+      "device": 16777230,
+      "inode": 154884593,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426248285693706,
+      "ctimeNs": 1792426248289689006
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000263.json",
+      "device": 16777230,
+      "inode": 154884596,
+      "bytes": 318,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426248294692225,
+      "ctimeNs": 1792426248297726565
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000264.json",
+      "device": 16777230,
+      "inode": 154884601,
+      "bytes": 106,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426249172301208,
+      "ctimeNs": 1792426249176383133
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000265.json",
+      "device": 16777230,
+      "inode": 154884604,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426249180179141,
+      "ctimeNs": 1792426249184238900
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000266.json",
+      "device": 16777230,
+      "inode": 154884607,
+      "bytes": 314,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426249188161700,
+      "ctimeNs": 1792426249192265625
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000267.json",
+      "device": 16777230,
+      "inode": 154884611,
+      "bytes": 106,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426250204504852,
+      "ctimeNs": 1792426250210577532
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000268.json",
+      "device": 16777230,
+      "inode": 154884614,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426250214413998,
+      "ctimeNs": 1792426250218448215
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000269.json",
+      "device": 16777230,
+      "inode": 154884617,
+      "bytes": 328,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426250222320723,
+      "ctimeNs": 1792426250225448063
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000270.json",
+      "device": 16777230,
+      "inode": 154884624,
+      "bytes": 105,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426251018836951,
+      "ctimeNs": 1792426251023762253
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000271.json",
+      "device": 16777230,
+      "inode": 154884627,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426251026719676,
+      "ctimeNs": 1792426251030730768
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000272.json",
+      "device": 16777230,
+      "inode": 154884635,
+      "bytes": 176,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426251092919691,
+      "ctimeNs": 1792426251097717243
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000273.json",
+      "device": 16777230,
+      "inode": 154884712,
+      "bytes": 2234,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426260786091131,
+      "ctimeNs": 1792426260790546640
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000274.json",
+      "device": 16777230,
+      "inode": 154884806,
+      "bytes": 215,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426297489070003,
+      "ctimeNs": 1792426297498425106
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000275.json",
+      "device": 16777230,
+      "inode": 154884811,
+      "bytes": 27,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426297700007158,
+      "ctimeNs": 1792426297703847791
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000276.json",
+      "device": 16777230,
+      "inode": 154884815,
+      "bytes": 598,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426297743820043,
+      "ctimeNs": 1792426297747856009
+    },
+    {
+      "path": "/private/tmp/a224-a136-e13df28a80efd212b98820efa9c0395b/journal/00000277.json",
+      "device": 16777230,
+      "inode": 154884827,
+      "bytes": 140,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792426301730806442,
+      "ctimeNs": 1792426301736824497
+    }
+  ],
+  "totalSelectedBytes": 7522,
+  "fileContentsRead": false,
+  "privateContentHashesRead": false,
+  "privateStatsOnly": true
+}

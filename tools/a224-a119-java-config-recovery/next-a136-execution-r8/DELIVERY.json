@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "kind": "A136_WR8_FIXTURE_STAGE_P8_SOURCE_ONLY_DELIVERY",
+  "status": "AWAITING_INDEPENDENT_REVIEW_AND_FUTURE_EXACT_ADMISSION",
+  "sourceRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8",
+  "baseRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7",
+  "packageRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8",
+  "runtimeReady": false,
+  "actualRunApproved": false,
+  "restorationApproved": false,
+  "cleanupApproved": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/bootstrap.mjs",
+      "sha256": "45d57f143df327b1f5528152cf8319e2ac067123c7eefafadc7a9645b2ede9f0",
+      "bytes": 14511
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/launch.py",
+      "sha256": "f2d5525dc450bb298ab659acf732c84ef4ca98a790d645411ee1128c830e8772",
+      "bytes": 21654
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/contract.json",
+      "sha256": "c520140d27c4de20309c784bfa829e14d5930e58bd565fbb9687cb1cf54c074a",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/candidate-source-closure.json",
+      "sha256": "b820783a7358acdafa0c4aad2d44e2968eda2bdb34c2e71cd492467f3a4e3f46",
+      "bytes": 23000
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/failure-report-contract.json",
+      "sha256": "c9843243d11e913170fd45a2b620d6a22c66531436e62941d46a046a9381cca8",
+      "bytes": 6799
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/DELTA.diff",
+      "sha256": "b9cadf8f7b90f78970e30e17043c875afbb8943384277e32056c14c7af0bb7d6",
+      "bytes": 41700
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/BINDING-SOURCE-CHECK.json",
+      "sha256": "de0a1761d538608f486fd8a51f6b4b9663f2054f80f5d4c5e5629ac4e07e0e2b",
+      "bytes": 7118
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/tests/fixture-stage-first.mjs",
+      "sha256": "f3c31333dba5217af09eea8728913beab5cd9c1061b4443c3e09ac9e6460adbe",
+      "bytes": 5659
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/evidence/fixture-stage-FIRST.json",
+      "sha256": "1c7f01ce3d56134a37dc62af7f467d8005262d14d85679c29f08594e52ebece1",
+      "bytes": 3516
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/evidence/fixture-stage-SOURCE-PINS-FIRST.json",
+      "sha256": "681f2ee266995b3106a1291aee91ccb3222197648a6605f718deedc86fc77bd4",
+      "bytes": 2487
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/evidence/fixture-stage-FIRST.stdout",
+      "sha256": "30f0798966ca54d57ef3fc2ac5503b32519691396df38503b787cd40578aec5a",
+      "bytes": 58
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/evidence/fixture-stage-FIRST.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "baseWr7DeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r7/DELIVERY.json",
+    "sha256": "640f79feb2cca65084aa1c25c063d682a8e6f4036fa47f5482e511eb0da416c7",
+    "bytes": 11205
+  },
+  "p8DeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/DELIVERY.json",
+    "sha256": "c1709e46aa172770e45e8ce520ffb9c6475d8faa8180eb930b372686837ae3d4",
+    "bytes": 37384
+  },
+  "p8RuntimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/RUNTIME-PINS.json",
+    "sha256": "46b497a7e2a8fa9edf34cbf717a18176f330a1b88dbaa3aa43e651a9c46d9908",
+    "bytes": 25986
+  },
+  "p8ExternalInputsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/EXTERNAL-INPUTS.json",
+    "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+    "bytes": 543398
+  },
+  "sourceClosure": {
+    "stageCount": 53,
+    "sameContentAsP7": 50,
+    "changedSources": [
+      {
+        "relative": "stage/scripts/a136-full-cas.mjs",
+        "oldPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-full-cas.mjs",
+          "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+          "bytes": 5193
+        },
+        "newPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/a136-full-cas.mjs",
+          "sha256": "bb07c9140a5bbceb65166bfa808c7bbf7d1fe6b3d1ed7ecadfc06531b31726d7",
+          "bytes": 5463
+        }
+      },
+      {
+        "relative": "stage/scripts/a136-native-adapter.mjs",
+        "oldPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/a136-native-adapter.mjs",
+          "sha256": "cc0d0c56379661247d2da612ee60f5da017f264110de81165e15fe2f0ca65d8f",
+          "bytes": 26115
+        },
+        "newPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/a136-native-adapter.mjs",
+          "sha256": "e4d77c1256af77cba8d2a2c7438faae2ed627876fd585bf8aa6c7e972ad30b16",
+          "bytes": 26425
+        }
+      },
+      {
+        "relative": "stage/scripts/future-initializer.mjs",
+        "oldPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v7/stage/scripts/future-initializer.mjs",
+          "sha256": "cbea71ed9851e0bf751f634504ad00b823f94416d657fc54c7d97d3bbcf96f36",
+          "bytes": 26919
+        },
+        "newPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/stage/scripts/future-initializer.mjs",
+          "sha256": "71a1f186eeae55ebb5ad82c2dec61119ff296316b3db017527f74688dc3d6618",
+          "bytes": 26919
+        }
+      }
+    ],
+    "reportSourceCount": 8,
+    "previousWr7ClosureAndHistoricalPinsPreserved": true
+  },
+  "ports": {
+    "pg": 55036,
+    "redis": 64036,
+    "backend": 19036,
+    "frontend": 16036
+  },
+  "portsInspected": false,
+  "exactDeltas": [
+    "bootstrap two PACKAGE/import paths integration-v7→integration-v8, plus exactly one fixture error stage expression: own(fixture,stage) is retained only if failureContract.stages includes it, otherwise original FIXTURE_CLEANUP.",
+    "launch only PACKAGE integration-v8 and fixed55036/64036/19036/16036 admission ports; all17 functions reverse exactly to Wr7 bytes. No receiver/FAILED budget change.",
+    "contract only this Wr8 closurePlanPin path/sha256/bytes. Original9+7/passTrue/passFalse/passCounts/countLimits/identity/restoration/native/private closure criteria unchanged.",
+    "candidate-source-closure exact53 P8 pins+new ports, append P7→P8 three source deltas and previous Wr7 closure reference; all historical data retained.",
+    "failure-report-contract only appends six fixed stage enums and updates eight public sourcePins to P8 (five content hashes unchanged; fullCAS/adapter/initializer updated). Fixed source codes/phases/limits and null SQLSTATE unchanged."
+  ],
+  "cleanupStageContract": {
+    "field": "report.fixtureCleanup.stage",
+    "newStages": [
+      "FIXTURE_CLEANUP_ENTRY",
+      "FIXTURE_CLEANUP_BACKUP_IDENTITY_DIGEST",
+      "FIXTURE_CLEANUP_DEPENDENCIES",
+      "FIXTURE_CLEANUP_BACKUP_CAS",
+      "FIXTURE_CLEANUP_ROWS_AUTH_CAS",
+      "FIXTURE_CLEANUP_DISPLAY_FINAL_ZERO"
+    ],
+    "fallback": "FIXTURE_CLEANUP",
+    "getterRead": false,
+    "primaryNeverOverwritten": true,
+    "stageDoesNotProveCommit": true,
+    "source": "Pinned P8 adapter only; no raw SQL/message/id/user/token stage output."
+  },
+  "preserved": [
+    "All Wr7 firstFailure/restorationErrors/cleanupErrors/phaseAbort separation and fixed safe code policy; first primary cannot be replaced by fixture or abort errors.",
+    "Original producer PASS expression and receiver PASS/FAILED tail bytes equal. Original exact0 active/pending/uncertain PASS conditions remain.",
+    "FAILED budget derives26+same-report valid BUSINESS; absent BUSINESS maximum remains null/UNKNOWN_BUSINESS_ATTEMPTS with existing count representation bounds only, no action authorization.",
+    "Public resultPin capture before finite semantic validation; original one-attempt, no-retry, process/group/FD and cleanup lifecycle.",
+    "Frozen P7/Wr7/P6/Wr5/historical1286 and retained scenes unchanged; known r5 failure/UNKNOWN not cleared."
+  ],
+  "newAffectedFirstGroup": {
+    "pin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/evidence/fixture-stage-FIRST.json",
+      "sha256": "1c7f01ce3d56134a37dc62af7f467d8005262d14d85679c29f08594e52ebece1",
+      "bytes": 3516
+    },
+    "status": "PASS",
+    "checks": 14,
+    "attempts": 1,
+    "automaticRetries": 0,
+    "elapsedSeconds": 0.008972292,
+    "applicationImports": 0,
+    "sixStagesPreserved": true,
+    "unknownAndGetterFallback": true,
+    "primaryNotOverwritten": true,
+    "cleanupAbortUnchanged": true,
+    "noRawStageOrGuessedSqlState": true,
+    "passBytesUnchanged": true
+  },
+  "oldEvidenceReuse": {
+    "wr6Pure26Pin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r6/evidence/failure-report-FIRST.json",
+      "sha256": "21b02945abb25fba54e2e327be2c122a1e24953e527e5ea1ee256be8deb13d68",
+      "bytes": 2221
+    },
+    "old26Reruns": 0,
+    "old9Plus7Runs": 0,
+    "p8AuthorValidation": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v8/preparation/focused-first-result.json",
+      "sha256": "9f8805e367b09a080a8b8fe615912d5c4f3fd551234b034a000df9961c11c77b",
+      "bytes": 1079
+    },
+    "p8AuthorGroupRerunByThisAgent": false
+  },
+  "readinessBoundary": [
+    "Source binding and new affected pure projection group complete; this is no actual/restore/cleanup/reuse approval.",
+    "P8 dependency filter is separately authored/reviewed. Wr8 binds its exact hashes; it neither executes the SQL nor proves the historical failing dependency assertion.",
+    "A stage records progress position, not success/transaction completion or permission to resume partially consumed cleanup. Original before/full-CAS and exact native identity proofs remain required.",
+    "No formal spec/proposal/complete-owner/current resource baseline/approval/READY is generated here. Root must independently review and freeze all five Wr8 runtime inputs plus exact P8 metadata before any explicitly scoped operation."
+  ],
+  "operations": {
+    "newPureGroups": 1,
+    "newPureAttempts": 1,
+    "actualRuns": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentReads": 0,
+    "oldSuites": 0,
+    "old26Reruns": 0,
+    "old9Plus7Runs": 0,
+    "proposals": 0,
+    "approvals": 0,
+    "ready": 0
+  },
+  "stopWriting": true
+}

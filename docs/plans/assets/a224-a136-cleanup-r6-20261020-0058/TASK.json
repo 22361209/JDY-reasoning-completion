@@ -1,0 +1,124 @@
+{
+  "task": "A224_A136_CLEANUP_R6",
+  "startedAt": "2026-10-19T16:57:11.059198+00:00",
+  "baseCommit": "e2f94acb8c6d55a5478ee73a67f086cee02166ba",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timeBudgetMinutes": "unbounded",
+  "goalTokenBudget": "unbounded",
+  "goalTokenAuthorization": "user_authorized_20261003_unbounded_tokens_agents",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "outOfScopePolicy": "record-and-package",
+  "outOfScopeAuthorization": "user_authorized_20261003_out_of_scope_continuation",
+  "activeOwner": "root",
+  "resumeAuthorization": {
+    "quote": "那就继续，当前最接近完成的项目是否是 A136 和 A142？",
+    "effect": "Explicit resume revokes prior conditional pause; historical deadline and failure receipts immutable. No new40-minute limit stated."
+  },
+  "priorPauseReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/PAUSE-RECEIPT.json",
+    "sha256": "b902f62323432439c7c9133bb51e201952804034bb71749fd6b064287507cd7c",
+    "bytes": 2216
+  },
+  "priorDeliveryReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/DELIVERY-RECEIPT.json",
+    "sha256": "7fb34ee94a3be1b04ad66cec43e6a6ad1b22fd0434e03be75446b7afc809534d",
+    "bytes": 2395
+  },
+  "priorSourcePrecheck": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r5-20261020-0003/evidence/FIXTURE-CLEANUP-SOURCE-PRECHECK.json",
+    "sha256": "baa2b1926264bcfd90413bf6e861b51655ef52f9ecdee8b0d077c607621f8c5e",
+    "bytes": 5818
+  },
+  "goal": "Locate A136 r5 first failed restoration/precise cleanup assertion, minimum fix and stable restoration/cleanup closure; require all current9 plus original7 and full recovery/identity/cleanup evidence before ordinal112 acceptance.",
+  "currentFacts": {
+    "acceptedItems": 8,
+    "pendingItems": 6,
+    "businessRuns": 37,
+    "a136CasesPassed": 9,
+    "a136ClausesObserved": 7,
+    "wholeA136Accepted": false,
+    "firstFailure": "FIXTURE_CLEANUP/A136_ASSERTION_FAILED",
+    "nativeBaselineCounts": {
+      "containers": 41,
+      "volumes": 39,
+      "networks": 20
+    },
+    "retainedR5": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1,
+      "privateInputs": 6,
+      "actors": null
+    }
+  },
+  "executionPolicy": [
+    "Read-only original6343 and retained native identity/state first.",
+    "Private journals/config/rows only via a separately frozen bounded projector with independent approval; no raw values to model.",
+    "Metadata-only file sizing may precede projector review.",
+    "Catalog/query diagnostics read-only on exact retained owner only; no recapture current snapshot as original CAS.",
+    "Full backup drop,fixture row delete,display restore are separate commits; do not assume failed cleanup rolled them all back.",
+    "Minimum failed branch validation before corresponding original targeted acceptance.",
+    "Reuse verified JAR/frontend/runtime; no environment recreation without state qualification.",
+    "DB/permissions/browser actual serial; source diagnosis/preparation may parallel.",
+    "One complete stage archive/bundle restoration only at delivery; no package per tiny change.",
+    "Two no-progress attempts move to independent diagnosis; keep independent ready items prepared."
+  ],
+  "nextPriority": "A136 closure first; A142 firstcause then short business/logout/recovery/identity/exact-cleanup before original20.",
+  "authentication": "Codex operates normal native UI and password forms; no API password login/token export/auth bypass.",
+  "allowedPaths": [
+    "tools/a224-a119-java-config-recovery/next-a136-cleanup-diagnostic-r6/",
+    "tools/a224-a119-java-config-recovery/next-a136/integration-v8/",
+    "tools/a224-a119-java-config-recovery/next-a136-execution-r8/",
+    "docs/plans/a224-a136-cleanup-r6-20261020-0058",
+    "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058",
+    "docs/09-交接清单.md",
+    "docs/12-当前批次验收清单.md"
+  ],
+  "ownership": "Root only docs/config/shared files/native/DB/browser execution. Source diagnostic builder one owner, separate independent reviewer. A142 parallel is readonly planning only.",
+  "explicitlyNotDoing": [
+    "full regression",
+    "push",
+    "merge",
+    "deploy",
+    "business scope expansion",
+    "unproven old state recovery writes",
+    "rewriting closed task reports",
+    "old UNKNOWN cleared by new hashes",
+    "A153 formal combination before predecessors",
+    "A225"
+  ],
+  "authorizedConditionalNextPilot": {
+    "activation": "Only after A136 whole acceptance and stage delivery; check latest ledger before selecting target.",
+    "preferredTarget": "A142 if not already accepted; otherwise justify another incomplete driver-blocked item.",
+    "phaseOneMinutesApprox": 60,
+    "preserveAll": [
+      "business",
+      "permissions",
+      "data consistency",
+      "recovery",
+      "identity",
+      "precise cleanup"
+    ],
+    "checkpointMappingRequired": true,
+    "reuseExistingBusinessChecks": true,
+    "allowedChanges": "Isolated entry/call/result collection only; preserve old drivers/evidence.",
+    "shortFlow": "real business -> normal logout -> authorized restore -> identity -> exact cleanup",
+    "failureContract": "Preserve first primary error; restoration/cleanup errors separate.",
+    "shortPassMeaning": "driver usable only; no whole-item acceptance until all original checks complete",
+    "noProgressExit": "At approx60min with no substantial progress report concrete blocker and value of further investment; no automatic large refactor.",
+    "promotionDecision": "Root judges from pilot results; may apply verified path to A224 remaining items without replacing other drivers before verification.",
+    "notDoing": [
+      "generic test framework",
+      "lowered assertions",
+      "auth bypass",
+      "fake results",
+      "ownership/CAS guard bypass",
+      "interrupt running tests",
+      "repeat already completed item"
+    ]
+  }
+}

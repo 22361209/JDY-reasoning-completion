@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "kind": "A136_TARGETED_FINITE",
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "21619d427926930875bc9aafea1c554e",
+  "status": "CURRENT_NINE_PLUS_SEVEN_PASSED",
+  "ok": true,
+  "error": null,
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false,
+  "rootAcceptanceReceiptRequired": true,
+  "originalWholeAccepted": false,
+  "cases": [
+    {
+      "id": "A136-CURRENT-USER-AUDIT-REVERSE",
+      "phaseId": "actor-write",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+      "phaseId": "actor-write",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-WRITE-DENIED-ONCE",
+      "phaseId": "actor-write",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-SYSTEM-RETRY",
+      "phaseId": "actor-write",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+      "phaseId": "restart-read",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+      "phaseId": "restart-read",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-DETAIL-SCOPE-404",
+      "phaseId": "restart-read",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+      "phaseId": "restart-read",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-NO-SECRET-MARKERS",
+      "phaseId": "restart-read",
+      "passed": true
+    }
+  ],
+  "clauses": [
+    {
+      "id": "wrong-login-api-401-anonymous-log",
+      "observed": true
+    },
+    {
+      "id": "same-password-400-private-row-unchanged-and-failed-log",
+      "observed": true
+    },
+    {
+      "id": "login-rename-two-user-snapshots",
+      "observed": true
+    },
+    {
+      "id": "own-change-200-user-log-and-no-password-leak",
+      "observed": true
+    },
+    {
+      "id": "denied-reset-403-exact-security-log",
+      "observed": true
+    },
+    {
+      "id": "known-three-password-scan",
+      "observed": true
+    },
+    {
+      "id": "anonymous-list-csv-and-operator-labels",
+      "observed": true
+    }
+  ],
+  "executionReturned": true,
+  "sourceClosureVerified": true,
+  "sourceModuleCount": 53,
+  "caseMapBound": true,
+  "nineCasesPassed": true,
+  "sevenClausesComplete": true,
+  "twoCasePhasesClosed": true,
+  "fixtureCleanupOk": true,
+  "fixtureCleanupPrecise": true,
+  "fixtureFullRowCas": true,
+  "backupContentCas": true,
+  "authLedgerKnown": true,
+  "authPhasesClosed": true,
+  "operatorHealthy": true,
+  "auditWindowStarted": true,
+  "ownChangePending": false,
+  "humanReadinessClaim": false,
+  "samePasswordRowUnchanged": true,
+  "renameSnapshotsImmutable": true,
+  "wrongLogin401": true,
+  "ownChange200": true,
+  "deniedReset403": true,
+  "csv18FieldParity": true,
+  "threePasswordsAbsent": true,
+  "threeFixedMarkersAbsent": true,
+  "secretScanPendingCleared": true,
+  "credentialSlotCommittedBySource": true,
+  "fiveAuthRowsProtectedBySource": true,
+  "zeroOwnedScopesBySource": true,
+  "displayRestoreBySource": true,
+  "normalUiLoginAttempts": 10,
+  "normalUiLoginCompletions": 10,
+  "localFormAttempts": 4,
+  "localFormCompletions": 4,
+  "normalLogoutAttempts": 9,
+  "normalLogoutCompletions": 9,
+  "bootstrapAttempts": 3,
+  "bootstrapCompletions": 3,
+  "operatorLoginSubmissions": 10,
+  "operatorFormSubmissions": 4,
+  "apiPasswordSubmissions": 0,
+  "activeActions": 0,
+  "pendingActions": 0,
+  "uncertainActions": 0,
+  "businessAttempts": 65,
+  "businessCompletions": 65,
+  "passwordCount": 3,
+  "checkedAuditRows": 27,
+  "caseCount": 9,
+  "clauseCount": 7,
+  "phaseCount": 2,
+  "nativeClosed": true,
+  "nativeContainerCount": 2,
+  "nativeVolumeCount": 2,
+  "nativeNetworkRemoved": true,
+  "privateInputsRemovedBySource": true,
+  "originalScriptPass": false,
+  "fullPass": false,
+  "originalCoverageComplete": false,
+  "unknown": false,
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "phaseAbort": {
+    "present": false,
+    "closed": null,
+    "sourceCode": null
+  },
+  "actionObservationBounds": {
+    "status": "OBSERVED_BUSINESS_ATTEMPTS",
+    "maximum": 91
+  }
+}
