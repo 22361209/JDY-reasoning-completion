@@ -1,0 +1,388 @@
+{
+  "contractVersion": 1,
+  "status": "ACCEPTED",
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "9b942bd79113491da1ff007b5f5cb331",
+  "independentReview": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "reviewedAt": "2026-10-19T14:10:34.330750+00:00",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/EXECUTION-SPEC.json",
+    "sha256": "6dddddfd51417c25c34ca60007173e9fae0a68385ce25647b740dfb85449c581",
+    "bytes": 1274
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/SOURCE-FREEZE.json",
+    "sha256": "0fd2e4e1f79ebb602faf06cc11b47c3a579561913b674f75eae37bcbe7f61a76",
+    "bytes": 362826
+  },
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/A136-PROPOSAL.json",
+    "sha256": "be516c54804f028b63cd6a39b4eeb934144c06a211de45e395b33649226dcf27",
+    "bytes": 2215
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/A136-APPROVAL.json",
+    "sha256": "ffe1a4face54f161863d3b81bb3b94f7117e7e22620519c8b8eaf24bc11f09ed",
+    "bytes": 2259
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/TASK.json",
+    "sha256": "80b1e4c041ecdc4d086d7624dc705b4fb0339efc42e00ed44b61562d97095027",
+    "bytes": 5441
+  },
+  "ledgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/CURRENT-14-STATUS.json",
+    "sha256": "29731d4bd8b7aa4a47594d8545891e6c7e4de0fad4fe1f1a953e6bd12ea10ffd",
+    "bytes": 52868
+  },
+  "rootContextPin": {
+    "path": "/private/tmp/a224-current-a136-r3.json",
+    "sha256": "e0fc239deb301010d69bdfcf420b97f4a58e9f2b4b64a8af8476db4935130a32",
+    "bytes": 601
+  },
+  "sourceReadinessPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A136-V5-W4-INDEPENDENT-REVIEW.json",
+    "sha256": "a1930f6ad27b56ad519e21c68e7d9ef17a1863507372416dfbd3f4292081c494",
+    "bytes": 51416
+  },
+  "sourceDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/DELIVERY.json",
+    "sha256": "23793bf0267a0276b936a88430393df752e7c57aac1a8d230671a92d01f8ec91",
+    "bytes": 80392
+  },
+  "minimumTypedProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/UNIT-TYPEMOD-MINIMAL-r2-RESULT.json",
+    "sha256": "d4c9ed557a1683f9f6bc07ea81566f2d8df3e5a4a74198971bc162a90c3f6dd3",
+    "bytes": 1815
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/NATIVE-BASELINE.json",
+    "sha256": "90cba4bbbddf3389f93c8e16c586fba502c5bc8be2f1439acc5a80a5b0fb2a72",
+    "bytes": 8013
+  },
+  "ownerPreflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "d0e528ab73490b2a44c697acfada0f52fc095383b9a70027a1b1683fff6e4a91",
+    "bytes": 544307
+  },
+  "reviewScope": "Approve root one fresh original current9+connected originaltechnical7 attempt only, after root freshREADY and immediate launcher admission. This is execution admission, not actual business/ordinal/cleanup acceptance.",
+  "frozenSourceProof": {
+    "allFrozenFilesActuallyRehashed": 1283,
+    "uniqueFrozenPaths": 1283,
+    "hashOrBytesMismatches": 0,
+    "canonicalRegularFileChecks": 1283,
+    "ownedSourceImportClosureCount": 61,
+    "ownedClosureMissing": 0,
+    "currentStageFiles": 53,
+    "sourceDeliveryPins": 59,
+    "toolPinsVerified": 3,
+    "dockerAliasMatchesPinnedTool": true,
+    "stageDelta": "51 byteidentical to reviewedV4; native-adapter unit-code formula and initializer exact new4ports only. Wr4 mechanical package/closure/port binding retained. Source review remains exact.",
+    "frontendMetadata": "375 rows each exactly path/realpath/sha256/relative; Wr4 separates relative copy metadata before the strict3pin actual checker. No execution/admission helper import was used by this review.",
+    "externalMetadata": "Actual proposal has externalInputsSha256 and no owner/inputs. P5 EXTERNAL images/tools/runtime/frontend are separately pinned. Owner is initialized as a224-a136-runId; no stale document-proposal schema assumption is used.",
+    "pinnedRootHelpers": [
+      {
+        "path": "/private/tmp/a224-a136-r3-public-preparation.py",
+        "sha256": "bd8746dba16bae8dbd1ddaec5f2ca56f4f4265147a1823acbd0d93cb83dc45e8",
+        "bytes": 7238
+      },
+      {
+        "path": "/private/tmp/a224-a136-r3-protection.py",
+        "sha256": "5b11ee76e12fde62280b68a4fc1bb9553410eb98226b0924c5455e3410baac66",
+        "bytes": 6200
+      }
+    ],
+    "fullRuntimeOrOldTestsReexecuted": false
+  },
+  "sourceScopeBinding": {
+    "packageRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5",
+    "wrapperRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4",
+    "proposalKeyShape": [
+      "version",
+      "task",
+      "runId",
+      "runDir",
+      "sourceRoot",
+      "assemblyManifestSha256",
+      "externalInputsSha256",
+      "ports",
+      "readiness",
+      "approvedDriver",
+      "admission",
+      "originalClauses",
+      "manualOriginalClauses",
+      "budget",
+      "claimDirectory",
+      "mode"
+    ],
+    "proposalToApprovalCompactDigest": "843b66a90ed2fedf6bff42b26d907e839bbd2d841b2d2f196db77d11bc01da4d",
+    "manifestSha256": "a8afac9d38a01390ce38adfb79d310963dc78b39f9f416d8fded8041245c6d3c",
+    "externalSha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+    "fixedPorts": {
+      "pg": 54636,
+      "redis": 63636,
+      "backend": 18636,
+      "frontend": 15636
+    },
+    "maximumProcessSeconds": 2500,
+    "taskWallClockLimited": false,
+    "formalTaskActivation": "A224_REAL_A136_R3",
+    "baseCommit": "aea363d0cbc4e788ccf733884c550985e8fbd9bd",
+    "ledgerCountsAtActivation": {
+      "wholeAccepted": 8,
+      "pending": 6,
+      "businessInvocations": 32
+    },
+    "inheritedHistory": "Current ledger preserves the old failed A136 row/proposal/nextStep as historical evidence. The new formal TASK plus this reviewed fresh run, minimum receiver proof and new P5 proposal govern this attempt; no historical failed status is rewritten."
+  },
+  "completeOwnerIndependentReconstruction": {
+    "method": "Read public P5 RUNTIME/EXTERNAL/proposal shapes, reconstruct initializer exact append sequence and compare every row with ROOT fullPreparedInputPinsProjection; independently JSON.stringify all23 owner fields plusLF with bounded metadata. No private initializer/import was executed.",
+    "components": {
+      "manifestSourcePins": 53,
+      "externalRuntimePins": 833,
+      "projectCopies": 24,
+      "targetJar": 1,
+      "targetFrontendAssets": 375,
+      "targetControlClass": 1,
+      "allTargetCopies": 401,
+      "phaseConfigPins": 3
+    },
+    "fullPins": 1290,
+    "uniquePaths": 1290,
+    "duplicatePaths": 0,
+    "keys": [
+      "path",
+      "realpath",
+      "sha256"
+    ],
+    "rootProjectionExactEveryRow": true,
+    "arrayCompactSha256": "1002adfc07c2e664a1ad597b9f3842ac6bc4cd58a277c0ba12c408b9d0df594a",
+    "syntheticWholeOwnerSha256": "2e0ed10a49f91668fd1417e779ebe3915769d254908f7292e83bf934df6e0c86",
+    "metadataFields": 23,
+    "utf8BytesUpperBound": 499632,
+    "javaUtf16CodeUnitsUpperBound": 499632,
+    "limitUnchanged": 1048576,
+    "headroomBytes": 548944,
+    "unknowns": "Only the3 future private configSHA values use64ASCII zero placeholders; no private content/password/hash was read/generated. Runtime fingerprint/control digest are fixed64ASCII length placeholders; actor UUID36, longest source-defined actor username, ISO24, PID signed32 and safe-integer counter widths bound all metadata."
+  },
+  "finiteNativeAdmissionProof": {
+    "rootReadonlyEvidenceOnly": true,
+    "inventoryExactlyLatestA142Postflight": true,
+    "priorPostflightPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/POSTFLIGHT.json",
+      "sha256": "5a870473095463ee422fec6af38686213bdc732c9b672450d5c0b54f69d61757",
+      "bytes": 9861
+    },
+    "counts": {
+      "containers": 29,
+      "volumes": 29,
+      "networks": 15
+    },
+    "allFourFreshPortsObservedClosed": true,
+    "ports": [
+      {
+        "port": 54636,
+        "closed": true
+      },
+      {
+        "port": 63636,
+        "closed": true
+      },
+      {
+        "port": 18636,
+        "closed": true
+      },
+      {
+        "port": 15636,
+        "closed": true
+      }
+    ],
+    "nativeTestBrowserProcesses": 0,
+    "originalFilesVerifiedByRoot": 6343,
+    "originalHeadAndStatusPreservedByRoot": true,
+    "frozenFilesVerifiedByRoot": 1283,
+    "baselineElapsedSeconds": 2.309768000151962,
+    "thisReviewNativeCommands": 0,
+    "oldUnknownCleared": false
+  },
+  "originalAcceptancePreserved": {
+    "caseMapId": "A136-NEW-CURRENT-ACTOR-RESTART-01",
+    "caseMapSha256": "ee2f17706609a86d7632f4df23420d6fe08462d2700b9b52e2c1e17e00ef23eb",
+    "cases": [
+      {
+        "id": "A136-CURRENT-USER-AUDIT-REVERSE",
+        "phaseId": "actor-write"
+      },
+      {
+        "id": "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+        "phaseId": "actor-write"
+      },
+      {
+        "id": "A136-CURRENT-WRITE-DENIED-ONCE",
+        "phaseId": "actor-write"
+      },
+      {
+        "id": "A136-CURRENT-SYSTEM-RETRY",
+        "phaseId": "actor-write"
+      },
+      {
+        "id": "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+        "phaseId": "restart-read"
+      },
+      {
+        "id": "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+        "phaseId": "restart-read"
+      },
+      {
+        "id": "A136-CURRENT-DETAIL-SCOPE-404",
+        "phaseId": "restart-read"
+      },
+      {
+        "id": "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+        "phaseId": "restart-read"
+      },
+      {
+        "id": "A136-CURRENT-NO-SECRET-MARKERS",
+        "phaseId": "restart-read"
+      }
+    ],
+    "technicalClauses": [
+      "wrong-login-api-401-anonymous-log",
+      "same-password-400-private-row-unchanged-and-failed-log",
+      "login-rename-two-user-snapshots",
+      "own-change-200-user-log-and-no-password-leak",
+      "denied-reset-403-exact-security-log",
+      "known-three-password-scan",
+      "anonymous-list-csv-and-operator-labels"
+    ],
+    "caseCount": 9,
+    "clauseCount": 7,
+    "passTrue": [
+      "executionReturned",
+      "sourceClosureVerified",
+      "caseMapBound",
+      "nineCasesPassed",
+      "sevenClausesComplete",
+      "twoCasePhasesClosed",
+      "fixtureCleanupOk",
+      "fixtureCleanupPrecise",
+      "fixtureFullRowCas",
+      "backupContentCas",
+      "authLedgerKnown",
+      "authPhasesClosed",
+      "operatorHealthy",
+      "auditWindowStarted",
+      "samePasswordRowUnchanged",
+      "renameSnapshotsImmutable",
+      "wrongLogin401",
+      "ownChange200",
+      "deniedReset403",
+      "csv18FieldParity",
+      "threePasswordsAbsent",
+      "threeFixedMarkersAbsent",
+      "secretScanPendingCleared",
+      "credentialSlotCommittedBySource",
+      "fiveAuthRowsProtectedBySource",
+      "zeroOwnedScopesBySource",
+      "displayRestoreBySource",
+      "nativeClosed",
+      "nativeNetworkRemoved",
+      "privateInputsRemovedBySource"
+    ],
+    "passFalse": [
+      "unknown",
+      "originalScriptPass",
+      "fullPass",
+      "originalCoverageComplete",
+      "ownChangePending",
+      "humanReadinessClaim"
+    ],
+    "passCounts": {
+      "sourceModuleCount": 53,
+      "caseCount": 9,
+      "clauseCount": 7,
+      "phaseCount": 2,
+      "normalUiLoginAttempts": 10,
+      "normalUiLoginCompletions": 10,
+      "localFormAttempts": 4,
+      "localFormCompletions": 4,
+      "normalLogoutAttempts": 9,
+      "normalLogoutCompletions": 9,
+      "bootstrapAttempts": 3,
+      "bootstrapCompletions": 3,
+      "operatorLoginSubmissions": 10,
+      "operatorFormSubmissions": 4,
+      "apiPasswordSubmissions": 0,
+      "activeActions": 0,
+      "pendingActions": 0,
+      "uncertainActions": 0,
+      "passwordCount": 3,
+      "nativeContainerCount": 2,
+      "nativeVolumeCount": 2
+    },
+    "normalUiLogins": 10,
+    "localPasswordForms": 4,
+    "normalLogoutCalls": 9,
+    "bootstrapWrites": 3,
+    "fiveOwnedActors": 5,
+    "apiPasswordLogin": false,
+    "passwordSubmissionByTool": true,
+    "humanReadyClaim": false,
+    "sessionTokenExport": false,
+    "fullRuns": 0,
+    "automaticReruns": 0,
+    "builds": 0,
+    "buildReuse": "Accepted JAR, originalP03 375 frontend,833 runtimeincl505browser; no new build.",
+    "rawWholeFlagsStayFalse": [
+      "originalScriptPass",
+      "fullPass",
+      "originalCoverageComplete"
+    ],
+    "recovery": "All original full raw-row CAS,5final auth row/scope/session checks,display restore,audit ownership,stock/unit snapshots,owned backup metadata+content CAS and complete backuprestore/native/private cleanup remain mandatory. Partial/unknown/missing fields cannot countPASS.",
+    "unitFix": "Only fixture code becomes39ASCII with same fullrun+singleindex and<=40 guard; u.code→p.unit→snapshot kept. Minimal current typed receiver proof passed; historical failureSQLSTATE is explicitly unproven."
+  },
+  "freshnessAndFinalStep": {
+    "ownedOutputAndEvidence0700": true,
+    "allFreshTargetsAbsent": [
+      "/private/tmp/a224-a136-9b942bd79113491da1ff007b5f5cb331",
+      "/private/tmp/a224-a136-9b942bd79113491da1ff007b5f5cb331-approval",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/.private-a136-stdout",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/.private-a136-stderr",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/A136-ATTEMPT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/A136-RESULT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/A136-OUTER-RESULT.json"
+    ],
+    "readyAbsentExpected": true,
+    "readyCreatedByReviewer": false,
+    "rootMustCreateFreshReadyThenImmediatelyRunAdmission": true,
+    "readyFreshnessMs": 120000,
+    "onceOnlyClaimsRemain": true,
+    "oldActualClaimsNotReused": true,
+    "unknownOnSignalTimeoutOrIncompleteClosure": true,
+    "privateStdoutStderrNew0600": true,
+    "childGroupFdClosureMandatory": true,
+    "noOtherRealBrowserOrDatabasePermissionTaskConcurrent": true
+  },
+  "reviewOperations": {
+    "publicSourceMetadataHashReadsOnly": true,
+    "candidateModuleImports": 0,
+    "admissionCalls": 0,
+    "tests": 0,
+    "oldSuites": 0,
+    "builds": 0,
+    "nativeCommands": 0,
+    "databaseRequests": 0,
+    "browserStarts": 0,
+    "httpRequests": 0,
+    "privateContentReads": 0,
+    "credentialsGenerated": 0,
+    "sourceDocsConfigLedgerMutations": 0,
+    "readyOrClaimCreated": 0
+  },
+  "stopWriting": true
+}

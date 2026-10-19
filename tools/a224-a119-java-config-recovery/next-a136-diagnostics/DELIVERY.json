@@ -1,0 +1,176 @@
+{
+  "task": "A136_JOURNAL_STAGE_SOURCE_PREPARATION",
+  "status": "SOURCE_ONLY_STOPPED",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/project_stages.py",
+    "sha256": "b10e9ef0dfa164036e493de4f6ff5190a6cb2bab61152e4e031801746d2e2112",
+    "bytes": 13198
+  },
+  "scopeTemplateNotAuthorization": {
+    "task": "A136_JOURNAL_STAGE",
+    "runId": "5c10dd82f694406fb17277e012047778",
+    "approved": false,
+    "maximumRuns": 1,
+    "maximumFiles": 48,
+    "maximumTotalBytes": 67115,
+    "maximumFileBytes": 4893,
+    "sourcePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/project_stages.py",
+      "sha256": "b10e9ef0dfa164036e493de4f6ff5190a6cb2bab61152e4e031801746d2e2112",
+      "bytes": 13198
+    },
+    "policySourcePins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/local-runtime.mjs",
+        "sha256": "3e494e8e73c6de23823315ff17f61077687d927f8859111e4189ba8510c4e26c",
+        "bytes": 41728
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/assembly-substrate-ready.mjs",
+        "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+        "bytes": 5849
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-auth-boundary.mjs",
+        "sha256": "d9a895b00e467f8f56bea74e61c0af39f8d482b42e4cb19cc6ac86b99e1d31f1",
+        "bytes": 6143
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-action-ledger.mjs",
+        "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+        "bytes": 5965
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-native-adapter.mjs",
+        "sha256": "cc3470fe5a58fd665ff28bab7a145496c14093a39130777c2cad771a7fb8d368",
+        "bytes": 25870
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/assembled-entry.mjs",
+        "sha256": "389052d766f0f9defbdd5050f1891a08163c1f20f3402df63b76b98f11b75570",
+        "bytes": 11265
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/future-initializer.mjs",
+        "sha256": "6f09837e6ab10a9fb78760b749c0b8d8e1602ca20cb2530d28f18b30ef345ee8",
+        "bytes": 26919
+      }
+    ],
+    "inventoryPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-FILE-INVENTORY.json",
+      "sha256": "08c4083226bc49c9a35e005746229c5af97a7c556835aea7cab79edb437e6161",
+      "bytes": 14948
+    },
+    "postflightPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/POSTFLIGHT.json",
+      "sha256": "417646f0c38c1aaad46ad25d7a54744c7520ddf8cd41aa09e077db205d7e0f36",
+      "bytes": 9376
+    }
+  },
+  "fixedScopePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-STAGE-SCOPE.json",
+  "fixedReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-STAGE-REVIEW.json",
+  "requiredReview": {
+    "accepted": true,
+    "openP1": 0,
+    "openP2": 0,
+    "scopePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-STAGE-SCOPE.json",
+      "sha256": "ROOT_FREEZES_AFTER_SIGNING_SCOPE",
+      "bytes": "EXACT_BYTES"
+    }
+  },
+  "futureInvocation": {
+    "argv": [
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "-S",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/project_stages.py",
+      "--project"
+    ],
+    "condition": "Root verifies this interpreter, signs exact scope, and independently reviews source before its single invocation."
+  },
+  "fixedOutputs": {
+    "claim": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-STAGE-CLAIM.json",
+    "result": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-STAGE-RESULT.json",
+    "mode": "0600",
+    "exclusiveCreate": true,
+    "fileAndParentFsync": true,
+    "maximumBytesEach": 32768,
+    "failure": "Fixed REFUSED_RETAIN only; consumed claim remains; no automatic retry."
+  },
+  "readBoundary": {
+    "journalRoot": "/private/tmp/a224-a136-5c10dd82f694406fb17277e012047778/journal",
+    "names": "00000000.json through 00000047.json, exactly inventory order",
+    "beforeAndAfter": "Exact inventory dev/inode/bytes/mode/mtimeNs/ctimeNs; current uid; nlink1; regular0600; canonical paths; nonsymlink0700 directory; descriptor and path stat stable; directory has no extra entry.",
+    "maximumFiles": 48,
+    "maximumTotalBytes": 67115,
+    "maximumFileBytes": 4893,
+    "credentialFilesRead": 0,
+    "noOtherJournalContent": true
+  },
+  "projection": {
+    "fields": [
+      "kind",
+      "phase",
+      "role(pg|redis)",
+      "state",
+      "action(BOOTSTRAP|LOGIN|FORM|LOGOUT|BUSINESS)",
+      "actorKey(fixed role labels)",
+      "purpose(fixed source enum or OWNED_BUSINESS)",
+      "code(frozen public producer string constants only)",
+      "fixed booleans",
+      "bounded counts",
+      "kindCounts",
+      "firstStage",
+      "lastStage",
+      "explicitUnknownEvents",
+      "completionEvents",
+      "failedEvents",
+      "redactedEvents"
+    ],
+    "actionLedgerKindOverwriteHandled": true,
+    "ticketCorrelation": "Internal only; source action id pattern, no id or nonce export.",
+    "unknownKind": "REDACTED only; exact no-kind native-state key shape is NATIVE_STATE.",
+    "omitted": [
+      "SQL",
+      "business rows",
+      "all identity values",
+      "raw ids",
+      "username",
+      "password",
+      "hashes from journal",
+      "message",
+      "body",
+      "reason",
+      "argv",
+      "configuration",
+      "credential values"
+    ]
+  },
+  "nonConclusions": {
+    "rootCauseProven": false,
+    "wholeOrdinalAccepted": false,
+    "reuseApproved": false,
+    "restoreApproved": false,
+    "cleanupApproved": false,
+    "historicalUnknownCleared": false
+  },
+  "preparationActuals": {
+    "projectorInvocations": 0,
+    "journalContentsRead": 0,
+    "credentialContentsRead": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "httpRequests": 0,
+    "browserStarts": 0,
+    "businessRuns": 0,
+    "testsRun": 0,
+    "oldSourceModified": 0
+  },
+  "limitations": [
+    "Explicit unknown count covers projected top-level boolean/state only; absence is not a zero for omitted nested states.",
+    "A public producer code absent from this source-bound literal set is REDACTED.",
+    "No execution or root-cause claim is made by source delivery."
+  ]
+}

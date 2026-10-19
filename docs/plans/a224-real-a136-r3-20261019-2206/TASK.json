@@ -1,0 +1,115 @@
+{
+  "task": "A224_REAL_A136_R3",
+  "ordinal": 112,
+  "startedAt": "2026-10-19T14:04:59.393804+00:00",
+  "baseCommit": "aea363d0cbc4e788ccf733884c550985e8fbd9bd",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timePolicy": "unbounded walltime;2500-second process watchdog only",
+  "goalTokenBudget": "unbounded",
+  "commitStopThreshold": "unbounded",
+  "plannedStageCommits": 1,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded;exclusive source owner;read-only otherwise",
+  "allowedFullRegressionRuns": 0,
+  "initialActualRunsPlanned": 1,
+  "automaticRetries": 0,
+  "realRunScope": "Current approved A136 ordinal112 nine original current-actor/restart cases plus seven connected original technical clauses; raw originalScriptPass/fullPass/originalCoverageComplete remain false. Root ordinal acceptance requires all current scope predicates and independent actual review.",
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 10,
+    "localPasswordForms": 4,
+    "normalHttpLogoutCalls": 9,
+    "bootstrapWrites": 3,
+    "humanReadinessClaim": false,
+    "apiPasswordLogin": false,
+    "sessionTokenExport": false
+  },
+  "resources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "backendContainers": 3,
+    "backendPeak": 1,
+    "fixtureUsers": 5,
+    "migrationSeedUsers": 3,
+    "browserLaunches": 3,
+    "browserPeak": 1,
+    "browserContexts": 11,
+    "contextPeak": 4,
+    "humanSuccessfulLogins": 0,
+    "humanAdditionalSensitiveSubmissions": 0,
+    "operator": "codex",
+    "normalUiSuccessfulLogins": 10,
+    "normalUiLocalPasswordForms": 4,
+    "normalLogoutEndpointCalls": 9,
+    "existingNormalLogoutEndpointCalls": 2,
+    "addedTerminalNormalLogoutEndpointCalls": 7,
+    "bootstrapWrites": 3,
+    "a119OwnedOldSalesOrders": 0,
+    "a119OwnedOldSalesOrderLines": 0,
+    "a119OrderCleanup": null,
+    "a119NumberingSequenceRewind": false,
+    "initialCredentialGeneration": true,
+    "automaticPasswordApiLogin": false,
+    "passwordSubmissionByTool": true,
+    "formalWrites": false,
+    "fullRegressionRuns": 0,
+    "commits": 0,
+    "automaticReruns": 0,
+    "temporaryRequestFenceCapability": {
+      "activeProfile": "local",
+      "inventoryTestAdjustmentEnabled": true,
+      "allowedAccountSetCodes": [
+        "BLD-TEST"
+      ],
+      "inventoryAdjustmentRequests": 0
+    }
+  },
+  "buildPolicy": "Reuse accepted JAR/P03 original375/frontend833runtime incl505browser; no build. Fresh PG54636/Redis63636/backend18636/frontend15636 avoid every retained owner.",
+  "failurePolicy": "Preserve failures/version/scene. Minimum failed case first; two no-progress attempts -> independent diagnosis. Unknown neverPASS.",
+  "stagePackaging": "One local stage commit/bundle/bare-tree restoration; no repeat packaging per tiny fix. Original owned-backup/restore/audit preservation remains mandatory.",
+  "sharedResourcePolicy": "All real DB/permission/browser execution serial; exact29C29V15N baseline preserved, including failed A142 r2 new3C2V1N/5inputs. Source/file-only projections independent.",
+  "ownerPublicationPreflight": "Complete1290 prepared inputPins +23field owner bounded UTF8/JavaUTF16 <=1048576; no removed data or limit increase.",
+  "explicitlyNotDoing": [
+    "full regression",
+    "push",
+    "merge",
+    "deployment",
+    "business scope expansion",
+    "A142 original20 immediate retry",
+    "A220 original28 immediate retry",
+    "A153 combination before13 predecessors",
+    "A225 before A224 complete"
+  ],
+  "priorStage": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/DELIVERY-RECEIPT.json",
+    "sha256": "5e05d79881af926b7824eaf1759756b83ece0043d83b0dc2887d42d0d0720a90",
+    "bytes": 2264
+  },
+  "sourceReadinessReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A136-V5-W4-INDEPENDENT-REVIEW.json",
+    "sha256": "a1930f6ad27b56ad519e21c68e7d9ef17a1863507372416dfbd3f4292081c494",
+    "bytes": 51416
+  },
+  "a224AcceptedItemsAtActivation": 8,
+  "a224PendingItemsAtActivation": 6,
+  "sourceDelivery": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/DELIVERY.json",
+    "sha256": "23793bf0267a0276b936a88430393df752e7c57aac1a8d230671a92d01f8ec91",
+    "bytes": 80392
+  },
+  "minimumTypedReceiverProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/UNIT-TYPEMOD-MINIMAL-r2-RESULT.json",
+    "sha256": "d4c9ed557a1683f9f6bc07ea81566f2d8df3e5a4a74198971bc162a90c3f6dd3",
+    "bytes": 1815
+  },
+  "minimumTypedReceiverReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/UNIT-TYPEMOD-MINIMAL-r2-REVIEW.json",
+    "sha256": "502650d3148a2877bd47d09ed31e1abcc1fdaa025f6f801a5c4c1702715ab9bf",
+    "bytes": 11486
+  },
+  "revisionContext": "Prior A136 firstfixtureSQL failed beforeactor-write; finite journal source links49-charunit toactual40 receivers. OneRO minimal proves bothold49 rejected22001/new39exact39; P5onlyunitcode/newports+Wr4wiring, historicalSQLSTATE/restore/unknown not reclassified. Current9+7/auth/recovery standard unchanged."
+}

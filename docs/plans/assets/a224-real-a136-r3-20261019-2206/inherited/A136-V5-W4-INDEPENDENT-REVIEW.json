@@ -1,0 +1,891 @@
+{
+  "contractVersion": 1,
+  "kind": "A136_V5_W4_INDEPENDENT_SOURCE_READINESS_REVIEW",
+  "task": "A136",
+  "ordinal": 112,
+  "createdAt": "2026-10-19T13:44:06.618227+00:00",
+  "status": "ACCEPTED_SOURCE_ONLY_NOT_ACTUAL_READY",
+  "independentReview": true,
+  "sourceAccepted": true,
+  "accepted": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/DELIVERY.json",
+    "sha256": "23793bf0267a0276b936a88430393df752e7c57aac1a8d230671a92d01f8ec91",
+    "bytes": 80392
+  },
+  "sourcePinCount": 59,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/EXTERNAL-INPUTS.json",
+      "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+      "bytes": 543398
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/RUNTIME-PINS.json",
+      "sha256": "a8afac9d38a01390ce38adfb79d310963dc78b39f9f416d8fded8041245c6d3c",
+      "bytes": 25986
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/control/FenceControl.java",
+      "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+      "bytes": 3023
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+      "sha256": "4c9e33749d032fca567f15708174c50aa730b4a3f5ddcf5190b084b13025261f",
+      "bytes": 53454
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+      "sha256": "daee6a7dab8afbe8bcbc12bd5547f8106e27ad1242ce85a1f488045321a945b4",
+      "bytes": 35299
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+      "sha256": "c938af23f802b73b3679cbea7b4079b6d79af2b49a8f0f09c8067315dea59295",
+      "bytes": 45394
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java",
+      "sha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+      "bytes": 19962
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+      "sha256": "5e08358eaded389b84d5a9dfa3f1a9bc8ba2faefa721be2ed2d1d8254e1b618d",
+      "bytes": 27633
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+      "sha256": "0e8116e18da0a2b1ef4bcc1a741ee604b845443ae4b5f198c2e00e8d8635fd5e",
+      "bytes": 28597
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+      "bytes": 22524
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+      "sha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+      "bytes": 45101
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java",
+      "sha256": "36ff856496d7463834532279cbe686dffe22ff5f93e357902ad32edb67ac6900",
+      "bytes": 16218
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java",
+      "sha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+      "bytes": 3475
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+      "sha256": "b65c62b8505ac04197f27557b07254f719a534427d7bc013a3b4a670295a2ea0",
+      "bytes": 59158
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java",
+      "sha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+      "bytes": 1301
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+      "sha256": "00d49ac3bb84fefcb25c437625f74c857adde498dc11e54d242da092f6713fe4",
+      "bytes": 116453
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/frontend/src/app/App.vue",
+      "sha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+      "bytes": 177086
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/frontend/src/components/DataListPage.vue",
+      "sha256": "4ca9db36bc9fe3049b062c74301668d48d20ad906deee3ebf9a8082961b5af82",
+      "bytes": 101658
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "sha256": "8cb4a3a57dfeeb41eb1e21014cf35bd34d3737ff1759fef3ac8a8e5fac38c223",
+      "bytes": 11007
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+      "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298",
+      "bytes": 21465
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+      "bytes": 33390
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "bytes": 5224
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/scripts/helpers/sales-delivery-notice-flow.mjs",
+      "sha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+      "bytes": 1341
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a105-human-void.mjs",
+      "sha256": "938089099713078aba0d22b1f563afd5885b15977b00ff5f20efecc9cd14102a",
+      "bytes": 1265
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a105-native-driver.mjs",
+      "sha256": "902d57cbeb493ec312198311d7cbb047e09811ff028b6357f18951fa4374bd37",
+      "bytes": 22991
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a105-owner.mjs",
+      "sha256": "7a3676811dfb1b47cb73d125c536fd87271f5d85cd5f808f7ed81e1af04ab1f7",
+      "bytes": 31399
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a119-native-owner.mjs",
+      "sha256": "9e48f8a068863acb8ed1041c22be4707f7058681eb9797730c9c9eed70303434",
+      "bytes": 8940
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+      "bytes": 7930
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-action-ledger.mjs",
+      "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+      "bytes": 5965
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-auth-boundary.mjs",
+      "sha256": "d9a895b00e467f8f56bea74e61c0af39f8d482b42e4cb19cc6ac86b99e1d31f1",
+      "bytes": 6143
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-credential-custody.mjs",
+      "sha256": "e7c66203cd42bef024821e2d17f10ce780e694ab8d9934e5b9f3cc0ded845e94",
+      "bytes": 8839
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-current-batch.mjs",
+      "sha256": "148ac621f82ad8d3a07a6bc0e6494238334ce2efd15926b112b3883cc678baec",
+      "bytes": 18815
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-current-cases.json",
+      "sha256": "bb821fb5d7dcdb518abdc371e8bc6d5d4ff31ce269891fdc611c227ebec36d59",
+      "bytes": 1880
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-manual-provider.mjs",
+      "sha256": "cbd84c9ec78462777e1ace52911d22b88ad7ed011ab744b5b8b0ce374fc9edc4",
+      "bytes": 10406
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+      "bytes": 26044
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-normal-ui-operator.mjs",
+      "sha256": "f4fa9f2446e5fba7cf32abf97aa9aa9ea7283e3e0daa47fbba6b78c739d93278",
+      "bytes": 3511
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-original-clauses.mjs",
+      "sha256": "eaa33f65a9ba10607eda197aab17cbd89192ddfef3db914047421542014d9e09",
+      "bytes": 5994
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-private-password-scan.py",
+      "sha256": "cd374899e5aead6639f90854fa98f881622e7f16dfa71bddfe9a40d2e07bae13",
+      "bytes": 2518
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/assembled-entry.mjs",
+      "sha256": "389052d766f0f9defbdd5050f1891a08163c1f20f3402df63b76b98f11b75570",
+      "bytes": 11265
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/future-initializer.mjs",
+      "sha256": "744076bf5ac1a18cdff9eaa4a3cb64f0f8aeb1b9ee8d0d5531575bff54238229",
+      "bytes": 26919
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/helpers/a136-fixed-proxy-phases.mjs",
+      "sha256": "0625770dfa352e38af694d90501d549fe3101f0194f0bed6ead63b3509449f9a",
+      "bytes": 9748
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9ff03fde204e8d1d9b37ecce0d5445934e0ac5226ee413bb1f5025f39c40305a",
+      "bytes": 20802
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "ab888bd85595aa46509216d4b5a478e07dc2f5e68ba2032d8f803d5815d6fe97",
+      "bytes": 6146
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "bytes": 5109
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/local-runtime.mjs",
+      "sha256": "3e494e8e73c6de23823315ff17f61077687d927f8859111e4189ba8510c4e26c",
+      "bytes": 41728
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/bootstrap.mjs",
+      "sha256": "fea6163da7e99507177011b4b604c395e095c1011cfeb6cd1eaf1fe23182a555",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/candidate-source-closure.json",
+      "sha256": "ad0c66d588e51b0277ec4d23513aa3cbe35ee8a2c1473f523992638dca1aff01",
+      "bytes": 18133
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/contract.json",
+      "sha256": "b5446f7f674eb8b8cfbc8ce14d96fdf3854cfc9fb15d93307edef48b94b493d7",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/launch.py",
+      "sha256": "c8643fe5a9b5ed56fc71dbed9b7548827ab19ce0e8a204ddfb0d64183a2b0dd7",
+      "bytes": 19113
+    }
+  ],
+  "publicReadScope": "Only public candidate sources, metadata manifests, prior frozen public sources/receipts and migration source. No retained database, private configuration, credentials, session, journal or log content was read.",
+  "actualSourceRehash": {
+    "currentPins": 59,
+    "currentPinMismatches": 0,
+    "stagePins": 53,
+    "oldStagePinsVerified": 53,
+    "oldWrapperPinsVerified": 7,
+    "oldWrapperTestSourcesReadForHashOnlyNotExecuted": 3,
+    "oldStageByteIdentical": 51,
+    "changedStageFiles": [
+      "stage/scripts/a136-native-adapter.mjs",
+      "stage/scripts/future-initializer.mjs"
+    ],
+    "externalMetadataBytesIdenticalToV4": true,
+    "runtimeFileReauditPerformed": false
+  },
+  "unitWidthChange": {
+    "sourcePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+      "bytes": 26044
+    },
+    "lines": [
+      69,
+      70
+    ],
+    "oldExpression": "billNo+'_U' with billNo='A136_CURRENT_'+runId+'_'+index",
+    "oldLengthForCurrentIndexes": 49,
+    "newExpression": "'A136U'+plan.runId+'_'+index",
+    "actualSetCountFromUnchangedGuard": 2,
+    "currentIndexes": [
+      0,
+      1
+    ],
+    "newLengthAscii": 39,
+    "guard": {
+      "runId": "32 lowercase hex characters",
+      "index": "integer 0..9",
+      "maximumLength": 40
+    },
+    "runIdentityFull32HexPreserved": true,
+    "bindingChecks": [
+      "md_unit(code) uses lit(unitCode).",
+      "md_product.unit still receives u.code; md_product.unit_id still receives u.id.",
+      "stock_count_line.product_unit_snapshot still receives p.unit.",
+      "Returned fixture retains unitId from u.id; no code-derived unitId is invented."
+    ],
+    "unchangedStatements": [
+      "Product/category/warehouse and bill identifiers.",
+      "Actor/schema/account-set checks and the exactly-two-sets guard.",
+      "Fixture journal intent/created order, sticky SQL unknown and retain behavior.",
+      "All current business actions, original nine cases, seven technical clauses, audit/final-auth/backup/CAS/restore/cleanup predicates."
+    ],
+    "oldUnitCodeExpressionMatchesInActiveScripts": [],
+    "unitNamesNotSubstitutedForCodes": true,
+    "noColumnOrGuardWidening": true,
+    "historicalFailureSqlstateProven": false,
+    "limitations": "Source establishes a deterministic 49-to-39 width repair against the reviewed source/accepted artifact contract. It does not establish the actual retained failure SQLSTATE or prove future fixture creation succeeds.",
+    "migrationSourcePins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V1__baseline.sql",
+        "sha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+        "bytes": 3728
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V68__material_category_unit_master_data.sql",
+        "sha256": "b3ea0ef05c7df8c7485440ef5d5328b9eacd7f1f71beb9d6dbd367e9dfed3b94",
+        "bytes": 3629
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V69__product_unit_weight_snapshots.sql",
+        "sha256": "87311073492eac3204b69d4ab997d85299f8998774bfc935f1589b7e3161a083",
+        "bytes": 3077
+      }
+    ],
+    "migrationContract": {
+      "V1": "md_product.unit VARCHAR(40) NOT NULL",
+      "V68": "md_unit.code VARCHAR(80), does not widen md_product.unit",
+      "V69": "product_unit_snapshot VARCHAR(40), original propagation uses product unit"
+    }
+  },
+  "unitConsumerReview": {
+    "searchRoots": [
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/project/scripts"
+    ],
+    "noActiveBillNoUnitSuffixDependency": true,
+    "creationLocation": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-native-adapter.mjs:69-70",
+    "captureLocation": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-native-adapter.mjs:60",
+    "cleanupLocation": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/stage/scripts/a136-native-adapter.mjs:74-77",
+    "recovery": "Capture uses returned unitId and the full raw md_unit row. Deletion uses this exact id and the unchanged full-row CAS, protected five auth rows and empty-scope-user checks. Backup metadata and content CAS and per-id-zero checks stay intact. No recomputation of the old unit code is used.",
+    "snapshotHelperNote": "Unchanged a119-owned-account-snapshot seed-unit catalog remains byte identical; the new A136 fixture is handled by returned IDs and complete raw-row restoration, not a newly introduced seed-code exception."
+  },
+  "exactReversal": {
+    "adapter": "Remove the sole unitCode construction/length guard and substitute lit(billNo+_U) back at the single md_unit SQL argument: exact old adapter bytes.",
+    "initializer": "Reverse only A136 four-port literal: exact old initializer bytes.",
+    "bootstrap": "Reverse two integration-v5→integration-v4 path occurrences: exact old bootstrap bytes.",
+    "launch": "Reverse PACKAGE and exact four-port admission map: exact old Wr3 bytes.",
+    "contract": "Removing only closurePlanPin from both JSON objects makes complete original caseMap, pass predicates/counts and limits identical.",
+    "launchAstFunctionCount": 20,
+    "launchAstChangedFunctions": [
+      "admission"
+    ],
+    "launchOtherFunctionBodiesByteSemanticsUnchanged": true,
+    "noNewOrCopiedTests": true
+  },
+  "freshPortAndPackageBinding": {
+    "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5",
+    "wrapper": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4",
+    "ports": {
+      "pg": 54636,
+      "redis": 63636,
+      "backend": 18636,
+      "frontend": 15636
+    },
+    "initializerAndLauncherPortsIdentical": true,
+    "bootstrapImportsNewPackage": true,
+    "runtimeManifestPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v5/RUNTIME-PINS.json",
+      "sha256": "a8afac9d38a01390ce38adfb79d310963dc78b39f9f416d8fded8041245c6d3c",
+      "bytes": 25986
+    },
+    "closurePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/candidate-source-closure.json",
+      "sha256": "ad0c66d588e51b0277ec4d23513aa3cbe35ee8a2c1473f523992638dca1aff01",
+      "bytes": 18133
+    },
+    "contractPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r4/contract.json",
+      "sha256": "b5446f7f674eb8b8cfbc8ce14d96fdf3854cfc9fb15d93307edef48b94b493d7",
+      "bytes": 5255
+    },
+    "runtimeEntriesExactNew53": true,
+    "manifestRowsKeys": [
+      "path",
+      "realpath",
+      "sha256"
+    ],
+    "closureRowsKeys": [
+      "path",
+      "sha256",
+      "bytes"
+    ],
+    "manifestCanonicalRealpathsVerified": 53,
+    "executionModulesInclude": "Original assembled-entry guard still requires its exact 16 executing module URLs; new manifest contains the complete 53-stage closure including the changed adapter and initializer.",
+    "activeStaleV4PathsOrPorts": [],
+    "portAvailabilityObserved": false
+  },
+  "originalAcceptanceUnchanged": {
+    "caseMapId": "A136-NEW-CURRENT-ACTOR-RESTART-01",
+    "caseMapSha256": "ee2f17706609a86d7632f4df23420d6fe08462d2700b9b52e2c1e17e00ef23eb",
+    "currentCases": 9,
+    "technicalClauses": 7,
+    "passCounts": {
+      "sourceModuleCount": 53,
+      "caseCount": 9,
+      "clauseCount": 7,
+      "phaseCount": 2,
+      "normalUiLoginAttempts": 10,
+      "normalUiLoginCompletions": 10,
+      "localFormAttempts": 4,
+      "localFormCompletions": 4,
+      "normalLogoutAttempts": 9,
+      "normalLogoutCompletions": 9,
+      "bootstrapAttempts": 3,
+      "bootstrapCompletions": 3,
+      "operatorLoginSubmissions": 10,
+      "operatorFormSubmissions": 4,
+      "apiPasswordSubmissions": 0,
+      "activeActions": 0,
+      "pendingActions": 0,
+      "uncertainActions": 0,
+      "passwordCount": 3,
+      "nativeContainerCount": 2,
+      "nativeVolumeCount": 2
+    },
+    "passTrue": [
+      "executionReturned",
+      "sourceClosureVerified",
+      "caseMapBound",
+      "nineCasesPassed",
+      "sevenClausesComplete",
+      "twoCasePhasesClosed",
+      "fixtureCleanupOk",
+      "fixtureCleanupPrecise",
+      "fixtureFullRowCas",
+      "backupContentCas",
+      "authLedgerKnown",
+      "authPhasesClosed",
+      "operatorHealthy",
+      "auditWindowStarted",
+      "samePasswordRowUnchanged",
+      "renameSnapshotsImmutable",
+      "wrongLogin401",
+      "ownChange200",
+      "deniedReset403",
+      "csv18FieldParity",
+      "threePasswordsAbsent",
+      "threeFixedMarkersAbsent",
+      "secretScanPendingCleared",
+      "credentialSlotCommittedBySource",
+      "fiveAuthRowsProtectedBySource",
+      "zeroOwnedScopesBySource",
+      "displayRestoreBySource",
+      "nativeClosed",
+      "nativeNetworkRemoved",
+      "privateInputsRemovedBySource"
+    ],
+    "passFalse": [
+      "unknown",
+      "originalScriptPass",
+      "fullPass",
+      "originalCoverageComplete",
+      "ownChangePending",
+      "humanReadinessClaim"
+    ],
+    "caseMapAndContractExceptNewClosurePinExactToWr3": true,
+    "normalAuthentication": "Original 10 normal UI login completions, four local password forms and nine normal logout calls; no API-password login, no token export, original role/account-set isolation and final auth proof.",
+    "recovery": "Original two-schema full raw-row CAS and backup restoration, stock/unit snapshot consistency, five final auth rows, scopes empty and identity/resource cleanup all retained.",
+    "commandUtf8Decoder": "Reviewed v4 StringDecoder implementation byte identical; original first receipt reused without execution.",
+    "controlOwnerLimit": "Original 1MiB guard/control code unchanged; complete future owner publication must be calculated from the formal new proposal and prepared copies/configs before actual admission.",
+    "partialWholeBoundary": "Current9 + technical7 are separate from original whole-script/full acceptance. The wrapper never changes originalScriptPass/fullPass/originalCoverageComplete into invented success.",
+    "retainedUnknownCleared": false
+  },
+  "reusedEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-integration-v4-UTF8-FIRST.json",
+      "sha256": "7e7a83fa98b6738fc96b3b434b65c7ae2b8aa4428ff6e30fa45301e834b83f00",
+      "bytes": 18124
+    }
+  ],
+  "oldFrozenPreservation": {
+    "oldStagePins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/control/FenceControl.java",
+        "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+        "bytes": 3023
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/control/classes/FenceControl.class",
+        "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+        "bytes": 7111
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+        "sha256": "4c9e33749d032fca567f15708174c50aa730b4a3f5ddcf5190b084b13025261f",
+        "bytes": 53454
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+        "sha256": "daee6a7dab8afbe8bcbc12bd5547f8106e27ad1242ce85a1f488045321a945b4",
+        "bytes": 35299
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+        "sha256": "c938af23f802b73b3679cbea7b4079b6d79af2b49a8f0f09c8067315dea59295",
+        "bytes": 45394
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java",
+        "sha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+        "bytes": 19962
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+        "sha256": "5e08358eaded389b84d5a9dfa3f1a9bc8ba2faefa721be2ed2d1d8254e1b618d",
+        "bytes": 27633
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+        "sha256": "0e8116e18da0a2b1ef4bcc1a741ee604b845443ae4b5f198c2e00e8d8635fd5e",
+        "bytes": 28597
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+        "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+        "bytes": 22524
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+        "sha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+        "bytes": 45101
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java",
+        "sha256": "36ff856496d7463834532279cbe686dffe22ff5f93e357902ad32edb67ac6900",
+        "bytes": 16218
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java",
+        "sha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+        "bytes": 3475
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+        "sha256": "b65c62b8505ac04197f27557b07254f719a534427d7bc013a3b4a670295a2ea0",
+        "bytes": 59158
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java",
+        "sha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+        "bytes": 1301
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+        "sha256": "00d49ac3bb84fefcb25c437625f74c857adde498dc11e54d242da092f6713fe4",
+        "bytes": 116453
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/frontend/src/app/App.vue",
+        "sha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+        "bytes": 177086
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/frontend/src/components/DataListPage.vue",
+        "sha256": "4ca9db36bc9fe3049b062c74301668d48d20ad906deee3ebf9a8082961b5af82",
+        "bytes": 101658
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+        "sha256": "8cb4a3a57dfeeb41eb1e21014cf35bd34d3737ff1759fef3ac8a8e5fac38c223",
+        "bytes": 11007
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+        "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298",
+        "bytes": 21465
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+        "bytes": 33390
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+        "bytes": 22448
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+        "bytes": 34311
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/helpers/a119-late-read.mjs",
+        "sha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+        "bytes": 5224
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+        "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+        "bytes": 10070
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "bytes": 5597
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/project/scripts/helpers/sales-delivery-notice-flow.mjs",
+        "sha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+        "bytes": 1341
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a105-human-void.mjs",
+        "sha256": "938089099713078aba0d22b1f563afd5885b15977b00ff5f20efecc9cd14102a",
+        "bytes": 1265
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a105-native-driver.mjs",
+        "sha256": "902d57cbeb493ec312198311d7cbb047e09811ff028b6357f18951fa4374bd37",
+        "bytes": 22991
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a105-owner.mjs",
+        "sha256": "7a3676811dfb1b47cb73d125c536fd87271f5d85cd5f808f7ed81e1af04ab1f7",
+        "bytes": 31399
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a119-native-owner.mjs",
+        "sha256": "9e48f8a068863acb8ed1041c22be4707f7058681eb9797730c9c9eed70303434",
+        "bytes": 8940
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a119-owned-old-order.mjs",
+        "sha256": "6c0370f3ae759b9a5ae867f4b6785acd0b2d719569b9914b066f5ccc9890b686",
+        "bytes": 7930
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a119-private-redis-proof.mjs",
+        "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+        "bytes": 1778
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-action-ledger.mjs",
+        "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+        "bytes": 5965
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-auth-boundary.mjs",
+        "sha256": "d9a895b00e467f8f56bea74e61c0af39f8d482b42e4cb19cc6ac86b99e1d31f1",
+        "bytes": 6143
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-credential-custody.mjs",
+        "sha256": "e7c66203cd42bef024821e2d17f10ce780e694ab8d9934e5b9f3cc0ded845e94",
+        "bytes": 8839
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-current-batch.mjs",
+        "sha256": "148ac621f82ad8d3a07a6bc0e6494238334ce2efd15926b112b3883cc678baec",
+        "bytes": 18815
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-current-cases.json",
+        "sha256": "bb821fb5d7dcdb518abdc371e8bc6d5d4ff31ce269891fdc611c227ebec36d59",
+        "bytes": 1880
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-full-cas.mjs",
+        "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+        "bytes": 5193
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-manual-provider.mjs",
+        "sha256": "cbd84c9ec78462777e1ace52911d22b88ad7ed011ab744b5b8b0ce374fc9edc4",
+        "bytes": 10406
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-native-adapter.mjs",
+        "sha256": "cc3470fe5a58fd665ff28bab7a145496c14093a39130777c2cad771a7fb8d368",
+        "bytes": 25870
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-native-http.mjs",
+        "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+        "bytes": 3853
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-normal-ui-operator.mjs",
+        "sha256": "f4fa9f2446e5fba7cf32abf97aa9aa9ea7283e3e0daa47fbba6b78c739d93278",
+        "bytes": 3511
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-original-clauses.mjs",
+        "sha256": "eaa33f65a9ba10607eda197aab17cbd89192ddfef3db914047421542014d9e09",
+        "bytes": 5994
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/a136-private-password-scan.py",
+        "sha256": "cd374899e5aead6639f90854fa98f881622e7f16dfa71bddfe9a40d2e07bae13",
+        "bytes": 2518
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/assembled-entry.mjs",
+        "sha256": "389052d766f0f9defbdd5050f1891a08163c1f20f3402df63b76b98f11b75570",
+        "bytes": 11265
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/assembly-substrate-ready.mjs",
+        "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+        "bytes": 5849
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/future-initializer.mjs",
+        "sha256": "6f09837e6ab10a9fb78760b749c0b8d8e1602ca20cb2530d28f18b30ef345ee8",
+        "bytes": 26919
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/helpers/a136-fixed-proxy-phases.mjs",
+        "sha256": "0625770dfa352e38af694d90501d549fe3101f0194f0bed6ead63b3509449f9a",
+        "bytes": 9748
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "bytes": 5597
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "9ff03fde204e8d1d9b37ecce0d5445934e0ac5226ee413bb1f5025f39c40305a",
+        "bytes": 20802
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/helpers/manual-original-form.mjs",
+        "sha256": "ab888bd85595aa46509216d4b5a478e07dc2f5e68ba2032d8f803d5815d6fe97",
+        "bytes": 6146
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/helpers/owned-frontend.mjs",
+        "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+        "bytes": 5109
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/stage/scripts/local-runtime.mjs",
+        "sha256": "3e494e8e73c6de23823315ff17f61077687d927f8859111e4189ba8510c4e26c",
+        "bytes": 41728
+      }
+    ],
+    "oldWrapperPins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/bootstrap.mjs",
+        "sha256": "9893ea9c3b819e5abe78a357122a07c02fc9aa73d67db2cd5b3d3be2ed495e45",
+        "bytes": 11665
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/launch.py",
+        "sha256": "98903a147aba7098ab58a6d83e21cfcf1879dad66af8e78cfd6e7669d28c7fa4",
+        "bytes": 19113
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/contract.json",
+        "sha256": "24bacd7043a62d7c37214576023e8d3ef4c673c486739afff00cb47507a57e69",
+        "bytes": 5255
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/candidate-source-closure.json",
+        "sha256": "04d4b2805f9d123ff0ef15344581ba4800261df0b21cfb252b9ffbfb29868bbd",
+        "bytes": 17692
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/tests/focused.mjs",
+        "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+        "bytes": 5239
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/tests/focused.py",
+        "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+        "bytes": 3217
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/tests/ports-focused.mjs",
+        "sha256": "f2216751d04b2dfcdccb53ddfb642cedf33106acfaf80cf2ef406b00508237b2",
+        "bytes": 764
+      }
+    ],
+    "oldDeliveryPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r3/DELIVERY.json",
+      "sha256": "1960dd4d54b89eb5306ff09274b16f459e9e063a3c536175b8d68e3f82972444",
+      "bytes": 10064
+    },
+    "oldManifestPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v4/RUNTIME-PINS.json",
+      "sha256": "c8bd2849a2eee8eb75ba95b3a8fa6db3a9c849c103e5326e9c0d4b6147846796",
+      "bytes": 25986
+    },
+    "oldActualResultsRewritten": false,
+    "retainedOwnerReuseOrCleanupApproved": false
+  },
+  "validationPerformed": {
+    "type": "Read-only pin rehash, exact source reversal, JSON/schema/key/path comparison and AST inspection only.",
+    "testsRun": 0,
+    "oldSuitesRun": 0,
+    "newTestsRun": 0,
+    "candidateModuleImport": false,
+    "builds": 0,
+    "proposalsGenerated": 0,
+    "approvalsGenerated": 0,
+    "readyGenerated": 0,
+    "nativeCommands": 0,
+    "databaseRequests": 0,
+    "browserStarts": 0,
+    "httpRequests": 0,
+    "privateContentReads": 0,
+    "sourceWrites": 0
+  },
+  "futureRootOnly": [
+    "A formal fresh task/run, exact file-only proposal, scope, current source freeze, approval, independent final admission and fresh READY are still absent and must be supplied by root before any actual call.",
+    "Confirm current global/retained-owner identity, original 6343 inputs, no concurrent browser or DB/permission test and all four fresh ports before the one original current9+technical7 run.",
+    "Recompute the complete owner payload for the formal prepared array, preserving actual pin key shapes and the original 1048576 byte/Java UTF16 limits.",
+    "The reviewed fixture-width source repair is not an actual typed PostgreSQL validation or historical error proof; root decides any separately authorized minimum validation before original acceptance."
+  ],
+  "stopWriting": true
+}

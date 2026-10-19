@@ -1,0 +1,87 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "9b942bd79113491da1ff007b5f5cb331",
+  "status": "FAILED_SYSTEM_RETRY_BOUNDARY_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "oldUnknownCleared": false,
+  "a224AcceptedItems": 8,
+  "a224PendingItems": 6,
+  "totalActualBusinessInvocations": 33,
+  "stageActualInvocations": 1,
+  "actualSeconds": 198.297103,
+  "currentCasesPassed": 3,
+  "currentCasesTotal": 9,
+  "originalTechnicalClausesObserved": 5,
+  "originalTechnicalClausesTotal": 7,
+  "normalUiLogins": 6,
+  "localPasswordForms": 4,
+  "normalHttpLogouts": 5,
+  "businessActionsCompleted": 16,
+  "executionReturnedFalseDoesNotProveFunctionDidNotReturn": true,
+  "firstUncompletedCase": "A136-CURRENT-SYSTEM-RETRY",
+  "historicalFailureCauseNotProven": true,
+  "retainedActorCount": null,
+  "initialActorCountBySource": 5,
+  "retainedNativeIdentities": {
+    "containers": [
+      "68f8069147eb4f1aa7c25588c9f22537bcf1d7ed2a9f1dce47d737d7e4e65751 a224-a136-9b942bd79113491da1ff007b5f5cb331-pg running",
+      "b2372c292b282bff8d6e44789e4d7da20a1e9fa4e7fef3cdda3143182546694d a224-a136-9b942bd79113491da1ff007b5f5cb331-redis running"
+    ],
+    "volumes": [
+      "a224-a136-9b942bd79113491da1ff007b5f5cb331-pg",
+      "a224-a136-9b942bd79113491da1ff007b5f5cb331-redis"
+    ],
+    "networks": [
+      "3766ae15438cf3bd4129c1212cdfe17f90a9f12d0d28a2c668b40e95b4150d10 a224-a136-9b942bd79113491da1ff007b5f5cb331-network"
+    ]
+  },
+  "nativeCounts": {
+    "containers": 31,
+    "volumes": 31,
+    "networks": 16
+  },
+  "retainedPrivateInputs": 6,
+  "ownerBytes": 499590,
+  "ownerWithinOriginal1MiB": true,
+  "ownerWithinCompleteProjection": true,
+  "original6343Preserved": true,
+  "frozen1283PreservedViaThreeFileMap": true,
+  "processGroupAndDescriptorsClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "frontendAndBackendClosed": true,
+  "databaseAndRedisRetained": true,
+  "minimumUnitProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/UNIT-TYPEMOD-MINIMAL-r2-RESULT.json",
+    "sha256": "d4c9ed557a1683f9f6bc07ea81566f2d8df3e5a4a74198971bc162a90c3f6dd3",
+    "bytes": 1815
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/A136-RESULT.json",
+    "sha256": "c726988f5e98509798987638cc22575e1a6dfbe90db4aa55fd3905da0ca16e6e",
+    "bytes": 3867
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/A136-OUTER-RESULT.json",
+    "sha256": "f6adf5b9e93ceee985d450cc83ac6073b76ccf94eec3744aa19a04db641f0a72",
+    "bytes": 6454
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/ACTUAL-REVIEW.json",
+    "sha256": "a802abee8dea82a33fa1c2198a9264a813b473908c3d4d527ab0dd4dcfb193c4",
+    "bytes": 10248
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/POSTFLIGHT.json",
+    "sha256": "059c7e9b10ad74e19ce23e25857125ff9d068cff6d4a9eb6d8bbc8479a810074",
+    "bytes": 10471
+  },
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "next": "A105 fresh original after current baseline/final admission; A136 oneRR current notification/outbox/log predicates independently. No original9+7 blind retry."
+}

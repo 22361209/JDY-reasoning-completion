@@ -1,0 +1,27 @@
+{
+  "task": "A136_UNIT_TYPEMOD_MINIMAL",
+  "status": "REFUSED_BEFORE_CLAIM_OR_SQL",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a136-unit-minimal.py",
+    "sha256": "67314a6d09e0b12c99d57b25315302e3287dfa5d738580cba705f2114aaade49",
+    "bytes": 6771
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/UNIT-TYPEMOD-MINIMAL-SCOPE.json",
+    "sha256": "e773cffc6c1ff528bd3799034fb6fff69a4f9b15fc50f6f817cc699f889454d8",
+    "bytes": 2715
+  },
+  "claimExists": false,
+  "nativeCommands": 0,
+  "sqlCalls": 0,
+  "businessInvocations": 0,
+  "cause": "KeyError while deriving exact native names from public proposal.owner; owner and inputs.images are initialized only in prepared plan, absent in public defineAssemblyProposal.",
+  "guardedPreclaimDiagnostic": {
+    "exceptionType": "KeyError",
+    "sourceLine": 28,
+    "claims": 0,
+    "sqlCalls": 0,
+    "privateContentsRead": false
+  },
+  "fix": "New r2 helper derives exact owner from pinned initializer runId and uses separately pinned public EXTERNAL images bound to proposal.externalInputsSha256. Old source/scope/review unchanged."
+}

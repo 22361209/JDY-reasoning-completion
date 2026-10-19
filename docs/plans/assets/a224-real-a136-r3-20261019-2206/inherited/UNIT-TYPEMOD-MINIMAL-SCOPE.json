@@ -1,0 +1,66 @@
+{
+  "task": "A136_UNIT_TYPEMOD_MINIMAL",
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "approved": true,
+  "operator": "codex",
+  "source": "DIRECT_USER_MINIMAL_REPRODUCTION_AUTHORIZATION",
+  "timePolicy": "unbounded wall; fixed statement5s and process18s guards",
+  "goalTokenBudget": "unbounded",
+  "maximumCommits": 0,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded source-only; root owns scope",
+  "allowedFullRuns": 0,
+  "maximumRuns": 1,
+  "maximumReadonlyTransactions": 1,
+  "nativeMutations": 0,
+  "databaseWrites": 0,
+  "businessRowsRead": 0,
+  "browserStarts": 0,
+  "httpRequests": 0,
+  "privateContentsRead": false,
+  "oldUnknownCleared": false,
+  "wholeOrdinalAccepted": false,
+  "historicalSqlStateProven": false,
+  "explicitlyNotDoing": [
+    "original fixture SQL replay",
+    "original9+7 item",
+    "reuse or cleanup of old retained scene",
+    "full/push/merge/deploy"
+  ],
+  "at": "2026-10-19T13:49:30.040721+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a136-unit-minimal.py",
+    "sha256": "67314a6d09e0b12c99d57b25315302e3287dfa5d738580cba705f2114aaade49",
+    "bytes": 6771
+  },
+  "queryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/unit_typemod_minimal.sql",
+    "sha256": "1304d55401ff24620e90e75282fce53e44630235a1053fde86578bbd9b7db66a",
+    "bytes": 3805
+  },
+  "originalProtectionSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/protection.py",
+    "sha256": "d97dcc13246db22b5afcac85b47416acece331e4a4ecd4d64bb57f44888a993d",
+    "bytes": 8506
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/POSTFLIGHT.json",
+    "sha256": "417646f0c38c1aaad46ad25d7a54744c7520ddf8cd41aa09e077db205d7e0f36",
+    "bytes": 9376
+  },
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/A136-PROPOSAL.json",
+    "sha256": "0f1ae387ea9e0589b71504e51bba70fddc339d75d07aa728b1abbf470b213e46",
+    "bytes": 2215
+  },
+  "currentClosedPostflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/POSTFLIGHT.json",
+    "sha256": "5a870473095463ee422fec6af38686213bdc732c9b672450d5c0b54f69d61757",
+    "bytes": 9861
+  },
+  "currentClosedOuterPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-OUTER-RESULT.json",
+    "sha256": "2e45221d4f9b5402c7d1e04697fddae650ed384b14ec4c2ad6ba296895b768c6",
+    "bytes": 2160
+  }
+}

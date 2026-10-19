@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "kind": "A136_TARGETED_FINITE",
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "9b942bd79113491da1ff007b5f5cb331",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "error": "A136_EXECUTION_FAILED_RETAIN",
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false,
+  "rootAcceptanceReceiptRequired": true,
+  "originalWholeAccepted": false,
+  "cases": [
+    {
+      "id": "A136-CURRENT-USER-AUDIT-REVERSE",
+      "phaseId": "actor-write",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+      "phaseId": "actor-write",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-WRITE-DENIED-ONCE",
+      "phaseId": "actor-write",
+      "passed": true
+    },
+    {
+      "id": "A136-CURRENT-SYSTEM-RETRY",
+      "phaseId": "actor-write",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+      "phaseId": "restart-read",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+      "phaseId": "restart-read",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-DETAIL-SCOPE-404",
+      "phaseId": "restart-read",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+      "phaseId": "restart-read",
+      "passed": false
+    },
+    {
+      "id": "A136-CURRENT-NO-SECRET-MARKERS",
+      "phaseId": "restart-read",
+      "passed": false
+    }
+  ],
+  "clauses": [
+    {
+      "id": "wrong-login-api-401-anonymous-log",
+      "observed": true
+    },
+    {
+      "id": "same-password-400-private-row-unchanged-and-failed-log",
+      "observed": true
+    },
+    {
+      "id": "login-rename-two-user-snapshots",
+      "observed": true
+    },
+    {
+      "id": "own-change-200-user-log-and-no-password-leak",
+      "observed": true
+    },
+    {
+      "id": "denied-reset-403-exact-security-log",
+      "observed": true
+    },
+    {
+      "id": "known-three-password-scan",
+      "observed": false
+    },
+    {
+      "id": "anonymous-list-csv-and-operator-labels",
+      "observed": false
+    }
+  ],
+  "executionReturned": false,
+  "sourceClosureVerified": true,
+  "sourceModuleCount": 53,
+  "caseMapBound": true,
+  "nineCasesPassed": false,
+  "sevenClausesComplete": false,
+  "twoCasePhasesClosed": false,
+  "fixtureCleanupOk": null,
+  "fixtureCleanupPrecise": null,
+  "fixtureFullRowCas": null,
+  "backupContentCas": null,
+  "authLedgerKnown": false,
+  "authPhasesClosed": false,
+  "operatorHealthy": true,
+  "auditWindowStarted": true,
+  "ownChangePending": false,
+  "humanReadinessClaim": false,
+  "samePasswordRowUnchanged": true,
+  "renameSnapshotsImmutable": true,
+  "wrongLogin401": true,
+  "ownChange200": true,
+  "deniedReset403": true,
+  "csv18FieldParity": false,
+  "threePasswordsAbsent": false,
+  "threeFixedMarkersAbsent": false,
+  "secretScanPendingCleared": false,
+  "credentialSlotCommittedBySource": false,
+  "fiveAuthRowsProtectedBySource": false,
+  "zeroOwnedScopesBySource": false,
+  "displayRestoreBySource": false,
+  "normalUiLoginAttempts": 6,
+  "normalUiLoginCompletions": 6,
+  "localFormAttempts": 4,
+  "localFormCompletions": 4,
+  "normalLogoutAttempts": 5,
+  "normalLogoutCompletions": 5,
+  "bootstrapAttempts": 3,
+  "bootstrapCompletions": 3,
+  "operatorLoginSubmissions": 6,
+  "operatorFormSubmissions": 4,
+  "apiPasswordSubmissions": 0,
+  "activeActions": 0,
+  "pendingActions": 0,
+  "uncertainActions": 0,
+  "businessAttempts": 16,
+  "businessCompletions": 16,
+  "passwordCount": null,
+  "checkedAuditRows": null,
+  "caseCount": 3,
+  "clauseCount": 5,
+  "phaseCount": 0,
+  "nativeClosed": false,
+  "nativeContainerCount": null,
+  "nativeVolumeCount": null,
+  "nativeNetworkRemoved": false,
+  "privateInputsRemovedBySource": false,
+  "originalScriptPass": false,
+  "fullPass": false,
+  "originalCoverageComplete": false,
+  "unknown": true
+}

@@ -1,0 +1,52 @@
+{
+  "task": "A136_UNIT_TYPEMOD_MINIMAL",
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "status": "OLD49_REJECTED_NEW39_ACCEPTED",
+  "sqlExitCode": 0,
+  "sqlState": null,
+  "predicates": {
+    "oldProductUnitRejected22001": true,
+    "oldSnapshotRejected22001": true,
+    "newProductUnitExact39": true,
+    "newSnapshotExact39": true,
+    "productUnitVarchar40": true,
+    "snapshotVarchar40": true
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/UNIT-TYPEMOD-MINIMAL-r2-SCOPE.json",
+    "sha256": "cce032be323b7ab79c96dd849a567c04f5678e9deddc64ce797e9d0994518bc9",
+    "bytes": 3879
+  },
+  "queryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/unit_typemod_minimal.sql",
+    "sha256": "1304d55401ff24620e90e75282fce53e44630235a1053fde86578bbd9b7db66a",
+    "bytes": 3805
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a136-unit-minimal-r2.py",
+    "sha256": "f1fd47738d835cd44f068edfd232c18eccd748d905c7f5388de9353e1446ecf6",
+    "bytes": 7102
+  },
+  "nativeValuesStable": true,
+  "preexistingInventoryPreserved": true,
+  "sourceFilesVerified": 6343,
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "originalWritten": false,
+  "readonlyTransactions": 1,
+  "businessRowsRead": 0,
+  "databaseWrites": 0,
+  "nativeMutations": 0,
+  "browserStarts": 0,
+  "httpRequests": 0,
+  "privateContentsRead": false,
+  "originalFixtureSqlReplayed": false,
+  "historicalSqlStateProven": false,
+  "wholeOrdinalAccepted": false,
+  "oldUnknownCleared": false,
+  "reuseApproved": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "elapsedSeconds": 2.5914155000355095,
+  "at": "2026-10-19T14:02:37.455734+00:00"
+}

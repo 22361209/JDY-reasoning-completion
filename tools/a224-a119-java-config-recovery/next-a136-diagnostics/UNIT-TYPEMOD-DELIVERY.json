@@ -1,0 +1,122 @@
+{
+  "status": "SOURCE_ONLY_NOT_AUTHORIZED",
+  "preparedAt": "2026-10-19T13:48:15.180336+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/unit_typemod_minimal.sql",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/unit_typemod_minimal.sql",
+    "sha256": "1304d55401ff24620e90e75282fce53e44630235a1053fde86578bbd9b7db66a",
+    "bytes": 3805
+  },
+  "executed": false,
+  "actualRunApproved": false,
+  "activityCounts": {
+    "sqlExecutions": 0,
+    "databaseConnections": 0,
+    "nativeCommands": 0,
+    "browserActions": 0,
+    "privateReads": 0,
+    "tests": 0,
+    "proposalApprovalReadyWrites": 0
+  },
+  "scope": {
+    "runId": "5c10dd82f694406fb17277e012047778",
+    "transaction": "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; ... ROLLBACK;",
+    "readScope": "pg_catalog metadata for public.md_product.unit and public.stock_count_line.product_unit_snapshot; no business-table rows",
+    "mutations": "local PL/pgSQL variables and transaction-local settings only; no SQL table/catalog mutation",
+    "receiverTypes": [
+      "public.md_product%ROWTYPE.unit",
+      "public.stock_count_line%ROWTYPE.product_unit_snapshot"
+    ],
+    "metadataRequirement": "Both live, non-dropped user columns must have pg_catalog.varchar OID and atttypmod 44 (varchar(40)).",
+    "oldCodePublicFormula": "A136_CURRENT_ + full 32-character runId + _0_U",
+    "oldCodeAsciiBytesAndCharacters": 49,
+    "newCodePublicFormula": "A136U + full 32-character runId + _0",
+    "newCodeAsciiBytesAndCharacters": 39,
+    "assertions": "Two independent old assignments must each raise SQLSTATE 22001; the new assignments must both retain the exact public constant and 39 characters/bytes. No explicit bounded-varchar cast.",
+    "exceptions": "Only the two old assignments catch 22001. Other exceptions propagate. Missing old errors or failed metadata/new-value assertions raise fixed A136_UNIT_TYPEMOD_*_REFUSED messages.",
+    "output": {
+      "rows": 1,
+      "jsonBooleanKeys": [
+        "oldProductUnitRejected22001",
+        "oldSnapshotRejected22001",
+        "newProductUnitExact39",
+        "newSnapshotExact39",
+        "productUnitVarchar40",
+        "snapshotVarchar40"
+      ],
+      "allMustBeTrue": true,
+      "rawValuesRowsOidsAndIdentityExported": false
+    },
+    "limits": {
+      "statementTimeoutSeconds": 5,
+      "lockTimeoutSeconds": 1
+    },
+    "excluded": [
+      "CREATE",
+      "INSERT",
+      "UPDATE",
+      "DELETE",
+      "temporary relations",
+      "persistent functions",
+      "fixture SQL replay",
+      "original 9+7 clauses",
+      "new resources",
+      "credential use",
+      "cleanup"
+    ]
+  },
+  "sourceValidation": {
+    "method": "Manual SQL/PLpgSQL source review and PostgreSQL 16 primary-source inspection; no parser/server execution was performed.",
+    "receiverTypmodEvidence": {
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/src/pl/plpgsql/src/pl_exec.c",
+      "locations": "recfield assignment around 4912-4944; get_cast_hashentry around 7363-7415",
+      "finding": "Record-field assignment passes the column field type and typmod to the assignment coercion path."
+    },
+    "implicitCoercionEvidence": {
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/src/backend/parser/parse_coerce.c",
+      "locations": "build_coercion_expression around 854-865",
+      "finding": "The varchar coercion explicitness flag is true only for COERCION_EXPLICIT, unlike this assignment path."
+    },
+    "varcharEvidence": {
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/src/backend/utils/adt/varchar.c",
+      "locations": "varchar around 563-605",
+      "finding": "Non-explicit overlength non-space data raises string_data_right_truncation; an explicit cast could truncate and is deliberately absent."
+    },
+    "projectTypeSourcePins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V1__baseline.sql",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V1__baseline.sql",
+        "sha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+        "bytes": 3728
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V69__product_unit_weight_snapshots.sql",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V69__product_unit_weight_snapshots.sql",
+        "sha256": "87311073492eac3204b69d4ab997d85299f8998774bfc935f1589b7e3161a083",
+        "bytes": 3077
+      }
+    ],
+    "projectTypeSourceLines": [
+      "V1__baseline.sql:35",
+      "V69__product_unit_weight_snapshots.sql:64"
+    ]
+  },
+  "interpretation": {
+    "canProve": "After a separately approved successful execution, the current two actual typed receivers reject the public 49-character value and retain the 39-character value exactly.",
+    "cannotProve": [
+      "the SQLSTATE of the historical failed fixture",
+      "all INSERT/trigger/table constraints",
+      "original business or restoration acceptance",
+      "current owner reuse or whole-run retry safety"
+    ],
+    "failClosed": "If the actual ROWTYPE path does not enforce the old typmod, old assignments do not raise 22001 and the transaction refuses. No fallback cast, truncation, schema widening, or changed business predicate exists."
+  },
+  "futureRootPrerequisites": [
+    "Wait for current A142 actual process/clients to close and finish required preservation; all real work remains serialized by root.",
+    "Bind this exact SQL pin and an independent source review into root current read-only diagnostic scope. This delivery supplies no actual approval.",
+    "Freshly prove the exact retained A136 run owner/container/image/network/database/user/schema/port identity and required lifecycle state against original public owner/proposal evidence; do not infer identity or reuse permission from this SQL.",
+    "Run only the entire pinned file with fixed psql ON_ERROR_STOP=1, no startup rc, bounded time/output and closed process/group/FD checks; do not execute the final SELECT separately.",
+    "Accept only exit zero, completed DO, the one exact six-boolean row, and completed ROLLBACK; finite executor failures must not forward raw stderr or private values.",
+    "Keep the historical FAILED/UNKNOWN, resources, journals, and all v4/v5/Wr3/Wr4 frozen sources unchanged."
+  ]
+}

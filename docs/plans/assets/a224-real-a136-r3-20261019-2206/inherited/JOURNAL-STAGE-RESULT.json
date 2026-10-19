@@ -1,0 +1,921 @@
+{
+  "task": "A136_JOURNAL_STAGE",
+  "runId": "5c10dd82f694406fb17277e012047778",
+  "status": "PROJECTED_FINITE_STAGES",
+  "events": [
+    {
+      "index": 0,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 0,
+        "pendingAllocations": 1,
+        "creationReceipts": 0
+      }
+    },
+    {
+      "index": 1,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 0,
+        "pendingAllocations": 1,
+        "creationReceipts": 1
+      }
+    },
+    {
+      "index": 2,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 0,
+        "pendingAllocations": 0,
+        "creationReceipts": 1
+      }
+    },
+    {
+      "index": 3,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 0,
+        "pendingAllocations": 1,
+        "creationReceipts": 1
+      }
+    },
+    {
+      "index": 4,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 0,
+        "pendingAllocations": 1,
+        "creationReceipts": 1
+      }
+    },
+    {
+      "index": 5,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 0,
+        "pendingAllocations": 1,
+        "creationReceipts": 2
+      }
+    },
+    {
+      "index": 6,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 1,
+        "pendingAllocations": 0,
+        "creationReceipts": 2
+      }
+    },
+    {
+      "index": 7,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 1,
+        "pendingAllocations": 1,
+        "creationReceipts": 2
+      }
+    },
+    {
+      "index": 8,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 1,
+        "pendingAllocations": 1,
+        "creationReceipts": 2
+      }
+    },
+    {
+      "index": 9,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 1,
+        "pendingAllocations": 1,
+        "creationReceipts": 3
+      }
+    },
+    {
+      "index": 10,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 2,
+        "pendingAllocations": 0,
+        "creationReceipts": 3
+      }
+    },
+    {
+      "index": 11,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 2,
+        "pendingAllocations": 1,
+        "creationReceipts": 3
+      }
+    },
+    {
+      "index": 12,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 2,
+        "pendingAllocations": 1,
+        "creationReceipts": 3
+      }
+    },
+    {
+      "index": 13,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 0,
+        "volumesObserved": 2,
+        "pendingAllocations": 1,
+        "creationReceipts": 4
+      }
+    },
+    {
+      "index": 14,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 1,
+        "volumesObserved": 2,
+        "pendingAllocations": 0,
+        "creationReceipts": 4
+      }
+    },
+    {
+      "index": 15,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 1,
+        "volumesObserved": 2,
+        "pendingAllocations": 1,
+        "creationReceipts": 4
+      }
+    },
+    {
+      "index": 16,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 1,
+        "volumesObserved": 2,
+        "pendingAllocations": 1,
+        "creationReceipts": 4
+      }
+    },
+    {
+      "index": 17,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 1,
+        "volumesObserved": 2,
+        "pendingAllocations": 1,
+        "creationReceipts": 5
+      }
+    },
+    {
+      "index": 18,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 2,
+        "volumesObserved": 2,
+        "pendingAllocations": 0,
+        "creationReceipts": 5
+      }
+    },
+    {
+      "index": 19,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": false,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 2,
+        "volumesObserved": 2,
+        "pendingAllocations": 0,
+        "creationReceipts": 5
+      }
+    },
+    {
+      "index": 20,
+      "kind": "ASSEMBLY_SUBSTRATE_READY",
+      "phase": null,
+      "role": "pg",
+      "state": "WAITING",
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 21,
+      "kind": "ASSEMBLY_SUBSTRATE_READY",
+      "phase": null,
+      "role": "pg",
+      "state": "READY",
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {
+        "attempts": 1
+      }
+    },
+    {
+      "index": 22,
+      "kind": "ASSEMBLY_SUBSTRATE_READY",
+      "phase": null,
+      "role": "redis",
+      "state": "WAITING",
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 23,
+      "kind": "ASSEMBLY_SUBSTRATE_READY",
+      "phase": null,
+      "role": "redis",
+      "state": "READY",
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {
+        "attempts": 1
+      }
+    },
+    {
+      "index": 24,
+      "kind": "pending-backend-container",
+      "phase": "bootstrap",
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 25,
+      "kind": "pending-backend-container",
+      "phase": "bootstrap",
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "creationAttempted": true
+      },
+      "counts": {}
+    },
+    {
+      "index": 26,
+      "kind": "backend-create-receipt",
+      "phase": "bootstrap",
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "allocationPending": true
+      },
+      "counts": {}
+    },
+    {
+      "index": 27,
+      "kind": "backend-created",
+      "phase": "bootstrap",
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "allocationPending": true
+      },
+      "counts": {}
+    },
+    {
+      "index": 28,
+      "kind": "backend-started",
+      "phase": "bootstrap",
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 29,
+      "kind": "A136_AUTH_AUDIT_WINDOW",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 30,
+      "kind": "BOOTSTRAP",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "PENDING",
+      "action": "BOOTSTRAP",
+      "actorKey": "OWNER",
+      "purpose": "initial-owned-actors",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 31,
+      "kind": "A136_ACTION_LEDGER",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "COMPLETED",
+      "action": "BOOTSTRAP",
+      "actorKey": "OWNER",
+      "purpose": "initial-owned-actors",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 32,
+      "kind": "LOGIN",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "PENDING",
+      "action": "LOGIN",
+      "actorKey": "ADMIN",
+      "purpose": "bootstrap-admin-login",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 33,
+      "kind": "A136_ACTION_LEDGER",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "COMPLETED",
+      "action": "LOGIN",
+      "actorKey": "ADMIN",
+      "purpose": "bootstrap-admin-login",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 34,
+      "kind": "BOOTSTRAP",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "PENDING",
+      "action": "BOOTSTRAP",
+      "actorKey": "ADMIN",
+      "purpose": "owned-tenant-post",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 35,
+      "kind": "A136_ACTION_LEDGER",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "COMPLETED",
+      "action": "BOOTSTRAP",
+      "actorKey": "ADMIN",
+      "purpose": "owned-tenant-post",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 36,
+      "kind": "LOGOUT",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "PENDING",
+      "action": "LOGOUT",
+      "actorKey": "ADMIN",
+      "purpose": "bootstrap-admin-existing-logout",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 37,
+      "kind": "A136_ACTION_LEDGER",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "COMPLETED",
+      "action": "LOGOUT",
+      "actorKey": "ADMIN",
+      "purpose": "bootstrap-admin-existing-logout",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 38,
+      "kind": "BOOTSTRAP",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "PENDING",
+      "action": "BOOTSTRAP",
+      "actorKey": "OWNER",
+      "purpose": "tenant-owned-actors",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 39,
+      "kind": "A136_ACTION_LEDGER",
+      "phase": "bootstrap",
+      "role": null,
+      "state": "COMPLETED",
+      "action": "BOOTSTRAP",
+      "actorKey": "OWNER",
+      "purpose": "tenant-owned-actors",
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 40,
+      "kind": "ASSEMBLY_OWNED_TENANT_BOOTSTRAP",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 41,
+      "kind": "helpercontainercloseReceipt",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "closed": true
+      },
+      "counts": {}
+    },
+    {
+      "index": 42,
+      "kind": "backend-removed",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 43,
+      "kind": "fixture-intent",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 44,
+      "kind": "NATIVE_STATE",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "unknown": true,
+        "clientsDrained": false,
+        "cleanupComplete": false
+      },
+      "counts": {
+        "containersObserved": 2,
+        "volumesObserved": 2,
+        "pendingAllocations": 0,
+        "creationReceipts": 5
+      }
+    },
+    {
+      "index": 45,
+      "kind": "A136-SQL-UNKNOWN",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 46,
+      "kind": "A136-SQL-RESULT-UNKNOWN",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {},
+      "counts": {}
+    },
+    {
+      "index": 47,
+      "kind": "ASSEMBLY_RETAINED",
+      "phase": null,
+      "role": null,
+      "state": null,
+      "action": null,
+      "actorKey": null,
+      "purpose": null,
+      "code": null,
+      "booleans": {
+        "actualAcceptance": false
+      },
+      "counts": {}
+    }
+  ],
+  "kindCounts": {
+    "NATIVE_STATE": 21,
+    "ASSEMBLY_SUBSTRATE_READY": 4,
+    "pending-backend-container": 2,
+    "backend-create-receipt": 1,
+    "backend-created": 1,
+    "backend-started": 1,
+    "A136_AUTH_AUDIT_WINDOW": 1,
+    "BOOTSTRAP": 3,
+    "A136_ACTION_LEDGER": 5,
+    "LOGIN": 1,
+    "LOGOUT": 1,
+    "ASSEMBLY_OWNED_TENANT_BOOTSTRAP": 1,
+    "helpercontainercloseReceipt": 1,
+    "backend-removed": 1,
+    "fixture-intent": 1,
+    "A136-SQL-UNKNOWN": 1,
+    "A136-SQL-RESULT-UNKNOWN": 1,
+    "ASSEMBLY_RETAINED": 1
+  },
+  "firstStage": {
+    "index": 0,
+    "kind": "NATIVE_STATE",
+    "phase": null,
+    "role": null,
+    "state": null,
+    "action": null,
+    "actorKey": null,
+    "purpose": null,
+    "code": null,
+    "booleans": {
+      "unknown": false,
+      "clientsDrained": false,
+      "cleanupComplete": false
+    },
+    "counts": {
+      "containersObserved": 0,
+      "volumesObserved": 0,
+      "pendingAllocations": 1,
+      "creationReceipts": 0
+    }
+  },
+  "lastStage": {
+    "index": 47,
+    "kind": "ASSEMBLY_RETAINED",
+    "phase": null,
+    "role": null,
+    "state": null,
+    "action": null,
+    "actorKey": null,
+    "purpose": null,
+    "code": null,
+    "booleans": {
+      "actualAcceptance": false
+    },
+    "counts": {}
+  },
+  "explicitUnknownEvents": 1,
+  "completionEvents": 8,
+  "failedEvents": 0,
+  "redactedEvents": 0,
+  "journalFilesRead": 48,
+  "journalBytesRead": 67115,
+  "fileDirectoryMetadataStable": true,
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/revision-r2/evidence/JOURNAL-STAGE-SCOPE.json",
+    "sha256": "72630a834840770689bba847f7a825e3b9a6b468161184275ebdbf4e769b60fd",
+    "bytes": 3077
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/project_stages.py",
+    "sha256": "b10e9ef0dfa164036e493de4f6ff5190a6cb2bab61152e4e031801746d2e2112",
+    "bytes": 13198
+  },
+  "rawValuesExported": false,
+  "privateMessagesRowsSqlIdsExported": false,
+  "credentialsRead": 0,
+  "nativeCommands": 0,
+  "databaseCommands": 0,
+  "browserStarts": 0,
+  "businessRuns": 0,
+  "rootCauseProven": false,
+  "wholeOrdinalAccepted": false,
+  "reuseApproved": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "oldUnknownCleared": false
+}

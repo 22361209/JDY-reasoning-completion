@@ -1,0 +1,59 @@
+{
+  "caseMap": {
+    "caseMapId": "A136-NEW-CURRENT-ACTOR-RESTART-01",
+    "provenance": "NEW_CURRENT_DESIGN_NOT_HISTORICAL_IDS",
+    "phaseOrder": [
+      "actor-write",
+      "restart-read"
+    ],
+    "phases": [
+      {
+        "id": "actor-write",
+        "caseIds": [
+          "A136-CURRENT-USER-AUDIT-REVERSE",
+          "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+          "A136-CURRENT-WRITE-DENIED-ONCE",
+          "A136-CURRENT-SYSTEM-RETRY"
+        ]
+      },
+      {
+        "id": "restart-read",
+        "caseIds": [
+          "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+          "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+          "A136-CURRENT-DETAIL-SCOPE-404",
+          "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+          "A136-CURRENT-NO-SECRET-MARKERS"
+        ]
+      }
+    ],
+    "excluded": [
+      "V96",
+      "V97",
+      "historical-Flyway-repeat",
+      "wrong-login-api-401",
+      "same-password-rejection",
+      "same-password-hash-equality",
+      "own-change",
+      "denied-reset-api-403",
+      "audit-known-password-scan",
+      "anonymous-parity-tied-to-rejected-login"
+    ],
+    "pendingOriginalClauses": [
+      "wrong-login-api-401-anonymous-log",
+      "same-password-400-private-row-unchanged-and-failed-log",
+      "login-rename-two-user-snapshots",
+      "own-change-200-user-log-and-no-password-leak",
+      "denied-reset-403-exact-security-log",
+      "known-three-password-scan",
+      "anonymous-list-csv-and-operator-labels"
+    ],
+    "sources": [
+      {
+        "path": "scripts/a136-operation-log-actor-regression.mjs",
+        "assertions": "runLifecycleActions; rename immutable actor; WRITE_DENIED; AUTO_RETRY_NOTIFICATION; scope permissions/detail; queryListAndCsv; backup restore logs; forbidden field markers"
+      }
+    ]
+  },
+  "caseMapSha256": "ee2f17706609a86d7632f4df23420d6fe08462d2700b9b52e2c1e17e00ef23eb"
+}
