@@ -1,0 +1,66 @@
+{
+  "status": "VERIFIED",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "positiveConnections": 1,
+  "negativeConnections": 1,
+  "negativeSqlstate": "28P01",
+  "redisPing": "PONG",
+  "helperChildClosed": true,
+  "processGroupEmpty": true,
+  "outputDescriptorsClosed": true,
+  "unknown": false,
+  "databaseIdentity": {
+    "systemIdentifier": "7698241349532549158",
+    "databaseOid": "16384",
+    "database": "a119_owned",
+    "currentUser": "isolatedrole"
+  },
+  "inputPins": {
+    "source": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/A119JdbcProof.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/A119JdbcProof.java",
+      "sha256": "7ccdd630f868990fec640b313db31e4815fc917bae5dd70510d947ab5b992596"
+    },
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "sha256": "56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728"
+    },
+    "class": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/classes/A119JdbcProof.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/classes/A119JdbcProof.class",
+      "sha256": "a211b061d07350bf58755a1d5f2345014924e1fe812ae8721566278a8363316f"
+    },
+    "java": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279"
+    },
+    "javac": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f"
+    },
+    "jvm": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+      "sha256": "7b93b74aec0a296db97fe380a97ce75a4dac7b8c5afbf4fee3d7397ebfb5c844"
+    },
+    "javaLibrary": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjava.dylib",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjava.dylib",
+      "sha256": "bbdc8a26f20c16884ac27ac597e18d5226dac637b83eb41e66538a637df8f80d"
+    },
+    "modules": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+      "sha256": "260cdb63fb9926b2d194f9df3f1fd6836687a0e40d9707a97ffff4ae196e5ff9"
+    },
+    "pgjdbc": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar",
+      "sha256": "1981b31d3993c58702783c1cddf10a34e48c1f413d70ff1cb6def0a143484647"
+    }
+  },
+  "elapsedSeconds": 1.7202860831748694
+}

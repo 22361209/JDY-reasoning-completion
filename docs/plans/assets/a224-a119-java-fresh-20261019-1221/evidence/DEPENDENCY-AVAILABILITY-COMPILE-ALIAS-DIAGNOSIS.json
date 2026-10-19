@@ -1,0 +1,6 @@
+{
+  "finiteClass": "NO_FRONTEND_ACTION_SELECTED",
+  "stderrSha256": "dbfd16dc29662279ad3d4e607b1feee81cb86d7613e961af386e92d3f26df72b",
+  "rawContentExported": false,
+  "repair": "invoke compiler through xcrun swiftc alias, while pinning resolved executable bytes"
+}

@@ -1,0 +1,126 @@
+{
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "operation": "FIXED_TWO_PUBLIC_JAR_DOWNLOAD_REQUEST",
+  "before": [
+    {
+      "st_dev": 16777230,
+      "st_ino": 151033575,
+      "st_mode": 33188,
+      "st_uid": 501,
+      "st_nlink": 1,
+      "st_size": 4550585,
+      "st_mtime_ns": 1776540869000000000,
+      "st_ctime_ns": 1791972188044014721,
+      "st_blocks": 0,
+      "st_flags": 1073741920
+    },
+    {
+      "st_dev": 16777230,
+      "st_ino": 151031768,
+      "st_mode": 33188,
+      "st_uid": 501,
+      "st_nlink": 1,
+      "st_size": 1330712,
+      "st_mtime_ns": 1754511226000000000,
+      "st_ctime_ns": 1791972346646655695,
+      "st_blocks": 0,
+      "st_flags": 1073741920
+    }
+  ],
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/dependency-availability.swift",
+    "sha256": "b0bd16032f5c0bbd51a6440ed1d215dde8113e995e7c7c5bf73ae4ee1d50e419",
+    "bytes": 1497
+  },
+  "compilerAlias": "/Library/Developer/CommandLineTools/usr/bin/swiftc",
+  "compiler": {
+    "path": "/Library/Developer/CommandLineTools/usr/bin/swift-frontend",
+    "sha256": "6828424f9e7bd78bc985927589071534a2d5248c4f2bcc798beff926d87c8a35",
+    "bytes": 357109424
+  },
+  "privateArtifactsDirectory": "/private/tmp/a119-public-download-helper-r2-wprb_poh",
+  "actualBusinessRuns": 0,
+  "oldResourcesModified": false,
+  "expectedPinsChanged": false,
+  "authenticationTokenAccess": false,
+  "priorCompileFailure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DEPENDENCY-AVAILABILITY-RESULT.json",
+    "sha256": "742db05448dc844b9dbef0204c71a45657b42bc154210d5b95b591320ebf5bbd",
+    "bytes": 2607
+  },
+  "compileExitCode": 0,
+  "executable": {
+    "path": "/private/tmp/a119-public-download-helper-r2-wprb_poh/request-download",
+    "sha256": "c636c5350a0023803efa5ff3763b3f454569404e3d2d186b0f7d0b3528b53a1e",
+    "bytes": 69312
+  },
+  "requestProcessExitCode": 0,
+  "finiteResult": {
+    "operation": "FIXED_TWO_PUBLIC_JAR_DOWNLOAD_REQUEST",
+    "rows": [
+      {
+        "downloadRequestIssued": true,
+        "downloadRequestReturned": true,
+        "index": 0,
+        "targetedForICloud": true
+      },
+      {
+        "downloadRequestIssued": true,
+        "downloadRequestReturned": true,
+        "index": 1,
+        "targetedForICloud": true
+      }
+    ],
+    "schemaVersion": 1
+  },
+  "after": [
+    {
+      "st_dev": 16777230,
+      "st_ino": 151033575,
+      "st_mode": 33188,
+      "st_uid": 501,
+      "st_nlink": 1,
+      "st_size": 4550585,
+      "st_mtime_ns": 1776540869000000000,
+      "st_ctime_ns": 1791972188044014721,
+      "st_blocks": 0,
+      "st_flags": 1073741920
+    },
+    {
+      "st_dev": 16777230,
+      "st_ino": 151031768,
+      "st_mode": 33188,
+      "st_uid": 501,
+      "st_nlink": 1,
+      "st_size": 1330712,
+      "st_mtime_ns": 1754511226000000000,
+      "st_ctime_ns": 1791972346646655695,
+      "st_blocks": 0,
+      "st_flags": 1073741920
+    }
+  ],
+  "privateStreams": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-availability-r2-compile-stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-availability-r2-compile-stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-availability-r2-run-stdout",
+      "sha256": "658da8641f0354cff16fb40ac62745d36c7700c795a8d9467a6b86c8b4a0f071",
+      "bytes": 275
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-availability-r2-run-stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "sourceUnchanged": true,
+  "elapsedSeconds": 22.131793708074838
+}

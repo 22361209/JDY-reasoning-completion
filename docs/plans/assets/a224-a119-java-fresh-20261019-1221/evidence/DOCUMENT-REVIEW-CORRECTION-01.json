@@ -1,0 +1,20 @@
+{
+  "createdAt": "2026-10-19T05:34:21.712755+00:00",
+  "reviewFinding": "P2 diagnostic navigation still referenced previous A105 diagnostic",
+  "beforeSha256": "58fa8ffc3de5e6f74d6f5de6737b5d066bbed5ec0c066b0d6cfcbc13584b4baa",
+  "afterSha256": "e52dba346aa35901193c00e19529065b3c54b5f52d616781c353c561d4fee490",
+  "priorDiagnosticPreserved": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/A105-DIAGNOSTIC-ROOT.json",
+    "sha256": "6f3220461713eac85793829230c84397341fa5fc1942f598416a3ff0f48ba8fe",
+    "bytes": 5966
+  },
+  "currentDiagnostic": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-DIAGNOSTIC-RESULT-REVIEW.json",
+    "sha256": "bd6904731fc229276e0a9878d4151372b3a660ea684b5479b69c41ce40f82342",
+    "bytes": 25382
+  },
+  "copiedToDocsAndArchive": true,
+  "businessCountsUnchanged": true,
+  "governanceFrontmatterAndReportInventoryUnchanged": true,
+  "additionalGateRuns": 0
+}

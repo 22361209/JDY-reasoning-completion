@@ -1,0 +1,46 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_jdbc_proof.py",
+    "JdbcContracts.test_02_private_fd_owner_mode_identity_and_no_follow"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.06683912500739098,
+  "reason": "Add fixed owned-directory path identity comparison to stable private FD read; only the directly affected private-reader contract rerun",
+  "sources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "sha256": "3329fcc141d580477131b17f86e86feb7caa0ee7a471c3559ad9a59469d9c9a8",
+      "bytes": 16715
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_jdbc_proof.py",
+      "sha256": "a3e4e1b80922e7eadb64b3f77732b7af389550f19fa6f9bbebed6be59c0fdbcc",
+      "bytes": 18657
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/MANIFEST.json",
+      "sha256": "c9f95c34986739ac05544ce5bdd2d77d2b3f66bd4901ebe3e73981b69c5907e4",
+      "bytes": 3347
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected1.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected1.stderr.txt",
+      "sha256": "321501f3a828e4ee4e5ddff3f374f1e4c434dbc57956202228cd1a2a8208407d",
+      "bytes": 235
+    }
+  ],
+  "actualDatabaseConnections": 0,
+  "actualRedisSockets": 0,
+  "actualProbeJvms": 0,
+  "actualPrivateFilesRead": 0
+}

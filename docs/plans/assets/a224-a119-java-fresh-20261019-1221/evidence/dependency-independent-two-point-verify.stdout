@@ -1,0 +1,1 @@
+{"kind": "INDEPENDENT_TWO_PUBLIC_JAR_STABLE_READ_AFTER_DOWNLOAD_REQUEST", "originalClosureFiles": 2217, "firstMetadataChanges": 634, "firstHashMismatches": 2, "targetCount": 2, "unchangedFilesNotReread": 2215, "passed": true, "failedPaths": [], "elapsedSeconds": 0.007423333125188947, "productionEdits": 0, "privateReads": 0, "nativeCommands": 0, "testsRun": 0}

@@ -1,0 +1,125 @@
+{
+  "automaticRerun": false,
+  "buildMarkers": {
+    "compilationFailure": false,
+    "offlineArtifactFailure": false
+  },
+  "classes": [
+    {
+      "className": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+      "errors": 6,
+      "failed": 0,
+      "notReported": 0,
+      "passed": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+      "errors": 4,
+      "failed": 0,
+      "notReported": 0,
+      "passed": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+      "errors": 3,
+      "failed": 0,
+      "notReported": 0,
+      "passed": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+      "errors": 2,
+      "failed": 0,
+      "notReported": 0,
+      "passed": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+      "errors": 3,
+      "failed": 0,
+      "notReported": 0,
+      "passed": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "errors": 10,
+      "failed": 0,
+      "notReported": 0,
+      "passed": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+      "errors": 5,
+      "failed": 0,
+      "notReported": 0,
+      "passed": 0,
+      "skipped": 0
+    },
+    {
+      "className": "com.jdy.erp.system.tenant.TenantReportingIsolationTest",
+      "errors": 1,
+      "failed": 0,
+      "notReported": 0,
+      "passed": 0,
+      "skipped": 0
+    }
+  ],
+  "classification": "JUNIT_FAILURE",
+  "closure": {
+    "childWaitCompleted": true,
+    "outerClosed": true,
+    "outputDescriptorsClosed": true,
+    "processGroupEmpty": true,
+    "rootPostflightClosed": true
+  },
+  "counts": {
+    "errors": 34,
+    "failed": 0,
+    "notReported": 0,
+    "passed": 0,
+    "skipped": 0
+  },
+  "exceptionCategories": [
+    "GENERIC_UNKNOWN",
+    "java.lang.IllegalArgumentException",
+    "java.lang.IllegalStateException",
+    "org.springframework.beans.factory.UnsatisfiedDependencyException"
+  ],
+  "expectedClasses": 8,
+  "expectedMethods": 34,
+  "failureMarkers": {
+    "applicationContextFailure": true,
+    "configurationBindingFailure": true,
+    "connectionRefused": false,
+    "passwordResetPropertiesMentioned": true
+  },
+  "firstCauseProven": false,
+  "firstCauseStatus": "NOT_ESTABLISHED_BY_FINITE_REPORTS",
+  "mavenExitCode": 1,
+  "migrationVersions": [],
+  "notReportedMeaning": "EXECUTION_UNESTABLISHED",
+  "originalWholeAccepted": false,
+  "publicPins": {
+    "failure": "36f55451cbd0bde3a2ca9ec272abb7be3609dff69d6e79aca75948448a2deb20",
+    "manifest": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+    "originalProjection": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+    "originalValidator": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c",
+    "outer": "38b3ef50a1591635c98791dca8742e110f660501d7897aa6140e77f7c6b924c0",
+    "outerAttestation": "59928d67edd0bafa733f82ead5418b370d120da30008ce97bea9fb1d0bddaf10",
+    "postflight": "4ed20dbdb316710782b428b7b4e54c734ff970170cfd47f3d6370f69b51c12c5",
+    "postflightAttestation": "2ee26e6d66e6a0e8fcaf22b30b50fd3228e74b97c9fc52d4fa17da739affc834"
+  },
+  "rawContentExported": false,
+  "reportCount": 8,
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "sqlStates": [
+    "GENERIC_UNKNOWN"
+  ],
+  "status": "PROJECTED"
+}

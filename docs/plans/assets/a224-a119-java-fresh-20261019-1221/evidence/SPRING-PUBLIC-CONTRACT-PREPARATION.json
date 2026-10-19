@@ -1,0 +1,738 @@
+{
+  "schemaVersion": "A119_SPRING_PUBLIC_CONTRACT_PREPARATION_V1",
+  "task": "A119_JAVA_FRESH",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T05:27:21.516404+00:00",
+  "status": "STATIC_PREPARATION_ONLY",
+  "rootCauseProven": false,
+  "implementationAuthorizedByThisReport": false,
+  "actualRunAuthorizedByThisReport": false,
+  "scope": {
+    "publicJavaAndToolSourceOnly": true,
+    "publicMetadataManifestsRead": true,
+    "officialTaggedSpringSourceRead": true,
+    "actualPropertiesRead": false,
+    "runtimeTemplateContentsRead": false,
+    "pomContentsRead": false,
+    "privateLogsRead": false,
+    "xmlRead": false,
+    "credentialsRead": false,
+    "databaseAccess": false,
+    "resourceCommandsRun": false,
+    "testsRun": 0,
+    "filesWritten": [
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/SPRING-PUBLIC-CONTRACT-PREPARATION.json"
+    ],
+    "existingFilesModified": 0,
+    "passwordLiteralsEmitted": false
+  },
+  "sourceRoots": {
+    "repository": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+    "originalJavaSourceRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend"
+  },
+  "pins": {
+    "originalJavaFiles": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+        "sha256": "d1b8c4d2ffb0bc88a2afd893ee560dfff93ffb49633d6d710154a1cf7fc56507",
+        "bytes": 41840
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+        "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+        "bytes": 16625
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+        "sha256": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd",
+        "bytes": 26602
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+        "sha256": "fae231db89a9d9eceff8f60acffd001f46b838860abb0d377111c903bebfd900",
+        "bytes": 36257
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+        "sha256": "60b58518df67758b6c96c49e13c928c2def51423dff44876093ffe6d43d97681",
+        "bytes": 30350
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+        "sha256": "8b1cd17d965e40ec40d54415f91cc85f67218691ede22e8755a21a9204a7563e",
+        "bytes": 90293
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+        "sha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+        "bytes": 42605
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+        "sha256": "35b60e1f95deba769f6d5b681453cc255ffaffa5055e6d5991211f9d6be1783d",
+        "bytes": 36413
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/testsupport/IsolatedAdminFixture.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/testsupport/IsolatedAdminFixture.java",
+        "sha256": "1d273d65664b00df0ff5248b97cd54e226eaa2907f45be85f548f519bab4a34e",
+        "bytes": 2303
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+        "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+        "bytes": 46531
+      }
+    ],
+    "additionalApplicationJavaFiles": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/JdyErpApplication.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/JdyErpApplication.java",
+        "sha256": "627c5e6fd5ce01c02067e5b5e68dca965327d3fa393026377c1c1df9785a91d9",
+        "bytes": 389
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "sha256": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+        "bytes": 2107
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+        "sha256": "2f2389c2a78c69cd4e9d0a38476ee39e61aef93148c4f27d8c140cfa4b42589a",
+        "bytes": 2986
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantRoutingDataSource.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantRoutingDataSource.java",
+        "sha256": "de7865e15a4759f12b69a38c7e267632b0e457d60805292efe33340ace86518e",
+        "bytes": 1216
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+        "bytes": 4902
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+        "sha256": "688448be293961cccbe933af954638f292c1791b100022f8e7ec727bfadbc852",
+        "bytes": 6359
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+        "sha256": "64e1987ca3d90a71db711c102b8a430a24f0662f4bfbaff70c45ae0965ce3f36",
+        "bytes": 2832
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/inventory/config/InventoryTestAdjustmentProperties.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/inventory/config/InventoryTestAdjustmentProperties.java",
+        "sha256": "d90a2a271615a2d097b9d498e49fac420bdfda19b0843fd15ee4cb4128acc4ff",
+        "bytes": 1039
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java",
+        "sha256": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+        "bytes": 12906
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/application/AccountSetInitializationService.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/application/AccountSetInitializationService.java",
+        "sha256": "c1f36a7fd7e48987949132ca67a643c600747505f882a763a5cfea3759b8809e",
+        "bytes": 5957
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+        "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+        "bytes": 6459
+      }
+    ],
+    "repositoryJavaFilesVerifiedByteIdenticalToClosure": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "sha256": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+        "bytes": 2107
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+        "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+        "bytes": 4902
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+        "sha256": "688448be293961cccbe933af954638f292c1791b100022f8e7ec727bfadbc852",
+        "bytes": 6359
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+        "sha256": "64e1987ca3d90a71db711c102b8a430a24f0662f4bfbaff70c45ae0965ce3f36",
+        "bytes": 2832
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+        "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+        "bytes": 6459
+      }
+    ],
+    "publicToolsAndManifests": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+        "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+        "bytes": 7073
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/CLOSURE.json",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/CLOSURE.json",
+        "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+        "bytes": 1131229
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+        "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+        "bytes": 27983
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/required-properties.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/required-properties.mjs",
+        "sha256": "25f8c25853c1b5cac1badac135a17eee09ec26fc73ad2c87442524a1b2d206e1",
+        "bytes": 3898
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/future-initializer.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/future-initializer.mjs",
+        "sha256": "72f121a4da7f31fac9d16a65199dfcfc67f8155cd25f0fac2b5694ec591f3727",
+        "bytes": 25170
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/config-recovery-contracts.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/tests/config-recovery-contracts.mjs",
+        "sha256": "2fb05b4f3f6ae27f8722ccc5cec4873fa9409cb1b7cf918a1926ac19fd84b973",
+        "bytes": 19611
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-config-recovery-20261019/RESULT.md",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-config-recovery-20261019/RESULT.md",
+        "sha256": "b7bb0e59ce8764fa3ef515cc4dabdf8c5d0f4ca3d9ae2f659b28a6305aac0993",
+        "bytes": 2255
+      }
+    ]
+  },
+  "originalTestContract": {
+    "manifestSources": 13,
+    "javaSourcesReadAndPinVerified": 10,
+    "nonJavaManifestEntriesContentsNotRead": [
+      "pom.xml",
+      "mvnw",
+      ".mvn/wrapper/maven-wrapper.properties"
+    ],
+    "classCount": 8,
+    "declaredMethodCount": 34,
+    "classes": [
+      {
+        "class": "AccountSetManagementServiceTest",
+        "methodCount": 6,
+        "springBootTestLine": 32,
+        "beforeEachLine": 58
+      },
+      {
+        "class": "TenantMasterDataBomNumberingIsolationTest",
+        "methodCount": 4,
+        "springBootTestLine": 34,
+        "beforeEachLine": 73
+      },
+      {
+        "class": "TenantInventoryIsolationTest",
+        "methodCount": 3,
+        "springBootTestLine": 39,
+        "beforeEachLine": 99
+      },
+      {
+        "class": "TenantSalesChainIsolationTest",
+        "methodCount": 2,
+        "springBootTestLine": 41,
+        "beforeEachLine": 97
+      },
+      {
+        "class": "TenantPurchaseChainIsolationTest",
+        "methodCount": 3,
+        "springBootTestLine": 41,
+        "beforeEachLine": 86
+      },
+      {
+        "class": "TenantProductionChainIsolationTest",
+        "methodCount": 10,
+        "springBootTestLine": 53,
+        "beforeEachLine": 113
+      },
+      {
+        "class": "TenantOutsourcingChainIsolationTest",
+        "methodCount": 5,
+        "springBootTestLine": 46,
+        "beforeEachLine": 93
+      },
+      {
+        "class": "TenantReportingIsolationTest",
+        "methodCount": 1,
+        "springBootTestLine": 42,
+        "beforeEachLine": 110
+      }
+    ],
+    "allUseBareSpringBootTest": true,
+    "noDataSourceOrRedisPropertyOverrideInEightClasses": true,
+    "noActiveProfilesTestPropertySourceDynamicPropertySourceContextConfigurationImportOrTestConfiguration": true,
+    "noTestSuperclassOrSystemEnvironmentPropertyOverride": true,
+    "onlyBeanOverride": {
+      "class": "TenantReportingIsolationTest",
+      "lines": [
+        60,
+        61
+      ],
+      "annotation": "MockitoBean",
+      "type": "CurrentPermissionService",
+      "replacesDataSourceOrRedis": false
+    },
+    "fixturePrerequisites": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/testsupport/IsolatedAdminFixture.java",
+        "lines": [
+          16,
+          31
+        ],
+        "description": "Six classes create owned ADMIN fixtures using migrated system identity/grant tables, existing BLD-TEST account set and ADMIN role."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+        "lines": [
+          97,
+          108
+        ],
+        "description": "Owned fixture, database CURRENT_DATE, shared-admin state baseline, MockHttpServletRequest and normal CurrentSessionService selection."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/test/java/com/jdy/erp/system/tenant/TenantReportingIsolationTest.java",
+        "lines": [
+          110,
+          125
+        ],
+        "description": "Independent owned fixture plus permission mock, database CURRENT_DATE and shared-admin state baseline."
+      }
+    ],
+    "actualContextInitializationAndMethodExecutionNotEstablished": true
+  },
+  "dataSourceAndEnvironmentContract": {
+    "sourceFacts": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "lineStart": 18,
+        "lineEnd": 21,
+        "lineNumbering": "one-based",
+        "claim": "platformDataSource is built from injected DataSourceProperties; its Hikari bean additionally binds spring.datasource.hikari."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+        "lineStart": 24,
+        "lineEnd": 52,
+        "lineNumbering": "one-based",
+        "claim": "Primary DataSource/JdbcTemplate/transaction manager use tenant routing; platform JdbcTemplate and transaction manager explicitly bind platformDataSource."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+        "lineStart": 18,
+        "lineEnd": 43,
+        "lineNumbering": "one-based",
+        "claim": "Tenant pools independently use base DataSourceProperties URL/username/password/driver plus selected tenant schema; no credential values were emitted."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+        "lineStart": 46,
+        "lineEnd": 62,
+        "lineNumbering": "one-based",
+        "claim": "Tenant database-name substitution preserves base URL host, port and query."
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/tenant/TenantRoutingDataSource.java",
+        "lineStart": 29,
+        "lineEnd": 34,
+        "lineNumbering": "one-based",
+        "claim": "An absent/non-tenant TenantContext selects platformDataSource; tenant context selects the registry."
+      }
+    ],
+    "launcher": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+      "mavenArgsLines": [
+        264,
+        269
+      ],
+      "environmentLines": [
+        272,
+        282
+      ],
+      "popenLine": 301,
+      "privateEnvironmentKeys": [
+        "JDY_DB_URL",
+        "JDY_DB_USERNAME",
+        "JDY_DB_PASSWORD",
+        "JDY_REDIS_HOST",
+        "JDY_REDIS_PORT"
+      ],
+      "directSpringEnvironmentKeysProvided": false,
+      "configurationLocationArgumentPresent": true,
+      "runtimeTemplateContentsExamined": false,
+      "mappingConclusion": "No Java direct alias from JDY_* to spring.datasource, spring.data.redis or jdy.security.password-reset was found. Runtime template mapping and effective Surefire fork settings remain unverified."
+    },
+    "separatePossibleContractBoundaries": [
+      "spring.datasource property binding",
+      "spring.datasource.hikari overriding platform pool settings",
+      "tenant pool reuse of base DataSourceProperties",
+      "separate reset Redis property binding",
+      "Surefire child JVM property/environment inheritance"
+    ],
+    "aBoundaryListedHereDoesNotMeanItFailedInThisRun": true
+  },
+  "resetPropertiesContract": {
+    "prefix": "jdy.security.password-reset.",
+    "expectedFieldCount": 17,
+    "fieldNames": [
+      "redis-key-prefix",
+      "redis-host",
+      "redis-port",
+      "redis-connect-timeout",
+      "redis-read-timeout",
+      "global-window",
+      "global-max-attempts",
+      "source-window",
+      "source-max-attempts",
+      "account-cooldown",
+      "account-max-attempts",
+      "max-pending",
+      "pending-expiry",
+      "history-retention",
+      "cleanup-batch-size",
+      "cleanup-fixed-delay-ms",
+      "cleanup-initial-delay-ms"
+    ],
+    "twelvePreviouslyAddedDefaults": [
+      "redis-connect-timeout",
+      "redis-read-timeout",
+      "global-window",
+      "global-max-attempts",
+      "source-window",
+      "source-max-attempts",
+      "account-cooldown",
+      "account-max-attempts",
+      "max-pending",
+      "pending-expiry",
+      "history-retention",
+      "cleanup-batch-size"
+    ],
+    "fiveExistingOwnedBindings": [
+      "redis-key-prefix",
+      "redis-host",
+      "redis-port",
+      "cleanup-fixed-delay-ms",
+      "cleanup-initial-delay-ms"
+    ],
+    "sourcePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+    "constructorLines": [
+      36,
+      62
+    ],
+    "constructorAssertions": [
+      "Redis key prefix is nonblank and contains a nonempty hash tag.",
+      "Redis host is nonblank and port is between 1 and 65535.",
+      "Seven durations are positive; Redis connect/read timeouts fit Integer.MAX_VALUE milliseconds.",
+      "Five count values are positive; cleanupBatchSize is at most 500.",
+      "cleanupFixedDelayMs is positive; cleanupInitialDelayMs is nonnegative."
+    ],
+    "registrationLines": [
+      103,
+      111
+    ],
+    "registration": "Unconditional Configuration/EnableConfigurationProperties; SmartInitializingSingleton applies profile-limit guard.",
+    "profileGuardLines": [
+      78,
+      98
+    ],
+    "relaxedProfileContract": "Relaxation only if at least one active profile exists and every active profile is local, test or regression.",
+    "strictProfileContract": {
+      "globalMaxAttemptsMax": 100,
+      "sourceMaxAttemptsMax": 10,
+      "accountMaxAttemptsMax": 1,
+      "globalWindowMin": "1m",
+      "sourceWindowMin": "10m",
+      "accountCooldownMin": "15m"
+    },
+    "resetRedisConsumer": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+      "lineStart": 82,
+      "lineEnd": 87,
+      "lineNumbering": "one-based",
+      "claim": "Rate limiter opens a socket using this independent reset host/port/timeouts; spring.data.redis binding and Redis PING do not establish it."
+    },
+    "additionalProfileGuard": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+      "lineStart": 29,
+      "lineEnd": 30,
+      "lineNumbering": "one-based",
+      "claim": "prod or production with jdy.security.dev-open-api=true rejects SecurityFilterChain creation."
+    }
+  },
+  "historicalReuse": {
+    "package": "a224-a119-config-recovery-20261019",
+    "publicResultPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-config-recovery-20261019/RESULT.md",
+    "historicalClaimBoundary": "That package added twelve required reset properties and seventeen-field checks; its actual attempt failed at the database contract. This report does not claim that package completed Spring startup.",
+    "defaultsSource": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/required-properties.mjs",
+      "lines": [
+        6,
+        18
+      ]
+    },
+    "generator": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-config-recovery/stage/scripts/future-initializer.mjs",
+      "functionName": "renderAssemblyProperties",
+      "signature": "renderAssemblyProperties(plan, dbPassword)",
+      "declarationLine": 85,
+      "renderAndValidationLine": 86
+    },
+    "functionNameCorrection": {
+      "incorrectNameInEarlierMessage": "renderPhaseProperties",
+      "correctName": "renderAssemblyProperties"
+    },
+    "reusableInNextIndependentPackage": [
+      "Exact seventeen-key schema.",
+      "Twelve conservative public defaults and corresponding validation logic.",
+      "Constructor/profile assertions verified against the current frozen Java class."
+    ],
+    "mustRebindBeforeReuse": [
+      {
+        "lines": [
+          33,
+          34
+        ],
+        "requirement": "Old validator locks a historical JAR SHA; establish applicability using the next package exact Java/configuration source pins rather than silently bypassing the pin."
+      },
+      {
+        "lines": [
+          49,
+          50
+        ],
+        "requirement": "Old validator requires a container hostname and port 6379; Java host execution requires the next approved loopback host and published Redis port."
+      },
+      {
+        "lines": [
+          51,
+          53
+        ],
+        "requirement": "Use only next run namespace/timing bindings; do not copy old resources, credentials or actual property files."
+      }
+    ],
+    "doNotBlindlyCopyWholeUiRenderer": true,
+    "noProfileWeakeningNeededForTwelveConservativeDefaults": true,
+    "currentJavaTemplateMissingTheseKeysNotEstablished": true
+  },
+  "flywayExpectedStartup": {
+    "dependencyVersionsFromPublicClosureOnly": {
+      "springBoot": "3.5.15",
+      "flyway": "11.7.2"
+    },
+    "applicationEntry": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/com/jdy/erp/JdyErpApplication.java",
+      "lineStart": 7,
+      "lineEnd": 12,
+      "lineNumbering": "one-based",
+      "claim": "SpringBootApplication and EnableScheduling; no test-specific application override in the eight tests."
+    },
+    "expectedConditionalChain": [
+      "SpringBootTest application context selects the application auto-configuration path.",
+      "FlywayAutoConfiguration requires Flyway class and DataSource/JdbcConnectionDetails/spring.flyway.url condition; spring.flyway.enabled matches when absent.",
+      "Absent custom Flyway bean, auto-configuration builds Flyway from explicit Flyway datasource/connection details or the available main datasource.",
+      "FlywayMigrationInitializer.afterPropertiesSet invokes the migration strategy, or Flyway.migrate when no strategy exists."
+    ],
+    "noCustomApplicationFlywayBeanStrategyOrFlywayDataSourceAnnotationFound": true,
+    "defaultDataSourceInference": "Without effective Flyway connection overrides, the primary routing datasource is the candidate; without TenantContext it routes to platform. This is conditional static reasoning, not observed runtime identity.",
+    "javaMigrationSource": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "lineStart": 14,
+      "lineEnd": 26,
+      "lineNumbering": "one-based",
+      "claim": "V124 extends BaseJavaMigration and defines getChecksum/migrate; actual discovery/execution is unverified."
+    },
+    "notProven": [
+      "Effective spring.flyway.enabled/locations/connection overrides.",
+      "Auto-configuration condition outcome in this run.",
+      "Migration initialization, validation, V124 discovery or completion.",
+      "Spring context load completion or any method execution count."
+    ]
+  },
+  "officialReferences": [
+    {
+      "url": "https://github.com/spring-projects/spring-boot/blob/v3.5.15/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/jdbc/DataSourceProperties.java",
+      "lineNumbering": "one-based source lines; converted from web tool zero-based line indexes",
+      "lineStart": 44,
+      "lineEnd": 45,
+      "claims": [
+        "ConfigurationProperties prefix is spring.datasource."
+      ],
+      "version": "v3.5.15",
+      "sourceSha256": null,
+      "sourceSha256Reason": "Official tagged source was read through web tool; raw source byte hash was not computed. This is not a binary-equivalence claim."
+    },
+    {
+      "url": "https://github.com/spring-projects/spring-boot/blob/v3.5.15/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/jdbc/DataSourceProperties.java",
+      "lineNumbering": "one-based source lines; converted from web tool zero-based line indexes",
+      "lineStart": 114,
+      "lineEnd": 120,
+      "claims": [
+        "Builder uses determined URL, driver, username and password."
+      ],
+      "version": "v3.5.15",
+      "sourceSha256": null,
+      "sourceSha256Reason": "Official tagged source was read through web tool; raw source byte hash was not computed. This is not a binary-equivalence claim."
+    },
+    {
+      "url": "https://github.com/spring-projects/spring-boot/blob/v3.5.15/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/data/redis/RedisProperties.java",
+      "lineNumbering": "one-based source lines; converted from web tool zero-based line indexes",
+      "lineStart": 36,
+      "lineEnd": 46,
+      "claims": [
+        "ConfigurationProperties prefix is spring.data.redis; Redis URL is a separate override path."
+      ],
+      "version": "v3.5.15",
+      "sourceSha256": null,
+      "sourceSha256Reason": "Official tagged source was read through web tool; raw source byte hash was not computed. This is not a binary-equivalence claim."
+    },
+    {
+      "url": "https://github.com/spring-projects/spring-boot/blob/v3.5.15/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/flyway/FlywayAutoConfiguration.java",
+      "lineNumbering": "one-based source lines; converted from web tool zero-based line indexes",
+      "lineStart": 101,
+      "lineEnd": 106,
+      "claims": [
+        "Flyway class/data-source conditions and enabled=true when property missing."
+      ],
+      "version": "v3.5.15",
+      "sourceSha256": null,
+      "sourceSha256Reason": "Official tagged source was read through web tool; raw source byte hash was not computed. This is not a binary-equivalence claim."
+    },
+    {
+      "url": "https://github.com/spring-projects/spring-boot/blob/v3.5.15/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/flyway/FlywayAutoConfiguration.java",
+      "lineNumbering": "one-based source lines; converted from web tool zero-based line indexes",
+      "lineStart": 140,
+      "lineEnd": 181,
+      "claims": [
+        "Flyway datasource and connection-detail selection."
+      ],
+      "version": "v3.5.15",
+      "sourceSha256": null,
+      "sourceSha256Reason": "Official tagged source was read through web tool; raw source byte hash was not computed. This is not a binary-equivalence claim."
+    },
+    {
+      "url": "https://github.com/spring-projects/spring-boot/blob/v3.5.15/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/flyway/FlywayAutoConfiguration.java",
+      "lineNumbering": "one-based source lines; converted from web tool zero-based line indexes",
+      "lineStart": 327,
+      "lineEnd": 331,
+      "claims": [
+        "FlywayMigrationInitializer bean construction."
+      ],
+      "version": "v3.5.15",
+      "sourceSha256": null,
+      "sourceSha256Reason": "Official tagged source was read through web tool; raw source byte hash was not computed. This is not a binary-equivalence claim."
+    },
+    {
+      "url": "https://github.com/spring-projects/spring-boot/blob/v3.5.15/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/flyway/FlywayAutoConfiguration.java",
+      "lineNumbering": "one-based source lines; converted from web tool zero-based line indexes",
+      "lineStart": 437,
+      "lineEnd": 453,
+      "claims": [
+        "Nested datasource/JdbcConnectionDetails/flyway.url condition."
+      ],
+      "version": "v3.5.15",
+      "sourceSha256": null,
+      "sourceSha256Reason": "Official tagged source was read through web tool; raw source byte hash was not computed. This is not a binary-equivalence claim."
+    },
+    {
+      "url": "https://github.com/spring-projects/spring-boot/blob/v3.5.15/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/flyway/FlywayMigrationInitializer.java",
+      "lineNumbering": "one-based source lines; converted from web tool zero-based line indexes",
+      "lineStart": 55,
+      "lineEnd": 67,
+      "claims": [
+        "afterPropertiesSet invokes strategy or migrate."
+      ],
+      "version": "v3.5.15",
+      "sourceSha256": null,
+      "sourceSha256Reason": "Official tagged source was read through web tool; raw source byte hash was not computed. This is not a binary-equivalence claim."
+    }
+  ],
+  "candidateLimitedDiagnostics": {
+    "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_EXECUTED",
+    "requiresNewIndependentAuthorizationAndReview": true,
+    "proposedPropertyInput": "One exact pinned runtimeTemplate path fixed by the next package; no directory scan, config discovery or credential environment inspection.",
+    "proposedLimits": {
+      "maxBytes": 4096,
+      "maxLines": 64,
+      "allowDuplicateKeys": false,
+      "allowContinuationLines": false,
+      "allowUnsupportedEscapeSyntax": false
+    },
+    "proposedPublicFields": [
+      "expected17KeysPresent",
+      "missingKeyIdsFromFixed17Allowlist",
+      "conservative12Match",
+      "resetEndpointBindingMatchesApproved",
+      "namespaceMatchesNextRun",
+      "cleanupTimingValid",
+      "profileGuardSatisfied",
+      "datasourcePlaceholderContractMatched",
+      "springRedisPlaceholderContractMatched",
+      "hikariEndpointOverrideAbsent",
+      "flywayEnabledAndLocationsExpected"
+    ],
+    "publicOutputPolicy": "Only booleans and finite enums/allowlisted key identifiers; no actual values, raw lines, password, URL values, raw error strings or private paths.",
+    "candidateFailurePresenceEnums": [
+      "CONFIG_PROPERTIES_BIND",
+      "RESET_CONSTRUCTOR_GUARD",
+      "RESET_PROFILE_GUARD",
+      "DATA_SOURCE_CREATION",
+      "FLYWAY_INITIALIZER"
+    ],
+    "absenceMeaning": "Not observed in a limited projection is not proof that the condition passed; unsupported or incomplete observations remain UNKNOWN."
+  },
+  "failureSemantics": {
+    "launcherPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+    "nonzeroMavenGuardLine": 337,
+    "reportValidationLines": [
+      428,
+      434
+    ],
+    "statement": "ORIGINAL_METHODS_FAILED_RETAIN is emitted for nonzero Maven exit before strict report validation; it does not identify dependency resolution, compilation, Surefire launch, context setup, BeforeEach, test body or AfterEach as the cause and does not establish all 34 methods ran."
+  },
+  "unverifiedBoundaries": [
+    "No actual runtime configuration values or template contents inspected.",
+    "No actual failure XML/log contents inspected.",
+    "No Surefire process effective configuration observed.",
+    "No actual DB/Redis state read in this preparation.",
+    "All runtime root-cause attribution awaits separately reviewed bounded projection."
+  ],
+  "stoppedWriting": true
+}

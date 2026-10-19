@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "exitCode": 0,
+  "elapsedSeconds": 0.5175127079710364,
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/A119JdbcProof.java",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/A119JdbcProof.java",
+    "sha256": "7ccdd630f868990fec640b313db31e4815fc917bae5dd70510d947ab5b992596"
+  },
+  "javac": {
+    "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f"
+  },
+  "actualJdbcConnections": 0,
+  "actualRedisSockets": 0
+}

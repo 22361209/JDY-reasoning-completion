@@ -1,0 +1,69 @@
+{
+  "ordinal": 106,
+  "task": "A119_JAVA",
+  "originalSuites": 8,
+  "originalMethods": 34,
+  "methods": {
+    "com.jdy.erp.system.application.AccountSetManagementServiceTest": [
+      "createAccountSetCreatesTenantSchemaSeedsAndAdminGrant",
+      "createAccountSetRefusesASecondRegistrationForTheSameTenantSchema",
+      "createAccountSetRefusesToAdoptAnExistingUnregisteredSchema",
+      "publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope",
+      "initializeCurrentAccountSetClearsOnlyCurrentTenantSchema",
+      "backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet"
+    ],
+    "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest": [
+      "productAttachmentsRemainTenantAndVersionScoped",
+      "masterDataBomAndNumberingAreTenantScoped",
+      "bomDirectSelfReferenceIsRejectedOnSavePreviewAndEveryAudit",
+      "productReverseReferenceGuardUsesOnlyCurrentTenantSchema"
+    ],
+    "com.jdy.erp.system.tenant.TenantInventoryIsolationTest": [
+      "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+      "transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+      "remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle"
+    ],
+    "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest": [
+      "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+      "salesReturnUsesTheSameGeneratedNumberWithoutCrossTenantDetailOrListLeakage"
+    ],
+    "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest": [
+      "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+      "purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+      "paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects"
+    ],
+    "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest": [
+      "sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly",
+      "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+      "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+      "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+      "taskRemarkSnapshotsUseExactPlanBomChildAndManualSources",
+      "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+      "materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats",
+      "redReverseCreatesExplicitNullProductionLineRemarks",
+      "materialIssueReverseRestoresTaskIssuedQtyAndInventory",
+      "standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault"
+    ],
+    "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest": [
+      "outsourcingWorkOrderIssueReceiptAndAdjustmentsAreTenantScoped",
+      "returnAndScrapShareOneAuditedReceiptCapacityAndReverseReleasesIt",
+      "concurrentReturnAndScrapAuditsAllowExactlyOneSharedCapacityClaim",
+      "receiptPushAndParentReverseSerializeInBothCommitOrders",
+      "legacyOverallocatedReceiptCanBeRecoveredByExactReverse"
+    ],
+    "com.jdy.erp.system.tenant.TenantReportingIsolationTest": [
+      "reportsExportsPrintsAndTemplatesAreTenantScoped"
+    ]
+  },
+  "sourceManifest": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/java106/inputs/ORIGINAL-SOURCES.json",
+  "execution": "standard Maven -o test with exact 8 class selector, single reusable fork, no parallel or retries, original method sources unchanged",
+  "oracle": "Exact fresh eight Surefire TEST XML files; exact class/method names and counts; failures/errors/skips all zero; process wait/group empty/stdout-stderr FDs closed before validation/cleanup",
+  "unchangedOriginalInternalFixtures": [
+    "CurrentSessionService.login with original fixture passwords",
+    "MockHttpServletRequest with SESSION_USERNAME plus TenantContext concurrency fixture (TenantProductionChainIsolationTest original lines1851-1854)",
+    "Reporting permission-service mocks and original fixture user/role/grant creation"
+  ],
+  "sourceChanges": 0,
+  "originalMethodsExecutedThisTurn": 0,
+  "wholeAccepted": false
+}

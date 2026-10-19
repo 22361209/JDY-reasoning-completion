@@ -1,0 +1,85 @@
+{
+  "task": "A119_JAVA_FRESH",
+  "ordinal": 106,
+  "startedAt": "2026-10-19T04:22:16.803637+00:00",
+  "baseCommit": "c220a3d78e18a26775e63f7d0117418e6df52cbb",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "timeStrategy": "unbounded_wall_clock",
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxConcurrentChildren": 3,
+  "cumulativeChildren": "unbounded",
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 1,
+  "automaticReruns": 0,
+  "resourceDecision": "FRESH_ORDINARY_BRIDGE_PRESERVING_OLD_FAILED_INTERNAL_SUBSTRATE",
+  "ports": {
+    "pg": 54273,
+    "redis": 63273
+  },
+  "owned": "/private/tmp/a119-fresh.1e70b110ef0647d08584a0a24a46facd",
+  "resourceBudget": {
+    "pg": 1,
+    "redis": 1,
+    "volumes": 2,
+    "networks": 1,
+    "jdbcProofJvm": 1,
+    "jdbcCorrectConnections": 1,
+    "jdbcWrongPasswordConnections": 1,
+    "hostRedisPingSockets": 1,
+    "mavenProcesses": 1,
+    "surefireForks": 1,
+    "browser": 0,
+    "database": "a119_owned",
+    "bootstrapRole": "isolatedrole new isolated instance only",
+    "privateCredentialFiles": 3,
+    "seedUsers": 3,
+    "originalFixtureUserAllocationsMaximum": 34,
+    "maximumUsersIncludingFailureResidue": 37
+  },
+  "writeOwners": {
+    "root": [
+      "launcher/bootstrap/outer/build/preflight/postflight",
+      "docs/config/inputs/review/archive"
+    ],
+    "fixture": [
+      "scripts/fresh_native.py",
+      "tests/test_fresh_native.py"
+    ],
+    "operator": [
+      "jdbc/A119JdbcProof.java",
+      "scripts/jdbc_proof.py",
+      "tests/test_jdbc_proof.py",
+      "jdbc compiled artifacts and manifest"
+    ],
+    "native": [
+      "tests/test_fresh_launcher.py",
+      "independent review receipts"
+    ]
+  },
+  "nonGoals": [
+    "No original dirty worktree or old resource mutation",
+    "No raw credentials/config/private journals/POM/XML/log/snapshots model read",
+    "No full/push/merge/deploy/A153/A225",
+    "No original 34 method assertion changes, no auth bypass, no old claim replay"
+  ],
+  "paths": {
+    "tools": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh",
+    "output": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221",
+    "docs": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019"
+  },
+  "operator": "codex",
+  "originalAuthenticationFixtures": "Preserve three explicitly declared exceptions and original unchanged internal password login/mock session/TenantContext/fixture-user methods; do not claim browser or human login.",
+  "operationalBounds": {
+    "nativeProvisionSeconds": 180,
+    "nativeCleanupSeconds": 180,
+    "nativeHealthSeconds": 60,
+    "nativeCommandSeconds": 20,
+    "nativeReadinessRounds": 60,
+    "nativeReadinessSeconds": 90,
+    "hostProbeWallSeconds": 60,
+    "mavenWallSeconds": 1800,
+    "outerWallSeconds": 2400
+  }
+}

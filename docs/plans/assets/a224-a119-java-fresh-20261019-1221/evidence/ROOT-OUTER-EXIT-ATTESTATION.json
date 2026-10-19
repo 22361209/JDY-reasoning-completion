@@ -1,0 +1,15 @@
+{
+  "createdAt": "2026-10-19T05:08:54.214621+00:00",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "closed": true,
+  "outerSessionId": 44550,
+  "actualOuterExitCode": 1,
+  "childExitCode": 1,
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-OUTER-EXECUTION.json",
+    "sha256": "38b3ef50a1591635c98791dca8742e110f660501d7897aa6140e77f7c6b924c0",
+    "bytes": 969
+  },
+  "privateRawStreamsExposed": false,
+  "wholeOrdinalAccepted": false
+}

@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "A224_A119_JAVA_FAILED_CHECKPOINT_V1",
+  "createdAt": "2026-10-19T05:32:41.592723+00:00",
+  "ordinal": 106,
+  "task": "A119_JAVA_FRESH",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "FAILED_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "failureEvidenceAccepted": true,
+  "a224Closed": false,
+  "acceptedA224Items": 6,
+  "pendingA224Items": 8,
+  "actualAttempts": 1,
+  "actualElapsedSeconds": 34.91034529195167,
+  "mavenInvocations": 1,
+  "mavenExitCode": 1,
+  "originalReportCounts": {
+    "errors": 34,
+    "failed": 0,
+    "notReported": 0,
+    "passed": 0,
+    "skipped": 0
+  },
+  "originalReportCount": 8,
+  "finiteFailureClassification": "JUNIT_FAILURE",
+  "firstFailureRootCauseEstablished": false,
+  "hostJdbcCorrectConnections": 1,
+  "hostJdbcWrongPasswordConnections": 1,
+  "hostWrongPasswordSqlstate": "28P01",
+  "hostRedisPing": "PONG",
+  "normalBrowserOrHumanLoginClaim": false,
+  "predeleteProofProduced": false,
+  "cleanupAttempted": false,
+  "retainedNewResources": {
+    "containers": [
+      "b1e21c401f8b0cf37afd7cc9b8d49e9db676dd8b1f8d86b19d09671958e8a38d a119-1e70b110ef0647d08584a0a24a46facd-pg running",
+      "bac6a8f9415089649a7e193c5b5215efa6f0a3dbbff4bbe6acfd4ee852160359 a119-1e70b110ef0647d08584a0a24a46facd-redis running"
+    ],
+    "volumes": [
+      "a119-1e70b110ef0647d08584a0a24a46facd-pg",
+      "a119-1e70b110ef0647d08584a0a24a46facd-redis"
+    ],
+    "networks": [
+      "8d026bba568ecc38c1a5a979335aebbb88c2c672137220f0fad6b41232d7ec4d a119-1e70b110ef0647d08584a0a24a46facd-net"
+    ]
+  },
+  "retainedPrivateFileMetadata": [
+    {
+      "name": "private.env",
+      "exists": true,
+      "regular": true,
+      "symlink": false,
+      "uid": 501,
+      "mode": 384,
+      "bytes": 234
+    },
+    {
+      "name": "postgres.private.env",
+      "exists": true,
+      "regular": true,
+      "symlink": false,
+      "uid": 501,
+      "mode": 384,
+      "bytes": 112
+    },
+    {
+      "name": "database.password",
+      "exists": true,
+      "regular": true,
+      "symlink": false,
+      "uid": 501,
+      "mode": 384,
+      "bytes": 44
+    }
+  ],
+  "ports": [
+    {
+      "port": 54273,
+      "closed": false
+    },
+    {
+      "port": 63273,
+      "closed": false
+    }
+  ],
+  "newDistinctOfflineContractsBeforeActual": 20,
+  "diagnosticOfflineContracts": 6,
+  "diagnosticRunnerOfflineContracts": 3,
+  "actualFailureDiagnosticRuns": 1,
+  "frozenProductionFiles": 19,
+  "originalWorktreeModified": false,
+  "oldRetainedResourcesModified": false,
+  "fullRuns": 0,
+  "push": false,
+  "merge": false,
+  "deployment": false,
+  "a153Started": false,
+  "a225Started": false,
+  "nextPackage": "Separate A119 Java runtime configuration contract package: use finite reviewed property projection and current public Java configuration classes, reuse the prior 17-key password-reset contract where applicable; establish failure layer and retained-state suitability before any new Maven attempt. Do not replay this consumed claim.",
+  "evidence": {
+    "JAVA-OUTER-EXECUTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-OUTER-EXECUTION.json",
+      "sha256": "38b3ef50a1591635c98791dca8742e110f660501d7897aa6140e77f7c6b924c0",
+      "bytes": 969
+    },
+    "ROOT-OUTER-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "sha256": "59928d67edd0bafa733f82ead5418b370d120da30008ce97bea9fb1d0bddaf10",
+      "bytes": 519
+    },
+    "INDEPENDENT-POSTFLIGHT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "4ed20dbdb316710782b428b7b4e54c734ff970170cfd47f3d6370f69b51c12c5",
+      "bytes": 7428
+    },
+    "ROOT-POSTFLIGHT-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ROOT-POSTFLIGHT-EXIT-ATTESTATION.json",
+      "sha256": "2ee26e6d66e6a0e8fcaf22b30b50fd3228e74b97c9fc52d4fa17da739affc834",
+      "bytes": 595
+    },
+    "ACTUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ACTUAL-REVIEW.json",
+      "sha256": "0f4e7647422a8ba1990daf610592758ecdd006b65bf77b037a1af714e2214389",
+      "bytes": 22842
+    },
+    "FINAL-PREFLIGHT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "a9ab5b48181987f5f2b150d8623c1816a43406d428c23d779d06161ff6cfb9e4",
+      "bytes": 3698574
+    },
+    "OFFLINE-VALIDATION-SUMMARY.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "cbbd7f68c9634bf62288fd4320bbe6a1ebf35a480b184c75952a0f8f117fe3d4",
+      "bytes": 1541
+    },
+    "A119-MAVEN-FAILURE-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-FAILURE-PROJECTION.json",
+      "sha256": "e985412cb2fea63ff509c1de18ba6afa1dad7c34b25d2680a84356dc7aa8752a",
+      "bytes": 3589
+    },
+    "A119-MAVEN-DIAGNOSTIC-EXECUTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-DIAGNOSTIC-EXECUTION.json",
+      "sha256": "42b5661557587a6d8996b8ac097e553e140a8abbc009740df28804b6286f55ba",
+      "bytes": 1110
+    },
+    "A119-MAVEN-DIAGNOSTIC-RESULT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-DIAGNOSTIC-RESULT-REVIEW.json",
+      "sha256": "bd6904731fc229276e0a9878d4151372b3a660ea684b5479b69c41ce40f82342",
+      "bytes": 25382
+    },
+    "SPRING-PUBLIC-CONTRACT-PREPARATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/SPRING-PUBLIC-CONTRACT-PREPARATION.json",
+      "sha256": "58d66a36d76228cebced607119067453d0b0d98178e3709fb4471c5f6267fc1b",
+      "bytes": 41327
+    }
+  },
+  "frozenSources": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/SOURCE-FREEZE.json",
+    "sha256": "b3cc743dab4fbe6492156c7417dcc5229649a068b64723c2c50496df27ad7340",
+    "bytes": 7372
+  },
+  "note": "Actual review remains immutable and predates finite failure diagnosis. Later projection is separate evidence, not a strict original PASS or product-root-cause determination."
+}

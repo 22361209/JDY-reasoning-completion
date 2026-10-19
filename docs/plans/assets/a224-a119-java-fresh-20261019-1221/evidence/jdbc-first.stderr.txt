@@ -1,0 +1,11 @@
+test_01_public_manifest_and_last_dispatch_pin_guards (__main__.JdbcContracts.test_01_public_manifest_and_last_dispatch_pin_guards) ... ok
+test_02_private_fd_owner_mode_identity_and_no_follow (__main__.JdbcContracts.test_02_private_fd_owner_mode_identity_and_no_follow) ... ok
+test_03_selector_bounded_output_stdin_and_cancellation (__main__.JdbcContracts.test_03_selector_bounded_output_stdin_and_cancellation) ... ok
+test_04_receipt_exact_types_identity_and_negative_auth_required (__main__.JdbcContracts.test_04_receipt_exact_types_identity_and_negative_auth_required) ... ok
+test_05_production_success_exact_one_child_safe_args_and_final_health (__main__.JdbcContracts.test_05_production_success_exact_one_child_safe_args_and_final_health) ... ok
+test_06_independent_cleanup_identity_failure_term_kill_and_group (__main__.JdbcContracts.test_06_independent_cleanup_identity_failure_term_kill_and_group) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.017s
+
+OK

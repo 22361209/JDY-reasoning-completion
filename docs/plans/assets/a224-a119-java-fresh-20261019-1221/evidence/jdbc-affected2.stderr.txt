@@ -1,0 +1,6 @@
+test_06_independent_cleanup_identity_failure_term_kill_and_group (__main__.JdbcContracts.test_06_independent_cleanup_identity_failure_term_kill_and_group) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK

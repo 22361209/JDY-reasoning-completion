@@ -1,0 +1,11 @@
+test_01_admission_public_pins_and_private_closure_fail_closed (__main__.ProjectorContracts.test_01_admission_public_pins_and_private_closure_fail_closed) ... ok
+test_02_actual_fixed_reader_guards_and_closes_all_memory_fds (__main__.ProjectorContracts.test_02_actual_fixed_reader_guards_and_closes_all_memory_fds) ... ok
+test_03_exact_original_34_counts_with_error_failure_skip_and_missing (__main__.ProjectorContracts.test_03_exact_original_34_counts_with_error_failure_skip_and_missing) ... ok
+test_04_unsafe_or_inconsistent_xml_never_partial_projection (__main__.ProjectorContracts.test_04_unsafe_or_inconsistent_xml_never_partial_projection) ... ok
+test_05_build_markers_unknown_categories_and_no_first_cause_claim (__main__.ProjectorContracts.test_05_build_markers_unknown_categories_and_no_first_cause_claim) ... ok
+test_06_second_cut_drift_and_unexpected_private_exception_are_sanitized (__main__.ProjectorContracts.test_06_second_cut_drift_and_unexpected_private_exception_are_sanitized) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.015s
+
+OK

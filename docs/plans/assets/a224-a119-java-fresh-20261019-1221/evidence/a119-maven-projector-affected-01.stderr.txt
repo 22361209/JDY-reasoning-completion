@@ -1,0 +1,6 @@
+test_01_admission_public_pins_and_private_closure_fail_closed (__main__.ProjectorContracts.test_01_admission_public_pins_and_private_closure_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+OK

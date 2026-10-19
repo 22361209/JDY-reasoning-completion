@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_FRESH",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "EXACT_UPSTREAM_SOURCE_CONTRACT_CONFIRMED",
+  "generatedAt": "2026-10-19T04:36:18.056122+00:00",
+  "installedMetadata": {
+    "source": "Root reported explicit Docker version projection; this reviewer did not execute Docker.",
+    "serverVersion": "29.5.3",
+    "serverGitCommit": "285b471",
+    "serverAPIVersion": null,
+    "rootMetadataCommandCaveat": "Root reported exit 1 due to .Server.ApiVersion field casing after printing Version and GitCommit; those two values were received from root, not independently re-read."
+  },
+  "upstream": {
+    "repository": "https://github.com/moby/moby",
+    "tag": "docker-v29.5.3",
+    "tagCommit": "285b47192d4b2f183aba5dd360a92cd52d723004",
+    "installedShortCommitResolved": "285b47192d4b2f183aba5dd360a92cd52d723004",
+    "commitResolutionUrl": "https://api.github.com/repos/moby/moby/commits/285b471",
+    "commitResolutionResponseSha256": "00955e485b61844cd03d51565869a6d65395dcb4f886975799817068f4317f51",
+    "exactTagAndCommitOperationsBytesEqual": true,
+    "inputs": [
+      {
+        "url": "https://api.github.com/repos/moby/moby/git/ref/tags/docker-v29.5.3",
+        "sha256": "2f81d57926c9d4c2bb5af64f76a2c09bedef00e5c9973123725d55b314d74392",
+        "bytes": 345
+      },
+      {
+        "url": "https://api.github.com/repos/moby/moby/git/tags/23bec0aaa1f8c21dbbb3732e4f43ba2b3b00ac2c",
+        "sha256": "287c20b6d108b398f3197c8d57185370d7c557cf34e1a3e27e5194d749448fe2",
+        "bytes": 1380
+      },
+      {
+        "url": "https://raw.githubusercontent.com/moby/moby/285b47192d4b2f183aba5dd360a92cd52d723004/daemon/container_operations.go",
+        "sha256": "158f7277c292c342854da0202272de81a62ce085ea85d47a2792895a5a65ba95",
+        "bytes": 39258
+      },
+      {
+        "url": "https://raw.githubusercontent.com/moby/moby/285b47192d4b2f183aba5dd360a92cd52d723004/daemon/create.go",
+        "sha256": "1f46f3add4731d5503d35e5553e95338dabf3f89b45ed81479886ece7bca485b",
+        "bytes": 13024
+      },
+      {
+        "url": "https://raw.githubusercontent.com/moby/moby/docker-v29.5.3/daemon/container_operations.go",
+        "sha256": "158f7277c292c342854da0202272de81a62ce085ea85d47a2792895a5a65ba95",
+        "bytes": 39258
+      }
+    ]
+  },
+  "codeLocations": {
+    "operations": {
+      "url": "https://raw.githubusercontent.com/moby/moby/285b47192d4b2f183aba5dd360a92cd52d723004/daemon/container_operations.go",
+      "symbols": {
+        "func (daemon *Daemon) updateContainerNetworkSettings": [
+          363
+        ],
+        "networkName := mode.NetworkName()": [
+          371
+        ],
+        "n, err = daemon.FindNetwork(networkName)": [
+          376
+        ],
+        "networkName = n.Name()": [
+          378,
+          1104
+        ],
+        "ctr.NetworkSettings.Networks[networkName] = nwConfig": [
+          420
+        ],
+        "delete(ctr.NetworkSettings.Networks, n.ID())": [
+          421,
+          773
+        ]
+      }
+    },
+    "create": {
+      "url": "https://raw.githubusercontent.com/moby/moby/285b47192d4b2f183aba5dd360a92cd52d723004/daemon/create.go",
+      "updateBeforeReturnLine": 246,
+      "successfulCreateReturnLine": 281
+    }
+  },
+  "confirmedSourceFacts": [
+    "Successful regular container creation invokes updateContainerNetworkSettings before registration and create return.",
+    "For an existing user-defined network, FindNetwork resolves the supplied NetworkMode ID and selects the returned network name.",
+    "An endpoint configuration map indexed by the full network ID is moved to the network-name key and its ID key is deleted.",
+    "When no endpoint map exists, the function creates an entry indexed by the resolved network name."
+  ],
+  "inference": [
+    "For this module: the new ordinary bridge is already allocated and inspected, and container create passes its full ID. Exact Docker 29.5.3 upstream code therefore supports requiring the owned network name at the created-stage projection.",
+    "This removes the previously identified source-level uncertainty; retaining the strict name check is appropriate."
+  ],
+  "notProven": [
+    "No new container was created, started, inspected or stopped by this focused verification.",
+    "The installed Docker Desktop binary was not compared byte-for-byte with a rebuilt upstream commit; version/commit metadata is the linkage.",
+    "This review is about name normalization only and does not establish real running livePorts, stopped-port behavior, JDBC authentication or original 34-method success."
+  ],
+  "unchangedPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/fresh_native.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/fresh_native.py",
+      "sha256": "741a14515512b1392fb9f0382fb301b1ea2878f4a1db6effa9cafa97b7c46f12",
+      "bytes": 27568
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_native.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_native.py",
+      "sha256": "1c36af6594c0be94a025b00a773804cafe470c80a8d4bda54acfa95251effe89",
+      "bytes": 23108
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-implementation-receipt.json",
+      "sha256": "117faed92143c7a4608aedcef49bf1bcf2398ef399cb2952d8999dee186a40e2",
+      "bytes": 9236
+    }
+  ],
+  "sourceEdits": 0,
+  "testsRun": 0,
+  "dockerCommands": 0,
+  "privateReads": 0,
+  "resourceCreates": 0,
+  "scopeBroadened": false,
+  "stoppedWriting": true,
+  "lookupNotes": [
+    "Unprefixed v29.5.3 raw path returned 404; correct release tag is docker-v29.5.3.",
+    "Web gateway could not load GitHub commit/API pages; bounded direct HTTPS requests to official GitHub API and raw source resolved exact commit and tag.",
+    "The earlier v29.1.3 mirror was not used as evidence for this conclusion."
+  ]
+}

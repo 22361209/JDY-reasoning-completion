@@ -1,0 +1,14 @@
+{
+  "authorization": "user_authorized_20261018_unbounded_continuation",
+  "task": "A119_JAVA_FRESH",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "operator": "codex",
+  "normalPasswordsByCodex": true,
+  "timeGoalCountScopeStopLimitsLifted": true,
+  "onePackageAtATime": true,
+  "fullPushMergeDeploy": false,
+  "oldUnknownPreserved": true,
+  "resourceDecision": "FRESH_ORDINARY_BRIDGE_PRESERVING_OLD_FAILED_INTERNAL_SUBSTRATE",
+  "originalAuthFixtureExceptionsPreserved": true,
+  "newResourcesRequireIndependentPreflight": true
+}

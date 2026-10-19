@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_FRESH",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "OFFLINE_IMPLEMENTATION_COMPLETE",
+  "stoppedWriting": true,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/A119JdbcProof.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/A119JdbcProof.java",
+      "sha256": "7ccdd630f868990fec640b313db31e4815fc917bae5dd70510d947ab5b992596",
+      "bytes": 7355
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "sha256": "56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728",
+      "bytes": 17924
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_jdbc_proof.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_jdbc_proof.py",
+      "sha256": "4f277db79d80b6a4266c04691a888ab75fd15ed40aa0b1b410620026ca2197bc",
+      "bytes": 20708
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/classes/A119JdbcProof.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/classes/A119JdbcProof.class",
+      "sha256": "a211b061d07350bf58755a1d5f2345014924e1fe812ae8721566278a8363316f",
+      "bytes": 7149
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/MANIFEST.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/MANIFEST.json",
+      "sha256": "5d74ce6e129e9907602bb3ca9f25ce3462967001302020bf694d70a17aecf861",
+      "bytes": 3347
+    }
+  ],
+  "manifestPins": {
+    "source": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/A119JdbcProof.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/A119JdbcProof.java",
+      "sha256": "7ccdd630f868990fec640b313db31e4815fc917bae5dd70510d947ab5b992596"
+    },
+    "helper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "sha256": "56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728"
+    },
+    "class": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/classes/A119JdbcProof.class",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/classes/A119JdbcProof.class",
+      "sha256": "a211b061d07350bf58755a1d5f2345014924e1fe812ae8721566278a8363316f"
+    },
+    "java": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279"
+    },
+    "javac": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f"
+    },
+    "jvm": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/server/libjvm.dylib",
+      "sha256": "7b93b74aec0a296db97fe380a97ce75a4dac7b8c5afbf4fee3d7397ebfb5c844"
+    },
+    "javaLibrary": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjava.dylib",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/libjava.dylib",
+      "sha256": "bbdc8a26f20c16884ac27ac597e18d5226dac637b83eb41e66538a637df8f80d"
+    },
+    "modules": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+      "realpath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib/modules",
+      "sha256": "260cdb63fb9926b2d194f9df3f1fd6836687a0e40d9707a97ffff4ae196e5ff9"
+    },
+    "pgjdbc": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar",
+      "sha256": "1981b31d3993c58702783c1cddf10a34e48c1f413d70ff1cb6def0a143484647"
+    }
+  },
+  "gates": {
+    "compile": {
+      "firstExitCode": 0,
+      "classMajorVersion": 65,
+      "runtimeJvmsExecuted": 0
+    },
+    "tests": {
+      "firstDistinctGroups": 6,
+      "firstPassed": 6,
+      "firstFailed": 0,
+      "affectedRechecks": [
+        {
+          "group": 2,
+          "passed": 1,
+          "reason": "stable private directory path identity"
+        },
+        {
+          "group": 6,
+          "passed": 1,
+          "reason": "signal-deferred independent child drain from parent review"
+        }
+      ],
+      "distinctGroupsPassed": 6,
+      "newGroupsOnly": true,
+      "oldSuiteRuns": 0
+    }
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-compile-first.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-compile-first.result.json",
+      "sha256": "28a21297b590d57008d69d94ab89d8e65da37e5cc858d044566ebd30963311e9",
+      "bytes": 794
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-compile-first.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-compile-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-compile-first.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-compile-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-first.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-first.result.json",
+      "sha256": "b4ad578ff2931c582b6b747a3604018ac0b4c4564da75be99c2cbfecb60fb81b",
+      "bytes": 3978
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-first.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-first.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-first.stderr.txt",
+      "sha256": "14f8f40718c07e8d52ced6793b17353ed48b24139fba74710360ebad9b86f50a",
+      "bytes": 1010
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected1.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected1.result.json",
+      "sha256": "c9db692f4f16cc376ec9c5b55e3e3822d21d83b458670de6bda29e3b084c9bf5",
+      "bytes": 1936
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected1.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected1.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected1.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected1.stderr.txt",
+      "sha256": "321501f3a828e4ee4e5ddff3f374f1e4c434dbc57956202228cd1a2a8208407d",
+      "bytes": 235
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected2.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected2.result.json",
+      "sha256": "a634213647a78df6b5a5678e05e0bc20a00b530738096580a706a9a14ebb1d75",
+      "bytes": 2006
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected2.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected2.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected2.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected2.stderr.txt",
+      "sha256": "d507bcc9720d96dbdcda432b5125c03ebf2bc8065ca79b0a9383de0e9dd7034d",
+      "bytes": 259
+    }
+  ],
+  "api": {
+    "exports": [
+      "verify_probe_inputs(api,p)",
+      "run_probe(native,private,api,p)"
+    ],
+    "native": [
+      "database_proof exact four string fields",
+      "assert_healthy(seconds=remainingBudget)",
+      "mark_unknown(code=EXTERNAL_PROOF_UNKNOWN)"
+    ],
+    "api": [
+      "ROOT",
+      "OWNED",
+      "RUN_ID",
+      "PORTS",
+      "JAVA_HOME",
+      "clean(path)",
+      "pin(path)",
+      "child_identity(pid,timeout=remainingBudget)",
+      "command(argv,timeout=remainingBudget)",
+      "assert_active()"
+    ],
+    "proposal": [
+      "inputs dictionary contains manifest and all nine manifest pins",
+      "jdbcProofManifest equals inputs.jdbcManifest",
+      "budget.hostProbeWallSeconds exactly integer 60"
+    ],
+    "receiptExactKeys": [
+      "status",
+      "runId",
+      "positiveConnections",
+      "negativeConnections",
+      "negativeSqlstate",
+      "redisPing",
+      "helperChildClosed",
+      "processGroupEmpty",
+      "outputDescriptorsClosed",
+      "unknown",
+      "databaseIdentity",
+      "inputPins",
+      "elapsedSeconds"
+    ],
+    "inputPins": "Exact nine manifest pins; each exact path,realpath,sha256; no private path or credential digest"
+  },
+  "invariants": {
+    "jdbcCorrectAttempts": 1,
+    "jdbcIndependentWrongAttempts": 1,
+    "negativeRequiredSqlstate": "28P01",
+    "correctConnectionReadOnlyIdentityQueries": 2,
+    "redisSockets": 1,
+    "redisCommand": "RESP PING / +PONG CRLF",
+    "stdinMaxBytes": 2048,
+    "combinedStdoutStderrMaxBytes": 4096,
+    "totalBudgetSeconds": 60,
+    "executionReserveForCloseSeconds": 5,
+    "hostAndPortsFixed": true,
+    "secretOnlyPrivateFdAndBoundedStdin": true,
+    "privateNoFollowOwnerModeNlinkStableFdAndPath": true,
+    "processGroupBoundToOriginalChildIdentity": true,
+    "directPopenChildFallbackWhenIdentityUncertain": true,
+    "signalsDeferredDuringDrainThenRestored": true,
+    "deferredCancellationCannotVerify": true,
+    "allOpenResourcesFinallyClosedOrRefused": true,
+    "noHTTPRequests": true,
+    "noRawExceptionOutput": true,
+    "noRetry": true
+  },
+  "actualOperations": {
+    "databaseConnections": 0,
+    "redisSockets": 0,
+    "containers": 0,
+    "privateCredentialReads": 0,
+    "runtimeProbeJvms": 0,
+    "mavenRuns": 0,
+    "javacCompilationRuns": 1
+  },
+  "limitations": [
+    "Offline fake-IO tests are not a native JDBC/Redis proof or original A119 business acceptance.",
+    "Only the later one-use launcher may execute the pinned helper on newly owned resources.",
+    "Wrong authentication, timeout, refusal, cancellation, drift or uncertain closure marks native unknown and cannot open Maven admission."
+  ]
+}

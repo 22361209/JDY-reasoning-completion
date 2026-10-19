@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-support.py", line 213, in <module>
+    main()
+  File "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-support.py", line 93, in main
+    verify_rows(closure[key], key, count)
+  File "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-support.py", line 54, in verify_rows
+    add(row)
+  File "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-support.py", line 39, in add
+    row = stable_pin(expected['path'])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-support.py", line 33, in stable_pin
+    assert identity(before) == identity(os.fstat(f.fileno()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

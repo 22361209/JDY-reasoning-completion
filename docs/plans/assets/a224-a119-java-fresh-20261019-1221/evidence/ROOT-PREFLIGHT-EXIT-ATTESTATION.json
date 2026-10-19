@@ -1,0 +1,13 @@
+{
+  "execSessionId": 27999,
+  "actualOuterExitCode": 0,
+  "closed": true,
+  "readOnly": true,
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/READONLY-PREFLIGHT.json",
+    "sha256": "408cd59efa510bf8c7ea8189c4a53d07ee8044ff81d8a497bbb1ed8eaae8b215",
+    "bytes": 5331
+  },
+  "privateContentsRead": false,
+  "businessExecuted": false
+}

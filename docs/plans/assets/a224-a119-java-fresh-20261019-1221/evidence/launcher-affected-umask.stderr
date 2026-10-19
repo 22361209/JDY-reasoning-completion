@@ -1,0 +1,10 @@
+test_02_actual_main_orders_closed_probe_maven_projection_proof_cleanup (__main__.FreshLauncherContracts.test_02_actual_main_orders_closed_probe_maven_projection_proof_cleanup) ... ok
+test_03_probe_failure_unknown_timeout_or_open_group_never_starts_maven (__main__.FreshLauncherContracts.test_03_probe_failure_unknown_timeout_or_open_group_never_starts_maven) ... ok
+test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) ... ok
+test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) ... ok
+test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.777s
+
+OK

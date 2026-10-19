@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "OFFLINE_READY_FOR_INDEPENDENT_REVIEW",
+  "createdAt": "2026-10-19T05:21:07.356771+00:00",
+  "files": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "sha256": "a5c1a2575fc45c7518dacaf077a62c37ccd80eb4b11029eb78447eda8189bf07",
+      "bytes": 21622
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+      "sha256": "6b8d3e4ca46adc1116f7d4f89cf67a5d8ccc8a6ac1a616b3c6b07602111239cb",
+      "bytes": 15930
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.source.a119-maven-failure-projector.py",
+      "sha256": "a5c1a2575fc45c7518dacaf077a62c37ccd80eb4b11029eb78447eda8189bf07",
+      "bytes": 21622
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.source.test_a119_maven_failure_projector.py",
+      "sha256": "6b8d3e4ca46adc1116f7d4f89cf67a5d8ccc8a6ac1a616b3c6b07602111239cb",
+      "bytes": 15930
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.stderr.txt",
+      "sha256": "39f3bbe227b215021567db5752e44e6cb8f11533bd609476879cd54f7df8e833",
+      "bytes": 1100
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.result.json",
+      "sha256": "f182e50e58ff134ab48a5e571fb97ae510305e311087eba194cf62f15e60698c",
+      "bytes": 1413
+    }
+  ],
+  "validation": {
+    "distinctContractGroups": 6,
+    "firstGatePassed": 6,
+    "firstGateFailed": 0,
+    "affectedRechecks": 0,
+    "actualRuns": 0,
+    "actualPrivateReads": 0,
+    "privateDirectoriesListed": 0,
+    "actualResourceOperations": 0,
+    "originalTestsRun": 0,
+    "frozenSourceFilesModified": 0,
+    "syntax": "Python imports and exercises actual new projector through fixed CPython 3.11.15 -I -B -S",
+    "pythonSha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30"
+  },
+  "contractGroups": [
+    "Exact public approval and pins precede any private read; private exit closure precedes logs/reports",
+    "Actual FixedIO through complete memory OS: UID/mode/nlink/size/freshness/symlinks/fd and parent identity/directory count, with fd closure",
+    "Exact original eight class and 34 method identities; pass/fail/error/skipped and missing-report counts",
+    "DTD/entity/malformed/duplicate/unexpected method/class/result count rejection without partial projection",
+    "Fixed build markers, allowlisted exception and SQLSTATE categories, bounded numeric migration identifiers, no first-cause claim",
+    "Private file/report-inventory/public-source second-cut drift and arbitrary exception sanitization"
+  ],
+  "lineage": {
+    "searchedPublicPackages": [
+      "tools/a224-real-a119-java106",
+      "tools/a224-a119-host-transport"
+    ],
+    "existingFailureProjectorFound": false,
+    "basis": "Original strict PASS validators remain untouched. Reuses exact expected eight-class declaration, same nine stat identity fields, pinned original methods, and DTD/entity rejection. Adds fd-relative NOFOLLOW component walking and finite failure-only classification. This is not a replacement business validator.",
+    "manifestSha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+    "publicProjectionSha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+    "surefireValidatorSha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c"
+  },
+  "inputBounds": {
+    "publicFiles": "Exact eight PUBLIC entries plus projector source and separate fixed approval; max 256 KiB each",
+    "privateFiles": "Only fixed run exit.json, two Maven logs, eight expected XML paths; no private root listing",
+    "exitMaximumBytes": 16384,
+    "eachLogMaximumBytes": 8388608,
+    "eachReportMaximumBytes": 8388608,
+    "maximumReportDirectoryEntries": 32,
+    "maximumReports": 8,
+    "privateReadPasses": 2,
+    "readOnly": true,
+    "privateRegularFiles": "uid current, mode 0600, nlink 1, bounded size, same fd/path identity including mtime and ctime",
+    "privateDirectories": "uid current, mode 0700; every path component opened with O_DIRECTORY|O_NOFOLLOW; no symlink ancestors",
+    "reportFreshness": "mtime >= exact typed startedNs in fixed private exit.json",
+    "privateContentPrinted": false
+  },
+  "outputConstraints": {
+    "classification": [
+      "JUNIT_FAILURE",
+      "BUILD_FAILURE",
+      "NO_REPORTS",
+      "INCOMPLETE_OR_OTHER_MAVEN_FAILURE"
+    ],
+    "unknownInputStrings": "GENERIC_UNKNOWN only; no arbitrary input-derived strings",
+    "notReported": "EXECUTION_UNESTABLISHED; does not mean proven never executed",
+    "firstCauseProven": false,
+    "exceptionCategories": "Exact 13 constants in EXCEPTIONS; all others collapse to GENERIC_UNKNOWN",
+    "sqlStates": "Exact 11 constants in SQLSTATES; all others collapse to GENERIC_UNKNOWN",
+    "migrationVersions": "Only explicit Migration V<number>__... failed marker, finite integer range 1..9999; returns V<number>, never filename or message; marker is not root-cause proof",
+    "acceptanceClaim": false,
+    "automaticRerun": false
+  },
+  "actualAdmission": {
+    "approved": false,
+    "reviewerMustSign": true,
+    "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-PROJECTION-APPROVAL.json",
+    "requiredExactKeys": [
+      "status",
+      "runId",
+      "projectorSha256",
+      "publicPins",
+      "actualProjectionApproved",
+      "maximumActualRuns"
+    ],
+    "publicPins": "Exact key -> SHA256 map from frozen projector PUBLIC constant, all eight entries; closure and postflight predicates checked again",
+    "requiredInvoker": "Root independent runner only, after additive contract and independent review. Runner must create fixed public E O_EXCL attempt claim before calling CLI, close its process/output descriptors, and write a finite closure receipt. Direct or repeated CLI invocation is prohibited.",
+    "oneUseClaimImplementedByProjector": false,
+    "oneUseClaimResponsibility": "Root runner; --approved-once names intent and does not enforce a persistent one-use claim. Projector never writes private or public files.",
+    "privateExitRequired": "Exact 10 keys; integer exitCode=1, signal null, typed ordered timestamps, childWaitCompleted/processGroupEmpty/outputDescriptorsClosed/originalBatchInvoked true, all34Executed false, cancelledOrTimedOut false"
+  },
+  "limitations": [
+    "Diagnostic categories and marker presence do not establish first causal exception or migration failure chronology.",
+    "Missing/partial reports establish no positive execution claim for unreported methods.",
+    "Offline tests prove implementation behavior using synthetic in-memory private inputs only; no actual failure classification has been observed.",
+    "No execution retry, resource cleanup, credential access, DB query, Docker command, or frozen tool modification occurred."
+  ],
+  "stoppedWriting": true
+}

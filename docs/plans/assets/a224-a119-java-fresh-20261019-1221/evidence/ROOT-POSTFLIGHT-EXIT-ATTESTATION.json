@@ -1,0 +1,17 @@
+{
+  "createdAt": "2026-10-19T05:11:04.770247+00:00",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "closed": true,
+  "outerSessionId": 84130,
+  "actualOuterExitCode": 0,
+  "readOnly": true,
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/INDEPENDENT-POSTFLIGHT.json",
+    "sha256": "4ed20dbdb316710782b428b7b4e54c734ff970170cfd47f3d6370f69b51c12c5",
+    "bytes": 7428
+  },
+  "actualBusinessReruns": 0,
+  "newResourcesAndCredentialFilesRemoved": false,
+  "oldResourcesPreserved": true,
+  "wholeOrdinalAccepted": false
+}

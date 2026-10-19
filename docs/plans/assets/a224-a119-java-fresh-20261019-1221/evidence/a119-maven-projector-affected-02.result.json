@@ -1,0 +1,32 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+    "ProjectorContracts.test_03_exact_original_34_counts_with_error_failure_skip_and_missing",
+    "ProjectorContracts.test_05_build_markers_unknown_categories_and_no_first_cause_claim"
+  ],
+  "pythonSha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+  "exitCode": 0,
+  "elapsedSeconds": 0.07379341591149569,
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+      "bytes": 22519,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.source.a119-maven-failure-projector.py"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+      "sha256": "ef63b1f2e532f9d1248526a43bd0e3d11f604163c1bfbb03043e14cc8474b3fa",
+      "bytes": 17788,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.source.test_a119_maven_failure_projector.py"
+    }
+  ],
+  "actualPrivateReads": 0,
+  "actualRuns": 0,
+  "memoryOnly": true,
+  "reason": "Root requested four fixed booleans after public PasswordResetRequestProperties contract inspection; properties ignored, no nearby raw text or cause claim."
+}

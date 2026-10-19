@@ -1,0 +1,22 @@
+{
+  "reason": "Preserve original first offline test stderr bytes, including three whitespace lines; not production code and not a business gate waiver.",
+  "exactExceptions": [
+    {
+      "path": "docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/launcher-first.stderr",
+      "sha256": "7220eaf2b915ea0ad84629e9c41eb314419da34622443c700e6c472e277a820d",
+      "lines": [
+        4,
+        13,
+        20
+      ],
+      "kind": "trailing whitespace"
+    }
+  ],
+  "sourceEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/launcher-first.stderr",
+    "sha256": "7220eaf2b915ea0ad84629e9c41eb314419da34622443c700e6c472e277a820d"
+  },
+  "businessAcceptanceChanged": false,
+  "productionChanged": false,
+  "failedSaveCommitted": false
+}

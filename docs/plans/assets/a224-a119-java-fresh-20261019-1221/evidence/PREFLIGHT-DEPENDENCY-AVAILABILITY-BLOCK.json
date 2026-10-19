@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_FRESH",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "NOT_ACCEPTED",
+  "actualRunApproved": false,
+  "stageOnly": true,
+  "finalReviewIssued": false,
+  "recordedAt": "2026-10-19T05:00:12.563790+00:00",
+  "finding": {
+    "priority": "P1",
+    "category": "PUBLIC_DEPENDENCY_AVAILABILITY",
+    "summary": "Two frozen public offline Maven JAR paths have nonzero metadata sizes but both the initial read and one affected-only stable read return empty content; exact expected hashes cannot currently be verified.",
+    "impact": "Actual launcher source-input admission must remain closed before claim and resources.",
+    "expectedPinsUnchanged": true,
+    "sourceContentOrHistoricalArchiveModified": false,
+    "causalConclusion": "Numeric dataless-related flags and zero allocated blocks are observed; the cause of unavailable bytes and earlier metadata changes is not inferred."
+  },
+  "failedArtifacts": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/com/tngtech/archunit/archunit/1.4.2/archunit-1.4.2.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/com/tngtech/archunit/archunit/1.4.2/archunit-1.4.2.jar",
+      "expectedSha256": "6d8adf69a3f109ebe1b395764feb07f919e9e0e2ab5e2ea141d2e6251ba7d17f",
+      "actualSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedBytes": 4550585,
+      "actualReadBytes": 0,
+      "states": [
+        {
+          "st_dev": 16777230,
+          "st_ino": 151033575,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 4550585,
+          "st_mtime_ns": 1776540869000000000,
+          "st_ctime_ns": 1791972188044014721,
+          "st_flags": 1073741920,
+          "st_blocks": 0
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151033575,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 4550585,
+          "st_mtime_ns": 1776540869000000000,
+          "st_ctime_ns": 1791972188044014721,
+          "st_flags": 1073741920,
+          "st_blocks": 0
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151033575,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 4550585,
+          "st_mtime_ns": 1776540869000000000,
+          "st_ctime_ns": 1791972188044014721,
+          "st_flags": 1073741920,
+          "st_blocks": 0
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151033575,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 4550585,
+          "st_mtime_ns": 1776540869000000000,
+          "st_ctime_ns": 1791972188044014721,
+          "st_flags": 1073741920,
+          "st_blocks": 0
+        }
+      ],
+      "metadataStable": true,
+      "hashAndLengthMatch": false,
+      "passed": false,
+      "elapsedSeconds": 0.023737125098705292
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar",
+      "expectedSha256": "2ad24670fd08e21d3f43d3105d5326bd5ef6b01e819c5cd103823866b954517e",
+      "actualSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedBytes": 1330712,
+      "actualReadBytes": 0,
+      "states": [
+        {
+          "st_dev": 16777230,
+          "st_ino": 151031768,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 1330712,
+          "st_mtime_ns": 1754511226000000000,
+          "st_ctime_ns": 1791972346646655695,
+          "st_flags": 1073741920,
+          "st_blocks": 0
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151031768,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 1330712,
+          "st_mtime_ns": 1754511226000000000,
+          "st_ctime_ns": 1791972346646655695,
+          "st_flags": 1073741920,
+          "st_blocks": 0
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151031768,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 1330712,
+          "st_mtime_ns": 1754511226000000000,
+          "st_ctime_ns": 1791972346646655695,
+          "st_flags": 1073741920,
+          "st_blocks": 0
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151031768,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 1330712,
+          "st_mtime_ns": 1754511226000000000,
+          "st_ctime_ns": 1791972346646655695,
+          "st_flags": 1073741920,
+          "st_blocks": 0
+        }
+      ],
+      "metadataStable": true,
+      "hashAndLengthMatch": false,
+      "passed": false,
+      "elapsedSeconds": 0.012569459155201912
+    }
+  ],
+  "verification": {
+    "closureFilesScanned": 2217,
+    "firstMetadataDrift": 634,
+    "firstHashMismatch": 2,
+    "targetedUnion": 636,
+    "targetedPassed": 634,
+    "targetedStillUnavailable": 2,
+    "unchangedInputsNotReread": 1581,
+    "affectedReadSeconds": 0.19214737485162914,
+    "firstMetadataDriftFields": [
+      "st_ctime_ns",
+      "st_mtime_ns"
+    ]
+  },
+  "actualBusinessRuns": 0,
+  "claimConsumed": false,
+  "resourceCreates": 0,
+  "privateContentReads": 0,
+  "testsRerun": 0,
+  "frozenSourceEdits": 0,
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/SOURCE-FREEZE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/SOURCE-FREEZE.json",
+      "sha256": "b3cc743dab4fbe6492156c7417dcc5229649a068b64723c2c50496df27ad7340",
+      "bytes": 7372
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/CLOSURE.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/CLOSURE.json",
+      "sha256": "501df01a93ad9ccf6647ad138d9c46f6fd61fe27c20273eb04fbfe49bc5b3744",
+      "bytes": 1131229
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-support.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-support.py",
+      "sha256": "9d7b1a6bcc59a8f5195665ce264e50339e94e3ae063c4ae59e1151319ca978a7",
+      "bytes": 14206
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-verification.stdout",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-verification.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-verification.stderr",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-review-verification.stderr",
+      "sha256": "a82c3a56b42340f23b33883cd3b7dccbaa7ee321f7546d4922e95b8d6cffbfa8",
+      "bytes": 1110
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-closure-scan.raw.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-closure-scan.raw.json",
+      "sha256": "700abd182b4423f94b130f1b670cf451dcdd6499e4cbb53293ffeddeab89736d",
+      "bytes": 255670
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-affected-read.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-affected-read.py",
+      "sha256": "810b5abdb16418406057c5b86555d2a904badba54182e3ee25c524e4880b1caa",
+      "bytes": 3068
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-affected-read.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-affected-read.json",
+      "sha256": "530a15d0860bbaade87926fc1e4c7063d050b26507664dfd6c111820ab6abc7a",
+      "bytes": 1438075
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-affected-read.stdout",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-affected-read.stdout",
+      "sha256": "7cdeb2038710057ad43f733e21744b076c402b4cecc5744d2fe129321b954493",
+      "bytes": 752
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-affected-read.stderr",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-affected-read.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-read-progress-1.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-read-progress-1.json",
+      "sha256": "2fa911aee9fa38db5a124feb8b7151b5be3acf4649c4872a3856565efaeaf13f",
+      "bytes": 628
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-read-progress-2.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-read-progress-2.json",
+      "sha256": "38093c24769f4fe06a2fb47465f6ec3e59a9c87eef1f2cdb1045afc0aa553cae",
+      "bytes": 617
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-reader-metadata.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/final-preflight-reader-metadata.json",
+      "sha256": "421a3f6581634bb073a6bbba93fdaf00ddd05935f2c0ad169189c52c0de9fb59",
+      "bytes": 1460
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-PLAN.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-PLAN.json",
+      "sha256": "2eedcc1229c2a212513e8b34d57e75d805efb7d2059085c1412cce60fffcc79e",
+      "bytes": 11729
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-APPROVAL.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-APPROVAL.json",
+      "sha256": "ffd5a015d42e957d6c0bb12c262509155e2e773a4ac94b8ad61e43e9741bcc61",
+      "bytes": 1671
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/READONLY-PREFLIGHT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/READONLY-PREFLIGHT.json",
+      "sha256": "408cd59efa510bf8c7ea8189c4a53d07ee8044ff81d8a497bbb1ed8eaae8b215",
+      "bytes": 5331
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ROOT-PREFLIGHT-EXIT-ATTESTATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ROOT-PREFLIGHT-EXIT-ATTESTATION.json",
+      "sha256": "fa2de356ecb19726f540f6b129b11274cd82524a6b002d8691a0867d3f368616",
+      "bytes": 408
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "cbbd7f68c9634bf62288fd4320bbe6a1ebf35a480b184c75952a0f8f117fe3d4",
+      "bytes": 1541
+    }
+  ],
+  "checkpointWriterCorrection": {
+    "firstAttempt": "Python parse-time unclosed dictionary syntax error",
+    "executionStarted": false,
+    "writes": 0,
+    "dataOrProductionChange": false
+  },
+  "nextStep": "Root may separately attempt normal materialization of exactly these two public dependencies without changing expected hashes, historical content, or production freeze. Final independent review remains withheld."
+}

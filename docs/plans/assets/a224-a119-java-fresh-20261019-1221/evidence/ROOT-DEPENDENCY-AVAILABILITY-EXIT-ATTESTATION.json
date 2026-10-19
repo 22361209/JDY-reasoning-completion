@@ -1,0 +1,33 @@
+{
+  "createdAt": "2026-10-19T05:04:23.628279+00:00",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "closed": true,
+  "outerSessionId": 95318,
+  "actualOuterExitCode": 0,
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DEPENDENCY-AVAILABILITY-R2-RESULT.json",
+    "sha256": "3348c50ea84ae3800ce1c95b57156766fe8461baef7a4cdc7789700dc0530d56",
+    "bytes": 4141
+  },
+  "priorCompileOnlyAttempt": {
+    "outerSessionId": 42723,
+    "closed": true,
+    "actualOuterExitCode": 0,
+    "compilerExitCode": 1,
+    "fileDownloadRequests": 0,
+    "source": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DEPENDENCY-AVAILABILITY-RESULT.json",
+      "sha256": "742db05448dc844b9dbef0204c71a45657b42bc154210d5b95b591320ebf5bbd",
+      "bytes": 2607
+    }
+  },
+  "compilerRepair": "invoke swiftc through original xcrun alias; source unchanged",
+  "normalFileDownloadRequests": 2,
+  "fileDownloadCompletionProven": false,
+  "contentHashProven": false,
+  "actualBusinessRuns": 0,
+  "sourceFreezeUnchanged": true,
+  "expectedJarHashesChanged": false,
+  "privateRawStreamsExposed": false,
+  "officialAPIReference": "https://developer.apple.com/documentation/foundation/filemanager/startdownloadingubiquitousitem(at:)"
+}

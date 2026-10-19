@@ -1,0 +1,45 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py"
+  ],
+  "pythonSha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+      "sha256": "862594aa76bd82139ed32511edc2f4f9f5894e2e7b14fcb06a5fa7eaf12e3813",
+      "bytes": 5683,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.source.run-a119-maven-diagnostic.py"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+      "sha256": "f63fd09bd3864ce0cae37d9b43ea62e994550021d926654cb942ecbbdfaa68b0",
+      "bytes": 9571,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.source.test_a119_maven_diagnostic_runner.py"
+    }
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.13350329198874533,
+  "groups": 3,
+  "scenarios": 17,
+  "actualPrivateReads": 0,
+  "actualProjectorRuns": 0,
+  "actualResourceOperations": 0,
+  "actualBusinessReruns": 0,
+  "syntheticTemporaryFilesOnly": true,
+  "outputs": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.stderr.txt",
+      "sha256": "6c6fd4f7657c833ed98749823cb0d70fc5c78f697d0d36d21613e1c630e707a5",
+      "bytes": 588
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+test_01_exact_admission_precedes_one_shot_claim_and_dispatch (__main__.RunnerContracts.test_01_exact_admission_precedes_one_shot_claim_and_dispatch) ... ok
+test_02_success_timeout_and_signals_close_bounded_exact_child (__main__.RunnerContracts.test_02_success_timeout_and_signals_close_bounded_exact_child) ... ok
+test_03_decode_or_publication_failure_keeps_independent_finite_closure (__main__.RunnerContracts.test_03_decode_or_publication_failure_keeps_independent_finite_closure) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.037s
+
+OK

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "A119_FINITE_FAILURE_DIAGNOSTIC_V1",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "scope": "Read-only finite diagnosis of the completed failed Maven invocation; no real rerun or acceptance.",
+  "actualInvocationsMaximum": 1,
+  "rootRunnerClaim": "A119-MAVEN-DIAGNOSTIC-ATTEMPT.json O_EXCL before child start",
+  "privateInputs": [
+    "fixed owned exit.json",
+    "fixed owned maven.stdout.log",
+    "fixed owned maven.stderr.log",
+    "eight exact original Surefire XML paths"
+  ],
+  "privateInputPolicy": "Fixed reviewed helper only; no raw model-visible content. NOFOLLOW, owned identity, finite byte/file bounds, closure gates, double stability verification.",
+  "publicOutputPolicy": "Fixed 8 class identities, 34 method counts, known exception/SQLSTATE categories, numeric migration versions, fixed phase-marker booleans. No error messages, stacks, properties, raw paths, credentials or database rows.",
+  "firstCauseInferred": false,
+  "newBusinessRuns": 0,
+  "databaseConnections": 0,
+  "resourceMutations": 0,
+  "cleanupAttempts": 0,
+  "reviewRequired": true,
+  "sourcePinRequired": true,
+  "outerChildWallSeconds": 60,
+  "outerDrainSeconds": 5,
+  "originalWholeAccepted": false,
+  "failurePreserved": true,
+  "priorActualReviewUnmodified": true,
+  "privateInputWrites": 0,
+  "privateDiagnosticCaptureFiles": 2,
+  "privateCaptureContentsModelVisible": false
+}

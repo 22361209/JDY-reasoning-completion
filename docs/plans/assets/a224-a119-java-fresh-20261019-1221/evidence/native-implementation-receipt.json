@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_FRESH",
+  "ordinal": 106,
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "OFFLINE_CONTRACTS_PASSED",
+  "stoppedWriting": true,
+  "actualBusinessAccepted": false,
+  "realResourceCommands": 0,
+  "privateInputsRead": 0,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/fresh_native.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/fresh_native.py",
+      "sha256": "741a14515512b1392fb9f0382fb301b1ea2878f4a1db6effa9cafa97b7c46f12",
+      "bytes": 27568
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_native.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_native.py",
+      "sha256": "1c36af6594c0be94a025b00a773804cafe470c80a8d4bda54acfa95251effe89",
+      "bytes": 23108
+    }
+  ],
+  "firstGate": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first.result.json",
+      "sha256": "b4c7c44a74acc43a99c217d3e8dd854fc9cb95d09d2bed47a1defce9ee349e2f",
+      "bytes": 1569
+    },
+    "stdout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first.stdout.log",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "stderr": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first.stderr.log",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first.stderr.log",
+      "sha256": "4b0fbd6cd35093cd31edc5af47f9f15507e6d27331f20c94dc45ee290011e185",
+      "bytes": 1050
+    },
+    "sourceCopies": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first-source-0.py",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first-source-0.py",
+        "sha256": "741a14515512b1392fb9f0382fb301b1ea2878f4a1db6effa9cafa97b7c46f12",
+        "bytes": 27568
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first-source-1.py",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-first-source-1.py",
+        "sha256": "1c36af6594c0be94a025b00a773804cafe470c80a8d4bda54acfa95251effe89",
+        "bytes": 23108
+      }
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 0.418,
+    "tests": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "firstFailure": null,
+  "affectedReruns": [],
+  "distinctTests": 8,
+  "scenarioCount": 41,
+  "groups": [
+    {
+      "name": "fresh_lifecycle_and_stopped_ports",
+      "scenarios": 1,
+      "coverage": "Real Native provision/assert_healthy/cleanup with in-memory API; durable creation intentions, exact 2 containers/2 volumes/1 bridge, running versus stopped bindings, three pinned credentials removed, original inventory intact, no secret argv/public receipts."
+    },
+    {
+      "name": "binding_claim_and_baseline_refusals",
+      "scenarios": 5,
+      "coverage": "Wrong run/port/daemon/baseline and unconsumed claim; no resource or secret creation."
+    },
+    {
+      "name": "projection_identity_and_image_refusals",
+      "scenarios": 8,
+      "coverage": "Extra/duplicate projected fields, wrong architecture, Internal=true, owner, wildcard host binding, bind mount, missing running livePorts."
+    },
+    {
+      "name": "create_unknown_durable_and_no_retry",
+      "scenarios": 3,
+      "coverage": "Timeout after synthetic create, baseline returned ID, cancellation after durable create intention; pending remains and cleanup/retry refused."
+    },
+    {
+      "name": "cleanup_flags_and_unknown_gate",
+      "scenarios": 4,
+      "coverage": "Each missing root proof flag and zero-argument mark_unknown; running resources and credentials retained."
+    },
+    {
+      "name": "last_delete_boundary_inventory_daemon_and_private",
+      "scenarios": 5,
+      "coverage": "After DELETE_INTENT owner/inventory/daemon/private/cancellation drift prevents first delete and retains credentials."
+    },
+    {
+      "name": "database_proof_and_fixed_sql",
+      "scenarios": 6,
+      "coverage": "pg_controldata system mismatch, OID type, extra key, wrong database/user, and non-allowlisted SQL rejection."
+    },
+    {
+      "name": "bounded_health_readiness_and_active_dispatch",
+      "scenarios": 9,
+      "coverage": "Six invalid health budgets, remaining-budget timeout, exact 60 readiness rounds, cancellation before dispatch."
+    }
+  ],
+  "api": {
+    "constructor": "Native(external, api)",
+    "provisionReturnKeys": [
+      "JDY_DB_URL",
+      "JDY_DB_USERNAME",
+      "JDY_DB_PASSWORD",
+      "JDY_REDIS_HOST",
+      "JDY_REDIS_PORT"
+    ],
+    "databaseProofExactStringKeys": [
+      "systemIdentifier",
+      "databaseOid",
+      "database",
+      "currentUser"
+    ],
+    "publicProvisionKeys": [
+      "runId",
+      "freshOwned",
+      "ordinaryBridge",
+      "internal",
+      "baselineCounts",
+      "resources",
+      "database",
+      "ports",
+      "nativeIdentityQueries",
+      "nativeExtensionStatements",
+      "jdbcCorrectConnections",
+      "credentialFilesCreated",
+      "privateContentExported",
+      "unknown"
+    ],
+    "assertHealthy": "assert_healthy(seconds=60), strict finite 0 < seconds <= 60; invalid values retain unknown",
+    "markUnknown": "mark_unknown(code=EXTERNAL_PROOF_UNKNOWN), zero-argument supported, finite enums only, sticky no reset",
+    "cleanupFlags": [
+      "cleanup_authorized",
+      "probe_closed",
+      "maven_closed"
+    ],
+    "cleanupFlagOwner": "Only root sets all true after durable strict validation and JVM/Maven closure proof.",
+    "cleanupReceipt": {
+      "exactOwnerVerified": true,
+      "resourcesRemaining": 0,
+      "privateCredentialsRemoved": true,
+      "preexistingResourcesPreserved": true,
+      "portsClosed": true
+    }
+  },
+  "fixedScope": {
+    "owned": "/private/tmp/a119-fresh.1e70b110ef0647d08584a0a24a46facd",
+    "ports": {
+      "pg": 54273,
+      "redis": 63273
+    },
+    "baseline": {
+      "container": 18,
+      "volume": 21,
+      "network": 11
+    },
+    "regularBridge": true,
+    "internal": false,
+    "newResources": {
+      "container": 2,
+      "volume": 2,
+      "network": 1
+    },
+    "oldResourceReuse": false,
+    "credentialFiles": [
+      "private.env",
+      "postgres.private.env",
+      "database.password"
+    ],
+    "passwordShape": "43 ASCII base64url characters plus one LF in database.password; in-memory value has no LF",
+    "dockerInspect": "Explicit fixed per-kind projection; no whole-object inspect, Env, Cmd, labels map or configuration export.",
+    "sql": "Fixed identity SELECT and CREATE EXTENSION IF NOT EXISTS pgcrypto only; database identity also compared to pg_controldata internally.",
+    "role": "Fresh instance POSTGRES_USER=isolatedrole has bootstrap superuser privileges as approved; no old role mutation or added GRANT.",
+    "noCleanupJsonCollision": true
+  },
+  "bounds": {
+    "provisionSeconds": 180,
+    "cleanupSeconds": 180,
+    "healthDefaultSeconds": 60,
+    "commandSecondsMaximum": 20,
+    "readinessRoundsMaximum": 60,
+    "readinessSecondsMaximum": 90
+  },
+  "publicDonorPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+      "sha256": "05b96079a7e76f6b752889adb87de71edc4a82dfd40b6c1c88436a9b0026906d",
+      "bytes": 33531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "sha256": "c328b0905986405d41fe5c9cbc100745fdf520666f734f0923c97de66708c8c4",
+      "bytes": 29303
+    }
+  ],
+  "limitations": [
+    "Synthetic contracts do not prove Docker or host JDBC connectivity or original 34 methods.",
+    "Created/stopped network projection accepts empty or exact new NetworkID; network name is fixed and running requires exact full ID and live loopback ports. A real unexpected Docker representation retains without automatic relaxation.",
+    "Native readiness identity SQL is separate from the independent bounded correct JDBC connection and wrong-password 28P01 proof."
+  ]
+}

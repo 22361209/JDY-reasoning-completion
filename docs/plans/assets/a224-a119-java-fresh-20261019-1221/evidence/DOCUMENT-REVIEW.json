@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_FRESH_DOCUMENT_REVIEW",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T05:35:04.684623+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "reviewCompleted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findingCountScope": "Documentation accuracy, public evidence linkage and archive boundary only. Original Java business acceptance is not accepted.",
+  "businessOpenP1": 1,
+  "businessOpenP2": 0,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "a224Closed": false,
+  "verifiedFacts": {
+    "a224Accepted": 6,
+    "a224Total": 14,
+    "pending": 8,
+    "cumulativeRealAttempts": 23,
+    "ordinal106Attempts": 3,
+    "ordinal106MavenInvocations": 2,
+    "currentMavenInvocations": 1,
+    "newDistinctPreflightContracts": 20,
+    "preflightBreakdown": {
+      "native": 8,
+      "jdbc": 6,
+      "launcher": 6
+    },
+    "diagnosticDistinctContracts": 6,
+    "diagnosticRunnerDistinctContracts": 3,
+    "actualDiagnosticInvocations": 1,
+    "reports": 8,
+    "originalMethodIdentities": 34,
+    "counts": {
+      "passed": 0,
+      "failed": 0,
+      "errors": 34,
+      "skipped": 0,
+      "notReported": 0
+    },
+    "methodBodiesEnteredProven": false,
+    "firstRootCauseEstablished": false,
+    "failureMarkersProveCause": false,
+    "oldResources": {
+      "containers": 18,
+      "volumes": 21,
+      "networks": 11
+    },
+    "newResources": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1
+    },
+    "totalResources": {
+      "containers": 20,
+      "volumes": 23,
+      "networks": 12
+    },
+    "cleanupAttempted": false,
+    "predeleteProofProduced": false,
+    "originalSourceFilesProtected": 6343,
+    "frozenProductionFiles": 19
+  },
+  "evidenceInterpretation": [
+    "Eight reports contain error results for all 34 original method identities. This does not prove each method body or business assertion was entered.",
+    "failed=0 is the XML failure-category count; errors=34 means original acceptance remains failed.",
+    "Host JDBC and Redis transport proof is limited to connectivity, authentication, identity and helper closure.",
+    "Finite diagnostic acceptance does not overwrite the earlier immutable NOT_ACCEPTED actual review; business P1 stays open.",
+    "Current docs09 historical sections are explicitly preceded by the new failure checkpoint; docs12 is idle and does not activate a new package."
+  ],
+  "closedFindings": [
+    {
+      "id": "DOCUMENT-P2-01",
+      "severity": "P2",
+      "status": "CLOSED",
+      "summary": "latestCurrentDiagnostic still pointed to the older A105 diagnostic after the new A119 diagnostic.",
+      "resolution": "Root preserved old pointer in priorCurrentDiagnostics and updated latestCurrentDiagnostic to the independently reviewed A119 diagnostic. O/D/A bytes match.",
+      "affectedSha256": "e52dba346aa35901193c00e19529065b3c54b5f52d616781c353c561d4fee490",
+      "correctionReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DOCUMENT-REVIEW-CORRECTION-01.json",
+      "affectedRecheckOnly": true
+    }
+  ],
+  "archiveReview": {
+    "metadataOnlyWalk": true,
+    "initialScannedFiles": 132,
+    "initialScannedDirectories": 3,
+    "forbiddenPathsFound": [],
+    "symlinksFound": [],
+    "excludedNames": [
+      ".private*",
+      "cache",
+      ".cache",
+      "__pycache__",
+      "node_modules",
+      "*.pyc",
+      "*.bundle",
+      "*.patch",
+      "DELIVERY-RECEIPT.json"
+    ],
+    "sixRootDocumentCopiesMatchAcrossODA": true,
+    "fourKeyEvidenceCopiesMatchAcrossOA": true,
+    "correctionCopiesMatchAcrossOA": true,
+    "privateInputPinsFollowed": false,
+    "note": "Archive enumeration inspected paths and lstat metadata only. Contents were read only for the fixed allowed public documents; referenced private paths were never opened."
+  },
+  "governance": {
+    "existingReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DOCS-GOVERNANCE-RESULT.json",
+    "existingExitCode": 0,
+    "existingRuns": 1,
+    "reportCount": 338,
+    "taskState": "idle",
+    "reviewerGateReruns": 0,
+    "existingReportFileListSha256": "34ccc7b35914d363c75b8601ab456ad0655faf048f4fb4d3bfab869c7f61a6df",
+    "correctionChangedFrontmatterOrReportInventory": false
+  },
+  "reviewBoundary": {
+    "privateContentsRead": 0,
+    "privateInputPinsFollowed": false,
+    "runtimeExecutions": 0,
+    "testRuns": 0,
+    "docsGateRuns": 0,
+    "databaseCalls": 0,
+    "resourceOperations": 0,
+    "businessReruns": 0,
+    "newExecutionApproved": false,
+    "newCleanupApproved": false,
+    "productionEdits": 0,
+    "historicalReportEdits": 0,
+    "onlyWrittenFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DOCUMENT-REVIEW.json"
+  },
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/CURRENT-14-STATUS.json",
+      "sha256": "e52dba346aa35901193c00e19529065b3c54b5f52d616781c353c561d4fee490",
+      "bytes": 34662
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/CURRENT-14-STATUS.json",
+      "sha256": "e52dba346aa35901193c00e19529065b3c54b5f52d616781c353c561d4fee490",
+      "bytes": 34662
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/CURRENT-14-STATUS.json",
+      "sha256": "e52dba346aa35901193c00e19529065b3c54b5f52d616781c353c561d4fee490",
+      "bytes": 34662
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DOCUMENT-REVIEW-CORRECTION-01.json",
+      "sha256": "f39cf10a7edbe0bc02ebdf7d26beec6b6ebcdf612f97eae174b8cd3a98175e8e",
+      "bytes": 1023
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/DOCUMENT-REVIEW-CORRECTION-01.json",
+      "sha256": "f39cf10a7edbe0bc02ebdf7d26beec6b6ebcdf612f97eae174b8cd3a98175e8e",
+      "bytes": 1023
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/A119-JAVA-ROOT-FAILURE.json",
+      "sha256": "05d600e60ee035616d2a7e6aa455ce55fd5dd5031662a076312f820e4ba7599e",
+      "bytes": 6766
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/RESULT.md",
+      "sha256": "54cf22b2ce0a5c7397b9662eb9556c8eb10d9da4b8556702adfd4a407193541d",
+      "bytes": 3205
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/TASK.json",
+      "sha256": "946d0a135c72915dcc5e87e7de2e9c9bd708965b65ecf0b49158ae456f10cdd8",
+      "bytes": 2900
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/TASK.md",
+      "sha256": "1467e60da15060ebad7a8128401d83f13aead54de46cbe37ce8db727f3cc0ff6",
+      "bytes": 3027
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/SOURCE-FREEZE.json",
+      "sha256": "b3cc743dab4fbe6492156c7417dcc5229649a068b64723c2c50496df27ad7340",
+      "bytes": 7372
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/A119-JAVA-ROOT-FAILURE.json",
+      "sha256": "05d600e60ee035616d2a7e6aa455ce55fd5dd5031662a076312f820e4ba7599e",
+      "bytes": 6766
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/RESULT.md",
+      "sha256": "54cf22b2ce0a5c7397b9662eb9556c8eb10d9da4b8556702adfd4a407193541d",
+      "bytes": 3205
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/TASK.json",
+      "sha256": "946d0a135c72915dcc5e87e7de2e9c9bd708965b65ecf0b49158ae456f10cdd8",
+      "bytes": 2900
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/TASK.md",
+      "sha256": "1467e60da15060ebad7a8128401d83f13aead54de46cbe37ce8db727f3cc0ff6",
+      "bytes": 3027
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-java-fresh-20261019/SOURCE-FREEZE.json",
+      "sha256": "b3cc743dab4fbe6492156c7417dcc5229649a068b64723c2c50496df27ad7340",
+      "bytes": 7372
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/A119-JAVA-ROOT-FAILURE.json",
+      "sha256": "05d600e60ee035616d2a7e6aa455ce55fd5dd5031662a076312f820e4ba7599e",
+      "bytes": 6766
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/RESULT.md",
+      "sha256": "54cf22b2ce0a5c7397b9662eb9556c8eb10d9da4b8556702adfd4a407193541d",
+      "bytes": 3205
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/TASK.json",
+      "sha256": "946d0a135c72915dcc5e87e7de2e9c9bd708965b65ecf0b49158ae456f10cdd8",
+      "bytes": 2900
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/TASK.md",
+      "sha256": "1467e60da15060ebad7a8128401d83f13aead54de46cbe37ce8db727f3cc0ff6",
+      "bytes": 3027
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/SOURCE-FREEZE.json",
+      "sha256": "b3cc743dab4fbe6492156c7417dcc5229649a068b64723c2c50496df27ad7340",
+      "bytes": 7372
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ACTUAL-REVIEW.json",
+      "sha256": "0f4e7647422a8ba1990daf610592758ecdd006b65bf77b037a1af714e2214389",
+      "bytes": 22842
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-FAILURE-PROJECTION.json",
+      "sha256": "e985412cb2fea63ff509c1de18ba6afa1dad7c34b25d2680a84356dc7aa8752a",
+      "bytes": 3589
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-DIAGNOSTIC-RESULT-REVIEW.json",
+      "sha256": "bd6904731fc229276e0a9878d4151372b3a660ea684b5479b69c41ce40f82342",
+      "bytes": 25382
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DOCS-GOVERNANCE-RESULT.json",
+      "sha256": "ced963d1b72ca8a220a0f96f2fe8cc9975279b980d280716a226f56f5ac53038",
+      "bytes": 549
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/ACTUAL-REVIEW.json",
+      "sha256": "0f4e7647422a8ba1990daf610592758ecdd006b65bf77b037a1af714e2214389",
+      "bytes": 22842
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-FAILURE-PROJECTION.json",
+      "sha256": "e985412cb2fea63ff509c1de18ba6afa1dad7c34b25d2680a84356dc7aa8752a",
+      "bytes": 3589
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-DIAGNOSTIC-RESULT-REVIEW.json",
+      "sha256": "bd6904731fc229276e0a9878d4151372b3a660ea684b5479b69c41ce40f82342",
+      "bytes": 25382
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/DOCS-GOVERNANCE-RESULT.json",
+      "sha256": "ced963d1b72ca8a220a0f96f2fe8cc9975279b980d280716a226f56f5ac53038",
+      "bytes": 549
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "62005aab59b111e3b112d04b23443e80df8bae2bb850e840e869e64b9c57cffb",
+      "bytes": 143400
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "f709937d2c21c744dca94def4c6d304c1f051c202510971676d522bae5028796",
+      "bytes": 3267
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/README.md",
+      "sha256": "bd58a120406fb3b125dbddcebf6477a77dd7cbbd806b3e78ff13bb73061412c9",
+      "bytes": 40512
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/验收报告-A224-A119Java新隔离验收失败检查点-20261019.md",
+      "sha256": "5f5ef80c5039c6a8f3639cbe007e6808fb8317699053fdc1e92330e9fe41304e",
+      "bytes": 3583
+    }
+  ],
+  "inputPinCount": 32,
+  "stoppedWriting": true
+}

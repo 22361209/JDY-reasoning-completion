@@ -1,0 +1,175 @@
+{
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "freshOwned": true,
+  "ordinaryBridge": true,
+  "internal": false,
+  "baselineCounts": {
+    "container": 18,
+    "volume": 21,
+    "network": 11
+  },
+  "resources": [
+    {
+      "kind": "network",
+      "role": "network",
+      "stage": "allocated",
+      "identity": {
+        "id": "8d026bba568ecc38c1a5a979335aebbb88c2c672137220f0fad6b41232d7ec4d",
+        "name": "a119-1e70b110ef0647d08584a0a24a46facd-net",
+        "created": "2026-10-19T05:08:04.073205042Z",
+        "owner": "1e70b110ef0647d08584a0a24a46facd",
+        "driver": "bridge",
+        "scope": "local",
+        "internal": false,
+        "members": [
+          {
+            "id": "b1e21c401f8b0cf37afd7cc9b8d49e9db676dd8b1f8d86b19d09671958e8a38d",
+            "name": "a119-1e70b110ef0647d08584a0a24a46facd-pg"
+          },
+          {
+            "id": "bac6a8f9415089649a7e193c5b5215efa6f0a3dbbff4bbe6acfd4ee852160359",
+            "name": "a119-1e70b110ef0647d08584a0a24a46facd-redis"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "volume",
+      "role": "pg",
+      "stage": "allocated",
+      "identity": {
+        "id": "a119-1e70b110ef0647d08584a0a24a46facd-pg",
+        "name": "a119-1e70b110ef0647d08584a0a24a46facd-pg",
+        "created": "2026-10-19T05:08:04Z",
+        "owner": "1e70b110ef0647d08584a0a24a46facd",
+        "driver": "local",
+        "scope": "local"
+      }
+    },
+    {
+      "kind": "volume",
+      "role": "redis",
+      "stage": "allocated",
+      "identity": {
+        "id": "a119-1e70b110ef0647d08584a0a24a46facd-redis",
+        "name": "a119-1e70b110ef0647d08584a0a24a46facd-redis",
+        "created": "2026-10-19T05:08:05Z",
+        "owner": "1e70b110ef0647d08584a0a24a46facd",
+        "driver": "local",
+        "scope": "local"
+      }
+    },
+    {
+      "kind": "container",
+      "role": "pg",
+      "stage": "running",
+      "identity": {
+        "id": "b1e21c401f8b0cf37afd7cc9b8d49e9db676dd8b1f8d86b19d09671958e8a38d",
+        "name": "/a119-1e70b110ef0647d08584a0a24a46facd-pg",
+        "created": "2026-10-19T05:08:07.074357211Z",
+        "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+        "owner": "1e70b110ef0647d08584a0a24a46facd",
+        "networkMode": "8d026bba568ecc38c1a5a979335aebbb88c2c672137220f0fad6b41232d7ec4d",
+        "ports": {
+          "5432/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "54273"
+            }
+          ]
+        },
+        "livePorts": {
+          "5432/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "54273"
+            }
+          ]
+        },
+        "status": "running",
+        "running": true,
+        "paused": false,
+        "startedAt": "2026-10-19T05:08:08.312184461Z",
+        "finishedAt": "0001-01-01T00:00:00Z",
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "a119-1e70b110ef0647d08584a0a24a46facd-pg",
+            "target": "/var/lib/postgresql/data",
+            "rw": true
+          }
+        ],
+        "networks": [
+          {
+            "name": "a119-1e70b110ef0647d08584a0a24a46facd-net",
+            "id": "8d026bba568ecc38c1a5a979335aebbb88c2c672137220f0fad6b41232d7ec4d"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "container",
+      "role": "redis",
+      "stage": "running",
+      "identity": {
+        "id": "bac6a8f9415089649a7e193c5b5215efa6f0a3dbbff4bbe6acfd4ee852160359",
+        "name": "/a119-1e70b110ef0647d08584a0a24a46facd-redis",
+        "created": "2026-10-19T05:08:09.577406295Z",
+        "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+        "owner": "1e70b110ef0647d08584a0a24a46facd",
+        "networkMode": "8d026bba568ecc38c1a5a979335aebbb88c2c672137220f0fad6b41232d7ec4d",
+        "ports": {
+          "6379/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "63273"
+            }
+          ]
+        },
+        "livePorts": {
+          "6379/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "63273"
+            }
+          ]
+        },
+        "status": "running",
+        "running": true,
+        "paused": false,
+        "startedAt": "2026-10-19T05:08:10.878456921Z",
+        "finishedAt": "0001-01-01T00:00:00Z",
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "a119-1e70b110ef0647d08584a0a24a46facd-redis",
+            "target": "/data",
+            "rw": true
+          }
+        ],
+        "networks": [
+          {
+            "name": "a119-1e70b110ef0647d08584a0a24a46facd-net",
+            "id": "8d026bba568ecc38c1a5a979335aebbb88c2c672137220f0fad6b41232d7ec4d"
+          }
+        ]
+      }
+    }
+  ],
+  "database": {
+    "systemIdentifier": "7698241349532549158",
+    "databaseOid": "16384",
+    "database": "a119_owned",
+    "currentUser": "isolatedrole"
+  },
+  "ports": {
+    "pg": 54273,
+    "redis": 63273
+  },
+  "nativeIdentityQueries": 1,
+  "nativeExtensionStatements": 1,
+  "jdbcCorrectConnections": 0,
+  "credentialFilesCreated": 3,
+  "privateContentExported": false,
+  "unknown": false
+}

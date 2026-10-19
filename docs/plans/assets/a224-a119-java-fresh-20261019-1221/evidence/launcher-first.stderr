@@ -1,0 +1,210 @@
+test_01_exact_fresh_admission_claim_and_original_auth_exceptions (__main__.FreshLauncherContracts.test_01_exact_fresh_admission_claim_and_original_auth_exceptions) ... ok
+test_02_actual_main_orders_closed_probe_maven_projection_proof_cleanup (__main__.FreshLauncherContracts.test_02_actual_main_orders_closed_probe_maven_projection_proof_cleanup) ... FAIL
+test_03_probe_failure_unknown_timeout_or_open_group_never_starts_maven (__main__.FreshLauncherContracts.test_03_probe_failure_unknown_timeout_or_open_group_never_starts_maven) ... ok
+test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) ... 
+  test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_source_drift') ... FAIL
+  test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_private_drift') ... FAIL
+  test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_probe_source') ... FAIL
+  test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_probe_class') ... FAIL
+  test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_probe_driver') ... FAIL
+  test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_probe_java') ... FAIL
+  test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_native_drift') ... FAIL
+  test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_cancel') ... FAIL
+test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) ... 
+  test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_nonzero') ... FAIL
+  test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_timeout') ... FAIL
+  test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_signal') ... FAIL
+  test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_open_group') ... FAIL
+  test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_open_output') ... FAIL
+  test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='projection_failure') ... FAIL
+test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) ... 
+  test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='predelete_file_fsync') ... FAIL
+  test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='predelete_dir_fsync') ... FAIL
+  test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='predelete_cancel') ... FAIL
+  test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='cleanup_failure') ... FAIL
+  test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='result_fsync') ... FAIL
+
+======================================================================
+FAIL: test_02_actual_main_orders_closed_probe_maven_projection_proof_cleanup (__main__.FreshLauncherContracts.test_02_actual_main_orders_closed_probe_maven_projection_proof_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 298, in test_02_actual_main_orders_closed_probe_maven_projection_proof_cleanup
+    h=Harness(self).run();self.assertEqual(h.exit_code,0);self.assertEqual(len(h.popen_calls),1)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_source_drift')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 339, in test_04_last_dispatch_rechecks_live_control_source_private_and_native
+    self.assertIn('probe-return',h.events);self.assertEqual(h.popen_calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'probe-return' not found in ['write:claim.json', 'write:settings.xml', 'write:a119-runtime.properties', 'write:failure-1792384274110921000-69914.json']
+
+======================================================================
+FAIL: test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_private_drift')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 339, in test_04_last_dispatch_rechecks_live_control_source_private_and_native
+    self.assertIn('probe-return',h.events);self.assertEqual(h.popen_calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'probe-return' not found in ['write:claim.json', 'write:settings.xml', 'write:a119-runtime.properties', 'write:failure-1792384274123467000-69914.json']
+
+======================================================================
+FAIL: test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_probe_source')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 339, in test_04_last_dispatch_rechecks_live_control_source_private_and_native
+    self.assertIn('probe-return',h.events);self.assertEqual(h.popen_calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'probe-return' not found in ['write:claim.json', 'write:settings.xml', 'write:a119-runtime.properties', 'write:failure-1792384274135111000-69914.json']
+
+======================================================================
+FAIL: test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_probe_class')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 339, in test_04_last_dispatch_rechecks_live_control_source_private_and_native
+    self.assertIn('probe-return',h.events);self.assertEqual(h.popen_calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'probe-return' not found in ['write:claim.json', 'write:settings.xml', 'write:a119-runtime.properties', 'write:failure-1792384274146609000-69914.json']
+
+======================================================================
+FAIL: test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_probe_driver')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 339, in test_04_last_dispatch_rechecks_live_control_source_private_and_native
+    self.assertIn('probe-return',h.events);self.assertEqual(h.popen_calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'probe-return' not found in ['write:claim.json', 'write:settings.xml', 'write:a119-runtime.properties', 'write:failure-1792384274158182000-69914.json']
+
+======================================================================
+FAIL: test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_probe_java')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 339, in test_04_last_dispatch_rechecks_live_control_source_private_and_native
+    self.assertIn('probe-return',h.events);self.assertEqual(h.popen_calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'probe-return' not found in ['write:claim.json', 'write:settings.xml', 'write:a119-runtime.properties', 'write:failure-1792384274173618000-69914.json']
+
+======================================================================
+FAIL: test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_native_drift')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 339, in test_04_last_dispatch_rechecks_live_control_source_private_and_native
+    self.assertIn('probe-return',h.events);self.assertEqual(h.popen_calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'probe-return' not found in ['write:claim.json', 'write:settings.xml', 'write:a119-runtime.properties', 'write:failure-1792384274185944000-69914.json']
+
+======================================================================
+FAIL: test_04_last_dispatch_rechecks_live_control_source_private_and_native (__main__.FreshLauncherContracts.test_04_last_dispatch_rechecks_live_control_source_private_and_native) (scenario='final_cancel')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 339, in test_04_last_dispatch_rechecks_live_control_source_private_and_native
+    self.assertIn('probe-return',h.events);self.assertEqual(h.popen_calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'probe-return' not found in ['write:claim.json', 'write:settings.xml', 'write:a119-runtime.properties', 'write:failure-1792384274197593000-69914.json']
+
+======================================================================
+FAIL: test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_nonzero')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 346, in test_05_maven_or_projection_failure_retains_after_independent_drain
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_timeout')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 346, in test_05_maven_or_projection_failure_retains_after_independent_drain
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_signal')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 346, in test_05_maven_or_projection_failure_retains_after_independent_drain
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_open_group')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 346, in test_05_maven_or_projection_failure_retains_after_independent_drain
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='maven_open_output')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 346, in test_05_maven_or_projection_failure_retains_after_independent_drain
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_05_maven_or_projection_failure_retains_after_independent_drain (__main__.FreshLauncherContracts.test_05_maven_or_projection_failure_retains_after_independent_drain) (scenario='projection_failure')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 346, in test_05_maven_or_projection_failure_retains_after_independent_drain
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='predelete_file_fsync')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 357, in test_06_durable_predelete_and_final_publication_failures_never_forge_pass
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='predelete_dir_fsync')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 357, in test_06_durable_predelete_and_final_publication_failures_never_forge_pass
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='predelete_cancel')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 357, in test_06_durable_predelete_and_final_publication_failures_never_forge_pass
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='cleanup_failure')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 357, in test_06_durable_predelete_and_final_publication_failures_never_forge_pass
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_06_durable_predelete_and_final_publication_failures_never_forge_pass (__main__.FreshLauncherContracts.test_06_durable_predelete_and_final_publication_failures_never_forge_pass) (scenario='result_fsync')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_fresh_launcher.py", line 357, in test_06_durable_predelete_and_final_publication_failures_never_forge_pass
+    h=Harness(self,scenario).run().failure();self.assertEqual(len(h.popen_calls),1)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.722s
+
+FAILED (failures=20)

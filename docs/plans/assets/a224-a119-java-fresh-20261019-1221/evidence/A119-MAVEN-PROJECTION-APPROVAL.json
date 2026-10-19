@@ -1,0 +1,17 @@
+{
+  "status": "APPROVED",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "projectorSha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+  "publicPins": {
+    "manifest": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+    "originalProjection": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+    "originalValidator": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c",
+    "failure": "36f55451cbd0bde3a2ca9ec272abb7be3609dff69d6e79aca75948448a2deb20",
+    "outer": "38b3ef50a1591635c98791dca8742e110f660501d7897aa6140e77f7c6b924c0",
+    "outerAttestation": "59928d67edd0bafa733f82ead5418b370d120da30008ce97bea9fb1d0bddaf10",
+    "postflight": "4ed20dbdb316710782b428b7b4e54c734ff970170cfd47f3d6370f69b51c12c5",
+    "postflightAttestation": "2ee26e6d66e6a0e8fcaf22b30b50fd3228e74b97c9fc52d4fa17da739affc834"
+  },
+  "actualProjectionApproved": true,
+  "maximumActualRuns": 1
+}

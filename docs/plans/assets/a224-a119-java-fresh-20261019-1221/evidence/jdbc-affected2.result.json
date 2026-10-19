@@ -1,0 +1,46 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_jdbc_proof.py",
+    "JdbcContracts.test_06_independent_cleanup_identity_failure_term_kill_and_group"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.06633858289569616,
+  "reason": "Parent review requested cancellation-deferred exact-child drain; affected cleanup contract adds repeated signals, changed identity, handler restoration, and refusal after deferred cancellation",
+  "sources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/jdbc_proof.py",
+      "sha256": "56b17f73d3c98a7633b49249b9c3337abd0e60d2b6169f9bcb648d9d5aab1728",
+      "bytes": 17924
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/tests/test_jdbc_proof.py",
+      "sha256": "4f277db79d80b6a4266c04691a888ab75fd15ed40aa0b1b410620026ca2197bc",
+      "bytes": 20708
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/jdbc/MANIFEST.json",
+      "sha256": "5d74ce6e129e9907602bb3ca9f25ce3462967001302020bf694d70a17aecf861",
+      "bytes": 3347
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected2.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-affected2.stderr.txt",
+      "sha256": "d507bcc9720d96dbdcda432b5125c03ebf2bc8065ca79b0a9383de0e9dd7034d",
+      "bytes": 259
+    }
+  ],
+  "actualDatabaseConnections": 0,
+  "actualRedisSockets": 0,
+  "actualProbeJvms": 0,
+  "actualPrivateFilesRead": 0
+}

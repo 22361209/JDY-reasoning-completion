@@ -1,0 +1,29 @@
+{
+  "saveFailedBeforeCommit": true,
+  "exitCode": 2,
+  "checks": [
+    {
+      "path": "docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/launcher-first.stderr",
+      "line": 4,
+      "kind": "trailing whitespace",
+      "sha256": "7220eaf2b915ea0ad84629e9c41eb314419da34622443c700e6c472e277a820d",
+      "bytes": 21811
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/launcher-first.stderr",
+      "line": 13,
+      "kind": "trailing whitespace",
+      "sha256": "7220eaf2b915ea0ad84629e9c41eb314419da34622443c700e6c472e277a820d",
+      "bytes": 21811
+    },
+    {
+      "path": "docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/launcher-first.stderr",
+      "line": 20,
+      "kind": "trailing whitespace",
+      "sha256": "7220eaf2b915ea0ad84629e9c41eb314419da34622443c700e6c472e277a820d",
+      "bytes": 21811
+    }
+  ],
+  "privateRawOutputExposed": false,
+  "head": "c220a3d78e18a26775e63f7d0117418e6df52cbb"
+}

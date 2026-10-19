@@ -1,0 +1,57 @@
+{
+  "pid": 71107,
+  "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/apache/logging/log4j/log4j-to-slf4j/2.24.3/log4j-to-slf4j-2.24.3.pom",
+  "before": {
+    "st_dev": 16777230,
+    "st_ino": 151033198,
+    "st_mode": 33188,
+    "st_uid": 501,
+    "st_nlink": 1,
+    "st_size": 5033,
+    "st_mtime_ns": 1733827912000000000,
+    "st_ctime_ns": 1792385368966627884,
+    "st_blocks": 16,
+    "st_flags": 64
+  },
+  "metadataFd": {
+    "st_dev": 16777230,
+    "st_ino": 151033198,
+    "st_mode": 33188,
+    "st_uid": 501,
+    "st_nlink": 1,
+    "st_size": 5033,
+    "st_mtime_ns": 1733827912000000000,
+    "st_ctime_ns": 1792385368966627884,
+    "st_blocks": 16,
+    "st_flags": 64
+  },
+  "after": {
+    "st_dev": 16777230,
+    "st_ino": 151033198,
+    "st_mode": 33188,
+    "st_uid": 501,
+    "st_nlink": 1,
+    "st_size": 5033,
+    "st_mtime_ns": 1733827912000000000,
+    "st_ctime_ns": 1792385368966627884,
+    "st_blocks": 16,
+    "st_flags": 64
+  },
+  "metadataOnlyOpenFlags": 33028,
+  "contentBytesRead": 0,
+  "pythonKnownFlagConstants": {
+    "SF_APPEND": 262144,
+    "SF_ARCHIVED": 65536,
+    "SF_IMMUTABLE": 131072,
+    "SF_NOUNLINK": 1048576,
+    "SF_SNAPSHOT": 2097152,
+    "UF_APPEND": 4,
+    "UF_COMPRESSED": 32,
+    "UF_HIDDEN": 32768,
+    "UF_IMMUTABLE": 2,
+    "UF_NODUMP": 1,
+    "UF_NOUNLINK": 16,
+    "UF_OPAQUE": 8
+  },
+  "notACauseConclusion": true
+}

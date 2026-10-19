@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_MAVEN_FAILURE_DIAGNOSTIC",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "ACCEPTED_FOR_ONE_FINITE_DIAGNOSTIC",
+  "accepted": true,
+  "reviewCompleted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualProjectionApproved": true,
+  "actualBusinessRunApproved": false,
+  "createdAt": "2026-10-19T05:30:57.662537+00:00",
+  "sourcePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+    "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+    "bytes": 22519
+  },
+  "testPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+    "sha256": "ef63b1f2e532f9d1248526a43bd0e3d11f604163c1bfbb03043e14cc8474b3fa",
+    "bytes": 17788
+  },
+  "runnerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+    "sha256": "862594aa76bd82139ed32511edc2f4f9f5894e2e7b14fcb06a5fa7eaf12e3813",
+    "bytes": 5683
+  },
+  "runnerTestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+    "sha256": "f63fd09bd3864ce0cae37d9b43ea62e994550021d926654cb942ecbbdfaa68b0",
+    "bytes": 9571
+  },
+  "contractPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/FAILURE-DIAGNOSTIC-CONTRACT.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/FAILURE-DIAGNOSTIC-CONTRACT.json",
+    "sha256": "b8e42ed6c89e27243da9376a75a949e117945ababc8a6757f5c1a29b265fa80f",
+    "bytes": 1394
+  },
+  "authorizationBoundary": {
+    "rootMustCreateExactSeparateApproval": true,
+    "approvedEntrypoint": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+    "directProjectorCliAuthorized": false,
+    "maximumDiagnosticInvocations": 1,
+    "oneUseClaimOwner": "Root runner, O_EXCL and file/parent fsync before Popen. Projector itself does not write claim.",
+    "privateInputWrites": 0,
+    "privateDiagnosticCaptureFiles": 2,
+    "privateCaptureContentsModelVisible": false,
+    "actualBusinessReruns": 0,
+    "cleanupAuthorized": false,
+    "priorActualReviewUnchanged": true
+  },
+  "sourceReview": {
+    "fixedRunAndPaths": true,
+    "publicPinsBeforeAnyPrivateRead": true,
+    "privateExitClosureBeforeLogsOrReports": true,
+    "privateExitCode": "Exact int 1..255; bool/0/negative/>255 refused; bounded actual value projected. Launcher exit 1 not reused as Maven exit.",
+    "privateInputs": "Only exit.json, two Maven log files, eight original Surefire XML names of this run. No config/credential/POM/DB/native journal access.",
+    "directoryPolicy": "fd-relative O_DIRECTORY|O_NOFOLLOW for every component, held parent identity checked at return; own directories uid current/0700. Only exact report directory enumeration; cap 32 entries.",
+    "filePolicy": "O_RDONLY|O_NOFOLLOW|O_NONBLOCK, regular uid current/nlink1/0600, fixed size cap, mtime >= private startedNs for logs/reports, path/fd pre/post identity plus full second read/hash and inventory cut.",
+    "readCapsBytes": {
+      "exit": 16384,
+      "eachLog": 8388608,
+      "eachReport": 8388608,
+      "eachPublic": 262144
+    },
+    "privateReadPasses": 2,
+    "parserPolicy": "No DTD/entity/NUL; one exact flat suite; original class/method identity, no duplicate testcase or multiple result terminals; suite counts must equal parsed finite original methods.",
+    "outputPolicy": "Fixed class identities and counts, finite exception/SQLSTATE enums or GENERIC_UNKNOWN, numeric migration V1..V9999, exact four fixed marker booleans, no arbitrary message/stack/property/filename/SQL/private row output.",
+    "sourceAndValidatorUnmodified": true,
+    "missingMethodsMeaning": "EXECUTION_UNESTABLISHED, never proof of nonexecution.",
+    "firstCauseProven": false
+  },
+  "runnerReview": {
+    "reviewRunAndSourceAndRunnerHashesRechecked": true,
+    "pinnedIsolatedPython": true,
+    "preDispatchStickyCancellation": true,
+    "signals": [
+      "SIGHUP",
+      "SIGINT",
+      "SIGTERM"
+    ],
+    "childWallSeconds": 60,
+    "drainSeconds": 5,
+    "unknownDrainRefusesClosedClaim": true,
+    "singleChildNoSpawnInProjector": true,
+    "stdoutPublicationMaxBytes": 65536,
+    "stderrNeverDecodedOrForwarded": true,
+    "publicationRequiresEmptyStderrAndFiniteEnvelope": true,
+    "executionReceiptIndependentOfJsonOrPublicationFailure": true,
+    "signalHandlersRestored": true,
+    "unprovenCloseOrCancelOrTimeoutCannotSucceed": true,
+    "receiptPersistenceFailureCannotBeClaimedSuccessful": true,
+    "publicOutputsExclusiveAndFsynced": true
+  },
+  "resolvedReviewFindings": [
+    {
+      "id": "MAVEN-EXIT-BOUND",
+      "finding": "Launcher exit code did not determine Maven exit integer.",
+      "resolution": "Projector validates and returns actual exact integer in 1..255; affected group 1 passed."
+    },
+    {
+      "id": "PYTHON-PIN",
+      "finding": "Draft runner Python hash had two extra characters.",
+      "resolution": "Correct exact64 SHA bound and drift refusal tested before claim."
+    },
+    {
+      "id": "REVIEW-BINDING",
+      "finding": "Draft runner did not bind accepted review to run/source/runner.",
+      "resolution": "Final runner checks run and source/self SHA; negative tests refuse before claim."
+    },
+    {
+      "id": "CLOSE-ON-FAILURE",
+      "finding": "Draft runner could miss closed receipt on cancellation, parse or publication failure, and used unbounded drain.",
+      "resolution": "Deferred signals, 60s poll deadline +5s drain and independent finally receipt tested; close=false retained on unproven drain."
+    },
+    {
+      "id": "CANCEL-BEFORE-DISPATCH",
+      "finding": "Recorded cancellation could still start projector before loop checked it.",
+      "resolution": "Last cancellation check before Popen; fake signal before dispatch proves zero child calls."
+    }
+  ],
+  "contracts": {
+    "projectorDistinctGroups": 6,
+    "projectorFirstPassed": 6,
+    "projectorFirstFailed": 0,
+    "projectorAffectedRecheckGroups": [
+      1,
+      2
+    ],
+    "projectorAffectedExecutionsPassed": 3,
+    "runnerDistinctGroups": 3,
+    "runnerInternalScenarios": 17,
+    "runnerFirstPassed": 3,
+    "runnerFirstFailed": 0,
+    "runnerAffectedRechecks": 0,
+    "totalDistinctDiagnosticContractGroups": 9,
+    "notAddedToOriginal34BusinessMethods": true,
+    "sourceSnapshotsAndAllFirstOutputsPreserved": true,
+    "reviewerDidNotRerunProjectorContracts": true
+  },
+  "executionStatusAtReview": {
+    "actualDiagnosticAttempts": 0,
+    "actualPrivateInputsReadByReviewer": 0,
+    "actualResourceCallsByReviewer": 0,
+    "originalJavaTestsRerun": 0,
+    "originalBusinessAcceptance": false,
+    "originalWholeAccepted": false,
+    "a224Accepted": 6,
+    "a224Total": 14,
+    "priorActualReviewP1RemainsOpen": true,
+    "futureProjectionNotClaimed": true
+  },
+  "limitations": [
+    "The one finite projection can classify reported outcomes and fixed marker presence; it cannot establish chronological first cause.",
+    "Missing XML or methods remain unestablished; diagnosis cannot replace strict PASS validator or authorize rerun/cleanup.",
+    "Helper file stability and bounded reads are checked by frozen helper; wall-clock cancellation and one-use authorization are supplied only by reviewed root runner.",
+    "Partial or failed diagnostic is retained; no second invocation is approved."
+  ],
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "realpath": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+      "bytes": 17204528
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/actual/failure-1792386515338678000-74565.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/actual/failure-1792386515338678000-74565.json",
+      "sha256": "36f55451cbd0bde3a2ca9ec272abb7be3609dff69d6e79aca75948448a2deb20",
+      "bytes": 351
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ACTUAL-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ACTUAL-REVIEW.json",
+      "sha256": "0f4e7647422a8ba1990daf610592758ecdd006b65bf77b037a1af714e2214389",
+      "bytes": 22842
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/FAILURE-DIAGNOSTIC-CONTRACT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/FAILURE-DIAGNOSTIC-CONTRACT.json",
+      "sha256": "b8e42ed6c89e27243da9376a75a949e117945ababc8a6757f5c1a29b265fa80f",
+      "bytes": 1394
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "4ed20dbdb316710782b428b7b4e54c734ff970170cfd47f3d6370f69b51c12c5",
+      "bytes": 7428
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-OUTER-EXECUTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/JAVA-OUTER-EXECUTION.json",
+      "sha256": "38b3ef50a1591635c98791dca8742e110f660501d7897aa6140e77f7c6b924c0",
+      "bytes": 969
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "sha256": "59928d67edd0bafa733f82ead5418b370d120da30008ce97bea9fb1d0bddaf10",
+      "bytes": 519
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ROOT-POSTFLIGHT-EXIT-ATTESTATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/ROOT-POSTFLIGHT-EXIT-ATTESTATION.json",
+      "sha256": "2ee26e6d66e6a0e8fcaf22b30b50fd3228e74b97c9fc52d4fa17da739affc834",
+      "bytes": 595
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+      "bytes": 22519
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.result.json",
+      "sha256": "6c0b5e9e17aac9a4ae45845ccb8e05720b19d35599a02c5a95319eda0d8a0b2c",
+      "bytes": 1651
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.source.a119-maven-failure-projector.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.source.a119-maven-failure-projector.py",
+      "sha256": "834fbaf8830893c9269e2e193accb2c5737e5dfe7eb1170734b16d8c1f611fd6",
+      "bytes": 21646
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.source.test_a119_maven_failure_projector.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.source.test_a119_maven_failure_projector.py",
+      "sha256": "23fd14afb6294106f17db4d32afb04fe5edfa0cf1ea147fe325d1581d09ffe01",
+      "bytes": 16391
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.stderr.txt",
+      "sha256": "102d713cd27f12063fa3910bf80fa89494419186feff657750be682f4fbf027a",
+      "bytes": 258
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.result.json",
+      "sha256": "325b8ee57551af46c54a29c6d74f8db571db45d2d5bd965c5d4f657b35979e70",
+      "bytes": 1782
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.source.a119-maven-failure-projector.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.source.a119-maven-failure-projector.py",
+      "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+      "bytes": 22519
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.source.test_a119_maven_failure_projector.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.source.test_a119_maven_failure_projector.py",
+      "sha256": "ef63b1f2e532f9d1248526a43bd0e3d11f604163c1bfbb03043e14cc8474b3fa",
+      "bytes": 17788
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.stderr.txt",
+      "sha256": "7dd6eae5ccce592e253ff3d220cc59671aa8349f73fd9b249c6a8e1c14fa5f2f",
+      "bytes": 442
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-02.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.result.json",
+      "sha256": "f182e50e58ff134ab48a5e571fb97ae510305e311087eba194cf62f15e60698c",
+      "bytes": 1413
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.source.a119-maven-failure-projector.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.source.a119-maven-failure-projector.py",
+      "sha256": "a5c1a2575fc45c7518dacaf077a62c37ccd80eb4b11029eb78447eda8189bf07",
+      "bytes": 21622
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.source.test_a119_maven_failure_projector.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.source.test_a119_maven_failure_projector.py",
+      "sha256": "6b8d3e4ca46adc1116f7d4f89cf67a5d8ccc8a6ac1a616b3c6b07602111239cb",
+      "bytes": 15930
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.stderr.txt",
+      "sha256": "39f3bbe227b215021567db5752e44e6cb8f11533bd609476879cd54f7df8e833",
+      "bytes": 1100
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-implementation-receipt.json",
+      "sha256": "8b63ede09920210761044e3844f8e5e24868e8db235d395360093d17af60991c",
+      "bytes": 12796
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-pre-review.implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-pre-review.implementation-receipt.json",
+      "sha256": "5d552b451dfdbad87e08f87f76a6556ac7f8bf76ea877da5feb7ecb269c22f31",
+      "bytes": 7678
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.result.json",
+      "sha256": "c0e2592d555fab2584408995294c44355188432a68d2682160dd015ba9740cab",
+      "bytes": 2062
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.source.run-a119-maven-diagnostic.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.source.run-a119-maven-diagnostic.py",
+      "sha256": "862594aa76bd82139ed32511edc2f4f9f5894e2e7b14fcb06a5fa7eaf12e3813",
+      "bytes": 5683
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.source.test_a119_maven_diagnostic_runner.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.source.test_a119_maven_diagnostic_runner.py",
+      "sha256": "f63fd09bd3864ce0cae37d9b43ea62e994550021d926654cb942ecbbdfaa68b0",
+      "bytes": 9571
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.stderr.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.stderr.txt",
+      "sha256": "6c6fd4f7657c833ed98749823cb0d70fc5c78f697d0d36d21613e1c630e707a5",
+      "bytes": 588
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.stdout.txt",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-implementation-receipt.json",
+      "sha256": "c4121815a84b05d7b1bc74c8fc76660217eef1caed2f40760a2206747ee8e863",
+      "bytes": 2306
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+      "sha256": "862594aa76bd82139ed32511edc2f4f9f5894e2e7b14fcb06a5fa7eaf12e3813",
+      "bytes": 5683
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+      "sha256": "f63fd09bd3864ce0cae37d9b43ea62e994550021d926654cb942ecbbdfaa68b0",
+      "bytes": 9571
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+      "sha256": "ef63b1f2e532f9d1248526a43bd0e3d11f604163c1bfbb03043e14cc8474b3fa",
+      "bytes": 17788
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "sha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+      "bytes": 4902
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/inputs/ORIGINAL-SOURCES.json",
+      "sha256": "3ad36c0c7242c6afd26925d0c7142e086995b8d919df5c0e9ab6e15d8a85f029",
+      "bytes": 7073
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/public_projection.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/public_projection.py",
+      "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+      "bytes": 7250
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/surefire_reports.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/surefire_reports.py",
+      "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c",
+      "bytes": 3810
+    }
+  ],
+  "wholeOrdinalAccepted": false,
+  "stoppedWriting": true,
+  "inputPinCount": 39
+}

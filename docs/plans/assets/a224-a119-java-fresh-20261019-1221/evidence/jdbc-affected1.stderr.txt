@@ -1,0 +1,6 @@
+test_02_private_fd_owner_mode_identity_and_no_follow (__main__.JdbcContracts.test_02_private_fd_owner_mode_identity_and_no_follow) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK

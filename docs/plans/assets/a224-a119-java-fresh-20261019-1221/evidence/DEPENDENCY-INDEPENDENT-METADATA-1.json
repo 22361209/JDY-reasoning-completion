@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-19T05:04:15.476150+00:00",
+  "targets": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/com/tngtech/archunit/archunit/1.4.2/archunit-1.4.2.jar",
+      "bytes": 4550585,
+      "ino": 151033575,
+      "mtimeNs": 1776540869000000000,
+      "ctimeNs": 1792386185106823493,
+      "flags": 64,
+      "flagsHex": "0x40",
+      "blocks": 8888,
+      "datalessFlagSet": false
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar",
+      "bytes": 1330712,
+      "ino": 151031768,
+      "mtimeNs": 1754511226000000000,
+      "ctimeNs": 1792386186103471376,
+      "flags": 64,
+      "flagsHex": "0x40",
+      "blocks": 2600,
+      "datalessFlagSet": false
+    }
+  ],
+  "contentReads": 0,
+  "downloadRequests": 0,
+  "notDownloadCompletionProof": true
+}

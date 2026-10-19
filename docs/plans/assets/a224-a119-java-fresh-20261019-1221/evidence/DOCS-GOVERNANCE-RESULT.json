@@ -1,0 +1,19 @@
+{
+  "createdAt": "2026-10-19T05:32:59.251750+00:00",
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "scripts/docs-governance-check.mjs"
+  ],
+  "toolChunkId": "3b86e1",
+  "exitCode": 0,
+  "runs": 1,
+  "scriptSha256": "2b2a60ac0a25ddb854f4a4c656dc82bd2cee5d1b5be7a9204bea4644d6fc3618",
+  "result": {
+    "ok": true,
+    "currentDocCount": 161,
+    "taskState": "idle",
+    "reportCount": 338,
+    "reportFileListSha256": "34ccc7b35914d363c75b8601ab456ad0655faf048f4fb4d3bfab869c7f61a6df"
+  },
+  "businessAcceptanceClaim": false
+}

@@ -1,0 +1,28 @@
+{
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "childStarted": true,
+  "childExitCode": 1,
+  "childClosed": true,
+  "watchdogTimedOut": false,
+  "waitError": false,
+  "outerCancelled": false,
+  "receivedSignals": [],
+  "elapsedSeconds": 34.91034529195167,
+  "sourceFreezeSha256": "b3cc743dab4fbe6492156c7417dcc5229649a068b64723c2c50496df27ad7340",
+  "executionResultState": "ABSENT",
+  "executionResult": null,
+  "privateStreams": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-java-stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-java-stderr",
+      "sha256": "2ddecb53888a03d6eeb750738f22c1c4e6a0d71225ebba78c84c26e756551c5f",
+      "bytes": 321
+    }
+  ],
+  "actualAcceptanceClaim": false,
+  "fullRuns": 0
+}

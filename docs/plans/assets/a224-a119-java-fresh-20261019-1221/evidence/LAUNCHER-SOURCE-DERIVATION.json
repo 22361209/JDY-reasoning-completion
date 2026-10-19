@@ -1,0 +1,31 @@
+{
+  "unchangedFunctionBodies": [
+    "verify_source_inputs",
+    "copy_pinned",
+    "exact_private_tree",
+    "verify_launch_inputs",
+    "file_identity",
+    "maven_args",
+    "maven_environment"
+  ],
+  "changedSeams": [
+    "fresh allocation replaces old takeover/relay",
+    "JDBC identity/auth/closure gate precedes Maven",
+    "sticky cancellation and final native/helper recheck",
+    "file plus parent fsync",
+    "durable predelete proof precedes cleanup",
+    "finite fixed public error codes",
+    "child_identity optional timeout bounds host probe ps within total deadline; Maven default unchanged"
+  ],
+  "unchangedOriginalReportValidator": true,
+  "unchangedProjection": true,
+  "businessSourceModified": false,
+  "priorSuiteRerun": false,
+  "newBusinessRuns": 0,
+  "surefire_reports.py": {
+    "sha256": "e67fb72953fb1060596dc0043ebba8c01d9e1f0851701a84212b627a5db6ca4c"
+  },
+  "public_projection.py": {
+    "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924"
+  }
+}

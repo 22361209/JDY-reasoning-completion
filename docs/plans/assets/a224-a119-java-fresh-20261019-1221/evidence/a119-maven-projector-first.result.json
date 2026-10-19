@@ -1,0 +1,29 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py"
+  ],
+  "pythonSha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+  "exitCode": 0,
+  "elapsedSeconds": 0.08728562504984438,
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "sha256": "a5c1a2575fc45c7518dacaf077a62c37ccd80eb4b11029eb78447eda8189bf07",
+      "bytes": 21622,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.source.a119-maven-failure-projector.py"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+      "sha256": "6b8d3e4ca46adc1116f7d4f89cf67a5d8ccc8a6ac1a616b3c6b07602111239cb",
+      "bytes": 15930,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-first.source.test_a119_maven_failure_projector.py"
+    }
+  ],
+  "actualPrivateReads": 0,
+  "actualRuns": 0,
+  "memoryOnly": true
+}

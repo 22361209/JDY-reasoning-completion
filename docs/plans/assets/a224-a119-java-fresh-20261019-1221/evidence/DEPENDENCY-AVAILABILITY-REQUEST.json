@@ -1,0 +1,32 @@
+{
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "targets": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/com/tngtech/archunit/archunit/1.4.2/archunit-1.4.2.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/com/tngtech/archunit/archunit/1.4.2/archunit-1.4.2.jar",
+      "sha256": "6d8adf69a3f109ebe1b395764feb07f919e9e0e2ab5e2ea141d2e6251ba7d17f",
+      "bytes": 4550585
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar",
+      "sha256": "2ad24670fd08e21d3f43d3105d5326bd5ef6b01e819c5cd103823866b954517e",
+      "bytes": 1330712
+    }
+  ],
+  "operations": [
+    "isUbiquitousItem",
+    "startDownloadingUbiquitousItem only if targeted true"
+  ],
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/dependency-availability.swift",
+    "sha256": "b0bd16032f5c0bbd51a6440ed1d215dde8113e995e7c7c5bf73ae4ee1d50e419",
+    "bytes": 1497
+  },
+  "downloadAttemptsPerTarget": 1,
+  "fileContentOverwrite": false,
+  "expectedPinsChanged": false,
+  "authenticationTokenAccess": false,
+  "actualAcceptanceRun": false,
+  "officialReference": "https://developer.apple.com/documentation/foundation/filemanager/startdownloadingubiquitousitem(at:)"
+}

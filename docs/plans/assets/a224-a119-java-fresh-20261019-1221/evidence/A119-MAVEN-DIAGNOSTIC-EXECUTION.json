@@ -1,0 +1,29 @@
+{
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "closed": true,
+  "childStarted": true,
+  "childExitCode": 0,
+  "failure": null,
+  "timedOut": false,
+  "cancelled": false,
+  "elapsedSeconds": 0.12749395798891783,
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-maven-diagnostic-stdout",
+    "sha256": "11b7db8bad0e30a58f1efac86408d7663d549e10839185f6deed6b63d798cd16",
+    "bytes": 2843
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-maven-diagnostic-stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "result": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-FAILURE-PROJECTION.json",
+    "sha256": "e985412cb2fea63ff509c1de18ba6afa1dad7c34b25d2680a84356dc7aa8752a",
+    "bytes": 3589
+  },
+  "privateRawContentExported": false,
+  "actualBusinessReruns": 0,
+  "cleanupAttempted": false,
+  "wholeOrdinalAccepted": false
+}

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_JAVA_FRESH_SAVE_WHITESPACE_REVIEW",
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T05:36:38.229714+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findingCountScope": "Single exact-content offline evidence whitespace exception only; does not accept original Java business outcome or any future save result.",
+  "businessOpenP1": 1,
+  "wholeOrdinalAccepted": false,
+  "resourceCleanupAccepted": false,
+  "checks": {
+    "failureReceiptMatchesException": true,
+    "singleExactPath": true,
+    "exactLines": [
+      4,
+      13,
+      20
+    ],
+    "kind": "trailing whitespace",
+    "exactSha256": "7220eaf2b915ea0ad84629e9c41eb314419da34622443c700e6c472e277a820d",
+    "exactBytes": 21811,
+    "sourceAndArchiveBytesMatch": true,
+    "stderrContentDecodedOrDisplayed": false,
+    "stderrParsed": false,
+    "hashOnlyStableFdRead": true,
+    "originalDocumentReviewSha256Unchanged": true,
+    "archiveDocumentReviewMatches": true,
+    "failureBeforeCommitRecorded": true,
+    "headRecordedByFailureReceipt": "c220a3d78e18a26775e63f7d0117418e6df52cbb"
+  },
+  "saveConstraints": {
+    "onlyThisExactHashMayBeExcluded": true,
+    "everyOtherNewFileStillRequiresDiffCheck": true,
+    "anyPathOrHashDriftRefusesException": true,
+    "remainingDiffCheckExecutedByReviewer": false,
+    "remainingDiffCheckSuccessClaim": false,
+    "commitCompletedClaim": false,
+    "noProductionOrBusinessGateWaiver": true
+  },
+  "reviewBoundary": {
+    "newPrivateReads": 0,
+    "stderrTextReads": 0,
+    "stderrHashReads": 2,
+    "documentReReview": false,
+    "documentReviewModified": false,
+    "testsRun": 0,
+    "docsGateRuns": 0,
+    "gitDiffGateRuns": 0,
+    "resourceCalls": 0,
+    "onlyWrittenFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/SAVE-WHITESPACE-REVIEW.json"
+  },
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/SAVE-FIRST-FAILURE.json",
+      "sha256": "2fc8b8a5d1ab210b4aa3c7f27186f5d9db861e4ce591d3b214dae1699afad341",
+      "bytes": 983
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/GIT-DIFF-WHITESPACE-EXCEPTIONS.json",
+      "sha256": "d54145158ca767190b3ae138805ff23ace900e330c10c477243c072e00a47340",
+      "bytes": 815
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/launcher-first.stderr",
+      "sha256": "7220eaf2b915ea0ad84629e9c41eb314419da34622443c700e6c472e277a820d",
+      "bytes": 21811
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/launcher-first.stderr",
+      "sha256": "7220eaf2b915ea0ad84629e9c41eb314419da34622443c700e6c472e277a820d",
+      "bytes": 21811
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/DOCUMENT-REVIEW.json",
+      "sha256": "27c89509355a920dbc99eb6a793928d5e60d985f8828a452f31b46dfd5d672d1",
+      "bytes": 13132
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a119-java-fresh-20261019-1221/evidence/DOCUMENT-REVIEW.json",
+      "sha256": "27c89509355a920dbc99eb6a793928d5e60d985f8828a452f31b46dfd5d672d1",
+      "bytes": 13132
+    }
+  ],
+  "stoppedWriting": true
+}

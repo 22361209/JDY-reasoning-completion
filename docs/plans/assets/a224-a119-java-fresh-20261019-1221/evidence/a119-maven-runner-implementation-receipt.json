@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "status": "OFFLINE_CONTRACTS_PASS",
+  "sourcePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+    "sha256": "862594aa76bd82139ed32511edc2f4f9f5894e2e7b14fcb06a5fa7eaf12e3813",
+    "bytes": 5683
+  },
+  "testPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_diagnostic_runner.py",
+    "sha256": "f63fd09bd3864ce0cae37d9b43ea62e994550021d926654cb942ecbbdfaa68b0",
+    "bytes": 9571
+  },
+  "firstResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.result.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-runner-first.result.json",
+    "sha256": "c0e2592d555fab2584408995294c44355188432a68d2682160dd015ba9740cab",
+    "bytes": 2062
+  },
+  "distinctContractGroups": 3,
+  "internalScenarios": 17,
+  "firstPassed": 3,
+  "firstFailed": 0,
+  "affectedRechecks": 0,
+  "elapsedSeconds": 0.13350329198874533,
+  "productionFunctionUnderTest": "run-a119-maven-diagnostic.py main with only exact synthetic public temp fixtures, fake Popen/child/wait/clock/signals and publication fault injection",
+  "groups": [
+    "Admission/source/runner/Python pins and duplicate attempt refuse before new claim/child dispatch (6 scenarios).",
+    "Normal success, 60s timeout, HUP/INT/TERM, pre-dispatch cancellation, unproven 5s drain (7 scenarios).",
+    "Malformed helper JSON, publication failure, nonempty private stderr, Popen failure retain finite independent execution receipt (4 scenarios)."
+  ],
+  "realProjectorInvocation": 0,
+  "actualPrivateReads": 0,
+  "actualResources": 0,
+  "actualBusinessReruns": 0,
+  "firstSourcesAndOutputsPreserved": true,
+  "frozenProductionEdits": 0,
+  "stoppedWriting": true
+}

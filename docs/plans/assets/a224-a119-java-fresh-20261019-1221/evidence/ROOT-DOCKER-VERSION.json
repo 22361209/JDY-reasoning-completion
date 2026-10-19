@@ -1,0 +1,20 @@
+{
+  "firstMetadataFormatExit": 1,
+  "firstError": "unsupported .Server.ApiVersion field after partial two-field output",
+  "newFixedTwoFieldMetadataExit": 0,
+  "metadata": {
+    "serverVersion": "29.5.3",
+    "serverGitCommit": "285b471"
+  },
+  "command": [
+    "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+    "--host",
+    "unix:///Users/linzhenyue/.docker/run/docker.sock",
+    "version",
+    "--format",
+    "{\"serverVersion\":{{json .Server.Version}},\"serverGitCommit\":{{json .Server.GitCommit}}}"
+  ],
+  "readOnly": true,
+  "resourceCreates": 0,
+  "businessRuns": 0
+}

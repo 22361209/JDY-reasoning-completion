@@ -1,0 +1,86 @@
+{
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "operation": "FIXED_TWO_PUBLIC_JAR_DOWNLOAD_REQUEST",
+  "before": [
+    {
+      "st_dev": 16777230,
+      "st_ino": 151033575,
+      "st_mode": 33188,
+      "st_uid": 501,
+      "st_nlink": 1,
+      "st_size": 4550585,
+      "st_mtime_ns": 1776540869000000000,
+      "st_ctime_ns": 1791972188044014721,
+      "st_blocks": 0,
+      "st_flags": 1073741920
+    },
+    {
+      "st_dev": 16777230,
+      "st_ino": 151031768,
+      "st_mode": 33188,
+      "st_uid": 501,
+      "st_nlink": 1,
+      "st_size": 1330712,
+      "st_mtime_ns": 1754511226000000000,
+      "st_ctime_ns": 1791972346646655695,
+      "st_blocks": 0,
+      "st_flags": 1073741920
+    }
+  ],
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/dependency-availability.swift",
+    "sha256": "b0bd16032f5c0bbd51a6440ed1d215dde8113e995e7c7c5bf73ae4ee1d50e419",
+    "bytes": 1497
+  },
+  "compiler": {
+    "path": "/Library/Developer/CommandLineTools/usr/bin/swift-frontend",
+    "sha256": "6828424f9e7bd78bc985927589071534a2d5248c4f2bcc798beff926d87c8a35",
+    "bytes": 357109424
+  },
+  "privateArtifactsDirectory": "/private/tmp/a119-public-download-helper-bpkhqs8o",
+  "actualBusinessRuns": 0,
+  "oldResourcesModified": false,
+  "expectedPinsChanged": false,
+  "authenticationTokenAccess": false,
+  "compileExitCode": 1,
+  "after": [
+    {
+      "st_dev": 16777230,
+      "st_ino": 151033575,
+      "st_mode": 33188,
+      "st_uid": 501,
+      "st_nlink": 1,
+      "st_size": 4550585,
+      "st_mtime_ns": 1776540869000000000,
+      "st_ctime_ns": 1791972188044014721,
+      "st_blocks": 0,
+      "st_flags": 1073741920
+    },
+    {
+      "st_dev": 16777230,
+      "st_ino": 151031768,
+      "st_mode": 33188,
+      "st_uid": 501,
+      "st_nlink": 1,
+      "st_size": 1330712,
+      "st_mtime_ns": 1754511226000000000,
+      "st_ctime_ns": 1791972346646655695,
+      "st_blocks": 0,
+      "st_flags": 1073741920
+    }
+  ],
+  "privateStreams": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-availability-compile-stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/.private-availability-compile-stderr",
+      "sha256": "dbfd16dc29662279ad3d4e607b1feee81cb86d7613e961af386e92d3f26df72b",
+      "bytes": 52
+    }
+  ],
+  "sourceUnchanged": true,
+  "elapsedSeconds": 1.83548575011082
+}

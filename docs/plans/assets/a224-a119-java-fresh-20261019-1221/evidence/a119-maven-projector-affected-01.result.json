@@ -1,0 +1,31 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+    "ProjectorContracts.test_01_admission_public_pins_and_private_closure_fail_closed"
+  ],
+  "pythonSha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+  "exitCode": 0,
+  "elapsedSeconds": 0.0735905000474304,
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+      "sha256": "834fbaf8830893c9269e2e193accb2c5737e5dfe7eb1170734b16d8c1f611fd6",
+      "bytes": 21646,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.source.a119-maven-failure-projector.py"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/test_a119_maven_failure_projector.py",
+      "sha256": "23fd14afb6294106f17db4d32afb04fe5edfa0cf1ea147fe325d1581d09ffe01",
+      "bytes": 16391,
+      "snapshot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-projector-affected-01.source.test_a119_maven_failure_projector.py"
+    }
+  ],
+  "actualPrivateReads": 0,
+  "actualRuns": 0,
+  "memoryOnly": true,
+  "reason": "Public launcher exit1 cannot establish actual Maven nonzero code; validate private code 1..255, report exact bounded value."
+}

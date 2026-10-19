@@ -1,0 +1,17 @@
+{
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "createdAt": "2026-10-19T05:31:26.882074+00:00",
+  "closed": true,
+  "toolChunkId": "c64c8e",
+  "actualOuterExitCode": 0,
+  "childExitCode": 0,
+  "source": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-DIAGNOSTIC-EXECUTION.json",
+    "sha256": "42b5661557587a6d8996b8ac097e553e140a8abbc009740df28804b6286f55ba",
+    "bytes": 1110
+  },
+  "diagnosticInvocations": 1,
+  "actualBusinessReruns": 0,
+  "privateRawContentsExposed": false,
+  "wholeOrdinalAccepted": false
+}

@@ -1,0 +1,34 @@
+{
+  "newDistinctContracts": 20,
+  "groups": {
+    "native": 8,
+    "jdbc": 6,
+    "launcher": 6
+  },
+  "priorSuitesRerun": false,
+  "newBusinessRuns": 0,
+  "originalBusinessMethods": 34,
+  "wholeOrdinalAccepted": false,
+  "firstFailuresPreserved": true,
+  "affectedOnlyRetests": true,
+  "evidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/native-implementation-receipt.json",
+      "sha256": "117faed92143c7a4608aedcef49bf1bcf2398ef399cb2952d8999dee186a40e2",
+      "bytes": 9236
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/jdbc-implementation-receipt.json",
+      "sha256": "0f43f8afc0a4fc7e6efdf3cb368659a0d65b6d44405399559daab7c2a3f3fa8c",
+      "bytes": 13371
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/launcher-integration-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/launcher-integration-receipt.json",
+      "sha256": "1a04d844f58e458dd0ae7735efe9837d3980e9088434c772505fbeb984ab0e09",
+      "bytes": 14472
+    }
+  ]
+}

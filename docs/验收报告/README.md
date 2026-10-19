@@ -1,6 +1,6 @@
 ---
-reportCount: 337
-reportFileListSha256: 052401510ee4d90f02381c56b1faf6d15d327c86aa7931e8df5d6dd99341aef6
+reportCount: 338
+reportFileListSha256: 34ccc7b35914d363c75b8601ab456ad0655faf048f4fb4d3bfab869c7f61a6df
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 052401510ee4d90f02381c56b1faf6d15d327c86aa7931e8df5d6dd993
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A119 Java新隔离验收失败检查点](验收报告-A224-A119Java新隔离验收失败检查点-20261019.md)：宿主认证/传输通过，Maven失败，新旧资源保留，A224仍6/14。
 
 - [A224 A105第二次真实验收失败检查点](验收报告-A224-A105第二次真实验收失败检查点-20261019.md)：正常登录/注销通过，编号校验失败且未恢复，现场保留，A224仍6/14。
 

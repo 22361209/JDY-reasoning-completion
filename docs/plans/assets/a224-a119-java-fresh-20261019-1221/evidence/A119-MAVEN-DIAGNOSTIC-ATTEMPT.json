@@ -1,0 +1,26 @@
+{
+  "runId": "1e70b110ef0647d08584a0a24a46facd",
+  "startedAt": "2026-10-19T05:31:11.586110+00:00",
+  "projector": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/a119-maven-failure-projector.py",
+    "sha256": "f7fe31e1b5e6065898a07ed05b5864e023a2e4dbb025d2fbc4b7aea9e920bac0",
+    "bytes": 22519
+  },
+  "approval": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-PROJECTION-APPROVAL.json",
+    "sha256": "2ef0e6480ea5f9f714b02a1dc1d6b51fe59a0eabefc07d27b0525fa39d1e4739",
+    "bytes": 957
+  },
+  "review": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/A119-MAVEN-PROJECTOR-REVIEW.json",
+    "sha256": "4ce4cb9434ba9efa567a8fdefd5cb35877ed6bcd9cdda44bae6fde2183448fc2",
+    "bytes": 25149
+  },
+  "runner": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-fresh-20261019-1221/evidence/run-a119-maven-diagnostic.py",
+    "sha256": "862594aa76bd82139ed32511edc2f4f9f5894e2e7b14fcb06a5fa7eaf12e3813",
+    "bytes": 5683
+  },
+  "maximumAttempts": 1,
+  "actualBusinessReruns": 0
+}

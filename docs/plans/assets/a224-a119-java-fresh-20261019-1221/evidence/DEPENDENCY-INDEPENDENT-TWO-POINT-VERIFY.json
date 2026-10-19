@@ -1,0 +1,149 @@
+{
+  "kind": "INDEPENDENT_TWO_PUBLIC_JAR_STABLE_READ_AFTER_DOWNLOAD_REQUEST",
+  "originalClosureFiles": 2217,
+  "firstMetadataChanges": 634,
+  "firstHashMismatches": 2,
+  "targetCount": 2,
+  "unchangedFilesNotReread": 2215,
+  "results": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/com/tngtech/archunit/archunit/1.4.2/archunit-1.4.2.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/com/tngtech/archunit/archunit/1.4.2/archunit-1.4.2.jar",
+      "expectedSha256": "6d8adf69a3f109ebe1b395764feb07f919e9e0e2ab5e2ea141d2e6251ba7d17f",
+      "actualSha256": "6d8adf69a3f109ebe1b395764feb07f919e9e0e2ab5e2ea141d2e6251ba7d17f",
+      "expectedBytes": 4550585,
+      "actualReadBytes": 4550585,
+      "states": [
+        {
+          "st_dev": 16777230,
+          "st_ino": 151033575,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 4550585,
+          "st_mtime_ns": 1776540869000000000,
+          "st_ctime_ns": 1792386185106823493,
+          "st_flags": 64,
+          "st_blocks": 8888
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151033575,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 4550585,
+          "st_mtime_ns": 1776540869000000000,
+          "st_ctime_ns": 1792386185106823493,
+          "st_flags": 64,
+          "st_blocks": 8888
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151033575,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 4550585,
+          "st_mtime_ns": 1776540869000000000,
+          "st_ctime_ns": 1792386185106823493,
+          "st_flags": 64,
+          "st_blocks": 8888
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151033575,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 4550585,
+          "st_mtime_ns": 1776540869000000000,
+          "st_ctime_ns": 1792386185106823493,
+          "st_flags": 64,
+          "st_blocks": 8888
+        }
+      ],
+      "metadataStable": true,
+      "hashAndLengthMatch": true,
+      "passed": true,
+      "elapsedSeconds": 0.002940082922577858
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/assembly119105136/java/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar",
+      "expectedSha256": "2ad24670fd08e21d3f43d3105d5326bd5ef6b01e819c5cd103823866b954517e",
+      "actualSha256": "2ad24670fd08e21d3f43d3105d5326bd5ef6b01e819c5cd103823866b954517e",
+      "expectedBytes": 1330712,
+      "actualReadBytes": 1330712,
+      "states": [
+        {
+          "st_dev": 16777230,
+          "st_ino": 151031768,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 1330712,
+          "st_mtime_ns": 1754511226000000000,
+          "st_ctime_ns": 1792386186103471376,
+          "st_flags": 64,
+          "st_blocks": 2600
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151031768,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 1330712,
+          "st_mtime_ns": 1754511226000000000,
+          "st_ctime_ns": 1792386186103471376,
+          "st_flags": 64,
+          "st_blocks": 2600
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151031768,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 1330712,
+          "st_mtime_ns": 1754511226000000000,
+          "st_ctime_ns": 1792386186103471376,
+          "st_flags": 64,
+          "st_blocks": 2600
+        },
+        {
+          "st_dev": 16777230,
+          "st_ino": 151031768,
+          "st_mode": 33188,
+          "st_uid": 501,
+          "st_gid": 20,
+          "st_nlink": 1,
+          "st_size": 1330712,
+          "st_mtime_ns": 1754511226000000000,
+          "st_ctime_ns": 1792386186103471376,
+          "st_flags": 64,
+          "st_blocks": 2600
+        }
+      ],
+      "metadataStable": true,
+      "hashAndLengthMatch": true,
+      "passed": true,
+      "elapsedSeconds": 0.001272084191441536
+    }
+  ],
+  "passed": true,
+  "failedPaths": [],
+  "elapsedSeconds": 0.007423333125188947,
+  "productionEdits": 0,
+  "privateReads": 0,
+  "nativeCommands": 0,
+  "testsRun": 0
+}
