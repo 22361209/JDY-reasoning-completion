@@ -1,0 +1,25 @@
+{
+  "schema": "A142_FINANCE_V3_SOURCE_CHECKPOINT_V2",
+  "status": "SOURCE_CONNECTED_FOCUSED_CHECKS_CLOSED_INDEPENDENT_REVIEW_PENDING",
+  "actualRunApproved": false,
+  "actualRuns": 0,
+  "sourceModules": 24,
+  "sourceConnection": true,
+  "firstFailurePreserved": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a142-finance-focused-FIRST.json",
+    "sha256": "67697a7c4ab9242463a4d521cb8c697e2a5cf8b04d74ca53f8ac935bfc802bdb",
+    "bytes": 8708
+  },
+  "case3MockOnlyRetest": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a142-finance-focused-case3-MOCK-FIX-RETEST.json",
+    "sha256": "2d2841bffbbb22b27c739a383c5edbacd6f4afaa422055deb14c05812ce71d04",
+    "bytes": 8622
+  },
+  "case4FirstRun": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a142-finance-focused-case4-FIRST.json",
+    "sha256": "4f968c8fda4a05ed349b5a26a31557466fc1910769070b71e164596f5de1dc1a",
+    "bytes": 8770
+  },
+  "originalBusiness20ActualRuns": 0,
+  "noFurtherWritesAfterDelivery": true
+}

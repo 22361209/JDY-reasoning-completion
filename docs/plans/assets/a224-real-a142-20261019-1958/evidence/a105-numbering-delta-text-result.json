@@ -1,0 +1,98 @@
+{
+  "kind": "A105_NUMBER_DELTA_TEXT_BOOLEAN",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "status": "PROJECTED_TEXT_BOOLEANS_ONLY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DELTA-TEXT-SCOPE.json",
+    "sha256": "72f1b5671ed61ffd48bfe8fb16473f7d5a200f7e40ec035868d2a27ae52ba437",
+    "bytes": 7302
+  },
+  "inventoryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a105-numbering-preparation-durable-inventory.json",
+    "sha256": "380dd399c33d68fb462738e639de2b95e66e9fa0dc59624ee668e838e9bc6bee",
+    "bytes": 25496
+  },
+  "priorFinitePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a105-numbering-preparation-durable-result.json",
+    "sha256": "d85d80838f8abeb7e015d7e2053e2a39bf7be44214028c6003ff375352042ecf",
+    "bytes": 17278
+  },
+  "priorFieldsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a105-numbering-delta-fields-result.json",
+    "sha256": "b1584fcc8ee937c14717b674dc31517c3321dfe64e0b9bd27ee3e88ca0c95c0f",
+    "bytes": 3500
+  },
+  "selectedPrivateFilesRead": 2,
+  "credentialPathsRead": 0,
+  "full105Chain12AfterTo13BeforeMatches": true,
+  "slots": [
+    {
+      "slot": "ORDINAL_12_BEFORE",
+      "hasReplacementCharacter": false,
+      "equalsPublicRuleLabel": true,
+      "trimEqualsPublicRuleLabel": true,
+      "nfcEqualsPublicRuleLabel": true
+    },
+    {
+      "slot": "ORDINAL_12_AFTER",
+      "hasReplacementCharacter": true,
+      "equalsPublicRuleLabel": false,
+      "trimEqualsPublicRuleLabel": false,
+      "nfcEqualsPublicRuleLabel": false
+    },
+    {
+      "slot": "ORDINAL_13_BEFORE",
+      "hasReplacementCharacter": true,
+      "equalsPublicRuleLabel": false,
+      "trimEqualsPublicRuleLabel": false,
+      "nfcEqualsPublicRuleLabel": false
+    },
+    {
+      "slot": "ORDINAL_13_AFTER",
+      "hasReplacementCharacter": false,
+      "equalsPublicRuleLabel": true,
+      "trimEqualsPublicRuleLabel": true,
+      "nfcEqualsPublicRuleLabel": true
+    }
+  ],
+  "comparisons": [
+    {
+      "pair": "ORDINAL_12_BEFORE_AFTER",
+      "exactEqual": false,
+      "trimEqual": false,
+      "nfcEqual": false
+    },
+    {
+      "pair": "ORDINAL_13_BEFORE_AFTER",
+      "exactEqual": false,
+      "trimEqual": false,
+      "nfcEqual": false
+    },
+    {
+      "pair": "ORDINAL_12_AFTER_TO_13_BEFORE",
+      "exactEqual": true,
+      "trimEqual": true,
+      "nfcEqual": true
+    }
+  ],
+  "rawRowsExported": false,
+  "privateValuesExported": false,
+  "privateTextExported": false,
+  "privateLengthsExported": false,
+  "counterValuesExported": false,
+  "identityValuesExported": false,
+  "counterArithmeticChecked": false,
+  "controlledMultipleAllocationProven": false,
+  "rootCauseProven": false,
+  "originalValidatorChanged": false,
+  "historicalUnknownCleared": false,
+  "restoreApproved": false,
+  "reuseApproved": false,
+  "cleanupApproved": false,
+  "wholeOrdinalAccepted": false,
+  "databaseCommands": 0,
+  "nativeCommands": 0,
+  "httpRequests": 0,
+  "browserRuns": 0,
+  "businessRuns": 0
+}

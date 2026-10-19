@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "status": "FAILED_RETAIN_REVIEWED",
+  "reviewComplete": true,
+  "wholeOrdinalAccepted": false,
+  "cleanupAccepted": false,
+  "oldUnknownCleared": false,
+  "automaticRetryApproved": false,
+  "newWholeRunApproved": false,
+  "reviewedAt": "2026-10-19T12:26:44.595524+00:00",
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-OUTER-RESULT.json",
+      "sha256": "4db5bd1d5c3f17fedc8a56b43b65e0761769272d9f9d295c922ff944e5dab6e1",
+      "bytes": 2146
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-RESULT.json",
+      "sha256": "9365f2e7f28cb103e42a6de0c1e7ad041f31877fd05b8337c0bcd588e85c5e54",
+      "bytes": 4285
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/ORIGINAL-LEAF-FINITE.json",
+      "sha256": "d9056b9e65a4f95279009e7c5b5c9c4bad86a698ed0436645485ade698f72192",
+      "bytes": 2238
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-FIRST-FAILURE-PUBLIC-LOCATION.json",
+      "sha256": "7ddc7ce50d4d60c1dc4d3565d4d6043b8beb31ac1bfe93f9c0a6f532ee9ec5fd",
+      "bytes": 3314
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/POSTFLIGHT.json",
+      "sha256": "6ccdaaffe6fc5461dbe6fc2ff10f712ba50aa17e0b69a6067026c9ab85cf838f",
+      "bytes": 9388
+    }
+  ],
+  "actualDispatch": {
+    "basis": "Root tool observation, independently consistent with finite outer lifecycle",
+    "startTool": "418d66",
+    "session": 47293,
+    "completionTool": "ad4363",
+    "exitCode": 1,
+    "elapsedSeconds": 419.156
+  },
+  "partialOriginalEvidence": {
+    "passedCoverage": 13,
+    "totalCoverage": 20,
+    "assertionRecords": 314,
+    "assertionRecordsSuccessful": true,
+    "screenshots": 0,
+    "normalUiLogins": 6,
+    "seedUiLogins": 1,
+    "businessUiLogins": 5,
+    "normalUiVoidSubmissions": 1,
+    "createdActors": 5,
+    "retainedActors": 5,
+    "businessRestored": false,
+    "tenantReplayAccepted": false,
+    "originalFailureCode": "A142_CONTROLLED_OPERATION_FAILED"
+  },
+  "failureWindow": {
+    "lastCompletedAssertions": [
+      313,
+      314
+    ],
+    "voidHttp200AndDatabaseVoidConfirmedByOriginalAssertion": true,
+    "completedResponseJsonVoidConfirmedByOriginalAssertion": true,
+    "nextOriginalOperation": "dbScalar(buildA142VoidAssertions(...))",
+    "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/candidate/scripts/a142-sales-return-regression.mjs",
+    "originalGuardHelper": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/candidate/scripts/helpers/a142-financial-restore.mjs",
+    "exactFailingOriginalPredicateKnown": false,
+    "originalErrorReconstructed": false,
+    "frontendOrLoginFailureInferred": false
+  },
+  "projectionDefects": [
+    {
+      "priority": "P2",
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/scripts/document-native-driver.mjs",
+      "line": 56,
+      "fact": "leaf() stores the original result, then verifyRetained() can throw before driver.run returns. runDocumentPlan never assigns the outcome; evidence.result keeps only ok/cleanup and does not preserve coverage/assertions.",
+      "effect": "The finite wrapper cannot recover original partial coverage through raw.outcome after this failure."
+    },
+    {
+      "priority": "P2",
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution/bootstrap.mjs",
+      "line": 99,
+      "fact": "Whenever bodyEntered is true, all success artifacts including the two late PNGs are required before project(). Missing PNGs on this failed partial run throw; catch replaces the error with A142_BOOTSTRAP_FAILED_RETAIN.",
+      "effect": "A success-only artifact requirement masks the original partial failure location."
+    },
+    {
+      "priority": "P2",
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution/launch.py",
+      "line": 218,
+      "fact": "finite_result merges exact successful passCounts into numeric upper bounds for failed results. Valid retained actorsRemaining=5 exceeds successful count0.",
+      "effect": "The 101-key failed result is rejected and outer finiteResult/resultPin become null; unknown is retained, but partial finite facts are lost."
+    }
+  ],
+  "projectionDefectCount": 3,
+  "closure": {
+    "childClosed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "nativeTestBrowserProcesses": 0,
+    "frontend15442Closed": true,
+    "nativeCleanupAccepted": false,
+    "retainedNativeAdditions": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1
+    },
+    "retainedPrivateInputCount": 5,
+    "ownerWithinOneMiBGuard": true
+  },
+  "preservation": {
+    "frozenFilesVerifiedByExistingPostflight": 1513,
+    "originalFilesVerifiedByExistingPostflight": 6343,
+    "frozenFilesRehashedInThisFinalization": 0,
+    "preexistingResourcesPreserved": true,
+    "oldFailuresAndUnknownRetained": true,
+    "existingResultsUnchanged": true
+  },
+  "reviewOperations": {
+    "publicEvidenceRead": true,
+    "rawOriginalLeafRead": false,
+    "privateContentsRead": false,
+    "databaseRequests": 0,
+    "nativeCommands": 0,
+    "browserStarts": 0,
+    "testsRun": 0,
+    "productSourceWrites": 0
+  },
+  "nextStep": "One separately scoped fixed current-state READ ONLY predicate projection; no original DO replay, no whole rerun, no reuse/restoration/cleanup authorization."
+}

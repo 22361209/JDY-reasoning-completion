@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "task": "A142_ALIAS_VALUES_ONLY",
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": true,
+  "businessRunApproved": false,
+  "reviewedAt": "2026-10-19T12:32:58.905142+00:00",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-ALIAS-MINIMAL-SCOPE.json",
+    "sha256": "b92c73123105089b73afde8facb8fb7bcf781e5279dd121f3cd33166ee5ddf90",
+    "bytes": 1862
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/alias_minimal.py",
+    "sha256": "3646e9fb9f15e008a000ff009c5613f38a5217a2da5aac0fa79c9beddb2cea2a",
+    "bytes": 4967
+  },
+  "reusedSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/probe.py",
+    "sha256": "7dbd45b75b73567c83d869d10bab37fd02a73696955120ee0d8193b8675c7a40",
+    "bytes": 6030
+  },
+  "sourceDependencyPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/protection.py",
+    "sha256": "d97dcc13246db22b5afcac85b47416acece331e4a4ecd4d64bb57f44888a993d",
+    "bytes": 8506
+  },
+  "priorReusedSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-VOID-READONLY-REVIEW.json",
+    "sha256": "bf5b5df2a5a54f3ed9457f21f80603109f16195952c6acfaaa52df5ef3cab4b4",
+    "bytes": 10540
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/POSTFLIGHT.json",
+    "sha256": "6ccdaaffe6fc5461dbe6fc2ff10f712ba50aa17e0b69a6067026c9ab85cf838f",
+    "bytes": 9388
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/evidence/admin-reuse-20261019-1958/A142-PROPOSAL.json",
+    "sha256": "bf16578d5320fc9418699f04b21effdad3b91fe1b42b8394442989c3af0d4cb8",
+    "bytes": 1371247
+  },
+  "sqlCases": [
+    {
+      "label": "ORIGINAL_ALIAS",
+      "sha256": "0fa08e7d3d31d3f5c57bfaeff214264d325a69394a13a69844f9afb59e22e460",
+      "expectedSqlState": "42702"
+    },
+    {
+      "label": "CORRECTED_ALIAS",
+      "sha256": "5b167c72cca9d11f8f14418f66b4047f5d7a220a1225ca59bd706042e2f948b7",
+      "expectedSqlState": null
+    }
+  ],
+  "approvalBoundary": {
+    "rootExecutionOnly": true,
+    "operation": "Exactly the two fixed VALUES-only anonymous DO cases, one claimed pair in the retained isolated PG16 database.",
+    "maximumRuns": 1,
+    "maximumReadonlyTransactions": 2,
+    "businessRowsRead": 0,
+    "databaseWrites": 0,
+    "nativeMutations": 0,
+    "privateContentReads": 0,
+    "browserStarts": 0,
+    "httpRequests": 0,
+    "originalFullStatementReplay": false,
+    "originalBeforeImageReconstruction": false,
+    "wholeOrdinalAccepted": false,
+    "originalWholeGuardProven": false,
+    "oldUnknownCleared": false,
+    "reuseApproved": false,
+    "restoreApproved": false,
+    "cleanupApproved": false,
+    "automaticRetryApproved": false
+  },
+  "checks": {
+    "newSource4967AndReused6030PinsExact": true,
+    "scopeFourPinsExact": true,
+    "scopeSqlCaseDigestsEqualTwoFixedSourceLiterals": true,
+    "sameRunProposalAndPostflight": true,
+    "originalAndRenamedCasesOnlyDifferRangeAlias": true,
+    "anonymousDoOnlyVariablesAndValuesOne": true,
+    "noBusinessTableOrCatalogReadInSql": true,
+    "noPersistentSchemaObjectsOrFunctionCreation": true,
+    "bothTransactionsExplicitRepeatableReadReadOnly": true,
+    "pgoptionsDefaultTransactionReadOnly": true,
+    "statementTimeout10Seconds": true,
+    "clientProcessTimeout18Seconds": true,
+    "psqlNoStartupFileOnErrorStopAndSqlstateVerbosity": true,
+    "wrongAliasExpected42702AndRenamedCaseExpectedCleanSuccess": true,
+    "actualSqlResultNotAssumedByReview": true,
+    "stdoutRequiredEmptyAndRawStderrNeverExported": true,
+    "finiteSqlstateOnly": true,
+    "freshExclusiveFsyncedClaim": true,
+    "freshResultExclusiveFsynced": true,
+    "currentClaimAndResultAbsent": true,
+    "original6343FullFileHashHeadStatusGuardBeforeAfter": true,
+    "fixedDockerExecutableDigestSocketAndDaemon": true,
+    "inventoryExactRetainedPostflightBeforeAndAfter": true,
+    "threeExactNativeIdsOwnerImageNameAndNetworkBeforeAfter": true,
+    "selectedNativePropertiesComparedBeforeAfter": true,
+    "inspectConfigEnvNotRead": true,
+    "noPrivateCredentialConfigOrJournalRead": true,
+    "reusedProtectionSourceMatchesPriorIndependentReview": true,
+    "noTestOrNativeCommandExecutedByReviewer": true
+  },
+  "retainedBinding": {
+    "inventoryCounts": {
+      "containers": 24,
+      "volumes": 25,
+      "networks": 13
+    },
+    "owner": "a142-03115cdf5788333cfa9e327bfa9fcafc",
+    "containerIds": {
+      "pg": "d616ab8dfd571b08e844d19a4afc92be6b1f052844524341d242f30c07cc1857",
+      "redis": "2258d054c96c657463941a0aeff67ed665e5abc41a040abc01aadf33484c87c4",
+      "a142": "c34bde254e34dcc9ab7c4ef47a8f8eaf334cab21c5b045832376796e28c85a26"
+    },
+    "networkId": "cea9bc47628c6474b0e8a38ab767033c34c89ed353e62ce742fc5e184449da8a",
+    "originalFiles": 6343,
+    "freshProof": "Root execution repeats existing original and inventory protection and selected formatted inspect values before and after; this review performs no live resource inspection."
+  },
+  "sourceContext": {
+    "originalHelperPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "4a2594465fc36ae148dcdf0f74b3f5d66da9b62e990b2f08a90f88151a617a16",
+      "bytes": 7392
+    },
+    "originalNamingRisk": "The original assertion DO declares h jsonb while its snapshot subquery contains SELECT to_jsonb(h) FROM sales_return h. The new test isolates this naming pattern using VALUES(1), then renames only the range alias.",
+    "doesNotExecuteOriginalDo": true,
+    "doesNotChangeOriginalGuardOrBeforeImage": true,
+    "doesNotRecreateBusinessCase": true
+  },
+  "failureHandling": {
+    "unexpectedSqlstateOrOutcome": "Record both fixed finite outcomes and return failure; no hypothesis confirmation unless expected42702 plus clean renamed case and empty stdout are both observed.",
+    "timeoutSourceOrNativeDrift": "Existing consumed claim remains and output is fixed REFUSED_RETAIN; no retry, restoration or cleanup.",
+    "firstErrorTransaction": "ON_ERROR_STOP exits the psql session; the read-only transaction rolls back on connection close. The successful second transaction explicitly ROLLBACKs.",
+    "stderr": "Captured internally only, max8192 characters, extract fixed five-character SQLSTATE; raw text is never printed or persisted into the public receipt.",
+    "stdout": "At most1024 characters and required empty for confirmation; contents never publicly projected."
+  },
+  "interpretationLimits": [
+    "A matching pair proves that the isolated PostgreSQL resolver reproduces this alias pattern under the retained database settings. It alone does not recover the first original exception or establish whole A142 failure causation.",
+    "The previously observed current VOID/log predicates do not reconstruct original before-images or prove original full finance/stock restoration.",
+    "No business acceptance, source repair acceptance, retained-state reuse, restoration, resource cleanup, private input removal or old-unknown clearing is authorized."
+  ],
+  "reviewOperations": {
+    "sourceAndPublicEvidenceReadOnly": true,
+    "testsRun": 0,
+    "oldSuitesRun": 0,
+    "databaseCommands": 0,
+    "nativeCommands": 0,
+    "httpRequests": 0,
+    "browserStarts": 0,
+    "privateContentsRead": false,
+    "candidateSourceChanges": 0,
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-ALIAS-MINIMAL-REVIEW.json"
+  },
+  "rootEntrypoint": {
+    "pythonFlags": [
+      "-I",
+      "-B",
+      "-S"
+    ],
+    "script": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/alias_minimal.py",
+    "arguments": [
+      "--probe-alias"
+    ]
+  },
+  "conclusion": "Accepted only for root to run this exact once-claimed pair of READ ONLY VALUES-only alias tests. Open P1/P2 are zero for this bounded operation; original A142 failure and retained unknown state remain unchanged.",
+  "stoppedWriting": true
+}

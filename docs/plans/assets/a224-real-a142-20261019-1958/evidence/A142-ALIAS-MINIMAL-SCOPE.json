@@ -1,0 +1,40 @@
+{
+  "task": "A142_ALIAS_VALUES_ONLY",
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "approved": true,
+  "maximumRuns": 1,
+  "maximumReadonlyTransactions": 2,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/alias_minimal.py",
+    "sha256": "3646e9fb9f15e008a000ff009c5613f38a5217a2da5aac0fa79c9beddb2cea2a",
+    "bytes": 4967
+  },
+  "reusedSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/probe.py",
+    "sha256": "7dbd45b75b73567c83d869d10bab37fd02a73696955120ee0d8193b8675c7a40",
+    "bytes": 6030
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/POSTFLIGHT.json",
+    "sha256": "6ccdaaffe6fc5461dbe6fc2ff10f712ba50aa17e0b69a6067026c9ab85cf838f",
+    "bytes": 9388
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/evidence/admin-reuse-20261019-1958/A142-PROPOSAL.json",
+    "sha256": "bf16578d5320fc9418699f04b21effdad3b91fe1b42b8394442989c3af0d4cb8",
+    "bytes": 1371247
+  },
+  "sqlCases": [
+    {
+      "label": "ORIGINAL_ALIAS",
+      "sha256": "0fa08e7d3d31d3f5c57bfaeff214264d325a69394a13a69844f9afb59e22e460",
+      "expectedSqlState": "42702"
+    },
+    {
+      "label": "CORRECTED_ALIAS",
+      "sha256": "5b167c72cca9d11f8f14418f66b4047f5d7a220a1225ca59bd706042e2f948b7",
+      "expectedSqlState": null
+    }
+  ],
+  "authorization": "User asks smallest failed case then smallest repair verification; two VALUES-only anonymous DO cases in READONLY transactions; no business rows, schema objects, native mutation, originalDO replay, acceptance or recovery writes."
+}

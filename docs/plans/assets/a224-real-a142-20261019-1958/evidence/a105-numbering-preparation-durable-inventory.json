@@ -1,0 +1,1022 @@
+{
+  "kind": "A105_PRIVATE_JOURNAL_METADATA_ONLY",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/durable-map-v2/project.py",
+    "sha256": "f18a292188f2b630dd20e59ac9806bd309e064a692fc8604f8d6dc18bbad558e",
+    "bytes": 19221
+  },
+  "directory": "/private/tmp/a224-a105-6519b8f9fd63488f9e07fd360b8e9aff/private",
+  "directoryIdentity": {
+    "st_dev": 16777230,
+    "st_ino": 154481865,
+    "st_uid": 501,
+    "st_gid": 0,
+    "st_mode": 16832,
+    "st_nlink": 76,
+    "st_size": 2432,
+    "st_mtime_ns": 1792382794562822265,
+    "st_ctime_ns": 1792382794562822265
+  },
+  "files": [
+    {
+      "name": "000000-baseline.json",
+      "kind": "baseline",
+      "sequence": 0,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485320,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 487281,
+        "st_mtime_ns": 1792382620087764960,
+        "st_ctime_ns": 1792382620087764960
+      }
+    },
+    {
+      "name": "000001-intent.json",
+      "kind": "intent",
+      "sequence": 1,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485333,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 487399,
+        "st_mtime_ns": 1792382623427534804,
+        "st_ctime_ns": 1792382623427534804
+      }
+    },
+    {
+      "name": "000002-request-started.json",
+      "kind": "request-started",
+      "sequence": 2,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485693,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 487464,
+        "st_mtime_ns": 1792382633309750333,
+        "st_ctime_ns": 1792382633309750333
+      }
+    },
+    {
+      "name": "000003-receipt.json",
+      "kind": "receipt",
+      "sequence": 3,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485711,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 25,
+        "st_mtime_ns": 1792382634186890850,
+        "st_ctime_ns": 1792382634186890850
+      }
+    },
+    {
+      "name": "000004-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 4,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485734,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 976257,
+        "st_mtime_ns": 1792382636218224367,
+        "st_ctime_ns": 1792382636218224367
+      }
+    },
+    {
+      "name": "000006-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 6,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485782,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 488419,
+        "st_mtime_ns": 1792382640499388796,
+        "st_ctime_ns": 1792382640499388796
+      }
+    },
+    {
+      "name": "000007-intent.json",
+      "kind": "intent",
+      "sequence": 7,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485795,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 488677,
+        "st_mtime_ns": 1792382643911573577,
+        "st_ctime_ns": 1792382643911573577
+      }
+    },
+    {
+      "name": "000008-request-started.json",
+      "kind": "request-started",
+      "sequence": 8,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485807,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 488764,
+        "st_mtime_ns": 1792382647274701605,
+        "st_ctime_ns": 1792382647274701605
+      }
+    },
+    {
+      "name": "000009-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 9,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485824,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 978298,
+        "st_mtime_ns": 1792382649768399024,
+        "st_ctime_ns": 1792382649768399024
+      }
+    },
+    {
+      "name": "000010-receipt.json",
+      "kind": "receipt",
+      "sequence": 10,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485825,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 167,
+        "st_mtime_ns": 1792382649778171900,
+        "st_ctime_ns": 1792382649778171900
+      }
+    },
+    {
+      "name": "000012-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 12,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485838,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 489361,
+        "st_mtime_ns": 1792382653930927778,
+        "st_ctime_ns": 1792382653930927778
+      }
+    },
+    {
+      "name": "000013-intent.json",
+      "kind": "intent",
+      "sequence": 13,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485856,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 489929,
+        "st_mtime_ns": 1792382657484562875,
+        "st_ctime_ns": 1792382657484562875
+      }
+    },
+    {
+      "name": "000014-request-started.json",
+      "kind": "request-started",
+      "sequence": 14,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485871,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 490016,
+        "st_mtime_ns": 1792382660866370191,
+        "st_ctime_ns": 1792382660866370191
+      }
+    },
+    {
+      "name": "000015-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 15,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485888,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 982731,
+        "st_mtime_ns": 1792382663351558199,
+        "st_ctime_ns": 1792382663351558199
+      }
+    },
+    {
+      "name": "000016-receipt.json",
+      "kind": "receipt",
+      "sequence": 16,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485889,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 170,
+        "st_mtime_ns": 1792382663359019106,
+        "st_ctime_ns": 1792382663359019106
+      }
+    },
+    {
+      "name": "000018-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 18,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485901,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 492539,
+        "st_mtime_ns": 1792382667721496718,
+        "st_ctime_ns": 1792382667721496718
+      }
+    },
+    {
+      "name": "000019-intent.json",
+      "kind": "intent",
+      "sequence": 19,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485905,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 492632,
+        "st_mtime_ns": 1792382671078306761,
+        "st_ctime_ns": 1792382671078306761
+      }
+    },
+    {
+      "name": "000020-request-started.json",
+      "kind": "request-started",
+      "sequence": 20,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485923,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 492719,
+        "st_mtime_ns": 1792382674361202153,
+        "st_ctime_ns": 1792382674361202153
+      }
+    },
+    {
+      "name": "000021-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 21,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485938,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 986186,
+        "st_mtime_ns": 1792382676900984145,
+        "st_ctime_ns": 1792382676900984145
+      }
+    },
+    {
+      "name": "000022-receipt.json",
+      "kind": "receipt",
+      "sequence": 22,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485939,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 151,
+        "st_mtime_ns": 1792382676910479269,
+        "st_ctime_ns": 1792382676910479269
+      }
+    },
+    {
+      "name": "000024-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 24,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485953,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 493310,
+        "st_mtime_ns": 1792382681076130369,
+        "st_ctime_ns": 1792382681076130369
+      }
+    },
+    {
+      "name": "000025-intent.json",
+      "kind": "intent",
+      "sequence": 25,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485961,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 493463,
+        "st_mtime_ns": 1792382684370172434,
+        "st_ctime_ns": 1792382684370172434
+      }
+    },
+    {
+      "name": "000026-request-started.json",
+      "kind": "request-started",
+      "sequence": 26,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485971,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 493550,
+        "st_mtime_ns": 1792382687670804403,
+        "st_ctime_ns": 1792382687670804403
+      }
+    },
+    {
+      "name": "000027-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 27,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485980,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 988015,
+        "st_mtime_ns": 1792382690151858475,
+        "st_ctime_ns": 1792382690151858475
+      }
+    },
+    {
+      "name": "000028-receipt.json",
+      "kind": "receipt",
+      "sequence": 28,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485981,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 302,
+        "st_mtime_ns": 1792382690160203261,
+        "st_ctime_ns": 1792382690160203261
+      }
+    },
+    {
+      "name": "000030-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 30,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154485990,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 494157,
+        "st_mtime_ns": 1792382694388450255,
+        "st_ctime_ns": 1792382694388450255
+      }
+    },
+    {
+      "name": "000031-intent.json",
+      "kind": "intent",
+      "sequence": 31,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486001,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 494243,
+        "st_mtime_ns": 1792382697892085679,
+        "st_ctime_ns": 1792382697892085679
+      }
+    },
+    {
+      "name": "000032-request-started.json",
+      "kind": "request-started",
+      "sequence": 32,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486008,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 494330,
+        "st_mtime_ns": 1792382701189252049,
+        "st_ctime_ns": 1792382701189252049
+      }
+    },
+    {
+      "name": "000033-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 33,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486022,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 990411,
+        "st_mtime_ns": 1792382703736354031,
+        "st_ctime_ns": 1792382703736354031
+      }
+    },
+    {
+      "name": "000034-receipt.json",
+      "kind": "receipt",
+      "sequence": 34,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486023,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 1918,
+        "st_mtime_ns": 1792382703746386407,
+        "st_ctime_ns": 1792382703746386407
+      }
+    },
+    {
+      "name": "000036-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 36,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486044,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 494157,
+        "st_mtime_ns": 1792382708113856832,
+        "st_ctime_ns": 1792382708113856832
+      }
+    },
+    {
+      "name": "000037-intent.json",
+      "kind": "intent",
+      "sequence": 37,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486054,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 494305,
+        "st_mtime_ns": 1792382711424740636,
+        "st_ctime_ns": 1792382711424740636
+      }
+    },
+    {
+      "name": "000038-request-started.json",
+      "kind": "request-started",
+      "sequence": 38,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486063,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 494392,
+        "st_mtime_ns": 1792382714726461484,
+        "st_ctime_ns": 1792382714726461484
+      }
+    },
+    {
+      "name": "000039-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 39,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486066,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 989781,
+        "st_mtime_ns": 1792382717174947501,
+        "st_ctime_ns": 1792382717174947501
+      }
+    },
+    {
+      "name": "000040-receipt.json",
+      "kind": "receipt",
+      "sequence": 40,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486067,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 219,
+        "st_mtime_ns": 1792382717182455991,
+        "st_ctime_ns": 1792382717182455991
+      }
+    },
+    {
+      "name": "000042-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 42,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486080,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 495164,
+        "st_mtime_ns": 1792382721378645723,
+        "st_ctime_ns": 1792382721378645723
+      }
+    },
+    {
+      "name": "000043-intent.json",
+      "kind": "intent",
+      "sequence": 43,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486089,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 495250,
+        "st_mtime_ns": 1792382724650864569,
+        "st_ctime_ns": 1792382724650864569
+      }
+    },
+    {
+      "name": "000044-request-started.json",
+      "kind": "request-started",
+      "sequence": 44,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486098,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 495337,
+        "st_mtime_ns": 1792382727974854471,
+        "st_ctime_ns": 1792382727974854471
+      }
+    },
+    {
+      "name": "000045-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 45,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486103,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 992431,
+        "st_mtime_ns": 1792382730421302478,
+        "st_ctime_ns": 1792382730421302478
+      }
+    },
+    {
+      "name": "000046-receipt.json",
+      "kind": "receipt",
+      "sequence": 46,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486104,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 1924,
+        "st_mtime_ns": 1792382730427358296,
+        "st_ctime_ns": 1792382730427358296
+      }
+    },
+    {
+      "name": "000048-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 48,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486128,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 495164,
+        "st_mtime_ns": 1792382734739684402,
+        "st_ctime_ns": 1792382734739684402
+      }
+    },
+    {
+      "name": "000049-intent.json",
+      "kind": "intent",
+      "sequence": 49,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486137,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 495317,
+        "st_mtime_ns": 1792382738262363240,
+        "st_ctime_ns": 1792382738262363240
+      }
+    },
+    {
+      "name": "000050-request-started.json",
+      "kind": "request-started",
+      "sequence": 50,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486145,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 495404,
+        "st_mtime_ns": 1792382741569993988,
+        "st_ctime_ns": 1792382741569993988
+      }
+    },
+    {
+      "name": "000051-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 51,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486149,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 991551,
+        "st_mtime_ns": 1792382743990032466,
+        "st_ctime_ns": 1792382743990032466
+      }
+    },
+    {
+      "name": "000052-receipt.json",
+      "kind": "receipt",
+      "sequence": 52,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486150,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 213,
+        "st_mtime_ns": 1792382743995996783,
+        "st_ctime_ns": 1792382743995996783
+      }
+    },
+    {
+      "name": "000054-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 54,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486167,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 495928,
+        "st_mtime_ns": 1792382748241586477,
+        "st_ctime_ns": 1792382748241586477
+      }
+    },
+    {
+      "name": "000055-intent.json",
+      "kind": "intent",
+      "sequence": 55,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486171,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 496014,
+        "st_mtime_ns": 1792382751556406506,
+        "st_ctime_ns": 1792382751556406506
+      }
+    },
+    {
+      "name": "000056-request-started.json",
+      "kind": "request-started",
+      "sequence": 56,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486178,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 496101,
+        "st_mtime_ns": 1792382754952798011,
+        "st_ctime_ns": 1792382754952798011
+      }
+    },
+    {
+      "name": "000057-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 57,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486182,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 993953,
+        "st_mtime_ns": 1792382757370055518,
+        "st_ctime_ns": 1792382757370055518
+      }
+    },
+    {
+      "name": "000058-receipt.json",
+      "kind": "receipt",
+      "sequence": 58,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486183,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 1918,
+        "st_mtime_ns": 1792382757376365587,
+        "st_ctime_ns": 1792382757376365587
+      }
+    },
+    {
+      "name": "000060-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 60,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486194,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 495928,
+        "st_mtime_ns": 1792382761638157266,
+        "st_ctime_ns": 1792382761638157266
+      }
+    },
+    {
+      "name": "000061-intent.json",
+      "kind": "intent",
+      "sequence": 61,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486208,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 496498,
+        "st_mtime_ns": 1792382765021871008,
+        "st_ctime_ns": 1792382765021871008
+      }
+    },
+    {
+      "name": "000062-request-started.json",
+      "kind": "request-started",
+      "sequence": 62,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486218,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 496585,
+        "st_mtime_ns": 1792382768424364664,
+        "st_ctime_ns": 1792382768424364664
+      }
+    },
+    {
+      "name": "000063-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 63,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486234,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 995545,
+        "st_mtime_ns": 1792382770929918176,
+        "st_ctime_ns": 1792382770929918176
+      }
+    },
+    {
+      "name": "000064-receipt.json",
+      "kind": "receipt",
+      "sequence": 64,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486235,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 171,
+        "st_mtime_ns": 1792382770937974585,
+        "st_ctime_ns": 1792382770937974585
+      }
+    },
+    {
+      "name": "000066-confirmed.json",
+      "kind": "confirmed",
+      "sequence": 66,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486243,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 498785,
+        "st_mtime_ns": 1792382775141578765,
+        "st_ctime_ns": 1792382775141578765
+      }
+    },
+    {
+      "name": "000067-intent.json",
+      "kind": "intent",
+      "sequence": 67,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486256,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 498878,
+        "st_mtime_ns": 1792382778531806160,
+        "st_ctime_ns": 1792382778531806160
+      }
+    },
+    {
+      "name": "000068-request-started.json",
+      "kind": "request-started",
+      "sequence": 68,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486264,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 498965,
+        "st_mtime_ns": 1792382781946654368,
+        "st_ctime_ns": 1792382781946654368
+      }
+    },
+    {
+      "name": "000069-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 69,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486265,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 998681,
+        "st_mtime_ns": 1792382784400554742,
+        "st_ctime_ns": 1792382784400554742
+      }
+    },
+    {
+      "name": "000070-receipt.json",
+      "kind": "receipt",
+      "sequence": 70,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486266,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 152,
+        "st_mtime_ns": 1792382784406729935,
+        "st_ctime_ns": 1792382784406729935
+      }
+    },
+    {
+      "name": "000071-request-started.json",
+      "kind": "request-started",
+      "sequence": 71,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486283,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 499724,
+        "st_mtime_ns": 1792382791910320288,
+        "st_ctime_ns": 1792382791910320288
+      }
+    },
+    {
+      "name": "000072-request-completed.json",
+      "kind": "request-completed",
+      "sequence": 72,
+      "identity": {
+        "st_dev": 16777230,
+        "st_ino": 154486305,
+        "st_uid": 501,
+        "st_gid": 0,
+        "st_mode": 33152,
+        "st_nlink": 1,
+        "st_size": 998936,
+        "st_mtime_ns": 1792382794566217029,
+        "st_ctime_ns": 1792382794566217029
+      }
+    }
+  ],
+  "selectedFileCount": 62,
+  "totalBytes": 31136255,
+  "privateFileContentReads": 0,
+  "credentialPathsRead": 0,
+  "databaseCommands": 0,
+  "nativeCommands": 0,
+  "wholeOrdinalAccepted": false
+}

@@ -1,0 +1,203 @@
+{
+  "kind": "A142_FAILED_STAGE_CHECKPOINT_INDEPENDENT_REVIEW",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "currentUnknown": true,
+  "oldUnknownCleared": false,
+  "approvalMeaning": "Accepts only the exact public failed-stage checkpoint for one local save; grants no business, restore, reuse, cleanup or retry acceptance.",
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/CHECKPOINT-FILES.json",
+    "sha256": "91e27e52070c97f05257a4762b1ece983b202f593f4f5f21797939fe45764c36",
+    "bytes": 47020
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/ARCHIVE-ORIGINS.json",
+    "sha256": "6827b8cbb2f9fe29464f2203e54a719dcf1c9a4f088346ff4baffb9a3cb23177",
+    "bytes": 26567
+  },
+  "frozenPublicInputsPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "e4a2dab32e0326fe1427df35a8941ebaa0d4ede114d15b11fbe36a845bed7220",
+    "bytes": 2096
+  },
+  "baseCommitVerifiedByDirectHeadMetadata": "639cd9d829bc72fac2c2096613ad51b3f948e93b",
+  "verifiedCounts": {
+    "checkpointFiles": 120,
+    "archiveOriginsAndExactCopies": 66,
+    "originalSourceFreezeFiles": 1513,
+    "mutableFrozenOriginalsPreserved": 3,
+    "otherFrozenSourcesCurrentExact": 1510,
+    "a224Accepted": 8,
+    "a224Pending": 6,
+    "a224ActualBusinessCalls": 30,
+    "stageOriginalItemInvocations": 1,
+    "passedGroups": 13,
+    "totalGroups": 20,
+    "successfulAssertions": 314,
+    "originalActualSeconds": 419.155951,
+    "retainedContainers": 3,
+    "retainedVolumes": 2,
+    "retainedNetworks": 1,
+    "retainedActors": 5,
+    "retainedPrivateInputs": 5
+  },
+  "reviewedEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/ROOT-FAILURE.json",
+      "sha256": "ef4be8b7d74e72021bddf1c98c64dca3215e151cc48a9f1c3a0a971927563245",
+      "bytes": 5043
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-OUTER-RESULT.json",
+      "sha256": "4db5bd1d5c3f17fedc8a56b43b65e0761769272d9f9d295c922ff944e5dab6e1",
+      "bytes": 2146
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-RESULT.json",
+      "sha256": "9365f2e7f28cb103e42a6de0c1e7ad041f31877fd05b8337c0bcd588e85c5e54",
+      "bytes": 4285
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/ORIGINAL-LEAF-FINITE.json",
+      "sha256": "d9056b9e65a4f95279009e7c5b5c9c4bad86a698ed0436645485ade698f72192",
+      "bytes": 2238
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/ACTUAL-REVIEW.json",
+      "sha256": "1895e4ef9c7f036b25003523c3c157e719c830a67638094b1529fc2f87d9ac52",
+      "bytes": 5994
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/POSTFLIGHT.json",
+      "sha256": "6ccdaaffe6fc5461dbe6fc2ff10f712ba50aa17e0b69a6067026c9ab85cf838f",
+      "bytes": 9388
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-FIRST-FAILURE-PUBLIC-LOCATION.json",
+      "sha256": "7ddc7ce50d4d60c1dc4d3565d4d6043b8beb31ac1bfe93f9c0a6f532ee9ec5fd",
+      "bytes": 3314
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-VOID-READONLY-RESULT.json",
+      "sha256": "38ecb3a8647b4fc11c5657391fb11192ddf72706bfd27b378a0ad7aee80b8121",
+      "bytes": 2507
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-ALIAS-MINIMAL-RESULT.json",
+      "sha256": "afada9bf6605baf629a8691dd464bc1e7bed329f740364380deb72164b95898f",
+      "bytes": 1815
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/PUBLIC-ORIGINAL-ARTIFACT-CHECK.json",
+      "sha256": "54525323b59ed4b0540d4e0fc0a8f9b7cf9dad2817bb353287334f9d2e3f013e",
+      "bytes": 701
+    }
+  ],
+  "reviewedDocumentPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "56396e75b067ddaad37274aea6a446fdf7348dcaec0fb3cb4f560acb3c76f0f6",
+      "bytes": 154519
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "5bf4c78bc37ac6e333083286ed5ef29bb8f3583fbc8655a49e752399964cc010",
+      "bytes": 7324
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/CURRENT-14-STATUS.json",
+      "sha256": "0f023618da052624c1f3b4aedf0038a8faf9bb34592181da223dcc65ec4f3e82",
+      "bytes": 48835
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-20261019-1958/CURRENT-14-STATUS.json",
+      "sha256": "0f023618da052624c1f3b4aedf0038a8faf9bb34592181da223dcc65ec4f3e82",
+      "bytes": 48835
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-20261019-1958/CURRENT-14-STATUS.json",
+      "sha256": "0f023618da052624c1f3b4aedf0038a8faf9bb34592181da223dcc65ec4f3e82",
+      "bytes": 48835
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-20261019-1958/RESULT.md",
+      "sha256": "74fc0f15a1b14df2f9f0283ca4a454cc7c6f7051c23d6c977a8d70d8f8f8bc99",
+      "bytes": 1757
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/STATUS.json",
+      "sha256": "9bdd7f550dcdafdc943afd3e54f464153a58ec4f13167a7374e4d19e4a37e696",
+      "bytes": 478
+    }
+  ],
+  "preservationMap": [
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "b8b586379942c7d855e6640a8983aa72167e30494abfd8c59c64b51bd26e6701",
+        "bytes": 153927
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "b8b586379942c7d855e6640a8983aa72167e30494abfd8c59c64b51bd26e6701",
+        "bytes": 153927
+      },
+      "relative": "docs/09-交接清单.md"
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "b28ff24a8c1dcfe77be4571f4c6be4e43e1475bae1f70ffad220d113701ff9f7",
+        "bytes": 5479
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "b28ff24a8c1dcfe77be4571f4c6be4e43e1475bae1f70ffad220d113701ff9f7",
+        "bytes": 5479
+      },
+      "relative": "docs/12-当前批次验收清单.md"
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/CURRENT-14-STATUS.json",
+        "sha256": "37a8e038e1c6e6c79a7a08b599b6d940438b535ee8a53b6ac52d1a1a039622f1",
+        "bytes": 47014
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "37a8e038e1c6e6c79a7a08b599b6d940438b535ee8a53b6ac52d1a1a039622f1",
+        "bytes": 47014
+      },
+      "relative": "external/CURRENT-14-STATUS.json"
+    }
+  ],
+  "futureCandidateSourcesExcluded": true,
+  "privateStreamsCredentialsNativePlanExcluded": true,
+  "rationale": [
+    "All120 exact manifest files were independently rehashed, with canonical regular paths and no duplicate relative names. All66 archive origins were rehashed at their public source and each archived copy is byte-exact. The manifest staging set is limited to finance-v3, original execution wrapper, the three minimal readonly source files, current stage docs/safe assets and the fixed public root helper copies.",
+    "No future A136v4/Wr2, A105, A119 minimum, A220 compact, finance-v4 or Wr3 candidate source files occur in the120-file staging set. Some already-published parallel preparation JSON receipts are archival background only; their presence does not stage or authorize the candidate source.",
+    "Original docs09/docs12/O142ledger frozen bytes are preserved exactly through the3-file map and match original SOURCE-FREEZE pins; the other1510 frozen public files were independently rehashed unchanged. POSTFLIGHT separately records original6343/HEAD/status protection; reviewer did not reread the original6343 tree or operate its runtime.",
+    "The actual outer exit1 is closed with empty group and closed output FDs after419.155951seconds. Original13/20 partial groups and314 successful assertions,0screenshots and failure at complete VOID SQL guard remain a failed item. Original assertion313/314 proves the first normal VOID HTTP200/databaseVOID/finished response, not completion of all VOID assertions or full business restoration.",
+    "The24 current readonly predicates are all satisfied and the VALUES-only same-alias case reproduced42702 while renamed alias passed. Neither diagnostic reconstructs original before image, replays the original DO or business, proves full guard, clears old UNKNOWN, or grants restore/reuse/cleanup.",
+    "The docs/ledger now consistently retain8/14 accepted,6pending and30business invocations (Prior29+A1421). Current latest attempt points to A142; former A126 attempt remains in prior history. The stale A142 pre-start paragraph is explicitly labelled historical; the current checkpoint states failure and next actual A136.",
+    "Three owned containers/two volumes/one network, five actors and five0600 inputs remain. Only the client process/group/FD, test browser and15442 proxy are proven closed. Resource cleanup and business/stock/finance/tenant replay restoration are explicitly not accepted; historical unknowns remain unchanged.",
+    "The273800-byte original leaf public copy was hash-verified against the fixed public-copy/source-pin receipt (ec2b78e5db4b5d1ab5712c36cf58700bd00ff7ed734dc09032006243a3d6c4e4). Its prior recursive JSON/nested-JSON sensitive-key scan reports0 and credential markersfalse. Reviewer hashed this vetted public copy and did not access the original runtime artifact/private directory.",
+    "Two current-metadata issues found during review were minimally corrected by root: stale29 accounting/latest attempt and the unlabelled pre-start paragraph. Review binds the updated exact manifest; root preserved the former manifest/origins/ledger/docs12 separately. No business or test rerun was required."
+  ],
+  "reviewerOperations": {
+    "publicFileRehashOnly": true,
+    "testsRun": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserStarts": 0,
+    "privateRuntimeContentReads": 0,
+    "gitCommands": 0,
+    "commits": 0
+  },
+  "stopWriting": true
+}

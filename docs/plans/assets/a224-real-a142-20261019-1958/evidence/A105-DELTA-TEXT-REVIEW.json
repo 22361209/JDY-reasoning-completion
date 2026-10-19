@@ -1,0 +1,28 @@
+{
+  "task": "A105_DELTA_TEXT",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DELTA-TEXT-SCOPE.json",
+    "sha256": "72f1b5671ed61ffd48bfe8fb16473f7d5a200f7e40ec035868d2a27ae52ba437",
+    "bytes": 7302
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/delta-text-v4/project_text.py",
+    "sha256": "ff704b0d315cf19446ad8fdcc0206d77b7eca0240aa2574a8d449acffd1f5f08",
+    "bytes": 10664
+  },
+  "reviewer": "root independent of source author",
+  "reviewedContract": [
+    "compiled exact pinned public v3 bytes; fixed v2 FD/metadata/once custody reused",
+    "exact62metadata and2files, full4 database proofs and105roster/finalchain/prior v3field-delta exact equality",
+    "only known four slot names and booleans plus three pair equality objects; no text/length/hash/privatevalues",
+    "public NumberingService three labels exact guarded; full original validators unchanged",
+    "new pure UTF8 seam first demonstrates per-Buffer corruption and exact buffered/streamed alternatives; historical hit not assumed"
+  ],
+  "privateReadsByReviewerBeforeApproval": 0,
+  "maximumPrivateProjectionRuns": 1,
+  "actualBusinessApproved": false,
+  "restoreApproved": false
+}

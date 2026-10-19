@@ -1,0 +1,14 @@
+{
+  "task": "A142_ALIAS_VALUES_ONLY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-ALIAS-MINIMAL-SCOPE.json",
+    "sha256": "b92c73123105089b73afde8facb8fb7bcf781e5279dd121f3cd33166ee5ddf90",
+    "bytes": 1862
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-ALIAS-MINIMAL-REVIEW.json",
+    "sha256": "a60a302fca66b7f90573470f698bb053953ad0b0752430adb618e5c6b90c5f00",
+    "bytes": 8596
+  },
+  "status": "SINGLE_VALUES_ONLY_PAIR_CLAIMED"
+}

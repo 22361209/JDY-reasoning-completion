@@ -1,0 +1,114 @@
+{
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "status": "FAILED_VOID_COMPLETE_SQL_GUARD_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "a224AcceptedItems": 8,
+  "a224PendingItems": 6,
+  "a224ActualBusinessCalls": 30,
+  "stageOriginalBusinessCalls": 1,
+  "originalActualSeconds": 419.155951,
+  "passedOriginalCoverageGroups": 13,
+  "originalCoverageGroups": 20,
+  "successfulAssertionRecords": 314,
+  "originalScreenshotCount": 0,
+  "authentication": {
+    "operator": "codex",
+    "actualNormalUiLogins": 6,
+    "seedNormalUiLogins": 1,
+    "businessNormalUiLogins": 5,
+    "normalUiVoidSubmissions": 1,
+    "actualVoidHttp200AndDbVoidAndBodyFinishedProven": true,
+    "humanLogins": 0,
+    "apiPasswordSubmissions": 0
+  },
+  "failureWindow": "Original verifyVoid complete SQL guard after success assertions313/314; original detailed error was normalized, retained as historical unknown.",
+  "minimumEvidence": {
+    "currentReadonlyPredicates": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-VOID-READONLY-RESULT.json",
+      "sha256": "38ecb3a8647b4fc11c5657391fb11192ddf72706bfd27b378a0ad7aee80b8121",
+      "bytes": 2507
+    },
+    "valuesOnlyAliasReproduction": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-ALIAS-MINIMAL-RESULT.json",
+      "sha256": "afada9bf6605baf629a8691dd464bc1e7bed329f740364380deb72164b95898f",
+      "bytes": 1815
+    },
+    "interpretation": "PLpgSQL h variable and embedded whole-row alias h ambiguity reproduced as42702; only alias rename passes. No original before image reconstructed or original DO replay.",
+    "entireOriginalItemAccepted": false
+  },
+  "wrapperProjectionDefects": [
+    "completed leaf hidden by post-verifyRetained exception before outcome assignment",
+    "future PNG required on failure, replacing original code",
+    "FAILED remainingActors5 rejected against PASS expected0"
+  ],
+  "ownerPublication": {
+    "actualBytes": 735044,
+    "limit": 1048576,
+    "withinOriginalLimit": true,
+    "guardRelaxed": false
+  },
+  "retainedResources": {
+    "containers": [
+      "2258d054c96c657463941a0aeff67ed665e5abc41a040abc01aadf33484c87c4 a142-03115cdf5788333cfa9e327bfa9fcafc-redis running",
+      "c34bde254e34dcc9ab7c4ef47a8f8eaf334cab21c5b045832376796e28c85a26 a142-03115cdf5788333cfa9e327bfa9fcafc-a142 running",
+      "d616ab8dfd571b08e844d19a4afc92be6b1f052844524341d242f30c07cc1857 a142-03115cdf5788333cfa9e327bfa9fcafc-pg running"
+    ],
+    "volumes": [
+      "a142-03115cdf5788333cfa9e327bfa9fcafc-pg",
+      "a142-03115cdf5788333cfa9e327bfa9fcafc-redis"
+    ],
+    "networks": [
+      "cea9bc47628c6474b0e8a38ab767033c34c89ed353e62ce742fc5e184449da8a a142-03115cdf5788333cfa9e327bfa9fcafc-network"
+    ]
+  },
+  "retainedPrivateInputCount": 5,
+  "actorsRemaining": 5,
+  "processGroupAndOutputClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "frontendProxyClosed": true,
+  "preexistingResourcesPreserved": true,
+  "original6343Preserved": true,
+  "frozen1513PreservedViaThreeFileMap": true,
+  "oldUnknownCleared": false,
+  "builds": 0,
+  "fullRuns": 0,
+  "pushes": 0,
+  "merges": 0,
+  "deployments": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-RESULT.json",
+    "sha256": "9365f2e7f28cb103e42a6de0c1e7ad041f31877fd05b8337c0bcd588e85c5e54",
+    "bytes": 4285
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-OUTER-RESULT.json",
+    "sha256": "4db5bd1d5c3f17fedc8a56b43b65e0761769272d9f9d295c922ff944e5dab6e1",
+    "bytes": 2146
+  },
+  "originalLeafFinitePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/ORIGINAL-LEAF-FINITE.json",
+    "sha256": "d9056b9e65a4f95279009e7c5b5c9c4bad86a698ed0436645485ade698f72192",
+    "bytes": 2238
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/ACTUAL-REVIEW.json",
+    "sha256": "1895e4ef9c7f036b25003523c3c157e719c830a67638094b1529fc2f87d9ac52",
+    "bytes": 5994
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/POSTFLIGHT.json",
+    "sha256": "6ccdaaffe6fc5461dbe6fc2ff10f712ba50aa17e0b69a6067026c9ab85cf838f",
+    "bytes": 9388
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/SOURCE-FREEZE.json",
+    "sha256": "05c5015f329a49e77f0256e161401aad78f57c2da215497042c26bf65d4a242b",
+    "bytes": 433489
+  },
+  "next": "Stage-save once; next actual A136 after minimal UTF8 source fix, final metadata/owner-size/fresh admission. A142 fixed candidate stays source-only until independent review/new real admission."
+}

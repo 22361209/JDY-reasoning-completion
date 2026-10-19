@@ -1,0 +1,532 @@
+{
+  "status": "PROJECTED_FINITE_MAPPING",
+  "requestStartedCount": 13,
+  "requestCompletedCount": 13,
+  "exactThirteenCompleted": true,
+  "allStartedCompleted": true,
+  "leafIntentCount": 12,
+  "leafReceiptCount": 12,
+  "leafConfirmedCount": 11,
+  "leafUnknownMarkerPresent": false,
+  "transportUnknownMarkerPresent": false,
+  "receipts": [
+    {
+      "ordinal": 1,
+      "type": "NORMAL_LOGIN",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 2,
+      "type": "INVENTORY_ADJUSTMENT",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 3,
+      "type": "SALES_ORDER_DRAFT",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": true,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": true,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": true,
+        "oneNewHeaderMatchesPrivateReply": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "type": "SALES_ORDER_AUDIT",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 5,
+      "type": "DOCUMENT_LIFECYCLE",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": false,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 6,
+      "type": "READ_ONLY_GET",
+      "method": "GET",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 7,
+      "type": "DOCUMENT_LIFECYCLE",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 8,
+      "type": "READ_ONLY_GET",
+      "method": "GET",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 9,
+      "type": "DOCUMENT_LIFECYCLE",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 10,
+      "type": "READ_ONLY_GET",
+      "method": "GET",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": false,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 11,
+      "type": "SALES_ORDER_DRAFT",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": true,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": true,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": true,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": true,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": true,
+        "oneNewHeaderMatchesPrivateReply": true
+      }
+    },
+    {
+      "ordinal": 12,
+      "type": "SALES_ORDER_AUDIT",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": true,
+      "leafConfirmedPresent": false,
+      "unmappedCleanupLogout": false,
+      "originalNumberDelta": {
+        "applicable": true,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": false,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    },
+    {
+      "ordinal": 13,
+      "type": "NORMAL_LOGOUT",
+      "method": "POST",
+      "requestStarted": true,
+      "requestCompleted": true,
+      "bodyFinished": true,
+      "sameRunAndIdentityAndFull105Roster": true,
+      "durableBeforeAfterPresent": true,
+      "startBeforeMatchesCompleteBefore": true,
+      "previousCompletionChainMatches": true,
+      "oneLeafSpanMapsHere": false,
+      "leafConfirmedPresent": false,
+      "unmappedCleanupLogout": true,
+      "originalNumberDelta": {
+        "applicable": true,
+        "allChangedRowsMatchOriginalAccountScope": true,
+        "allChangedRowsAllowedDocumentType": true,
+        "exactOriginalDraftRoute": false,
+        "originalSuccessfulStatus": true,
+        "originalNumberDeltaConjunctionWouldPass": false,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      },
+      "headerReply": {
+        "applicable": false,
+        "oneNewHeaderMatchesPrivateReply": false
+      }
+    }
+  ],
+  "leafMappings": [
+    {
+      "leafIndex": 0,
+      "explicitRoute": false,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 1,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 2,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 3,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 4,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 5,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 6,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 7,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 8,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 9,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 10,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": true,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    },
+    {
+      "leafIndex": 11,
+      "explicitRoute": true,
+      "receiptPresent": true,
+      "confirmedPresent": false,
+      "uniqueDurableSpan": true,
+      "ambiguousOrUnmapped": false,
+      "adapterReceiptCount": 1
+    }
+  ],
+  "rootCauseProven": false,
+  "historicalUnknownCleared": false,
+  "snapshotGapCleared": false,
+  "controlledMultipleAllocationProven": false,
+  "counterArithmeticChecked": false,
+  "reuseApproved": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "wholeOrdinalAccepted": false,
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DURABLE-SCOPE.json",
+    "sha256": "07c85f132750815546db8726b4090364d7d57577b67fe2268f82a54ed46368d6",
+    "bytes": 4626
+  },
+  "inventoryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a105-numbering-preparation-durable-inventory.json",
+    "sha256": "380dd399c33d68fb462738e639de2b95e66e9fa0dc59624ee668e838e9bc6bee",
+    "bytes": 25496
+  },
+  "publicPriorAdapterCompletedCount": 13,
+  "publicPriorAdapterConsumedCount": 12,
+  "publicCompletedCountMatchesDurable": true,
+  "privateJournalContentFilesRead": 62,
+  "credentialPathsRead": 0,
+  "rawRowsExported": false,
+  "privateValuesExported": false,
+  "databaseIdentifiersExported": false,
+  "databaseCommands": 0,
+  "nativeCommands": 0,
+  "businessRuns": 0
+}

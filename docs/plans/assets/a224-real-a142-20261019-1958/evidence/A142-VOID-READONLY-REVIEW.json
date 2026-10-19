@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "task": "A142_VOID_READONLY",
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": true,
+  "reviewedAt": "2026-10-19T12:27:44.327284+00:00",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-VOID-READONLY-SCOPE.json",
+    "sha256": "d5af7024ef638057dceaf378d55bcd90ebad7bc46ecc470264e66ffbbb93eca3",
+    "bytes": 1797
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/probe.py",
+    "sha256": "7dbd45b75b73567c83d869d10bab37fd02a73696955120ee0d8193b8675c7a40",
+    "bytes": 6030
+  },
+  "queryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/predicates.sql",
+    "sha256": "2e0a9f6213a77ffc40157b2569d6ff69abe7d00b200000b7abe72bce94d92287",
+    "bytes": 3372
+  },
+  "publicPrerequisitePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/POSTFLIGHT.json",
+      "sha256": "6ccdaaffe6fc5461dbe6fc2ff10f712ba50aa17e0b69a6067026c9ab85cf838f",
+      "bytes": 9388
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/evidence/admin-reuse-20261019-1958/A142-PROPOSAL.json",
+      "sha256": "bf16578d5320fc9418699f04b21effdad3b91fe1b42b8394442989c3af0d4cb8",
+      "bytes": 1371247
+    }
+  ],
+  "sourceReferencePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/protection.py",
+      "sha256": "d97dcc13246db22b5afcac85b47416acece331e4a4ecd4d64bb57f44888a993d",
+      "bytes": 8506
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "4a2594465fc36ae148dcdf0f74b3f5d66da9b62e990b2f08a90f88151a617a16",
+      "bytes": 7392
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V1__baseline.sql",
+      "sha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+      "bytes": 3728
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V79__account_set_operations_maintenance.sql",
+      "sha256": "a1bceaf4817825056bd6ad72084dbfdf48664dacca6bafa58fb3ae0bd7641a97",
+      "bytes": 2301
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V97__operation_log_actor_provenance.sql",
+      "sha256": "a440f7a3e2fe99bd347aaded6ea3b4df471a6fcf150a5452cc4dfa2411f16f9a",
+      "bytes": 7936
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+      "sha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33",
+      "bytes": 15655
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+      "sha256": "b65c62b8505ac04197f27557b07254f719a534427d7bc013a3b4a670295a2ea0",
+      "bytes": 59158
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/OperationLogCommand.java",
+      "sha256": "0df658e1d53d0cf775c04f6b7a20225e0abe6cca6ca25c6346969182556f8c6a",
+      "bytes": 8544
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+      "sha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "bytes": 8048
+    }
+  ],
+  "approvalBoundary": {
+    "maximumRuns": 1,
+    "maximumReadonlyTransactions": 1,
+    "databaseWrites": 0,
+    "nativeMutations": 0,
+    "browserStarts": 0,
+    "httpRequests": 0,
+    "credentialReads": 0,
+    "wholeOrdinalAccepted": false,
+    "originalWholeGuardProven": false,
+    "originalBeforeImageReconstructed": false,
+    "oldUnknownCleared": false,
+    "reuseApproved": false,
+    "restoreApproved": false,
+    "cleanupApproved": false,
+    "rootExecutionOnly": true
+  },
+  "checks": {
+    "scopeAndSourcePinsCurrent": true,
+    "runAndOwnedRemarkExact": true,
+    "warehouseActorExactProposalBinding": true,
+    "queryHasExactly24FixedProjectionKeys": true,
+    "sqlColumnsAndTypesMatchFrozenProductMigrations": true,
+    "originalVoidHelperRulesReadWithoutModification": true,
+    "oneRepeatableReadReadOnlyTransaction": true,
+    "pgoptionsDefaultTransactionReadOnly": true,
+    "fixedPsqlNoStartupFileAndSqlstateVerbosity": true,
+    "statementTimeout10SecondsLockTimeout1Second": true,
+    "queryProcessTimeout18Seconds": true,
+    "fixedUnixSocketAndPinnedDockerDaemon": true,
+    "threeExactPostflightContainerIdsAndNames": true,
+    "proposalImagesAndOwnerLabelsAndNetworkMatch": true,
+    "selectedNativeValuesComparedBeforeAfter": true,
+    "onlyMountOrderCanonicalizedByDestination": true,
+    "fullInventoryMustEqualRetainedPostflightBeforeAndAfter": true,
+    "original6343ManifestAndWorktreeGuardBeforeAfter": true,
+    "dockerEnvNotInspected": true,
+    "noPrivateFileOrCredentialRead": true,
+    "finiteCountBoolNullOutputOnly": true,
+    "rawSqlAndRowsAndExceptionTextNotExported": true,
+    "claimAndResultExclusiveFresh": true,
+    "fileAndDirectoryFsyncFromExistingProtectionWrite": true,
+    "noOriginalDoReplay": true,
+    "noNewResourceOrDeletion": true
+  },
+  "columnAndTypeEvidence": [
+    {
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V1__baseline.sql",
+      "facts": [
+        "sys_operation_log target_id/operated_by UUID",
+        "before_state/after_state JSONB",
+        "success BOOLEAN",
+        "module/action/type VARCHAR"
+      ]
+    },
+    {
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V79__account_set_operations_maintenance.sql",
+      "facts": [
+        "account_set_id UUID",
+        "account_set_code VARCHAR(80)"
+      ]
+    },
+    {
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V97__operation_log_actor_provenance.sql",
+      "facts": [
+        "actor_type VARCHAR(32)",
+        "actor_username VARCHAR(80)",
+        "target_no VARCHAR(200)"
+      ]
+    },
+    {
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+      "facts": [
+        "sales_return id UUID/version BIGINT/currency VARCHAR/total_amount NUMERIC",
+        "voided_at/void_verified_at/updated_at TIMESTAMPTZ",
+        "void_reason TEXT/void_verified_username VARCHAR(80)",
+        "sales_return_line bill_id UUID/qty NUMERIC"
+      ]
+    },
+    {
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+      "facts": [
+        "salesReturnLifecycleLogState emits the same eight named state fields",
+        "draft VOID increments version and writes equal transaction timestamps",
+        "operation log current-shape comparison uses status/currency/amount/version/sourceCount/quantity/settledAmount/outstandingAmount"
+      ]
+    }
+  ],
+  "projectionKeys": [
+    "databaseMatches",
+    "databaseUserMatches",
+    "schemaMatches",
+    "headerCount",
+    "successLogCount",
+    "headerIsVoid",
+    "verifiedUsernameMatches",
+    "reasonNonblank",
+    "voidTimestampPresent",
+    "verifiedTimestampEqualsVoid",
+    "updatedTimestampEqualsVoid",
+    "logModuleMatches",
+    "logActorTypeMatches",
+    "logActorUsernameMatches",
+    "logOperatedByMatches",
+    "logAccountIdMatches",
+    "logAccountCodeMatches",
+    "logTargetIdMatches",
+    "logBeforeStateObject",
+    "logAfterStateObject",
+    "logBeforeStateMatchesCurrentSourceShape",
+    "logAfterStateMatchesCurrentSourceShape",
+    "allBeforeStateKeysKnown",
+    "allAfterStateKeysKnown"
+  ],
+  "limitsAndInterpretation": [
+    "Current-source before-state shape uses current version minus one and current line count/quantity. It is a hypothetical comparison only; it does not reconstruct or prove the original header/lines before-image.",
+    "No full finance/stock equality, original before-log zero count, unchanged nonmutable header columns, exact original version transition, or tenant restoration is proven by this projection.",
+    "Successful SQL means current predicates were observed, not that they were all true or the original whole guard passed. Individual false/null/count values remain evidence.",
+    "Zero matching header/log produces null predicates; duplicate scalar matches or malformed JSON state can produce a SQLSTATE instead. Neither path invents row values or a cause.",
+    "Original generic failure does not identify which of the four original guard exception branches fired. This probe does not claim to recover that first exception.",
+    "Any source/scope/native drift, SQL error or timeout retains the scene; no automatic retry or cleanup is authorized."
+  ],
+  "reviewOperations": {
+    "sourceReadOnly": true,
+    "publicEvidenceRead": true,
+    "privateContentsRead": false,
+    "databaseRequests": 0,
+    "nativeCommands": 0,
+    "browserStarts": 0,
+    "testsRun": 0,
+    "originalSuiteReruns": 0
+  },
+  "rootEntrypoint": {
+    "pythonFlags": [
+      "-I",
+      "-B",
+      "-S"
+    ],
+    "script": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/probe.py",
+    "arguments": [
+      "--probe"
+    ]
+  },
+  "reviewRecordNote": "The first review-file finalization stopped after writing ACTUAL-REVIEW because a local public SQL-key regex also matched nested whitelist literals. No probe/source was run or changed. Exact declared projection keys were then verified directly; no old or new test suite ran.",
+  "conclusion": "Accepted only for the frozen single current-owned READ ONLY projection. Existing failed whole result, unknown state and retained resources remain unchanged."
+}

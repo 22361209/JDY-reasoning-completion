@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "kind": "A142_FINANCE_PRODUCER_MINIMAL_UNCONNECTED_DEPENDENCY",
+  "task": "A142",
+  "ordinal": 121,
+  "preparedAt": "2026-10-19T09:58:59.688982+00:00",
+  "status": "PARTIAL_NO_LEGITIMATE_OWNED_PUBLIC_SALE_STOCK_ROUTE_PROVEN",
+  "actualRunApproved": false,
+  "businessAccepted": false,
+  "producerConnected": false,
+  "contract": {
+    "schema": "public",
+    "wholeFiveTableSnapshotMustBeNonempty": true,
+    "eachOfFiveMustBeNonempty": false,
+    "replayMustBeNonempty": false,
+    "minimalFinanceRows": "One legitimate positive AR, with other four complete raw arrays allowed empty. Do not create receipt/return/refund facts just to fill the baseline.",
+    "rawFiveTables": [
+      "ar_receivable",
+      "ar_receipt",
+      "ar_receipt_fund_line",
+      "ar_receipt_allocation",
+      "sales_return_finance_allocation"
+    ],
+    "capture": "Original797/798 in setupFixtures, before insertBaseFixtures; original stock capture follows at2554. All five full-row raw guards and original cleanup remain unchanged."
+  },
+  "boundedSourceFindings": [
+    {
+      "source": "A142 setupFixtures/insertBaseFixtures",
+      "fact": "Public inserts only run customers, CNY/USD bank masters, one low role and isolated warehouse. It creates no public owned product or positive stock. The one new SALE+INVENTORY product belongs to replay and has no positive initial stock."
+    },
+    {
+      "source": "V2 master_data_seed +V56 product_material_facets +SQL migration search +V124 Java migration",
+      "fact": "Seed CP-001 and PJ-014 are enabled and have nonzero stock; CP-118 is disabled. V56 adds is_sale default false and is_inventory true. Bounded SQL migration search finds no later is_sale promotion; V124 only secure passwords and has no product/stock change. These are source facts, not a live database query or accepted sanitized-clone identity proof."
+    },
+    {
+      "source": "V2 andV75",
+      "fact": "Source seed CP-001/CK-001 is1280onhand/1120available/160reserved; V75 attaches BLD-TEST without changing quantities. Nonzero stock by itself does not establish SALE capability or current accepted runtime state."
+    },
+    {
+      "source": "SalesOrderAppService:117/151 and SalesOutAppService:513/269",
+      "fact": "Normal order line resolution/audit requires SALE; normal sales-out line resolution and audit require SALE+INVENTORY. Original A142 normal20case chains themselves use literal CP-001. No compatible existing public route is established by the current source-only preparation."
+    },
+    {
+      "source": "SalesOutAppService:516-521",
+      "fact": "A source-less sales-out is rejected; each line must come from an audited delivery notice. FinancePostingService posts a positive ordinary AR only from the real sales-out posting context. Original insertDirectSource SQL is a boundary fixture shortcut and is not proof of the proposed normal pre-baseline source graph."
+    }
+  ],
+  "minimumLegalProducerWhenSubstrateExists": {
+    "path": "Reuse already observed creator ADMIN opaque session; create/audit one order+line, notice+line, out+line through original normal services, which posts AR + inventory reservation/shipment facts atomically. No password API, extra actor, role, tenant or adjustment request.",
+    "insertion": "After creator existing normal UI login/ownedAccountSet.create, before public raw finance capture797 and before shared stock capture2554. Use a distinct frozen baseline prefix/bill set, never add these retained sources to original artifacts.* or20case cleanup lists.",
+    "stock": "Use a legal existing SALE+INVENTORY public SKU with at least1available for baseline source. If it is also the original CP-001/CK-001 route, leave at least4available before original stock capture (initial>=5 for1qty baseline chain). If a different owned SKU is used, original CP-001 capability/stock remains a separate unmodified20case prerequisite.",
+    "financialResult": "A real positive OPEN AR has correct source_bill_no resolving to the retained audited out, customer/date/currency/amount and0received/returnOffset. ar_receivable has no source_bill_id field; related inventory/source IDs must be real and non-dangling.",
+    "retention": "Original full five-table current-row/table locks/CAS must preserve the AR complete row before/after original cleanup. Retained source/master/stock graph must stay valid and disjoint until exact owned native PG deletion. No original baseline rewrite, per-row forced cleanup, blanket105table restore or sequence rewind.",
+    "durability": "Original exact current PG/owner/daemon guard, four-field database+matching pgcontrol identity, guarded dispatch and original privateAtomicJournal file+parentfsync. Freeze preimages/intent before first mutation; persist exact request/terminal results and verified graph/raw snapshots before original baseline capture; unknown sticky and no retry.",
+    "frozenInputNeeds": "Future frozen run/route/master/source/header/line/AR/inventory/log IDs and expected full rows for fixed ownedSQL preparation, or a separately reviewed normal-service identity receipt contract for server-issued IDs. Current source does not silently substitute generated identities for frozen fixture inputs."
+  },
+  "remainingExactBlockingDependency": {
+    "missing": "A proven legitimate public SALE+INVENTORY stock route and its minimal complete owner/source/inventory graph, compatible with original CP-00120case prerequisite and future frozen identity inputs.",
+    "notAllowedShortcuts": [
+      "Promote CP-001 capability without explicit future fixture scope",
+      "Copy A126 zero balance and pretend it is nonzero legal stock",
+      "Add a hidden extra inventory adjustment API request",
+      "Use replay source/stock or add another tenant",
+      "Insert an AR with fabricated source string or fabricated audited out without source/inventory provenance",
+      "Insert artificial receipt/return allocations to make all five tables nonempty",
+      "Rewrite original raw financial/stock/numbering baselines or lower original20assertions"
+    ],
+    "ifNormalPurchaseStockIsChosen": "A new owned purchase/supplier/receipt/stock/AP business graph could create legitimate stock without adjustment API, but it adds a real preparation graph and API/identity budget. No such new work was hidden or implemented under this partial. Root must freeze the exact minimal scope/inputs before its own implementation review.",
+    "entryState": "All integration-v2 builder/approved entry/initializer/driver.run guards remain A142_NONEMPTY_FINANCE_FIXTURE_NOT_CONNECTED. No guard is removed and no runnable or accepted producer is claimed."
+  },
+  "preserved": {
+    "integrationV2All19PinsStable": true,
+    "priorThreePinsStable": true,
+    "originalLeafAndFourHelpersByteIdentical": true,
+    "original20Groups": true,
+    "fiveTableRawFullRowCAS": true,
+    "replayInitialBaselineAllowedEmpty": true,
+    "originalNormalLogoutFenceStockNumberingIdentityAndNativeCleanup": true,
+    "ui10Login1VoidOnlySyntheticPrepared": true
+  },
+  "verification": "No executable producer function or SQL write was added; this is a frozen source-dependency boundary only. No additional synthetic test was necessary or run; the prior newly affected3/3 integration group is preserved without repetition.",
+  "actualOperations": {
+    "browserStarts": 0,
+    "apiRequests": 0,
+    "databaseConnections": 0,
+    "nativeCommands": 0,
+    "privateReads": 0,
+    "credentialGenerations": 0,
+    "proposalApprovalReadyCreations": 0,
+    "resourceMutations": 0,
+    "oldSuiteRuns": 0,
+    "builds": 0,
+    "fullRuns": 0,
+    "commits": 0
+  },
+  "sourceBasisPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "d7835998f26892fe5143b055a918d3db533d00cde054ffdc475fafb523f1b3b4",
+      "bytes": 144300
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "4a2594465fc36ae148dcdf0f74b3f5d66da9b62e990b2f08a90f88151a617a16",
+      "bytes": 7392
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a142/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V2__master_data_seed.sql",
+      "sha256": "853faa0ec63636783bf6684ada7364013b0b0f587f5cf785f09d971496413fa0",
+      "bytes": 4290
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V56__product_material_facets.sql",
+      "sha256": "cc7362e81b5385c47bd3cbd0e77c67368248c255e3069af7f309bf51ee9fa66e",
+      "bytes": 824
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V75__account_sets_opening_stock_numbering_rules.sql",
+      "sha256": "db79ba66077817645f8e83c91baeddc097c46ea45989d8c6d8bb90a4bddd3ebc",
+      "bytes": 6181
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V102__formal_receipt_payment_documents.sql",
+      "sha256": "b30d6e24d283fd191f7896ffda885aa01ec5dc726fc2a4b412e62e1cfece6810",
+      "bytes": 29048
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+      "sha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33",
+      "bytes": 15655
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+      "bytes": 6459
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/finance/application/FinancePostingService.java",
+      "sha256": "d5980359c6940af9b37808480f9dfadebb738205ee7c8e0ecf3dc9f797c9a6c6",
+      "bytes": 10121
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+      "bytes": 22524
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+      "sha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+      "bytes": 45101
+    }
+  ],
+  "stoppedWriting": true
+}

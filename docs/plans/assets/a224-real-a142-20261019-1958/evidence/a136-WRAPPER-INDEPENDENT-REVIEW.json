@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "ordinal": 112,
+  "kind": "INDEPENDENT_READONLY_WRAPPER_V3_PUBLIC_METADATA_REVIEW",
+  "observedAt": "2026-10-19T12:26:34.120224+00:00",
+  "status": "SOURCE_REPAIR_REQUIRED_NOT_AUTHORIZED",
+  "sourceAccepted": false,
+  "wrapperSourceAccepted": true,
+  "publicMetadataAccepted": true,
+  "formalProposalReady": false,
+  "actualRunApproved": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "openP1": 0,
+  "openP2": 1,
+  "scope": {
+    "authorIndependent": true,
+    "sourceRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3",
+    "wrapperRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution",
+    "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a136-WRAPPER-INDEPENDENT-REVIEW.json",
+    "candidateSourceMutations": 0,
+    "testsRun": 0,
+    "oldSuitesRun": 0,
+    "actualRuns": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "httpRequests": 0,
+    "browserStarts": 0,
+    "privateContentReads": 0,
+    "credentialsGenerated": 0,
+    "proposalApprovalReadyGenerated": 0
+  },
+  "reviewedPins": {
+    "wrapperDelivery": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/DELIVERY.json",
+      "sha256": "d951e416020891852d0b4f68787d6e764c28f73d61329c4b30c6c39f1ca9b750",
+      "bytes": 12603
+    },
+    "runtimeManifest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/RUNTIME-PINS.json",
+      "sha256": "53aba0986c1083f5f71065bbc345daf34f74dde4b08a3b847bb066abf35f0944",
+      "bytes": 25986
+    },
+    "externalInputs": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/EXTERNAL-INPUTS.json",
+      "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+      "bytes": 543398
+    },
+    "rootPublicClosurePreparation": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A136-PUBLIC-CLOSURE-PREPARATION.json",
+      "sha256": "58e9be0a2f96d75f9e2c0f154524d46a5c56c5fe645ee1b6b5c0ed69c9c0c15c",
+      "bytes": 2458
+    },
+    "rootPortPreparation": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A136-PORT-PREPARATION.json",
+      "sha256": "1e2242acb249b15ccab89621c62a439606bb12d42d62f58fd64419248fe4a864",
+      "bytes": 587
+    },
+    "portRevisionDelivery": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/PORT-REVISION-DELIVERY.json",
+      "sha256": "81a3d785517d9fdd3cee834f28d06ae5e6b6ec78f9dee5e8a7b53b04e33ed6de",
+      "bytes": 18770
+    },
+    "oldIntegrationDelivery": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a136-integration-DELIVERY.json",
+      "sha256": "78765267dcd0df220ef6bc6f934250732f6aea703d75ede33a39252da8757c63",
+      "bytes": 42297
+    }
+  },
+  "wrapperSourcePinsRehashed": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/bootstrap.mjs",
+      "sha256": "19f9a0506640c5317ef15353d9d7786038c372d71992d5fa6c8d101e752c17fc",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/launch.py",
+      "sha256": "57bb9a03ce84729441299cfb37ccd2d13984b043d5947520c92e05f5d0e1a636",
+      "bytes": 18078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/contract.json",
+      "sha256": "143e8fa04f1337fedaa7d33ec901e8d91c30f78449a7b374df425928aacd1474",
+      "bytes": 5252
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/candidate-source-closure.json",
+      "sha256": "0a985442ef1adeb8f655ce3a1ba99fc752d17c5b9199dd6644208d55a7f5e84b",
+      "bytes": 17358
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.mjs",
+      "sha256": "73c8d1eb59ce83bf75dbc61e79f99edd6da9707110e617fba920fa4dfbfa1ce3",
+      "bytes": 5239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/focused.py",
+      "sha256": "0e2c69ab25346610f093275a2baf6025d2519c988f052bd6e47f5332994dab85",
+      "bytes": 3217
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/tests/ports-focused.mjs",
+      "sha256": "5ada654de23dba31facd4c79fb0ff3eddf1ef3b792bea16017a3cd4f8db0ffa1",
+      "bytes": 764
+    }
+  ],
+  "sourceDependenciesRehashed": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution/launch.py",
+      "sha256": "2f764432ce08eae3f250eb79f7ba281789df9736dd9c9c5f2e4bcf985b291bda",
+      "bytes": 18112
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution/bootstrap.mjs",
+      "sha256": "98aa9967a0b33372b25828492dc67f0dc6f15f97e831d154145d426692fd522e",
+      "bytes": 14441
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+      "bytes": 32936
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-readiness/closure-plan.json",
+      "sha256": "3a076edf4a757ecaa897c120293fd4b653ec68ed87001510e6abae78e9df0267",
+      "bytes": 23027
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a136-INDEPENDENT-READINESS-REVIEW.json",
+      "sha256": "7da192f4a6dfdb131b4e3121082bc2421ad72c2eea7a28fbc12ec85c8a7740b9",
+      "bytes": 12485
+    }
+  ],
+  "existingFocusedEvidencePinsRehashedNotRerun": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/ports-first.json",
+      "sha256": "46182aceec253aeeea73630f359c35f43aea26453280d1716077fbc73e4c4a3c",
+      "bytes": 1346
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/node-focused-first.json",
+      "sha256": "c531a9faa3af2d76a399bb307ac23589d795ff85086fff0c58bf81a45cb27efd",
+      "bytes": 2689
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution/evidence/python-focused-first.json",
+      "sha256": "f499e0f8b366ca0fb5a93dc748a51940cde98eeb091ff43a5cba4ef6cf883d16",
+      "bytes": 2739
+    }
+  ],
+  "sourceClosure": {
+    "v3StageFiles": 53,
+    "allV3StagePinsRehashedExact": true,
+    "runtimeManifestPathsAndDigestsEqualFrozenStagePins": true,
+    "v2Sources62RehashedExact": true,
+    "v2FocusedEvidence5RehashedExact": true,
+    "v2ToV3Same": 52,
+    "v2ToV3Changed": [
+      "stage/scripts/future-initializer.mjs"
+    ],
+    "onlyChangedBytesAreFourPortLiterals": true,
+    "newPorts": {
+      "pg": 54436,
+      "redis": 63436,
+      "backend": 18436,
+      "frontend": 15436
+    },
+    "oldPortsPreservedInOldVersion": {
+      "pg": 54277,
+      "redis": 63277,
+      "backend": 18277,
+      "frontend": 15277
+    },
+    "reason": "The old PG/Redis ports conflict with preserved A119 UI ownership; this revision does not adopt, overwrite or dispose that owner.",
+    "caseMapSemanticHash": "ee2f17706609a86d7632f4df23420d6fe08462d2700b9b52e2c1e17e00ef23eb",
+    "caseMapSemanticHashAndOrderedNineCasesMatchContract": true
+  },
+  "publicMetadata": {
+    "runtimeManifestExactTopKeys": [
+      "files"
+    ],
+    "runtimeFiles": 833,
+    "runtimeUniquePaths": 833,
+    "browserFiles": 505,
+    "otherRuntimeFiles": 328,
+    "runtimeAliases": 7,
+    "allRuntimeFilePathsAndDigestsRehashedExact": true,
+    "allAliasTargetsAndResolvedPathsRecheckedExact": true,
+    "acceptedFrontendFiles": 375,
+    "frontendUniquePaths": 375,
+    "frontendAllPinsRehashedExact": true,
+    "frontendPathsAndDigestsEqualP03AcceptedTree": true,
+    "acceptedJarPinRehashedExact": true,
+    "acceptedManifestPinRehashedExact": true,
+    "playwrightModuleBrowserExecutableAndJdkAllPresentInRuntimePins": true,
+    "externalKeysExact": [
+      "sourceAcceptedManifest",
+      "jar",
+      "frontend",
+      "runtimeFiles",
+      "runtimeAliases",
+      "playwrightModule",
+      "browserExecutable",
+      "jdk21",
+      "images",
+      "docker",
+      "toolPath",
+      "actualResourceInspectionPerformed",
+      "tools"
+    ],
+    "production447AndSanitizedMigrations128": "Root public closure receipt records its complete hash verification. This reviewer rehashed actual runtime833/frontend375/JAR/accepted manifest and stage53; it did not rerun a build or native artifact inspection.",
+    "currentNativeInspectionClaimed": false,
+    "schemaHashCycleFound": false,
+    "acyclicBinding": "RUNTIME-PINS lists stage only; EXTERNAL lists immutable public inputs; formal proposal binds both metadata hashes. Spec contains review path and review later binds spec/freeze hashes, avoiding a spec/review digest cycle."
+  },
+  "finiteContract": {
+    "acceptedForSourceOnly": true,
+    "caseCount": 9,
+    "technicalClauseCount": 7,
+    "normalUiLogins": 10,
+    "trustedLocalPasswordForms": 4,
+    "normalLogoutEndpointCalls": 9,
+    "bootstrapWrites": 3,
+    "apiPasswordSubmissions": 0,
+    "browserLaunches": 3,
+    "browserPeak": 1,
+    "contextTotal": 11,
+    "contextPeak": 4,
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "passwordScan": {
+      "knownValues": 3,
+      "fixedMarkers": 3,
+      "minimumAuditRows": 9
+    },
+    "originalFalseStatusesPreserved": [
+      "originalScriptPass",
+      "fullPass",
+      "originalCoverageComplete"
+    ],
+    "successStatus": "CURRENT_NINE_PLUS_SEVEN_PASSED",
+    "originalWholeAccepted": false,
+    "rootAcceptanceReceiptRequired": true,
+    "rawRowsCredentialsAuditIdsAndErrorsNotPubliclyProjected": true,
+    "fiveAuthRowsAndZeroOwnedScopes": "The named BySource predicates require the exact frozen53 closure, successful body and original precise full-row/backup-content CAS cleanup. They do not invent raw runtime report fields or claim that five users were separately deleted.",
+    "credentialSlot": "The mutable pin is the same object in initializer.created; successful observed 200+generation increment is followed by atomic slot publication/fsync before reuse. No stale initial slot digest is substituted for final cleanup.",
+    "restoration": "Original two-schema fixture cleanup, full raw row predicates, final five auth row protection, zero scoped sessions, owned backup postimage/content CAS and display restore remain source-identical. Actor/tenant ownership ends with exact owned native DB removal.",
+    "originalLogoutAuditRequirementAdded": false
+  },
+  "failedResultReview": {
+    "a142RemainingActorZeroUpperBoundBugPresent": false,
+    "a142SuccessPngRequiredOnFailureBugPresent": false,
+    "pngRequirement": "A136 does not add a PNG gate.",
+    "unknownRequiredOnFailedFiniteResult": true,
+    "missingLateFieldsAllowedAsNullOrFalse": true,
+    "passCountsUse": "A136 projected counters reflect bounded ledger maxima; it has no actorsRemaining success-zero field reused as a FAILED upper limit. PASS still requires all exact original counters and predicates.",
+    "lateOriginalThrow": "If executeAssemblyFuture throws after business work but before returning, raw is unavailable and projection conservatively reports fixed failure/unknown with no invented case or cleanup success. This is a diagnostic limitation, not permission to promote partial work."
+  },
+  "thinWrapperLifecycle": {
+    "originalExecuteAssemblyFutureUnmodified": true,
+    "launchFunctionsSameSetAsReviewedA142Donor": true,
+    "identityStopProcessGroupAndFdAlgorithmsUnchangedExceptTaskNames": true,
+    "pinnedResumeReuse": true,
+    "permanentAttemptClaimOExcl": true,
+    "originalAssemblyOnceClaim": true,
+    "preSpawnAndPostExitFullAdmissionRehash": true,
+    "privateStreams": "0600 O_EXCL NOFOLLOW with independent flush/fsync/close; raw contents not model-read.",
+    "requiredClosure": "Actual exit plus independently empty process group and closed stream descriptors, no cancellation/timeout/unknown; a result file alone never passes.",
+    "environment": "Fixed PATH/LANG/TMPDIR only; no HOME override or inherited loader/proxy/Java/Node injection variables.",
+    "normalUiAuthorization": "Explicit Codex normal UI login and sensitive form flags; fresh CODEX_READY with direct user authorization, never human READY impersonation; original arm-before-callback/body-finish/session/fence/ledger checks unchanged."
+  },
+  "findings": [
+    {
+      "id": "A136-P2-UTF8-STREAM-CHUNK-DECODING",
+      "priority": "P2",
+      "status": "OPEN_SOURCE_CONFIRMED_ACTUAL_HIT_UNPROVEN",
+      "filePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v3/stage/scripts/local-runtime.mjs",
+        "sha256": "489da89a65ef1360ffbdbcc0ad766c49eefad78a245736aee558eb7825ab55ed",
+        "bytes": 41657
+      },
+      "lines": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        31,
+        43,
+        60,
+        74
+      ],
+      "problem": "nativeAdapter.command receives Buffer data events and applies out+=b/err+=b per chunk. Each chunk is independently decoded as UTF-8. A multibyte character split between chunks can become replacement characters, and Buffer.byteLength of already-decoded output is not an original-byte limit counter.",
+      "actualExecutingChain": [
+        "assembled-entry.mjs runAssembledCandidate creates concreteNativeIO and createRuntime",
+        "concreteNativeIO returns {...adapter} without replacing async command",
+        "a136-native-adapter execute -> runtime.pg.exec(statement)",
+        "createRuntime.pg.exec -> docker -> io.command(docker exec psql)",
+        "nativeAdapter.command -> stdout/stderr data(Buffer) -> out+=b/err+=b"
+      ],
+      "affectedOriginalProofs": [
+        "SQL JSON and raw row capture for original full-row CAS",
+        "backup metadata/content and audit JSON returned through async SQL",
+        "private known-password scan input and its subprocess output collector"
+      ],
+      "historicalActualCauseProven": false,
+      "currentA136ActualRunPerformed": false,
+      "minimalRepair": "Create a new candidate revision, not overwrite frozen v3: collect both streams as Buffer chunks with an exact combined raw-byte counter under the unchanged 1MiB limit, and decode each concatenated stream once on close; alternatively use independent StringDecoders plus the same exact raw-byte counter. Preserve timeout/kill/exit/closed/unknown behavior and all SQL/CAS/authorization guards. Add only one focused cross-chunk multibyte stdout+stderr/boundary seam, then independently review new pins and refresh metadata/source closure/wrapper target as needed.",
+      "mustNotDo": [
+        "relax original raw/CAS equality",
+        "filter or normalize Chinese text",
+        "raise output or owner byte limits",
+        "rewrite original v3/old failure evidence",
+        "claim the historical A105 or any A136 run hit this mechanism without actual evidence"
+      ]
+    }
+  ],
+  "futureAdmissionObligations": [
+    "Resolve the open decoder P2 in a separately frozen candidate with its focused first evidence and independent review; do not dispatch this v3 closure.",
+    "Freeze a new formal A136 task/proposal/spec/approval/source closure and bind exact current metadata, all executing wrapper/dependency files, original full plan inputs, and canonical approval scope digest.",
+    "Before credentials or native entry, construct the complete prospective owner publication using all original plan.inputPins including stage/runtime/copied source/frontend/JAR/control and three config records; verify every required entry and exact JSON plus LF in UTF-8 bytes and Java UTF-16 length <=1048576. Do not omit inputs, collapse duplicates silently, copy A220 compact publication without separate review, or relax backend/FenceControl owner guards. Prior synthetic v2 size is not proof of this future owner.",
+    "Root fresh native proof must show preserved global baseline/old unknown owners, exact Docker daemon/image/PG identity bindings, browser artifact closure and all four new ports free. The source-only port receipt is historical preparation, not current live admission.",
+    "Root independent final review must bind exact spec/freeze/run and see zero open P1/P2. Root then emits fresh CODEX_READY within the original two-minute window; it is not required to exist at source preparation time.",
+    "One bounded actual attempt only. Any unknown, partial write, failed original clause, incomplete close or cleanup requires retain and finite failure. Real business and ordinal acceptance remain a later independent result review."
+  ],
+  "reuseOfExistingFocusedResults": {
+    "ports": 1,
+    "node": 4,
+    "python": 3,
+    "totalFirstPass": 8,
+    "failures": 0,
+    "thisReviewReruns": 0,
+    "businessAcceptanceImplied": false
+  },
+  "conclusion": "The thin wrapper, v3 port-only revision and current public metadata are coherent and preserve the original scope. The executing shared async command decoder has one confirmed source defect that blocks this candidate from actual admission. No actual A136 authorization is issued.",
+  "stoppedWriting": true
+}

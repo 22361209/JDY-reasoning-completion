@@ -1,0 +1,15 @@
+{
+  "task": "A142_VOID_READONLY",
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-VOID-READONLY-SCOPE.json",
+    "sha256": "d5af7024ef638057dceaf378d55bcd90ebad7bc46ecc470264e66ffbbb93eca3",
+    "bytes": 1797
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-VOID-READONLY-REVIEW.json",
+    "sha256": "bf5b5df2a5a54f3ed9457f21f80603109f16195952c6acfaaa52df5ef3cab4b4",
+    "bytes": 10540
+  },
+  "status": "SINGLE_CURRENT_READONLY_PROJECTION_CLAIMED"
+}

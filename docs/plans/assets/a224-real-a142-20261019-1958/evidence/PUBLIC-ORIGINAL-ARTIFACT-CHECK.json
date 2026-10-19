@@ -1,0 +1,17 @@
+{
+  "task": "A142",
+  "originalLeafPin": {
+    "path": "/private/tmp/a142-03115cdf5788333cfa9e327bfa9fcafc/project/verification/a142-sales-return-regression-03115cdf5788333cfa9e327bfa9fcafc.json",
+    "sha256": "ec2b78e5db4b5d1ab5712c36cf58700bd00ff7ed734dc09032006243a3d6c4e4",
+    "bytes": 273800
+  },
+  "sensitiveKeyCount": 0,
+  "credentialMarkerPresent": false,
+  "copiedPublicExactBytes": true,
+  "rawRowContentExportedToModel": false,
+  "publicCopyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/original-public-result.json",
+    "sha256": "ec2b78e5db4b5d1ab5712c36cf58700bd00ff7ed734dc09032006243a3d6c4e4",
+    "bytes": 273800
+  }
+}

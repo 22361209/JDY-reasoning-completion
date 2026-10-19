@@ -1,0 +1,57 @@
+{
+  "task": "A142_ALIAS_VALUES_ONLY",
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "status": "ALIAS_MINIMAL_REPRODUCED_AND_RENAMED_CASE_PASSED",
+  "cases": [
+    {
+      "case": "ORIGINAL_ALIAS",
+      "exitCode": 3,
+      "sqlState": "42702",
+      "expectedSqlState": "42702",
+      "expectedOutcomeObserved": true,
+      "stdoutEmpty": true,
+      "businessRowsRead": 0,
+      "databaseWrites": 0
+    },
+    {
+      "case": "CORRECTED_ALIAS",
+      "exitCode": 0,
+      "sqlState": null,
+      "expectedSqlState": null,
+      "expectedOutcomeObserved": true,
+      "stdoutEmpty": true,
+      "businessRowsRead": 0,
+      "databaseWrites": 0
+    }
+  ],
+  "aliasAmbiguityReproduced": true,
+  "originalFullStatementReplayed": false,
+  "originalBeforeImageReconstructed": false,
+  "businessRowsRead": 0,
+  "databaseWrites": 0,
+  "readonlyTransactions": 2,
+  "nativeMutations": 0,
+  "privateContentsRead": false,
+  "nativeValuesStable": true,
+  "inventoryPreserved": true,
+  "sourceFilesVerified": 6343,
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "originalWritten": false,
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A142-ALIAS-MINIMAL-SCOPE.json",
+    "sha256": "b92c73123105089b73afde8facb8fb7bcf781e5279dd121f3cd33166ee5ddf90",
+    "bytes": 1862
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/alias_minimal.py",
+    "sha256": "3646e9fb9f15e008a000ff009c5613f38a5217a2da5aac0fa79c9beddb2cea2a",
+    "bytes": 4967
+  },
+  "elapsedSeconds": 2.852891999995336,
+  "wholeOrdinalAccepted": false,
+  "oldUnknownCleared": false,
+  "reuseApproved": false,
+  "restoreApproved": false,
+  "cleanupApproved": false
+}

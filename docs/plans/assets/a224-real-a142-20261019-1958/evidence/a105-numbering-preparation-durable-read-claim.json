@@ -1,0 +1,24 @@
+{
+  "kind": "A105_DURABLE_MAP_SINGLE_PRIVATE_READ_CLAIM",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DURABLE-SCOPE.json",
+    "sha256": "07c85f132750815546db8726b4090364d7d57577b67fe2268f82a54ed46368d6",
+    "bytes": 4626
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/durable-map-v2/project.py",
+    "sha256": "f18a292188f2b630dd20e59ac9806bd309e064a692fc8604f8d6dc18bbad558e",
+    "bytes": 19221
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DURABLE-REVIEW.json",
+    "sha256": "233f33e181c258d3456fc10a65ed7353015e81753bfe8cf6fdf448443f176485",
+    "bytes": 8639
+  },
+  "inventoryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a105-numbering-preparation-durable-inventory.json",
+    "sha256": "380dd399c33d68fb462738e639de2b95e66e9fa0dc59624ee668e838e9bc6bee",
+    "bytes": 25496
+  }
+}

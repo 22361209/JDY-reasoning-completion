@@ -1,0 +1,28 @@
+{
+  "task": "A136",
+  "status": "PORT_PREPARATION_READONLY",
+  "observedAt": "2026-10-19T12:10:31.897687+00:00",
+  "priorFixedPortsConflict": "A136v2 PG54277/Redis63277 collide with preserved A119UI retained owner; do not delete or override it",
+  "candidatePorts": [
+    {
+      "port": 54436,
+      "closed": true
+    },
+    {
+      "port": 63436,
+      "closed": true
+    },
+    {
+      "port": 18436,
+      "closed": true
+    },
+    {
+      "port": 15436,
+      "closed": true
+    }
+  ],
+  "databaseCommands": 0,
+  "browserStarts": 0,
+  "nativeMutations": 0,
+  "actualA136Runs": 0
+}

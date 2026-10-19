@@ -1,0 +1,19 @@
+{
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/delta-text-v4/utf8-seam.mjs",
+    "sha256": "d79c5b29e111025a0cbcdf1b31e38b2f54c94360134ef34e109e12af96a5aba7",
+    "bytes": 1386
+  },
+  "exitCode": 0,
+  "result": {
+    "unsafePerChunkStringCoercionChangesDescription": true,
+    "unsafeResultRemainsValidJson": true,
+    "asciiUnchanged": true,
+    "bufferedDecodePreservesExactText": true,
+    "stringDecoderPreservesExactText": true,
+    "historicalHitProven": false
+  },
+  "elapsedSeconds": 0.04500649985857308,
+  "oldTestsRerun": 0,
+  "historicalPrivateReads": 0
+}

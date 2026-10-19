@@ -1,0 +1,48 @@
+{
+  "task": "A142",
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "status": "PRE_CURRENT_STATE_UPDATE_BYTES_PRESERVED",
+  "files": [
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "b8b586379942c7d855e6640a8983aa72167e30494abfd8c59c64b51bd26e6701",
+        "bytes": 153927
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "b8b586379942c7d855e6640a8983aa72167e30494abfd8c59c64b51bd26e6701",
+        "bytes": 153927
+      },
+      "relative": "docs/09-交接清单.md"
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "b28ff24a8c1dcfe77be4571f4c6be4e43e1475bae1f70ffad220d113701ff9f7",
+        "bytes": 5479
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "b28ff24a8c1dcfe77be4571f4c6be4e43e1475bae1f70ffad220d113701ff9f7",
+        "bytes": 5479
+      },
+      "relative": "docs/12-当前批次验收清单.md"
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/CURRENT-14-STATUS.json",
+        "sha256": "37a8e038e1c6e6c79a7a08b599b6d940438b535ee8a53b6ac52d1a1a039622f1",
+        "bytes": 47014
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "37a8e038e1c6e6c79a7a08b599b6d940438b535ee8a53b6ac52d1a1a039622f1",
+        "bytes": 47014
+      },
+      "relative": "external/CURRENT-14-STATUS.json"
+    }
+  ],
+  "otherFrozenFilesRemainUnchanged": 1510,
+  "historicalAcceptanceUnchanged": true
+}

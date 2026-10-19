@@ -1,0 +1,17 @@
+{
+  "task": "A105_DELTA_FIELDS",
+  "exitCode": 0,
+  "stdout": "{\"status\": \"PROJECTED_FIELDS_ONLY\", \"selectedPrivateFilesRead\": 2, \"rawRowsExported\": false, \"rootCauseProven\": false, \"wholeOrdinalAccepted\": false}\n",
+  "stderrBytes": 0,
+  "elapsedSeconds": 0.057403708109632134,
+  "observedAt": "2026-10-19T12:14:12.213501+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/delta-fields-v3/project_fields.py",
+    "sha256": "17d4e464f5a19b6aaa3a31fe0cc51e2ea6f95d0fe0f570d4e4824f0ce89b3484",
+    "bytes": 8550
+  },
+  "nativeCommands": 0,
+  "databaseCommands": 0,
+  "browserStarts": 0,
+  "wholeOrdinalAccepted": false
+}

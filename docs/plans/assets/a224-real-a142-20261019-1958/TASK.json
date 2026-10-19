@@ -1,0 +1,91 @@
+{
+  "task": "A224_REAL_A142",
+  "ordinal": 121,
+  "startedAt": "2026-10-19T11:58:01.702595+00:00",
+  "baseCommit": "639cd9d829bc72fac2c2096613ad51b3f948e93b",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timePolicy": "unbounded wall time;1900-second process watchdog only",
+  "goalTokenBudget": "unbounded",
+  "commitStopThreshold": "unbounded",
+  "plannedStageCommits": 1,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded;exclusive source ownership;read-only otherwise",
+  "allowedFullRegressionRuns": 0,
+  "initialActualRunsPlanned": 1,
+  "automaticRetries": 0,
+  "realRunScope": "Original A142 ordinal121 twenty coverage groups, two original PNGs, full five financial table/stock/numbering restoration and owned-tenant replay; no acceptance criteria weakened",
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 11,
+    "baselineSeedAdminUiLogins": 1,
+    "originalBusinessUiLogins": 10,
+    "normalUiPositiveVoids": 1,
+    "passwordUiSubmissions": 12,
+    "humanReadyClaim": false,
+    "apiPasswordLogin": false,
+    "sessionTokenExport": false
+  },
+  "resources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "backendContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "createdUsers": 5,
+    "seedUsers": 3,
+    "peakTotalUsers": 8,
+    "customRoles": 1,
+    "ownedTenants": 1,
+    "peakBrowserContexts": 6,
+    "maxBrowserStarts": 2,
+    "additionalInitialActivationRows": 1,
+    "additionalFixtureAdjustmentRequests": 1,
+    "additionalFixtureAdjustmentQuantity": 5,
+    "baselineSourceDraftRequests": 3,
+    "baselineSourceAuditRequests": 3,
+    "baselinePositiveReceivables": 1,
+    "baselineReceivableAmount": 0.01,
+    "originalBusinessAdditionalAdjustmentRequests": 0,
+    "ownedProductRows": 1,
+    "ownedZeroBalanceRows": 1
+  },
+  "buildPolicy": "Reuse accepted backend JAR, P03 original375 frontend and fixed505 browser closure; new builds0. A220 206 variant not used.",
+  "failurePolicy": "Preserve every failed version/evidence;minimum failed case then original item. Two attempts without material progress -> independent diagnosis. Unknown/contaminated never PASS.",
+  "stagePackaging": "One stage local commit/bundle/bare restoration tree verification; no repeated package per small fix. Original business restoration remains mandatory.",
+  "sharedResourcePolicy": "Real DB/permission/browser operations serialized. Preserve all prior retained owners; parallel public source preparation/review only.",
+  "ownerPublicationPreflight": "Compute complete final prepared inputPins and owner schema upper-bound in UTF8 bytes and Java UTF16 units, each <=1048576; no limit increase, no identity/restoration checks dropped.",
+  "explicitlyNotDoing": [
+    "full regression",
+    "push",
+    "merge",
+    "deployment",
+    "business scope expansion",
+    "A220 whole28 retry",
+    "A153 combination before13 predecessors",
+    "A225 before A224 complete"
+  ],
+  "priorAcceptedStage": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/DELIVERY-RECEIPT.json",
+    "sha256": "54af2c0500a43303124891635a77fd1818dc834b8533e2e6c46bfee0fce1b38a",
+    "bytes": 2531
+  },
+  "sourceReadinessReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a142-INDEPENDENT-READINESS-REVIEW.json",
+    "sha256": "a7b2c72289a1fafd30ce1aa0c2d1bce1edd74229922bcf55f51df01c1427080c",
+    "bytes": 52817
+  },
+  "financeDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a142-finance-v3-DELIVERY.json",
+    "sha256": "e725561c8c0de4c14717bec32384c1af8bcd60999f384f6d127060affa85f80b",
+    "bytes": 39630
+  },
+  "wrapperR2Delivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a142-execution-DELIVERY-r2.json",
+    "sha256": "819c25dc1d7e7838ef7607e15fdf5a88e2121457eed833f4a51c32e2796b43c6",
+    "bytes": 9593
+  },
+  "a224AcceptedItemsAtActivation": 8,
+  "a224PendingItemsAtActivation": 6
+}

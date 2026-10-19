@@ -1,0 +1,107 @@
+{
+  "kind": "A105_NUMBER_DELTA_FIELDS_FINITE",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "status": "PROJECTED_FIELDS_ONLY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DELTA-FIELDS-SCOPE.json",
+    "sha256": "c7980ec5e3ae76c97beb50d0fe3cdc0dff31233cae0ef7b2476c71fde14b6491",
+    "bytes": 6084
+  },
+  "inventoryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a105-numbering-preparation-durable-inventory.json",
+    "sha256": "380dd399c33d68fb462738e639de2b95e66e9fa0dc59624ee668e838e9bc6bee",
+    "bytes": 25496
+  },
+  "priorFinitePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a105-numbering-preparation-durable-result.json",
+    "sha256": "d85d80838f8abeb7e015d7e2053e2a39bf7be44214028c6003ff375352042ecf",
+    "bytes": 17278
+  },
+  "selectedPrivateFilesRead": 2,
+  "credentialPathsRead": 0,
+  "full105Chain12AfterTo13BeforeMatches": true,
+  "records": [
+    {
+      "ordinal": 12,
+      "type": "SALES_ORDER_AUDIT",
+      "sameRunIdentityAndFull105Roster": true,
+      "metadataUnchanged": true,
+      "delta": {
+        "beforeRowCount": 1,
+        "afterRowCount": 1,
+        "addedRowCount": 0,
+        "removedRowCount": 0,
+        "rowIdentitySetsEqual": true,
+        "rowOrderEqual": true,
+        "rawTableTextEqual": false,
+        "rawChangedCommonRowCount": 1,
+        "semanticChangedCommonRowCount": 1,
+        "representationOnlyCommonRowCount": 0,
+        "allRowsSemanticallyEqual": false,
+        "changedFieldNames": [
+          "description"
+        ],
+        "changedFieldCounts": [
+          {
+            "field": "description",
+            "rows": 1
+          }
+        ],
+        "lastNumberSemanticallyChanged": false,
+        "versionSemanticallyChanged": false,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      }
+    },
+    {
+      "ordinal": 13,
+      "type": "NORMAL_LOGOUT",
+      "sameRunIdentityAndFull105Roster": true,
+      "metadataUnchanged": true,
+      "delta": {
+        "beforeRowCount": 1,
+        "afterRowCount": 1,
+        "addedRowCount": 0,
+        "removedRowCount": 0,
+        "rowIdentitySetsEqual": true,
+        "rowOrderEqual": true,
+        "rawTableTextEqual": false,
+        "rawChangedCommonRowCount": 1,
+        "semanticChangedCommonRowCount": 1,
+        "representationOnlyCommonRowCount": 0,
+        "allRowsSemanticallyEqual": false,
+        "changedFieldNames": [
+          "description"
+        ],
+        "changedFieldCounts": [
+          {
+            "field": "description",
+            "rows": 1
+          }
+        ],
+        "lastNumberSemanticallyChanged": false,
+        "versionSemanticallyChanged": false,
+        "counterArithmeticChecked": false,
+        "controlledMultipleAllocationProven": false
+      }
+    }
+  ],
+  "rawRowsExported": false,
+  "privateValuesExported": false,
+  "counterValuesExported": false,
+  "identityValuesExported": false,
+  "counterArithmeticChecked": false,
+  "controlledMultipleAllocationProven": false,
+  "rootCauseProven": false,
+  "originalValidatorChanged": false,
+  "historicalUnknownCleared": false,
+  "restoreApproved": false,
+  "reuseApproved": false,
+  "cleanupApproved": false,
+  "wholeOrdinalAccepted": false,
+  "databaseCommands": 0,
+  "nativeCommands": 0,
+  "httpRequests": 0,
+  "browserRuns": 0,
+  "businessRuns": 0
+}

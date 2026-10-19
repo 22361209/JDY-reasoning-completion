@@ -1,0 +1,30 @@
+{
+  "task": "A142_VOID_READONLY",
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "approved": true,
+  "sourcePin": null,
+  "queryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/predicates.sql",
+    "sha256": "2e0a9f6213a77ffc40157b2569d6ff69abe7d00b200000b7abe72bce94d92287",
+    "bytes": 3372
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/POSTFLIGHT.json",
+    "sha256": "6ccdaaffe6fc5461dbe6fc2ff10f712ba50aa17e0b69a6067026c9ab85cf838f",
+    "bytes": 9388
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v3/evidence/admin-reuse-20261019-1958/A142-PROPOSAL.json",
+    "sha256": "bf16578d5320fc9418699f04b21effdad3b91fe1b42b8394442989c3af0d4cb8",
+    "bytes": 1371247
+  },
+  "evidenceDirectory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence",
+  "maximumRuns": 1,
+  "maximumReadonlyTransactions": 1,
+  "nativeMutations": 0,
+  "databaseWrites": 0,
+  "passwordReads": 0,
+  "currentPredicateProjectionOnly": true,
+  "noOriginalBeforeImageReconstruction": true,
+  "wholeOrdinalAccepted": false
+}

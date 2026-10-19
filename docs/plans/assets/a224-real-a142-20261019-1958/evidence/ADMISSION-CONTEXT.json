@@ -1,0 +1,32 @@
+{
+  "task": "A142",
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/EXECUTION-SPEC.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/EXECUTION-SPEC.json",
+    "sha256": "7b6b33eb6258fe61ee8493d2a23a4aa1665a54d23b56c4373e5263146f969dcc",
+    "bytes": 1323
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/SOURCE-FREEZE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/SOURCE-FREEZE.json",
+    "sha256": "05c5015f329a49e77f0256e161401aad78f57c2da215497042c26bf65d4a242b",
+    "bytes": 433489
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/NATIVE-BASELINE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/NATIVE-BASELINE.json",
+    "sha256": "626b982211d2d1f30695773848f28390a2a9d5d6cf8d712cd8d51bce1a3ade1f",
+    "bytes": 6046
+  },
+  "ownerPayloadPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "73d0bf85ef5100c33fc36219fae5977afbb732cb4ec4e09c1ca0be5404893540",
+    "bytes": 801263
+  },
+  "rootControlledOperation": "one originalA142 driver; no native/secret initialization before final independent review and fresh Codex READY",
+  "priorUnknownOwnersRetained": true,
+  "acceptedBefore": 8,
+  "pendingBefore": 6
+}

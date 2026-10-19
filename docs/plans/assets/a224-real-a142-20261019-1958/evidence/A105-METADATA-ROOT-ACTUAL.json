@@ -1,0 +1,11 @@
+{
+  "task": "A105_DURABLE_MAP_METADATA",
+  "observedAt": "2026-10-19T12:01:53.299331+00:00",
+  "exitCode": 0,
+  "stdout": "{\"status\": \"METADATA_ONLY\", \"selectedFileCount\": 62, \"privateFileContentReads\": 0, \"wholeOrdinalAccepted\": false}\n",
+  "stderrBytes": 0,
+  "privateFileContentReads": 0,
+  "databaseCommands": 0,
+  "nativeCommands": 0,
+  "sourceSha256": "f18a292188f2b630dd20e59ac9806bd309e064a692fc8604f8d6dc18bbad558e"
+}

@@ -1,0 +1,103 @@
+{
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "03115cdf5788333cfa9e327bfa9fcafc",
+  "originalResultPin": {
+    "path": "/private/tmp/a142-03115cdf5788333cfa9e327bfa9fcafc/project/verification/a142-sales-return-regression-03115cdf5788333cfa9e327bfa9fcafc.json",
+    "realpath": "/private/tmp/a142-03115cdf5788333cfa9e327bfa9fcafc/project/verification/a142-sales-return-regression-03115cdf5788333cfa9e327bfa9fcafc.json",
+    "sha256": "ec2b78e5db4b5d1ab5712c36cf58700bd00ff7ed734dc09032006243a3d6c4e4",
+    "bytes": 273800
+  },
+  "ok": false,
+  "coverage": [
+    {
+      "group": "arLockConcurrency",
+      "passed": true
+    },
+    {
+      "group": "browser",
+      "passed": false
+    },
+    {
+      "group": "cnyUnreceived",
+      "passed": true
+    },
+    {
+      "group": "concurrentReturnAudit",
+      "passed": true
+    },
+    {
+      "group": "draftCasNarrowCopy",
+      "passed": true
+    },
+    {
+      "group": "inventoryAndRefundGuards",
+      "passed": true
+    },
+    {
+      "group": "lifo",
+      "passed": true
+    },
+    {
+      "group": "listsSelectorsOutput",
+      "passed": false
+    },
+    {
+      "group": "operationLogs",
+      "passed": false
+    },
+    {
+      "group": "outputPermissions",
+      "passed": false
+    },
+    {
+      "group": "partiallyReceived",
+      "passed": true
+    },
+    {
+      "group": "permissions",
+      "passed": true
+    },
+    {
+      "group": "redSourceConflict",
+      "passed": true
+    },
+    {
+      "group": "reverseRestoration",
+      "passed": false
+    },
+    {
+      "group": "saveVsSourceConcurrency",
+      "passed": true
+    },
+    {
+      "group": "tenantIsolation",
+      "passed": false
+    },
+    {
+      "group": "usdFullyReceived",
+      "passed": true
+    },
+    {
+      "group": "validationGuards",
+      "passed": true
+    },
+    {
+      "group": "void",
+      "passed": false
+    },
+    {
+      "group": "zeroAmountRollback",
+      "passed": true
+    }
+  ],
+  "assertionCount": 314,
+  "assertionRecordsSuccessful": true,
+  "failurePresent": true,
+  "controlledFailureCode": "A142_CONTROLLED_OPERATION_FAILED",
+  "businessRestored": false,
+  "tenantReplayAccepted": false,
+  "screenshotPins": [],
+  "rawRowsExported": false,
+  "privateContentRead": false
+}

@@ -1,0 +1,52 @@
+{
+  "task": "A220_PUBLICATION_BOUNDED_DIAGNOSIS",
+  "status": "REDUNDANT_CANONICAL_PATH_PROJECTION_IDENTIFIED_NOT_APPLIED",
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/evidence/codex-ui-inspection-20261019-1725/A220-PROPOSAL.json",
+    "sha256": "b505893e28c6994bfddc4b2fd21c29c5befba0e6f50efbdda92d452c7f1f5321",
+    "bytes": 2019415
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+      "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+      "bytes": 21961
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/document-native-driver.mjs",
+      "sha256": "35f33ff5a0c2be0e175953f97c9f6ce41ee34349042863e2d3ab81e3d629174d",
+      "bytes": 25589
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/initialize-document-run.mjs",
+      "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+      "bytes": 6944
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/return_roles_archive/control/FenceControl.java",
+      "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+      "bytes": 3023
+    }
+  ],
+  "pins": 3453,
+  "allRealpathsEqualCanonicalPaths": true,
+  "existingArraySize": {
+    "utf8Bytes": 1195661,
+    "javaUtf16Units": 1167965
+  },
+  "publicCompactProjectionSize": {
+    "utf8Bytes": 725592,
+    "javaUtf16Units": 711744
+  },
+  "everyPathAndDigestPreserved": true,
+  "removedData": "only exact redundant realpath string for each entry; no input pin/path/digest removed",
+  "runtimeNativeIdentityAndAllSourcePinChecks": "must remain full original plan and before publication require realpath===path; no candidate connected",
+  "backendConsumer": "OWNER_KEYS requires field presence; current guard does not inspect executionBaseline contents; all existing authentication and recovery validation retained",
+  "scopeLimitations": "proposal array only, not final prepared owner size; requires full final owner projection plus independent review and smallest affected verification before any A220 original retry",
+  "originalFirstCauseFullyProven": false,
+  "historicalUnknownCleared": false,
+  "nativeMutations": 0,
+  "privateContentReads": 0,
+  "actualBusinessRuns": 0,
+  "limitUnchanged": 1048576
+}

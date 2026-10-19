@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "kind": "A105_EXACT_DURABLE_PRIVATE_FINITE_PROJECTION_ADMISSION",
+  "task": "A105_DURABLE_MAP",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "reviewedAt": "2026-10-19T12:05:00.420274+00:00",
+  "accepted": true,
+  "openP0": 0,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DURABLE-SCOPE.json",
+    "sha256": "07c85f132750815546db8726b4090364d7d57577b67fe2268f82a54ed46368d6",
+    "bytes": 4626
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/durable-map-v2/project.py",
+    "sha256": "f18a292188f2b630dd20e59ac9806bd309e064a692fc8604f8d6dc18bbad558e",
+    "bytes": 19221
+  },
+  "inventoryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/a105-numbering-preparation-durable-inventory.json",
+    "sha256": "380dd399c33d68fb462738e639de2b95e66e9fa0dc59624ee668e838e9bc6bee",
+    "bytes": 25496
+  },
+  "independentSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a105-DURABLE-INDEPENDENT-REVIEW.json",
+    "sha256": "f56eeaec46e25c70e094a22d9c3f6bc4ae269fc7fb3df24102a550c437179148",
+    "bytes": 9121
+  },
+  "publicBasisPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/contracts/diagnostic-boundary.json",
+      "sha256": "6bc90c02c06d676b6f958763db1ba13fea27de56b9c3f270e87270e8645696db",
+      "bytes": 13890
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/oracle/UuidOracle.java",
+      "sha256": "2b51012fcd10434d105af5318d4aebe28c26daa2a327da957a7701e2987a2abf",
+      "bytes": 364
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/scripts/numbering-scope.mjs",
+      "sha256": "46e1513bca8e833475b0eb01e012a0be9c3ebae52644c9a30a57b43b58424f34",
+      "bytes": 1981
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/sql/numbering-diagnostic.sql",
+      "sha256": "170074994c47917d46382893c464c67e1beb01b4ae9ba62880608d3b638b2687",
+      "bytes": 8587
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/tests/uuid-oracle-focused.test.mjs",
+      "sha256": "c524905d25cea3c16c7e636e463d11a89106f03340094bbe6b577a6d7d2f69a1",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/evidence/A105-REVIEWED-TABLES.json",
+      "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+      "bytes": 3037
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-initializer.mjs",
+      "sha256": "d80c23d411039c90fc21140dc69c2584269fba705daafd2884c1a865a00e43a4",
+      "bytes": 21308
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e62d4c43afebf7f48c2e7dd718aa36992ab8bb8afe12dfdb123e7507226888c0",
+      "bytes": 32918
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a105-numbering-preparation-DELIVERY.json",
+      "sha256": "e031fd7d2c563685d87037665c0d2fe64f959809ed0aa70713ffc12ef659496d",
+      "bytes": 16948
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "fe9abc4d0fce505940b4f86139a21cfcfe8b6357b870f78a594f62334c239519",
+      "bytes": 9439
+    }
+  ],
+  "actualPrivateProjectionApproved": true,
+  "maximumActualPrivateProjectionRuns": 1,
+  "actualBusinessRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "allowedInvocation": [
+    "/Users/linzhenyue/.local/bin/python3",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-number-scope/durable-map-v2/project.py",
+    "--project",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DURABLE-SCOPE.json",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A105-DURABLE-REVIEW.json"
+  ],
+  "inventoryReview": {
+    "selectedFiles": 62,
+    "selectedBytes": 31136255,
+    "selectedKinds": {
+      "baseline": 1,
+      "intent": 12,
+      "request-started": 13,
+      "receipt": 12,
+      "request-completed": 13,
+      "confirmed": 11
+    },
+    "uniqueGlobalSequences": 62,
+    "fileBoundsWithinFixedLimits": true,
+    "exactFixedRunAndDirectory": true,
+    "sourceAndOrdered13PublicBasisPinsMatch": true,
+    "metadataClaimedPrivateContentReads": 0,
+    "claimAndResultAbsentAtReview": true
+  },
+  "existingPublicClosureProof": {
+    "pin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "fe9abc4d0fce505940b4f86139a21cfcfe8b6357b870f78a594f62334c239519",
+      "bytes": 9439
+    },
+    "historicalBodyFailure": "A105_REQUEST_NUMBER_DELTA",
+    "adapterCompleted": 13,
+    "adapterConsumed": 12,
+    "adapterUnknown": false,
+    "active": 0,
+    "queued": 0,
+    "completing": 0,
+    "unresolved": 0,
+    "admissionSealed": true,
+    "clientsClosed": true,
+    "directClosed": true,
+    "runtimeClosed": true,
+    "historicalNativeCleanupClosed": false,
+    "historicalRetainedData": true,
+    "historicalBusinessAccepted": false,
+    "interpretation": "Closed/sealed actual requestclients and unchanged fixedmetadata permit this immutable journal-only diagnostic. They do not prove native/business recovery,erase unknownhistory,or authorise reuse/disposal."
+  },
+  "runtimeSafetyRequiredByReviewedSource": {
+    "claimMustBeCreatedDurablyBeforeFirstPrivateContentRead": true,
+    "freshFullInventoryMetadataMustEqualExactReviewedInventory": true,
+    "allFileFdAndDirIdentityChecksBeforeAndAfter": true,
+    "credentialsOrNonmatchingFilesRead": false,
+    "maximumFiles": 512,
+    "maximumSingleBytes": 33554432,
+    "maximumTotalBytes": 134217728,
+    "sourceMustRemainExact": true,
+    "duplicateJsonKeysRefused": true,
+    "crossRunDbRosterOrMetadataDriftRefused": true,
+    "rawExceptionOutputRefused": true,
+    "failureClaimStillConsumed": true,
+    "automaticRetries": 0
+  },
+  "interpretationLimits": [
+    "13durable completions and12consumed are distinct originaladapter states;one unconsumed completion is not evidence of missing after.",
+    "Metadata11confirmed does not identify failure/rootcause;private finite projection must retain unproven flags and original failure.",
+    "Unique durablemapping does not validate original businessdelta;numberpredicate calculation is a conjunction only,counterarithmetic/multipleallocation remainunproven.",
+    "Projection authorises no DB/native/HTTP/browser,credentials,restore,cleanup,reuse,business continuation or A105whole acceptance."
+  ],
+  "reviewActions": {
+    "privateContentReads": 0,
+    "projectionRuns": 0,
+    "nativeCommands": 0,
+    "databaseQueries": 0,
+    "httpRequests": 0,
+    "browserStarts": 0,
+    "testsRerun": 0,
+    "sourceWrites": 0
+  },
+  "stopState": "Review files only written;root may invoke the one exact finiteprojection. Reviewer never runs --project."
+}

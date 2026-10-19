@@ -1,0 +1,138 @@
+{
+  "task": "A142",
+  "status": "FAILED_LEAF_PUBLIC_FINITE_DIAGNOSIS",
+  "sourceSha256": "ec2b78e5db4b5d1ab5712c36cf58700bd00ff7ed734dc09032006243a3d6c4e4",
+  "publicTopLevelKeys": [
+    "runId",
+    "generatedAt",
+    "ok",
+    "contract",
+    "environment",
+    "coverage",
+    "requests",
+    "assertions",
+    "permissions",
+    "chains",
+    "lifecycle",
+    "finance",
+    "concurrency",
+    "guards",
+    "lists",
+    "tenantIsolation",
+    "browser",
+    "operationLogs",
+    "screenshots",
+    "cleanup",
+    "failure",
+    "ownedAccountSet",
+    "manualCoverage",
+    "completedAt"
+  ],
+  "assertionCount": 314,
+  "lastAssertions": [
+    {
+      "ordinal": 303,
+      "message": "退货保存与源出库红冲创建并发必须恰好一方成功、一方 409"
+    },
+    {
+      "ordinal": 304,
+      "message": "退货保存胜出时只能保留退货草稿，红冲不得留下半成品"
+    },
+    {
+      "ordinal": 305,
+      "message": "销售退货 <owned-bill> DELETE 必须由调用点显式声明是否曾过账"
+    },
+    {
+      "ordinal": 306,
+      "message": "销售退货 <owned-bill> 删除前必须存在唯一账套、单头及明细"
+    },
+    {
+      "ordinal": 307,
+      "message": "从未审核的销售退货 <owned-bill> 不得产生库存过账历史"
+    },
+    {
+      "ordinal": 308,
+      "message": "sales return <owned-bill> delete (public) HTTP 状态不符合合同"
+    },
+    {
+      "ordinal": 309,
+      "message": "保存/红冲草稿并发无论谁胜出都不得改变库存或完整 AR 台账"
+    },
+    {
+      "ordinal": 310,
+      "message": "create sales return for A142-03115cdf5788333cfa9e327bfa9fcafc-OUT-GUARD HTTP 状态不符合合同"
+    },
+    {
+      "ordinal": 311,
+      "message": "sales return 必须生成 XSTH 单号"
+    },
+    {
+      "ordinal": 312,
+      "message": "void return 必须生成 XSTH 单号"
+    },
+    {
+      "ordinal": 313,
+      "message": "销售退货人工作废必须完成HTTP200并落VOID"
+    },
+    {
+      "ordinal": 314,
+      "message": "A142 genuine completed response JSON must be VOID"
+    }
+  ],
+  "requestCount": 140,
+  "requestLastKeySets": [
+    [
+      "actual",
+      "expected",
+      "label"
+    ],
+    [
+      "actual",
+      "expected",
+      "label"
+    ],
+    [
+      "actual",
+      "expected",
+      "label"
+    ]
+  ],
+  "cleanupTopLevelKeys": [
+    "attempted",
+    "remaining",
+    "recovery",
+    "error",
+    "recoveryPath",
+    "recoveryRecordCount",
+    "requestOutcomeUncertain",
+    "sessionClosureProven",
+    "requestsDrained",
+    "pendingRequests",
+    "pendingBrowserWrites",
+    "identitiesClosed",
+    "businessRestored",
+    "phaseErrors"
+  ],
+  "failure": {
+    "message": "A142_CONTROLLED_OPERATION_FAILED",
+    "code": "A142_CONTROLLED_OPERATION_FAILED"
+  },
+  "coverage": {
+    "permissions": true,
+    "draftCasNarrowCopy": true,
+    "validationGuards": true,
+    "zeroAmountRollback": true,
+    "cnyUnreceived": true,
+    "usdFullyReceived": true,
+    "partiallyReceived": true,
+    "concurrentReturnAudit": true,
+    "arLockConcurrency": true,
+    "lifo": true,
+    "redSourceConflict": true,
+    "inventoryAndRefundGuards": true,
+    "saveVsSourceConcurrency": true
+  },
+  "rawRowsExported": false,
+  "privateContentRead": false,
+  "wholeOrdinalAccepted": false
+}
