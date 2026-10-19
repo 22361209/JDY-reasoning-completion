@@ -1,0 +1,620 @@
+{
+  "kind": "A135_PRE_CLOSE_EVIDENCE",
+  "runId": "03bda800209b",
+  "businessCandidatePassed": true,
+  "result": {
+    "schemaVersion": 1,
+    "scope": "A135_AGENT_COMPANION",
+    "authenticationOperator": "codex",
+    "batch": "03bda800209b",
+    "originalPreparedSha256": "947f37e81a888bc24d007f5c85dda7514dad65ec891bb66d76ceebf42b37057e",
+    "priorResetEvidenceRunId": "63af78924118",
+    "resetRequestsThisRun": 0,
+    "wholeA135Accepted": false,
+    "generatedAt": "2026-10-19T01:25:09.541Z",
+    "ok": false,
+    "requests": [
+      {
+        "label": "anonymous session",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "anonymous account sets",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "anonymous account-set management",
+        "expectedStatus": 401,
+        "actualStatus": 401
+      },
+      {
+        "label": "ADMIN account sets",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "WAREHOUSE account sets",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "FINANCE account sets",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "ADMIN account-set management",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "WAREHOUSE account-set management",
+        "expectedStatus": 403,
+        "actualStatus": 403
+      }
+    ],
+    "anonymous": {
+      "session": {
+        "authenticated": false
+      },
+      "accountSetCodes": [
+        "BLD-TEST"
+      ]
+    },
+    "authenticated": {
+      "ADMIN": {
+        "current": "BLD-TEST",
+        "accountSetCodes": [
+          "BLD-TEST"
+        ]
+      },
+      "WAREHOUSE": {
+        "current": "BLD-TEST",
+        "accountSetCodes": [
+          "BLD-TEST"
+        ]
+      },
+      "FINANCE": {
+        "current": "BLD-TEST",
+        "accountSetCodes": [
+          "BLD-TEST"
+        ]
+      }
+    },
+    "management": {
+      "anonymousStatus": 401,
+      "adminStatus": 200,
+      "warehouseStatus": 403,
+      "adminAccountSetCodes": [
+        "BLD-TEST"
+      ]
+    },
+    "assertionReceipts": [
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 254,
+        "companionLine": 210,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 259,
+        "companionLine": 215,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 262,
+        "companionLine": 218,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 263,
+        "companionLine": 219,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 266,
+        "companionLine": 222,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 293,
+        "companionLine": 249,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 294,
+        "companionLine": 250,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 296,
+        "companionLine": 252,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 293,
+        "companionLine": 249,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 294,
+        "companionLine": 250,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 296,
+        "companionLine": 252,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 293,
+        "companionLine": 249,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 294,
+        "companionLine": 250,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 296,
+        "companionLine": 252,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1335,
+        "companionLine": 359,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 222,
+        "companionLine": 178,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 222,
+        "companionLine": 178,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1344,
+        "companionLine": 368,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1345,
+        "companionLine": 369,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1383,
+        "companionLine": 407,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 222,
+        "companionLine": 178,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1404,
+        "companionLine": 430,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1405,
+        "companionLine": 431,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1406,
+        "companionLine": 432,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 259,
+        "companionLine": 215,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 262,
+        "companionLine": 218,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 263,
+        "companionLine": 219,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 266,
+        "companionLine": 222,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1422,
+        "companionLine": 450,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1423,
+        "companionLine": 451,
+        "status": "PASS"
+      }
+    ],
+    "manual": {
+      "confirmedLogins": [
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-1",
+          "contextTrack": "context-1",
+          "contextKind": "API",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "a135_03bda800209b_admin",
+            "roleCode": "ADMIN",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "51f0d7b0-30b4-4b99-82c7-70cd0b2ff621",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        },
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-2",
+          "contextTrack": "context-2",
+          "contextKind": "API",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "a135_03bda800209b_warehouse",
+            "roleCode": "WAREHOUSE",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "fa1571cd-4570-414c-a9c0-cf8110aed447",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        },
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-3",
+          "contextTrack": "context-3",
+          "contextKind": "API",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "a135_03bda800209b_finance",
+            "roleCode": "FINANCE",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "dc76d5e1-dcaa-49c2-b32f-8534b8252cb7",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        },
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-4",
+          "contextTrack": "context-4",
+          "contextKind": "UI",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "a135_03bda800209b_warehouse",
+            "roleCode": "WAREHOUSE",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "fa1571cd-4570-414c-a9c0-cf8110aed447",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        }
+      ],
+      "coverage": {
+        "passwordAutomation": 4,
+        "manualLoginCount": 0,
+        "agentLoginCount": 4,
+        "agentLoginAttempts": 4,
+        "contextsStarted": 4,
+        "peakContexts": 4
+      }
+    },
+    "browser": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "consoleMessages": [],
+      "failedResponses": [],
+      "screenshots": [
+        "verification/playwright/a135-public-login-03bda800209b.png",
+        "verification/playwright/a135-warehouse-authorized-account-sets-03bda800209b.png"
+      ],
+      "screenshotReceipts": [
+        {
+          "phase": "public-login",
+          "path": "verification/playwright/a135-public-login-03bda800209b.png",
+          "sha256": "47df2cadabf180a72d9d0772abda0467f69cdd707c51209b831544933fb45a47",
+          "bytes": 36936,
+          "width": 1366,
+          "height": 768,
+          "contextTrack": "context-4"
+        },
+        {
+          "phase": "warehouse-menu",
+          "path": "verification/playwright/a135-warehouse-authorized-account-sets-03bda800209b.png",
+          "sha256": "e6e9d2e39eed36af48552b0afefa84cea31c49bfc139cb0aff950fc8f6d9999f",
+          "bytes": 101226,
+          "width": 1366,
+          "height": 768,
+          "contextTrack": "context-4"
+        }
+      ],
+      "publicLoginOptions": [
+        {
+          "value": "BLD-TEST",
+          "text": "博莱德机械测试账套 / BLD-TEST"
+        }
+      ],
+      "authorizedApiAccountSetCodes": [
+        "BLD-TEST"
+      ],
+      "warehouseMenuRows": [
+        {
+          "testId": "tenant-switch-BLD-TEST",
+          "text": "博莱德机械测试账套BLD-TEST / 已初始化"
+        }
+      ],
+      "postLogoutPublicAccountSetCodes": [
+        "BLD-TEST"
+      ]
+    },
+    "cleanup": {
+      "apiSessions": {
+        "ADMIN": 200,
+        "WAREHOUSE": 200,
+        "FINANCE": 200
+      },
+      "browserSession": 200,
+      "errors": [],
+      "nativeCallCompleted": false
+    },
+    "intentionalSideEffects": {
+      "loginAuditRetained": true,
+      "sessionLifecycleUpdatesRetained": true,
+      "loginAttempts": [
+        "ADMIN API",
+        "WAREHOUSE API",
+        "FINANCE API",
+        "WAREHOUSE browser"
+      ],
+      "note": "Owned temporary users only; retain normal successful-login audit and session lifecycle changes until exact isolated-resource closure."
+    }
+  }
+}

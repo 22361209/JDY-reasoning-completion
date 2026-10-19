@@ -1,0 +1,30 @@
+{
+  "startedAt": "2026-10-19T01:16:28.310320+00:00",
+  "elapsedSeconds": 0.08030691696330905,
+  "exitCode": 1,
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-real-a135/tests/a135-driver-contract.test.mjs"
+  ],
+  "realDriverSourceUnmodified": true,
+  "fakeBoundaries": [
+    "filesystem",
+    "public artifact pin authenticity",
+    "native bridge",
+    "provider",
+    "owner",
+    "PG credential proof",
+    "crypto generation/PBKDF2",
+    "business body"
+  ],
+  "actualIO": 0,
+  "sourcePins": {
+    "tools/a224-real-a135/stage/scripts/human-only-driver.mjs": "798bf8ba261770adb011af3354ff981cad6091fe00ffe287d17cb837e56cb672",
+    "tools/a224-real-a135/stage/scripts/a135-control.mjs": "6f579fb9dc51ee1cf6cd95676622ec23188de5a9db97b956d37949267a611993",
+    "tools/a224-real-a135/stage/scripts/b4-future-driver.mjs": "56cf7e94b8e3f7994a503ea92db72bd58f9bcf01cb54159a85d4dfc4bdcc57ed",
+    "tools/a224-real-a135/tests/a135-driver-contract.test.mjs": "a25cf6c0dd4b51f090dd29f1ad50bf13d1cea440714138c2f456565e3db8c72e",
+    "tools/a224-real-a135/tests/a135-driver-fixture.mjs": "25242423c879999cda937cba6d1d9022013707d8f633913b21a6ee494b83065a"
+  }
+}

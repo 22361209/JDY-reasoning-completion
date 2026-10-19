@@ -1,0 +1,45 @@
+{
+  "createdAt": "2026-10-19T01:20:03.375267+00:00",
+  "kind": "A135_HISTORICAL_SECTION_ADOPTION_ONLY",
+  "oldRunId": "63af78924118",
+  "inputs": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-a135-single-actual-20261012-03/project/verification/a135-63af78924118-result.json",
+      "sha256": "cc49d8fd4a8c1a03109473440b279a9528cf44da43e476db8733bd22cda1d545"
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-a135-single-actual-20261012-03/evidence/FINAL-REVIEW.json",
+      "sha256": "fdb3d9f8845cca08aa7555bd87d6082ae6d2429a71081fd7562d562487a82696"
+    }
+  ],
+  "oldWholeA135Accepted": false,
+  "acceptedResetResponses": 167,
+  "acceptedProfileGuards": [
+    {
+      "label": "default",
+      "exitCode": 1,
+      "healthReached": false,
+      "guardMessageFound": true
+    },
+    {
+      "label": "production",
+      "exitCode": 1,
+      "healthReached": false,
+      "guardMessageFound": true
+    },
+    {
+      "label": "local-production",
+      "exitCode": 1,
+      "healthReached": false,
+      "guardMessageFound": true
+    }
+  ],
+  "oldFingerprintRestored": true,
+  "oldFixtureResidueZero": true,
+  "newBusinessRunStatus": "NOT_RUN",
+  "newWholeA135Accepted": false,
+  "originalHistoryModified": false,
+  "oldRawLogsRead": false,
+  "oldPrivateSnapshotsRead": false,
+  "newResetOrProfileRequests": 0
+}

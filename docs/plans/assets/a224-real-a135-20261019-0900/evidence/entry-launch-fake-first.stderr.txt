@@ -1,0 +1,9 @@
+test_early_and_live_signal_are_sticky_and_direct_child_is_waited (__main__.LauncherContract.test_early_and_live_signal_are_sticky_and_direct_child_is_waited) ... ok
+test_invalid_result_preserves_known_exit_and_closure_receipt (__main__.LauncherContract.test_invalid_result_preserves_known_exit_and_closure_receipt) ... ok
+test_normal_closed_envelope_requires_wait_and_omits_preload_environment (__main__.LauncherContract.test_normal_closed_envelope_requires_wait_and_omits_preload_environment) ... ok
+test_unreaped_child_is_never_claimed_closed_or_passed (__main__.LauncherContract.test_unreaped_child_is_never_claimed_closed_or_passed) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.016s
+
+OK

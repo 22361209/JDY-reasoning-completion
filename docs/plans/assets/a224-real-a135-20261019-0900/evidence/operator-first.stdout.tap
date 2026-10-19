@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: real provider/runtime/DOM/helper/sessions perform four ordered normal forms and preserve anonymous UI before fourth login
+ok 1 - real provider/runtime/DOM/helper/sessions perform four ordered normal forms and preserve anonymous UI before fourth login
+  ---
+  duration_ms: 22.704292
+  type: 'test'
+  ...
+# Subtest: missing post-COMMIT UUID, lane reordering, bad private mode and malformed TXT each refuse before password submission
+ok 2 - missing post-COMMIT UUID, lane reordering, bad private mode and malformed TXT each refuse before password submission
+  ---
+  duration_ms: 22.093791
+  type: 'test'
+  ...
+# Subtest: failed API logout is singleflight and remains rejected through closeAll while all clients and proxy still drain
+ok 3 - failed API logout is singleflight and remains rejected through closeAll while all clients and proxy still drain
+  ---
+  duration_ms: 14.478833
+  type: 'test'
+  ...
+# Subtest: UI logout failure stays singleflight with no API fallback, while direct-context error remains sticky before native cleanup
+ok 4 - UI logout failure stays singleflight with no API fallback, while direct-context error remains sticky before native cleanup
+  ---
+  duration_ms: 18.880791
+  type: 'test'
+  ...
+# Subtest: receipt failure and cancellation prevent further forms and preserve unknown after independent drain
+ok 5 - receipt failure and cancellation prevent further forms and preserve unknown after independent drain
+  ---
+  duration_ms: 10.748208
+  type: 'test'
+  ...
+# Subtest: exact old proxy allowlist continues to reject other methods, business paths and pending-todo query variants
+ok 6 - exact old proxy allowlist continues to reject other methods, business paths and pending-todo query variants
+  ---
+  duration_ms: 2.938834
+  type: 'test'
+  ...
+# Subtest: fixed origins, private namespace, role binding and unique UUIDs reject before secret reads; repeated lane cannot submit twice
+ok 7 - fixed origins, private namespace, role binding and unique UUIDs reject before secret reads; repeated lane cannot submit twice
+  ---
+  duration_ms: 18.942625
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158.052583

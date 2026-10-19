@@ -1,0 +1,31 @@
+{
+  "createdAt": "2026-10-19T01:27:41.423154+00:00",
+  "reviewer": "root",
+  "method": "view_image of both exact local PNG files",
+  "screenshots": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/actual/project/verification/playwright/a135-public-login-03bda800209b.png",
+      "sha256": "47df2cadabf180a72d9d0772abda0467f69cdd707c51209b831544933fb45a47",
+      "width": 1366,
+      "height": 768,
+      "phase": "public-login",
+      "visuallyInspected": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/actual/project/verification/playwright/a135-warehouse-authorized-account-sets-03bda800209b.png",
+      "sha256": "e6e9d2e39eed36af48552b0afefa84cea31c49bfc139cb0aff950fc8f6d9999f",
+      "width": 1366,
+      "height": 768,
+      "phase": "warehouse-menu",
+      "visuallyInspected": true
+    }
+  ],
+  "observations": {
+    "publicLogin": "Normal login form visible, BLD-TEST account set offered, password field empty. Screenshot precedes the helper binding and unchecking remember.",
+    "warehouseMenu": "Warehouse role visible; open account-set switcher shows exactly one selectable BLD-TEST row; no A119 row visible."
+  },
+  "acceptedVisualContent": true,
+  "credentialsVisible": false,
+  "originalScreenshotsModified": false,
+  "wholeA135Accepted": false
+}

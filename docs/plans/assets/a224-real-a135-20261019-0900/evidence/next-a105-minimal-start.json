@@ -1,0 +1,405 @@
+{
+  "contractVersion": 1,
+  "createdAt": "2026-10-19T01:37:21.760702+00:00",
+  "task": "A105_NEXT_MINIMAL_START_READINESS",
+  "status": "READ_ONLY_PREPARATION_NOT_ACTIVE_NOT_ACCEPTED",
+  "readyToExecute": false,
+  "actualIO": 0,
+  "actualRuns": 0,
+  "sourceModified": false,
+  "newTaskActivated": false,
+  "previousReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/evidence/next-a105-connectivity-readiness.json",
+    "sha256": "2be934f4e592c3fe5474e88b6b3ea2a78aa866b4334a4947e13f3adde30ff426",
+    "bytes": 3610
+  },
+  "previousPinsVerified": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-owner.mjs",
+      "sha256": "7a3676811dfb1b47cb73d125c536fd87271f5d85cd5f808f7ed81e1af04ab1f7",
+      "bytes": 31399,
+      "matchesPreviousReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-native-driver.mjs",
+      "sha256": "902d57cbeb493ec312198311d7cbb047e09811ff028b6357f18951fa4374bd37",
+      "bytes": 22991,
+      "matchesPreviousReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-human-void.mjs",
+      "sha256": "938089099713078aba0d22b1f563afd5885b15977b00ff5f20efecc9cd14102a",
+      "bytes": 1265,
+      "matchesPreviousReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "990622de67b227f2c62fc996f35bd3ffceedc5d1d5b2f37f4228221aa91d8018",
+      "bytes": 5280,
+      "matchesPreviousReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9ff03fde204e8d1d9b37ecce0d5445934e0ac5226ee413bb1f5025f39c40305a",
+      "bytes": 20802,
+      "matchesPreviousReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+      "bytes": 33390,
+      "matchesPreviousReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311,
+      "matchesPreviousReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/RUNTIME-PINS.json",
+      "sha256": "81c4617a7ffd8c51c474b4ea4f94d82ee5965cb4c998bb56c5764190734981d8",
+      "bytes": 23486,
+      "matchesPreviousReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/evidence/A105-REVIEWED-TABLES.json",
+      "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+      "bytes": 3037,
+      "matchesPreviousReadiness": true
+    }
+  ],
+  "additionalSourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "sha256": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+      "bytes": 9899
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+      "sha256": "c3763a50e0dd2738929e31a4a679c47469ad7fc6ade13e22c99abfd02d6bf6be",
+      "bytes": 23916
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "bytes": 5109
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/control/FenceControl.java",
+      "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+      "bytes": 3023
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "505e060c8d89000beb2949e79774df5ffc239957490132a1db145f51172d3b6f",
+      "bytes": 16616
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-future-driver.mjs",
+      "sha256": "56cf7e94b8e3f7994a503ea92db72bd58f9bcf01cb54159a85d4dfc4bdcc57ed",
+      "bytes": 19069
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/local-runtime.mjs",
+      "sha256": "8a970846e0c2c1eb14f23a3b964ecbeb22f99d0eed9c21a8ed9f800289d29516",
+      "bytes": 42805
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-control.mjs",
+      "sha256": "6f579fb9dc51ee1cf6cd95676622ec23188de5a9db97b956d37949267a611993",
+      "bytes": 1042
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-pg-credential-proof.mjs",
+      "sha256": "ed1f7c630de00f0e0870027cc0a067e4870dea8044a074bf24280032c2a10d9a",
+      "bytes": 12161
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V56__product_material_facets.sql",
+      "sha256": "cc7362e81b5385c47bd3cbd0e77c67368248c255e3069af7f309bf51ee9fa66e",
+      "bytes": 824
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+      "sha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2",
+      "bytes": 6866
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+      "bytes": 22524
+    }
+  ],
+  "leafStaticProductInputs": {
+    "count": 17,
+    "pins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/frontend/src/components/DataListPage.vue",
+        "sha256": "4ca9db36bc9fe3049b062c74301668d48d20ad906deee3ebf9a8082961b5af82",
+        "bytes": 101658
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+        "sha256": "00d49ac3bb84fefcb25c437625f74c857adde498dc11e54d242da092f6713fe4",
+        "bytes": 116453
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java",
+        "sha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+        "bytes": 3475
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+        "sha256": "b65c62b8505ac04197f27557b07254f719a534427d7bc013a3b4a670295a2ea0",
+        "bytes": 59158
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+        "sha256": "0e8116e18da0a2b1ef4bcc1a741ee604b845443ae4b5f198c2e00e8d8635fd5e",
+        "bytes": 28597
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+        "sha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+        "bytes": 45101
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+        "sha256": "daee6a7dab8afbe8bcbc12bd5547f8106e27ad1242ce85a1f488045321a945b4",
+        "bytes": 35299
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+        "sha256": "5e08358eaded389b84d5a9dfa3f1a9bc8ba2faefa721be2ed2d1d8254e1b618d",
+        "bytes": 27633
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+        "sha256": "c938af23f802b73b3679cbea7b4079b6d79af2b49a8f0f09c8067315dea59295",
+        "bytes": 45394
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java",
+        "sha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+        "bytes": 19962
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+        "sha256": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+        "bytes": 22524
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java",
+        "sha256": "36ff856496d7463834532279cbe686dffe22ff5f93e357902ad32edb67ac6900",
+        "bytes": 16218
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java",
+        "sha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+        "bytes": 1301
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+        "sha256": "4c9e33749d032fca567f15708174c50aa730b4a3f5ddcf5190b084b13025261f",
+        "bytes": 53454
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+        "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298",
+        "bytes": 21465
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+        "sha256": "8cb4a3a57dfeeb41eb1e21014cf35bd34d3737ff1759fef3ac8a8e5fac38c223",
+        "bytes": 11007
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/frontend/src/app/App.vue",
+        "sha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+        "bytes": 177086
+      }
+    ],
+    "note": "These source reads are part of the original leaf contract; retain this closure and its original assertion semantics rather than replacing it with current product source."
+  },
+  "entryChain": [
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+      "lines": "16-28,30-37,51-69",
+      "exports": [
+        "defineAssemblyProposal",
+        "admitAssemblyProposal",
+        "claimAssemblyOnce",
+        "initializeAssemblyPrivate",
+        "renderAssemblyProperties"
+      ],
+      "facts": "Old A105 proposal uses ports 54275/63275/18275/15275; one PG, one Redis, two volumes, one network, one backend a105, one ADMIN browser/context, one successful login plus three sensitive void submissions. Old approval explicitly automaticPasswordLogin=false/passwordSubmissionByTool=false and cannot be reused for a Codex submission attempt."
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "lines": "16-43,69-84",
+      "exports": [
+        "verifyAssemblyInputs",
+        "runAssembledCandidate"
+      ],
+      "facts": "A105 branch constructs createA105NativeDriver(plan,{chromium,signal}), invokes run then cleanup in finally. Assembly privately initializes a new admitted plan and requires root acceptance; no ready/proposal flag itself installs owner authority."
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a105-native-driver.mjs",
+      "lines": "16-28,30-45,47-57,58-85",
+      "exports": [
+        "createA105BootstrapSql",
+        "assertA105NativeCleanupGate",
+        "createA105NativeDriver"
+      ],
+      "facts": "Driver owns fresh resources, native 8080 fence control, actor SQL pin, request adapter, original VM leaf and isolated frontend. Native source closure is pinned before VM load. Actor UUID is pinned by SQL; public session has no trustworthy user.id."
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "lines": "439-500",
+      "export": "runPreparedA105(owner)",
+      "facts": "Initialize 105-table recovery before login; one ADMIN normal session; stock seed; lifecycle API; UI locks/cancel; batch audit; batch delete; closeAll before business restore. Original result has 13 business assertion descriptions and is not whole-root acceptance."
+    }
+  ],
+  "unchangedBusinessRequirements": {
+    "sensitiveSubmissions": [
+      "normal ADMIN login in original product form",
+      "owned wrong confirmation password VOID HTTP401",
+      "owned normal product dialog VOID HTTP200 with body.status VOID and persisted VOID",
+      "owned downstream-linked VOID HTTP409",
+      "normal logout with complete body/session closure"
+    ],
+    "otherChecks": "Keep original complete lifecycle, freeze/unfreeze, whole-header close/unclose, disabled line close, source quantities, UI controls, real batch audit/delete and static product assertions. No API login or fabricated receipt substitutes.",
+    "originalLeafLocations": "171-180 stock adjustment;190-257 draft/downstream fixture;302-323 three void clauses;439-500 execution/restore."
+  },
+  "mustResolveBeforeFutureRun": [
+    {
+      "id": "CONFIG_17_AND_A105_PERMISSION",
+      "sources": [
+        "future-initializer.mjs:36-37",
+        "A135 b4-future-driver.mjs:44-53",
+        "A135 local-runtime.mjs:145-164"
+      ],
+      "fact": "Old A105 renderer writes only five password-reset fields (Redis host/port/prefix and two cleanup delays), missing two 200ms timeouts and ten strict limits. It already uses owned same-bridge DNS correctly.",
+      "smallestSeam": "Port the fixed 17-field constants/duplicate and exact-value validation into the new A105 renderer/validator, retaining its own namespaces. Unlike A135, A105 must retain local profile + inventory test adjustment enabled=true + allowed-account-set-codes=BLD-TEST and native request-fence mount/control; dev-auth and dev-open-api stay false. Do not copy the A135 false-adjustment/exact-run validator wholesale."
+    },
+    {
+      "id": "SALE_CAPABILITY_AND_BASELINE_BALANCE",
+      "sources": [
+        "a105-native-driver.mjs:70",
+        "original leaf:174,198,216,232,248,308",
+        "SalesOrderAppService.java:117,151",
+        "V56__product_material_facets.sql:1-4",
+        "a105-owner.mjs:76-81",
+        "owned-sale-product.mjs:28-32,51,60-68"
+      ],
+      "fact": "The old fixture hardcodes CP-001. Fixed source adds is_sale default false and SalesOrderAppService requires Capability.SALE; the prior public A119 readiness already records this seed mismatch. A105 restore additionally demands exactly one pre-existing baseline inv_stock_balance row for the bound product/warehouse.",
+      "smallestSeam": "Agree a narrowly owned SALE-capable fixture and its inventory baseline/receipt lifecycle before business startup. A new product code alone cannot satisfy A105_SINGLE_BALANCE. The A119 owned product helper offers full-row/audit/reference/dependency patterns, but its A119 identity, budget and lack of pre-existing balance make it unsuitable as a drop-in. Do not mutate CP-001, relax SALE validation, weaken 105-table CAS or invent absent balance ownership. If owned fixture material/inventory creation occurs before recovery baseline, give that setup a separate exact receipt and closure contract; if after baseline, explicitly extend only the owned delta contract and test it. This design is still open, not authorized or implemented here."
+    },
+    {
+      "id": "CODEX_NORMAL_UI_AND_VOID_BINDING",
+      "sources": [
+        "a105-native-driver.mjs:45-57,79-83",
+        "a105-human-void.mjs:2-8",
+        "manual-original-form.mjs:17-25",
+        "old manual-browser-runtime.mjs:242-266",
+        "A135 agent-ui-login.mjs:29-45,98-190"
+      ],
+      "fact": "Old A105 only waits for a human password submission. A135 accepted normal-UI helper has the right private-file/DOM/receipt technique but is strictly bound to a different run, three actors/four lanes and a text credential format. Old A105 uses one ADMIN JSON credential file.",
+      "smallestSeam": "Implement only a new A105 scoped operator adapter: one normal original login, two fixed original negative forms and one normal product void dialog; exact Page/context, current actor/tenant, bill, method and status binding. Keep observers armed before credential fill/click; never inspect outgoing password bodies. Negative downstream form remains necessary because product UI disables that action. Reuse DOM contract and private read/close/wipe mechanics; do not broaden or edit the old A135 helper."
+    },
+    {
+      "id": "PRESERVE_A105_OBSERVER",
+      "sources": [
+        "a105-owner.mjs:20-24,106-154",
+        "old manual-browser-runtime.mjs:242-266",
+        "A135 manual-browser-runtime.mjs:13-24,244"
+      ],
+      "fact": "A105 request adapter records a complete repeatable-read 105-table before image and fsyncs request-started before route.continue. Its active count is already 1 while the read-only observer executes. A135 runtime lacks observeHumanRequest.",
+      "smallestSeam": "Retain original A105 observer/API allowlist and merge only reviewed Codex login, logout and independent close behavior. If adding shared outcome guards, allow only the exact pinned canonical read-only observer while that one request is pending; restore/write remain blocked. Never replace A105 runtime wholesale with A135 runtime or allow arbitrary SQL when HTTP pending."
+    },
+    {
+      "id": "CANCELLATION_CLOSE_AND_OUTER_RESULT",
+      "sources": [
+        "a105-native-driver.mjs:34-35,43,85",
+        "assembled-entry.mjs:41-43",
+        "A135 local-runtime.mjs:7-24,48,66,101",
+        "A135 control and native bridge"
+      ],
+      "fact": "Old cleanup has sequential assertions before backend/proxy close; a failed manual/restore gate can skip those independent closures. Driver execute checks scope before awaited IO but has no shared sticky capability comparable to current A135.",
+      "smallestSeam": "Add new A105-scoped live control to final create/start/restore dispatch and retain before deletion; close each client/backend/proxy independently even if another fails, preserving unknown and allocation receipts. Preserve both body failure and cleanup failure in a durable public result; require outer closed exit + no late retain before success acceptance. No old unknown may be cleared."
+    }
+  ],
+  "restoreContractToPreserve": {
+    "firstGate": "leaf492 -> a105-owned-restore.mjs:293-295 requires clientsClosed/errors0/pending0/unknownfalse/notattempted before fence or restore SQL.",
+    "fenceAndDurability": "a105-owner:35 fsyncs each private snapshot file and directory; adapter120/133 captures before before real mutation is released; adapter139 requires active0 and consumes exact logout tail before native CLOSE_AND_DRAIN. Fence CLOSED/activeCount0 with exact actor/run/generation is mandatory.",
+    "oneCommit": "restore299-308 freezes exact 105-table plan and SQL, persists intent, permits exactly one COMMIT and then full post-verification; unknown/failed/missing receipt forbids retry and destructive substrate cleanup.",
+    "protectedData": "Preserve arbitrary-precision numeric raw fragments, original rows and metadata; delete only receipt-bound owned order/notice/out/txn/receivable rows in existing dependency order. Existing original stock balance quantities restore with monotonic version/time constraints. Numbering and retained operation logs are deliberately preserved, not rewound or erased.",
+    "baselinePlacement": "Original baseline is after A105 bootstrap (actor+role+grant and inventory-opening lock), before normal login/stock business. Do not call it a three-user migration seed baseline or replace protected auth/session/audit deltas with blanket deletion."
+  },
+  "reuseWithoutRedevelopment": [
+    "Old A105 VM leaf/17 product source inputs, 105-table roster, canonical snapshot parser, per-request delta registry, exact restore SQL renderer and post-verifier are already present and pinned.",
+    "Old native fence helper and owned proxy already provide exact principal/body terminal/stream tracking; port these seams, not a new general proxy or request framework.",
+    "A135 complete 17 defaults, late dispatch/retain pattern and PG correct-once/wrong-once bridge proof can be narrowly rebound in the new scope. A135 helper literal run/path/three-actor budgets cannot be reused unchanged.",
+    "A135 DOM contract/manual-runtime successful login+identity/logout+close behavior and private-file safeguards can be merged with the A105-specific observeHumanRequest export."
+  ],
+  "futurePreflightChecklist": [
+    "Activate one separate formal A105 package only after current A135 seal. Assign new run/owner/claim/private paths and explicit one ADMIN login/three void submissions/resource/fixture budgets; do not reuse old proposal/claim or A119 resources.",
+    "Pin exact copied old leaf/restore/17 source reads, current fixed JAR/frontend/runtime/Playwright/browser/images/FenceControl; validate full source closure and expose finite public pins only.",
+    "Prove fixed four ports free and daemon/image identities through the future reviewed preflight. Build same-owned bridge PG/Redis DNS configuration with all 17 properties and A105-specific adjustment/fence permissions.",
+    "Bind new PG creation/CID/network/bridge identity with one correct and one random wrong password probe using the accepted strict rejection projection; never default to loopback trust or claim unobserved SQLSTATE.",
+    "Before business request, prove the selected fixture is enabled/audited SALE-capable, correct CK-001/KH-001 references, and its exact baseline inventory/cleanup contract. No current DB state has been queried by this readiness.",
+    "Create actor UUID intent durably before bootstrap; exact COMMIT/readback binds ADMIN role/grant/self-ownership/generation and public UUID receipt before original login. Credentials remain only in new fixed private helper memory/files.",
+    "Arm observer/fence before normal login and each password-bearing form; retain 401/200/409 body terminal checks plus exact original product/page controls.",
+    "Only after known client/HTTP/fence closure and exact one restore COMMIT+105-table postverify may fresh substrate removal occur. Prove exact backend/proxy/container/volume/network and port closure independently; retain failures and all original unknowns."
+  ],
+  "minimalNewTargetedGatePlan": [
+    {
+      "gate": "scope-config-credential-transport",
+      "coverage": "New A105 define/admit/claim/control, 17 properties, A105 adjustment/fence flags, bridge PG positive/negative fixed counts, cancel/retain at last dispatch. Fake IO; do not rerun A135 old suite."
+    },
+    {
+      "gate": "normal-ui-sensitive-observer",
+      "coverage": "Actual new A105 UI helper + original observer: one correct login, wrong VOID401, normal product VOID200, downstream form409, precise Page/actor/bill/origin bindings; no sensitive postData or token copying; observer before image persisted before continue."
+    },
+    {
+      "gate": "owned-fixture-and-restore",
+      "coverage": "Only new fixture decisions: SALE eligibility and exact baseline balance compatibility, no unrelated seed mutation, owned setup/cleanup CAS, original 105-table restore failure/unknown/one-commit boundaries. PG16 parser only for newly generated/changed SQL, not old full parser suite."
+    },
+    {
+      "gate": "closeout-and-publication",
+      "coverage": "Client/fence/HTTP uncertainty retains; independent backend/proxy/client closure even on earlier errors; late cancellation cannot return accepted success; failed result and before images remain durable."
+    }
+  ],
+  "limitations": [
+    "Read only public source/readiness; no raw snapshot, private file, password, live log, actual Docker/DB/Redis/auth/browser or old suite read/execution.",
+    "No next package exists or is activated by this file. No cleanup/rebuild/reuse action is authorized by this readiness.",
+    "A135 actual PASS was reported by parent; this readiness does not independently re-review that result or infer A105 acceptance.",
+    "The CP-001/owned balance fixture decision remains the substantive unresolved startup dependency; a newly created product cannot silently bypass existing A105 restore semantics."
+  ]
+}

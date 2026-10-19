@@ -1,0 +1,103 @@
+{
+  "copiedOriginalScripts": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-run.mjs",
+      "sha256": "f265b020c9d54bf16fb65bbb79825c5378cdf1dcddb0942b7be376e017bf45c9",
+      "bytes": 2793,
+      "lines": "10-26",
+      "purpose": "Exact CLI entry and admission; calls executeHumanOnly/runPreparedHumanOnly. Old human-ready markers cannot be forged.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-driver.mjs",
+      "sha256": "14133d46a9c1a699d6db636fd930811524c3d29434a5f90fcb0b3f0b96b71f1e",
+      "bytes": 36595,
+      "lines": "31-72;150-173;177-219",
+      "purpose": "Fixed builder/admission/resources, private preparation, three seed-actor COMMIT/readback, startup and outer closeout.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-owner.mjs",
+      "sha256": "078978e68460951ea3d53b61c7360998b1bd260580a136b80718e864b4972641",
+      "bytes": 5643,
+      "lines": "4-22;56-74",
+      "purpose": "Narrow leaf facade, identity checks, UI logout page preservation and first native close.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/human-only-prepared.mjs",
+      "sha256": "95386ffc58e39a9345b9bb48bc48bd19cf6377a8d83b9f8757bc48e2a30c715e",
+      "bytes": 30565,
+      "lines": "319-329;375-447;453-499;510-511",
+      "purpose": "22 original assertion positions, four lanes, two real screenshots, first-close ordering and old operator accounting.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-manual-provider.mjs",
+      "sha256": "00672704991ca1de39168e31df7f17e6230774e6ece3a0b2414ad3bc47dc53a2",
+      "bytes": 6365,
+      "lines": "8-12;17-34",
+      "purpose": "Manual runtime callback, exact frontend API/pending-todo allowlist, proxy and independent drain seam.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-native-bridge.mjs",
+      "sha256": "d0ed331826b14e0c62b980865ae5b18de3c15b762fc8b9ed99e8b68530c41d8f",
+      "bytes": 6092,
+      "lines": "6-10;18-28",
+      "purpose": "Exact resource/SQL/backend adapter; first cached close and native sticky outcome.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/local-runtime.mjs",
+      "sha256": "fe0a33fd4931a2a63ae9b43a3253d4b81abb90c0d15c20bdea13a2ae75efc22e",
+      "bytes": 39989,
+      "lines": "7-12;28-42;55-57;80-83;103-106;124-132",
+      "purpose": "Scoped resource creation/identity/cleanup, frozen SQL, backend config and ordinary bridge binding.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-future-driver.mjs",
+      "sha256": "79b3c36bf8f23172bca10e600911039c670659f49931dcc84391a21509bd65be",
+      "bytes": 18730,
+      "lines": "1-7;44-54;64-81",
+      "purpose": "Only pure renderer and readiness helper are needed; preserve inert static import closure, do not invoke old reset/isolation execute path.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/b4-owner-runtime.mjs",
+      "sha256": "c20382f1a52c9226fb5121976a5a885213276f9f00fb84031b33679b09f05e5c",
+      "bytes": 15410,
+      "lines": "static import closure only",
+      "purpose": "Existing inert dependency; no legacy reset/isolation capability activation.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/a135-owner.mjs",
+      "sha256": "18b96fa891e81c4c5f927eaad3633ec847649b16a8aeae8e0748c331fa95014a",
+      "bytes": 11649,
+      "lines": "static import closure only",
+      "purpose": "Existing inert dependency; not the new execution entry.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597,
+      "lines": "57-99",
+      "purpose": "Logout/closeAll seam requires narrow singleflight/strict error preservation in a new copy.",
+      "unchangedSinceExistingReadiness": true
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-b4-human-only-offline-20261012-01/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "2f26f786b3423dc44ae705fbdf0d7dab3f93d0854b6349329d45008f06bf29f5",
+      "bytes": 17839,
+      "lines": "whole module",
+      "purpose": "Old runtime reference; replace with accepted operator-capable bytes or a minimal new scoped copy, not manual-wait emulation.",
+      "unchangedSinceExistingReadiness": true
+    }
+  ],
+  "readinessPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/next-a135-execution-readiness.json",
+  "readinessSha256": "89d0945c106e8d88d4339a2e8bd2652774af5235668e4dfa2a02ac732fcbec61",
+  "noActualExecution": true
+}

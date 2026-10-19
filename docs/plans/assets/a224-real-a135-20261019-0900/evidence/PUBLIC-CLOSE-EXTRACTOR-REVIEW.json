@@ -1,0 +1,21 @@
+{
+  "reviewedAt": "2026-10-19T01:29:11.881297+00:00",
+  "reviewer": "root",
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/postflight/extract-public-receipts.mjs",
+    "sha256": "9505ed896c0b794504bd789ea65e17dab7f89f0e8ff2e886fba15d6f3378f03b"
+  },
+  "approvedOnce": true,
+  "fixedSourceIsClosedRunStdout": true,
+  "outerHashBound": true,
+  "privateStableReadRequired": true,
+  "exactFiniteOutputKinds": [
+    "A135_NORMAL_LOGOUT",
+    "CONTEXT_CLOSED",
+    "BROWSER_CLEANUP",
+    "A135_CLIENT_CLOSE"
+  ],
+  "noCredentialFilesRead": true,
+  "rawOutputForbidden": true,
+  "doesNotExecuteBusinessOrModifyFrozenSources": true
+}

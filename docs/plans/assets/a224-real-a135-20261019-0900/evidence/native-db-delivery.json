@@ -1,0 +1,127 @@
+{
+  "contractVersion": 1,
+  "task": "A135_AGENT_COMPANION",
+  "runId": "03bda800209b",
+  "createdAt": "2026-10-19T01:12:35.244172+00:00",
+  "productionAndTestsStopped": true,
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/local-runtime.mjs",
+      "sha256": "8a970846e0c2c1eb14f23a3b964ecbeb22f99d0eed9c21a8ed9f800289d29516",
+      "bytes": 42805
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-native-bridge.mjs",
+      "sha256": "72d7951a241f4b2334c518bd7a3950d2bb4460f6e080cd8de4581f100aa8970d",
+      "bytes": 7111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-future-driver.mjs",
+      "sha256": "56cf7e94b8e3f7994a503ea92db72bd58f9bcf01cb54159a85d4dfc4bdcc57ed",
+      "bytes": 19069
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-pg-credential-proof.mjs",
+      "sha256": "ed1f7c630de00f0e0870027cc0a067e4870dea8044a074bf24280032c2a10d9a",
+      "bytes": 12161
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-native-contract.test.mjs",
+      "sha256": "c46dfe79fd9f7212ea16087bc98075211cda0e8aa5ebae235270a4d412b780f9",
+      "bytes": 9275
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-pg-credential-proof.test.mjs",
+      "sha256": "2bc159fceea5181b88106e24a325174da389eed0ccfd7f01fa246acb6fba3ea2",
+      "bytes": 6062
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-native-fixture.mjs",
+      "sha256": "57ec73baaf20531ded8fddba958f1c5c6b43fdea37ceab12631679de7f2a850d",
+      "bytes": 3423
+    }
+  ],
+  "gate": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/native-db-first.result.json",
+      "sha256": "635e2725dbc0287b543eb5e44ece0ef6a8677ee010c0a17188ef528782ae2f6b",
+      "bytes": 1316
+    },
+    "stdout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/native-db-first.stdout.txt",
+      "sha256": "c7aa3e8f5870ad65cfe390946419cdb7c855565e81d8bdc51c2415fdc339458d",
+      "bytes": 1310
+    },
+    "stderr": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/native-db-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "firstRun": true,
+    "tests": 8,
+    "passed": 8,
+    "failed": 0,
+    "elapsedSeconds": 0.11281945812515914,
+    "onlyFakeIO": true
+  },
+  "exports": {
+    "a135-pg-credential-proof.mjs": [
+      "verifyA135DatabaseCredentials(plan, access, {fsIO})",
+      "projectA135PgCredentialFailure(error)",
+      "a135DatabaseCredentialProofSql"
+    ],
+    "local-runtime.mjsAdded": [
+      "assertA135DispatchReady(plan)"
+    ]
+  },
+  "changes": [
+    "A135 exact run/owner/operator/admission and shared frozen 4-key control capability required. Old human/B4 admission is rejected by active runtime.",
+    "Renderer and validator use owned bridge PG DNS:5432 and Redis DNS:6379 with all 17 fixed password-reset properties and existing namespace formulas; duplicate/changed properties reject.",
+    "Create/start dispatch checks shared control synchronously immediately before spawn, including after async persist/pin/daemon awaits. Substrate rm additionally checks retain after daemon await. Stop/backend removal remain available.",
+    "Native close locks once and independently closes backend and all client owners; late failure/pending/cancel/retain prevents substrate deletion.",
+    "New helper reads exact new private DB password file only internally with fixed size, O_NOFOLLOW, directory/file inode/mode/owner/stability checks and buffer clearing. No model private read occurred.",
+    "One correct-password TCP connection targets exact observed PG bridge address and performs two identical metadata observations in one REPEATABLE READ READ ONLY transaction. One random wrong-password connection must produce exactly closed exit 2 and fixed complete FATAL text.",
+    "Daemon/full CID/image/start/network/bridge route are bound before and after; network full observed record comparison is private. Unknown/getter/forged errors yield only trusted finite WeakMap projection. Attempt marker refuses another proof on same plan."
+  ],
+  "credentialProofLimits": [
+    "negativeSqlstateObserved is false: psql transport proves exact password-authentication rejection but does not expose SQLSTATE.",
+    "The two DB OID/systemIdentifier observations are within the single successful connection. The failed negative connection cannot query DB; no second positive connection is made after it.",
+    "This is an authentication/identity proof, not a migrated seed baseline, business assertion or complete resource cleanup proof.",
+    "Normal password and bridge address are never copied into public proof, argv, or evidence; no raw command stderr is published. Native transport temporarily holds strings in memory; the source file read buffer is wiped."
+  ],
+  "coverage": [
+    "A135 accepted scope and all strict 17 properties; old/changed scope/config/duplicate rejection.",
+    "Actual runtime cancellation after async journal and retain after daemon await before rm.",
+    "Actual backend create/start cancellation gaps and single-main restriction.",
+    "Real concrete adapter linked to fake spawn: cancellation blocks create/start; stop/rm allowed; all clients independently drain.",
+    "Real bridge VM with fake runtime: close promise single-flight, backend failure still drains clients, late client retain suppresses cleanup, clean branch cleans once.",
+    "Real credential helper with fake private FS and fake command: one positive and one negative, fixed bridge, exact refusal, dual metadata stable, no public secret, once-only.",
+    "Negative success/nonexact failure, timeout/unclosed, DB/route drift, private hardlink rejection, cancellation and poisoned errors reject and retain."
+  ],
+  "staticDependencies": {
+    "a135-pg-credential-proof.mjs": [
+      "./local-runtime.mjs",
+      "node:fs/promises",
+      "node:fs",
+      "node:crypto",
+      "node:util"
+    ],
+    "b4-native-bridge.mjs": [
+      "./local-runtime.mjs",
+      "node:fs/promises",
+      "node:crypto",
+      "node:net"
+    ],
+    "b4-future-driver.mjs": [
+      "./b4-native-bridge.mjs",
+      "./b4-owner-runtime.mjs",
+      "./a135-owner.mjs",
+      "Node built-ins"
+    ]
+  },
+  "notRun": [
+    "No Docker, database, Redis, authentication, browser, Maven, JVM, real private files, old suites, full gate or business run.",
+    "No claim that fake tests establish actual password rejection, resource cleanup or A135 22-assertion completion."
+  ],
+  "handoff": "Root owns exact real-plan builder/entry composition, dependency freeze and actual authorization. Sources and tests stopped pending independent review; only reviewed affected repair may resume."
+}

@@ -1,0 +1,18 @@
+✔ A135 scope and complete strict 17 defaults use same bridge DNS; old admission/duplicate/config drift reject (11.050417ms)
+✔ actual runtime rejects provisioning after awaited journal cancellation and checks retain after daemon await before substrate rm (1.035042ms)
+✔ actual backend lifecycle checks cancellation after create receipt/pins and before start; one exact main only (1.138166ms)
+(node:60003) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ concrete adapter checks immediately before spawn; stop/remove remain available and all clients independently drain (3.867291ms)
+✔ real bridge close caches its promise, drains backend and clients independently, rereads sticky before first delete (2.707542ms)
+✔ one positive read-only connection binds two DB observations; one exact negative; no secret projection and no retry (2.401958ms)
+✔ wrong-password success, nonexact refusal, unclosed/timeout and identity drift never prove credentials (1.640083ms)
+✔ unsafe file, cancellation and forged/getter errors have finite failure with no private output (0.597042ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.814458

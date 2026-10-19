@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "tools/a224-real-a135/tests/launcher-contract.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.05856800079345703,
+  "realResourceCalls": 0,
+  "realLauncherExecuted": false,
+  "actualPathsReboundToDisposableFixture": true,
+  "oldSuitesRerun": false
+}

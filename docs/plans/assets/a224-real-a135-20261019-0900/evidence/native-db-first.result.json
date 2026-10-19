@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-10-19T01:11:24.799600+00:00",
+  "elapsedSeconds": 0.11281945812515914,
+  "exitCode": 0,
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "--test",
+    "tools/a224-real-a135/tests/a135-native-contract.test.mjs",
+    "tools/a224-real-a135/tests/a135-pg-credential-proof.test.mjs"
+  ],
+  "fakeIOOnly": true,
+  "actualServices": false,
+  "sourcePins": {
+    "tools/a224-real-a135/tests/a135-native-contract.test.mjs": "c46dfe79fd9f7212ea16087bc98075211cda0e8aa5ebae235270a4d412b780f9",
+    "tools/a224-real-a135/tests/a135-pg-credential-proof.test.mjs": "2bc159fceea5181b88106e24a325174da389eed0ccfd7f01fa246acb6fba3ea2",
+    "tools/a224-real-a135/tests/a135-native-fixture.mjs": "57ec73baaf20531ded8fddba958f1c5c6b43fdea37ceab12631679de7f2a850d",
+    "tools/a224-real-a135/stage/scripts/local-runtime.mjs": "8a970846e0c2c1eb14f23a3b964ecbeb22f99d0eed9c21a8ed9f800289d29516",
+    "tools/a224-real-a135/stage/scripts/b4-native-bridge.mjs": "72d7951a241f4b2334c518bd7a3950d2bb4460f6e080cd8de4581f100aa8970d",
+    "tools/a224-real-a135/stage/scripts/b4-future-driver.mjs": "56cf7e94b8e3f7994a503ea92db72bd58f9bcf01cb54159a85d4dfc4bdcc57ed",
+    "tools/a224-real-a135/stage/scripts/a135-pg-credential-proof.mjs": "ed1f7c630de00f0e0870027cc0a067e4870dea8044a074bf24280032c2a10d9a"
+  }
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 333
-reportFileListSha256: 469deb10e0e038354197d2952f3b8304655ff1cc30d7ebc1c627c4cba0ba146d
+reportCount: 334
+reportFileListSha256: ee0b65d5c8b87c23551281238d34064510e4db67681708e5711bf71da017affa
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 469deb10e0e038354197d2952f3b8304655ff1cc30d7ebc1c627c4cba0
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A135公共安全边界累计验收](验收报告-A224-A135公共安全边界累计验收-20261019.md)：四次正常登录、22原位点、两图及清理通过，A224累计6/14。
 
 - [A224 A119浏览器请求交接诊断检查点](验收报告-A224-A119浏览器请求交接诊断检查点-20261019.md)：三次诊断完成、场景均失败，业务缺口与资源保留。
 

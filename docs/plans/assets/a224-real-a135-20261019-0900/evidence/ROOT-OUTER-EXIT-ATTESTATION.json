@@ -1,0 +1,12 @@
+{
+  "observedVia": "exec_command/write_stdin",
+  "sessionId": 93194,
+  "outerExitCode": 0,
+  "outerClosed": true,
+  "childExitCode": 0,
+  "childClosed": true,
+  "outerReceiptSha256": "db6df2353032655d8a091b4a046b0ee70923f8e00f950c9a158c02102759c889",
+  "executionResultSha256": "349456a1123821cf6e620091b1f44d3179ae55e0a1ffb56d689d2b2b59dcd198",
+  "actualRuns": 1,
+  "elapsedSeconds": 92.08122579194605
+}

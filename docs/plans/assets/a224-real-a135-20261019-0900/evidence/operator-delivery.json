@@ -1,0 +1,281 @@
+{
+  "contractVersion": 1,
+  "task": "A135_AGENT_COMPANION",
+  "runId": "03bda800209b",
+  "status": "OFFLINE_TARGETED_PASS",
+  "generatedAt": "2026-10-19T01:16:11.779216+00:00",
+  "actualResourceCalls": 0,
+  "actualCredentialReads": 0,
+  "legacySuitesExecuted": false,
+  "ownedSources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-manual-provider.mjs",
+      "sha256": "433703d2eba8423fb332939fe10d9f068ddf759b92430917b7c1ec1f0714727f",
+      "bytes": 15751
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "505e060c8d89000beb2949e79774df5ffc239957490132a1db145f51172d3b6f",
+      "bytes": 16616
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "760cbac02d29502d7f61d188506e54a13a3b611e49b9be76be65ef7622abb65d",
+      "bytes": 7492
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/operator-lanes.test.mjs",
+      "sha256": "f62533b62f630a71963f994a5064300c78ad068bbdb0cd08ece1b9743f964c9e",
+      "bytes": 16050
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-leaf-fixture.mjs",
+      "sha256": "160d55571942495b8147662d91628a315874ecbd4e447d26bf142cc7f1929c3f",
+      "bytes": 19430
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-leaf-integration.test.mjs",
+      "sha256": "d3b583a747e761e9fbe2c15c7ad00e2ef407f042b95255a98467e8c0b9d4b397",
+      "bytes": 4778
+    }
+  ],
+  "testedDependencies": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-prepared.mjs",
+      "sha256": "3d1608ca1a2bbeec75cc67397e13c74f758388a58bf2d754a0a8a5a07c7aacbb",
+      "bytes": 32316
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-owner.mjs",
+      "sha256": "66aaa9fb378622a67789558f2cfd2d0ac7ae7137249f48adbea3da028711b3d2",
+      "bytes": 8618
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-native-bridge.mjs",
+      "sha256": "72d7951a241f4b2334c518bd7a3950d2bb4460f6e080cd8de4581f100aa8970d",
+      "bytes": 7111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/local-runtime.mjs",
+      "sha256": "8a970846e0c2c1eb14f23a3b964ecbeb22f99d0eed9c21a8ed9f800289d29516",
+      "bytes": 42805
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-future-driver.mjs",
+      "sha256": "56cf7e94b8e3f7994a503ea92db72bd58f9bcf01cb54159a85d4dfc4bdcc57ed",
+      "bytes": 19069
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-native-fixture.mjs",
+      "sha256": "57ec73baaf20531ded8fddba958f1c5c6b43fdea37ceab12631679de7f2a850d",
+      "bytes": 3423
+    }
+  ],
+  "gates": {
+    "operatorFirst": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "evidence": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-first.stdout.tap",
+          "sha256": "bbea078be47f76cd2ef143f1aaeeb31cbed6fea019ab72aaae2ed2016183d732",
+          "bytes": 2224
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-first.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-first.result.json",
+          "sha256": "7427401f3043aa9208c3fd448e4c594f29176e7e0278d3e04633e2ac64d67f4d",
+          "bytes": 335
+        }
+      ]
+    },
+    "leafFirst": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "evidence": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-leaf-first.stdout.tap",
+          "sha256": "0f5f39c354d46bfca7dfef269f07a36a9ff07a5cf7c761c7b288b27cf61e9872",
+          "bytes": 1035
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-leaf-first.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-leaf-first.result.json",
+          "sha256": "013f119a4955ab4c3ad4f3338ee43b64e98d759b1dc574b918982f3cf8fefdf2",
+          "bytes": 342
+        }
+      ]
+    }
+  },
+  "interfaces": {
+    "provider": "createB4ManualProvider({plan,chromium,remainingWallMs,onLoginWaitReady,onPublicReceipt})",
+    "helper": "createOwnedAgentLogin({plan,signal,beforeLogin,onPublicReceipt,fsIO,timeoutMs}) -> async onLoginWaitReady(input)",
+    "lanes": [
+      "ADMIN_API",
+      "WAREHOUSE_API",
+      "FINANCE_API",
+      "WAREHOUSE_UI"
+    ],
+    "actorUuidBinding": "Constructor verifies exact three names/roles/tenant; first form verifies committed three unique UUIDs and freezes them for all four lanes.",
+    "credentialFormat": "Exact A135 Codex normal-UI header, ordered ADMIN/WAREHOUSE/FINANCE blocks, each 32-character base64url; no actual data read by this implementation task.",
+    "logout": "Per-context promise is singleflight; rejection is retained. UI stays open for original anonymous assertion. API normal logout accepts an already invalidated warehouse session only after real 200/fullbody/session-anonymous proof.",
+    "drain": "Client and proxy closures are independent; retain flag is sticky for pending/auth/cancel/receipt/close failure."
+  },
+  "domSchema": {
+    "kind": "AGENT_UI_DOM_CHECK",
+    "lane": [
+      "ADMIN_API",
+      "WAREHOUSE_API",
+      "FINANCE_API",
+      "WAREHOUSE_UI"
+    ],
+    "phase": [
+      "NOT_STARTED",
+      "INITIAL_READY",
+      "AFTER_BINDING",
+      "BEFORE_PASSWORD_FILL",
+      "AFTER_PASSWORD_FILL",
+      "BEFORE_SUBMIT"
+    ],
+    "status": [
+      "ready",
+      "refused"
+    ],
+    "code": [
+      null,
+      "AGENT_LOGIN_ACTOR",
+      "AGENT_LOGIN_ACTORS",
+      "AGENT_LOGIN_ACTOR_BINDING",
+      "AGENT_LOGIN_ACTOR_CHANGED",
+      "AGENT_LOGIN_ACTOR_UUID",
+      "AGENT_LOGIN_ARGUMENTS",
+      "AGENT_LOGIN_ARGUMENT_CHANGED",
+      "AGENT_LOGIN_AUTHORIZATION",
+      "AGENT_LOGIN_CANCELLED",
+      "AGENT_LOGIN_CASE_CHANGED",
+      "AGENT_LOGIN_CONTROL",
+      "AGENT_LOGIN_CREDENTIAL_CHANGED",
+      "AGENT_LOGIN_CREDENTIAL_FORMAT",
+      "AGENT_LOGIN_DIRECTORY_CHANGED",
+      "AGENT_LOGIN_DIRECTORY_REALPATH",
+      "AGENT_LOGIN_DOM_BINDING",
+      "AGENT_LOGIN_DOM_DIAGNOSTIC",
+      "AGENT_LOGIN_FILE_CHANGED",
+      "AGENT_LOGIN_FILE_REALPATH",
+      "AGENT_LOGIN_FILE_SIZE_CHANGED",
+      "AGENT_LOGIN_LANE_ORDER",
+      "AGENT_LOGIN_OPERATION_FAILED",
+      "AGENT_LOGIN_ORIGIN",
+      "AGENT_LOGIN_OWNER_REQUIRED",
+      "AGENT_LOGIN_PAGE_ORIGIN",
+      "AGENT_LOGIN_PAGE_REQUIRED",
+      "AGENT_LOGIN_PLAN_CHANGED",
+      "AGENT_LOGIN_PLATFORM_OR_TIMEOUT",
+      "AGENT_LOGIN_PRIVATE_DIRECTORY",
+      "AGENT_LOGIN_PRIVATE_FILE",
+      "AGENT_LOGIN_RECEIPT_FAILED",
+      "AGENT_LOGIN_RETAIN_REQUIRED",
+      "AGENT_LOGIN_RUN_BINDING",
+      "AGENT_LOGIN_SCOPE",
+      "AGENT_LOGIN_SINGLE_ATTEMPT",
+      "AGENT_LOGIN_SINGLE_PROVIDER",
+      "AGENT_LOGIN_TIMEOUT",
+      "AGENT_LOGIN_WAIT_BINDING"
+    ],
+    "diagnostic": "null or unchanged publicDomDiagnostic(raw) from login-dom-contract.mjs (fixed reason/detail and six booleans)",
+    "diagnosticBooleanKeys": [
+      "unique",
+      "oneForm",
+      "ownedVisibleEnabled",
+      "types",
+      "exactOption",
+      "bound"
+    ]
+  },
+  "newReceipts": {
+    "A135_NORMAL_LOGOUT": [
+      "kind",
+      "lane",
+      "contextTrack",
+      "status",
+      "bodyFinished",
+      "sessionStatus",
+      "authenticated",
+      "pagePreserved",
+      "contextClosed",
+      "ownedHandleVerified"
+    ],
+    "A135_CLIENT_CLOSE": [
+      "kind",
+      "clientsClosed",
+      "directClosed",
+      "runtimeClosed",
+      "errorCount"
+    ]
+  },
+  "coverage": {
+    "originalAssertionSourceLines": [
+      213,
+      216,
+      222,
+      254,
+      259,
+      262,
+      263,
+      266,
+      284,
+      293,
+      294,
+      296,
+      298,
+      1335,
+      1344,
+      1345,
+      1383,
+      1404,
+      1405,
+      1406,
+      1422,
+      1423
+    ],
+    "syntheticNormalFormSubmissions": 4,
+    "syntheticPngs": 2,
+    "pngValidation": "PNG signature/IHDR 1366x768, each chunk CRC, IDAT decompression length, IEND.",
+    "realFunctions": "Prepared leaf, owner, bridge, native runtime/provision/backend start/cleanup, provider, manual browser runtime, DOM/form helper and sessions. Only OS/FS/Docker/HTTP/browser boundaries mocked.",
+    "failureEvidence": "Original menu assertion and durable pre-close receipt failure both set retain before first backend stop, preserve five substrate objects and independently close browser/proxy/backend."
+  },
+  "unchangedAcceptedModules": {
+    "manualBrowserRuntime": {
+      "expected": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "matches": true
+    },
+    "domContract": {
+      "expected": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "matches": true
+    }
+  },
+  "limitations": [
+    "Offline targeted contracts do not claim actual authentication, UI assertions, runtime identity, or A135 acceptance.",
+    "No reset requests/profile guards/old suites/full gate/commit/push."
+  ]
+}

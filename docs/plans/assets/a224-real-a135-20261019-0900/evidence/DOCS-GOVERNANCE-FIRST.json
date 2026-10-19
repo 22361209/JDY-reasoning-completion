@@ -1,0 +1,19 @@
+{
+  "exitCode": 1,
+  "observedToolChunk": "48c697",
+  "errors": [
+    "an unbounded Goal token budget requires its authorization token in the task body",
+    "record-and-package requires the recorded ERP continuation authorization",
+    "active task must contain ## \u76ee\u6807",
+    "active task must contain ## \u5141\u8bb8\u8def\u5f84",
+    "active task must contain ## \u660e\u786e\u4e0d\u505a",
+    "active task must contain ## \u9a8c\u6536",
+    "active task must declare stopping conditions",
+    "active task must declare whether JDY is a reference",
+    "current snapshot must name the active task"
+  ],
+  "cause": "completed A135 packet still carried in_progress taskId A224 metadata with a result-only body",
+  "businessImpact": false,
+  "correction": "mark the accepted and closed packet idle, taskId null, preserve complete accepted result as current snapshot",
+  "standardsChanged": false
+}

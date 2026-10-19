@@ -1,0 +1,227 @@
+{
+  "contractVersion": 1,
+  "task": "A135_AGENT_COMPANION",
+  "runId": "03bda800209b",
+  "reviewedAt": "2026-10-19T01:36:22.099576+00:00",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "scope": "Read-only final document, ledger and public-archive consistency review; no business or governance gate execution.",
+  "resolvedFindings": [
+    {
+      "code": "CURRENT_A153_PREDECESSOR_COUNT_STALE",
+      "observed": 5,
+      "corrected": 6,
+      "correctionBy": "root",
+      "verifiedCurrentCopies": 3,
+      "historicalLedgersChanged": false,
+      "requiresCurrentWholeReceipts": 13,
+      "a153Status": "WAITING_PREDECESSORS"
+    }
+  ],
+  "checks": {
+    "acceptedOrdinals": [
+      111,
+      119,
+      122,
+      124,
+      129,
+      134
+    ],
+    "acceptedCount": 6,
+    "pendingCount": 8,
+    "ledgerItemCount": 14,
+    "ledgerNewRealRunsTotal": 20,
+    "a153EligibleReceipts": 6,
+    "a153RequiredReceipts": 13,
+    "a224Closed": false,
+    "a153Started": false,
+    "a225Started": false,
+    "a119UiAndJavaRemainUnaccepted": true,
+    "otherTwelveLedgerItemsByteEquivalentAsJson": true,
+    "originalAssertionSites": 22,
+    "actualAssertionCalls": 72,
+    "newDistinctOfflineContracts": 26,
+    "actualAttempts": 1,
+    "actualElapsedSeconds": 92.08122579194605,
+    "normalUiLogins": 4,
+    "normalLogouts": 4,
+    "contextsClosed": 4,
+    "screenshots": 2,
+    "historicalResetResponses": 167,
+    "historicalProfileGuards": 3,
+    "historicalEvidencePinsMatch": true,
+    "historicalAndCurrentCandidateWholeFalsePreserved": true,
+    "newCumulativeRootReceiptSeparatelyAcceptsA135": true,
+    "negativeSqlstateNotClaimed": true,
+    "rootEvidencePinsAllMatch": true,
+    "rootReceiptLedgerFreezeCopiesMatch": true,
+    "currentTaskState": "idle",
+    "currentTaskId": null,
+    "governanceFirstFailurePreserved": true,
+    "governanceAffectedRecheckExitCode": 0,
+    "currentDocCountFromRecordedRecheck": 145,
+    "reportCountFromRecordedRecheck": 334,
+    "reportListSha256": "ee0b65d5c8b87c23551281238d34064510e4db67681708e5711bf71da017affa",
+    "fullRuns": 0,
+    "oldSuitesRerun": 0,
+    "pushMergeDeployment": false
+  },
+  "archiveReview": {
+    "publicArchive": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a135-20261019-0900",
+    "publicCopiesCompared": 69,
+    "publicCopyMismatches": 0,
+    "deliveredSourceFilesCompared": 31,
+    "deliveredSourceMismatches": 0,
+    "forbiddenPrivateArtifactNamesFound": 0,
+    "actualArchivedArtifacts": "Only the projected final/preclose JSON and two PNG files are archived under actual/.",
+    "rawPrivateStdoutStderrArchived": false,
+    "credentialOrBackendConfigurationFilesArchived": false,
+    "privateJournalOrClaimContentsArchived": false,
+    "privateSourcePathAndShaMetadataIsNotRawContent": true,
+    "journalAndClaimRetentionDisclosed": true,
+    "stagedPathsOutsideCurrentToolPackageAndFourCurrentDocumentPaths": 0,
+    "earlierA119ArchivePathsChanged": false,
+    "exactWhitespaceExceptionsAcknowledgedWithoutRewritingEvidence": true
+  },
+  "limits": [
+    "This review independently read and hashed public artifacts and compared archive/source copies. It did not repeat resource, database, browser, business, screenshot or governance execution.",
+    "Environment protection is supported by the pinned independent postflight and actual review: original 6343 files/Git and prior 14 containers/17 volumes/9 networks remained; no new live resource query was made here.",
+    "The new root receipt accepts A135 cumulatively; historical false conclusions and current raw candidate false fields remain unchanged. A119 remains failed and retained, and A224 is not closed.",
+    "Final local commit, bundle recovery verification and total package elapsed time remain the parent delivery step; no completed commit is asserted by this review."
+  ],
+  "reviewActivity": {
+    "productionEdits": 0,
+    "documentationEdits": 0,
+    "testsRun": 0,
+    "governanceGatesRun": 0,
+    "businessRuns": 0,
+    "nativeOrApiCalls": 0,
+    "rawPrivateReads": 0,
+    "writtenFiles": [
+      "evidence/DOCUMENT-REVIEW.json"
+    ]
+  },
+  "reviewedPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a135-20261019/RESULT.md",
+      "sha256": "1766dd6b0a3207f29e02efc795a16934e96a2086920520871271de79b80e38a0",
+      "bytes": 2736
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/A135-ROOT-ACCEPTANCE.json",
+      "sha256": "c4251cfe4df08f948daa9fef08b384b2d1c5e348b4276f8738be47054523dbcb",
+      "bytes": 4831
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/CURRENT-14-STATUS.json",
+      "sha256": "d5ebc71e2a973e83d058e95a6d72e2bbe3fda77e446635863761db9aa3cfeb6b",
+      "bytes": 28540
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "f39079ed6d9b451cbc1398335776ca812fe997b66516ec5f0724bee5e47ac488",
+      "bytes": 140853
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "4600f6f1e3b2fe465f989214126ba789c98bb8aae08a2b6a050151faa19f73eb",
+      "bytes": 3338
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/验收报告-A224-A135公共安全边界累计验收-20261019.md",
+      "sha256": "12ffdc9138fbdb8afb5c4a3366ef8b5f93e0f20fc2b5c1e62eaa3e2f3723aa21",
+      "bytes": 2880
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/README.md",
+      "sha256": "b7fcc4fd35157c3b7943bc9ef6b8ac131d23dc89f57ae887e13b605cb082ead9",
+      "bytes": 39669
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a135-20261019-0900/README.md",
+      "sha256": "3874c25ab5d6261032356d4390648e62e779236fdd2f096540a93e55e67c71c5",
+      "bytes": 2658
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/SOURCE-FREEZE.json",
+      "sha256": "04b3738b1f4ef9b56da581597b50b7a2c22b6520d212712823e6b79e7abdbd0d",
+      "bytes": 9105
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/FINAL-SOURCE-MANIFEST.json",
+      "sha256": "04f12ef8bcf908c14d9b79796c7bdcc3b564e5b78f7c8581fedc94016c3bee21",
+      "bytes": 9572
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/prepare-delivery.py",
+      "sha256": "6563ad034370fc6d5b97df92a322c88c86001a122e838c0af1e5d7016f3cc452",
+      "bytes": 9380
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/ACTUAL-REVIEW.json",
+      "sha256": "8c1da9e79a1e3544601843f24e08a131410a1c9b1fe5a12c988667942553b355",
+      "bytes": 21050
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-EXECUTION-RESULT.json",
+      "sha256": "349456a1123821cf6e620091b1f44d3179ae55e0a1ffb56d689d2b2b59dcd198",
+      "bytes": 23997
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-OUTER-EXECUTION.json",
+      "sha256": "db6df2353032655d8a091b4a046b0ee70923f8e00f950c9a158c02102759c889",
+      "bytes": 1244
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "sha256": "07e79748aecdd9f45a13eda45043ccc6534a19afb4997e349b80afe8c123710e",
+      "bytes": 405
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "9e822d2fffbb7a587ac4eb7d764b06f7d054170835f5e3f5963e21f5b6b594bb",
+      "bytes": 5167
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/a135-public-close-receipts.json",
+      "sha256": "f629a6199a99bd5cb202bde5344f2fabd6d816fdd103daa637c9f2e4b9268e71",
+      "bytes": 3151
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/HISTORICAL-SECTION-ADOPTION.json",
+      "sha256": "5245a6e7d8159207fc48205e1041120d8bbef9af26e16590860a9e06ce6e0598",
+      "bytes": 1382
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "91c35467e4b23325232fd20cfdc8d1f6f1ceb463f3cf928877600c20131ca27d",
+      "bytes": 1431
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/RETAINED-AUDIT-METADATA.json",
+      "sha256": "f6220a37e1b233efa27e234caabe5eb37e742290c113644328bb7e1208f1f843",
+      "bytes": 436
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/DOCS-GOVERNANCE-FIRST.json",
+      "sha256": "2b76549aa624202b39e45cd7703e0dd9ba9353da3f6b275f1b7a8a44ad5e0da9",
+      "bytes": 905
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/DOCS-GOVERNANCE-RECHECK.json",
+      "sha256": "13816548b9255262d6619630c80fbfe9bd257625d016cfe0928d2700f5ec9b2c",
+      "bytes": 159
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/docs-governance-recheck.stdout.txt",
+      "sha256": "cd0b0cde7c1a8bc5af35ac56c0a479940793ace98220702e09de149573f9fc12",
+      "bytes": 182
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/GIT-DIFF-WHITESPACE-EXCEPTIONS.json",
+      "sha256": "21cdc1a45978cce391741e0bfa37e5fe301dda92d67f5e0ccc4f209ab84f78ab",
+      "bytes": 1040
+    }
+  ]
+}

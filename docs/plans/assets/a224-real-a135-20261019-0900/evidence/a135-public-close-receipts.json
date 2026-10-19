@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "A135_PUBLIC_CLOSE_RECEIPTS_V1",
+  "runId": "03bda800209b",
+  "outerProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-OUTER-EXECUTION.json",
+    "sha256": "db6df2353032655d8a091b4a046b0ee70923f8e00f950c9a158c02102759c889",
+    "bytes": 1244,
+    "closedExitZero": true
+  },
+  "sourceProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/.private-a135-stdout",
+    "sha256": "a3eb8f88fe03e8425b17c54d54c5ed28596fae5c66d46618b634301663eebc23",
+    "bytes": 14016
+  },
+  "receipts": [
+    {
+      "kind": "A135_NORMAL_LOGOUT",
+      "lane": "WAREHOUSE_UI",
+      "contextTrack": "context-4",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionStatus": 200,
+      "authenticated": false,
+      "pagePreserved": true,
+      "contextClosed": false,
+      "ownedHandleVerified": true
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-1",
+      "contextKind": "API",
+      "lane": "ADMIN_API"
+    },
+    {
+      "kind": "A135_NORMAL_LOGOUT",
+      "lane": "ADMIN_API",
+      "contextTrack": "context-1",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionStatus": 200,
+      "authenticated": false,
+      "pagePreserved": false,
+      "contextClosed": true,
+      "ownedHandleVerified": true
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-2",
+      "contextKind": "API",
+      "lane": "WAREHOUSE_API"
+    },
+    {
+      "kind": "A135_NORMAL_LOGOUT",
+      "lane": "WAREHOUSE_API",
+      "contextTrack": "context-2",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionStatus": 200,
+      "authenticated": false,
+      "pagePreserved": false,
+      "contextClosed": true,
+      "ownedHandleVerified": true
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-3",
+      "contextKind": "API",
+      "lane": "FINANCE_API"
+    },
+    {
+      "kind": "A135_NORMAL_LOGOUT",
+      "lane": "FINANCE_API",
+      "contextTrack": "context-3",
+      "status": 200,
+      "bodyFinished": true,
+      "sessionStatus": 200,
+      "authenticated": false,
+      "pagePreserved": false,
+      "contextClosed": true,
+      "ownedHandleVerified": true
+    },
+    {
+      "kind": "CONTEXT_CLOSED",
+      "contextTrack": "context-4",
+      "contextKind": "UI",
+      "lane": "WAREHOUSE_UI"
+    },
+    {
+      "kind": "BROWSER_CLEANUP",
+      "resourcesRemaining": 0,
+      "contextsStarted": 4,
+      "peakContexts": 4,
+      "manualLoginCount": 0,
+      "agentLoginCount": 4,
+      "agentLoginAttempts": 4,
+      "passwordAutomation": 4,
+      "errorCount": 0
+    },
+    {
+      "kind": "A135_CLIENT_CLOSE",
+      "clientsClosed": true,
+      "directClosed": true,
+      "runtimeClosed": true,
+      "errorCount": 0
+    }
+  ],
+  "counts": {
+    "normalLogouts": 4,
+    "contextsClosed": 4,
+    "browserCleanups": 1,
+    "strictClientCloses": 1,
+    "omittedRecords": 38
+  },
+  "strictCloseReceiptsComplete": true,
+  "actualAcceptanceClaim": false,
+  "credentialFilesRead": false,
+  "stderrRead": false,
+  "rawTextPublished": false
+}

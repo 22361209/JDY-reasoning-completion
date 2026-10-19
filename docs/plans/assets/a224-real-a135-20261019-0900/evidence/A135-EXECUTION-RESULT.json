@@ -1,0 +1,809 @@
+{
+  "outerClosedExitRequired": true,
+  "status": "HUMAN_ONLY_PASS",
+  "runId": "03bda800209b",
+  "databaseProof": {
+    "contractVersion": 1,
+    "state": "A135_DATABASE_CREDENTIALS_VERIFIED",
+    "runId": "03bda800209b",
+    "containerId": "08c1e3e4faa0c67b3b5c4b86a9d802f9340872f84dfb24ae9713a9b427e0834e",
+    "networkId": "cbc7b056f7afc3f0961420c6d661e2eda0b7c7320ac617c6ab0db92f6bb0f3c0",
+    "database": "jdy_erp",
+    "user": "jdy",
+    "owner": "jdy",
+    "databaseOid": "16384",
+    "systemIdentifier": "7698183837577793574",
+    "serverVersionNumber": 160014,
+    "positiveCount": 1,
+    "negativeCount": 1,
+    "wrongPasswordRejected": true,
+    "identityStable": true,
+    "negativeSqlstateObserved": false,
+    "rejectionClass": "PASSWORD_AUTHENTICATION_REJECTED",
+    "databaseBindingPoint": "SINGLE_POSITIVE_READONLY_CONNECTION_TWO_READS"
+  },
+  "body": {
+    "schemaVersion": 1,
+    "scope": "A135_AGENT_COMPANION",
+    "authenticationOperator": "codex",
+    "batch": "03bda800209b",
+    "originalPreparedSha256": "947f37e81a888bc24d007f5c85dda7514dad65ec891bb66d76ceebf42b37057e",
+    "priorResetEvidenceRunId": "63af78924118",
+    "resetRequestsThisRun": 0,
+    "wholeA135Accepted": false,
+    "generatedAt": "2026-10-19T01:25:09.541Z",
+    "ok": true,
+    "requests": [
+      {
+        "label": "anonymous session",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "anonymous account sets",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "anonymous account-set management",
+        "expectedStatus": 401,
+        "actualStatus": 401
+      },
+      {
+        "label": "ADMIN account sets",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "WAREHOUSE account sets",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "FINANCE account sets",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "ADMIN account-set management",
+        "expectedStatus": 200,
+        "actualStatus": 200
+      },
+      {
+        "label": "WAREHOUSE account-set management",
+        "expectedStatus": 403,
+        "actualStatus": 403
+      }
+    ],
+    "anonymous": {
+      "session": {
+        "authenticated": false
+      },
+      "accountSetCodes": [
+        "BLD-TEST"
+      ]
+    },
+    "authenticated": {
+      "ADMIN": {
+        "current": "BLD-TEST",
+        "accountSetCodes": [
+          "BLD-TEST"
+        ]
+      },
+      "WAREHOUSE": {
+        "current": "BLD-TEST",
+        "accountSetCodes": [
+          "BLD-TEST"
+        ]
+      },
+      "FINANCE": {
+        "current": "BLD-TEST",
+        "accountSetCodes": [
+          "BLD-TEST"
+        ]
+      }
+    },
+    "management": {
+      "anonymousStatus": 401,
+      "adminStatus": 200,
+      "warehouseStatus": 403,
+      "adminAccountSetCodes": [
+        "BLD-TEST"
+      ]
+    },
+    "assertionReceipts": [
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 254,
+        "companionLine": 210,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 259,
+        "companionLine": 215,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 262,
+        "companionLine": 218,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 263,
+        "companionLine": 219,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 266,
+        "companionLine": 222,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 293,
+        "companionLine": 249,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 294,
+        "companionLine": 250,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 296,
+        "companionLine": 252,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 293,
+        "companionLine": 249,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 294,
+        "companionLine": 250,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 296,
+        "companionLine": 252,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 293,
+        "companionLine": 249,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 294,
+        "companionLine": 250,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 296,
+        "companionLine": 252,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 298,
+        "companionLine": 254,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1335,
+        "companionLine": 359,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 222,
+        "companionLine": 178,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 222,
+        "companionLine": 178,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 284,
+        "companionLine": 240,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1344,
+        "companionLine": 368,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1345,
+        "companionLine": 369,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1383,
+        "companionLine": 407,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 222,
+        "companionLine": 178,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1404,
+        "companionLine": 430,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1405,
+        "companionLine": 431,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1406,
+        "companionLine": 432,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 259,
+        "companionLine": 215,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 213,
+        "companionLine": 169,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 216,
+        "companionLine": 172,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 262,
+        "companionLine": 218,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 263,
+        "companionLine": 219,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 266,
+        "companionLine": 222,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1422,
+        "companionLine": 450,
+        "status": "PASS"
+      },
+      {
+        "sourceLine": 1423,
+        "companionLine": 451,
+        "status": "PASS"
+      }
+    ],
+    "manual": {
+      "confirmedLogins": [
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-1",
+          "contextTrack": "context-1",
+          "contextKind": "API",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "a135_03bda800209b_admin",
+            "roleCode": "ADMIN",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "51f0d7b0-30b4-4b99-82c7-70cd0b2ff621",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        },
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-2",
+          "contextTrack": "context-2",
+          "contextKind": "API",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "a135_03bda800209b_warehouse",
+            "roleCode": "WAREHOUSE",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "fa1571cd-4570-414c-a9c0-cf8110aed447",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        },
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-3",
+          "contextTrack": "context-3",
+          "contextKind": "API",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "a135_03bda800209b_finance",
+            "roleCode": "FINANCE",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "dc76d5e1-dcaa-49c2-b32f-8534b8252cb7",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        },
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-4",
+          "contextTrack": "context-4",
+          "contextKind": "UI",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "a135_03bda800209b_warehouse",
+            "roleCode": "WAREHOUSE",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "fa1571cd-4570-414c-a9c0-cf8110aed447",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        }
+      ],
+      "coverage": {
+        "passwordAutomation": 4,
+        "manualLoginCount": 0,
+        "agentLoginCount": 4,
+        "agentLoginAttempts": 4,
+        "contextsStarted": 4,
+        "peakContexts": 4
+      }
+    },
+    "browser": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "consoleMessages": [],
+      "failedResponses": [],
+      "screenshots": [
+        "verification/playwright/a135-public-login-03bda800209b.png",
+        "verification/playwright/a135-warehouse-authorized-account-sets-03bda800209b.png"
+      ],
+      "screenshotReceipts": [
+        {
+          "phase": "public-login",
+          "path": "verification/playwright/a135-public-login-03bda800209b.png",
+          "sha256": "47df2cadabf180a72d9d0772abda0467f69cdd707c51209b831544933fb45a47",
+          "bytes": 36936,
+          "width": 1366,
+          "height": 768,
+          "contextTrack": "context-4"
+        },
+        {
+          "phase": "warehouse-menu",
+          "path": "verification/playwright/a135-warehouse-authorized-account-sets-03bda800209b.png",
+          "sha256": "e6e9d2e39eed36af48552b0afefa84cea31c49bfc139cb0aff950fc8f6d9999f",
+          "bytes": 101226,
+          "width": 1366,
+          "height": 768,
+          "contextTrack": "context-4"
+        }
+      ],
+      "publicLoginOptions": [
+        {
+          "value": "BLD-TEST",
+          "text": "博莱德机械测试账套 / BLD-TEST"
+        }
+      ],
+      "authorizedApiAccountSetCodes": [
+        "BLD-TEST"
+      ],
+      "warehouseMenuRows": [
+        {
+          "testId": "tenant-switch-BLD-TEST",
+          "text": "博莱德机械测试账套BLD-TEST / 已初始化"
+        }
+      ],
+      "postLogoutPublicAccountSetCodes": [
+        "BLD-TEST"
+      ]
+    },
+    "cleanup": {
+      "apiSessions": {
+        "ADMIN": 200,
+        "WAREHOUSE": 200,
+        "FINANCE": 200
+      },
+      "browserSession": 200,
+      "errors": [],
+      "nativeCallCompleted": true
+    },
+    "intentionalSideEffects": {
+      "loginAuditRetained": true,
+      "sessionLifecycleUpdatesRetained": true,
+      "loginAttempts": [
+        "ADMIN API",
+        "WAREHOUSE API",
+        "FINANCE API",
+        "WAREHOUSE browser"
+      ],
+      "note": "Owned temporary users only; retain normal successful-login audit and session lifecycle changes until exact isolated-resource closure."
+    },
+    "preCloseEvidence": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/actual/project/verification/a135-agent-preclose-03bda800209b.json",
+      "sha256": "497ca623aaa6d0c0443fba26d29049a0059cea333a1129e83a154d2430e4e8b9",
+      "bytes": 14807
+    }
+  },
+  "failure": null,
+  "cleanupFailure": null,
+  "cancelReason": null,
+  "nativeCloseReceipt": {
+    "clientsClosed": true,
+    "retainData": false,
+    "resourceCleanupReceipt": {
+      "closed": true,
+      "runId": "03bda800209b",
+      "containers": [
+        "08c1e3e4faa0c67b3b5c4b86a9d802f9340872f84dfb24ae9713a9b427e0834e",
+        "776fa795f1a0baf8a1a57cd8827c3d0d6c3dcfd2047e23ebd87e626005728432"
+      ],
+      "volumes": [
+        "a135-agent-03bda800209b-pg",
+        "a135-agent-03bda800209b-redis"
+      ],
+      "network": "cbc7b056f7afc3f0961420c6d661e2eda0b7c7320ac617c6ab0db92f6bb0f3c0"
+    }
+  },
+  "resourceCleanupReceipt": {
+    "closed": true,
+    "runId": "03bda800209b",
+    "containers": [
+      "08c1e3e4faa0c67b3b5c4b86a9d802f9340872f84dfb24ae9713a9b427e0834e",
+      "776fa795f1a0baf8a1a57cd8827c3d0d6c3dcfd2047e23ebd87e626005728432"
+    ],
+    "volumes": [
+      "a135-agent-03bda800209b-pg",
+      "a135-agent-03bda800209b-redis"
+    ],
+    "network": "cbc7b056f7afc3f0961420c6d661e2eda0b7c7320ac617c6ab0db92f6bb0f3c0"
+  },
+  "independentReadOnlyCloseout": {
+    "status": "VERIFIED_READ_ONLY",
+    "runId": "03bda800209b",
+    "resourcesRemaining": 0,
+    "ownedContainersAbsent": [
+      "08c1e3e4faa0c67b3b5c4b86a9d802f9340872f84dfb24ae9713a9b427e0834e",
+      "776fa795f1a0baf8a1a57cd8827c3d0d6c3dcfd2047e23ebd87e626005728432",
+      "a957a031cebb4479e2f7e48ce72a613c0bc68290251a05dcbc08d6f059e1873b"
+    ],
+    "ownedVolumesAbsent": [
+      "a135-agent-03bda800209b-pg",
+      "a135-agent-03bda800209b-redis"
+    ],
+    "ownedNetworkAbsent": "cbc7b056f7afc3f0961420c6d661e2eda0b7c7320ac617c6ab0db92f6bb0f3c0",
+    "fourPortsClosed": true,
+    "preexistingResourcesPreserved": true,
+    "daemonId": "1bce7378-0b88-44f3-b830-75868814963a",
+    "baseline": {
+      "containers": [
+        "0b6ad96bef9605ae8df590a0c442ba7c5a2d815ec0a638d149acb332157c9810",
+        "de95a662ad2d107f6a2ed36c59fdc559dca6fb3fdc2a37d1dd818b10dc5adb87",
+        "206db98752433f4e1eacf7b49cd5cfd5acba77157f564ec43a5434412a269ecf",
+        "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+        "e0368164a4de7c0618bcab6a64cc4b249d83e168baf15fe510db825e6968f9f5",
+        "9cbf8797c3a02544f72ebd6bf9a0c2f79d83fd67fafb935fed1d140fbfa9336b",
+        "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+        "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+        "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+        "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+        "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d",
+        "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+        "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+        "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56"
+      ],
+      "volumes": [
+        "7c33b0f66d245ff52d3b28116a6a0ca6fbe5c08ea761be03e2b2afc1c664bd16",
+        "a3ef716bca7935f4615f60584e9a8315668496b35e680af092d80c1aa32fb66f",
+        "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-pg",
+        "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-redis",
+        "a224-a119_ui-02a626b321de4470bc8be14029a14be3-pg",
+        "a224-a119_ui-02a626b321de4470bc8be14029a14be3-redis",
+        "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-pg",
+        "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-redis",
+        "b9d81182153aacededf22380961a907d2cca8060eef597e0fbd5a7096f477da2",
+        "b237f7e6d1dd6d04c8ff6192c45d7c599ada34161210ed70cd214f27e49c0ab5",
+        "c1adac187362e5250dabac32d7817b3f926dac3b23860fb732be70064cc2f99b",
+        "f3fa760c53cfabb01a18f48145b6139d6ae9b9decc93d33e29ab2aaa17635b63",
+        "infra_jdy_postgres_data",
+        "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres",
+        "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-redis",
+        "jdy_a196_canonical_postgres",
+        "jdy_a196_postgres_20260914"
+      ],
+      "networks": [
+        "9f8bd4bdb1238195441309946b76cbb977c18a80e98c742d4ac86e3036a8a7ab",
+        "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a",
+        "cb2003a984cb153b8c764f47c7751a2642605ea9ad86096cc4524dcf4576ddd7",
+        "6874d232e409fa2be7e1893ffebf6cac0d8c92bbe99676abc9525850d45b0ad0",
+        "232fc8dcaace090dbe64fdc12c2c898baa955b71ccee98f77619f67ea16b773c",
+        "a19c30f2a619de5f67f65c6e71ab3438ac6daa5d468257a612e01a9593590aca",
+        "4ff9dfd2dbf1a91286a639c3e568d2254eeff27c7cdc86b734c464808113f45b",
+        "e5b17179f2bd96be8b9aee318537fe66f0c5c9c240265a0fa25e9230f1594a97",
+        "41d4d32111c724926909ba42221b4d6ba9358706f2d8b1a4fc8c8c802dbecaa8"
+      ]
+    },
+    "current": {
+      "containers": [
+        "0b6ad96bef9605ae8df590a0c442ba7c5a2d815ec0a638d149acb332157c9810",
+        "de95a662ad2d107f6a2ed36c59fdc559dca6fb3fdc2a37d1dd818b10dc5adb87",
+        "206db98752433f4e1eacf7b49cd5cfd5acba77157f564ec43a5434412a269ecf",
+        "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+        "e0368164a4de7c0618bcab6a64cc4b249d83e168baf15fe510db825e6968f9f5",
+        "9cbf8797c3a02544f72ebd6bf9a0c2f79d83fd67fafb935fed1d140fbfa9336b",
+        "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+        "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+        "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+        "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+        "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d",
+        "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+        "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+        "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56"
+      ],
+      "volumes": [
+        "7c33b0f66d245ff52d3b28116a6a0ca6fbe5c08ea761be03e2b2afc1c664bd16",
+        "a3ef716bca7935f4615f60584e9a8315668496b35e680af092d80c1aa32fb66f",
+        "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-pg",
+        "a119-ce81d7bc90e54ab387bb1dfa79ffeb67-redis",
+        "a224-a119_ui-02a626b321de4470bc8be14029a14be3-pg",
+        "a224-a119_ui-02a626b321de4470bc8be14029a14be3-redis",
+        "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-pg",
+        "a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-redis",
+        "b9d81182153aacededf22380961a907d2cca8060eef597e0fbd5a7096f477da2",
+        "b237f7e6d1dd6d04c8ff6192c45d7c599ada34161210ed70cd214f27e49c0ab5",
+        "c1adac187362e5250dabac32d7817b3f926dac3b23860fb732be70064cc2f99b",
+        "f3fa760c53cfabb01a18f48145b6139d6ae9b9decc93d33e29ab2aaa17635b63",
+        "infra_jdy_postgres_data",
+        "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres",
+        "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-redis",
+        "jdy_a196_canonical_postgres",
+        "jdy_a196_postgres_20260914"
+      ],
+      "networks": [
+        "9f8bd4bdb1238195441309946b76cbb977c18a80e98c742d4ac86e3036a8a7ab",
+        "3be730166d2f0db5fd5a4f33a34d675620287ab99ea4010b15f2b4dc1c68bd2a",
+        "cb2003a984cb153b8c764f47c7751a2642605ea9ad86096cc4524dcf4576ddd7",
+        "6874d232e409fa2be7e1893ffebf6cac0d8c92bbe99676abc9525850d45b0ad0",
+        "232fc8dcaace090dbe64fdc12c2c898baa955b71ccee98f77619f67ea16b773c",
+        "a19c30f2a619de5f67f65c6e71ab3438ac6daa5d468257a612e01a9593590aca",
+        "4ff9dfd2dbf1a91286a639c3e568d2254eeff27c7cdc86b734c464808113f45b",
+        "e5b17179f2bd96be8b9aee318537fe66f0c5c9c240265a0fa25e9230f1594a97",
+        "41d4d32111c724926909ba42221b4d6ba9358706f2d8b1a4fc8c8c802dbecaa8"
+      ]
+    },
+    "checkedAt": "2026-10-19T01:25:22.128Z"
+  },
+  "credentialFilesRemoved": 4,
+  "configurationFilesRemoved": 1,
+  "retainData": false,
+  "priorAdoption": {
+    "runId": "63af78924118",
+    "resetResponsesAdopted": 167,
+    "businessRestored": true,
+    "priorResourcesClosed": true,
+    "priorWholeA135Accepted": false,
+    "originalPreparedSha256": "947f37e81a888bc24d007f5c85dda7514dad65ec891bb66d76ceebf42b37057e"
+  },
+  "wholeA135Accepted": false,
+  "oldRunOverwritten": false,
+  "automaticReruns": 0,
+  "formalWrites": 0,
+  "applicationPasswordAutomation": 4
+}

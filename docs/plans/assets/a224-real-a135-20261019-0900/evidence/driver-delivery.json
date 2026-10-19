@@ -1,0 +1,89 @@
+{
+  "task": "A135_AGENT_COMPANION",
+  "recordedAt": "2026-10-19T01:17:27.980330+00:00",
+  "productionModified": false,
+  "testsAndFixtureStopped": true,
+  "tests": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-driver-contract.test.mjs",
+      "sha256": "a25cf6c0dd4b51f090dd29f1ad50bf13d1cea440714138c2f456565e3db8c72e",
+      "bytes": 5797
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-driver-fixture.mjs",
+      "sha256": "1033f1074519fe0980025db85fae5e64e93c857d779eda1aefa840ea0b4fadf3",
+      "bytes": 11959
+    }
+  ],
+  "realSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-driver.mjs",
+      "sha256": "798bf8ba261770adb011af3354ff981cad6091fe00ffe287d17cb837e56cb672",
+      "bytes": 39829
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-control.mjs",
+      "sha256": "6f579fb9dc51ee1cf6cd95676622ec23188de5a9db97b956d37949267a611993",
+      "bytes": 1042
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-future-driver.mjs",
+      "sha256": "56cf7e94b8e3f7994a503ea92db72bd58f9bcf01cb54159a85d4dfc4bdcc57ed",
+      "bytes": 19069
+    }
+  ],
+  "gateSequence": [
+    {
+      "result": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/driver-first.result.json",
+        "sha256": "af538ddc61d33d7581600848aad1c51f02c345eed3db712424dc07c13a24974e",
+        "bytes": 1193
+      },
+      "exitCode": 1,
+      "reason": "New fixture missing parenthesis; no contract executed."
+    },
+    {
+      "result": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/driver-syntax-affected.result.json",
+        "sha256": "5c2a6304177059e8628919f507ed98c365882e992edd8f0becd2ecaf85a0bed2",
+        "bytes": 959
+      },
+      "exitCode": 1,
+      "passed": 3,
+      "failed": 1,
+      "reason": "Fake provider unknown projector used null instead of actual A135_PROVIDER_FAILED sentinel."
+    },
+    {
+      "result": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/driver-projector-affected.result.json",
+        "sha256": "335250f74481db9dd939681cd6413fe815c49d3e08ebce182cf9fb0d62e5666e",
+        "bytes": 1052
+      },
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "reason": "Only failed outer failure-result test rerun after fake-boundary protocol correction."
+    }
+  ],
+  "distinctContracts": 4,
+  "distinctContractsPassed": 4,
+  "totalElapsedSeconds": 0.29950562491919847,
+  "coverage": [
+    "Real define/admit: exact Codex run, 4 agent logins/0 human, normal password UI, fixed ports/actors; old READY_AT_MAC and automaticPasswordLogin=false rejected; budget/ports/actors/operator mutation rejected.",
+    "Real four-key control: abort signal, deadline and explicit retain prevent activity; retained state remains sticky.",
+    "Real outer driver: failed body result returned, original failure/body preserved, provider/native close attempted, private files retained, failed-result publication cancellation cannot replace failed result.",
+    "Real createPrivate sequence calls O_EXCL/O_NOFOLLOW file write + fsync + close and directory fsync for each fake file; no OS private files accessed.",
+    "Real outer driver: cancellation during final PASS-candidate publication throws A135_FINAL_PUBLICATION_RETAIN and cannot return success; success branch uses fake independent closeout and removes exactly 4 credential files/1 config. All timers/listeners removed."
+  ],
+  "boundary": [
+    "human-only-driver.mjs and a135-control.mjs loaded unchanged with vm.SourceTextModule; renderB4Properties is actual production function.",
+    "Explicit fake: filesystem, artifact authenticity verification, native bridge, provider, owner, PG credential proof, random/PBKDF2 generation and business body. No actual services, credentials or private data accessed.",
+    "This verifies outer driver behavior; it does not prove the 22 leaf assertions, actual auth, PG protocol, backend health or real cleanup.",
+    "build-plan.mjs was read only to confirm the parent-owned interface; this gate does not execute the builder or claim its artifact pin authenticity.",
+    "A final publication callback can see a provisional HUMAN_ONLY_PASS with outerClosedExitRequired:true; the final cancellation path rejects execution. Parent outer closed exit/result admission remains required."
+  ],
+  "oldEvidencePreserved": true,
+  "actualIO": 0,
+  "oldSuitesRerun": false,
+  "fullGateRun": false
+}

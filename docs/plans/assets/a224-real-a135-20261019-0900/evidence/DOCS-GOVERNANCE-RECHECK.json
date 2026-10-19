@@ -1,0 +1,6 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.09575187508016825,
+  "reason": "affected recheck after closing stale active-task metadata",
+  "businessRerun": false
+}

@@ -1,0 +1,150 @@
+{
+  "runId": "03bda800209b",
+  "packageRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135",
+  "createdAt": "2026-10-19T01:19:08.428943+00:00",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/EXTERNAL-INPUTS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/EXTERNAL-INPUTS.json",
+      "relative": "EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/build-plan.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/build-plan.mjs",
+      "relative": "build-plan.mjs",
+      "sha256": "6579f4991ea49f293e0a7e8a452b3b6dca29047f5f80ca0718cfc5398d526b98",
+      "bytes": 4279
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/launch.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/launch.py",
+      "relative": "launch.py",
+      "sha256": "42d9c854f452114f1ee18f68810f48422dace5c87f504464a7bff83ea55d3e78",
+      "bytes": 8283
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/preflight.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/preflight.py",
+      "relative": "preflight.py",
+      "sha256": "d9d62c29555ebf01708e2f3fd19dd89caf95f3005dce8e5f81a790eda63f87a2",
+      "bytes": 3471
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-control.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-control.mjs",
+      "relative": "stage/scripts/a135-control.mjs",
+      "sha256": "6f579fb9dc51ee1cf6cd95676622ec23188de5a9db97b956d37949267a611993",
+      "bytes": 1042
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-owner.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-owner.mjs",
+      "relative": "stage/scripts/a135-owner.mjs",
+      "sha256": "18b96fa891e81c4c5f927eaad3633ec847649b16a8aeae8e0748c331fa95014a",
+      "bytes": 11649
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-pg-credential-proof.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-pg-credential-proof.mjs",
+      "relative": "stage/scripts/a135-pg-credential-proof.mjs",
+      "sha256": "ed1f7c630de00f0e0870027cc0a067e4870dea8044a074bf24280032c2a10d9a",
+      "bytes": 12161
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-future-driver.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-future-driver.mjs",
+      "relative": "stage/scripts/b4-future-driver.mjs",
+      "sha256": "56cf7e94b8e3f7994a503ea92db72bd58f9bcf01cb54159a85d4dfc4bdcc57ed",
+      "bytes": 19069
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-manual-provider.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-manual-provider.mjs",
+      "relative": "stage/scripts/b4-manual-provider.mjs",
+      "sha256": "433703d2eba8423fb332939fe10d9f068ddf759b92430917b7c1ec1f0714727f",
+      "bytes": 15751
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-native-bridge.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-native-bridge.mjs",
+      "relative": "stage/scripts/b4-native-bridge.mjs",
+      "sha256": "72d7951a241f4b2334c518bd7a3950d2bb4460f6e080cd8de4581f100aa8970d",
+      "bytes": 7111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-owner-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-owner-runtime.mjs",
+      "relative": "stage/scripts/b4-owner-runtime.mjs",
+      "sha256": "c20382f1a52c9226fb5121976a5a885213276f9f00fb84031b33679b09f05e5c",
+      "bytes": 15410
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/agent-ui-login.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/agent-ui-login.mjs",
+      "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "505e060c8d89000beb2949e79774df5ffc239957490132a1db145f51172d3b6f",
+      "bytes": 16616
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/login-dom-contract.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/login-dom-contract.mjs",
+      "relative": "stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-api-sessions.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-api-sessions.mjs",
+      "relative": "stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "760cbac02d29502d7f61d188506e54a13a3b611e49b9be76be65ef7622abb65d",
+      "bytes": 7492
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "relative": "stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-driver.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-driver.mjs",
+      "relative": "stage/scripts/human-only-driver.mjs",
+      "sha256": "798bf8ba261770adb011af3354ff981cad6091fe00ffe287d17cb837e56cb672",
+      "bytes": 39829
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-owner.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-owner.mjs",
+      "relative": "stage/scripts/human-only-owner.mjs",
+      "sha256": "66aaa9fb378622a67789558f2cfd2d0ac7ae7137249f48adbea3da028711b3d2",
+      "bytes": 8618
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-prepared.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-prepared.mjs",
+      "relative": "stage/scripts/human-only-prepared.mjs",
+      "sha256": "3d1608ca1a2bbeec75cc67397e13c74f758388a58bf2d754a0a8a5a07c7aacbb",
+      "bytes": 32316
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+      "relative": "stage/scripts/human-only-run.mjs",
+      "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+      "bytes": 3396
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/local-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/local-runtime.mjs",
+      "relative": "stage/scripts/local-runtime.mjs",
+      "sha256": "8a970846e0c2c1eb14f23a3b964ecbeb22f99d0eed9c21a8ed9f800289d29516",
+      "bytes": 42805
+    }
+  ],
+  "scope": "all production modules, builder, outer launcher, read-only preflight and external input manifest; tests bound by independent delivery receipts",
+  "sourceOnly": true,
+  "actualRuns": 0
+}

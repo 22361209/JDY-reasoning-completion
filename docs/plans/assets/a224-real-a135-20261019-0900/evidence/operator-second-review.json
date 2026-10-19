@@ -1,0 +1,239 @@
+{
+  "contractVersion": 1,
+  "task": "A135_AGENT_COMPANION",
+  "runId": "03bda800209b",
+  "reviewKind": "STABLE_NATIVE_OPERATOR_AND_CURRENT_ROOT_WIRING_SUBSET",
+  "reviewedAt": "2026-10-19T01:18:05.446305+00:00",
+  "sourceSubsetReviewAccepted": true,
+  "executionAuthorizedByThisReview": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "scope": [
+    "Native runtime/bridge/renderer and private PostgreSQL credential proof",
+    "Provider, normal-form login helper, accepted browser/DOM runtime and manual API sessions",
+    "Current driver/control/owner/prepared composition and original 22 assertion sites"
+  ],
+  "verified": [
+    "A135 exact run/owner/Codex admission is enforced; old human-ready scope is not accepted. Four ordered normal-UI lanes share three committed owner SQL UUIDs, with userIdVerifiedBySession=false.",
+    "Anonymous UI first screenshot precedes fourth login. Form password read is bounded and private; one submit per lane; response body completion and public username/role/account-set identity are required by actual runtime wiring.",
+    "Per-context normal logout is single-flight including failures. UI logout preserves the page for the original anonymous assertion. Invalidated warehouse API session still requires real logout 200, full body and anonymous session; no fallback login or duplicate logout.",
+    "Client, browser/proxy and backend closure remain independently attempted. Failure/cancellation/pending/receipt errors set shared sticky retention before first native close and substrate deletion checks it again.",
+    "PG helper uses one correct-password read-only TCP connection with two identical DB observations and one exact wrong-password refusal, with fixed bridge identity before/after, no default passfile and no public password/address/raw stderr.",
+    "Original 22 predicates/messages/positions remain preserved. Durable pre-close file plus parent fsync and owner SHA/22-assertion/4-login/2-screenshot validation precede first native close.",
+    "Current driver guards each credential unlink/rmdir immediately before dispatch; final publication rejects a stale success but preserves already FAILED/CANCELLED results. Public PG proof is projected through a fixed field list and also retained in the returned result.",
+    "30 declared pin references across two deliveries independently matched, covering 26 unique files. Root current source pins were independently hashed."
+  ],
+  "closedPriorFindings": [
+    {
+      "priority": "P2",
+      "topic": "Late cancellation during credential deletion or final public publication",
+      "resolution": "Immediate control.assertActive before each unlink/rmdir; shared signal remains installed through publication; status===HUMAN_ONLY_PASS && mustRetain rejects stale success. Existing failed/cancelled records return intact.",
+      "locations": [
+        "stage/scripts/human-only-driver.mjs:223",
+        "stage/scripts/human-only-driver.mjs:227",
+        "stage/scripts/human-only-driver.mjs:228"
+      ]
+    },
+    {
+      "priority": "P2",
+      "topic": "Database credential proof not exposed by safe public receipt",
+      "resolution": "Fixed A135_DATABASE_CREDENTIAL_PROOF projection and awaited public record; result.databaseProof retained.",
+      "locations": [
+        "stage/scripts/human-only-driver.mjs:144",
+        "stage/scripts/human-only-driver.mjs:212",
+        "stage/scripts/human-only-driver.mjs:226"
+      ]
+    }
+  ],
+  "offlineEvidence": {
+    "nativeNew": 8,
+    "operatorNew": 7,
+    "realModuleLeafIntegrationNew": 3,
+    "uniqueReviewedNewContracts": 18,
+    "allReportedPassed": true,
+    "reviewerRanTests": false,
+    "legacySuitesRerun": false,
+    "actualResourceCallsByReviewer": 0,
+    "actualPrivateReadsByReviewer": 0,
+    "integrationBoundary": "Real unchanged prepared/owner/bridge/native/provider/runtime/helper/session modules; OS/filesystem/Docker/HTTP/browser boundaries are fakes."
+  },
+  "limits": [
+    "Subset review only: final builder/entry/launcher/proposal/approval, complete source closure and actual execution admission are not approved by this document.",
+    "Offline contracts do not prove real authentication, original business assertions, screenshots, migrated data or resource cleanup. Prior 167 reset-response and 3 profile-guard evidence is reused, not rerun.",
+    "PG negativeSqlstateObserved is false. Two DB identity observations occur within the one successful connection, not a new positive connection after the negative attempt. This is not a migrated seed baseline.",
+    "Actor UUID originates from committed owner SQL and is not proven by the session endpoint.",
+    "Public success remains a candidate requiring outer child closed exit success and actual independent cleanup/protection evidence. No private run files, credentials, raw logs or journals were read."
+  ],
+  "sourceBinding": {
+    "rootCurrentSources": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-driver.mjs",
+        "sha256": "798bf8ba261770adb011af3354ff981cad6091fe00ffe287d17cb837e56cb672",
+        "bytes": 39829
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-owner.mjs",
+        "sha256": "66aaa9fb378622a67789558f2cfd2d0ac7ae7137249f48adbea3da028711b3d2",
+        "bytes": 8618
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-prepared.mjs",
+        "sha256": "3d1608ca1a2bbeec75cc67397e13c74f758388a58bf2d754a0a8a5a07c7aacbb",
+        "bytes": 32316
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-control.mjs",
+        "sha256": "6f579fb9dc51ee1cf6cd95676622ec23188de5a9db97b956d37949267a611993",
+        "bytes": 1042
+      }
+    ],
+    "verifiedDeliveryPins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/local-runtime.mjs",
+        "sha256": "8a970846e0c2c1eb14f23a3b964ecbeb22f99d0eed9c21a8ed9f800289d29516",
+        "bytes": 42805
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-native-bridge.mjs",
+        "sha256": "72d7951a241f4b2334c518bd7a3950d2bb4460f6e080cd8de4581f100aa8970d",
+        "bytes": 7111
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-future-driver.mjs",
+        "sha256": "56cf7e94b8e3f7994a503ea92db72bd58f9bcf01cb54159a85d4dfc4bdcc57ed",
+        "bytes": 19069
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/a135-pg-credential-proof.mjs",
+        "sha256": "ed1f7c630de00f0e0870027cc0a067e4870dea8044a074bf24280032c2a10d9a",
+        "bytes": 12161
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-native-contract.test.mjs",
+        "sha256": "c46dfe79fd9f7212ea16087bc98075211cda0e8aa5ebae235270a4d412b780f9",
+        "bytes": 9275
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-pg-credential-proof.test.mjs",
+        "sha256": "2bc159fceea5181b88106e24a325174da389eed0ccfd7f01fa246acb6fba3ea2",
+        "bytes": 6062
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-native-fixture.mjs",
+        "sha256": "57ec73baaf20531ded8fddba958f1c5c6b43fdea37ceab12631679de7f2a850d",
+        "bytes": 3423
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/native-db-first.result.json",
+        "sha256": "635e2725dbc0287b543eb5e44ece0ef6a8677ee010c0a17188ef528782ae2f6b",
+        "bytes": 1316
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/native-db-first.stdout.txt",
+        "sha256": "c7aa3e8f5870ad65cfe390946419cdb7c855565e81d8bdc51c2415fdc339458d",
+        "bytes": 1310
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/native-db-first.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/b4-manual-provider.mjs",
+        "sha256": "433703d2eba8423fb332939fe10d9f068ddf759b92430917b7c1ec1f0714727f",
+        "bytes": 15751
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "505e060c8d89000beb2949e79774df5ffc239957490132a1db145f51172d3b6f",
+        "bytes": 16616
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "760cbac02d29502d7f61d188506e54a13a3b611e49b9be76be65ef7622abb65d",
+        "bytes": 7492
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/operator-lanes.test.mjs",
+        "sha256": "f62533b62f630a71963f994a5064300c78ad068bbdb0cd08ece1b9743f964c9e",
+        "bytes": 16050
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-leaf-fixture.mjs",
+        "sha256": "160d55571942495b8147662d91628a315874ecbd4e447d26bf142cc7f1929c3f",
+        "bytes": 19430
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-leaf-integration.test.mjs",
+        "sha256": "d3b583a747e761e9fbe2c15c7ad00e2ef407f042b95255a98467e8c0b9d4b397",
+        "bytes": 4778
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+        "bytes": 18779
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/helpers/login-dom-contract.mjs",
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+        "bytes": 5122
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-prepared.mjs",
+        "sha256": "3d1608ca1a2bbeec75cc67397e13c74f758388a58bf2d754a0a8a5a07c7aacbb",
+        "bytes": 32316
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-owner.mjs",
+        "sha256": "66aaa9fb378622a67789558f2cfd2d0ac7ae7137249f48adbea3da028711b3d2",
+        "bytes": 8618
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-first.stdout.tap",
+        "sha256": "bbea078be47f76cd2ef143f1aaeeb31cbed6fea019ab72aaae2ed2016183d732",
+        "bytes": 2224
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-first.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-first.result.json",
+        "sha256": "7427401f3043aa9208c3fd448e4c594f29176e7e0278d3e04633e2ac64d67f4d",
+        "bytes": 335
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-leaf-first.stdout.tap",
+        "sha256": "0f5f39c354d46bfca7dfef269f07a36a9ff07a5cf7c761c7b288b27cf61e9872",
+        "bytes": 1035
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-leaf-first.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-leaf-first.result.json",
+        "sha256": "013f119a4955ab4c3ad4f3338ee43b64e98d759b1dc574b918982f3cf8fefdf2",
+        "bytes": 342
+      }
+    ],
+    "deliveries": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/native-db-delivery.json",
+        "sha256": "bad50b3af0e3828331a58df43512d25277c62e5f2cdfe4589a5b6a88fd47de0b",
+        "bytes": 7274
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-delivery.json",
+        "sha256": "0e56d3d32b14f6b9e06516ca3419d02a482a5043aa85850ea066560b8e42a74b",
+        "bytes": 10631
+      }
+    ]
+  }
+}

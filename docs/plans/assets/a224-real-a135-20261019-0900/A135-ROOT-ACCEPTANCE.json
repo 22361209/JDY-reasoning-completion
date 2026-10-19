@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "A224_A135_CUMULATIVE_ACCEPTANCE_V1",
+  "createdAt": "2026-10-19T01:32:08.056829+00:00",
+  "ordinal": 111,
+  "task": "A135_AGENT_COMPANION",
+  "runId": "03bda800209b",
+  "status": "ACCEPTED",
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "cleanupAccepted": true,
+  "wholeA135Accepted": true,
+  "a224Closed": false,
+  "acceptedA224Items": 6,
+  "pendingA224Items": 8,
+  "actualAttempts": 1,
+  "actualElapsedSeconds": 92.08122579194605,
+  "originalAssertionSites": 22,
+  "actualAssertionCalls": 72,
+  "agentNormalUiLogins": 4,
+  "humanLogins": 0,
+  "screenshots": 2,
+  "databasePositiveCredentialConnections": 1,
+  "databaseWrongPasswordConnections": 1,
+  "wrongPasswordRejected": true,
+  "negativeSqlstateObserved": false,
+  "normalLogouts": 4,
+  "browserContextsClosed": 4,
+  "ownedCleanup": {
+    "containers": 3,
+    "volumes": 2,
+    "networks": 1,
+    "ports": 4,
+    "credentialFiles": 4,
+    "configurationFiles": 1
+  },
+  "oldResetResponsesAdopted": 167,
+  "oldProfileGuardsAdopted": 3,
+  "oldWholeA135Accepted": false,
+  "oldHistoryModified": false,
+  "newResetRequests": 0,
+  "newProfileGuardRuns": 0,
+  "newHostIsolationJvms": 0,
+  "newDistinctOfflineContracts": 26,
+  "fullRuns": 0,
+  "originalWorktreeModified": false,
+  "oldRetainedResourcesModified": false,
+  "push": false,
+  "merge": false,
+  "deployment": false,
+  "a153Started": false,
+  "a225Started": false,
+  "nextPackage": "A105 independent targeted acceptance",
+  "evidence": {
+    "A135-EXECUTION-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-EXECUTION-RESULT.json",
+      "sha256": "349456a1123821cf6e620091b1f44d3179ae55e0a1ffb56d689d2b2b59dcd198",
+      "bytes": 23997
+    },
+    "A135-OUTER-EXECUTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-OUTER-EXECUTION.json",
+      "sha256": "db6df2353032655d8a091b4a046b0ee70923f8e00f950c9a158c02102759c889",
+      "bytes": 1244
+    },
+    "ROOT-OUTER-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "sha256": "07e79748aecdd9f45a13eda45043ccc6534a19afb4997e349b80afe8c123710e",
+      "bytes": 405
+    },
+    "ACTUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/ACTUAL-REVIEW.json",
+      "sha256": "8c1da9e79a1e3544601843f24e08a131410a1c9b1fe5a12c988667942553b355",
+      "bytes": 21050
+    },
+    "INDEPENDENT-POSTFLIGHT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "9e822d2fffbb7a587ac4eb7d764b06f7d054170835f5e3f5963e21f5b6b594bb",
+      "bytes": 5167
+    },
+    "SCREENSHOT-VISUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/SCREENSHOT-VISUAL-REVIEW.json",
+      "sha256": "675ae3398962af46466d2818df534fce4e17b6fe067672daa84cfb926f7098e3",
+      "bytes": 1383
+    },
+    "a135-public-close-receipts.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/a135-public-close-receipts.json",
+      "sha256": "f629a6199a99bd5cb202bde5344f2fabd6d816fdd103daa637c9f2e4b9268e71",
+      "bytes": 3151
+    },
+    "HISTORICAL-SECTION-ADOPTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/HISTORICAL-SECTION-ADOPTION.json",
+      "sha256": "5245a6e7d8159207fc48205e1041120d8bbef9af26e16590860a9e06ce6e0598",
+      "bytes": 1382
+    },
+    "RETAINED-AUDIT-METADATA.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/RETAINED-AUDIT-METADATA.json",
+      "sha256": "f6220a37e1b233efa27e234caabe5eb37e742290c113644328bb7e1208f1f843",
+      "bytes": 436
+    },
+    "OFFLINE-VALIDATION-SUMMARY.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "91c35467e4b23325232fd20cfdc8d1f6f1ceb463f3cf928877600c20131ca27d",
+      "bytes": 1431
+    }
+  },
+  "frozenSources": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/SOURCE-FREEZE.json",
+    "sha256": "04b3738b1f4ef9b56da581597b50b7a2c22b6520d212712823e6b79e7abdbd0d",
+    "bytes": 9105
+  },
+  "candidateConclusionNote": "Frozen body and execution artifacts retain wholeA135Accepted:false by design. This new independent cumulative receipt joins their accepted current result with verified historical reset/profile sections; it does not rewrite old conclusions."
+}

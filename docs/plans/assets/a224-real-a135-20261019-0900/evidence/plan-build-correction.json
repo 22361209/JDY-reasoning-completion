@@ -1,0 +1,7 @@
+{
+  "cause": "builder constant had 65 hex characters from transcription, appended first digit of byte count",
+  "beforeActual": true,
+  "originalExternalInputsUnchanged": true,
+  "sourceSha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+  "claimsConsumed": 0
+}

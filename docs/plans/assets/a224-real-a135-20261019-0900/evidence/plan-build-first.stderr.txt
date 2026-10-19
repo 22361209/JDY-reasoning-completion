@@ -1,0 +1,21 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ '143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089'
+- '143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae30895'
+
+    at buildPlan (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/build-plan.mjs:23:64)
+    at async file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/build-plan.mjs:37:96 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089',
+  expected: '143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae30895',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.5.1

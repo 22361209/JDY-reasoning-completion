@@ -1,0 +1,35 @@
+(node:60854) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real define/admit require fixed Codex UI plan and reject legacy READY/automatic false or budget/ports/actors drift (7.117709ms)
+✔ real frozen four-key control remains sticky across signal, deadline and explicit retain (2.628875ms)
+✖ real outer driver retains failed body result and durable private files, including cancellation during failed-result publication (9.892667ms)
+✔ real outer driver never returns a PASS candidate cancelled during final publication; fake clean branch closes and removes exact files (8.83325ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.459334
+
+✖ failing tests:
+
+test at tools/a224-real-a135/tests/a135-driver-contract.test.mjs:20:1
+✖ real outer driver retains failed body result and durable private files, including cancellation during failed-result publication (9.892667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 'HUMAN_ONLY_BODY_NOT_ACCEPTED'
+  
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-driver-contract.test.mjs:22:57)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'HUMAN_ONLY_BODY_NOT_ACCEPTED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

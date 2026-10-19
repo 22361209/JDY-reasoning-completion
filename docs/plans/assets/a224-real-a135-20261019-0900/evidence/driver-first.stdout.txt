@@ -1,0 +1,32 @@
+file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/tests/a135-driver-fixture.mjs:45
+ return {accessNative:()=>access,provision:async()=>{plan.a135Control.assertActive();trace.push('provision');},startBackend:async phase=>{assert.equal(phase,'main');current={id:'6'.repeat(64)};trace.push('backend');return {containerId:current.id};},sql:async statement=>{assert.equal((statement.match(/UPDATE public.sys_user SET/g)??[]).length,3);return {receipt:{commitState:'COMMITTED'},text:JSON.stringify(Object.values(plan.actors).map((a,i)=>({id:`00000000-0000-4000-8000-00000000000${i+1}`,username:a.username}))};},closeNative:async({retainData})=>{trace.push('native-close');current=null;const retain=retainData||plan.a135Control.mustRetain();if(!retain)runtime.state.cleanupReceipt={closed:true,runId:RUN,containers:['4'.repeat(64),'5'.repeat(64)],volumes:['a135-agent-'+RUN+'-pg','a135-agent-'+RUN+'-redis'],network:'7'.repeat(64)};return {clientsClosed:true,retainData:retain};}};};
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^
+
+SyntaxError: missing ) after argument list
+    at compileSourceTextModule (node:internal/modules/esm/utils:355:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:90:18)
+    at #translate (node:internal/modules/esm/loader:441:20)
+    at afterLoad (node:internal/modules/esm/loader:509:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:567:36)
+    at afterResolve (node:internal/modules/esm/loader:614:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:620:12)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:389:17)
+
+Node.js v26.5.1
+✖ tools/a224-real-a135/tests/a135-driver-contract.test.mjs (35.501333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.988875
+
+✖ failing tests:
+
+test at tools/a224-real-a135/tests/a135-driver-contract.test.mjs:1:1
+✖ tools/a224-real-a135/tests/a135-driver-contract.test.mjs (35.501333ms)
+  'test failed'

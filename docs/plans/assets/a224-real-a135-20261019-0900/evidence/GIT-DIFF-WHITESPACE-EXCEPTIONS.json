@@ -1,0 +1,32 @@
+{
+  "exactExceptions": [
+    {
+      "path": "docs/plans/assets/a224-real-a135-20261019-0900/evidence/driver-syntax-affected.stdout.txt",
+      "sha256": "befd78cdbad4574e8081875d345608342d5c031c83b936aad4c190a774866e69",
+      "lines": [
+        22,
+        25
+      ],
+      "reason": "original failed TAP diagnostic retained without rewriting"
+    },
+    {
+      "path": "docs/plans/assets/a224-real-a135-20261019-0900/source-delivered/stage/scripts/b4-owner-runtime.mjs",
+      "sha256": "c20382f1a52c9226fb5121976a5a885213276f9f00fb84031b33679b09f05e5c",
+      "lines": [
+        26
+      ],
+      "reason": "exact frozen inherited source copy"
+    },
+    {
+      "path": "tools/a224-real-a135/stage/scripts/b4-owner-runtime.mjs",
+      "sha256": "c20382f1a52c9226fb5121976a5a885213276f9f00fb84031b33679b09f05e5c",
+      "lines": [
+        26
+      ],
+      "reason": "exact frozen inherited source"
+    }
+  ],
+  "otherWhitespaceErrors": 0,
+  "frozenSourceOrFailureEvidenceRewritten": false,
+  "remainingStagedDiffCheckPassed": true
+}

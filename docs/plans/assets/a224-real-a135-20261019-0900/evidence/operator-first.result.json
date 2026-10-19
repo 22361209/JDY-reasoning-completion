@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "--no-warnings",
+    "--test-reporter=tap",
+    "--test",
+    "tools/a224-real-a135/tests/operator-lanes.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.20548081398010254,
+  "realResources": 0,
+  "legacySuiteExecuted": false
+}

@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-19T01:24:13.721601+00:00",
+  "scope": "new targeted offline contracts only",
+  "distinctPassed": 26,
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/native-db-delivery.json",
+      "sha256": "bad50b3af0e3828331a58df43512d25277c62e5f2cdfe4589a5b6a88fd47de0b",
+      "distinctPassed": 8
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/operator-delivery.json",
+      "sha256": "0e56d3d32b14f6b9e06516ca3419d02a482a5043aa85850ea066560b8e42a74b",
+      "distinctPassed": 10
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/driver-delivery.json",
+      "sha256": "77f214e2a23dad05d63698279192f374a7ea01fdf34138fcc56ca99ab32b05fc",
+      "distinctPassed": 4
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/entry-launch-review.json",
+      "sha256": "d4b5a04e1bcbf44ec3698e8b8da4f5743677a6796ed4d738a680672dacba2358",
+      "distinctPassed": 4
+    }
+  ],
+  "historicalSuitesRerun": 0,
+  "firstFailuresPreserved": [
+    "plan-build-first.result.json",
+    "driver-first.result.json"
+  ],
+  "fixtureFailuresDoNotRepresentBusinessExecution": true,
+  "wholeA135Accepted": false,
+  "realAcceptanceRequiresSeparateCurrentEvidence": true
+}
