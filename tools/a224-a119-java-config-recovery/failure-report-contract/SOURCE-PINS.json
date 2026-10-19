@@ -1,0 +1,172 @@
+{
+  "contractVersion": 1,
+  "at": "2026-10-19T15:40:00.996868+00:00",
+  "readOnlySources": [
+    {
+      "relative": "next-a136-execution-r5/launch.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/launch.py",
+      "sha256": "7d57c0b617764c4776d1c19fa4e4c25c9cd215dd86855a323053bc6455ec6001",
+      "bytes": 19113
+    },
+    {
+      "relative": "next-a136-execution-r5/bootstrap.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/bootstrap.mjs",
+      "sha256": "4d34e3bf2658b1314be705fcd652dd7de049b037b55c391fa4bd80ba7573a065",
+      "bytes": 11665
+    },
+    {
+      "relative": "next-a136-execution-r5/contract.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/contract.json",
+      "sha256": "208b7699cb9806caaa922640be0331800c0d09b451b0fabf2a2e022ac1f49095",
+      "bytes": 5255
+    },
+    {
+      "relative": "next-a136/integration-v6/stage/scripts/a136-current-batch.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-current-batch.mjs",
+      "sha256": "7bde0664a01634b10a33bbac974c84cf2bdccbd6ecba171892483d85d56a970f",
+      "bytes": 18822
+    },
+    {
+      "relative": "next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+      "bytes": 26044
+    },
+    {
+      "relative": "next-a136/integration-v6/stage/scripts/assembled-entry.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/assembled-entry.mjs",
+      "sha256": "389052d766f0f9defbdd5050f1891a08163c1f20f3402df63b76b98f11b75570",
+      "bytes": 11265
+    },
+    {
+      "relative": "next-a136/integration-v6/stage/scripts/local-runtime.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/local-runtime.mjs",
+      "sha256": "3e494e8e73c6de23823315ff17f61077687d927f8859111e4189ba8510c4e26c",
+      "bytes": 41728
+    },
+    {
+      "relative": "next-a136/integration-v6/stage/scripts/a136-action-ledger.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-action-ledger.mjs",
+      "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+      "bytes": 5965
+    },
+    {
+      "relative": "next-a142-execution-r5/launch.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/launch.py",
+      "sha256": "fdec894861b44874d3eaba1f835e6a1f62f050dce1646770355535e92564813f",
+      "bytes": 18355
+    },
+    {
+      "relative": "next-a142-execution-r5/bootstrap.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/bootstrap.mjs",
+      "sha256": "2472252a39684d33d899befea237c8ec9c4d75bb8c5a4799ac2ea8af88924593",
+      "bytes": 14718
+    },
+    {
+      "relative": "next-a142-execution-r5/contract.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/contract.json",
+      "sha256": "b87ccabc1377765fb389f83f1841f7c9748ddf2f495d88cc40a9c148572e71d7",
+      "bytes": 4959
+    },
+    {
+      "relative": "next-a142/finance-v6/candidate/scripts/a142-sales-return-regression.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "0df9b691c89072c43cdf51f294c199e989a9319d2d05bc6bd2e4b87f5e490044",
+      "bytes": 145150
+    },
+    {
+      "relative": "next-a142/finance-v6/scripts/run-document-native.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/run-document-native.mjs",
+      "sha256": "4b357b146488d7119819fbb251da579dedf17a16c631e6aa20d56a702b08bff6",
+      "bytes": 2227
+    },
+    {
+      "relative": "next-a142/finance-v6/scripts/document-native-driver.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-native-driver.mjs",
+      "sha256": "fb74efe0ccc5a01a7e5f9b7008f1d3913807fcfb2d375f0b447ac60e3f48670e",
+      "bytes": 28844
+    },
+    {
+      "relative": "next-a142/finance-v6/scripts/a142-finance-producer.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/a142-finance-producer.mjs",
+      "sha256": "f905eda8265b2a0831018dda7fc6446b4789b5d17bd7d4d33546169c931c6ff3",
+      "bytes": 16353
+    },
+    {
+      "relative": "next-a105-fresh/launch.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh/launch.py",
+      "sha256": "e003207bfdb768d88c87ecaf616308f67bf2857ec44bfa361f710fe0f4a7457e",
+      "bytes": 8132
+    },
+    {
+      "relative": "next-a105-fresh/stage/scripts/a105-initializer.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh/stage/scripts/a105-initializer.mjs",
+      "sha256": "f177c16376c77929cde0106c7d07a26747559058dab807adb5d194657df1020b",
+      "bytes": 21308
+    },
+    {
+      "relative": "next-a105-fresh/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    {
+      "relative": "next-a105-fresh/stage/scripts/a105-native-driver.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh/stage/scripts/a105-native-driver.mjs",
+      "sha256": "5a9406dea5cb19afd9085a789ce693d5a1a75c86e8b094a93a7a08509e27d45a",
+      "bytes": 32918
+    },
+    {
+      "relative": "next-a119-ui-minimal-r3/two-arm-candidate.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/two-arm-candidate.mjs",
+      "sha256": "9db9147e0f1facde1dd66fd7ad3c0655b81bd7087d886c7fc945d615fad46bd9",
+      "bytes": 20935
+    },
+    {
+      "relative": "next-a119-ui-minimal-execution-r3/bootstrap.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/bootstrap.mjs",
+      "sha256": "5edb43751773a1a2f1f4487295111a5c87fba0d85115312ddbd41235ce6a0b1c",
+      "bytes": 10112
+    },
+    {
+      "relative": "next-a119-ui-minimal-execution-r3/launch.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/launch.py",
+      "sha256": "dbbf2fc315a2aa43c026da9b1753c9e8dda48d9a427dce8b938a29351d05d638",
+      "bytes": 14043
+    },
+    {
+      "relative": "next-a220-inspection-execution/bootstrap.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/bootstrap.mjs",
+      "sha256": "9050490e532a9f709cd17661704c6d21e93860c1c67a7424472e656c0a2293a2",
+      "bytes": 5845
+    },
+    {
+      "relative": "next-a220-inspection-execution/launch.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/launch.py",
+      "sha256": "bc4fc27dd8003f514e6373f9a9a865fd1ba25ae80c964ada1e8b8f2e2f75b985",
+      "bytes": 16927
+    },
+    {
+      "relative": "next-a220-owner-compact-fresh/scripts/run-document-native.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-compact-fresh/scripts/run-document-native.mjs",
+      "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7",
+      "bytes": 2171
+    },
+    {
+      "relative": "next-a220-owner-compact-fresh/candidate/scripts/a220-document-role-regression.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-compact-fresh/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+      "bytes": 91337
+    },
+    {
+      "relative": "next-a142-void-readonly/alias_minimal.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-void-readonly/alias_minimal.py",
+      "sha256": "3646e9fb9f15e008a000ff009c5613f38a5217a2da5aac0fa79c9beddb2cea2a",
+      "bytes": 4967
+    }
+  ],
+  "actual": 0,
+  "privateReads": 0,
+  "tests": 0,
+  "frozenSourceWrites": 0
+}

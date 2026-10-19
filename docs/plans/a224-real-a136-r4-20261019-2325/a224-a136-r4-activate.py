@@ -1,0 +1,24 @@
+import datetime,hashlib,json,os,pathlib,subprocess
+R=pathlib.Path('/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository');T=R/'tools/a224-a119-java-config-recovery';O=pathlib.Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325');D=R/'docs/plans'/O.name;E=O/'evidence';P=T/'next-a136/integration-v6';W=T/'next-a136-execution-r5';prior=O.parent/'a224-real-a142-r3-20261019-2240'
+def pin(q):
+ b=q.read_bytes();return {'path':str(q),'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)}
+def put(q,v):
+ q.parent.mkdir(parents=True,exist_ok=True);fd=os.open(q,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+ with os.fdopen(fd,'w') as f:json.dump(v,f,ensure_ascii=False,indent=2);f.write('\n')
+receipt=json.loads((prior/'DELIVERY-RECEIPT.json').read_text());head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip();assert receipt['commit']==head and receipt['bareTreeMatches'] and receipt['totalBusinessInvocations']==35
+assert not subprocess.check_output(['git','diff','--cached','--name-only'],cwd=R,text=True).strip()
+sourceReview=O.parent/'a224-real-a105-r3-20261019-2110/evidence/A136-V6-W5-INDEPENDENT-REVIEW.json';v=json.loads(sourceReview.read_text());assert v['sourceAccepted'] and v['openP1']==v['openP2']==0
+old=O.parent/'a224-real-a136-r3-20261019-2206';task=json.loads((old/'TASK.json').read_text());proposal=json.loads((P/'evidence/A136-PROPOSAL-UNAPPROVED.json').read_text());task.update(task='A224_REAL_A136_R4',startedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),baseCommit=head,sharedResourcePolicy='DB/permission/browser actual serial; native baseline36C35V18N and every retained old owner preserved. A142 previous original closed, backend/DB scene retained. File-only preparation/diagnosis may parallel.',priorBusinessInvocations=35,priorStage=pin(prior/'DELIVERY-RECEIPT.json'),revisionContext='P6/W5: notification template prefix PASSWORD_RESET_A136_ matches actual retry eligibility; one readonly RR old predicate showed template0/other1/all0 and new pure predicate seam passed. Unit39 fix retained. Fresh18836/15836/54836/63836. Original9 current cases +7 technical clauses, normal10UI+4forms+9logout, full105-table backup/fullCAS/identity/native recovery unchanged. Prior scenes retained; no build/full. Current public unapproved proposal generated once; no claims/credentials created.',sourceIndependentReview=pin(sourceReview),wrapperDelivery=pin(W/'DELIVERY.json'),sourceDelivery=pin(W/'DELIVERY.json'),minimumRetryPredicate=pin(old/'evidence/SYSTEM-RETRY-READONLY-RESULT.json'),a224AcceptedItemsAtActivation=8,a224PendingItemsAtActivation=6)
+E.mkdir(mode=0o700,parents=True,exist_ok=True)
+# Current typed minimal proof remains the existing accepted one; do not copy old closure status as current.
+for k in ['sourceReadinessReview','sourceReview','minimumUnitProof','priorPostflight']:
+ if k in task:task.setdefault('historicalTaskBindings',{})[k]=task.pop(k)
+task['buildPolicy']=task['buildPolicy'].replace('54636','54836').replace('63636','63836').replace('18636','18836').replace('15636','15836')
+for q in [O/'TASK.json',D/'TASK.json']:put(q,task)
+ledger=json.loads((prior/'CURRENT-14-STATUS.json').read_text());ledger['createdAt']=datetime.datetime.now(datetime.timezone.utc).isoformat();ledger['activeStage']={'task':'A136','ordinal':112,'status':'PUBLIC_PREPARATION_NOT_ACTUAL','taskPin':pin(O/'TASK.json'),'priorBusinessInvocations':35,'wholeOrdinalAccepted':False}
+for q in [O/'CURRENT-14-STATUS.json',D/'CURRENT-14-STATUS.json']:put(q,ledger)
+context={'outputRoot':str(O),'docRoot':str(D),'package':str(P),'wrapper':str(W),'baseCommit':head,'runId':proposal['runId'],'priorPostflight':str(prior/'evidence/POSTFLIGHT.json'),'expectedNativeCounts':{'containers':36,'volumes':35,'networks':18}};put(pathlib.Path('/private/tmp/a224-current-a136-r4.json'),context)
+text='当前唯一活动A136 ordinal112 r4准入准备：P6/W5只修当前通知夹具的真实重试前缀并保留unit39，旧只读真实谓词证明模板不符、其他条件满足，新纯最小验证和独立源码审查通过；先完整owner/原6343/global36C35V18N/新四端口核验与正式准入，再执行原9用例+7技术条款。正常10UI登录/4表单/9注销、原105表备份恢复/全行CAS/身份与资源清理保持。A224仍8/14、调用35；A142早败stage已保存并转独立有限诊断，A105/A119/A220仅source及最小诊断准备。复用构建，不重跑整包找配置。此时未准入真实运行。'
+q=R/'docs/09-交接清单.md';s=q.read_text();end=s.index('\n---\n',4)+5;q.write_text((s[:end]+'\n**'+text+'**\n任务包 `plans/'+O.name+'/TASK.json`。以下为历史。\n'+s[end:]).rstrip()+'\n')
+q=R/'docs/12-当前批次验收清单.md';s=q.read_text().replace('title: A224 A142 r3失败检查点','title: A224 A136 r4真实验收准备',1).replace('# A224 A142 r3失败检查点','# A224 A136 r4真实验收准备',1);end=s.index('\n# ');he=s.index('\n',end+1);s=s[:he+1]+'\n'+text+'任务包 `plans/'+O.name+'/TASK.json`。以下为历史。\n'+s[he+1:];q.write_text(s.rstrip()+'\n')
+print(json.dumps({'task':'A136','phase':'ACTIVATED_PUBLIC_PREPARATION','baseCommit':head,'callsBefore':35,'runId':proposal['runId'],'newActualRuns':0}))

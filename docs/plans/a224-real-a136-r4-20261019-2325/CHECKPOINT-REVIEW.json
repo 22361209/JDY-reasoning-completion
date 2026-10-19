@@ -1,0 +1,153 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "kind": "FAILED_STAGE_CHECKPOINT_INDEPENDENT_REVIEW",
+  "reviewedAt": "2026-10-19T15:59:23.136402+00:00",
+  "accepted": true,
+  "archiveAccepted": true,
+  "recordAccepted": true,
+  "archiveOnly": true,
+  "openP1": 0,
+  "openP2": 0,
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/CHECKPOINT-FILES.json",
+    "sha256": "00631d62200e42fc70d3ef8e40e4eda913153cf4963b8c7efcaff23d2311914e",
+    "bytes": 52350
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/ARCHIVE-ORIGINS.json",
+    "sha256": "6374c8eda4c5767775e5a71dd3d9dff99d9e69882b660ca9267bb582e5f42f9e",
+    "bytes": 19142
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/ACTUAL-REVIEW.json",
+    "sha256": "dd883d61f16af2febf733b4ffb19596d7773de09c7a503e4d50611b6d29ae756",
+    "bytes": 12893
+  },
+  "rootFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/ROOT-FAILURE.json",
+    "sha256": "cd9019c2880f79c3b40b854c518cad3df025d8e6028c71c002ab87adefe99626",
+    "bytes": 4735
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/POSTFLIGHT.json",
+    "sha256": "ab21c2b7231d5645cedef0d47a2bd8508d6f0a1f3ff0b00c00940ede2cdd038b",
+    "bytes": 12339
+  },
+  "minimumDiagnosticPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-RESULT.json",
+    "sha256": "20a86659e67bea8cf9da7476f385c13dc1b4494b1886ded9a30d1d35b20e7118",
+    "bytes": 2864
+  },
+  "publicPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "ad1495e0d531c1143ae8e6431c589a878f6d56793132f1684c8c2a453af11442",
+    "bytes": 1892
+  },
+  "verified": {
+    "checkpointFiles": 124,
+    "checkpointFileMismatches": 0,
+    "publicArchiveOrigins": 45,
+    "originAndArchiveByteMismatches": 0,
+    "threeFrozenPublicMapsExactAndMatchOriginalFreeze": true,
+    "frozenInputCount": 1286,
+    "otherFrozenInputsRootVerifiedUnchanged": 1283,
+    "noIndependentRepeatOf1283HashAudit": true,
+    "other13LedgerItemsByteEquivalentAsObjects": true,
+    "allPreviousOrdinal112AttemptsFlattenedExactlyIntoPrior": true,
+    "prior112AttemptRecords": 2,
+    "current112FailureRetained": true,
+    "preAdmissionTaskPortAndActiveTaskPinErrataArchived": true,
+    "bufferedReadScopePreclaimErratumArchived": true,
+    "preclaimOutputDirectoryRefusalArchived": true,
+    "futureP7AndWr7RuntimeExcluded": true,
+    "privateStreamsCredentialsRawJournalsAndNativePlanExcluded": true
+  },
+  "failedStageFacts": {
+    "actualBusinessCallsBefore": 35,
+    "actualBusinessCallsAfter": 36,
+    "stageActualCalls": 1,
+    "acceptedItems": 8,
+    "totalItems": 14,
+    "pendingItems": 6,
+    "casesPassed": 7,
+    "casesRequired": 9,
+    "technicalClausesObserved": 6,
+    "technicalClausesRequired": 7,
+    "normalUiLoginsCompleted": 10,
+    "localPasswordFormsCompleted": 4,
+    "normalHttpLogoutsCompleted": 9,
+    "businessCompletions": 64,
+    "nativeCounts": {
+      "containers": 39,
+      "volumes": 37,
+      "networks": 19
+    },
+    "preexistingNativeCounts": {
+      "containers": 36,
+      "volumes": 35,
+      "networks": 18
+    },
+    "newRetainedNative": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1
+    },
+    "retainedPrivateInputs": 6,
+    "original6343PreservedPerBoundPostflight": true,
+    "processGroupAndPrivateDescriptorsClosed": true,
+    "nativeTestBrowserProcesses": 0,
+    "frontendClosed": true
+  },
+  "diagnosticInterpretation": {
+    "tailFiles": 24,
+    "tailLogicalBytes": 5590,
+    "backupCreateStatus": 200,
+    "ownedRestoreStatus": 200,
+    "restorePostimageReceiptCount": 1,
+    "missingRestoreNotProvenInReadSet": true,
+    "sourceConflictClassification": "TEST_DRIVER_CONTRACT",
+    "sourceConflict": "The delivered adapter applies creation-only restoredAt/by-null assertions to any successful backup DTO, including the restore DTO after its postimage receipt. The deterministic contract conflict does not reconstruct the exact historical thrown error.",
+    "fullBusinessRestorationOrCasProven": false
+  },
+  "knownRuntimeIssues": [
+    {
+      "priority": "P2",
+      "status": "PRESERVED_NOT_ARCHIVE_BLOCKER",
+      "actualReviewOpenP2": 1,
+      "description": "Frozen Wr5 omits returned body.failure/closeFailures/abort from finite result. Exact original primary and secondary errors remain unavailable. Wr6 is only separately reviewed source, not a historical repair or runtime acceptance."
+    }
+  ],
+  "sourcePreservationException": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+    "sha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+    "bytes": 33390,
+    "inheritedP5BytesExact": true,
+    "whitespaceOnlyLines": [
+      456,
+      481
+    ],
+    "reason": "Two inherited two-space blank lines remain byte-exact historical source; no cleanup or formatting edit is authorized."
+  },
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "actualRunApproved": false,
+  "hardStopUtc": "2026-10-19T16:20:33Z",
+  "reviewOperations": {
+    "publicSourceAndEvidenceOnly": true,
+    "privateReads": 0,
+    "privateStats": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "tests": 0,
+    "candidateExecutions": 0,
+    "sourceChanges": 0
+  }
+}

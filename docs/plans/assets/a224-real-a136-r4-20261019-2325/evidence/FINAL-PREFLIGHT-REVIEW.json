@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "reviewedAt": "2026-10-19T15:29:03.329336+00:00",
+  "accepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/EXECUTION-SPEC.json",
+    "sha256": "e339922289a8be08a656277cfca62153b26e858e55ce3e7c467a712225023e7e",
+    "bytes": 1274
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/SOURCE-FREEZE.json",
+    "sha256": "ca965cb011c844c057343fe925424321184699c0724f62e54d51a6f60c165325",
+    "bytes": 363498
+  },
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-PROPOSAL.json",
+    "sha256": "e8befb68fa4d04037ec3674af090c06e72dd6a137f30193c2fcf8fdaaa33db5c",
+    "bytes": 2215
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-APPROVAL.json",
+    "sha256": "ed1b47a730acd66683f44574e8272bc08426a1ded2901ebfa58b49b80bf18aab",
+    "bytes": 2259
+  },
+  "sourceReadinessReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A136-V6-W5-INDEPENDENT-REVIEW.json",
+    "sha256": "1fa2c91e65786220c48b72a48350243321fc50c343f763f662d5de58465e1331",
+    "bytes": 9372
+  },
+  "ownerPayloadProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "cf51076db3cb0c78fbe010c159f9e21cae04f624ce316eba652d5e6b04ea8c13",
+    "bytes": 544307
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/NATIVE-BASELINE.json",
+    "sha256": "8b81448ee3504e02ad95770a0a854e72cf95ab10408e054781051b29e320d12f",
+    "bytes": 9604
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/TASK.json",
+    "sha256": "7320ddc82309e0d0a393b033f834acfd11258e5b4e23be63d035810951ac0b9c",
+    "bytes": 6572
+  },
+  "minimumRetryPredicatePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/SYSTEM-RETRY-READONLY-RESULT.json",
+    "sha256": "9c9c0a65a647e93ad4af9839d356be9a9136bc5157929b9a1af53a20e32407f5",
+    "bytes": 2308
+  },
+  "metadataCorrectionPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/pre-admission-task-build-policy-erratum/ERRATUM.json",
+      "sha256": "f6b0db037ed49d01edc3c585f664b14f77b88da10dba9e12d06aea795dcfc413",
+      "bytes": 3353
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/pre-admission-task-build-policy-erratum/task-pin-link/PRESERVATION.json",
+      "sha256": "c107d7bedb2417a6106eca7c2bcdd4c71913104b806dd8d9ce3e7d594209daa7",
+      "bytes": 3237
+    }
+  ],
+  "verification": {
+    "initialPublicFreezeFilesIndependentlyRehashed": 1286,
+    "initialPublicFreezeBytes": 851677519,
+    "initialPinMismatches": 0,
+    "finalMetadataDeltaOnly": 2,
+    "unchangedFinalFreezeEntries": 1284,
+    "changedTaskAndCurrentLedgerActuallyRehashed": true,
+    "activeStageTaskPinMatchesCurrentTask": true,
+    "oAndDocTaskLedgerBytesEqual": true,
+    "runtimeManifestFiles": 53,
+    "runtimeDependencies": 833,
+    "frontendFiles": 375,
+    "runtimeAliases": 7,
+    "copiedPins": 401,
+    "phaseConfigPins": 3,
+    "completePreparedOwnerArrayExactIncludingOrder": true,
+    "ownerArrayPins": 1290,
+    "ownerUniquePaths": 1290,
+    "ownerFields": 23,
+    "utf8BytesUpperBound": 499632,
+    "javaUtf16CodeUnitsUpperBound": 499632,
+    "originalOwnerLimit": 1048576,
+    "ownerDataRemoved": false,
+    "approvalScopeDigestAndBudgetExact": true,
+    "finalSpecFreezeAndApprovalPinsExact": true,
+    "previousA142ClosedChildGroupAndOutput": true,
+    "baselineEqualsRetainedPreviousInventory": true,
+    "nativeBaselineCounts": {
+      "containers": 36,
+      "volumes": 35,
+      "networks": 18
+    },
+    "newPortsClosed": true,
+    "original6343Preserved": true,
+    "newRunClaimStreamsAttemptResultAndReadyUnconsumed": true
+  },
+  "rationale": [
+    "Reuses unchanged independent P6/W5 source readiness review1fa2c91e. The only semantic fixture repair is the run-bound PASSWORD_RESET_A136_ template prefix; the old readonly observation proved templateEligible0/otherWhere1/allWhere0 and no SYSTEM audit. Pure source evidence proves prefix eligibility, not a historical full-first-cause or future SYSTEM-case pass. Unit39, UTF8 byte decoding and all prior assertions remain.",
+    "Only this run54966481773b45bcd7e1143a4239a0b1 on PG54836/Redis63836/backend18836/frontend15836 is approved for the existing9 current-actor/restart cases plus7 technical clauses. Original10 normal UI logins,4 local password forms,9 normal endpoint logouts,3 bootstrap writes,105-table raw backup/full-row CAS/one-COMMIT restoration,5actor/auth/scope closure and precise native/private cleanup remain required. No API password login, token export, business scope expansion, automatic retry, full or build is authorized.",
+    "Complete1290-pin/23field owner was independently reconstructed from the53 manifest files,833 runtime files,401 copies and3 bounded future config digests; full path/realpath/hash identities and original order are retained. Both lengths499632 remain below the unchanged1MiB guard. Future actual owner still must satisfy that original guard.",
+    "Both rounds of pre-admission metadata correction retain exact previous bytes: TASK old-port text fixed and activeStage.taskPin updated, only2 final freeze entries differ from the already verified1286 set. Current spec/freeze/baseline bindings are exact. No attempt or claim was consumed. Root must now generate fresh direct-user CODEX_READY and run the frozen immediate admission before the sole original9+7 launch.",
+    "Baseline36C35V18N exactly preserves all prior A142 retained resources; previous child/group/output closure is established independently of failed A142 business/restoration/cleanup. Original6343 preserved, four new ports closed and CFT0. No historical UNKNOWN or failure is cleared."
+  ],
+  "reviewOperations": {
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "privateStats": 0,
+    "credentialsGenerated": 0,
+    "testsRun": 0,
+    "reviewedScriptsImportedOrExecuted": 0,
+    "sourceChanges": 0
+  },
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "restoreAccepted": false,
+  "resourceCleanupAccepted": false
+}

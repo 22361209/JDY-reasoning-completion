@@ -1,0 +1,17 @@
+{
+  "task": "A136_BACKUP_TAIL_DIAGNOSTIC",
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "kind": "STATIC_AST_ONLY",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/project_tail.py",
+    "sha256": "da52a23174f0e7c56fbbff4d594a745ae8a40e3b9a8748a4a6df3d3affb6b36d",
+    "bytes": 12708
+  },
+  "parsePassed": true,
+  "imported": false,
+  "executed": false,
+  "tests": 0,
+  "privateReads": 0,
+  "privateStats": 0,
+  "sourceLines": 146
+}

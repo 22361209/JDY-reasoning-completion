@@ -1,0 +1,22 @@
+{
+  "task": "A136_BACKUP_TAIL_DIAGNOSTIC",
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "status": "CONSUMED_ONCE_NO_RETRY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-SCOPE.json",
+    "sha256": "0adbbbb46772783abcfbd8cfe4ef58325fd67f74fed32741d144b60b8017f1bd",
+    "bytes": 12407
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-REVIEW.json",
+    "sha256": "a6dc95ec202619277ed4fc83b4dc075b98ebf0cc138883a0017e9a11d639953f",
+    "bytes": 2925
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/project_tail_r2.py",
+    "sha256": "9f45de7477b75017088671a453c4179789b7174166a9cd285bd3cfd3d82dee41",
+    "bytes": 12720
+  },
+  "maximumFiles": 24,
+  "logicalBytes": 5590
+}

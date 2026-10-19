@@ -1,0 +1,192 @@
+{
+  "contractVersion": 1,
+  "task": "A136",
+  "ordinal": 112,
+  "kind": "V6_W5_INDEPENDENT_SOURCE_READINESS_REVIEW",
+  "reviewedAt": "2026-10-19T14:42:47.577017+00:00",
+  "status": "ACCEPTED_SOURCE_ONLY",
+  "sourceAccepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "cleanupApproved": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/DELIVERY.json",
+    "sha256": "32e7f6262285461c931b0741dc2cd2737a8103c96be9051cc71af8aaaf35140d",
+    "bytes": 41724
+  },
+  "sourceVerification": {
+    "newPinsActuallyRehashed": 59,
+    "priorV5Wr4PinsActuallyRehashed": 59,
+    "mismatches": 0,
+    "verifiedSourcePinListSha256": "ac784f7faab6f757648a452b08349e05252e26c396faf5af37b11b696e4d6fa5",
+    "stageCount": 53,
+    "byteIdenticalStage": 51,
+    "changedStage": [
+      "stage/scripts/a136-current-batch.mjs",
+      "stage/scripts/future-initializer.mjs"
+    ],
+    "runtimeManifestPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/RUNTIME-PINS.json",
+      "sha256": "c4ab0bfd9e6319a55c976d60a768cc3931cde0eae60bb2ad7ffd8a90a72f3627",
+      "bytes": 25986
+    },
+    "closurePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/candidate-source-closure.json",
+      "sha256": "bbf940c2c2dd4c518559b6f56375371e39d86f39307b9991d6862e4bff45ba09",
+      "bytes": 18795
+    },
+    "contractPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/contract.json",
+      "sha256": "208b7699cb9806caaa922640be0331800c0d09b451b0fabf2a2e022ac1f49095",
+      "bytes": 5255
+    },
+    "manifestClosureCanonicalFilesExact": 53,
+    "externalMetadataByteIdenticalToV5": true
+  },
+  "minimalRepair": {
+    "currentBatchPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-current-batch.mjs",
+      "sha256": "7bde0664a01634b10a33bbac974c84cf2bdccbd6ecba171892483d85d56a970f",
+      "bytes": 18822
+    },
+    "initializerPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/future-initializer.mjs",
+      "sha256": "b8a2979f7e0e4a62296510a4e78e2505bb288cb855e29eae1782112d7bca799a",
+      "bytes": 26919
+    },
+    "onlyFixtureValueChange": "template_code: 'A136_CURRENT_'+run -> 'PASSWORD_RESET_A136_'+run",
+    "full32HexRunPreserved": true,
+    "newTemplateAsciiLength": 52,
+    "acceptedV28ColumnMaximum": 120,
+    "titleStillOriginal": true,
+    "allOtherInsertValuesUnchanged": true,
+    "currentBatchReverseSingleLiteralExactlyEqualsV5": true,
+    "priorUnit39AndGuardUnchanged": true,
+    "productCodeAndUnitSnapshotStillSame": true,
+    "oldCaseAssertionsUnchanged": [
+      "SYSTEM actor_type",
+      "operated_by NULL",
+      "actor_username NULL",
+      "actor_display_name NULL",
+      "platform account scope",
+      "targetNo == notificationId",
+      "outbox status SENT",
+      "at most26polls with1s source wait spacing"
+    ],
+    "notificationCleanup": "The unchanged adapter captures the complete final notification row WHERE id=fixture.notificationId, then deletes by that exact id through unchanged full-row CAS with protected5auth rows and scope emptiness. No template-code cleanup selector or old-template dependency exists on this path.",
+    "sourceLocations": {
+      "fixtureInsert": "a136-current-batch.mjs:118",
+      "systemRetryCase": "a136-current-batch.mjs:108",
+      "notificationRawCapture": "a136-native-adapter.mjs:60",
+      "fullCasDeletion": "a136-native-adapter.mjs:74-77"
+    }
+  },
+  "evidenceApplicability": {
+    "readonlyBasisPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/evidence/SYSTEM-RETRY-READONLY-RESULT.json",
+      "sha256": "9c9c0a65a647e93ad4af9839d356be9a9136bc5157929b9a1af53a20e32407f5",
+      "bytes": 2308
+    },
+    "readonlyActualScopeSourceQueryPinsVerified": true,
+    "currentNotificationCount": 1,
+    "currentOwnedIdentityCount": 1,
+    "otherSchedulerWhereCount": 1,
+    "templateEligibleCount": 0,
+    "systemAuditCount": 0,
+    "historicalFirstThrowOrSqlstateProven": false,
+    "actualHistoricalPollCountKnown": false,
+    "pureFirstPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/template-seam-v6/FIRST.json",
+      "sha256": "6203d4114b5b777eddc1bd4fd057b979263b76a62b03e0d4151c95bf198ef190",
+      "bytes": 961
+    },
+    "pureSourcePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-diagnostics/template-seam-v6/seam.mjs",
+      "sha256": "1b6bc0eca8a7b81aa6908c57da3e81c16dca117cbffbf5c6be3b2d4a23d09cad",
+      "bytes": 3258
+    },
+    "pureSourceAndReceiptReusedWithoutExecution": true,
+    "pureEvidenceMeaning": "Exact public LIKE wildcard semantics prove oldfalse/newtrue and52<=120; no scheduler/SQL/actual SYSTEM log is created by that evidence.",
+    "acceptedApplicationSourcePins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/NotificationRetryService.java",
+        "sha256": "bab1ad48efe5af463f698748825c4143b1a2182311469e8c9900edbd12eabbea",
+        "bytes": 4201
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/NotificationProviderService.java",
+        "sha256": "7ad63f7dbc12711c43536a88080df529007751404641f4b8528cebed89c22eb3",
+        "bytes": 6430
+      }
+    ],
+    "buildApplicabilityPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/evidence/build-applicability.json",
+      "sha256": "f3679f0656ce4a887517b95e70bc8f637a28a2083f8cfc9590766df1f3b8ac93",
+      "bytes": 615749
+    },
+    "accepted447SourceBytesMatchForBothServices": true,
+    "acceptedJarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "V28SourceExactlyEqualsAcceptedJarResource": true,
+    "transportBoundary": "Accepted retryDueNotifications reads due rows/currentProviderCode, updates outbox and records platform audit; currentProviderCode resolves a provider-code setting. No external notification transport is invoked by that source path. This review makes no delivery/network acceptance claim."
+  },
+  "wiringReversal": {
+    "packageRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6",
+    "wrapperRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5",
+    "freshPorts": {
+      "pg": 54836,
+      "redis": 63836,
+      "backend": 18836,
+      "frontend": 15836
+    },
+    "portsObservedFree": false,
+    "initializerReverseOnly4portsExactV5": true,
+    "bootstrapReverseOnly2PackagePathsExactWr4": true,
+    "launchReversePackageAndPortsExactWr4": true,
+    "launchAstFunctions": 20,
+    "onlyChangedLaunchFunction": "admission (fixed port literal)",
+    "strictPinSchemaAndFrontendRelativeMetadataSeparationUnchanged": true,
+    "contractAllFieldsExceptClosurePinExactlyWr4": true,
+    "closureOldHistoryAfterDeclaredMetadataReversalExactlyWr4": true,
+    "all53ExecutingFilesBoundToNewManifestAndClosure": true
+  },
+  "standardsPreserved": {
+    "currentCases": 9,
+    "technicalClauses": 7,
+    "caseMapId": "A136-NEW-CURRENT-ACTOR-RESTART-01",
+    "caseMapSha256": "ee2f17706609a86d7632f4df23420d6fe08462d2700b9b52e2c1e17e00ef23eb",
+    "normalUiLogins": 10,
+    "localPasswordForms": 4,
+    "normalHttpLogoutCalls": 9,
+    "bootstrapWrites": 3,
+    "apiPasswordLogin": false,
+    "fullRawRowCasBackupRestoreAuditAndStockRequired": true,
+    "fiveActorFinalAuthAndScopeSessionClosureRequired": true,
+    "originalScriptPassFullPassOriginalCoverageCompleteRemainFalse": true,
+    "commandUtf8DecoderAndByteLimitsUnchanged": true,
+    "ownerLimitUnchanged": 1048576,
+    "completeFuturePreparedOwnerForecastStillRequired": true,
+    "noOldActualSceneReuseOrCleanupApproved": true,
+    "newProposalScopeApprovalReadyNotCreated": true
+  },
+  "reviewOperations": {
+    "staticPublicReadHashDiffAndSchemaOnly": true,
+    "tests": 0,
+    "oldSuites": 0,
+    "seamReruns": 0,
+    "sqlExecutions": 0,
+    "nativeCommands": 0,
+    "databaseConnections": 0,
+    "browserStarts": 0,
+    "candidateImports": 0,
+    "privateOrJournalContentReads": 0,
+    "sourceMutations": 0
+  },
+  "nextBoundary": "Root may prepare a later fresh formal task only after serial-main policy permits. This source review authorizes no third original9+7 run; fresh proposal/scope/full-owner/sourcefreeze/baseline/ports/independent finaladmission/freshREADY remain required.",
+  "stopWriting": true
+}

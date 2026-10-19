@@ -1,0 +1,15 @@
+{
+  "task": "A136",
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "at": "2026-10-19T15:30:55.853133+00:00",
+  "status": "PRECLAIM_REFUSED_NO_ATTEMPT_CONSUMED",
+  "error": "A136_OUTER_REFUSED",
+  "confirmedBoundary": "admission122_directory92_exact0700",
+  "outputDirectoryOldMode": "0755",
+  "evidenceDirectoryMode": "0700",
+  "attemptExists": false,
+  "streamsExist": false,
+  "nativeOperations": 0,
+  "resourceRebuilds": 0,
+  "correction": "Restrict only root-created owned output-directory mode to required0700; no source/approval/budget/acceptance changes."
+}

@@ -1,0 +1,50 @@
+{
+  "task": "A136_BACKUP_TAIL_DIAGNOSTIC",
+  "revision": 2,
+  "at": "2026-10-19T15:49:52.521017+00:00",
+  "oldSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/project_tail.py",
+    "sha256": "da52a23174f0e7c56fbbff4d594a745ae8a40e3b9a8748a4a6df3d3affb6b36d",
+    "bytes": 12708
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/project_tail_r2.py",
+    "sha256": "9f45de7477b75017088671a453c4179789b7174166a9cd285bd3cfd3d82dee41",
+    "bytes": 12720
+  },
+  "priorDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/DELIVERY.json",
+    "sha256": "d3274c5a06e8d6b2ca55919a02cf6502fb5358cc7b27f5f556227e961b24a8be",
+    "bytes": 9299
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-SCOPE.json",
+    "sha256": "0adbbbb46772783abcfbd8cfe4ef58325fd67f74fed32741d144b60b8017f1bd",
+    "bytes": 12407
+  },
+  "oldScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-SCOPE.json",
+    "sha256": "e564496038b1ecca05f838e7e943c226acfc54822be12074788fd1b2101ad055",
+    "bytes": 12404
+  },
+  "preservedOldScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/preclaim-unbuffered-read-erratum/BACKUP-DIAGNOSTIC-SCOPE.json",
+    "sha256": "e564496038b1ecca05f838e7e943c226acfc54822be12074788fd1b2101ad055",
+    "bytes": 12404
+  },
+  "exactDelta": {
+    "before": "with os.fdopen(os.dup(fd),'rb') as f:raw=f.read(row['bytes']+1)",
+    "after": "with os.fdopen(os.dup(fd),'rb',buffering=0) as f:raw=f.read(row['bytes']+1)",
+    "occurrences": 1,
+    "inverseBytesIdentical": true
+  },
+  "reason": "Keep existing logical5590/physical5614 private-read budget without buffered OS read-ahead. Private read uses unbuffered FileIO only; public source reads unchanged.",
+  "otherSourceBytesUnchanged": true,
+  "privateFilesRead": 0,
+  "claimConsumed": false,
+  "tests": 0,
+  "nativeCommands": 0,
+  "databaseCommands": 0,
+  "browserStarts": 0,
+  "wholeOrdinalAccepted": false
+}

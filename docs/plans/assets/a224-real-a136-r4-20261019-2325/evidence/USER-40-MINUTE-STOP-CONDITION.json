@@ -1,0 +1,10 @@
+{
+  "userInstruction": "如果 40 分钟内 A136 R4 无法通过，任务就暂停",
+  "acknowledgedAtUtc": "2026-10-19T15:40:33+00:00",
+  "deadlineUtc": "2026-10-19T16:20:33+00:00",
+  "deadlineAsiaShanghai": "2026-10-20T00:20:33+08:00",
+  "requiresWholeA136Acceptance": true,
+  "partial7of9DoesNotSatisfy": true,
+  "onNotPassed": "Pause goal/task at deadline, preserve state and report results/evidence/blockers. No additional item runs.",
+  "noStandardsLowered": true
+}

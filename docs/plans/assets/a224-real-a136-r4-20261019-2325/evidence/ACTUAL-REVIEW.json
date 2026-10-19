@@ -1,0 +1,275 @@
+{
+  "contractVersion": 1,
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "reviewedAt": "2026-10-19T15:40:11.372878+00:00",
+  "accepted": true,
+  "recordAccepted": true,
+  "status": "FAILED_CURRENT_NINE_PLUS_SEVEN_RECORD_ACCEPTED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "restoreAccepted": false,
+  "resourceCleanupAccepted": false,
+  "cleanupAccepted": false,
+  "resourceReuseApproved": false,
+  "historicalUnknownCleared": false,
+  "openP1": 0,
+  "openP2": 1,
+  "openP2Classification": "Existing diagnostic projection omits returned body.failure; does not prove the business first cause. Failed-record integrity is accepted.",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-RESULT.json",
+    "sha256": "df23fbd0c6959f1b46f2f09c5b1194082dcde24f1426546c4e9555f244fc2a3f",
+    "bytes": 3862
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-OUTER-RESULT.json",
+    "sha256": "f711354e74cb45a38280df725e5f92bcae7ccca79543a77cd90a9bcf71389fcd",
+    "bytes": 6448
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-ATTEMPT.json",
+    "sha256": "d7761be6e30f348d0aa28c32801cb6a5011f6f36f87b3cf03336867e7bbe54f7",
+    "bytes": 1591
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/POSTFLIGHT.json",
+    "sha256": "ab21c2b7231d5645cedef0d47a2bd8508d6f0a1f3ff0b00c00940ede2cdd038b",
+    "bytes": 12339
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/NATIVE-BASELINE.json",
+    "sha256": "8b81448ee3504e02ad95770a0a854e72cf95ab10408e054781051b29e320d12f",
+    "bytes": 9604
+  },
+  "preclaimRefusalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/preclaim-output-directory-refusal/REFUSAL.json",
+    "sha256": "7dc9e3cdbca2f1ffa62f8ac88f1f5e8d58b264ea548ca17cc5aa8f065ce6f46c",
+    "bytes": 567
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/SOURCE-FREEZE.json",
+    "sha256": "ca965cb011c844c057343fe925424321184699c0724f62e54d51a6f60c165325",
+    "bytes": 363498
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/bootstrap.mjs",
+      "sha256": "4d34e3bf2658b1314be705fcd652dd7de049b037b55c391fa4bd80ba7573a065",
+      "bytes": 11665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/launch.py",
+      "sha256": "7d57c0b617764c4776d1c19fa4e4c25c9cd215dd86855a323053bc6455ec6001",
+      "bytes": 19113
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/contract.json",
+      "sha256": "208b7699cb9806caaa922640be0331800c0d09b451b0fabf2a2e022ac1f49095",
+      "bytes": 5255
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-current-batch.mjs",
+      "sha256": "7bde0664a01634b10a33bbac974c84cf2bdccbd6ecba171892483d85d56a970f",
+      "bytes": 18822
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+      "bytes": 26044
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/assembled-entry.mjs",
+      "sha256": "389052d766f0f9defbdd5050f1891a08163c1f20f3402df63b76b98f11b75570",
+      "bytes": 11265
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-action-ledger.mjs",
+      "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+      "bytes": 5965
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-manual-provider.mjs",
+      "sha256": "cbd84c9ec78462777e1ace52911d22b88ad7ed011ab744b5b8b0ce374fc9edc4",
+      "bytes": 10406
+    }
+  ],
+  "actualInvocation": {
+    "attempts": 1,
+    "preclaimOutputDirectoryRefusalsNotCounted": 1,
+    "automaticRetries": 0,
+    "fullRuns": 0,
+    "elapsedSeconds": 252.867241,
+    "childExitCode": 1,
+    "cancelled": false,
+    "childProcessGroupAndOutputClosed": true,
+    "businessCallsBefore": 35,
+    "businessCallsAfter": 36,
+    "acceptedOrdinals": 8,
+    "pendingOrdinals": 6,
+    "totalOrdinals": 14
+  },
+  "finiteEvidence": {
+    "casesPassed": 7,
+    "casesRequired": 9,
+    "clausesObserved": 6,
+    "clausesRequired": 7,
+    "newlyCompleted": [
+      "A136-CURRENT-SYSTEM-RETRY",
+      "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+      "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+      "A136-CURRENT-DETAIL-SCOPE-404"
+    ],
+    "firstUncompletedCase": "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+    "laterUncompletedCase": "A136-CURRENT-NO-SECRET-MARKERS",
+    "unobservedClause": "known-three-password-scan",
+    "normalUiLoginAttempts": 10,
+    "normalUiLoginCompletions": 10,
+    "localFormAttempts": 4,
+    "localFormCompletions": 4,
+    "normalLogoutAttempts": 9,
+    "normalLogoutCompletions": 9,
+    "bootstrapAttempts": 3,
+    "bootstrapCompletions": 3,
+    "businessAttempts": 64,
+    "businessCompletions": 64,
+    "activeActions": 0,
+    "pendingActions": 0,
+    "uncertainActions": 0,
+    "authLedgerKnown": true,
+    "authPhasesClosed": true,
+    "unknown": true,
+    "outerReceiverAcceptedFixedFiniteResult": true,
+    "nullFieldsRetainedAsNull": [
+      "fixtureCleanupOk",
+      "fixtureCleanupPrecise",
+      "fixtureFullRowCas",
+      "backupContentCas",
+      "passwordCount",
+      "checkedAuditRows",
+      "nativeContainerCount",
+      "nativeVolumeCount"
+    ]
+  },
+  "semanticLimits": {
+    "executionReturnedFalseMeansSuccessfulRawConjunctionFalse": true,
+    "functionDidNotReturnClaimRejected": true,
+    "returnedBodyEvidencePresentInProjection": true,
+    "secretLeakProven": false,
+    "scannerCompletionProven": false,
+    "wholeNinePlusSevenPassed": false,
+    "businessRestorationProven": false,
+    "fullRowCasProven": false,
+    "backupContentCasProven": false,
+    "actorRemainingCountProven": false
+  },
+  "diagnosticFinding": {
+    "priority": "P2",
+    "sourceLocations": {
+      "batchReturnedFailure": "a136-current-batch.mjs:121",
+      "projectionRawSuccessConjunction": "bootstrap.mjs:43",
+      "executionReturnedAssignment": "bootstrap.mjs:47",
+      "failureProjection": "bootstrap.mjs:67",
+      "onlyFiniteResultPersistence": "bootstrap.mjs:78"
+    },
+    "description": "Current batch catch retains phaseId/code, closeFailures and abort in its returned report. bootstrap reports cases/auth facts from raw.body but chooses error only from raw.error.code. The returned raw.body.failure is not projected, leaving A136_EXECUTION_FAILED_RETAIN. This is an existing diagnostics gap, separate from the unresolved backup/restore failure.",
+    "rawBodyPersistedReportPathProven": false,
+    "noInventedReportPath": true,
+    "historicalSourceUnchanged": true
+  },
+  "nextNarrowDiagnosticBoundary": {
+    "classification": "Backup/restore case or its driver/product contract remains to be proved; no new-environment full retry.",
+    "existingPublicReadSet": [
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-RESULT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-OUTER-RESULT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/POSTFLIGHT.json"
+    ],
+    "existingPrivateJournalDirectoryForFutureRootScopeOnly": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal",
+    "privateFilenameGrammar": "Exactly eight decimal digits followed by .json; actual names/metadata must be frozen by root before any approved read. Reviewer did not enumerate/stat/read this directory.",
+    "sourceBoundNodes": [
+      "BACKUP_CREATE: TENANT_ADMIN POST /api/system/account-sets/current/backups intent/completed status+bodyFinished",
+      "RESTORE_HTTP: exact just-created backup normal POST restore intent/completed status+bodyFinished",
+      "RESTORE_POSTIMAGE: presence of A136-owned-restore-postimage after native-adapter ownedBackupRestorePostimageSql validates full metadata and restored_at/restored_by",
+      "MISSING_BACKUP_RESTORE: source missing-backup POST restore intent/completed exact404/bodyFinished"
+    ],
+    "sourceBoundFixedKinds": [
+      "A136_ACTION_LEDGER",
+      "A136-owned-restore-postimage",
+      "A136-SQL-UNKNOWN",
+      "A136-SQL-RESULT-UNKNOWN"
+    ],
+    "finiteProjectionOnly": [
+      "source node enum",
+      "intent/completion counts",
+      "method enum",
+      "status int or null",
+      "bodyFinished bool",
+      "postimage receipt present bool",
+      "fixed SQL-unknown-kind count",
+      "earliest source node without sufficient proof"
+    ],
+    "notExported": [
+      "raw body.failure message",
+      "request URLs/backup names/IDs",
+      "SQL",
+      "rows",
+      "parameters",
+      "identity values",
+      "usernames",
+      "tokens",
+      "passwords",
+      "private hashes"
+    ],
+    "evidenceLimit": "HTTP completion alone does not prove intervening backup metadata/digest or audit predicates. A missing postimage receipt means unproven, not proof of SQL failure. No raw body report is persisted by the reviewed frozen bootstrap; do not chase nonexistent reports or broaden to private streams. Root must authorize one fixed bounded projector separately; this review grants no private reads, DB/API calls, replay, cleanup or resume."
+  },
+  "retainedState": {
+    "baselineCounts": {
+      "containers": 36,
+      "volumes": 35,
+      "networks": 18
+    },
+    "currentCounts": {
+      "containers": 39,
+      "volumes": 37,
+      "networks": 19
+    },
+    "previous36C35V18NPreserved": true,
+    "newContainers": 3,
+    "newVolumes": 2,
+    "newNetworks": 1,
+    "retainedPrivateInputs": 6,
+    "actorRemainingCount": null,
+    "backend18836Listening": true,
+    "pg54836Listening": true,
+    "redis63836Listening": true,
+    "frontend15836Closed": true,
+    "nativeBrowserProcesses": 0,
+    "original6343Preserved": true,
+    "frozen1286VerifiedByRootPostflight": true,
+    "ownerBytes": 499593,
+    "ownerUpperBound": 499632,
+    "ownerWithinOriginal1MiB": true
+  },
+  "rationale": [
+    "This once-run failed record is source/pin/lifecycle consistent and outer receiver has accepted the exact public finite result. The prior0755 output-directory refusal occurred before attempt/streams and is not another native or business call. Record acceptance does not make7/9+6/7 a whole pass.",
+    "Authentication action ledger and completed10UI/4forms/9logout are proven independently from the later backup/restore/full-row-CAS/cleanup gates. Unfinished password/marker scan false values indicate missing all-true evidence, not an observed leak; null cleanup fields stay unknown.",
+    "First uncompleted case contains backup creation, scoped audit lookup, successful restore, postimage validation, preserved prior audit and missing-backup404/audit checks. Public finite evidence does not identify which substep threw; classify it as backup/restore driver/product pending proof and preserve the scene. No fresh environment or original9+7 retry is justified by these facts.",
+    "Child/group/output closure, CFT0 and frontend closure are proven separately from native cleanup. Existing36C35V18N unchanged; new3C2V1N and six owned private inputs remain. Failed business restoration/CAS/native cleanup and all historical UNKNOWN remain unaccepted."
+  ],
+  "reviewOperations": {
+    "privateReads": 0,
+    "privateStats": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "http": 0,
+    "tests": 0,
+    "reviewedScriptsImportedOrExecuted": 0,
+    "sourceChanges": 0
+  }
+}

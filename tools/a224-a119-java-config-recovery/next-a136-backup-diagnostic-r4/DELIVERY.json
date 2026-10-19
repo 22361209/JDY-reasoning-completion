@@ -1,0 +1,178 @@
+{
+  "task": "A136_BACKUP_TAIL_DIAGNOSTIC",
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "status": "SOURCE_READY_NOT_AUTHORIZED",
+  "createdAt": "2026-10-19T15:46:11.278898+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/project_tail.py",
+    "sha256": "da52a23174f0e7c56fbbff4d594a745ae8a40e3b9a8748a4a6df3d3affb6b36d",
+    "bytes": 12708
+  },
+  "scopeTemplatePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/SCOPE-NOT-AUTHORIZED.json",
+    "sha256": "ec86c730f628d162b6b409fe1e30a4b75d4b399f3f1cf4da264faf6275a1d7e8",
+    "bytes": 12335
+  },
+  "inspectionPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/SOURCE-INSPECTION.json",
+    "sha256": "21aa756df09c3f0f28778f0da6da8922a780c6d0fc93eab46f1e9a84a78448da",
+    "bytes": 544
+  },
+  "metadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-TAIL-METADATA-ONLY.json",
+    "sha256": "9bc6c1c7ff2bd24cc3b5168058a0d4c4c47a5d56dd6a72377d62ddf5b3f11fff",
+    "bytes": 7842
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-action-ledger.mjs",
+      "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+      "bytes": 5965
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-auth-boundary.mjs",
+      "sha256": "d9a895b00e467f8f56bea74e61c0af39f8d482b42e4cb19cc6ac86b99e1d31f1",
+      "bytes": 6143
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-manual-provider.mjs",
+      "sha256": "cbd84c9ec78462777e1ace52911d22b88ad7ed011ab744b5b8b0ce374fc9edc4",
+      "bytes": 10406
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+      "bytes": 26044
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-current-batch.mjs",
+      "sha256": "7bde0664a01634b10a33bbac974c84cf2bdccbd6ecba171892483d85d56a970f",
+      "bytes": 18822
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/local-runtime.mjs",
+      "sha256": "3e494e8e73c6de23823315ff17f61077687d927f8859111e4189ba8510c4e26c",
+      "bytes": 41728
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/assembled-entry.mjs",
+      "sha256": "389052d766f0f9defbdd5050f1891a08163c1f20f3402df63b76b98f11b75570",
+      "bytes": 11265
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/bootstrap.mjs",
+      "sha256": "4d34e3bf2658b1314be705fcd652dd7de049b037b55c391fa4bd80ba7573a065",
+      "bytes": 11665
+    }
+  ],
+  "publicPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-RESULT.json",
+      "sha256": "df23fbd0c6959f1b46f2f09c5b1194082dcde24f1426546c4e9555f244fc2a3f",
+      "bytes": 3862
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-OUTER-RESULT.json",
+      "sha256": "f711354e74cb45a38280df725e5f92bcae7ccca79543a77cd90a9bcf71389fcd",
+      "bytes": 6448
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/POSTFLIGHT.json",
+      "sha256": "ab21c2b7231d5645cedef0d47a2bd8508d6f0a1f3ff0b00c00940ede2cdd038b",
+      "bytes": 12339
+    }
+  ],
+  "allowedPrivateReadSet": {
+    "directory": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal",
+    "names": [
+      "00000248.json",
+      "00000249.json",
+      "00000250.json",
+      "00000251.json",
+      "00000252.json",
+      "00000253.json",
+      "00000254.json",
+      "00000255.json",
+      "00000256.json",
+      "00000257.json",
+      "00000258.json",
+      "00000259.json",
+      "00000260.json",
+      "00000261.json",
+      "00000262.json",
+      "00000263.json",
+      "00000264.json",
+      "00000265.json",
+      "00000266.json",
+      "00000267.json",
+      "00000268.json",
+      "00000269.json",
+      "00000270.json",
+      "00000271.json"
+    ],
+    "files": 24,
+    "logicalBytes": 5590,
+    "maximumSingleBytes": 562,
+    "maximumPhysicalBytesIncludingOneByteGrowthGuards": 5614,
+    "directoryMetadataRequired": [
+      "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1",
+      "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal"
+    ],
+    "directoryNamesEnumeratedByCandidate": false,
+    "outsideTailFiles": 0,
+    "outputBytes": 16384
+  },
+  "sourceContract": [
+    "The journal records are delta events. In emit({kind:A136_ACTION_LEDGER,...value}), PENDING value contains meta.kind BUSINESS and overrides the top-levelkind. COMPLETED retains A136_ACTION_LEDGER. Match their ids only inside memory; no id leaves.",
+    "Only backup-create POST, non-missing owned-restore POST and the exact source missing-backup restore POST are labeled. Expose only fixed node/method/status/bodyFinished/count/known fields. Unknown events do not echo kind/message/URL or values.",
+    "A136-owned-restore-postimage, A136-SQL-UNKNOWN, A136-SQL-RESULT-UNKNOWN, A136-exact-close phase restart-read, helpercontainercloseReceipt and backend-removed produce readset-local counts/booleans only.",
+    "Absence/unmatched events apply only to this exact tail24. EarliestNodeWithoutDirectProofInReadSet is not a first-failure claim. The owned dynamic name is source-branch classified, not a new independent ownership proof.",
+    "No rawbody report search, no read of private streams/credential files/rows or out-of-tail journals, no SQL/API/browser/native, no original9+7 replay."
+  ],
+  "safety": [
+    "Scope/review/self/9source/3public/metadata pins checked before private reads and again before result.",
+    "Exact ROOT+journal metadata required. Directory FDs anchor openat and nofollow operations. All24 regular0600 currentuid/nlink1 exact metadata FDs are open/verified before durable O_EXCL claim and any content read.",
+    "Read each exact frozen file once with size+1 growth guard. Compare path/FD and directory identity before/after; close every FD independently. Duplicate JSON keys/nonfinite constants/identity/parse/close drift refuse with one fixed code.",
+    "Fixed public evidence claim/result O_EXCL0600 and file/directory fsync; failure retains claim and never emits exception details.",
+    "Hardcoded user stop deadline1792426833/2026-10-19T16:20:33Z checked before claim/read/result. No runtime is admitted by the candidate."
+  ],
+  "rootNext": [
+    "Fill the two directoryMetadata rows using stat only; preserve all24 files/5590B and every pin. Copy template to E/BACKUP-DIAGNOSTIC-SCOPE.json with approved=true.",
+    "Independent reviewer writes E/BACKUP-DIAGNOSTIC-REVIEW.json accepted/projectionApproved true, openP1/openP2=0 and exact scopePin/sourcePin.",
+    "Root alone may invoke the exact isolated Python command once before deadline; claim/result must not exist."
+  ],
+  "futureCommand": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/project_tail.py",
+    "--project"
+  ],
+  "futureClaim": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-CLAIM.json",
+  "futureResult": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-RESULT.json",
+  "wholeOrdinalAccepted": false,
+  "restoreApproved": false,
+  "cleanupApproved": false,
+  "reuseApproved": false,
+  "actualRunApproved": false,
+  "projectionApproved": false,
+  "operations": {
+    "privateReads": 0,
+    "privateStats": 0,
+    "projectorImports": 0,
+    "projectorExecutions": 0,
+    "tests": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "credentials": 0,
+    "frozenSourceChanges": 0
+  },
+  "stopWriting": true
+}

@@ -1,0 +1,378 @@
+{
+  "task": "A136_BACKUP_TAIL_DIAGNOSTIC",
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "approved": true,
+  "maximumRuns": 1,
+  "maximumFiles": 24,
+  "maximumLogicalBytes": 5590,
+  "maximumPhysicalBytes": 5614,
+  "maximumSingleBytes": 562,
+  "maximumResultBytes": 16384,
+  "maximumPrivateReadSeconds": 5,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-backup-diagnostic-r4/project_tail_r2.py",
+    "sha256": "9f45de7477b75017088671a453c4179789b7174166a9cd285bd3cfd3d82dee41",
+    "bytes": 12720
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-action-ledger.mjs",
+      "sha256": "ae828c56c11c8afec574ff36094ae5cea32f843e33cd1115752ceef976b527e1",
+      "bytes": 5965
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-auth-boundary.mjs",
+      "sha256": "d9a895b00e467f8f56bea74e61c0af39f8d482b42e4cb19cc6ac86b99e1d31f1",
+      "bytes": 6143
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-manual-provider.mjs",
+      "sha256": "cbd84c9ec78462777e1ace52911d22b88ad7ed011ab744b5b8b0ce374fc9edc4",
+      "bytes": 10406
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "101efb2cee4bc4ba480e9fc5e93c6a29471336f2d111bd057a17db568cfa76a8",
+      "bytes": 26044
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-current-batch.mjs",
+      "sha256": "7bde0664a01634b10a33bbac974c84cf2bdccbd6ecba171892483d85d56a970f",
+      "bytes": 18822
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/a136-full-cas.mjs",
+      "sha256": "f0c5bb23b636f6e01fd17dc049c3c1acfd098535a4ae8f1ef44fbbf41ca2e777",
+      "bytes": 5193
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/local-runtime.mjs",
+      "sha256": "3e494e8e73c6de23823315ff17f61077687d927f8859111e4189ba8510c4e26c",
+      "bytes": 41728
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136/integration-v6/stage/scripts/assembled-entry.mjs",
+      "sha256": "389052d766f0f9defbdd5050f1891a08163c1f20f3402df63b76b98f11b75570",
+      "bytes": 11265
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r5/bootstrap.mjs",
+      "sha256": "4d34e3bf2658b1314be705fcd652dd7de049b037b55c391fa4bd80ba7573a065",
+      "bytes": 11665
+    }
+  ],
+  "publicPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-RESULT.json",
+      "sha256": "df23fbd0c6959f1b46f2f09c5b1194082dcde24f1426546c4e9555f244fc2a3f",
+      "bytes": 3862
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-OUTER-RESULT.json",
+      "sha256": "f711354e74cb45a38280df725e5f92bcae7ccca79543a77cd90a9bcf71389fcd",
+      "bytes": 6448
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/POSTFLIGHT.json",
+      "sha256": "ab21c2b7231d5645cedef0d47a2bd8508d6f0a1f3ff0b00c00940ede2cdd038b",
+      "bytes": 12339
+    }
+  ],
+  "metadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-TAIL-METADATA-ONLY.json",
+    "sha256": "9bc6c1c7ff2bd24cc3b5168058a0d4c4c47a5d56dd6a72377d62ddf5b3f11fff",
+    "bytes": 7842
+  },
+  "files": [
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000248.json",
+      "device": 16777230,
+      "inode": 154868814,
+      "bytes": 183,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424084421765727,
+      "ctimeNs": 1792424084424929604
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000249.json",
+      "device": 16777230,
+      "inode": 154868821,
+      "bytes": 106,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424085141685731,
+      "ctimeNs": 1792424085146417367
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000250.json",
+      "device": 16777230,
+      "inode": 154868842,
+      "bytes": 330,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424085885400502,
+      "ctimeNs": 1792424085889346497
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000251.json",
+      "device": 16777230,
+      "inode": 154868886,
+      "bytes": 562,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424092203449945,
+      "ctimeNs": 1792424092207445761
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000252.json",
+      "device": 16777230,
+      "inode": 154868889,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424092212500937,
+      "ctimeNs": 1792424092219369503
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000253.json",
+      "device": 16777230,
+      "inode": 154868908,
+      "bytes": 329,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424092959859463,
+      "ctimeNs": 1792424092966198418
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000254.json",
+      "device": 16777230,
+      "inode": 154868933,
+      "bytes": 183,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424093280359433,
+      "ctimeNs": 1792424093286258061
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000255.json",
+      "device": 16777230,
+      "inode": 154868968,
+      "bytes": 393,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424098933343871,
+      "ctimeNs": 1792424098941069887
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000256.json",
+      "device": 16777230,
+      "inode": 154868973,
+      "bytes": 183,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424099544801461,
+      "ctimeNs": 1792424099551107660
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000257.json",
+      "device": 16777230,
+      "inode": 154868981,
+      "bytes": 270,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424100562457569,
+      "ctimeNs": 1792424100568364317
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000258.json",
+      "device": 16777230,
+      "inode": 154868989,
+      "bytes": 322,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424102266636353,
+      "ctimeNs": 1792424102271173614
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000259.json",
+      "device": 16777230,
+      "inode": 154868994,
+      "bytes": 106,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424103449481506,
+      "ctimeNs": 1792424103454367808
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000260.json",
+      "device": 16777230,
+      "inode": 154868998,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424103458522324,
+      "ctimeNs": 1792424103462316425
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000261.json",
+      "device": 16777230,
+      "inode": 154869001,
+      "bytes": 318,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424103466234108,
+      "ctimeNs": 1792424103469317881
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000262.json",
+      "device": 16777230,
+      "inode": 154869007,
+      "bytes": 106,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424104341536960,
+      "ctimeNs": 1792424104346027350
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000263.json",
+      "device": 16777230,
+      "inode": 154869010,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424104350222951,
+      "ctimeNs": 1792424104353969721
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000264.json",
+      "device": 16777230,
+      "inode": 154869013,
+      "bytes": 314,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424104358016197,
+      "ctimeNs": 1792424104362016424
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000265.json",
+      "device": 16777230,
+      "inode": 154869017,
+      "bytes": 106,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424105210277536,
+      "ctimeNs": 1792424105215024594
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000266.json",
+      "device": 16777230,
+      "inode": 154869020,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424105218974948,
+      "ctimeNs": 1792424105223024509
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000267.json",
+      "device": 16777230,
+      "inode": 154869023,
+      "bytes": 328,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424105226038827,
+      "ctimeNs": 1792424105229026102
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000268.json",
+      "device": 16777230,
+      "inode": 154869027,
+      "bytes": 105,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424106082245592,
+      "ctimeNs": 1792424106086615654
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000269.json",
+      "device": 16777230,
+      "inode": 154869030,
+      "bytes": 206,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424106090709801,
+      "ctimeNs": 1792424106094625740
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000270.json",
+      "device": 16777230,
+      "inode": 154869037,
+      "bytes": 176,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424106143079044,
+      "ctimeNs": 1792424106146428445
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal/00000271.json",
+      "device": 16777230,
+      "inode": 154869076,
+      "bytes": 140,
+      "mode": 384,
+      "uid": 501,
+      "links": 1,
+      "mtimeNs": 1792424110370020032,
+      "ctimeNs": 1792424110375634638
+    }
+  ],
+  "directoryMetadata": [
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1",
+      "device": 16777230,
+      "inode": 154863090,
+      "bytes": 352,
+      "mode": 448,
+      "uid": 501,
+      "links": 11,
+      "mtimeNs": 1792423878641000514,
+      "ctimeNs": 1792423878641000514
+    },
+    {
+      "path": "/private/tmp/a224-a136-54966481773b45bcd7e1143a4239a0b1/journal",
+      "device": 16777230,
+      "inode": 154863096,
+      "bytes": 8768,
+      "mode": 448,
+      "uid": 501,
+      "links": 274,
+      "mtimeNs": 1792424110375633430,
+      "ctimeNs": 1792424110375633430
+    }
+  ],
+  "hardStopUtc": "2026-10-19T16:20:33Z",
+  "rootMustFillOnlyDirectoryStatAndApprove": true
+}

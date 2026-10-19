@@ -1,0 +1,107 @@
+{
+  "task": "A136",
+  "ordinal": 112,
+  "runId": "54966481773b45bcd7e1143a4239a0b1",
+  "status": "FAILED_BACKUP_RESTORE_DRIVER_CONTRACT_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "oldUnknownCleared": false,
+  "a224AcceptedItems": 8,
+  "a224PendingItems": 6,
+  "totalActualBusinessInvocations": 36,
+  "stageActualInvocations": 1,
+  "actualSeconds": 252.867241,
+  "currentCasesPassed": 7,
+  "currentCasesRequired": 9,
+  "originalTechnicalClausesObserved": 6,
+  "originalTechnicalClausesRequired": 7,
+  "systemRetryObservedPassed": true,
+  "normalUiLogins": 10,
+  "localPasswordForms": 4,
+  "normalHttpLogouts": 9,
+  "businessCompletions": 64,
+  "activeActions": 0,
+  "pendingActions": 0,
+  "uncertainActions": 0,
+  "firstUncompletedCase": "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+  "failureClassification": "TEST_DRIVER_CONTRACT",
+  "diagnosis": "Actual create200, restore200 and restore-postimage1 align with deterministic adapter contract conflict: restore response also has backup DTO; unguarded creation initializer then requires restoredAt/by null again. HTTP/metadata success does not establish complete backup-audit/CAS/identity/native restoration.",
+  "outerFiniteResultAccepted": true,
+  "knownRuntimeP2": "Wr5 projects raw.error but drops body.failure/closeFailures/abort; original exact error not persisted.",
+  "retainedNativeIdentities": {
+    "containers": [
+      "79eb76253e112730adf5640eed98a1b4f0ae79dc05eb2ed1e89f60fa281126a1 a224-a136-54966481773b45bcd7e1143a4239a0b1-pg running",
+      "d34c5b589935af12fbbc5d76b2b137a5b116400681011e215e0f9ba6e458f110 a224-a136-54966481773b45bcd7e1143a4239a0b1-redis running",
+      "e67f76883c04cfe7ef26d2a75144145dae42268ac763bbbe1ae8ce2a8cc0f666 a224-a136-54966481773b45bcd7e1143a4239a0b1-restart-read running"
+    ],
+    "volumes": [
+      "a224-a136-54966481773b45bcd7e1143a4239a0b1-pg",
+      "a224-a136-54966481773b45bcd7e1143a4239a0b1-redis"
+    ],
+    "networks": [
+      "fc2a6d55da105f5831944089c05b238e57f2be2e1a72b12d55479d42ab54f3b5 a224-a136-54966481773b45bcd7e1143a4239a0b1-network"
+    ]
+  },
+  "nativeCounts": {
+    "containers": 39,
+    "volumes": 37,
+    "networks": 19
+  },
+  "retainedPrivateInputs": 6,
+  "retainedActorCount": null,
+  "ownerFileMetadataOnly": {
+    "exists": true,
+    "regular": true,
+    "symlink": false,
+    "mode": 384,
+    "uid": 501,
+    "links": 1,
+    "bytes": 499593,
+    "withinOriginalLimit": true,
+    "withinProjection": true,
+    "contentRead": false
+  },
+  "original6343Preserved": true,
+  "frozen1286PreservedViaThreeFileMap": true,
+  "processGroupAndDescriptorsClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "frontendClosed": true,
+  "backendDatabaseRedisRetained": true,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-RESULT.json",
+    "sha256": "df23fbd0c6959f1b46f2f09c5b1194082dcde24f1426546c4e9555f244fc2a3f",
+    "bytes": 3862
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/A136-OUTER-RESULT.json",
+    "sha256": "f711354e74cb45a38280df725e5f92bcae7ccca79543a77cd90a9bcf71389fcd",
+    "bytes": 6448
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/ACTUAL-REVIEW.json",
+    "sha256": "dd883d61f16af2febf733b4ffb19596d7773de09c7a503e4d50611b6d29ae756",
+    "bytes": 12893
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/POSTFLIGHT.json",
+    "sha256": "ab21c2b7231d5645cedef0d47a2bd8508d6f0a1f3ff0b00c00940ede2cdd038b",
+    "bytes": 12339
+  },
+  "minimumDiagnosticPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/BACKUP-DIAGNOSTIC-RESULT.json",
+    "sha256": "20a86659e67bea8cf9da7476f385c13dc1b4494b1886ded9a30d1d35b20e7118",
+    "bytes": 2864
+  },
+  "stopConditionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r4-20261019-2325/evidence/USER-40-MINUTE-STOP-CONDITION.json",
+    "sha256": "87c660ee62784a4951b1ce40acb6f6959e198f4488c86b650e38cf88f95c5743",
+    "bytes": 472
+  },
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "next": "Creation-only metadata guard minimum and safe firstFailure/restoration/cleanup reporting. Only after independent minimum/source admission consider corresponding A1369+7; no blind run or unproven state reuse. Deadline16:20:33Z: if whole A136 not accepted pause task; do not start other items."
+}
