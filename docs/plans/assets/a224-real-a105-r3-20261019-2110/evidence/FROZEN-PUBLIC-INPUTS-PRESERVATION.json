@@ -1,0 +1,47 @@
+{
+  "task": "A105",
+  "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+  "files": [
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "1b40ab22c16f57fb47d4884ed2e578a2058d39dccf9d222dd2c405f075530291",
+        "bytes": 158268
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "1b40ab22c16f57fb47d4884ed2e578a2058d39dccf9d222dd2c405f075530291",
+        "bytes": 158268
+      }
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "2cca313edcb720caca67ce98069ea9ec7f7529243a217e8877276a67e6c5bdb4",
+        "bytes": 13875
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "2cca313edcb720caca67ce98069ea9ec7f7529243a217e8877276a67e6c5bdb4",
+        "bytes": 13875
+      }
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CURRENT-14-STATUS.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CURRENT-14-STATUS.json",
+        "sha256": "409959395b877ad3195961dbceb6323387f31d80a11365bc8c389080e76c6bda",
+        "bytes": 54537
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "409959395b877ad3195961dbceb6323387f31d80a11365bc8c389080e76c6bda",
+        "bytes": 54537
+      }
+    }
+  ],
+  "otherFrozenInputsUnchanged": 1264,
+  "historicalUnknownsPreserved": true
+}

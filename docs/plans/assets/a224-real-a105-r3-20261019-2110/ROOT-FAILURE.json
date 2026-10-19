@@ -1,0 +1,82 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+  "status": "FAILED_AGGREGATE_SNAPSHOT_CHAIN_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "oldUnknownCleared": false,
+  "a224AcceptedItems": 8,
+  "a224PendingItems": 6,
+  "totalActualBusinessInvocations": 34,
+  "stageActualInvocations": 1,
+  "actualSeconds": 663.7722182089929,
+  "original13AssertionsAccepted": false,
+  "assertionCount": null,
+  "normalUiLoginSubmissions": 1,
+  "normalSensitiveVoidSubmissions": 3,
+  "normalHttpLogoutReceiptCount": 1,
+  "databasePositiveCredentialProbes": 1,
+  "databaseWrongPasswordProbes": 1,
+  "requestsCompleted": 45,
+  "requestsConsumed": 44,
+  "transportUnknown": false,
+  "restoreCommitAttempted": false,
+  "restoreCommitSucceeded": false,
+  "postRestoreVerified": false,
+  "retainedNativeIdentities": {
+    "containers": [
+      "26e7c6bdb086f7b047c1a01ca051bf10f2274684216f16be2296e5d36905761b a224-a105-8edba7079fa14beea1c0e1acbaa0d282-redis running",
+      "ed64be40f8f9a192d9ceaffe1e198a13ddf47bcd0a92428e70db05d328cbb981 a224-a105-8edba7079fa14beea1c0e1acbaa0d282-pg running"
+    ],
+    "volumes": [
+      "a224-a105-8edba7079fa14beea1c0e1acbaa0d282-pg",
+      "a224-a105-8edba7079fa14beea1c0e1acbaa0d282-redis"
+    ],
+    "networks": [
+      "17d247fe62ef46b3d4af91f689d43a45283a623a701f71e084d1b41d43af9364 a224-a105-8edba7079fa14beea1c0e1acbaa0d282-network"
+    ]
+  },
+  "nativeCounts": {
+    "containers": 33,
+    "volumes": 33,
+    "networks": 17
+  },
+  "retainedPrivateInputs": 4,
+  "ownerBytes": 483317,
+  "ownerProjectionUpperBound": 483363,
+  "ownerWithinOriginal1MiB": true,
+  "original6343Preserved": true,
+  "frozen1267PreservedViaThreeFileMap": true,
+  "processGroupAndDescriptorsClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "frontendAndBackendClosed": true,
+  "databaseAndRedisRetained": true,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "14bbe05cfc9a17f1e468d864bc39c87925f3d90205687684d5fe97f7c38c52e2",
+    "bytes": 12631
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A105-OUTER-EXECUTION.json",
+    "sha256": "f35534463d608cf8fe97f5e0d9a60486067c0eb6306ab5a801279cac8c8dcfc5",
+    "bytes": 1269
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/ACTUAL-REVIEW.json",
+    "sha256": "16e3ae6244dbd591c8cc071e9f0c98e849cc88a383832945ed4a9bede391ca16",
+    "bytes": 12623
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/POSTFLIGHT.json",
+    "sha256": "7425f5eb8fbce7406b3ba7f0398b2cf5ff17c04402f9ec1bf9456f278c867c90",
+    "bytes": 11119
+  },
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "next": "A142 P6/Wr5 first real acceptance after fresh admission; A136 P6/W5 source accepted. A105 bounded aggregate-chain projection; A119 two-arm minimum; A220 finite compact-owner fence diagnosis. No blind original rerun."
+}

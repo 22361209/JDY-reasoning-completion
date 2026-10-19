@@ -1,0 +1,16 @@
+{
+  "task": "A105",
+  "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+  "status": "CODEX_OPERATOR_READY",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "operator": "codex",
+  "userProvided": false,
+  "authenticationMethod": "normal-ui-password",
+  "userInstructionsSha256": "6dfd742c9137b401fd030df3d25c19292f00223f73259aeb7e9c77f759b9bde4",
+  "observedAt": "2026-10-19T14:35:57.251300+00:00",
+  "nativeBaselineReverified": true,
+  "original6343Reverified": true,
+  "frozenFilesReverified": 1267,
+  "passwordSubmissionByTool": true,
+  "humanReadinessClaim": false
+}

@@ -1,0 +1,18 @@
+{
+  "task": "A105",
+  "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+  "status": "DIRECT_USER_CONTINUATION_CONTEXT_NOT_RUN_APPROVAL",
+  "operator": "codex",
+  "normalUiPasswordSubmissionAuthorized": true,
+  "normalUiSensitivePasswordSubmissionAuthorized": true,
+  "sourceThreadId": "01a14f64-c52e-7d11-96f6-f733ca3e6453",
+  "userMessageId": "sha256:ed6e451d8c626005afc1d240bfa1e9c534cd7dc3daf731b2b944cec3f171cf18",
+  "userMessageIdKind": "content-sha256-not-server-id",
+  "authorizationQuote": "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+  "scope": "Original A105 acceptance only in fresh owned isolated substrate, preserve original NUMBER_DELTA/full105rawCAS/auth/restore/cleanup. Current formal main is A142; this file authorizes file-only future public plan preparation, not native entry or credentials.",
+  "actualRunApproved": false,
+  "privateCredentialInitializationApproved": false,
+  "fullRegressionApproved": false,
+  "pushMergeDeployApproved": false,
+  "createdAt": "2026-10-19T13:34:29.971981+00:00"
+}

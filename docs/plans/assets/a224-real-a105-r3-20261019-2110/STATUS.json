@@ -1,0 +1,15 @@
+{
+  "task": "A105",
+  "status": "FAILED_STAGE_SAVE_PENDING",
+  "wholeOrdinalAccepted": false,
+  "a224AcceptedItems": 8,
+  "pending": 6,
+  "actualBusinessCalls": 34,
+  "failureReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/ROOT-FAILURE.json",
+    "sha256": "992fde23d884c8a47e85cca72eab0f18689926b0f88cbb4897d92bb33da375ba",
+    "bytes": 3285
+  },
+  "resourceCleanupAccepted": false,
+  "oldUnknownCleared": false
+}

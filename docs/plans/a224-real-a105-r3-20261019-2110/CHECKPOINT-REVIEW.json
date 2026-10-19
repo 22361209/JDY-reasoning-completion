@@ -1,0 +1,182 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+  "status": "FAILED_STAGE_ARCHIVE_INTEGRITY_ACCEPTED",
+  "reviewedAt": "2026-10-19T15:07:40.438895+00:00",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "acceptanceScope": "Failed-stage archival integrity only",
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CHECKPOINT-FILES.json",
+    "sha256": "dfc9a6c4e1f32813a696e0b20b2d6eecd411e652dd6ae4a630a21c7bf22ebb87",
+    "bytes": 26750
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/ARCHIVE-ORIGINS.json",
+    "sha256": "2155f6af33e29c95271e9a54916b0d90b102264caccae7b8fc2729c110f3a076",
+    "bytes": 13226
+  },
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "actualRetryApproved": false,
+  "oldUnknownCleared": false,
+  "verification": {
+    "exactFiles": 68,
+    "uniqueCanonicalRepositoryPaths": 68,
+    "fileHashAndByteMismatches": 0,
+    "publicOriginsAndExactCopies": 32,
+    "originMismatches": 0,
+    "sourceFreezePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/SOURCE-FREEZE.json",
+      "sha256": "0467856bdc4f982e427b0fa6364cf70cd3c58657e7d16817706623511177664b",
+      "bytes": 571103
+    },
+    "frozenInputs": 1267,
+    "currentPublicInputsRehashed": 1264,
+    "preservedMutableInputs": 3,
+    "frozenInputMismatches": 0,
+    "mappingShape": "Original pin4keys includes realpath; preserved pin3keys omits it. Canonical realpath and common path/hash/bytes were verified.",
+    "preservationPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+      "sha256": "5b1d41fff71f92155e16d8ea0bef5330b37536b05a98d2ab5bf8a8e112c83365",
+      "bytes": 2244
+    },
+    "original6343ProtectionEvidence": "Pinned root public POSTFLIGHT; no second native probe by reviewer."
+  },
+  "metadataCorrection": {
+    "oldCheckpointPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/4-CHECKPOINT-FILES.json",
+      "sha256": "688f760b8a010b788d4ed8de81547cfb2b185de75dbed7b800c44d5afeee0319",
+      "bytes": 23218
+    },
+    "preservationPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/PRESERVATION.json",
+      "sha256": "698a00e7a31dea6509846de715ef4e1eacb8707a0ed17cebc097d3909e43fa39",
+      "bytes": 3694
+    },
+    "sixOldMetadataFilesPreservedExact": true,
+    "ledgerThreeCopiesByteIdentical": true,
+    "exactLedgerDeltaVerified": true,
+    "scope": "Current proposal now binds current r3 plan. r1 diagnostic/candidate flags moved to prior1faf; old logout acceptance moved to prior6519. Current HTTP receipt1 and aggregate diagnostic NOT_RUN are separate. createdAt refreshed only; docs12 startup paragraph labeled historical. No execution/source/result changes."
+  },
+  "failedFacts": {
+    "acceptedItems": 8,
+    "pendingItems": 6,
+    "businessCalls": 34,
+    "stageActualCalls": 1,
+    "actualSeconds": 663.7722182089929,
+    "failureCode": "A105_AGGREGATE_SNAPSHOT_CHAIN",
+    "original13AssertionsAccepted": false,
+    "assertionCount": null,
+    "normalUiLoginSubmissions": 1,
+    "sensitiveVoidSubmissions": 3,
+    "normalHttpLogoutReceipts": 1,
+    "requestsCompleted": 45,
+    "requestsConsumed": 44,
+    "transportUnknown": false,
+    "restoreCommitAttempted": false,
+    "restoreCommitSucceeded": false,
+    "postRestoreVerified": false,
+    "retained": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1,
+      "privateInputs": 4
+    },
+    "globalInventory": {
+      "containers": 33,
+      "volumes": 33,
+      "networks": 17
+    },
+    "ownerBytes": 483317,
+    "ownerProjectedUpperBound": 483363,
+    "originalOwnerLimit": 1048576,
+    "nodeGroupAndOutputFDsClosed": true,
+    "testBrowserProcesses": 0,
+    "backendAndFrontendClosed": true,
+    "postgresAndRedisRetained": true,
+    "oldNumberDeltaOrUtf8CauseNotAssumed": true
+  },
+  "historicalWhitespaceClassification": {
+    "acceptedExactPreservationException": true,
+    "currentSourcePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    "oldR2SourcePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    "entireFileBytesEqual": true,
+    "lines": [
+      457,
+      482
+    ],
+    "exactLineBytesHex": "20200a",
+    "classification": "Unchanged inherited two-space-only lines. Preserve frozen bytes; not new implementation whitespace. Only these2lines/exact cc4cd0e.../33490 file accepted.",
+    "stagedDiffCheckRunByReviewer": false,
+    "allFormatChecksPassedClaimed": false,
+    "rootMustRetainActualFirstCheckWarningsAndExit": true
+  },
+  "archiveBoundary": "Only this A105 source/plan/finite receipts/failure and preserved public metadata. Future A142/A136/A153/A119/A220 candidates/prechecks, private streams/credentials/journals/native plan excluded.",
+  "evidencePins": {
+    "ROOT-FAILURE.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/ROOT-FAILURE.json",
+      "sha256": "992fde23d884c8a47e85cca72eab0f18689926b0f88cbb4897d92bb33da375ba",
+      "bytes": 3285
+    },
+    "CURRENT-14-STATUS.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CURRENT-14-STATUS.json",
+      "sha256": "172182f7a6dec73fd22b5053567cc1dc177ad327ac324c180e44b9db2ed1474a",
+      "bytes": 55997
+    },
+    "RESULT.md": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/RESULT.md",
+      "sha256": "3631460604558057bdf93e0c5f875da5a64c306b31c8c98c2a33ccb26ffa20d7",
+      "bytes": 1595
+    },
+    "evidence/ACTUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/ACTUAL-REVIEW.json",
+      "sha256": "16e3ae6244dbd591c8cc071e9f0c98e849cc88a383832945ed4a9bede391ca16",
+      "bytes": 12623
+    },
+    "evidence/A105-EXECUTION-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "14bbe05cfc9a17f1e468d864bc39c87925f3d90205687684d5fe97f7c38c52e2",
+      "bytes": 12631
+    },
+    "evidence/A105-OUTER-EXECUTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A105-OUTER-EXECUTION.json",
+      "sha256": "f35534463d608cf8fe97f5e0d9a60486067c0eb6306ab5a801279cac8c8dcfc5",
+      "bytes": 1269
+    },
+    "evidence/POSTFLIGHT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/POSTFLIGHT.json",
+      "sha256": "7425f5eb8fbce7406b3ba7f0398b2cf5ff17c04402f9ec1bf9456f278c867c90",
+      "bytes": 11119
+    }
+  },
+  "rationale": [
+    "All68 pins/32 origins and1267 original frozen public inputs independently accounted for; six pre-correction metadata files retained. Current and old attempt facts are separated.",
+    "Partial auth/request evidence is not all13 assertions or restoration COMMIT/CAS cleanup. Current aggregate first cause remains unproven; null assertion count remains unknown.",
+    "Permits one local failed-stage commit/bundle/bare-tree preservation check only. No business retry, restore, cleanup, reuse or whole acceptance."
+  ],
+  "reviewActivity": {
+    "publicFileOnly": true,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserActions": 0,
+    "privateReads": 0,
+    "tests": 0,
+    "gitCommandsOrMutations": 0,
+    "sourceChanges": 0,
+    "onlyNewOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CHECKPOINT-REVIEW.json"
+  }
+}

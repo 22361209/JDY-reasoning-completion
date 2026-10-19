@@ -1,0 +1,52 @@
+{
+  "status": "APPROVED",
+  "task": "A105",
+  "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+  "scopeDigest": "3e21836afd8970259e51253e5cd56880e1f2a899a64cfabd9312166eb0ee5ef2",
+  "manifestSha256": "30d08c3101af5c8b7db9c69ed905dc11798c75afb96b9e1d1a45675e4d65840d",
+  "approvalId": "a105-codex-8edba7079fa14beea1c0e1acbaa0d282-one",
+  "budget": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "backendContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "browsers": 1,
+    "browserContexts": 1,
+    "newOwnedAdmin": 1,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 3,
+    "ownedSaleProduct": 1,
+    "ownedInitialStockBalance": 1,
+    "databaseCredentialPositiveProbes": 1,
+    "databaseWrongPasswordProbes": 1,
+    "migrationSeedUsers": 3,
+    "inventoryAdjustmentRequests": 1,
+    "normalLogouts": 1,
+    "screenshots": 1,
+    "fullRegressionRuns": 0,
+    "automaticReruns": 0,
+    "formalWrites": false
+  },
+  "manualOriginalClauses": [
+    "wrong-void-api-401",
+    "downstream-void-api-409"
+  ],
+  "claimDirectory": "/private/tmp/a224-a105-8edba7079fa14beea1c0e1acbaa0d282-approval",
+  "authenticationOperator": "codex",
+  "normalUiOnly": true,
+  "automaticPasswordLogin": true,
+  "automaticPasswordApiLogin": false,
+  "passwordSubmissionByTool": true,
+  "oneRun": true,
+  "initialProvisioning": true,
+  "formalWrites": false,
+  "authorizationSource": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CONTINUATION-AUTHORIZATION.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "6dfd742c9137b401fd030df3d25c19292f00223f73259aeb7e9c77f759b9bde4",
+    "bytes": 1048
+  },
+  "authorizationBasis": "Direct user authorization for agent-operated normal UI login and three original password forms; automaticPasswordLogin is legacy flag for UI automation only. No auth bypass, API password login or session export."
+}

@@ -1,0 +1,77 @@
+{
+  "reason": "Independent review stale A105 metadata correction only; execution/source/acceptance unchanged",
+  "files": [
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CURRENT-14-STATUS.json",
+        "sha256": "e401ab6438c1e1aaaf9328e2f599c6dc6a7a04b40ac3c9a018c03aaad4041e94",
+        "bytes": 55906
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/0-CURRENT-14-STATUS.json",
+        "sha256": "e401ab6438c1e1aaaf9328e2f599c6dc6a7a04b40ac3c9a018c03aaad4041e94",
+        "bytes": 55906
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r3-20261019-2110/CURRENT-14-STATUS.json",
+        "sha256": "e401ab6438c1e1aaaf9328e2f599c6dc6a7a04b40ac3c9a018c03aaad4041e94",
+        "bytes": 55906
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/1-CURRENT-14-STATUS.json",
+        "sha256": "e401ab6438c1e1aaaf9328e2f599c6dc6a7a04b40ac3c9a018c03aaad4041e94",
+        "bytes": 55906
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "62bc3398b0b531287b6dda552eec32cfec54bf50545924e57c44bac3830a747b",
+        "bytes": 15492
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/2-12-当前批次验收清单.md",
+        "sha256": "62bc3398b0b531287b6dda552eec32cfec54bf50545924e57c44bac3830a747b",
+        "bytes": 15492
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r3-20261019-2110/CURRENT-14-STATUS.json",
+        "sha256": "e401ab6438c1e1aaaf9328e2f599c6dc6a7a04b40ac3c9a018c03aaad4041e94",
+        "bytes": 55906
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/3-CURRENT-14-STATUS.json",
+        "sha256": "e401ab6438c1e1aaaf9328e2f599c6dc6a7a04b40ac3c9a018c03aaad4041e94",
+        "bytes": 55906
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/CHECKPOINT-FILES.json",
+        "sha256": "688f760b8a010b788d4ed8de81547cfb2b185de75dbed7b800c44d5afeee0319",
+        "bytes": 23218
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/4-CHECKPOINT-FILES.json",
+        "sha256": "688f760b8a010b788d4ed8de81547cfb2b185de75dbed7b800c44d5afeee0319",
+        "bytes": 23218
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/ARCHIVE-ORIGINS.json",
+        "sha256": "c4658e35a5b38a1ed05beb236d2f4d785f7cba468c043d0ba7bfe21b20388140",
+        "bytes": 9970
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/5-ARCHIVE-ORIGINS.json",
+        "sha256": "c4658e35a5b38a1ed05beb236d2f4d785f7cba468c043d0ba7bfe21b20388140",
+        "bytes": 9970
+      }
+    }
+  ]
+}

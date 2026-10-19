@@ -1,0 +1,435 @@
+{
+  "contractVersion": 1,
+  "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+  "status": "A105_FAILED",
+  "beganAt": "2026-10-19T14:36:17.982Z",
+  "endedAt": "2026-10-19T14:47:21.520Z",
+  "bodyFailure": null,
+  "cleanupFailure": "A105_CLEANUP_RETAIN",
+  "body": {
+    "batch": "20261019143656",
+    "ok": false,
+    "actualAcceptance": false,
+    "failure": "A105_AGGREGATE_SNAPSHOT_CHAIN",
+    "cleanup": {
+      "clientsClosed": true,
+      "directClosed": true,
+      "runtimeClosed": true,
+      "errors": []
+    },
+    "coverage": {
+      "notExecuted": [],
+      "observations": [
+        {
+          "kind": "BROWSER_STARTED",
+          "headless": false
+        },
+        {
+          "kind": "CONTEXT_STARTED",
+          "contextTrack": "context-1",
+          "contextKind": "API"
+        },
+        {
+          "kind": "AGENT_UI_SUBMISSION",
+          "operator": "codex",
+          "lane": "ADMIN_UI",
+          "method": "normal-ui-password",
+          "submitted": true,
+          "attempt": 1,
+          "authenticationVerified": false
+        },
+        {
+          "kind": "AGENT_UI_LOGIN",
+          "operator": "codex",
+          "authenticationMethod": "normal-ui-password",
+          "receiptId": "codex-login-1",
+          "contextTrack": "context-1",
+          "contextKind": "API",
+          "loginKind": "initial-login",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionIdentity": {
+            "username": "r_a105_8edba7079fa14beea1c0e1acbaa0d282",
+            "roleCode": "ADMIN",
+            "accountSetId": "00000000-0000-0000-0000-000000000001",
+            "accountSetCode": "BLD-TEST"
+          },
+          "actorUserId": "986b825b-3539-4541-bf66-f567e93953f7",
+          "actorUserIdSource": "OWNER_SQL_PIN",
+          "userIdVerifiedBySession": false
+        },
+        {
+          "kind": "AGENT_UI_SUBMISSION",
+          "operator": "codex",
+          "lane": "VOID_401",
+          "method": "normal-ui-password",
+          "submitted": true,
+          "attempt": 1,
+          "authenticationVerified": false
+        },
+        {
+          "kind": "AGENT_ORIGINAL_REQUEST",
+          "operator": "codex",
+          "assertionId": "wrong-void-api-401",
+          "contextTrack": "context-1",
+          "path": "/api/document-lifecycle/salesOrder/XSDD000004/void",
+          "method": "POST",
+          "status": 401,
+          "bodyFinished": true,
+          "executed": true
+        },
+        {
+          "kind": "AGENT_UI_SUBMISSION",
+          "operator": "codex",
+          "lane": "VOID_200",
+          "method": "normal-ui-password",
+          "submitted": true,
+          "attempt": 1,
+          "authenticationVerified": false
+        },
+        {
+          "kind": "AGENT_UI_SUBMISSION",
+          "operator": "codex",
+          "lane": "VOID_409",
+          "method": "normal-ui-password",
+          "submitted": true,
+          "attempt": 1,
+          "authenticationVerified": false
+        },
+        {
+          "kind": "AGENT_ORIGINAL_REQUEST",
+          "operator": "codex",
+          "assertionId": "downstream-void-api-409",
+          "contextTrack": "context-1",
+          "path": "/api/document-lifecycle/salesOrder/XSDD000005/void",
+          "method": "POST",
+          "status": 409,
+          "bodyFinished": true,
+          "executed": true
+        },
+        {
+          "kind": "API_LOGOUT",
+          "operator": "codex",
+          "contextTrack": "context-1",
+          "status": 200,
+          "bodyFinished": true,
+          "sessionStatus": 200,
+          "authenticated": false
+        },
+        {
+          "kind": "CONTEXT_CLOSED",
+          "contextTrack": "context-1",
+          "contextKind": "API"
+        },
+        {
+          "kind": "BROWSER_CLEANUP",
+          "resourcesRemaining": 0,
+          "errors": [],
+          "contextsStarted": 1,
+          "peakContexts": 1,
+          "manualLoginCount": 0,
+          "agentLoginCount": 1,
+          "agentLoginAttempts": 1,
+          "passwordAutomation": 1
+        }
+      ],
+      "operator": {
+        "operator": "codex",
+        "humanLoginCount": 0,
+        "agentLoginAttempts": 1,
+        "sensitiveVoidAttempts": 3,
+        "attemptedLanes": [
+          "ADMIN_UI",
+          "VOID_401",
+          "VOID_200",
+          "VOID_409"
+        ],
+        "agentLoginSubmissions": 1,
+        "sensitiveVoidSubmissions": 3,
+        "lanes": [
+          "ADMIN_UI",
+          "VOID_401",
+          "VOID_200",
+          "VOID_409"
+        ],
+        "failed": false
+      },
+      "originalScriptPass": false,
+      "fullPass": false
+    },
+    "businessRestore": {
+      "ok": false,
+      "code": "A105_CLIENT_OR_REQUEST_CLOSURE_UNPROVEN"
+    }
+  },
+  "cleanup": null,
+  "privateCleanup": null,
+  "evidence": {
+    "started": true,
+    "admitted": true,
+    "closed": false,
+    "requests": {
+      "unknown": false,
+      "active": 0,
+      "completed": 45,
+      "consumed": 44,
+      "queued": 0,
+      "completing": 0,
+      "unresolved": 0,
+      "admissionSealed": true,
+      "sealed": true,
+      "generation": 851,
+      "admissionGeneration": 45
+    },
+    "backend": {
+      "pending": false,
+      "current": null,
+      "unknown": false,
+      "creationAttempted": true,
+      "createReceipt": {
+        "closed": true,
+        "code": 0,
+        "returnedID": "710731c5c26b5d486a248b530f56438d1f0eb9a164b93f2597a9bf3fadb926f9",
+        "requestDigest": "87f822b3288a0a8b4f772aacc9a2db23477440541a32036408e72fabc45be47d"
+      },
+      "verificationFailure": null,
+      "phases": 1
+    },
+    "restoration": {
+      "commitAttempted": false,
+      "commitSucceeded": false,
+      "postVerified": false,
+      "unknown": false
+    },
+    "bodyEntered": true,
+    "pgCredentialProof": {
+      "contractVersion": 1,
+      "state": "A105_DATABASE_CREDENTIALS_VERIFIED",
+      "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+      "containerId": "ed64be40f8f9a192d9ceaffe1e198a13ddf47bcd0a92428e70db05d328cbb981",
+      "networkId": "17d247fe62ef46b3d4af91f689d43a45283a623a701f71e084d1b41d43af9364",
+      "database": "jdy_erp",
+      "user": "jdy",
+      "owner": "jdy",
+      "databaseOid": "16384",
+      "systemIdentifier": "7698387833591791654",
+      "serverVersionNumber": 160014,
+      "positiveCount": 1,
+      "negativeCount": 1,
+      "wrongPasswordRejected": true,
+      "identityStable": true,
+      "negativeSqlstateObserved": false,
+      "rejectionClass": "PASSWORD_AUTHENTICATION_REJECTED",
+      "databaseBindingPoint": "SINGLE_POSITIVE_READONLY_CONNECTION_TWO_READS"
+    },
+    "actorPin": {
+      "id": "986b825b-3539-4541-bf66-f567e93953f7",
+      "roleCode": "ADMIN",
+      "username": "r_a105_8edba7079fa14beea1c0e1acbaa0d282",
+      "generation": 0,
+      "accountSetId": "00000000-0000-0000-0000-000000000001",
+      "createdBySelf": true,
+      "updatedBySelf": true,
+      "accountSetCode": "BLD-TEST"
+    },
+    "publicReceipts": [
+      {
+        "kind": "BROWSER_STARTED",
+        "headless": false
+      },
+      {
+        "kind": "CONTEXT_STARTED",
+        "contextTrack": "context-1",
+        "contextKind": "API"
+      },
+      {
+        "kind": "AGENT_UI_SUBMISSION",
+        "operator": "codex",
+        "lane": "ADMIN_UI",
+        "method": "normal-ui-password",
+        "submitted": true,
+        "attempt": 1,
+        "authenticationVerified": false
+      },
+      {
+        "kind": "AGENT_UI_LOGIN",
+        "operator": "codex",
+        "authenticationMethod": "normal-ui-password",
+        "receiptId": "codex-login-1",
+        "contextTrack": "context-1",
+        "contextKind": "API",
+        "loginKind": "initial-login",
+        "status": 200,
+        "bodyFinished": true,
+        "sessionIdentity": {
+          "username": "r_a105_8edba7079fa14beea1c0e1acbaa0d282",
+          "roleCode": "ADMIN",
+          "accountSetId": "00000000-0000-0000-0000-000000000001",
+          "accountSetCode": "BLD-TEST"
+        },
+        "actorUserId": "986b825b-3539-4541-bf66-f567e93953f7",
+        "actorUserIdSource": "OWNER_SQL_PIN",
+        "userIdVerifiedBySession": false
+      },
+      {
+        "kind": "AGENT_UI_SUBMISSION",
+        "operator": "codex",
+        "lane": "VOID_401",
+        "method": "normal-ui-password",
+        "submitted": true,
+        "attempt": 1,
+        "authenticationVerified": false
+      },
+      {
+        "kind": "AGENT_ORIGINAL_REQUEST",
+        "operator": "codex",
+        "assertionId": "wrong-void-api-401",
+        "contextTrack": "context-1",
+        "path": "/api/document-lifecycle/salesOrder/XSDD000004/void",
+        "method": "POST",
+        "status": 401,
+        "bodyFinished": true,
+        "executed": true
+      },
+      {
+        "kind": "AGENT_UI_SUBMISSION",
+        "operator": "codex",
+        "lane": "VOID_200",
+        "method": "normal-ui-password",
+        "submitted": true,
+        "attempt": 1,
+        "authenticationVerified": false
+      },
+      {
+        "kind": "AGENT_UI_SUBMISSION",
+        "operator": "codex",
+        "lane": "VOID_409",
+        "method": "normal-ui-password",
+        "submitted": true,
+        "attempt": 1,
+        "authenticationVerified": false
+      },
+      {
+        "kind": "AGENT_ORIGINAL_REQUEST",
+        "operator": "codex",
+        "assertionId": "downstream-void-api-409",
+        "contextTrack": "context-1",
+        "path": "/api/document-lifecycle/salesOrder/XSDD000005/void",
+        "method": "POST",
+        "status": 409,
+        "bodyFinished": true,
+        "executed": true
+      },
+      {
+        "kind": "API_LOGOUT",
+        "operator": "codex",
+        "contextTrack": "context-1",
+        "status": 200,
+        "bodyFinished": true,
+        "sessionStatus": 200,
+        "authenticated": false
+      },
+      {
+        "kind": "CONTEXT_CLOSED",
+        "contextTrack": "context-1",
+        "contextKind": "API"
+      },
+      {
+        "kind": "BROWSER_CLEANUP",
+        "resourcesRemaining": 0,
+        "errors": [],
+        "contextsStarted": 1,
+        "peakContexts": 1,
+        "manualLoginCount": 0,
+        "agentLoginCount": 1,
+        "agentLoginAttempts": 1,
+        "passwordAutomation": 1
+      }
+    ],
+    "precloseProof": null,
+    "cleanupReport": {
+      "closed": false,
+      "retainData": true,
+      "code": "A105_CLEANUP_RETAIN",
+      "completed": [
+        "clients",
+        "backend",
+        "frontend"
+      ],
+      "failures": [
+        "gate"
+      ],
+      "formalWrites": 0
+    },
+    "fixture": {
+      "entered": true,
+      "attempted": true,
+      "verified": true,
+      "unknown": false,
+      "receipt": {
+        "kind": "NON_BUSINESS_TEST_FIXTURE",
+        "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+        "terminal": "COMMIT",
+        "verified": true,
+        "productId": "2613f4d7-1115-449c-8395-309744d99b57",
+        "productCode": "A105-SALE-8EDBA7079FA14BEEA1C0E1ACBAA0D282",
+        "balanceId": "633b56aa-7507-4d85-807d-764b40b2d10d",
+        "warehouseId": "e2c4fb40-7772-4a53-b9c6-0e02c9090915",
+        "customerId": "fe3f0692-3fd1-46f1-89f2-ad263a4b747f",
+        "accountSetId": "00000000-0000-0000-0000-000000000001",
+        "actorId": "986b825b-3539-4541-bf66-f567e93953f7",
+        "stockPostings": 0,
+        "quantities": {
+          "onHand": 0,
+          "reserved": 0,
+          "available": 0
+        },
+        "productRowSha256": "4aa6b15ec0ca09345303df923ce6a7e895b1eabac125701eac2f52fc92da44be",
+        "balanceRowSha256": "9c7a3e4818ad623d6ac1925bf1917474b91fb74e2eeab7cf7ac44f0d61334197",
+        "metadataSha256": "702d5a5f7f98604401c178fb132c5eaa13370d1ee87366b6178fb8af94b3b8e4",
+        "closure": "PRESERVE_IN_105_TABLE_BASELINE_UNTIL_VERIFIED_SUBSTRATE_REMOVAL"
+      }
+    },
+    "operator": {
+      "operator": "codex",
+      "humanLoginCount": 0,
+      "agentLoginAttempts": 1,
+      "sensitiveVoidAttempts": 3,
+      "attemptedLanes": [
+        "ADMIN_UI",
+        "VOID_401",
+        "VOID_200",
+        "VOID_409"
+      ],
+      "agentLoginSubmissions": 1,
+      "sensitiveVoidSubmissions": 3,
+      "lanes": [
+        "ADMIN_UI",
+        "VOID_401",
+        "VOID_200",
+        "VOID_409"
+      ],
+      "failed": false
+    },
+    "native": {
+      "unknown": false,
+      "pending": 0,
+      "cleanupComplete": false,
+      "cleanupReceipt": null
+    },
+    "originalResult": {
+      "ok": false,
+      "businessRestore": {
+        "ok": false,
+        "code": "A105_CLIENT_OR_REQUEST_CLOSURE_UNPROVEN"
+      }
+    },
+    "actualAcceptance": false,
+    "formalWrites": 0
+  },
+  "retainData": true,
+  "outerClosedExitRequired": true,
+  "actualAcceptance": false,
+  "wholeOrdinalAccepted": false,
+  "formalWrites": 0
+}

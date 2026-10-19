@@ -1,0 +1,93 @@
+{
+  "task": "A224_REAL_A105_R3",
+  "ordinal": 93,
+  "startedAt": "2026-10-19T14:30:53.645137+00:00",
+  "baseCommit": "29fec69d423bb2d438bb032436ea4c42922eaace",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timePolicy": "unbounded wall;1900-second original process watchdog",
+  "goalTokenBudget": "unbounded",
+  "commitStopThreshold": "unbounded",
+  "plannedStageCommits": 1,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded;exclusive source owners;root sole docs/config/approval/archive/Git writer",
+  "allowedFullRegressionRuns": 0,
+  "initialActualRunsPlanned": 1,
+  "automaticRetries": 0,
+  "realRunScope": "Original A105 lifecycle13 assertions; original one UI login/three sensitive VOID confirmations/one normal logout; full105-table raw-before/CAS business restoration with exactlyoneCOMMIT, number delta unchanged, screenshot and precise native/credential cleanup. Current failure diagnosis is UTF8 chunk decoder only; no removed fields or softened clauses.",
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 1,
+    "normalSensitiveVoidSubmissions": 3,
+    "normalLogouts": 1,
+    "apiPasswordLogin": false,
+    "humanReadinessClaim": false,
+    "sessionTokenExport": false,
+    "legacyAutomaticPasswordLoginFlagMeaning": "normal UI automation only"
+  },
+  "resources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "backendContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "browsers": 1,
+    "browserContexts": 1,
+    "newOwnedAdmin": 1,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 3,
+    "ownedSaleProduct": 1,
+    "ownedInitialStockBalance": 1,
+    "databaseCredentialPositiveProbes": 1,
+    "databaseWrongPasswordProbes": 1,
+    "migrationSeedUsers": 3,
+    "inventoryAdjustmentRequests": 1,
+    "normalLogouts": 1,
+    "screenshots": 1,
+    "fullRegressionRuns": 0,
+    "automaticReruns": 0,
+    "formalWrites": false
+  },
+  "buildPolicy": "Reuse accepted JAR/P03 original375/frontend833runtime incl505browser. Alreadybuilt publicplan/mfst reused unchanged, no build or planrerun.",
+  "failurePolicy": "Preserve each failed version/log/scene. Minimum failed case first;two no-progress attempts toindependentdiagnosis. Unknown neverPASS.",
+  "stagePackaging": "Once per actual stage localcommit/bundle/baretree; no package per smallfix. Originalbusinessbackup/recovery mandatory.",
+  "sharedResourcePolicy": "AllDB/permission/browser actual serial; baseline31C31V16N/oldowners+original6343 kept. File-onlysource/diagnosticprojection mayparallel.",
+  "ownerPublicationPreflight": "Complete1255 array/1255unique,23schemaowner conservative483363UTF8=UTF16; original1048576 guard unchanged.",
+  "processClosure": "Original dedicatedouterdirectchild plus separate pinned exactNodePID=PGID observation and postflight emptygroup/two-privateFDclosure. No change to approvedlauncher/plan.",
+  "explicitlyNotDoing": [
+    "fullregression",
+    "push",
+    "merge",
+    "deployment",
+    "businessscopeexpansion",
+    "A1369+7blindrerun",
+    "A14220blindrerun",
+    "A22028blindrerun",
+    "A153before13predecessors",
+    "A225beforeA224"
+  ],
+  "sourceDelivery": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh/DELIVERY.json",
+    "sha256": "cd175df4d4172c0bd7f356d5704097c35fc974073177c0d5ab30272b9b753d63",
+    "bytes": 40584
+  },
+  "sourceIndependentReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/evidence/A105-FRESH-INDEPENDENT-REVIEW.json",
+    "sha256": "5952b0c51c81289be464e1a7c5f406907184d2ae6a5fc0f497e234c32d4057ce",
+    "bytes": 17508
+  },
+  "ownerPreparation": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/OWNER-PAYLOAD-PREPARATION.json",
+    "sha256": "7c533960bcdab0d3fc57d49cf63500b871cb4b2aa1e230629f188f80896c0ce4",
+    "bytes": 555405
+  },
+  "priorStage": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-r3-20261019-2206/DELIVERY-RECEIPT.json",
+    "sha256": "685fb5cc39bd577d708fefa5aaf6a7b99f16f2f0bf07e935f79cb4b85cdece2c",
+    "bytes": 2378
+  },
+  "a224AcceptedItemsAtActivation": 8,
+  "a224PendingItemsAtActivation": 6,
+  "priorBusinessInvocations": 33
+}

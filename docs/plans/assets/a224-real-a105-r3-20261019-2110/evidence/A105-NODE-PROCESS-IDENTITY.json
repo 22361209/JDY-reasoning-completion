@@ -1,0 +1,18 @@
+{
+  "task": "A105",
+  "runId": "8edba7079fa14beea1c0e1acbaa0d282",
+  "status": "EXACT_NODE_SESSION_OBSERVED",
+  "pid": 68141,
+  "pgid": 68141,
+  "publicCommand": "/opt/homebrew/Cellar/node/26.5.1/bin/node --experimental-vm-modules /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh/entry.mjs",
+  "identity": "68141 68141 Mon Oct 19 22:36:17 2026     /opt/homebrew/Cellar/node/26.5.1/bin/node --experimental-vm-modules /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh/entry.mjs",
+  "observedNs": 1792420586231447000,
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r3-process-observer.py",
+    "sha256": "046d84eb822fa167d224e8158e03d1d70df8685971ce741a9ebcfca47b33d6dd",
+    "bytes": 1750
+  },
+  "processEnvironmentRead": false,
+  "nativeMutations": 0,
+  "privateContentsRead": false
+}
