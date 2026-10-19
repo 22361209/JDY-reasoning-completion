@@ -1,0 +1,30 @@
+{
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "retainedRunId": "1faf049c385b40108a643647e7a562a1",
+  "tier": 1,
+  "childStarted": true,
+  "childClosed": true,
+  "childExitCode": 0,
+  "watchdogTimedOut": false,
+  "projectionDeadlineSeconds": 30,
+  "timeoutAction": "KILL_NO_READ_GRACE",
+  "processCloseGraceSeconds": 10,
+  "waitError": false,
+  "outerCancelled": false,
+  "receivedSignals": [],
+  "elapsedSeconds": 0.5098356250673532,
+  "sourceFreezeSha256": "f96c527e9ff7b2b0dfaead3537fa1eba67597433e02d92af0dfffdb2d080aa0e",
+  "projectionState": "VALIDATED_FINITE_SCHEMA",
+  "projectionStatus": "PROJECTED_METADATA_ONLY",
+  "publicProjectionPersisted": true,
+  "projection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/UNKNOWN-PROJECTION.json",
+    "sha256": "5e08b9f0dbb2e0a025287bc49c6cb90a6cb8fde9ac912a17968994be7f088a9c"
+  },
+  "protectionAfterVerified": true,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "rootCauseProven": false,
+  "cleanupPerformed": false,
+  "privateRawStreamsForwarded": false
+}

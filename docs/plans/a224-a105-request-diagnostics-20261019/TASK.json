@@ -1,0 +1,56 @@
+{
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "ordinal": 93,
+  "startedAt": "2026-10-19T02:29:20.096336+00:00",
+  "baseCommit": "534aac68367938f2581c9fddbcef7669106cf931",
+  "timeStrategy": "unbounded_wall_clock",
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxConcurrentChildren": 3,
+  "cumulativeChildren": "unbounded",
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 0,
+  "plannedTier1Projections": 1,
+  "automaticReruns": 0,
+  "tier2MetadataReadAuthorized": false,
+  "retainedRunId": "1faf049c385b40108a643647e7a562a1",
+  "retainedPrivateDirectory": "/private/tmp/a224-a105-1faf049c385b40108a643647e7a562a1/private",
+  "goalCumulativeLastObserved": 7970654,
+  "goalObservationCurrent": false,
+  "allowedWrites": [
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-request-diagnostics-20261019",
+    "root-owned current docs/report/archive only"
+  ],
+  "scope": [
+    "Implement and independently review one bounded tier1 projection of exact request-unknown records only; fixed enum and receipt ID only.",
+    "New meaningful synthetic contracts reproduce request observer overlap and closure ordering using frozen production adapter; no browser/services/passwords.",
+    "If current evidence supports a concrete minimal correction, implement only an isolated candidate and targeted contracts, preserving every existing unknown and failed source.",
+    "Save diagnostic outcome and explicit next-state requirements before any new real attempt."
+  ],
+  "nonGoals": [
+    "No raw snapshots, credentials, config, logs, request/response bodies, private stdout/stderr or first-error text in model/public output.",
+    "No started/completed private record reads, no tier2 escalation without separate reviewed scope.",
+    "No real login, business request, database/Redis content read, resource creation/deletion or cleanup.",
+    "No edits to old frozen packages or original workspace, no full/push/merge/deploy or A153/A225 activation."
+  ],
+  "limits": {
+    "tier1MaxWallMs": 30000,
+    "maxUnknownFiles": 16,
+    "maxUnknownFilesOpened": 4,
+    "maxUnknownBytesEach": 4096,
+    "maxOutputBytes": 8192,
+    "directoryEntriesBound": 512
+  },
+  "priorFailure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/A105-ROOT-FAILURE.json",
+    "sha256": "a72339d0670a2d81d3c391310d5ae2b7da1686e0ea57e1dc0334de5c4a8e7dd3"
+  },
+  "priorReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a105-failure-projection-readiness.json",
+    "sha256": "8944cd6bdad42d6c8d009b19d9797ca607fa6163b40089f1a394e220752a3d98"
+  },
+  "readinessNarrowing": "This new package admits only unknown records. The older readiness tier2 schemas remain planning material, not approval."
+}

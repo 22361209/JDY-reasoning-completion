@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "createdAt": "2026-10-19T02:51:14.820831+00:00",
+  "owner": "a105_operator",
+  "status": "DESIGN_ONLY_PENDING_ROOT_DECISION",
+  "implementationApprovedByThisDocument": false,
+  "actualRootCauseConfirmed": false,
+  "tier1ProjectionUsed": false,
+  "stoppedWriting": true,
+  "premise": "The four synthetic contracts establish an observer-completion overlap mechanism and a fail-closed jobs-snapshot race. They do not identify the first failure in retained run1faf049c385b40108a643647e7a562a1. This document proposes an isolated candidate only; no old source, candidate production file or new test is changed or executed.",
+  "proposedScope": {
+    "location": "A new isolated candidate copy of a105-owner.mjs inside this diagnostic package, only if root later authorizes implementation.",
+    "preserve": [
+      "Frozen a224-real-a105 package and all retained actual evidence remain unchanged.",
+      "Original lifecycle leaf, 105-table roster, SQL generator, exact row/metadata comparisons, authentication allowlists, password-body exclusion and original restore helper remain unchanged.",
+      "No HTTP replay, retry, synthetic response, request-body substitution or successful unknown reset.",
+      "Existing exact read-only session/canonical-observer exceptions are not expanded."
+    ],
+    "concurrencyClaim": "At most one tracked business HTTP request owns the full before/HTTP/after/persistence/onCompleted window. Existing explicitly exempt browser GET/HEAD/OPTIONS and internal session reads keep their current read-only contract; this is not a claim that every browser GET on the network is serialized."
+  },
+  "invariants": [
+    "Admission is not dispatch. Every tracked API call and browser mutation receives one FIFO ticket before it can snapshot or send; queued tickets do not increment active. active remains0 or1 for the current owner.",
+    "An owner holds its lease until response.finished/body completion, canonical105 after-snapshot, durable completion receipt and onCompleted all succeed. The next ticket cannot observe before or dispatch earlier.",
+    "The same original Request identity is registered at queue admission and retained through terminal finalization; no gap between response and completion jobs may discard requestfailed ownership.",
+    "Only a successfully terminal ticket is visible as a completed usable receipt. A partially persisted or callback-failed ticket is unknown, never promoted by a later event.",
+    "unknown and shared retain are monotonic. Any dispatched uncertain outcome, queued tracked-request failure or cancellation latches failure, stops future dispatch, preserves pending/uncertain evidence and cannot be cleared by draining.",
+    "Each ticket has exactly one terminalization and one lease release. Duplicate or contradictory terminal signals are audited finitely and retain; they never decrement active twice or let a next request run after failure.",
+    "All queue admission/dispatch decisions repeat admission, origin, exact allowlist, same-run identity and shared-control checks. The final control check occurs after awaited before-snapshot/intent persistence and immediately before the original route.continue or API operation.",
+    "No queue wait runs a mutating SQL or a password-bearing request. Sensitive bodies remain opaque; login/VOID continue to be sent only by the original browser UI.",
+    "A draining queue is not a successful restore proof. Original client closure, native fence,105-table CAS, one COMMIT and postimage proof remain mandatory."
+  ],
+  "queueAndTicketDesign": {
+    "queue": "One adapter-owned FIFO of pending descriptors plus one current lease. Use a separately stored per-ticket result promise and a scheduler that always advances bookkeeping even when a result rejects; advancing bookkeeping never clears the failure latch or authorizes the next dispatch.",
+    "ticketIdentity": "Monotonic local ticket ID plus existing run/receipt mapping and original browser Request object. Public evidence may project finite phase/count/status only, not Request objects, URLs with secret data, bodies or raw errors.",
+    "states": [
+      "QUEUED",
+      "BEFORE_SNAPSHOT",
+      "INTENT_DURABLE",
+      "DISPATCHED",
+      "BODY_FINISHED",
+      "AFTER_SNAPSHOT",
+      "COMPLETION_DURABLE",
+      "ON_COMPLETED",
+      "COMPLETE"
+    ],
+    "failureStates": [
+      "FAILED_BEFORE_DISPATCH",
+      "UNKNOWN_AFTER_DISPATCH",
+      "CANCELLED_RETAINED"
+    ],
+    "browserDispatch": "Queue the original route; when granted, create and durably persist its before-snapshot, bind receipt and Request, then call that original route.continue exactly once. Keep the lease while the matching response/requestfailed events settle the ticket. The route handler must not hold an unrelated scheduler lock that prevents response handlers from completing it.",
+    "apiDispatch": "Use the same queue. Invoke the already-authorized original API operation exactly once only after before/intent durability and final control check. Body parsing, after-snapshot, persistence and onCompleted finish before resolving the API result and releasing the lease.",
+    "publishOrder": "Build the completed entry privately, persist it, run onCompleted, then expose the entry to the consumable receipt list. If persistence or onCompleted fails, retain the failed entry and publish no usable success. Existing onCompleted allowance registration uses the current ticket; it must not recursively await a new tracked HTTP operation on the same queue.",
+    "pendingMetrics": "Expose active0/1, queued count, completing count, unresolved transport count, unknown and admission/terminal generation. Native active===1 canonical-observer exception still refers only to the owner, never to queued requests.",
+    "timeouts": "Use the existing operational deadline/cancellation capability and a bounded wait policy fixed before implementation. Timeout marks retained uncertainty and suppresses dispatch; it is not permission to replay or abandon a request as successful."
+  },
+  "ownerBoundaryAndEvidence": {
+    "additionalIssue": "The unchanged restore helper calls owner.observeCanonical before invoking owner.validateRequestDelta, whose callback then calls requestEvidence. Merely serializing HTTP can still allow that external after-snapshot to overtake queued work, or let evidence selection include receipts newer than the snapshot.",
+    "minimumBoundaryPlumbing": "Keep a raw BoundOwner for internal snapshots inside the current request lease. Expose an owner facade whose external observeCanonical runs as a read-only queue barrier; it waits for preceding tickets and takes the original full105 canonical observation without allowing a tracked HTTP owner concurrently. Do not queue an internal owner snapshot behind its own lease.",
+    "stableReadBarrier": "Drain dynamically, acquire a FIFO observation barrier, record admission generation, run the original canonical read, then synchronously check queue/transport jobs and admission generation before releasing. If a legitimate new ticket arrived during the read, release the barrier, let it complete and repeat only the successful read-only observation until stable or the existing deadline fails. This repeats no HTTP and never retries an unknown outcome.",
+    "snapshotCut": "Record a private WeakMap sidecar from the returned snapshot object to its exact consumable receipt end and admission generation. Do not add/alter row data, metadata, hashes or public snapshot fields.",
+    "callbackBinding": "In the candidate copy only, extend the internal BoundOwner requestEvidence callback invocation to receive the already available after snapshot as a third argument. The adapter resolves its private sidecar cut, selects only the contiguous receipts ending at that cut and keeps original intent matching plus aggregate before/after-chain checks. Original restore-helper API and source remain unchanged.",
+    "lateArrivals": "Tickets admitted after a stable snapshot cut remain pending for their rightful later boundary; never relabel, coalesce or silently consume them into an earlier snapshot. If the original boundary protocol cannot assign a late request consistently, reject and retain rather than weaken the chain. This design does not promise acceptance for unscoped timer-generated mutations.",
+    "dynamicDrain": "Replace one-shot Promise.all([...jobs]) with a generation-aware wait loop over queued, current, completing and unresolved entries. After each await and identity/control check, re-read all sets and generation. Final zero-state check and receipt/cursor selection occur synchronously in one turn; any changed generation restarts the wait, while any failure returns a finite retained error.",
+    "futureEventsLimit": "No asynchronous drain can prove that no future browser event will ever occur. A stable snapshot cut and an explicit closed-admission phase distinguish future tickets from the current boundary; final restoration additionally requires closed producers/contexts and drained native fence.",
+    "singleConsumer": "Evidence/cursor consumption is serialized separately from request dispatch, with exactly one boundary consumer. Concurrent consumers reject rather than duplicate or steal receipts."
+  },
+  "failureAndClosureCases": [
+    {
+      "case": "requestfailed while queued",
+      "requiredBehavior": "Because the original Request was registered at admission, tombstone the queued ticket, abort its route at most once, record FAILED_BEFORE_DISPATCH with dispatchAttempts0 and latch retained failure. It never gets a before-snapshot or HTTP dispatch later. Do not decrement the current owner. Future tickets are rejected/aborted without dispatch; existing unknown remains set."
+    },
+    {
+      "case": "queued cancellation or retain before grant",
+      "requiredBehavior": "Check control while waiting and again at grant/after every awaited predispatch step. Settle every queued promise with a finite retained failure and one abort where applicable. No queued request is sent and no unresolved descriptor is silently removed to make drain appear empty."
+    },
+    {
+      "case": "route.continue throws",
+      "requiredBehavior": "Treat transport outcome as uncertain; a throw can occur after dispatch started. Never call continue again. Single terminalizer latches unknown, records at most one abort attempt and releases the lease once only for bookkeeping. No next dispatch is possible. If transport closure is not proven, unresolved transport remains visible until failed/closed observation or bounded timeout; it cannot satisfy restore drain."
+    },
+    {
+      "case": "response.finished rejects or returns failure",
+      "requiredBehavior": "Latch unknown, do not capture/accept a successful after-image or publish a completed receipt, suppress following dispatch, and finalize once. Preserve actual body-terminal failure separately from any later cleanup error."
+    },
+    {
+      "case": "requestfailed races response completion",
+      "requiredBehavior": "Keep Request registration until final terminalization. Both handlers target the same ticket and one release flag. Failure wins over a not-yet-published completion; late contradictory events after published completion mark a retained anomaly, never a second decrement or fabricated successful request."
+    },
+    {
+      "case": "after-snapshot, fsync or onCompleted fails",
+      "requiredBehavior": "Record failure stage finitely, retain and stop dispatch. The HTTP may have completed but its ownership proof is incomplete. No reusable completed receipt, restoration commit or resource deletion is authorized."
+    },
+    {
+      "case": "normal logout and close",
+      "requiredBehavior": "Drain all admitted business tickets before granting the one ordinary logout ticket, then seal admission against new business mutations. Logout still requires200 complete body plus anonymous session. An unexpected mutation arriving during/after the logout seal is rejected with retained evidence, not ignored. After logout proof, close the context/browser independently; a close failure cannot be erased by queue bookkeeping."
+    },
+    {
+      "case": "failed body or unknown before logout",
+      "requiredBehavior": "Do not bypass sticky unknown/control to force a new password/API/logout request. Report normal logout as unproven when it cannot be sent safely. Physical context/browser, backend and proxy close attempts remain independent; substrate/private evidence remains retained."
+    },
+    {
+      "case": "context closes with queued/inflight work",
+      "requiredBehavior": "Reject queued tickets with no dispatch, terminalize current unresolved work as unknown, and release each lease at most once. Context closure is a transport-lifetime observation, not proof that a backend mutation was rolled back. Restoration still refuses unknown."
+    },
+    {
+      "case": "final native fence and restore",
+      "requiredBehavior": "Seal new admissions, wait dynamic queue/response completion and proven client closure, verify no unknown/unresolved ticket, then run the original native CLOSE_AND_DRAIN and exact105-table restoration once. No force-drain flag may zero counts or override a failed fence."
+    }
+  ],
+  "minimumCandidateContracts": [
+    {
+      "id": "SERIAL_MIXED_WINDOWS",
+      "purpose": "Concurrent original lock release/acquire and API request become FIFO; maximum tracked HTTP owner is1; each next before-snapshot occurs after previous body/after/fsync/onCompleted. All dispatchAttempts are1, exact105 snapshots form the original chain, no unknown appears for this legal schedule."
+    },
+    {
+      "id": "STABLE_BOUNDARY_AND_LATE_JOB",
+      "purpose": "Register response/completion work after a drain snapshot and admit a request during a read barrier; drain waits/rechecks, snapshot cut matches exact receipts, and no newer receipt is attached to an older after-image. Also show an unowned late mutation remains a rejection, not relabeling."
+    },
+    {
+      "id": "QUEUED_FAILURE_AND_CANCEL",
+      "purpose": "Parameterize queued requestfailed, signal before grant and retain after awaited intent durability: canceled ticket dispatches0, pending promises settle, active owner is not double-released, failure stays sticky and next dispatch never occurs."
+    },
+    {
+      "id": "CONTINUE_UNCERTAINTY_SINGLE_RELEASE",
+      "purpose": "route.continue throws before/after a simulated response event; continuation is attempted once, lease release once, no next HTTP, and unresolved transport prevents successful drain even if the context later closes."
+    },
+    {
+      "id": "BODY_OR_COMPLETION_FAILURE",
+      "purpose": "Parameterize response.finished failure, requestfailed/finished race, after-snapshot failure, completion-fsync failure and onCompleted failure: each keeps unknown, produces no usable success, performs no HTTP retry and preserves full ownership checks."
+    },
+    {
+      "id": "LOGOUT_CLOSE_RESTORE_BOUNDARY",
+      "purpose": "Success variant drains business then one normal logout with anonymous proof and closed producers before fence; failure/cancel variants leave logout unproven, still attempt independent physical closes and block105-table COMMIT/deletion. Verify existing API/session allowlist and sensitive-body guards unchanged."
+    }
+  ],
+  "implementationDecisionGates": [
+    "Wait for the separately authorized finite real tier1 projection and root decision. Projection may narrow a candidate stage; it does not by itself establish the first actual body failure.",
+    "Review queue invariants, external observation-barrier/cut plumbing and close admission policy before generating candidate code. Do not accept a mutex-only fix that leaves external snapshots/evidence attribution unbound.",
+    "Run only the newly approved candidate targeted contracts; preserve the four frozen-source reproduction results unchanged. Do not rerun a real business attempt or clean retained resources in this diagnostic package.",
+    "If strict original row-chain validation rejects an otherwise claimed concurrent scenario, investigate its ownership rather than removing assertions, expanding allowlists or clearing unknown."
+  ],
+  "evidencePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453",
+      "bytes": 33715
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-reproduction-receipt.json",
+      "sha256": "bbda443a837173567de3daaedbe4f1435bbc4ce66ed3c02f5ed6378218ef5933",
+      "bytes": 6522
+    }
+  ],
+  "activity": {
+    "filesWritten": 1,
+    "writtenFile": "observer-serialization-design.json",
+    "productionSourceWrites": 0,
+    "candidateCodeGenerated": 0,
+    "testsRun": 0,
+    "runtimeOperations": 0,
+    "privateContentReads": 0,
+    "tier1ProjectionsRun": 0,
+    "businessRuns": 0
+  }
+}

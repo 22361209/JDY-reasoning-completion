@@ -1,0 +1,806 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "kind": "INDEPENDENT_DOCUMENT_ARCHIVE_STATUS_REVIEW",
+  "reviewer": "a105_native",
+  "completedAt": "2026-10-19T03:29:42.088355+00:00",
+  "accepted": true,
+  "reviewCompleted": true,
+  "openP1P2": 0,
+  "findings": [],
+  "acceptedMeaning": "The diagnostic checkpoint documents, public archive and status accounting are consistent and may be saved. Acceptance does not mean A105 business PASS, actual candidate validation, retained-resource cleanup approval or permission to rerun.",
+  "rootReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/A105-DIAGNOSTIC-ROOT.json",
+    "sha256": "6f3220461713eac85793829230c84397341fa5fc1942f598416a3ff0f48ba8fe",
+    "bytes": 5966
+  },
+  "currentStatus": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/CURRENT-14-STATUS.json",
+    "sha256": "a5fcb23a883e773e44bd76528569ef1fd953fa0732deca25a9827baccfd38d3e",
+    "bytes": 30393
+  },
+  "documentPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "e13c53b77cca36c145141f2e113944a804dd629f3bdc9bc34b34cf82f0681ccc",
+      "bytes": 142110
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "ad625d9d5f63a78cf2f639ffd23b4d1d7ebeff9fb5bb6a9799c57629c59c34ce",
+      "bytes": 3345
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/验收报告-A224-A105请求观察器诊断与候选修复-20261019.md",
+      "sha256": "b87894bca3d106b84debdf58894aaa51bc147cdd207c5254c7e6e1e0b7b557ec",
+      "bytes": 3501
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/README.md",
+      "sha256": "e4fe8669dbcc3e8bf533600083d70f3388f1ded66f8588a640550794a198f13f",
+      "bytes": 40096
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-request-diagnostics-20261019/TASK.json",
+      "sha256": "4902be4418bbe2555a0880254dc2a7d1899c705670ae4541e7254a671fb73fe8",
+      "bytes": 3045
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-request-diagnostics-20261019/TASK.md",
+      "sha256": "d1a72600f6b194a88922c52a54d9f24e5f05a2c7e44f13a7d037fe2931b2dc18",
+      "bytes": 1127
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-request-diagnostics-20261019/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "c3320f0fe934fabe3e8e7f1968240a57ecc872090cccf67f7247b7412fa216b0",
+      "bytes": 941
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-request-diagnostics-20261019/RESULT.md",
+      "sha256": "975c24b691fc636b0e09bca476bada93014ba247285c86d9dffa3692f81762f9",
+      "bytes": 3242
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-request-diagnostics-20261019/A105-DIAGNOSTIC-ROOT.json",
+      "sha256": "6f3220461713eac85793829230c84397341fa5fc1942f598416a3ff0f48ba8fe",
+      "bytes": 5966
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-request-diagnostics-20261019/CURRENT-14-STATUS.json",
+      "sha256": "a5fcb23a883e773e44bd76528569ef1fd953fa0732deca25a9827baccfd38d3e",
+      "bytes": 30393
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PACKAGE-PROTECTION.json",
+      "sha256": "ca1be3eb7f584e51a28e62a215783fe7e835fa43a975b7bdc15cf2cb96ea2215",
+      "bytes": 329
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-SAFETY-REVIEW.json",
+      "sha256": "e4c0a1e6e2fae9348f424d43469fffabd9cf0c9613da07b15a592aaaae6521a3",
+      "bytes": 22082
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/UNKNOWN-PROJECTION.json",
+      "sha256": "5e08b9f0dbb2e0a025287bc49c6cb90a6cb8fde9ac912a17968994be7f088a9c",
+      "bytes": 906
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-EXECUTION.json",
+      "sha256": "b121f5870471cc44dea26a52c770f348235032a97a8cb611cd65a6672f7482a0",
+      "bytes": 1095
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-OUTER-EXIT.json",
+      "sha256": "9050ea06a32827e065afd1805911c0ea0de4cd69fcd36153a29d835b0daf12aa",
+      "bytes": 467
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-ACTUAL-REVIEW.json",
+      "sha256": "dabc765a12e1c30ff6c4badf85c4e46c10444b9ce8181e52bd0ba5ba39346f06",
+      "bytes": 8267
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/CANDIDATE-REVIEW.json",
+      "sha256": "856bfcefbec3bd7697bde2b8891f3dd74edbf8672c7445f438190198f348a908",
+      "bytes": 22869
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-receipt.json",
+      "sha256": "587fe9217310961633b67a1e8214215a7ba921ea10f1ef9a10ce9c883b4044e3",
+      "bytes": 18892
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.json",
+      "sha256": "d1bbf49fa49dc6dc529c4d3d96684c72d09ebd15d23701438468fa5b1c020eec",
+      "bytes": 7162
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.json",
+      "sha256": "a1f228edbeed37e167ae702d0ff4c5510a85990e94a354307cd56f8f72602efc",
+      "bytes": 5652
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/ROOT-SOURCE-INVARIANTS.json",
+      "sha256": "6e3a8f4858947e4c0a3fc758c0c28e7de630ee28e73129d5804704b6e0214591",
+      "bytes": 1540
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/NEXT-A105-STATE-REQUIREMENTS.json",
+      "sha256": "1a8f3b79e85e5571c9332e626fbdd51ac52d3bcd441050461238b0616c565ffa",
+      "bytes": 3458
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/REVIEW-HANDOFF-CORRECTION.json",
+      "sha256": "f57a5fd9f9074685de66e91457722783eb9ec9c0847ddfec7d0bc91cad2e558d",
+      "bytes": 1072
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/READINESS-HANDOFF-CORRECTION.json",
+      "sha256": "e4c53437c3fc95cbea22a463831b54eb10c253e6dac63a33489a1a5f54380b08",
+      "bytes": 1023
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/docs-governance-first.json",
+      "sha256": "df64d9c1bfd54a48bd8595b654b3f020a52e683d1f49500c7f26c1267073d8ea",
+      "bytes": 190
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/docs-governance-first.stdout",
+      "sha256": "af4e41a73caf10d7f85835f3ddf710330c99fccdffdbd10523dc909423233c19",
+      "bytes": 182
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/docs-governance-first.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/git-diff-check-first.json",
+      "sha256": "238b20fd439e45bf0feb63c9335cbaf00456fae033dfd700a789cc1451afd52c",
+      "bytes": 93
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/git-diff-check-first.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/git-diff-check-first.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "sourceFreezePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/SOURCE-FREEZE.json",
+      "sha256": "f96c527e9ff7b2b0dfaead3537fa1eba67597433e02d92af0dfffdb2d080aa0e",
+      "bytes": 2033
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/CANDIDATE-SOURCE-FREEZE.json",
+      "sha256": "5de353d5069d55719c693c06c224666ef49089778630c60ea0bfe37fcfb5f32a",
+      "bytes": 1372
+    }
+  ],
+  "sourceFilesVerified": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/project-unknown.py",
+      "sha256": "7b796e864828ab0b04f8ee067ff1e005c8c6851154c647e1b345b1847bf1587f",
+      "bytes": 17084
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/projection-launch.py",
+      "sha256": "d45a45dc377c7ae303b9e034b44b8c42cb6204f813699aa280191873e99c7f0b",
+      "bytes": 10569
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/protection.py",
+      "sha256": "c1480577810316642538e428debcba8a2742dfd1d635cc4dcf1f405e82a5a947",
+      "bytes": 2206
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/project_unknown_contract.py",
+      "sha256": "235cbb0f827f14a8b613a862cfdf8fc1d488adcaf651ccdcaa18ed0b428c967d",
+      "bytes": 16917
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/projection_launcher_contract.py",
+      "sha256": "487be939cbd8f464f7b3bcc4d6f2e6463946eeedbafe3d724d78e5499b64f60d",
+      "bytes": 6460
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction.test.mjs",
+      "sha256": "f370b92b6768af9f45b89ff7df26badeeb18860dd36a28f18377440b57dfeea8",
+      "bytes": 4761
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction-fixture.mjs",
+      "sha256": "8c0278b8076393e79bfb6533815ca1d8ca40adeb723fa66bd41d0e119eb52cf1",
+      "bytes": 9336
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "sha256": "59371054c58e88b68daa810b7c6b1d4d17dfe863afe7beed010242c6cbfdef28",
+      "bytes": 18717
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    }
+  ],
+  "accounting": {
+    "totalCurrentItems": 14,
+    "acceptedWholeItems": 6,
+    "pendingWholeItems": 8,
+    "acceptedOrdinals": [
+      111,
+      119,
+      122,
+      124,
+      129,
+      134
+    ],
+    "newRealRunsUnchanged": 21,
+    "diagnosticActualTier1Projections": 1,
+    "diagnosticActualProjectionElapsedSeconds": 0.5098356250673532,
+    "diagnosticActualBusinessRuns": 0,
+    "distinctOfflineContracts": 32,
+    "preCandidateDistinctOfflineContracts": 26,
+    "preCandidateBreakdown": {
+      "projector": 17,
+      "launcher": 5,
+      "frozenObserverReproduction": 4
+    },
+    "candidateNewDistinctGroups": 6,
+    "candidateInternalSyntheticScenarios": 28,
+    "candidateFirstGate": "5 groups PASS and1 group FAIL; original failure and exact first sources preserved",
+    "candidateAffectedGate": "Only group6 rerun once after test-only complete GET receipt setup;1 PASS, zero additional distinct contracts",
+    "scenarioOrRerunInflation": false,
+    "offlineCountsDoNotIncreaseBusinessAcceptance": true,
+    "fullRuns": 0,
+    "push": false,
+    "merge": false,
+    "deployment": false,
+    "a153Started": false,
+    "a225Started": false
+  },
+  "claimsChecked": {
+    "projection": {
+      "status": "finite metadata only",
+      "recordCount": 3,
+      "unknowns": [
+        {
+          "ordinal": 252,
+          "receiptId": null,
+          "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+        },
+        {
+          "ordinal": 254,
+          "receiptId": null,
+          "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+        },
+        {
+          "ordinal": 255,
+          "receiptId": "1faf049c385b40108a643647e7a562a1:a105:42",
+          "code": "A105_DISPATCH_REFUSED"
+        }
+      ],
+      "childClosedExit": 0,
+      "outerClosedExit": 0,
+      "source": "Previously independently accepted public projection/execution/outer evidence, re-pinned here; no private reread.",
+      "earliestPersistedOrdinal": 252,
+      "firstActualUnknownProven": false,
+      "rootCauseProven": false,
+      "publicLogoutCausallyLinked": false
+    },
+    "candidate": {
+      "offlineValidated": true,
+      "realRuntimeValidated": false,
+      "wholeOrdinalAccepted": false,
+      "originalLeafRestore105RosterAndBusinessValidationPreserved": true,
+      "strictFifoLogoutLateBusinessRefusalDocumented": true,
+      "normalRuntimeAndRestoreContractsUseActualFrozenProductionCodeWithFakeIO": true,
+      "documentsDoNotClaimActualBusinessPass": true
+    },
+    "a105FailureUnchanged": {
+      "wholeItemStatus": "FAILED_REQUEST_UNKNOWN_RETAINED_UNRESTORED_SUBSTRATE",
+      "businessAccepted": false,
+      "resourceCleanupAccepted": false,
+      "actualAgentLogins": 1,
+      "actualHumanLogins": 0,
+      "actualSensitiveSubmissions": 3,
+      "normalLogoutAccepted": false,
+      "restorationCommitAttempts": 0,
+      "retainedOwnedResources": {
+        "containers": 2,
+        "volumes": 2,
+        "networks": 1
+      },
+      "oldUnknownCleared": false
+    },
+    "protection": {
+      "evidence": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PACKAGE-PROTECTION.json",
+        "sha256": "ca1be3eb7f584e51a28e62a215783fe7e835fa43a975b7bdc15cf2cb96ea2215",
+        "bytes": 329
+      },
+      "originalFilesVerifiedByRootProtection": 6343,
+      "originalHeadAndStatusUnchanged": true,
+      "retainedInventoryUnchanged": true,
+      "inventoryCounts": {
+        "containers": 16,
+        "volumes": 19,
+        "networks": 10
+      },
+      "frozenSourcesCheckedByReviewer": 10,
+      "reviewerDidNotRerunProtectionOrQueryResources": true
+    },
+    "nextStepBoundary": "Verify retained identities and current process state before any separately admitted future attempt. Do not reuse an unknown failed baseline, erase an old claim, delete retained resources or convert offline candidate validation into real acceptance.",
+    "historicalStatements": "docs09 prepends current completion status and explicitly labels older activity statements as history. docs12 is idle; older failed conclusions remain preserved.",
+    "deliveryBoundary": "Local commit, bundle recovery validation and final duration are explicitly deferred to DELIVERY-RECEIPT; this review does not assert those steps have completed."
+  },
+  "publicArchive": {
+    "root": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-a105-request-diagnostics-20261019-1029",
+    "filesVerifiedBeforeThisReview": 74,
+    "allBytesEqualCorrespondingOutputFiles": true,
+    "planMirrorFilesVerified": 6,
+    "inventorySha256": "d6eb27b06069c7a64fe8714fbd66c440f75f24cb66317c6cd43e9d5aea2c43ca",
+    "inventoryEncoding": "UTF-8 json.dumps(sorted relative-path inventory,sort_keys=True,separators=(comma,colon))",
+    "inventory": [
+      {
+        "relativePath": "A105-DIAGNOSTIC-ROOT.json",
+        "sha256": "6f3220461713eac85793829230c84397341fa5fc1942f598416a3ff0f48ba8fe",
+        "bytes": 5966
+      },
+      {
+        "relativePath": "CANDIDATE-SOURCE-FREEZE.json",
+        "sha256": "5de353d5069d55719c693c06c224666ef49089778630c60ea0bfe37fcfb5f32a",
+        "bytes": 1372
+      },
+      {
+        "relativePath": "CONTINUATION-AUTHORIZATION.json",
+        "sha256": "c3320f0fe934fabe3e8e7f1968240a57ecc872090cccf67f7247b7412fa216b0",
+        "bytes": 941
+      },
+      {
+        "relativePath": "CURRENT-14-STATUS.json",
+        "sha256": "a5fcb23a883e773e44bd76528569ef1fd953fa0732deca25a9827baccfd38d3e",
+        "bytes": 30393
+      },
+      {
+        "relativePath": "RESULT.md",
+        "sha256": "975c24b691fc636b0e09bca476bada93014ba247285c86d9dffa3692f81762f9",
+        "bytes": 3242
+      },
+      {
+        "relativePath": "SOURCE-FREEZE.json",
+        "sha256": "f96c527e9ff7b2b0dfaead3537fa1eba67597433e02d92af0dfffdb2d080aa0e",
+        "bytes": 2033
+      },
+      {
+        "relativePath": "TASK.json",
+        "sha256": "4902be4418bbe2555a0880254dc2a7d1899c705670ae4541e7254a671fb73fe8",
+        "bytes": 3045
+      },
+      {
+        "relativePath": "TASK.md",
+        "sha256": "d1a72600f6b194a88922c52a54d9f24e5f05a2c7e44f13a7d037fe2931b2dc18",
+        "bytes": 1127
+      },
+      {
+        "relativePath": "evidence/CANDIDATE-IMPLEMENTATION-DECISION.json",
+        "sha256": "132246609667df8d8d04c826d593ec587fdd2b64d7b99b44ed136c4b83a8463e",
+        "bytes": 3289
+      },
+      {
+        "relativePath": "evidence/CANDIDATE-REVIEW.json",
+        "sha256": "856bfcefbec3bd7697bde2b8891f3dd74edbf8672c7445f438190198f348a908",
+        "bytes": 22869
+      },
+      {
+        "relativePath": "evidence/DESIGN-DECISION-SUPPLEMENT.json",
+        "sha256": "b33747b0104264309ef9bb49745dd2e69444952a823afb14f8c725c7e04209c0",
+        "bytes": 1698
+      },
+      {
+        "relativePath": "evidence/NEXT-A105-STATE-REQUIREMENTS.json",
+        "sha256": "1a8f3b79e85e5571c9332e626fbdd51ac52d3bcd441050461238b0616c565ffa",
+        "bytes": 3458
+      },
+      {
+        "relativePath": "evidence/PACKAGE-PROTECTION.json",
+        "sha256": "ca1be3eb7f584e51a28e62a215783fe7e835fa43a975b7bdc15cf2cb96ea2215",
+        "bytes": 329
+      },
+      {
+        "relativePath": "evidence/PROJECTION-ACTUAL-REVIEW.json",
+        "sha256": "dabc765a12e1c30ff6c4badf85c4e46c10444b9ce8181e52bd0ba5ba39346f06",
+        "bytes": 8267
+      },
+      {
+        "relativePath": "evidence/PROJECTION-ATTEMPT.json",
+        "sha256": "e7b44fac4438f4861ef1351c1ba4468505e4df3ec9ff3d94219de17ed4fb7a73",
+        "bytes": 303
+      },
+      {
+        "relativePath": "evidence/PROJECTION-EXECUTION.json",
+        "sha256": "b121f5870471cc44dea26a52c770f348235032a97a8cb611cd65a6672f7482a0",
+        "bytes": 1095
+      },
+      {
+        "relativePath": "evidence/PROJECTION-OUTER-EXIT.json",
+        "sha256": "9050ea06a32827e065afd1805911c0ea0de4cd69fcd36153a29d835b0daf12aa",
+        "bytes": 467
+      },
+      {
+        "relativePath": "evidence/PROJECTION-SAFETY-REVIEW.json",
+        "sha256": "e4c0a1e6e2fae9348f424d43469fffabd9cf0c9613da07b15a592aaaae6521a3",
+        "bytes": 22082
+      },
+      {
+        "relativePath": "evidence/READINESS-HANDOFF-CORRECTION.json",
+        "sha256": "e4c53437c3fc95cbea22a463831b54eb10c253e6dac63a33489a1a5f54380b08",
+        "bytes": 1023
+      },
+      {
+        "relativePath": "evidence/READONLY-POSTFLIGHT.json",
+        "sha256": "3ecaea59c068c52a8e851f5528958051aaac9802031f786f863fd35b2f3d2ef4",
+        "bytes": 294
+      },
+      {
+        "relativePath": "evidence/READONLY-PREFLIGHT.json",
+        "sha256": "3ecaea59c068c52a8e851f5528958051aaac9802031f786f863fd35b2f3d2ef4",
+        "bytes": 294
+      },
+      {
+        "relativePath": "evidence/REVIEW-HANDOFF-CORRECTION.json",
+        "sha256": "f57a5fd9f9074685de66e91457722783eb9ec9c0847ddfec7d0bc91cad2e558d",
+        "bytes": 1072
+      },
+      {
+        "relativePath": "evidence/ROOT-LAUNCHER-RECEIPT.json",
+        "sha256": "effa51c177756412c95b202b1b27b6dce360332c8a333891e12fe6e83e93983a",
+        "bytes": 7213
+      },
+      {
+        "relativePath": "evidence/ROOT-SOURCE-INVARIANTS.json",
+        "sha256": "6e3a8f4858947e4c0a3fc758c0c28e7de630ee28e73129d5804704b6e0214591",
+        "bytes": 1540
+      },
+      {
+        "relativePath": "evidence/UNKNOWN-PROJECTION.json",
+        "sha256": "5e08b9f0dbb2e0a025287bc49c6cb90a6cb8fde9ac912a17968994be7f088a9c",
+        "bytes": 906
+      },
+      {
+        "relativePath": "evidence/candidate-implementation-receipt.json",
+        "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+        "bytes": 6229
+      },
+      {
+        "relativePath": "evidence/docs-governance-first.json",
+        "sha256": "df64d9c1bfd54a48bd8595b654b3f020a52e683d1f49500c7f26c1267073d8ea",
+        "bytes": 190
+      },
+      {
+        "relativePath": "evidence/docs-governance-first.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/docs-governance-first.stdout",
+        "sha256": "af4e41a73caf10d7f85835f3ddf710330c99fccdffdbd10523dc909423233c19",
+        "bytes": 182
+      },
+      {
+        "relativePath": "evidence/document-review-late-supplement.json",
+        "sha256": "9cda822437c06bf9d423cc33916d9639d9df00951e56d41ae4a58cb383ce8ab1",
+        "bytes": 16790
+      },
+      {
+        "relativePath": "evidence/git-diff-check-first.json",
+        "sha256": "238b20fd439e45bf0feb63c9335cbaf00456fae033dfd700a789cc1451afd52c",
+        "bytes": 93
+      },
+      {
+        "relativePath": "evidence/git-diff-check-first.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/git-diff-check-first.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/launcher-contract-affected.result.json",
+        "sha256": "31922b3f038d184fb98457aad0ded7c0a7de59fcce5412c99a6cb7baf25fd745",
+        "bytes": 196
+      },
+      {
+        "relativePath": "evidence/launcher-contract-affected.stderr.txt",
+        "sha256": "c39529799cd4ef46c81675bb0f736b1cabd1a4747f06c13ae9e338929ec88a12",
+        "bytes": 222
+      },
+      {
+        "relativePath": "evidence/launcher-contract-affected.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/launcher-contract-first.result.json",
+        "sha256": "edb5c2f8205d4dba153fa7f2da8d9da3ed38b3c3a210d7542ce96277a81f73f0",
+        "bytes": 401
+      },
+      {
+        "relativePath": "evidence/launcher-contract-first.stderr.txt",
+        "sha256": "4ec8aa808b5d4b0af1ae640a97f45d0e22e1ad99463bae6ce2960373d3cd6002",
+        "bytes": 2636
+      },
+      {
+        "relativePath": "evidence/launcher-contract-first.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/launcher-deadline-affected.result.json",
+        "sha256": "bc97cf8cff3a046fef2269c96ef95defd39749642b49ce7d470a8bfa202ce2e8",
+        "bytes": 279
+      },
+      {
+        "relativePath": "evidence/launcher-deadline-affected.stderr.txt",
+        "sha256": "ac3dfd56fe4cdcfb9467a78c839ab8cca32a933afa96d42629d08836f3fae8bc",
+        "bytes": 246
+      },
+      {
+        "relativePath": "evidence/launcher-deadline-affected.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/launcher-publication-failure.result.json",
+        "sha256": "f67f65e4817ed7820099512d8a5e1c6ae8234b6973f8e862737d90a0a7885831",
+        "bytes": 202
+      },
+      {
+        "relativePath": "evidence/launcher-publication-failure.stderr.txt",
+        "sha256": "be6f6e6c23414c9630d456f40d4587b47bfba154a24a6ce30de73b8f8ef97da8",
+        "bytes": 238
+      },
+      {
+        "relativePath": "evidence/launcher-publication-failure.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/observer-reproduction-first.result.json",
+        "sha256": "251ec38a0e68768592e6c4a6c2d9f316c21db40bc452bbc9a97de97d12e726bc",
+        "bytes": 1259
+      },
+      {
+        "relativePath": "evidence/observer-reproduction-first.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/observer-reproduction-first.stdout.tap",
+        "sha256": "9adf3adae679b3e28939070d179a60e084b5bfbd19019dbd041c4d6592347d8a",
+        "bytes": 1334
+      },
+      {
+        "relativePath": "evidence/observer-reproduction-receipt.json",
+        "sha256": "bbda443a837173567de3daaedbe4f1435bbc4ce66ed3c02f5ed6378218ef5933",
+        "bytes": 6522
+      },
+      {
+        "relativePath": "evidence/observer-serialization-affected1-source-test.mjs",
+        "sha256": "59371054c58e88b68daa810b7c6b1d4d17dfe863afe7beed010242c6cbfdef28",
+        "bytes": 18717
+      },
+      {
+        "relativePath": "evidence/observer-serialization-affected1.json",
+        "sha256": "a1f228edbeed37e167ae702d0ff4c5510a85990e94a354307cd56f8f72602efc",
+        "bytes": 5652
+      },
+      {
+        "relativePath": "evidence/observer-serialization-affected1.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/observer-serialization-affected1.stdout",
+        "sha256": "72458663fb242d2287b26551c28c64e64dc5a2c6a398ccd64dafd8308ba2c155",
+        "bytes": 235
+      },
+      {
+        "relativePath": "evidence/observer-serialization-design.json",
+        "sha256": "599b4a2a4a6ab128ccca21d319ac39374eca1112a3fc0eb54881ac29843f8603",
+        "bytes": 17400
+      },
+      {
+        "relativePath": "evidence/observer-serialization-first-source-candidate-receipt.json",
+        "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+        "bytes": 6229
+      },
+      {
+        "relativePath": "evidence/observer-serialization-first-source-candidate.mjs",
+        "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+        "bytes": 45019
+      },
+      {
+        "relativePath": "evidence/observer-serialization-first-source-fixture.mjs",
+        "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+        "bytes": 17375
+      },
+      {
+        "relativePath": "evidence/observer-serialization-first-source-test.mjs",
+        "sha256": "c818734782d110736b2f88342539562850b0155a8528c35ea28829437c375787",
+        "bytes": 18473
+      },
+      {
+        "relativePath": "evidence/observer-serialization-first.json",
+        "sha256": "d1bbf49fa49dc6dc529c4d3d96684c72d09ebd15d23701438468fa5b1c020eec",
+        "bytes": 7162
+      },
+      {
+        "relativePath": "evidence/observer-serialization-first.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/observer-serialization-first.stdout",
+        "sha256": "cc7c5468a15e2bf8432c91fd46cff6c26e5e5c7d07ad9ac17ffa179608620054",
+        "bytes": 2774
+      },
+      {
+        "relativePath": "evidence/observer-serialization-receipt.json",
+        "sha256": "587fe9217310961633b67a1e8214215a7ba921ea10f1ef9a10ce9c883b4044e3",
+        "bytes": 18892
+      },
+      {
+        "relativePath": "evidence/projection-implementation-first.json",
+        "sha256": "68db9c132327c61290c9c9abd035eaf31da59776752338ebee2ab8d6862e9163",
+        "bytes": 2213
+      },
+      {
+        "relativePath": "evidence/projection-implementation-first.stderr",
+        "sha256": "f37a4402c4173318c585b24882a88f5900ab2ba73a179e11dc44ee1fdf02713a",
+        "bytes": 1617
+      },
+      {
+        "relativePath": "evidence/projection-implementation-first.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/projection-implementation-initial-project-unknown.py",
+        "sha256": "5bb18e07b485126d5c5fd220a49b7b8393b22513a198b5ac034c8d496215f853",
+        "bytes": 16807
+      },
+      {
+        "relativePath": "evidence/projection-implementation-initial-project_unknown_contract.py",
+        "sha256": "5118ba5a67f8dd011fa0fff2c264080c69302ba1817434624d0ca7bc096a0cef",
+        "bytes": 14402
+      },
+      {
+        "relativePath": "evidence/projection-implementation-receipt.json",
+        "sha256": "71353222f40dee57590a8e0aa25c35cbfa74973e4cf51877bde5e99a8f65755d",
+        "bytes": 13127
+      },
+      {
+        "relativePath": "evidence/projection-implementation-revision2-first.json",
+        "sha256": "4f68de4f52f210b8f927f15621d599b8b4fa8ce2276c4c9ae05fcf27e2d54c6e",
+        "bytes": 3494
+      },
+      {
+        "relativePath": "evidence/projection-implementation-revision2-first.stderr",
+        "sha256": "4ba7ef417299b782fe6597234d58889ab1ad71cae6a2f4f9515e8a4536a50057",
+        "bytes": 818
+      },
+      {
+        "relativePath": "evidence/projection-implementation-revision2-first.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "relativePath": "evidence/projection-implementation-revision2-receipt.json",
+        "sha256": "d685a20b421a2c89a26246775dfb212aebcac751c65b04fd8b1046604f7434f4",
+        "bytes": 8551
+      },
+      {
+        "relativePath": "evidence/projection-implementation-revision2-source.diff",
+        "sha256": "fef892dd9d67871e058f89ce37a965fbce4996951bc0d69006e2c49d7368f6b1",
+        "bytes": 898
+      },
+      {
+        "relativePath": "evidence/readiness-tier1-late-supplement.json",
+        "sha256": "839c3e4f9894523eec2fdff6de9816921bb5a5b28446232f2e05178bbf27b5ba",
+        "bytes": 55575
+      }
+    ],
+    "reviewArchiveCopyPending": "Root will copy only this final new DOCUMENT-REVIEW.json into the archive after FINAL stop. No archive files were written by this reviewer."
+  },
+  "governance": {
+    "firstGateExitCode": 0,
+    "currentDocCount": 153,
+    "taskState": "idle",
+    "reportCount": 336,
+    "reportFileListSha256": "76a66cf5ba6f881abb833a37eb79a3423b9f6061d2addb5d64dc6cb2b6272d1e",
+    "reportFilenameDigestIndependentlyRecomputedWithoutRunningGate": true,
+    "newReportAndResultRelativeLinksExist": true,
+    "stagedDiffCheckFirstExitCode": 0,
+    "firstGateEvidencePreserved": true,
+    "governanceOrGitCheckRerunsByReviewer": 0
+  },
+  "historicalLateSupplementCorrections": [
+    {
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/REVIEW-HANDOFF-CORRECTION.json",
+        "sha256": "f57a5fd9f9074685de66e91457722783eb9ec9c0847ddfec7d0bc91cad2e558d",
+        "bytes": 1072
+      },
+      "restoredOldPublicFile": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/DOCUMENT-REVIEW.json",
+        "sha256": "14592bc2ac5601d58200200f4b814fd70865607576e28652db0f8a999c64bee7",
+        "bytes": 12168
+      },
+      "preservedNewSupplement": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/document-review-late-supplement.json",
+        "sha256": "9cda822437c06bf9d423cc33916d9639d9df00951e56d41ae4a58cb383ce8ab1",
+        "bytes": 16790
+      },
+      "oldResultUnchanged": true
+    },
+    {
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/READINESS-HANDOFF-CORRECTION.json",
+        "sha256": "e4c53437c3fc95cbea22a463831b54eb10c253e6dac63a33489a1a5f54380b08",
+        "bytes": 1023
+      },
+      "restoredOldPublicFile": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a105-failure-projection-readiness.json",
+        "sha256": "8944cd6bdad42d6c8d009b19d9797ca607fa6163b40089f1a394e220752a3d98",
+        "bytes": 41072
+      },
+      "preservedNewSupplement": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/readiness-tier1-late-supplement.json",
+        "sha256": "839c3e4f9894523eec2fdff6de9816921bb5a5b28446232f2e05178bbf27b5ba",
+        "bytes": 55575
+      },
+      "oldResultUnchanged": true
+    }
+  ],
+  "reviewerActions": {
+    "readOnlyPublicDocumentsSourcesAndEvidence": true,
+    "testsRun": 0,
+    "actualProjectionsRun": 0,
+    "businessRuns": 0,
+    "resourceQueries": 0,
+    "privateListings": 0,
+    "privateStats": 0,
+    "privateReads": 0,
+    "credentialReads": 0,
+    "sourceEdits": 0,
+    "documentEdits": 0,
+    "oldReviewEdits": 0,
+    "archiveWrites": 0,
+    "newOutputFiles": [
+      "evidence/DOCUMENT-REVIEW.json"
+    ]
+  },
+  "actualBusinessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "realRetryApproved": false,
+  "retainedResourceCleanupApproved": false,
+  "stoppedWriting": true,
+  "stopState": "FINAL_STOPPED_WRITING"
+}

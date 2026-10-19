@@ -1,0 +1,13 @@
+{
+  "tool": "exec_command/write_stdin",
+  "sessionId": 77436,
+  "outerExitCode": 0,
+  "observedAt": "2026-10-19T02:58:06.475871+00:00",
+  "execution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-EXECUTION.json",
+    "sha256": "b121f5870471cc44dea26a52c770f348235032a97a8cb611cd65a6672f7482a0"
+  },
+  "actualProjectionRuns": 1,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false
+}

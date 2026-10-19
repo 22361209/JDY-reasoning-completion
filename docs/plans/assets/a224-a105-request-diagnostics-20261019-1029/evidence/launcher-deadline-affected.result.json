@@ -1,0 +1,9 @@
+{
+  "createdAt": "2026-10-19T02:43:16.382562+00:00",
+  "exitCode": 0,
+  "test": "Contract.test_success_requires_closed_child_and_timeout_stays_failure",
+  "affectedRerun": true,
+  "projectionDeadlineSeconds": 30,
+  "timeoutAction": "KILL_NO_READ_GRACE",
+  "realProjections": 0
+}

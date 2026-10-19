@@ -1,0 +1,14 @@
+{
+  "createdAt": "2026-10-19T02:31:39.856984+00:00",
+  "kind": "LATE_REVIEW_SUPPLEMENT_PRESERVED_AND_COMMITTED_BYTES_RESTORED",
+  "cause": "Root saved an accepted review before the reviewer final stop acknowledgement; a requested whitespace supplement arrived after commit.",
+  "affectedPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/DOCUMENT-REVIEW.json",
+  "committedSha256": "14592bc2ac5601d58200200f4b814fd70865607576e28652db0f8a999c64bee7",
+  "lateSupplementSha256": "9cda822437c06bf9d423cc33916d9639d9df00951e56d41ae4a58cb383ce8ab1",
+  "lateSupplementPreservedAt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/document-review-late-supplement.json",
+  "restoredFromExactCommit": "534aac68367938f2581c9fddbcef7669106cf931",
+  "historicalFailureResultChanged": false,
+  "productionChanged": false,
+  "privateContentsRead": false,
+  "prevention": "Wait for each writer explicit FINAL stop before freezing/archiving; later supplements go into a new task only."
+}

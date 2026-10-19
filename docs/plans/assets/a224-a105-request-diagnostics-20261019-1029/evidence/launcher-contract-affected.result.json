@@ -1,0 +1,7 @@
+{
+  "createdAt": "2026-10-19T02:40:08.729716+00:00",
+  "exitCode": 0,
+  "test": "Contract.test_source_drift_after_preflight_prevents_child",
+  "productionChanged": false,
+  "realProjections": 0
+}

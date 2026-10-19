@@ -1,0 +1,6 @@
+test_source_drift_after_preflight_prevents_child (__main__.Contract.test_source_drift_after_preflight_prevents_child) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+OK

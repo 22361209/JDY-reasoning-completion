@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "kind": "SYNTHETIC_ONLY_FIRST_CONTRACT_GATE",
+  "startedAt": "2026-10-19T02:39:49.970086+00:00",
+  "elapsedSeconds": 0.426597292,
+  "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/project_unknown_contract.py"
+  ],
+  "exitCode": 0,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/project-unknown.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/project-unknown.py",
+      "sha256": "5bb18e07b485126d5c5fd220a49b7b8393b22513a198b5ac034c8d496215f853",
+      "bytes": 16807
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/project_unknown_contract.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/project_unknown_contract.py",
+      "sha256": "5118ba5a67f8dd011fa0fff2c264080c69302ba1817434624d0ca7bc096a0cef",
+      "bytes": 14402
+    }
+  ],
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.stdout",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.stderr",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.stderr",
+    "sha256": "f37a4402c4173318c585b24882a88f5900ab2ba73a179e11dc44ee1fdf02713a",
+    "bytes": 1617
+  },
+  "actualPrivateOperations": 0,
+  "actualProjectionRuns": 0,
+  "firstAttemptPreserved": true
+}

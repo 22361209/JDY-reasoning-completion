@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "retainedRunId": "1faf049c385b40108a643647e7a562a1",
+  "reviewer": "a105_native",
+  "reviewedAt": "2026-10-19T02:57:08.187609+00:00",
+  "status": "ACCEPTED",
+  "tier": 1,
+  "actualProjectionApproved": true,
+  "sourceFreezeSha256": "f96c527e9ff7b2b0dfaead3537fa1eba67597433e02d92af0dfffdb2d080aa0e",
+  "openP1P2": 0,
+  "approvalMeaning": "One execution of exact frozen root launcher for bounded unknown-only tier1 is admitted after mandatory protection and one-shot gates. Not approval to run projector directly, perform tier2 reads, retry, inspect raw data, resume business or clean retained resources.",
+  "approvedInvocation": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/projection-launch.py"
+  ],
+  "independentReview": true,
+  "independenceNote": "Reviewer authored none of this package projector/launcher/protection/tests. Earlier A105 native authorship disclosed; no old package source/evidence changed during this review.",
+  "approvedLimits": {
+    "projections": 1,
+    "automaticReruns": 0,
+    "directoryEntries": 512,
+    "matchingUnknownNames": 16,
+    "openedUnknownFiles": 4,
+    "maxContentBytesEach": 4096,
+    "maxContentBytesTotal": 16384,
+    "maxPublicOutputBytes": 8192,
+    "projectionDeadlineSeconds": 30,
+    "deadlineReadGraceSeconds": 0,
+    "tier2Reads": 0
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/project-unknown.py",
+      "sha256": "7b796e864828ab0b04f8ee067ff1e005c8c6851154c647e1b345b1847bf1587f",
+      "bytes": 17084
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/projection-launch.py",
+      "sha256": "d45a45dc377c7ae303b9e034b44b8c42cb6204f813699aa280191873e99c7f0b",
+      "bytes": 10569
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/protection.py",
+      "sha256": "c1480577810316642538e428debcba8a2742dfd1d635cc4dcf1f405e82a5a947",
+      "bytes": 2206
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/project_unknown_contract.py",
+      "sha256": "235cbb0f827f14a8b613a862cfdf8fc1d488adcaf651ccdcaa18ed0b428c967d",
+      "bytes": 16917
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/projection_launcher_contract.py",
+      "sha256": "487be939cbd8f464f7b3bcc4d6f2e6463946eeedbafe3d724d78e5499b64f60d",
+      "bytes": 6460
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction.test.mjs",
+      "sha256": "f370b92b6768af9f45b89ff7df26badeeb18860dd36a28f18377440b57dfeea8",
+      "bytes": 4761
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction-fixture.mjs",
+      "sha256": "8c0278b8076393e79bfb6533815ca1d8ca40adeb723fa66bd41d0e119eb52cf1",
+      "bytes": 9336
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/SOURCE-FREEZE.json",
+      "sha256": "f96c527e9ff7b2b0dfaead3537fa1eba67597433e02d92af0dfffdb2d080aa0e",
+      "bytes": 2033
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/TASK.json",
+      "sha256": "4902be4418bbe2555a0880254dc2a7d1899c705670ae4541e7254a671fb73fe8",
+      "bytes": 3045
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-request-diagnostics-20261019/TASK.json",
+      "sha256": "4902be4418bbe2555a0880254dc2a7d1899c705670ae4541e7254a671fb73fe8",
+      "bytes": 3045
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a105-failure-projection-readiness.json",
+      "sha256": "8944cd6bdad42d6c8d009b19d9797ca607fa6163b40089f1a394e220752a3d98",
+      "bytes": 41072
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "28494a7250e053b2de3c911a68cfd33e8e599ec1920313aa46bed17d5782fbcd",
+      "bytes": 12094
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-OUTER-EXECUTION.json",
+      "sha256": "6fec9c947d9521fc08b1976e05c3064b4eff0a8c523fefb1ac81d4aaeadd194f",
+      "bytes": 1260
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "sha256": "396649ecd9995010c7ff389433d4768054a6948f3424ed77ec3d10f633a09fc1",
+      "bytes": 460
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "a0993680be889c4af9a52b3862249a5ab3171c60c88ad46f10abea485af3aac3",
+      "bytes": 8184
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/A105-ROOT-FAILURE.json",
+      "sha256": "a72339d0670a2d81d3c391310d5ae2b7da1686e0ea57e1dc0334de5c4a8e7dd3",
+      "bytes": 6399
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/SOURCE-FREEZE.json",
+      "sha256": "5f25cfaea0d651d8f48cf7520ce12e80c37824e6520ec06bc0ac7b7cada6a1cc",
+      "bytes": 10623
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-document-adapter-corrections-20261018-1333/SOURCE-MANIFEST.json",
+      "sha256": "d8a861c56f3a38755ed11ce8bc6d49d0f98735d5d45d18ff7c44c2d6ff492991",
+      "bytes": 1376416
+    },
+    {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+      "bytes": 17204528
+    },
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    },
+    {
+      "path": "/usr/bin/git",
+      "sha256": "34129c71a01a74f7f3b2443521519b2e5447553fa187f5fcafaaf8c42cc192e2",
+      "bytes": 200560
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453",
+      "bytes": 33715
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+      "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+      "bytes": 3037
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-receipt.json",
+      "sha256": "71353222f40dee57590a8e0aa25c35cbfa74973e4cf51877bde5e99a8f65755d",
+      "bytes": 13127
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-receipt.json",
+      "sha256": "d685a20b421a2c89a26246775dfb212aebcac751c65b04fd8b1046604f7434f4",
+      "bytes": 8551
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-reproduction-receipt.json",
+      "sha256": "bbda443a837173567de3daaedbe4f1435bbc4ce66ed3c02f5ed6378218ef5933",
+      "bytes": 6522
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.json",
+      "sha256": "68db9c132327c61290c9c9abd035eaf31da59776752338ebee2ab8d6862e9163",
+      "bytes": 2213
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.stderr",
+      "sha256": "f37a4402c4173318c585b24882a88f5900ab2ba73a179e11dc44ee1fdf02713a",
+      "bytes": 1617
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.json",
+      "sha256": "4f68de4f52f210b8f927f15621d599b8b4fa8ce2276c4c9ae05fcf27e2d54c6e",
+      "bytes": 3494
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.stderr",
+      "sha256": "4ba7ef417299b782fe6597234d58889ab1ad71cae6a2f4f9515e8a4536a50057",
+      "bytes": 818
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-source.diff",
+      "sha256": "fef892dd9d67871e058f89ce37a965fbce4996951bc0d69006e2c49d7368f6b1",
+      "bytes": 898
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-initial-project-unknown.py",
+      "sha256": "5bb18e07b485126d5c5fd220a49b7b8393b22513a198b5ac034c8d496215f853",
+      "bytes": 16807
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-initial-project_unknown_contract.py",
+      "sha256": "5118ba5a67f8dd011fa0fff2c264080c69302ba1817434624d0ca7bc096a0cef",
+      "bytes": 14402
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-reproduction-first.result.json",
+      "sha256": "251ec38a0e68768592e6c4a6c2d9f316c21db40bc452bbc9a97de97d12e726bc",
+      "bytes": 1259
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-reproduction-first.stdout.tap",
+      "sha256": "9adf3adae679b3e28939070d179a60e084b5bfbd19019dbd041c4d6592347d8a",
+      "bytes": 1334
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-reproduction-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-contract-first.result.json",
+      "sha256": "edb5c2f8205d4dba153fa7f2da8d9da3ed38b3c3a210d7542ce96277a81f73f0",
+      "bytes": 401
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-contract-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-contract-first.stderr.txt",
+      "sha256": "4ec8aa808b5d4b0af1ae640a97f45d0e22e1ad99463bae6ce2960373d3cd6002",
+      "bytes": 2636
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-contract-affected.result.json",
+      "sha256": "31922b3f038d184fb98457aad0ded7c0a7de59fcce5412c99a6cb7baf25fd745",
+      "bytes": 196
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-contract-affected.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-contract-affected.stderr.txt",
+      "sha256": "c39529799cd4ef46c81675bb0f736b1cabd1a4747f06c13ae9e338929ec88a12",
+      "bytes": 222
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-publication-failure.result.json",
+      "sha256": "f67f65e4817ed7820099512d8a5e1c6ae8234b6973f8e862737d90a0a7885831",
+      "bytes": 202
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-publication-failure.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-publication-failure.stderr.txt",
+      "sha256": "be6f6e6c23414c9630d456f40d4587b47bfba154a24a6ce30de73b8f8ef97da8",
+      "bytes": 238
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-deadline-affected.result.json",
+      "sha256": "bc97cf8cff3a046fef2269c96ef95defd39749642b49ce7d470a8bfa202ce2e8",
+      "bytes": 279
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-deadline-affected.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/launcher-deadline-affected.stderr.txt",
+      "sha256": "ac3dfd56fe4cdcfb9467a78c839ab8cca32a933afa96d42629d08836f3fae8bc",
+      "bytes": 246
+    }
+  ],
+  "checks": [
+    {
+      "id": "FIXED_TIER1_INPUT_SCOPE",
+      "result": "PASS",
+      "detail": "Only the compile-time retained directory and full ASCII six-digit request-unknown basenames are opened. Bounded before/after name listings; started/completed and other children never statted/opened. No CLI/environment path override."
+    },
+    {
+      "id": "IDENTITY_AND_PERMISSION",
+      "result": "PASS",
+      "detail": "Canonical path/no symlink ancestors; directory uid501/mode0700; regular file uid501/mode0600/nlink1; dirfd O_NOFOLLOW/O_NONBLOCK; dev/ino/uid/gid/mode/nlink/size/mtime_ns/ctime_ns checked before/open/after, plus final directory listing/identity. File identity checks apply only to selected first four."
+    },
+    {
+      "id": "HARD_CONTENT_BOUNDS",
+      "result": "PASS",
+      "detail": "512 names,16matching unknown names,4files; every native read bounded by remaining initial st_size<=4096, total content<=16384. No extra EOF byte. Limit or identity failure clears partial metadata."
+    },
+    {
+      "id": "FINITE_OUTPUT_AND_ERRORS",
+      "result": "PASS",
+      "detail": "Strict UTF8 JSON exact receiptId/code root; duplicate keys/invalid constants refused. Code maps to frozen101 enums; only null or canonical same-run receipt published. Projector/launcher exact17-key schemas and failure enums agree; output<=8192, no raw source/body/config/credential/error/hash/path output."
+    },
+    {
+      "id": "REFUSAL_ERASES_PARTIAL_RESULT",
+      "result": "PASS",
+      "detail": "All projector errors return finite REFUSED with zero counts/rows, null earliest and stableInputsVerified=false. Arbitrary exception properties/string formatting are unused. Launcher never forwards raw streams."
+    },
+    {
+      "id": "CANCELLATION_AND_PROCESS_DEADLINE",
+      "result": "PASS",
+      "detail": "Cooperative monotonic30s and HUP/INT/TERM checked between bounded stages; launcher waits30s then kills immediately with no read grace and separately reaps. Cancellation/timeout/wait errors cannot yield successful outer acceptance."
+    },
+    {
+      "id": "FROZEN_ADMISSION_AND_ONE_SHOT",
+      "result": "PASS",
+      "detail": "Exact sources/runtime/public inputs and approval checked before protection import and again before Popen; exclusive durable preflight and attempt records precede dispatch. Existing records refuse; no automatic rerun or direct-projector approval."
+    },
+    {
+      "id": "DURABLE_INDEPENDENT_CLOSEOUT",
+      "result": "PASS",
+      "detail": "Closed/reaped child required. Finite output exclusively persisted with file/parent fsync. Publication failure becomes PUBLICATION_FAILED while postflight/final execution are independently attempted. Final storage failure remains failed launch."
+    },
+    {
+      "id": "ORIGINAL_AND_RETAINED_PROTECTION",
+      "result": "PASS_STATIC_PREFLIGHT_CONTRACT",
+      "detail": "Pinned helper checks original6343 files/HEAD/status and exact daemon inventory against prior16containers/19volumes/10networks. Only read-only listing commands; no DB/Redis content or mutation. Runtime pre/post remain mandatory; reviewer did not execute them."
+    },
+    {
+      "id": "PRIOR_WRITER_CLOSED",
+      "result": "PASS_PUBLIC_PINNED_EVIDENCE",
+      "detail": "Prior actual child/outer recorded closed exit1; failed conclusion and retained resources remain. Task permits no competing retained-input writer. Reviewer did not probe live processes."
+    },
+    {
+      "id": "SEMANTIC_NONCLAIMS",
+      "result": "PASS",
+      "detail": "Earliest durable unknown is journal order only. First actual/root cause/public logout causal link/cleanup/retry false. No tier2 receipt joins, business or restoration acceptance."
+    },
+    {
+      "id": "SYNTHETIC_EVIDENCE_AND_INDEPENDENCE",
+      "result": "PASS",
+      "detail": "17projector+5launcher=22distinct safety contracts;4observer mechanisms give26total offline. Initial launcher synthetic newline failure and affected-only corrections preserved. All7frozen source/test and public evidence pins verified; reviewer reran no tests."
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "SAFETY-001",
+      "priority": "P2",
+      "status": "RESOLVED",
+      "problem": "Public projection persistence failure skipped final execution evidence.",
+      "resolution": "PUBLICATION_FAILED retains failure; independent postflight/final execution.",
+      "evidence": "launcher-publication-failure.result.json"
+    },
+    {
+      "id": "SAFETY-002",
+      "priority": "P2",
+      "status": "RESOLVED",
+      "problem": "Initial EOF probe could read4097bytes before refusing despite4096cap.",
+      "resolution": "Read only remaining initial st_size, exact length/final identity. New growth/stale metadata and4affected checks passed under pinned interpreter.",
+      "evidence": "projection-implementation-revision2-first.json"
+    },
+    {
+      "id": "SAFETY-003",
+      "priority": "P2",
+      "status": "RESOLVED",
+      "problem": "Initial35s child wait exceeded stated30s hard boundary.",
+      "resolution": "30s then immediate kill; separate reap-only wait; timeout remains failure.",
+      "evidence": "launcher-deadline-affected.result.json"
+    }
+  ],
+  "findings": [],
+  "offlineEvidence": {
+    "projectorDistinctContracts": 17,
+    "launcherDistinctContracts": 5,
+    "safetyDistinctContracts": 22,
+    "observerMechanismDistinctContracts": 4,
+    "totalDistinctContracts": 26,
+    "originalLauncherFirstFailurePreserved": true,
+    "original16NotFullyRerun": true,
+    "reviewerReranTests": false,
+    "actualProjectionRunsAtReview": 0,
+    "businessRuns": 0
+  },
+  "limitations": [
+    "No private input listed/statted/read by review; actual selection/schema/outcome remain unknown until single admitted run.",
+    "Unknown names beyond first4 are counted/omitted, never statted/read; stableInputsVerified covers directory selection and actually read files.",
+    "Captured stdout published only after finite-schema validation; raw stdout/stderr remain private and must not be model-read.",
+    "Earliest durable unknown does not establish first actual failure, request causality, business failure source or logout causality.",
+    "Filesystem failure may prevent final receipt persistence; failure is not acceptable and authorizes no retry.",
+    "Prior A105 failure/unknown,restore0,unproven logout,retained2/2/1 and A2246/14 unchanged."
+  ],
+  "actualProjectionExecuted": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "rootCauseProven": false,
+  "cleanupAuthorized": false,
+  "retryAuthorized": false,
+  "oldEvidencePreserved": true,
+  "activity": {
+    "privateDirectoryEnumerations": 0,
+    "privateFileStats": 0,
+    "privateContentReads": 0,
+    "actualProjections": 0,
+    "testsRunByReviewer": 0,
+    "resourceQueries": 0,
+    "resourceMutations": 0,
+    "sourceWrites": 0,
+    "oldPackageWrites": 0,
+    "onlyNewFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-SAFETY-REVIEW.json"
+  },
+  "reviewArtifactBuild": {
+    "firstAttempt": "Python syntax error: missing closing list bracket",
+    "firstAttemptExitCode": 1,
+    "firstAttemptWrites": 0,
+    "recovery": "Corrected reviewer artifact-generation syntax; no source/test/resource operation or prior artifact altered."
+  },
+  "ownerStoppedWriting": true
+}

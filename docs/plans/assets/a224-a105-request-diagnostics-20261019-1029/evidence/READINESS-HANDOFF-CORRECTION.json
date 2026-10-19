@@ -1,0 +1,14 @@
+{
+  "createdAt": "2026-10-19T02:29:40.903730+00:00",
+  "kind": "LATE_PLANNING_EDIT_PRESERVED_AND_COMMITTED_BYTES_RESTORED",
+  "cause": "Root archived the first readable planning file while a previously requested tier1 narrowing edit was still in progress; freeze notice arrived after that edit.",
+  "affectedPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a105-failure-projection-readiness.json",
+  "committedSha256": "8944cd6bdad42d6c8d009b19d9797ca607fa6163b40089f1a394e220752a3d98",
+  "lateSupplementSha256": "839c3e4f9894523eec2fdff6de9816921bb5a5b28446232f2e05178bbf27b5ba",
+  "lateSupplementPreservedAt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/readiness-tier1-late-supplement.json",
+  "restoredFromExactCommit": "534aac68367938f2581c9fddbcef7669106cf931",
+  "historicalFailureResultChanged": false,
+  "productionChanged": false,
+  "privateContentsRead": false,
+  "currentTaskGrantUnchanged": true
+}

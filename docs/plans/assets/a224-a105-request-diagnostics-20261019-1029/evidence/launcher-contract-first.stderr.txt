@@ -1,0 +1,31 @@
+test_finite_result_and_no_secret_or_cross_run_fields (__main__.Contract.test_finite_result_and_no_secret_or_cross_run_fields) ... ok
+test_refusal_never_contains_partial_results (__main__.Contract.test_refusal_never_contains_partial_results) ... ok
+test_source_drift_after_preflight_prevents_child (__main__.Contract.test_source_drift_after_preflight_prevents_child) ... ERROR
+test_success_requires_closed_child_and_timeout_stays_failure (__main__.Contract.test_success_requires_closed_child_and_timeout_stays_failure) ... ok
+
+======================================================================
+ERROR: test_source_drift_after_preflight_prevents_child (__main__.Contract.test_source_drift_after_preflight_prevents_child)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/projection_launcher_contract.py", line 63, in test_source_drift_after_preflight_prevents_child
+    def test_source_drift_after_preflight_prevents_child(self):self.execute_synthetic(drift=True)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/projection_launcher_contract.py", line 52, in execute_synthetic
+    result=m.main()
+           ^^^^^^^^
+  File "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/projection-launch.py", line 68, in main
+    spec=importlib.util.spec_from_file_location('a105_diagnostic_protection',ROOT/'protection.py');protection=importlib.util.module_from_spec(spec);spec.loader.exec_module(protection)
+                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 936, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1074, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1004, in source_to_code
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/private/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a105-projection-launch-test-piplzxid/tools/protection.py", line 4
+    p.write_text(p.read_text()+'# changed
+                               ^
+SyntaxError: unterminated string literal (detected at line 4)
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.034s
+
+FAILED (errors=1)

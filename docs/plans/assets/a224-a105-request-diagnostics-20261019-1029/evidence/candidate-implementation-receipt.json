@@ -1,0 +1,105 @@
+{
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "status": "IMPLEMENTATION_FINAL_PENDING_INDEPENDENT_GATE_AND_REVIEW",
+  "createdAt": "2026-10-19T03:18:46.332696+00:00",
+  "candidate": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+    "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+    "bytes": 45019
+  },
+  "frozenSourcesUnchanged": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453",
+      "bytes": 33715
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+      "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+      "bytes": 3037
+    }
+  ],
+  "authority": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/CANDIDATE-IMPLEMENTATION-DECISION.json",
+    "sha256": "132246609667df8d8d04c826d593ec587fdd2b64d7b99b44ed136c4b83a8463e",
+    "bytes": 3289
+  },
+  "scope": {
+    "productionWrites": [
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs"
+    ],
+    "receiptWrites": [
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json"
+    ],
+    "originalSourcesModified": false,
+    "businessRuns": 0,
+    "contractsRunByImplementer": 0,
+    "realBrowserDBNetworkPrivateResourceAccess": false,
+    "commitPushMergeDeploy": false
+  },
+  "prefixPreservation": {
+    "first112LinesIdenticalExceptOneCallbackArgument": true,
+    "onlyPrefixChange": "requestEvidence(item.intent,returned) -> requestEvidence(item.intent,returned,after)",
+    "unchanged": [
+      "canonicalRows",
+      "canonicalObserverSql and exact105 roster",
+      "database proof and metadata comparison",
+      "fixture and baseline binding",
+      "row ownership and aggregate chain validation",
+      "CAS restore-plan generation and exact one COMMIT/postimage logic",
+      "public API/session allowlist and sensitive body exclusion"
+    ]
+  },
+  "adapterChanges": [
+    "FIFO ticket queue holds one active request from canonical before through original HTTP, response body, canonical after, fsync and awaited onCompleted; usable receipts publish last.",
+    "Original Request identity is bound on admission and retained as a tombstone. Continue settlement and response body are independent prerequisites; requestfailed, cancellation and close use one terminalization/release.",
+    "No transport retry. Queued rejection aborts once without dispatch; continue uncertainty remains unresolved until a real terminal event, and unknown/retain never clears.",
+    "External observe uses the raw original canonical observer behind a queued read-only barrier. Admissions during a read repeat only that successful read after queued requests. A private WeakMap binds the returned snapshot to its exact receipt cut.",
+    "Evidence consumption is single-consumer and generation-aware across queued/current/jobs/unresolved state. The final generation/zero-state test and receipt cursor change are synchronous.",
+    "Logout grant seals new mutations. Strict FIFO is retained: business already queued behind logout fails closed with retain; no reorder or dispatch past logout.",
+    "Opaque bind-browser-session handles privately map to their original context. Only the current single same-context API logout may close its context inside the original operation; native complete body/anonymous check remains original, returned bodyFinished and200 are required, then after/fsync/onCompleted still complete.",
+    "Independent cleanup.close-owned-browser-contexts remains callable after unknown. No session token/password/body inspection is introduced.",
+    "Read-only canonical barriers remain available after logout/fence seal and after original restore COMMIT; internal raw-owner observations never recursively acquire the facade barrier."
+  ],
+  "bounds": {
+    "queueWaitMs": 120000,
+    "controlWatchdogMs": 100,
+    "expectedLogoutCloseReturnWaitMs": 120000,
+    "signalListener": "bound while jobs/tickets exist; removed when idle",
+    "timers": "each queued timer cleared at grant/rejection; close-return timer cleared at terminalization; watchdog cleared idle"
+  },
+  "verification": {
+    "syntaxChecks": [
+      {
+        "sourceSha256": "bab44ec04ca20df096932fdf1d41f41ff243d4910c0fca13aed23268827a5a0b",
+        "command": "node --check candidate/a105-owner.mjs",
+        "exitCode": 0
+      },
+      {
+        "sourceSha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+        "command": "node --check candidate/a105-owner.mjs",
+        "exitCode": 0,
+        "reasonForRecheck": "added explicit original API bodyFinished and logout200 return checks"
+      }
+    ],
+    "contractGate": "not run by implementation owner; independent fixture owner will run the first gate from final pinned source",
+    "oldSuites": 0,
+    "fullGates": 0
+  },
+  "limitations": [
+    "This candidate has not yet passed the independent synthetic gate or review.",
+    "Synthetic overlap mechanism plus limited actual unknown metadata does not prove the first actual failure or logout causality.",
+    "No real retry, retained-resource deletion or failed-attempt acceptance is authorized."
+  ],
+  "stopState": "FINAL_SOURCE_FROZEN_WAITING_FOR_INDEPENDENT_FINDINGS"
+}

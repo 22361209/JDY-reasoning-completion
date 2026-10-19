@@ -1,0 +1,19 @@
+{
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "createdAt": "2026-10-19T03:13:46.013464+00:00",
+  "designSha256": "599b4a2a4a6ab128ccca21d319ac39374eca1112a3fc0eb54881ac29843f8603",
+  "decision": "STRICT_FIFO_LOGOUT_WITH_FAIL_CLOSED_LATE_BUSINESS",
+  "narrowedDesignSentence": "Drain all admitted business tickets before granting logout means all tickets preceding logout in FIFO, not moving tickets from after logout ahead of it.",
+  "behavior": [
+    "Keep all ticket ordering including observation barriers unchanged.",
+    "Logout grants only after every preceding ticket fully completes; it seals new business admissions when granted.",
+    "A business ticket already queued behind logout is not sent after logout. It is failed and retained, and prevents acceptance; it is never ignored or reordered.",
+    "New business after the seal is likewise rejected and retained. Read-only canonical observation remains permitted for original restoration and post-COMMIT verification.",
+    "A healthy original cleanup has no later business ticket. Its true manual API logout order includes complete200, anonymous session and same-context close inside the original operation; this closure may be deferred for the exact current logout, but operation/after/persistence/callback still must complete."
+  ],
+  "rationale": "Preserve FIFO request ownership and observation cuts. Reordering shutdown behind later mutations could change original boundary attribution. If the real UI produces late work, investigate that lifecycle rather than changing request order to manufacture success.",
+  "queueWaitDeadlineMs": 120000,
+  "oldDesignPreserved": true,
+  "businessRuns": 0,
+  "realRetryAuthorized": false
+}

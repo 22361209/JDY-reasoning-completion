@@ -1,0 +1,13 @@
+{
+  "originalFilesVerified": 6343,
+  "originalHeadAndStatusUnchanged": true,
+  "retainedInventoryUnchanged": true,
+  "counts": {
+    "containers": 16,
+    "volumes": 19,
+    "networks": 10
+  },
+  "databaseRedisContentsRead": false,
+  "privateContentsRead": false,
+  "resourceMutation": false
+}

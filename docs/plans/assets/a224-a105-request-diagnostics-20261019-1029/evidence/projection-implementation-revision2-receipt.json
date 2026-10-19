@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "revision": 2,
+  "status": "OFFLINE_IMPLEMENTATION_FROZEN",
+  "completedAt": "2026-10-19T02:48:40.404729+00:00",
+  "reason": "Independent review found the initial EOF probe could request/read 4097 bytes before refusing an oversized growing record. This revision limits every read and cumulative bytes to the prevalidated initial st_size <=4096, retains length and before/after identity checks, and never probes one extra byte.",
+  "initialReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-receipt.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-receipt.json",
+    "sha256": "71353222f40dee57590a8e0aa25c35cbfa74973e4cf51877bde5e99a8f65755d",
+    "bytes": 13127
+  },
+  "initialPublicSourceCopies": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-initial-project-unknown.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-initial-project-unknown.py",
+      "sha256": "5bb18e07b485126d5c5fd220a49b7b8393b22513a198b5ac034c8d496215f853",
+      "bytes": 16807
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-initial-project_unknown_contract.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-initial-project_unknown_contract.py",
+      "sha256": "5118ba5a67f8dd011fa0fff2c264080c69302ba1817434624d0ca7bc096a0cef",
+      "bytes": 14402
+    }
+  ],
+  "ownedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/project-unknown.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/project-unknown.py",
+      "sha256": "7b796e864828ab0b04f8ee067ff1e005c8c6851154c647e1b345b1847bf1587f",
+      "bytes": 17084
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/project_unknown_contract.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/project_unknown_contract.py",
+      "sha256": "235cbb0f827f14a8b613a862cfdf8fc1d488adcaf651ccdcaa18ed0b428c967d",
+      "bytes": 16917
+    }
+  ],
+  "minimalSourceDiff": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-source.diff",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-source.diff",
+    "sha256": "fef892dd9d67871e058f89ce37a965fbce4996951bc0d69006e2c49d7368f6b1",
+    "bytes": 898
+  },
+  "reverseReconstruction": {
+    "verified": true,
+    "method": "Replace the one exact newFragment below with oldFragment; bytes equal the preserved initial public source.",
+    "newFragment": "        # Do not read an extra byte to probe EOF: the stable before/after size\n        # and identity checks establish the complete bounded record instead.\n        while length < before.st_size:\n            control.check()\n            remaining = before.st_size - length\n            piece = fs.read(fd, remaining)\n            control.check()\n            _need(type(piece) is bytes, \"INPUT_SCHEMA_REFUSED\")\n            _need(len(piece) <= remaining, \"INPUT_LIMIT_EXCEEDED\")\n",
+    "oldFragment": "        while True:\n            control.check()\n            piece = fs.read(fd, MAX_BYTES + 1 - length)\n            control.check()\n            _need(type(piece) is bytes, \"INPUT_SCHEMA_REFUSED\")\n",
+    "reconstructedSha256": "5bb18e07b485126d5c5fd220a49b7b8393b22513a198b5ac034c8d496215f853",
+    "initialSha256": "5bb18e07b485126d5c5fd220a49b7b8393b22513a198b5ac034c8d496215f853",
+    "initialBytes": 16807
+  },
+  "affectedGate": {
+    "receipt": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.json",
+      "sha256": "4f68de4f52f210b8f927f15621d599b8b4fa8ce2276c4c9ae05fcf27e2d54c6e",
+      "bytes": 3494
+    },
+    "stdout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.stdout",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "stderr": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.stderr",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-revision2-first.stderr",
+      "sha256": "4ba7ef417299b782fe6597234d58889ab1ad71cae6a2f4f9515e8a4536a50057",
+      "bytes": 818
+    },
+    "exitCode": 0,
+    "interpreter": {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "realpath": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+      "bytes": 17204528
+    },
+    "firstAttemptOnly": true,
+    "executedTests": [
+      "test_growth_and_stale_metadata_never_read_beyond_declared_cap",
+      "test_byte_limit_and_exact_boundary",
+      "test_file_identity_drift_after_read_is_refused",
+      "test_cancellation_and_deadline_clear_partial_projection",
+      "test_first_four_sorted_unknown_only_and_nonclaims"
+    ],
+    "newDistinctTests": 1,
+    "affectedExistingTests": 4,
+    "growthSubcases": [
+      "Small initial record grows after stat/fstat; total requested/returned stays at initial size.",
+      "Initial4096 record grows after stat/fstat; total requested/returned stays4096.",
+      "Synthetic stale initial metadata claims4096 for8192 content; total requested/returned stays4096, final true identity refuses."
+    ],
+    "elapsedSeconds": 0.063051875,
+    "original16Rerun": false
+  },
+  "cumulativeDistinctSyntheticTests": 17,
+  "original16MethodSourcesUnchanged": true,
+  "originalFirstGate": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-first.json",
+    "sha256": "68db9c132327c61290c9c9abd035eaf31da59776752338ebee2ab8d6862e9163",
+    "bytes": 2213
+  },
+  "originalFirstFailurePreserved": "No first execution failure occurred; initial review finding and all first-gate evidence remain preserved.",
+  "schemaApiAndEnumUnchanged": true,
+  "schemaReference": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-receipt.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/projection-implementation-receipt.json",
+    "sha256": "71353222f40dee57590a8e0aa25c35cbfa74973e4cf51877bde5e99a8f65755d",
+    "bytes": 13127
+  },
+  "actualPrivateOperations": 0,
+  "actualProjectionRuns": 0,
+  "noOriginalSourceOrEvidenceWrites": true,
+  "rootLauncherResponsibilitiesUnchanged": [
+    "one-shot admission",
+    "hard30s process boundary",
+    "private stdout/stderr capture",
+    "independent exact finite-schema validation",
+    "exclusive public output"
+  ],
+  "ownerStoppedWriting": true
+}

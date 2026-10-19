@@ -1,0 +1,21 @@
+test_arbitrary_exception_never_formats_or_projects_exception (__main__.UnknownProjectionContract) ... ok
+test_byte_limit_and_exact_boundary (__main__.UnknownProjectionContract) ... ok
+test_cancellation_and_deadline_clear_partial_projection (__main__.UnknownProjectionContract) ... ok
+test_cli_argument_refusal_never_dispatches_or_uses_env_path (__main__.UnknownProjectionContract) ... ok
+test_cli_uses_fixed_adapter_and_signal_cancellation (__main__.UnknownProjectionContract) ... ok
+test_directory_listing_or_identity_drift_is_refused (__main__.UnknownProjectionContract) ... ok
+test_duplicate_key_refuses_without_prior_partial_projection (__main__.UnknownProjectionContract) ... ok
+test_empty_selection_never_stats_unrelated_children (__main__.UnknownProjectionContract) ... ok
+test_exact_schema_and_same_run_receipt (__main__.UnknownProjectionContract) ... ok
+test_file_identity_drift_after_read_is_refused (__main__.UnknownProjectionContract) ... ok
+test_first_four_sorted_unknown_only_and_nonclaims (__main__.UnknownProjectionContract) ... ok
+test_hardlink_permissions_uid_and_directory_mode (__main__.UnknownProjectionContract) ... ok
+test_identity_replacement_before_open_is_refused (__main__.UnknownProjectionContract) ... ok
+test_symlink_and_noncanonical_path_are_refused (__main__.UnknownProjectionContract) ... ok
+test_unknown_code_cannot_escape_finite_mapping (__main__.UnknownProjectionContract) ... ok
+test_unknown_count_and_directory_count_refuse_before_open (__main__.UnknownProjectionContract) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.076s
+
+OK

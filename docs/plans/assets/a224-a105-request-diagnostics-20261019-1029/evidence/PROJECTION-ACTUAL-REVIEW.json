@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "retainedRunId": "1faf049c385b40108a643647e7a562a1",
+  "reviewer": "a105_native",
+  "reviewedAt": "2026-10-19T03:00:48.143191+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "acceptedMeaning": "The single approved finite tier1 projection, its public persistence, closed outer/child execution and protection evidence are accepted. This does not accept original A105 business, recovery, causal diagnosis, resource cleanup or another projection.",
+  "independentActualReview": true,
+  "openP1P2": 0,
+  "findings": [],
+  "checks": [
+    {
+      "id": "APPROVED_SOURCE_AND_INPUT_BINDING",
+      "status": "MATCH",
+      "detail": "The seven source/test pins, sixteen approved public/runtime input pins, original safety-review hash and source-freeze hash still match. Earlier safety review was not modified."
+    },
+    {
+      "id": "ONE_SHOT_CONSUMED",
+      "status": "MATCH",
+      "detail": "Exclusive attempt1/tier1/no-automatic-retry matches outer actualProjectionRuns1. This admission has been consumed; remaining admitted projections0."
+    },
+    {
+      "id": "FINITE_PUBLIC_RESULT",
+      "status": "MATCH",
+      "detail": "Exact17keys, three exact ordinal/receipt/code rows, fixed run, valid bounds and no omitted matching unknowns. No raw private fields or arbitrary exception text appear in the projection."
+    },
+    {
+      "id": "CLOSED_EXECUTION_AND_PUBLICATION",
+      "status": "MATCH",
+      "detail": "Childstarted/closed exit0; no timeout/wait error/cancellation; finite-schema validation and durable public publication reported. Outer session77436 observed exit0 binds exact execution hash; execution binds exact projection hash."
+    },
+    {
+      "id": "PROTECTION",
+      "status": "MATCH_EXISTING_PUBLIC_PROOFS",
+      "detail": "Preflight/postflight agree: original6343 files/HEAD/status unchanged and retained inventory16/19/10 unchanged. These are the approved protection helper results; reviewer made no new resource query."
+    },
+    {
+      "id": "EARLIEST_AND_RECEIPT_LIMITS",
+      "status": "MATCH",
+      "detail": "252 is earliest durably recorded matching unknown in the approved projection; null receipts at252/254 cannot identify triggering request or actor/UI phase.255 links only to same-run receipt42; no started/completed records were read for a join."
+    },
+    {
+      "id": "NO_CAUSAL_OR_BUSINESS_PROMOTION",
+      "status": "MATCH",
+      "detail": "Projection keeps firstActualUnknownProven/rootCauseProven/publicLogoutCausallyLinked/cleanupAuthorized/retryAuthorized false. Prior A105 failure, restore0, unproven logout and A2246/14 remain unchanged."
+    },
+    {
+      "id": "PROTECTION_PRIVATE_READ_SCOPE",
+      "status": "MATCH",
+      "detail": "privateContentsRead:false belongs to pre/post protection helper. It does not deny the separate approved projector read of bounded unknown records. Reviewer itself read only public artifacts."
+    }
+  ],
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/UNKNOWN-PROJECTION.json",
+      "sha256": "5e08b9f0dbb2e0a025287bc49c6cb90a6cb8fde9ac912a17968994be7f088a9c",
+      "bytes": 906
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-EXECUTION.json",
+      "sha256": "b121f5870471cc44dea26a52c770f348235032a97a8cb611cd65a6672f7482a0",
+      "bytes": 1095
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-OUTER-EXIT.json",
+      "sha256": "9050ea06a32827e065afd1805911c0ea0de4cd69fcd36153a29d835b0daf12aa",
+      "bytes": 467
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/READONLY-PREFLIGHT.json",
+      "sha256": "3ecaea59c068c52a8e851f5528958051aaac9802031f786f863fd35b2f3d2ef4",
+      "bytes": 294
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/READONLY-POSTFLIGHT.json",
+      "sha256": "3ecaea59c068c52a8e851f5528958051aaac9802031f786f863fd35b2f3d2ef4",
+      "bytes": 294
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-ATTEMPT.json",
+      "sha256": "e7b44fac4438f4861ef1351c1ba4468505e4df3ec9ff3d94219de17ed4fb7a73",
+      "bytes": 303
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-SAFETY-REVIEW.json",
+      "sha256": "e4c0a1e6e2fae9348f424d43469fffabd9cf0c9613da07b15a592aaaae6521a3",
+      "bytes": 22082
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/SOURCE-FREEZE.json",
+      "sha256": "f96c527e9ff7b2b0dfaead3537fa1eba67597433e02d92af0dfffdb2d080aa0e",
+      "bytes": 2033
+    }
+  ],
+  "sourceFreezeSha256": "f96c527e9ff7b2b0dfaead3537fa1eba67597433e02d92af0dfffdb2d080aa0e",
+  "sourcePinsVerified": 7,
+  "inputPinsVerified": 16,
+  "observedProjection": {
+    "status": "PROJECTED_METADATA_ONLY",
+    "unknownFileCount": 3,
+    "unknownsOmittedByOutputBound": 0,
+    "earliestPersistedUnknownOrdinal": 252,
+    "unknowns": [
+      {
+        "ordinal": 252,
+        "receiptId": null,
+        "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+      },
+      {
+        "ordinal": 254,
+        "receiptId": null,
+        "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+      },
+      {
+        "ordinal": 255,
+        "receiptId": "1faf049c385b40108a643647e7a562a1:a105:42",
+        "code": "A105_DISPATCH_REFUSED"
+      }
+    ],
+    "stableInputsVerified": true
+  },
+  "execution": {
+    "actualProjectionRuns": 1,
+    "remainingAdmittedProjections": 0,
+    "childClosed": true,
+    "childExitCode": 0,
+    "outerSessionId": 77436,
+    "outerObservedExitCode": 0,
+    "reportedElapsedSeconds": 0.5098356250673532,
+    "watchdogTimedOut": false,
+    "outerCancelled": false,
+    "publicProjectionPersisted": true
+  },
+  "protection": {
+    "originalFilesVerified": 6343,
+    "originalHeadAndStatusUnchanged": true,
+    "retainedInventoryUnchanged": true,
+    "counts": {
+      "containers": 16,
+      "volumes": 19,
+      "networks": 10
+    },
+    "source": "Pinned preflight/postflight public receipts; no reviewer live re-probe"
+  },
+  "limitations": [
+    "Journal ordinal is persistence order, not an HTTP request index or proof of first actual failure. Unknown persistence failures may have omitted earlier events.",
+    "Null receipt overlaps at252/254 remain unattributed. Do not infer their requests from nearest journal neighbors, receipt42, the last completed request, or the public logout error.",
+    "Receipt42 dispatch-refused at255 establishes only the finite code and receipt link reported by the bounded helper; no HTTP status, request path, transport outcome or snapshot validation is inferred.",
+    "Synthetic observer schedules show a possible mechanism; this result does not establish that schedule as actual first cause.",
+    "No tier2/started/completed/private stream/body/config/credential/snapshot read is admitted by this review.",
+    "A separate candidate implementation/review is outside this actual-projection review. No candidate safety or correctness is asserted here."
+  ],
+  "businessRuns": 0,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "rootCauseProven": false,
+  "firstActualUnknownProven": false,
+  "publicLogoutCausallyLinked": false,
+  "cleanupAuthorized": false,
+  "retryAuthorized": false,
+  "acceptedA224ItemsUnchanged": 6,
+  "totalA224Items": 14,
+  "oldEvidencePreserved": true,
+  "reviewerActivity": {
+    "privateDirectoryEnumerations": 0,
+    "privateFileStats": 0,
+    "privateContentReads": 0,
+    "newRuns": 0,
+    "tests": 0,
+    "resourceQueries": 0,
+    "sourceWrites": 0,
+    "previousReviewWrites": 0,
+    "onlyNewFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-ACTUAL-REVIEW.json"
+  },
+  "ownerStoppedWriting": true
+}

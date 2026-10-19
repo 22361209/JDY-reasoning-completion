@@ -1,0 +1,6 @@
+test_publication_failure_keeps_outer_exit_and_postflight (__main__.Contract.test_publication_failure_keeps_outer_exit_and_postflight) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+OK

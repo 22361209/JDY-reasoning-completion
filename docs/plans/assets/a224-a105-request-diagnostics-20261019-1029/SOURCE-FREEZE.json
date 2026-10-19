@@ -1,0 +1,43 @@
+{
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "retainedRunId": "1faf049c385b40108a643647e7a562a1",
+  "frozenAt": "2026-10-19T02:53:11.144991+00:00",
+  "writersStoppedBeforeFreeze": true,
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/project-unknown.py",
+      "sha256": "7b796e864828ab0b04f8ee067ff1e005c8c6851154c647e1b345b1847bf1587f",
+      "bytes": 17084
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/projection-launch.py",
+      "sha256": "d45a45dc377c7ae303b9e034b44b8c42cb6204f813699aa280191873e99c7f0b",
+      "bytes": 10569
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/protection.py",
+      "sha256": "c1480577810316642538e428debcba8a2742dfd1d635cc4dcf1f405e82a5a947",
+      "bytes": 2206
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/project_unknown_contract.py",
+      "sha256": "235cbb0f827f14a8b613a862cfdf8fc1d488adcaf651ccdcaa18ed0b428c967d",
+      "bytes": 16917
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/projection_launcher_contract.py",
+      "sha256": "487be939cbd8f464f7b3bcc4d6f2e6463946eeedbafe3d724d78e5499b64f60d",
+      "bytes": 6460
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction.test.mjs",
+      "sha256": "f370b92b6768af9f45b89ff7df26badeeb18860dd36a28f18377440b57dfeea8",
+      "bytes": 4761
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction-fixture.mjs",
+      "sha256": "8c0278b8076393e79bfb6533815ca1d8ca40adeb723fa66bd41d0e119eb52cf1",
+      "bytes": 9336
+    }
+  ]
+}

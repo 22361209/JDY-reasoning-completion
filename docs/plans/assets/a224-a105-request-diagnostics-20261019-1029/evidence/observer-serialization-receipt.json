@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "status": "OFFLINE_CANDIDATE_CONTRACTS_PASS",
+  "completedAt": "2026-10-19T03:22:16.274381+00:00",
+  "stoppedWriting": true,
+  "actualBusinessPassClaimed": false,
+  "firstActualUnknownProven": false,
+  "actualRootCauseProven": false,
+  "candidatePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+    "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+    "bytes": 45019
+  },
+  "testPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "sha256": "59371054c58e88b68daa810b7c6b1d4d17dfe863afe7beed010242c6cbfdef28",
+      "bytes": 18717
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    }
+  ],
+  "publicSourceClosurePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "sha256": "59371054c58e88b68daa810b7c6b1d4d17dfe863afe7beed010242c6cbfdef28",
+      "bytes": 18717
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-human-void.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-human-void.mjs",
+      "sha256": "44fcae484f16627d1927df3aa2ed7968d372032cf0aa6a5857162405516c72a8",
+      "bytes": 1591
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-operator.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-operator.mjs",
+      "sha256": "2e40703cef57f0f537e6aef4f76477a8ab56ecea216bca8e2f49cfa1a339ec4a",
+      "bytes": 318
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/agent-ui-login.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "acead4679128cd081cf8dfb274f9b1a1c920b5b5611e6a3e0082e5c84d75b433",
+      "bytes": 15956
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/login-dom-contract.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "6d97332fb7d5b4845e2471457aab8ad3f5b81d0f11f31c2121e4da95b46b7eb5",
+      "bytes": 23216
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-original-form.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "3a352d56fc639b08bd3572f1d469238b8590562d670f50ddda2bced32096e4f3",
+      "bytes": 5620
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-operator-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-operator-fixture.mjs",
+      "sha256": "c8ae52750289f0f9264ec4ff796a338c9a8cdc89f8d444a810bcad122cc0c7cc",
+      "bytes": 10793
+    }
+  ],
+  "publicRosterPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+    "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+    "bytes": 3037
+  },
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "candidateImplementationReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json",
+    "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+    "bytes": 6229
+  },
+  "counts": {
+    "newDistinctTopLevelTests": 6,
+    "newDistinctGroups": 6,
+    "syntheticScenariosWithinGroups": 28,
+    "subscenariosCountedAsAdditionalDistinctTests": false,
+    "firstGateTestsExecuted": 6,
+    "affectedGateTestsExecuted": 1,
+    "repeatPassesCountedAsDistinct": false,
+    "previousPackageDistinctBaseline": 26,
+    "combinedDistinctIncludingBaseline": 32,
+    "previousBaselineBreakdown": {
+      "projector": 17,
+      "launcher": 5,
+      "frozenSourceReproduction": 4
+    }
+  },
+  "groups": [
+    {
+      "id": "SERIAL_MIXED_WINDOWS",
+      "scenarios": 1,
+      "passesFrom": "first",
+      "coverage": [
+        "actual owned draft registry",
+        "FIFO browser release/acquire and API release",
+        "full105 exact aggregate before/after row chain",
+        "body/after/fsync/callback ownership window",
+        "idle timer and signal listener cleanup"
+      ]
+    },
+    {
+      "id": "STABLE_BOUNDARY_AND_LATE_JOB",
+      "scenarios": 3,
+      "passesFrom": "first",
+      "coverage": [
+        "response job arrives after evidence drain begins",
+        "second consumer rejected",
+        "ticket arrives during canonical read; repeat only read barrier",
+        "earlier snapshot cut excludes newer usable receipt",
+        "original foreign-user delta remains rejected"
+      ]
+    },
+    {
+      "id": "QUEUED_FAILURE_AND_CANCEL",
+      "scenarios": 4,
+      "passesFrom": "first",
+      "coverage": [
+        "queued requestfailed",
+        "signal before grant",
+        "manual firing of fixed120000ms queued deadline",
+        "retain at durable intent boundary",
+        "no queued dispatch or double release",
+        "timers/listeners clear after closure"
+      ]
+    },
+    {
+      "id": "CONTINUE_UNCERTAINTY_SINGLE_RELEASE",
+      "scenarios": 3,
+      "passesFrom": "first",
+      "coverage": [
+        "continue rejects without response",
+        "continue rejects while original body held",
+        "original body finishes while continue still pending then rejects; no early receipt or next dispatch",
+        "single continuation and abort",
+        "unknown/fence refusal survives context close"
+      ]
+    },
+    {
+      "id": "BODY_OR_COMPLETION_FAILURE",
+      "scenarios": 7,
+      "passesFrom": "first",
+      "coverage": [
+        "finished reports failure",
+        "finished rejects",
+        "requestfailed races finished",
+        "after snapshot fails",
+        "completion fsync fails",
+        "onCompleted fails",
+        "late contradictory requestfailed after publication",
+        "no usable success before proof completes"
+      ]
+    },
+    {
+      "id": "LOGOUT_CLOSE_RESTORE_BOUNDARY",
+      "scenarios": 10,
+      "passesFrom": "affected1",
+      "coverage": [
+        "actual frozen manual runtime body/anonymous/API_LOGOUT/context-close before candidate after-snapshot",
+        "actual frozen recovery verified/unknown-write/post-drift with one complete real adapter GET receipt",
+        "normal owner business-before-logout seal",
+        "business arriving after seal refused",
+        "already queued business behind logout refused without FIFO reordering",
+        "unknown forbids logout/fence/SQL",
+        "original API allowlist and sensitive-body guards",
+        "original browser VOID body remains opaque"
+      ]
+    }
+  ],
+  "firstGate": {
+    "receipt": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.json",
+      "sha256": "d1bbf49fa49dc6dc529c4d3d96684c72d09ebd15d23701438468fa5b1c020eec",
+      "bytes": 7162
+    },
+    "stdout": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stdout",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stdout",
+      "sha256": "cc7c5468a15e2bf8432c91fd46cff6c26e5e5c7d07ad9ac17ffa179608620054",
+      "bytes": 2774
+    },
+    "stderr": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stderr",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "exitCode": 1,
+    "passedGroups": 5,
+    "failedGroups": 1,
+    "firstFailureCode": "A105_INCOMPLETE_REQUEST_RECEIPTS",
+    "failureLocation": "unchanged original buildA105RestoreSql requires at least one completed request receipt; initial new restore synthetic setup had no request",
+    "allFirstSourceCopies": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate.mjs",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate.mjs",
+        "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+        "bytes": 45019
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-test.mjs",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-test.mjs",
+        "sha256": "c818734782d110736b2f88342539562850b0155a8528c35ea28829437c375787",
+        "bytes": 18473
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-fixture.mjs",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-fixture.mjs",
+        "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+        "bytes": 17375
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate-receipt.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate-receipt.json",
+        "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+        "bytes": 6229
+      }
+    ],
+    "preservedUnchanged": true,
+    "timedOut": false
+  },
+  "affectedGates": [
+    {
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.json",
+        "sha256": "a1f228edbeed37e167ae702d0ff4c5510a85990e94a354307cd56f8f72602efc",
+        "bytes": 5652
+      },
+      "stdout": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.stdout",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.stdout",
+        "sha256": "72458663fb242d2287b26551c28c64e64dc5a2c6a398ccd64dafd8308ba2c155",
+        "bytes": 235
+      },
+      "stderr": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.stderr",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "exitCode": 0,
+      "selectedGroups": [
+        "LOGOUT_CLOSE_RESTORE_BOUNDARY"
+      ],
+      "executedTests": 1,
+      "passedTests": 1,
+      "newDistinctTests": 0,
+      "timedOut": false,
+      "correction": "Only the new test restore setup now completes one actual candidate API GET through the unchanged recovery beforeRequest/afterRequest path. No candidate production or restore-helper assertion changed."
+    }
+  ],
+  "minimalAffectedChange": {
+    "file": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+    "oldFragment": "   const recovery=r.recovery(scenario);await recovery.initialize();r.closeContext();",
+    "newFragment": "   const recovery=r.recovery(scenario);await recovery.initialize();\n   const intent={method:'GET',pathname:'/api/lists/sales-order-list'},item=await recovery.beforeRequest(intent);\n   const observed=await r.startAPI(intent.pathname,{method:intent.method}).pending;await recovery.afterRequest(item,observed);\n   r.closeContext();",
+    "reverseReconstructionVerified": true,
+    "reconstructedInitialSha256": "c818734782d110736b2f88342539562850b0155a8528c35ea28829437c375787",
+    "initialSourceCopy": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-test.mjs",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-test.mjs",
+      "sha256": "c818734782d110736b2f88342539562850b0155a8528c35ea28829437c375787",
+      "bytes": 18473
+    },
+    "unchangedCandidateAcrossBothGates": true,
+    "unchangedFixtureAcrossBothGates": true,
+    "otherFiveGroupSourceUnchanged": true
+  },
+  "gateElapsedSecondsTotal": 0.354756375,
+  "outerTimeoutSeconds": 45,
+  "timeouts": 0,
+  "forcedKills": 0,
+  "productionBoundaries": {
+    "candidateAdapterAndBoundOwnerActuallyExecuted": true,
+    "full105CanonicalRowsAndOriginalDeltaAssertions": true,
+    "actualFrozenManualRuntimeLogoutActuallyExecutedWithFakeIO": true,
+    "actualFrozenRecoveryAndSqlGeneratorActuallyExecutedWithFakePG": true,
+    "restoreHelperSourceUnmodified": true,
+    "frozenReproductionFilesUnmodified": true,
+    "mutatingSqlOnlyRenderedAndValidatedAsText": true,
+    "syntheticCommitResultCases": 3
+  },
+  "actualOperations": {
+    "privateListing": 0,
+    "privateStat": 0,
+    "privateRead": 0,
+    "credentialRead": 0,
+    "browserResources": 0,
+    "databaseOperations": 0,
+    "http": 0,
+    "businessRuns": 0,
+    "oldSuiteRuns": 0,
+    "fullRuns": 0,
+    "commits": 0
+  },
+  "limitations": [
+    "Results prove the listed offline candidate contracts, not a successful actual A105 run or its first actual failure.",
+    "All request, session, browser, filesystem journal and database results are strict synthetic fixtures; only pinned public source/roster files are read.",
+    "The first failed group and its exact initial source remain available; affected PASS is supplemental and does not replace it.",
+    "Original protected failed-run resources and private evidence were not examined or modified.",
+    "Independent final source/evidence review and root closure remain separate from this test receipt."
+  ]
+}

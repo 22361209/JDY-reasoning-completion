@@ -1,0 +1,9 @@
+{
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "scripts/docs-governance-check.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.19107012497261167,
+  "firstRun": true
+}

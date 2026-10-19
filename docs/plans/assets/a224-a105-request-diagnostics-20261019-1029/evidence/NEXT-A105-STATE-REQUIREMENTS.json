@@ -1,0 +1,49 @@
+{
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "kind": "NEXT_A105_STATE_AND_CONTINUATION_REQUIREMENTS",
+  "createdAt": "2026-10-19T03:02:49.035449+00:00",
+  "futurePackageActivated": false,
+  "realRunAuthorizedByThisDocument": false,
+  "oldRunId": "1faf049c385b40108a643647e7a562a1",
+  "currentKnownState": {
+    "wholeOrdinalAccepted": false,
+    "requestUnknown": true,
+    "restorationCommitAttempted": false,
+    "normalLogoutProven": false,
+    "backendFrontendAndBrowserClosedAtPriorPostflight": true,
+    "postgresRedisAndEvidenceRetained": true,
+    "currentInventoryAndOriginalWorktreePreserved": true,
+    "businessDatabaseContentsReadInThisDiagnostic": false,
+    "databaseCleanOrReusableClaim": false
+  },
+  "observedInputs": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/UNKNOWN-PROJECTION.json",
+      "sha256": "5e08b9f0dbb2e0a025287bc49c6cb90a6cb8fde9ac912a17968994be7f088a9c",
+      "bytes": 906
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/READONLY-POSTFLIGHT.json",
+      "sha256": "3ecaea59c068c52a8e851f5528958051aaac9802031f786f863fd35b2f3d2ef4",
+      "bytes": 294
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-ACTUAL-REVIEW.json",
+      "sha256": "dabc765a12e1c30ff6c4badf85c4e46c10444b9ce8181e52bd0ba5ba39346f06",
+      "bytes": 8267
+    }
+  ],
+  "beforeAnyRealContinuation": [
+    "Save and independently review the candidate, exact original invariant preservation and new meaningful contract results; retain all original failed evidence.",
+    "Recheck current retained resource identities using bounded metadata-only Docker fields: exact IDs/name/image/owner labels/network/volume attachment/loopback bindings; do not forward Env or arbitrary inspect text. Check backend/frontend ports and client process closure again.",
+    "Keep the consumed old claim, unknown latch, private journals, credentials and failed resources unchanged. Current metadata checks prove ownership/lifetime only, never business cleanliness or restoration.",
+    "Do not resume the original full lifecycle against an unknown mutated baseline or declare the old attempt recovered from a new test success. If no reviewed exact continuation from that baseline can be established, explicitly classify it FAILED_RETAINED and select a separately owned fresh baseline under a new task/plan/source freeze/claim.",
+    "Any fresh baseline must pass the unchanged 105-table scope, original fixture/account bindings, real authentication and wrong-password checks before one complete original lifecycle. New credentials stay private, ordinary UI password operations are performed by Codex.",
+    "Reuse reviewed runtime/components when their pins and actual state permit; do not blindly rerun provisioning or reconsume previous launchers. On a new failure preserve its evidence and inspect the earliest safe finite cause before choosing another step."
+  ],
+  "oldResourceCleanup": "Not authorized or performed by this diagnostic. Any later cleanup requires its own explicit owned-resource and evidence-retention procedure; neither projected error codes nor a fresh success erase old unknown.",
+  "a224WholeItemsAccepted": 6,
+  "a224WholeItemsPending": 8,
+  "a153Started": false,
+  "a225Started": false
+}

@@ -1,0 +1,32 @@
+✔ SERIAL_MIXED_WINDOWS: legal owned lock release/acquire and API release preserve FIFO and full105 chain (16.128084ms)
+✔ STABLE_BOUNDARY_AND_LATE_JOB: arrivals during canonical read require a stable cut and late receipts stay separate (11.342666ms)
+✔ QUEUED_FAILURE_AND_CANCEL: failed queued Request, cancellation and retain never dispatch the next ticket (10.191375ms)
+✔ CONTINUE_UNCERTAINTY_SINGLE_RELEASE: throw before/after response retains transport uncertainty without replay (6.325667ms)
+✔ BODY_OR_COMPLETION_FAILURE: original body, snapshot, fsync and callback failures cannot publish usable completion (12.69675ms)
+✖ LOGOUT_CLOSE_RESTORE_BOUNDARY: normal logout seals admission and unknown prevents the real owner fence (10.046459ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.642208
+
+✖ failing tests:
+
+test at tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs:154:1
+✖ LOGOUT_CLOSE_RESTORE_BOUNDARY: normal logout seals admission and unknown prevents the real owner fence (10.046459ms)
+  Error: A105_INCOMPLETE_REQUEST_RECEIPTS
+      at check (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs:3:66)
+      at buildA105RestoreSql (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs:18:3)
+      at renderRestoreSql (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs:86:118)
+      at Object.freezeRestorePlan (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs:88:509)
+      at Object.cleanup (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs:299:32)
+      at async file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs:172:22
+      at async withSerializationRig (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs:116:3)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs:169:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'A105_INCOMPLETE_REQUEST_RECEIPTS'
+  }

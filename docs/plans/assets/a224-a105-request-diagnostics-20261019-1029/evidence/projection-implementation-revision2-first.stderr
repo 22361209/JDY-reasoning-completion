@@ -1,0 +1,10 @@
+test_growth_and_stale_metadata_never_read_beyond_declared_cap (__main__.UnknownProjectionContract.test_growth_and_stale_metadata_never_read_beyond_declared_cap) ... ok
+test_byte_limit_and_exact_boundary (__main__.UnknownProjectionContract.test_byte_limit_and_exact_boundary) ... ok
+test_file_identity_drift_after_read_is_refused (__main__.UnknownProjectionContract.test_file_identity_drift_after_read_is_refused) ... ok
+test_cancellation_and_deadline_clear_partial_projection (__main__.UnknownProjectionContract.test_cancellation_and_deadline_clear_partial_projection) ... ok
+test_first_four_sorted_unknown_only_and_nonclaims (__main__.UnknownProjectionContract.test_first_four_sorted_unknown_only_and_nonclaims) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.007s
+
+OK

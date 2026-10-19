@@ -1,6 +1,6 @@
 ---
-reportCount: 335
-reportFileListSha256: 7a147c6994ad1b2ef7c2e54e5f2f5eaca03d1bad992a366a411d254044fdc2ea
+reportCount: 336
+reportFileListSha256: 76a66cf5ba6f881abb833a37eb79a3423b9f6061d2addb5d64dc6cb2b6272d1e
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 7a147c6994ad1b2ef7c2e54e5f2f5eaca03d1bad992a366a411d254044
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A105请求观察器诊断与候选修复](验收报告-A224-A105请求观察器诊断与候选修复-20261019.md)：有限unknown投影与隔离排队合同通过，未重跑业务，A224仍6/14。
 
 - [A224 A105生命周期真实验收失败检查点](验收报告-A224-A105生命周期真实验收失败检查点-20261019.md)：正常登录已执行，原业务/注销/恢复未通过，现场保留，A224仍6/14。
 

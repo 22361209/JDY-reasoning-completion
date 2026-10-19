@@ -1,0 +1,56 @@
+{
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "decidedAt": "2026-10-19T02:58:38.676701+00:00",
+  "decision": "IMPLEMENT_ISOLATED_SERIAL_OBSERVER_CANDIDATE",
+  "basis": [
+    "Four frozen-production synthetic contracts establish a completion-window overlap mechanism and a fail-closed dynamic-jobs race.",
+    "One tier1 projection found three stable unknown records:252/254 null receipt overlap,255 receipt42 dispatch refused. This is consistent with the mechanism but proves neither the first actual error nor linkage to logout."
+  ],
+  "rootCauseProven": false,
+  "actualProjectionRuns": 1,
+  "actualProjectionOuterExitCode": 0,
+  "actualProjectionSessionId": 77436,
+  "privateReadScope": "Only three fixed request-unknown metadata records through reviewed projector; no started/completed records or snapshots. The protection module itself reads no private content.",
+  "design": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-design.json",
+    "sha256": "599b4a2a4a6ab128ccca21d319ac39374eca1112a3fc0eb54881ac29843f8603",
+    "bytes": 17400
+  },
+  "projection": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/UNKNOWN-PROJECTION.json",
+    "sha256": "5e08b9f0dbb2e0a025287bc49c6cb90a6cb8fde9ac912a17968994be7f088a9c",
+    "bytes": 906
+  },
+  "projectionExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-EXECUTION.json",
+    "sha256": "b121f5870471cc44dea26a52c770f348235032a97a8cb611cd65a6672f7482a0",
+    "bytes": 1095
+  },
+  "candidateWriteOwner": "a105_operator",
+  "candidatePath": "tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+  "testWriteOwner": "a105_fixture",
+  "testPaths": [
+    "tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+    "tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs"
+  ],
+  "queueWaitDeadlineMs": 120000,
+  "requiredPreservation": [
+    "Old frozen sources and failed attempt unchanged",
+    "Original leaf and restore helper unchanged",
+    "Original 105-table roster, canonical observer SQL and exact row/metadata comparisons unchanged",
+    "API/session/authentication allowlist and sensitive body exclusions unchanged",
+    "Unknown/retain monotonic; no HTTP retry; no business/resource mutation in this package"
+  ],
+  "requiredCandidateBehavior": [
+    "FIFO full tracked request window",
+    "Single finalization/release with queued request failure/cancel and closed context handling",
+    "External observation barrier plus private snapshot receipt-cut and original chain validation",
+    "Generation-aware drain and single evidence consumer",
+    "Logout admission seal and no logout through prior unknown; physical close remains independently required by unchanged outer runner"
+  ],
+  "businessRuns": 0,
+  "cleanupAuthorized": false,
+  "realRetryAuthorizedByThisDecision": false,
+  "wholeOrdinalAccepted": false,
+  "nextRunRequirement": "After candidate independent review and checkpoint save, separately verify retained state and declare fresh version/claim before any real business continuation."
+}

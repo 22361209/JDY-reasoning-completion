@@ -1,0 +1,21 @@
+--- initial/project-unknown.py
++++ revision2/project-unknown.py
+@@ -173,11 +173,15 @@
+         _regular(opened)
+         _need(_identity(before) == _identity(opened), "INPUT_IDENTITY_CHANGED")
+         chunks, length = [], 0
+-        while True:
+-            control.check()
+-            piece = fs.read(fd, MAX_BYTES + 1 - length)
++        # Do not read an extra byte to probe EOF: the stable before/after size
++        # and identity checks establish the complete bounded record instead.
++        while length < before.st_size:
++            control.check()
++            remaining = before.st_size - length
++            piece = fs.read(fd, remaining)
+             control.check()
+             _need(type(piece) is bytes, "INPUT_SCHEMA_REFUSED")
++            _need(len(piece) <= remaining, "INPUT_LIMIT_EXCEEDED")
+             if not piece:
+                 break
+             length += len(piece)

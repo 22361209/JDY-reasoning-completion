@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "createdAt": "2026-10-19T02:36:23.498824+00:00",
+  "status": "OFFLINE_REPRODUCTION_COMPLETE",
+  "owner": "a105_operator",
+  "stoppedWriting": true,
+  "uniqueContracts": 4,
+  "firstGatePass": 4,
+  "firstGateFail": 0,
+  "reruns": 0,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction.test.mjs",
+      "sha256": "f370b92b6768af9f45b89ff7df26badeeb18860dd36a28f18377440b57dfeea8",
+      "bytes": 4761
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction-fixture.mjs",
+      "sha256": "8c0278b8076393e79bfb6533815ca1d8ca40adeb723fa66bd41d0e119eb52cf1",
+      "bytes": 9336
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453",
+      "bytes": 33715
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+      "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+      "bytes": 3037
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-reproduction-first.stdout.tap",
+      "sha256": "9adf3adae679b3e28939070d179a60e084b5bfbd19019dbd041c4d6592347d8a",
+      "bytes": 1334
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-reproduction-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-reproduction-first.result.json",
+      "sha256": "251ec38a0e68768592e6c4a6c2d9f316c21db40bc452bbc9a97de97d12e726bc",
+      "bytes": 1259
+    }
+  ],
+  "method": {
+    "productionAdapter": "direct imported frozen createA105RequestAdapter",
+    "productionBoundOwner": "direct imported unchanged lexical createA105BoundOwner",
+    "vmUsed": false,
+    "implementationCopied": false,
+    "tableRosterCount": 105,
+    "snapshot": "Entire canonical envelope with all105 table keys, synthetic database identity, deterministic synthetic metadata, exact hashed fresh product/zero-balance fixture. No business DB data was used.",
+    "io": "Strict in-memory node:fs replacement of seven methods for only /a105-observer-synthetic-only and exact generated receipt filenames; all other paths reject. True persistPrivate code still performs its ordinary open/write/fsync/parent-fsync/read sequence against this memory map.",
+    "restoration": "Fixture uses try/finally to release all synthetic gates, await tracked operations and observer jobs, then restore original fs methods and verify fake descriptor closure. Tests run serially with explicit --test-concurrency=1.",
+    "eventControl": "Deferred promises control response.finished, canonical after-snapshot, onCompleted and assertScope. No timing sleeps, real browser events, network or database are used."
+  },
+  "contracts": [
+    {
+      "name": "captured job drains through full completion",
+      "result": "PASS",
+      "observation": "Real before-snapshot and durable request-started receipt precede route.continue. Even after response.finished returns, active stays1 during after-snapshot and after completed receipt persistence while onCompleted is held. requestEvidence started with the job present waits until final active0 and returns exactly one105-table before/after receipt."
+    },
+    {
+      "name": "API overlap after body completion",
+      "result": "PASS",
+      "observation": "Synthetic API logout begun while the first browser after-snapshot is held raises A105_OVERLAPPING_REQUEST_UNKNOWN before the underlying API transport executes. A null-receipt unknown record and monotonic retention are produced by real failUnknown; unknown remains sticky after the first response job drains."
+    },
+    {
+      "name": "browser overlap after receipt persistence",
+      "result": "PASS",
+      "observation": "A second browser mutation begun after the first completed receipt was fsynced but before onCompleted returns is aborted without route.continue or another snapshot. The actual adapter writes the same bounded overlap unknown and preserves retention after completion."
+    },
+    {
+      "name": "requestEvidence later-job race refuses success",
+      "result": "PASS",
+      "observation": "requestEvidence captures an empty jobs set then waits at assertScope; a response job is registered afterward and its body completion held. Releasing assertScope makes requestEvidence reject A105_PENDING_REQUESTS without waiting for that later job. After the job finishes, a new explicit evidence read succeeds. This is a fail-closed race, not evidence of an unsafe successful bypass."
+    }
+  ],
+  "candidateCausality": {
+    "mechanismExists": true,
+    "actualRetainedRunRootCauseConfirmed": false,
+    "retainedRunId": "1faf049c385b40108a643647e7a562a1",
+    "statement": "These deterministic schedules prove a candidate observer-completion/overlap mechanism exists in the frozen code. They do not prove that this schedule occurred first, caused the original UI failure or explains the actual retained run uniquely. The real logout overlap may still be secondary. No actual private records were read by these tests."
+  },
+  "limits": [
+    "No production change or candidate fix was implemented.",
+    "Canonical data is synthetic and validates the real owner observation/fixture envelope; these contracts do not prove product SQL/business state or browser scheduling in the actual run.",
+    "No old test suite, real acceptance, service, database, credential, retained resource or private log/snapshot was accessed.",
+    "Only the four new targeted tests ran once; original frozen source hash remained unchanged."
+  ],
+  "activity": {
+    "newTargetedGates": 1,
+    "oldSuites": 0,
+    "businessRuns": 0,
+    "fullRuns": 0,
+    "realBrowser": 0,
+    "realNetwork": 0,
+    "realDatabase": 0,
+    "privateContentReads": 0,
+    "productionSourceWrites": 0,
+    "resourceOperations": 0
+  }
+}

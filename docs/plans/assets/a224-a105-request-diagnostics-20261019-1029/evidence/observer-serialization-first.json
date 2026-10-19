@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "kind": "FIRST_CANDIDATE_SYNTHETIC_GATE",
+  "startedAt": "2026-10-19T03:19:31.376007+00:00",
+  "elapsedSeconds": 0.177993125,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs"
+  ],
+  "node": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "sourcePinsBefore": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "sha256": "c818734782d110736b2f88342539562850b0155a8528c35ea28829437c375787",
+      "bytes": 18473
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json",
+      "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+      "bytes": 6229
+    }
+  ],
+  "sourceCopies": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate.mjs",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-test.mjs",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-test.mjs",
+      "sha256": "c818734782d110736b2f88342539562850b0155a8528c35ea28829437c375787",
+      "bytes": 18473
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-fixture.mjs",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate-receipt.json",
+      "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+      "bytes": 6229
+    }
+  ],
+  "sourcePinsAfter": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "sha256": "c818734782d110736b2f88342539562850b0155a8528c35ea28829437c375787",
+      "bytes": 18473
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json",
+      "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+      "bytes": 6229
+    }
+  ],
+  "sourcePinsUnchanged": true,
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stdout",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stdout",
+    "sha256": "cc7c5468a15e2bf8432c91fd46cff6c26e5e5c7d07ad9ac17ffa179608620054",
+    "bytes": 2774
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stderr",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "exitCode": 1,
+  "timedOut": false,
+  "forcedKill": false,
+  "outerTimeoutSeconds": 45,
+  "actualPrivateOperations": 0,
+  "actualBusinessRuns": 0,
+  "actualDatabaseOperations": 0,
+  "oldSuiteRuns": 0,
+  "fullRuns": 0
+}

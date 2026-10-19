@@ -1,0 +1,31 @@
+{
+  "createdAt": "2026-10-19T02:35:35.611255+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 0.09528687479905784,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction.test.mjs"
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction.test.mjs",
+      "sha256": "f370b92b6768af9f45b89ff7df26badeeb18860dd36a28f18377440b57dfeea8"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-reproduction-fixture.mjs",
+      "sha256": "8c0278b8076393e79bfb6533815ca1d8ca40adeb723fa66bd41d0e119eb52cf1"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453"
+    }
+  ],
+  "realBrowser": 0,
+  "realNetwork": 0,
+  "realDatabase": 0,
+  "privateContentReads": 0,
+  "businessRuns": 0
+}

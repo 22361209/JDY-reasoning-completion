@@ -1,0 +1,30 @@
+{
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "scope": "ISOLATED_CANDIDATE_AND_TARGETED_CONTRACTS_ONLY",
+  "frozenAt": "2026-10-19T03:23:26.488670+00:00",
+  "writersFinalStoppedBeforeFreeze": true,
+  "actualBusinessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "sha256": "59371054c58e88b68daa810b7c6b1d4d17dfe863afe7beed010242c6cbfdef28",
+      "bytes": 18717
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    }
+  ],
+  "contractReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-receipt.json",
+    "sha256": "587fe9217310961633b67a1e8214215a7ba921ea10f1ef9a10ce9c883b4044e3",
+    "bytes": 18892
+  }
+}

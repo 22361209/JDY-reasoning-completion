@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "A224_A105_REQUEST_DIAGNOSTIC_CHECKPOINT_V1",
+  "createdAt": "2026-10-19T03:26:19.283419+00:00",
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "status": "DIAGNOSTIC_AND_ISOLATED_CANDIDATE_VALIDATED",
+  "ordinal": 93,
+  "oldRunId": "1faf049c385b40108a643647e7a562a1",
+  "actualProjectionRuns": 1,
+  "actualProjectionElapsedSeconds": 0.5098356250673532,
+  "actualBusinessRuns": 0,
+  "candidateOfflineValidated": true,
+  "candidateRealRuntimeValidated": false,
+  "wholeOrdinalAccepted": false,
+  "rootCauseProven": false,
+  "firstActualUnknownProven": false,
+  "publicLogoutCausallyLinked": false,
+  "unknownMetadataRecordsProjected": 3,
+  "unknowns": [
+    {
+      "ordinal": 252,
+      "receiptId": null,
+      "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+    },
+    {
+      "ordinal": 254,
+      "receiptId": null,
+      "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+    },
+    {
+      "ordinal": 255,
+      "receiptId": "1faf049c385b40108a643647e7a562a1:a105:42",
+      "code": "A105_DISPATCH_REFUSED"
+    }
+  ],
+  "preCandidateDistinctOfflineContracts": 26,
+  "newDistinctOfflineContracts": 32,
+  "candidateNewDistinctGroups": 6,
+  "candidateSyntheticScenarios": 28,
+  "candidateContractsReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-receipt.json",
+    "sha256": "587fe9217310961633b67a1e8214215a7ba921ea10f1ef9a10ce9c883b4044e3",
+    "bytes": 18892
+  },
+  "a224AcceptedItems": 6,
+  "a224PendingItems": 8,
+  "newRealRunsUnchanged": 21,
+  "originalWorkspaceModified": false,
+  "oldFailedSourcesModified": false,
+  "oldRetainedResourcesModified": false,
+  "cleanupPerformed": false,
+  "fullRuns": 0,
+  "push": false,
+  "merge": false,
+  "deployment": false,
+  "a153Started": false,
+  "a225Started": false,
+  "nextStateRequirements": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/NEXT-A105-STATE-REQUIREMENTS.json",
+    "sha256": "1a8f3b79e85e5571c9332e626fbdd51ac52d3bcd441050461238b0616c565ffa",
+    "bytes": 3458
+  },
+  "evidence": {
+    "PROJECTION-SAFETY-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-SAFETY-REVIEW.json",
+      "sha256": "e4c0a1e6e2fae9348f424d43469fffabd9cf0c9613da07b15a592aaaae6521a3",
+      "bytes": 22082
+    },
+    "UNKNOWN-PROJECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/UNKNOWN-PROJECTION.json",
+      "sha256": "5e08b9f0dbb2e0a025287bc49c6cb90a6cb8fde9ac912a17968994be7f088a9c",
+      "bytes": 906
+    },
+    "PROJECTION-EXECUTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-EXECUTION.json",
+      "sha256": "b121f5870471cc44dea26a52c770f348235032a97a8cb611cd65a6672f7482a0",
+      "bytes": 1095
+    },
+    "PROJECTION-OUTER-EXIT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-OUTER-EXIT.json",
+      "sha256": "9050ea06a32827e065afd1805911c0ea0de4cd69fcd36153a29d835b0daf12aa",
+      "bytes": 467
+    },
+    "PROJECTION-ACTUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-ACTUAL-REVIEW.json",
+      "sha256": "dabc765a12e1c30ff6c4badf85c4e46c10444b9ce8181e52bd0ba5ba39346f06",
+      "bytes": 8267
+    },
+    "CANDIDATE-IMPLEMENTATION-DECISION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/CANDIDATE-IMPLEMENTATION-DECISION.json",
+      "sha256": "132246609667df8d8d04c826d593ec587fdd2b64d7b99b44ed136c4b83a8463e",
+      "bytes": 3289
+    },
+    "DESIGN-DECISION-SUPPLEMENT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/DESIGN-DECISION-SUPPLEMENT.json",
+      "sha256": "b33747b0104264309ef9bb49745dd2e69444952a823afb14f8c725c7e04209c0",
+      "bytes": 1698
+    },
+    "candidate-implementation-receipt.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json",
+      "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+      "bytes": 6229
+    },
+    "observer-serialization-receipt.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-receipt.json",
+      "sha256": "587fe9217310961633b67a1e8214215a7ba921ea10f1ef9a10ce9c883b4044e3",
+      "bytes": 18892
+    },
+    "CANDIDATE-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/CANDIDATE-REVIEW.json",
+      "sha256": "856bfcefbec3bd7697bde2b8891f3dd74edbf8672c7445f438190198f348a908",
+      "bytes": 22869
+    },
+    "PACKAGE-PROTECTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PACKAGE-PROTECTION.json",
+      "sha256": "ca1be3eb7f584e51a28e62a215783fe7e835fa43a975b7bdc15cf2cb96ea2215",
+      "bytes": 329
+    }
+  },
+  "projectionSourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/SOURCE-FREEZE.json",
+    "sha256": "f96c527e9ff7b2b0dfaead3537fa1eba67597433e02d92af0dfffdb2d080aa0e",
+    "bytes": 2033
+  },
+  "candidateSourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/CANDIDATE-SOURCE-FREEZE.json",
+    "sha256": "5de353d5069d55719c693c06c224666ef49089778630c60ea0bfe37fcfb5f32a",
+    "bytes": 1372
+  }
+}

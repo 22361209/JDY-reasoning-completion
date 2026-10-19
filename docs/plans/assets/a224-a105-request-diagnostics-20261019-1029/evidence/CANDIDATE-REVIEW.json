@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "kind": "INDEPENDENT_ISOLATED_CANDIDATE_SOURCE_AND_CONTRACT_REVIEW",
+  "reviewer": "a105_native",
+  "reviewCompleted": true,
+  "completedAt": "2026-10-19T03:25:46.466290+00:00",
+  "accepted": true,
+  "acceptedMeaning": "The frozen isolated candidate and its stated offline contracts may be saved. This is not actual A105 business acceptance or permission to rerun, resume, restore or delete retained resources.",
+  "openP1P2": 0,
+  "findings": [],
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/CANDIDATE-SOURCE-FREEZE.json",
+    "sha256": "5de353d5069d55719c693c06c224666ef49089778630c60ea0bfe37fcfb5f32a",
+    "bytes": 1372
+  },
+  "sourceFreezeSha256": "5de353d5069d55719c693c06c224666ef49089778630c60ea0bfe37fcfb5f32a",
+  "writersFinalBeforeReview": {
+    "implementationOwner": true,
+    "fixtureOwner": true,
+    "rootFreezeReceived": true
+  },
+  "candidatePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "sha256": "59371054c58e88b68daa810b7c6b1d4d17dfe863afe7beed010242c6cbfdef28",
+      "bytes": 18717
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    }
+  ],
+  "authorityAndContextPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-design.json",
+      "sha256": "599b4a2a4a6ab128ccca21d319ac39374eca1112a3fc0eb54881ac29843f8603",
+      "bytes": 17400
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/CANDIDATE-IMPLEMENTATION-DECISION.json",
+      "sha256": "132246609667df8d8d04c826d593ec587fdd2b64d7b99b44ed136c4b83a8463e",
+      "bytes": 3289
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/DESIGN-DECISION-SUPPLEMENT.json",
+      "sha256": "b33747b0104264309ef9bb49745dd2e69444952a823afb14f8c725c7e04209c0",
+      "bytes": 1698
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/ROOT-SOURCE-INVARIANTS.json",
+      "sha256": "6e3a8f4858947e4c0a3fc758c0c28e7de630ee28e73129d5804704b6e0214591",
+      "bytes": 1540
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/NEXT-A105-STATE-REQUIREMENTS.json",
+      "sha256": "1a8f3b79e85e5571c9332e626fbdd51ac52d3bcd441050461238b0616c565ffa",
+      "bytes": 3458
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/candidate-implementation-receipt.json",
+      "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+      "bytes": 6229
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/PROJECTION-ACTUAL-REVIEW.json",
+      "sha256": "dabc765a12e1c30ff6c4badf85c4e46c10444b9ce8181e52bd0ba5ba39346f06",
+      "bytes": 8267
+    }
+  ],
+  "originalInvariantPreservation": {
+    "accepted": true,
+    "originalFiles": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+        "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453",
+        "bytes": 33715
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+        "bytes": 34311
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+        "bytes": 33490
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+        "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+        "bytes": 3037
+      }
+    ],
+    "prefixComparison": {
+      "first112LinesByteExactExceptOneArgument": true,
+      "soleChange": "requestEvidence(item.intent,returned) -> requestEvidence(item.intent,returned,after)",
+      "independentlyRecomputed": true
+    },
+    "canonical105": {
+      "unchanged": true,
+      "tableCount": 105,
+      "rosterPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+        "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+        "bytes": 3037
+      },
+      "preserved": [
+        "raw canonical numeric fragments",
+        "typed database identity proof",
+        "exact table roster and metadata checks",
+        "owned SALE product and zero-balance baseline binding",
+        "per-request row ownership and aggregate snapshot chain",
+        "protected user, session, log and numbering deltas",
+        "original foreign-user rejection"
+      ]
+    },
+    "restore": {
+      "originalHelperUnmodified": true,
+      "originalBuildRestoreSqlUnmodified": true,
+      "preserved": [
+        "full table CAS and exact original SQL digest",
+        "one restore attempt and one COMMIT receipt",
+        "numbering preservation and all105 postimage verification",
+        "unknown COMMIT and postimage drift remain failure",
+        "no retry after attempted restoration"
+      ],
+      "actualProductionPathCoveredWithFakePG": [
+        "createA105OwnedRecovery.initialize",
+        "beforeRequest -> candidate GET -> afterRequest",
+        "closeAndDrainRequestFence",
+        "observeCanonical after fence seal",
+        "freezeRestorePlan -> buildA105RestoreSql",
+        "sqlPrivate with one synthetic COMMIT",
+        "observeCanonical after attempted COMMIT -> verifyRestored"
+      ],
+      "syntheticCases": [
+        "verified",
+        "unknown-write",
+        "post-drift"
+      ],
+      "realSqlExecuted": false
+    },
+    "normalLogout": {
+      "originalManualRuntimeUnmodified": true,
+      "actualProductionPathCoveredWithFakeIO": true,
+      "verifiedOrder": [
+        "original API logout complete body",
+        "original anonymous session check",
+        "API_LOGOUT receipt",
+        "same context physical close inside original operation",
+        "original operation return",
+        "candidate after snapshot",
+        "completion persistence and callback before usable receipt"
+      ],
+      "contextCloseException": "Only current API logout with exact privately mapped context, one dispatch and DISPATCHED phase may await its original return; returned bodyFinished and status200 remain required.",
+      "anonymousSessionGetPreserved": true,
+      "closeReturnTimeoutMs": 120000,
+      "independentPhysicalCloseAvailableUnderUnknown": true
+    },
+    "requestAllowlistAndSecrets": {
+      "originalPublicApiAllowlistUnchanged": true,
+      "originalSensitiveOpaqueApiRejectionUnchanged": true,
+      "browserLoginAndVoidBodyNotRead": true,
+      "tokenOrPasswordExtractionAdded": false,
+      "legacyManualLoginTag": "MANUAL_LOGIN remains an internal compatibility tag; it does not establish a human operator."
+    }
+  },
+  "serializationReview": {
+    "singleActiveLease": "One FIFO request owns before snapshot, durable intent, original transport, full response body, after snapshot, completion fsync and awaited onCompleted; publication occurs last.",
+    "continueAndResponseRace": "Browser publication and queue release wait for both route.continue settlement and the original response.finished body proof. A body that finishes before a later continue rejection cannot publish usable success.",
+    "terminalIdentity": "Original Request identity remains in a WeakMap tombstone. Queued failure does not decrement another current ticket; terminalization releases each ticket once, and late contradictory failure marks unknown/retain.",
+    "externalObservation": "Facade observations are FIFO read barriers; internal owner observations call rawOwner directly. New mutation admissions during a successful external read require repeating only that read after the queued requests. Snapshot identity binds an exact receipt cut.",
+    "drain": "Evidence and fence consumption are single-consumer. Dynamic generation plus current, pending, jobs and unresolved state are checked before a synchronous receipt cut; fence return is checked again before closure proof.",
+    "logoutPolicy": "Strict FIFO as the design supplement states: logout waits for predecessors, seals on grant, and refuses/retains business queued behind it or admitted after seal. It never reorders requests to produce success.",
+    "postRestoreObservation": "Read-only canonical observations remain possible after logout/fence seal and after SQL attempt; they do not call assertOwnedScope, which would reject an attempted restore.",
+    "control": "Control is rechecked before final dispatch and through waits; a100ms watchdog observes cancellation/retain while jobs or tickets exist. Abort listeners and watchdog clear when idle.",
+    "queueWaitDeadlineMs": 120000,
+    "noHttpRetry": true,
+    "unknownAndRetainNeverCleared": true
+  },
+  "contractsEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-receipt.json",
+      "sha256": "587fe9217310961633b67a1e8214215a7ba921ea10f1ef9a10ce9c883b4044e3",
+      "bytes": 18892
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.json",
+      "sha256": "d1bbf49fa49dc6dc529c4d3d96684c72d09ebd15d23701438468fa5b1c020eec",
+      "bytes": 7162
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stdout",
+      "sha256": "cc7c5468a15e2bf8432c91fd46cff6c26e5e5c7d07ad9ac17ffa179608620054",
+      "bytes": 2774
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-test.mjs",
+      "sha256": "c818734782d110736b2f88342539562850b0155a8528c35ea28829437c375787",
+      "bytes": 18473
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-first-source-candidate-receipt.json",
+      "sha256": "1a1c7a556a6d61aebf68f930eb0a68bbb4159fbd6e2da72672957b8be83a8e5f",
+      "bytes": 6229
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.json",
+      "sha256": "a1f228edbeed37e167ae702d0ff4c5510a85990e94a354307cd56f8f72602efc",
+      "bytes": 5652
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.stdout",
+      "sha256": "72458663fb242d2287b26551c28c64e64dc5a2c6a398ccd64dafd8308ba2c155",
+      "bytes": 235
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-affected1-source-test.mjs",
+      "sha256": "59371054c58e88b68daa810b7c6b1d4d17dfe863afe7beed010242c6cbfdef28",
+      "bytes": 18717
+    }
+  ],
+  "publicSourceClosurePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/candidate/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization-fixture.mjs",
+      "sha256": "2844d6adf5ce015e79c9fb0c284428ff6bfe294f82cbc04498fe67080896eae5",
+      "bytes": 17375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a105-request-diagnostics/tests/request-observer-serialization.test.mjs",
+      "sha256": "59371054c58e88b68daa810b7c6b1d4d17dfe863afe7beed010242c6cbfdef28",
+      "bytes": 18717
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-human-void.mjs",
+      "sha256": "44fcae484f16627d1927df3aa2ed7968d372032cf0aa6a5857162405516c72a8",
+      "bytes": 1591
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-operator.mjs",
+      "sha256": "2e40703cef57f0f537e6aef4f76477a8ab56ecea216bca8e2f49cfa1a339ec4a",
+      "bytes": 318
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "acead4679128cd081cf8dfb274f9b1a1c920b5b5611e6a3e0082e5c84d75b433",
+      "bytes": 15956
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "6d97332fb7d5b4845e2471457aab8ad3f5b81d0f11f31c2121e4da95b46b7eb5",
+      "bytes": 23216
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "3a352d56fc639b08bd3572f1d469238b8590562d670f50ddda2bced32096e4f3",
+      "bytes": 5620
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-operator-fixture.mjs",
+      "sha256": "c8ae52750289f0f9264ec4ff796a338c9a8cdc89f8d444a810bcad122cc0c7cc",
+      "bytes": 10793
+    }
+  ],
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "contracts": {
+    "acceptedDistinctGroups": 6,
+    "syntheticScenariosWithinGroups": 28,
+    "firstGate": {
+      "exitCode": 1,
+      "passedGroups": 5,
+      "failedGroups": 1,
+      "failureCode": "A105_INCOMPLETE_REQUEST_RECEIPTS",
+      "failurePreserved": true
+    },
+    "correction": "The new restore test setup originally had no completed request. Only that test now supplies one actual candidate API GET through unchanged recovery beforeRequest/afterRequest. No production candidate, fixture, restore renderer or acceptance assertion was relaxed.",
+    "affectedGate": {
+      "exitCode": 0,
+      "executedGroups": 1,
+      "selectedGroup": "LOGOUT_CLOSE_RESTORE_BOUNDARY",
+      "newDistinctGroups": 0
+    },
+    "firstSourceReverseReconstructionByteExact": true,
+    "candidateAndFixtureUnchangedAcrossBothGates": true,
+    "otherFiveGroupSourceUnchanged": true,
+    "groupCoverage": [
+      {
+        "id": "SERIAL_MIXED_WINDOWS",
+        "scenarios": 1,
+        "passEvidence": "first",
+        "coverage": [
+          "actual owned draft registry",
+          "FIFO browser release/acquire and API release",
+          "full105 exact aggregate before/after row chain",
+          "body/after/fsync/callback ownership window",
+          "idle timer and signal listener cleanup"
+        ]
+      },
+      {
+        "id": "STABLE_BOUNDARY_AND_LATE_JOB",
+        "scenarios": 3,
+        "passEvidence": "first",
+        "coverage": [
+          "response job arrives after evidence drain begins",
+          "second consumer rejected",
+          "ticket arrives during canonical read; repeat only read barrier",
+          "earlier snapshot cut excludes newer usable receipt",
+          "original foreign-user delta remains rejected"
+        ]
+      },
+      {
+        "id": "QUEUED_FAILURE_AND_CANCEL",
+        "scenarios": 4,
+        "passEvidence": "first",
+        "coverage": [
+          "queued requestfailed",
+          "signal before grant",
+          "manual firing of fixed120000ms queued deadline",
+          "retain at durable intent boundary",
+          "no queued dispatch or double release",
+          "timers/listeners clear after closure"
+        ]
+      },
+      {
+        "id": "CONTINUE_UNCERTAINTY_SINGLE_RELEASE",
+        "scenarios": 3,
+        "passEvidence": "first",
+        "coverage": [
+          "continue rejects without response",
+          "continue rejects while original body held",
+          "original body finishes while continue still pending then rejects; no early receipt or next dispatch",
+          "single continuation and abort",
+          "unknown/fence refusal survives context close"
+        ]
+      },
+      {
+        "id": "BODY_OR_COMPLETION_FAILURE",
+        "scenarios": 7,
+        "passEvidence": "first",
+        "coverage": [
+          "finished reports failure",
+          "finished rejects",
+          "requestfailed races finished",
+          "after snapshot fails",
+          "completion fsync fails",
+          "onCompleted fails",
+          "late contradictory requestfailed after publication",
+          "no usable success before proof completes"
+        ]
+      },
+      {
+        "id": "LOGOUT_CLOSE_RESTORE_BOUNDARY",
+        "scenarios": 10,
+        "passEvidence": "affected1",
+        "coverage": [
+          "actual frozen manual runtime body/anonymous/API_LOGOUT/context-close before candidate after-snapshot",
+          "actual frozen recovery verified/unknown-write/post-drift with one complete real adapter GET receipt",
+          "normal owner business-before-logout seal",
+          "business arriving after seal refused",
+          "already queued business behind logout refused without FIFO reordering",
+          "unknown forbids logout/fence/SQL",
+          "original API allowlist and sensitive-body guards",
+          "original browser VOID body remains opaque"
+        ]
+      }
+    ],
+    "counting": "Six new groups, not seven.28 internal scenarios are not28 additional tests. With the previously recorded26 distinct offline baseline contracts, package total32 remains offline only.",
+    "reviewerExecutedTests": 0
+  },
+  "limitsAndFutureRequirements": [
+    "This isolated source is not installed into the frozen failed A105 package or its live retained run.",
+    "The frozen original leaf was not executed here. Fake IO exercises real candidate/BoundOwner/runtime/recovery paths, but does not establish real business completion, real restore success or physical resource removal.",
+    "The limited three-record actual projection does not identify the first actual unknown, a complete root cause, or logout causality. Synthetic reproduction and candidate contracts do not expand those conclusions.",
+    "Candidate request-unknown records add phase and dispatchAttempts. The existing tier1 projector is scoped to the old retained run and its old schema; any future projection of candidate records needs a separately scoped schema review.",
+    "Any future native integration must bind queued/completing/unresolved zero, admission seal and closed native fence in its durable preclose proof; active0 alone is insufficient.",
+    "The read-only pending canonical observation exception must remain available to the current lease even when later requests are queued; restore SQL must require full drain closure.",
+    "Future admission needs a separate task, source/input pins, state and identity review, and normal UI credential handling. The consumed old claim and sticky unknown state cannot be reset or resumed.",
+    "The old A105 actual failure, restore0, unproven actual logout and retained2containers/2volumes/1network remain unchanged; A224 accepted count remains6/14."
+  ],
+  "actualBusinessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "actualBusinessAcceptance": false,
+  "realRetryApproved": false,
+  "retainedResourceCleanupApproved": false,
+  "reviewerActions": {
+    "publicReadOnlySourceAndEvidenceReview": true,
+    "sourceOrTestEdits": 0,
+    "testsExecuted": 0,
+    "privateListings": 0,
+    "privateStats": 0,
+    "privateReads": 0,
+    "credentialReads": 0,
+    "browserOperations": 0,
+    "databaseOperations": 0,
+    "networkOperations": 0,
+    "resourceOperations": 0,
+    "oldReviewsModified": 0,
+    "newFilesWritten": [
+      "evidence/CANDIDATE-REVIEW.json"
+    ]
+  },
+  "stopState": "FINAL_STOPPED_WRITING"
+}

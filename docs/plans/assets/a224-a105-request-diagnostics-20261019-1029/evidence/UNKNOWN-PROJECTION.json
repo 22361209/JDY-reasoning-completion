@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REQUEST_FAILURE_DIAGNOSTIC",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "status": "PROJECTED_METADATA_ONLY",
+  "code": "NONE",
+  "unknownFileCount": 3,
+  "unknownsOmittedByOutputBound": 0,
+  "unknowns": [
+    {
+      "ordinal": 252,
+      "receiptId": null,
+      "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+    },
+    {
+      "ordinal": 254,
+      "receiptId": null,
+      "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+    },
+    {
+      "ordinal": 255,
+      "receiptId": "1faf049c385b40108a643647e7a562a1:a105:42",
+      "code": "A105_DISPATCH_REFUSED"
+    }
+  ],
+  "earliestPersistedUnknownOrdinal": 252,
+  "rootCauseProven": false,
+  "firstActualUnknownProven": false,
+  "journalOrderOnly": true,
+  "stableInputsVerified": true,
+  "publicLogoutCausallyLinked": false,
+  "cleanupAuthorized": false,
+  "retryAuthorized": false,
+  "oldEvidencePreserved": true
+}
