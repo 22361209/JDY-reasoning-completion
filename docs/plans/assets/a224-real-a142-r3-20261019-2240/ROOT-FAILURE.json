@@ -1,0 +1,86 @@
+{
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "6fe5a9d58d57e66eb01d76aae52d9c91",
+  "status": "FAILED_EARLY_CONTROLLED_OPERATION_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "oldUnknownCleared": false,
+  "a224AcceptedItems": 8,
+  "a224PendingItems": 6,
+  "totalActualBusinessInvocations": 35,
+  "stageActualInvocations": 1,
+  "actualSeconds": 117.908951,
+  "coverageGroupsPassed": 0,
+  "coverageGroupsRequired": 20,
+  "successfulAssertionRecords": 11,
+  "normalUiLogins": 2,
+  "seedUiLogins": 1,
+  "businessUiLogins": 1,
+  "normalUiVoids": 0,
+  "humanLogins": 0,
+  "apiPasswordSubmissions": 0,
+  "actorsCreated": 2,
+  "actorsRemaining": 2,
+  "cleanupPhaseErrors": 5,
+  "recoveryErrors": 1,
+  "firstBusinessFailureCauseProven": false,
+  "outerFiniteResultAccepted": false,
+  "knownRuntimeP2": "FAILED recoveryErrors1 rejected by shared PASS limit0; null fields permitted. Historical outer/refusal unchanged.",
+  "retainedNativeIdentities": {
+    "containers": [
+      "7ed39762fca95e392f85596714eaf3698f64b449f48d4e568cb86a15e0e318f7 a142-6fe5a9d58d57e66eb01d76aae52d9c91-pg running",
+      "8e6ff2735fa0d352ce99a2f9fe063de8bef83509f0cb8f9bd14c9c05e4acd893 a142-6fe5a9d58d57e66eb01d76aae52d9c91-a142 running",
+      "fb3cde9cbf456b1f2f8af69a690a19c178efdca739eab3807a59fd5f24759533 a142-6fe5a9d58d57e66eb01d76aae52d9c91-redis running"
+    ],
+    "volumes": [
+      "a142-6fe5a9d58d57e66eb01d76aae52d9c91-pg",
+      "a142-6fe5a9d58d57e66eb01d76aae52d9c91-redis"
+    ],
+    "networks": [
+      "437ebc62ca0626ba0490b1152f6d6120304c4f17f3fbc5cf71fa36ca3ba928dc a142-6fe5a9d58d57e66eb01d76aae52d9c91-network"
+    ]
+  },
+  "nativeCounts": {
+    "containers": 36,
+    "volumes": 35,
+    "networks": 18
+  },
+  "retainedPrivateInputs": 5,
+  "ownerBytes": 735068,
+  "ownerUpperBound": 735114,
+  "ownerWithinOriginal1MiB": true,
+  "original6343Preserved": true,
+  "frozen1514PreservedViaThreeFileMap": true,
+  "processGroupAndDescriptorsClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "frontendClosed": true,
+  "backendDatabaseRedisRetained": true,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/A142-RESULT.json",
+    "sha256": "470554664b5a24dae549bb4d117147b4ba85ea76826f91e538a120b093daf3a1",
+    "bytes": 4261
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/A142-OUTER-RESULT.json",
+    "sha256": "c8751d835837789f6f820e402c06c3ddc869c25a858a4714f299f156895a0ad5",
+    "bytes": 2166
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/ACTUAL-REVIEW.json",
+    "sha256": "d7064a4619a1617f256d5431ad4891f65dda91eafbb1463f13b6126e88e63d86",
+    "bytes": 8357
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/POSTFLIGHT.json",
+    "sha256": "b626034c84a0ce3a819f0820d5b2bae30d2e60e9f816eb82d30b8255acbb07bf",
+    "bytes": 11453
+  },
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "next": "A136 P6/W5 source accepted, fresh proposal prepared; next original9+7 after current baseline and independent admission. A142 limited early leaf projection, no blind original20 retry. A105 nested UI-boundary minimum source; A119 guard categories; A220 compact-owner limited diagnosis."
+}

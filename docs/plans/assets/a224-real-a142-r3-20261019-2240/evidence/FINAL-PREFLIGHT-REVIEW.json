@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "6fe5a9d58d57e66eb01d76aae52d9c91",
+  "reviewer": "independent-source-review",
+  "reviewedAt": "2026-10-19T15:14:25.584564+00:00",
+  "accepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/EXECUTION-SPEC.json",
+    "sha256": "796dca7294accb327c0640fc0d3d0496ea7486e7ff1cd9f3894cdf7e37071c6a",
+    "bytes": 1344
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/SOURCE-FREEZE.json",
+    "sha256": "0a9c3573bba65a1530efac198740f3ab10aa33a8316389618aacf1df89d38046",
+    "bytes": 433494
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/evidence/admin-reuse-20261019-2240-final/A142-PROPOSAL.json",
+    "sha256": "3247a7138d25f952abe77f5d1817e87a799b0399a832638b43b6be52461cc2a1",
+    "bytes": 1371277
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/A142-APPROVAL.json",
+    "sha256": "d9cfc6a0ba8daf2419020e8d154daec65949c7f7259b89981b36b5490cabe68e",
+    "bytes": 2436
+  },
+  "sourceReadinessReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A142-V6-WR5-INDEPENDENT-REVIEW.json",
+    "sha256": "f42fcce7a59c10500d209c168464b5a0b93decae906777b321c53fea5e25a773",
+    "bytes": 7433
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/NATIVE-BASELINE.json",
+    "sha256": "5320b8581200534fb64be8930de70a6cefff90d6aad402e1880cff5adce786ec",
+    "bytes": 9007
+  },
+  "ownerPayloadProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "6a466060108a0f887955449003bd8d1e8c43df10b8db1e373bbf4bab15137d74",
+    "bytes": 801302
+  },
+  "verification": {
+    "publicFreezeFilesIndependentlyRehashed": 1514,
+    "publicFreezeBytes": 481872971,
+    "pinMismatches": 0,
+    "proposalPinsBoundToFreeze": 1497,
+    "productionFiles": 447,
+    "migrationFiles": 128,
+    "frontendFiles": 375,
+    "browserFiles": 505,
+    "approvalBudgetAndDocumentDigestExact": true,
+    "fullPreparedOwnerProjectionExactIncludingOrderAndDuplicates": true,
+    "ownerFields": 23,
+    "preparedPins": 1904,
+    "uniquePreparedPaths": 1887,
+    "preservedDuplicatePins": 17,
+    "utf8BytesUpperBound": 735114,
+    "javaUtf16CodeUnitsUpperBound": 735066,
+    "originalOwnerLimit": 1048576,
+    "ownerDataRemoved": false,
+    "newRunClaimPrivateStreamsAttemptResultAndReadyAbsent": true,
+    "baselineEqualsBothPriorClosedPostflights": true,
+    "priorA105GroupAndOutputClosed": true,
+    "priorA119GroupAndOutputClosed": true,
+    "original6343Preserved": true,
+    "newPortsClosed": true,
+    "nativeBrowserProcesses": 0
+  },
+  "rationale": [
+    "Reuses exact accepted P6/Wr5 source review f42fcce7; frozen launcher/bootstrap/contract and all original 20 groups, five-table finance/full stock/numbering CAS, owned-tenant replay restoration, normal logout/session proof and PASS cleanup=0 remain unchanged. FAILED diagnostic cleanup bound 13 does not permit PASS with cleanup errors.",
+    "Only this fresh run is admitted: 11 normal UI logins (one baseline seed ADMIN plus ten original business), one original positive VOID, twelve UI password submissions, five owned actors, one initial-activation row and one quantity-five fixture adjustment. API password login, token export, retries, full and formal writes remain zero.",
+    "Complete public owner projection was independently reconstructed without truncation: all path/realpath/digests, original ordering and seventeen duplicate module entries retained. Both byte and Java character bounds remain below the unchanged 1 MiB limit; future actual owner must still satisfy the original guard.",
+    "Root baseline proves unchanged 33C/33V/17N retained inventory, original worktree and all four fresh ports closed, with previous A105 and A119 child groups/output descriptors closed. No previous failed ordinal or UNKNOWN is cleared. Root must generate fresh direct-user CODEX_READY and perform the frozen immediate admission before the sole actual launch."
+  ],
+  "reviewOperations": {
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "credentialsGenerated": 0,
+    "testsRun": 0,
+    "sourceMutations": 0
+  },
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false
+}

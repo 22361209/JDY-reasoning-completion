@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "kind": "A142_TARGETED_FINITE",
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "6fe5a9d58d57e66eb01d76aae52d9c91",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "error": "A142_CONTROLLED_OPERATION_FAILED",
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false,
+  "groups": [
+    {
+      "group": "arLockConcurrency",
+      "passed": false
+    },
+    {
+      "group": "browser",
+      "passed": false
+    },
+    {
+      "group": "cnyUnreceived",
+      "passed": false
+    },
+    {
+      "group": "concurrentReturnAudit",
+      "passed": false
+    },
+    {
+      "group": "draftCasNarrowCopy",
+      "passed": false
+    },
+    {
+      "group": "inventoryAndRefundGuards",
+      "passed": false
+    },
+    {
+      "group": "lifo",
+      "passed": false
+    },
+    {
+      "group": "listsSelectorsOutput",
+      "passed": false
+    },
+    {
+      "group": "operationLogs",
+      "passed": false
+    },
+    {
+      "group": "outputPermissions",
+      "passed": false
+    },
+    {
+      "group": "partiallyReceived",
+      "passed": false
+    },
+    {
+      "group": "permissions",
+      "passed": false
+    },
+    {
+      "group": "redSourceConflict",
+      "passed": false
+    },
+    {
+      "group": "reverseRestoration",
+      "passed": false
+    },
+    {
+      "group": "saveVsSourceConcurrency",
+      "passed": false
+    },
+    {
+      "group": "tenantIsolation",
+      "passed": false
+    },
+    {
+      "group": "usdFullyReceived",
+      "passed": false
+    },
+    {
+      "group": "validationGuards",
+      "passed": false
+    },
+    {
+      "group": "void",
+      "passed": false
+    },
+    {
+      "group": "zeroAmountRollback",
+      "passed": false
+    }
+  ],
+  "publicArtifacts": [],
+  "started": true,
+  "admitted": true,
+  "bodyEntered": true,
+  "closed": false,
+  "unknown": true,
+  "leafOk": false,
+  "leafFailureEmpty": false,
+  "sourceModulesVerified": false,
+  "screenshotArtifactsVerified": false,
+  "assertionRecordsSuccessful": true,
+  "screenshotsExact": false,
+  "producerEntered": true,
+  "producerVerified": true,
+  "producerUnknown": true,
+  "publicNonemptyBaselineBySource": false,
+  "finalRetainedByDriverReturn": false,
+  "normalSeedLogoutBySource": false,
+  "mainOperatorHealthy": true,
+  "seedOperatorHealthy": true,
+  "actorsCreated": 2,
+  "actorsRemaining": 2,
+  "normalUiLogins": 2,
+  "seedUiLogins": 1,
+  "businessUiLogins": 1,
+  "normalUiVoids": 0,
+  "businessLoginSubmissions": 1,
+  "businessVoidSubmissions": 0,
+  "seedLoginSubmissions": 1,
+  "seedVoidSubmissions": 0,
+  "humanLogins": 0,
+  "apiPasswordSubmissions": 0,
+  "operatorApiPasswordSubmissions": 0,
+  "notExecutedCount": 0,
+  "openingRows": 1,
+  "fixtureAdjustmentRequests": 1,
+  "fixtureAdjustmentQuantityBySource": null,
+  "sourceModuleCount": null,
+  "screenshotArtifactCount": null,
+  "screenshotCount": 0,
+  "assertionCount": 11,
+  "requestCount": 1,
+  "browserStarts": 1,
+  "maxBrowserStarts": 2,
+  "peakBrowsers": 1,
+  "peakContexts": 1,
+  "contextLimit": 6,
+  "cleanupAttempted": true,
+  "cleanupErrorEmpty": false,
+  "cleanupPhaseErrors": 5,
+  "requestOutcomeUncertain": false,
+  "sessionClosureProven": true,
+  "requestsDrained": false,
+  "pendingRequests": 0,
+  "pendingBrowserWrites": 0,
+  "proxyClients": 0,
+  "frontendListening": false,
+  "businessRestored": false,
+  "identitiesClosed": false,
+  "sharedStockRechecked": null,
+  "apiRecoveryAttempted": true,
+  "recoveryErrors": 1,
+  "balanceFullRowRestored": null,
+  "ownedTransactionsRestored": null,
+  "ownedStockTransactions": null,
+  "cleanupRecoveryRecords": 6,
+  "publicResidueZero": false,
+  "replayResidueZero": false,
+  "tenantAttempted": true,
+  "tenantOwned": true,
+  "tenantRechecked": null,
+  "tenantClientsClosed": true,
+  "tenantRequestsDrained": false,
+  "tenantIdentitiesClosed": false,
+  "tenantRemoved": false,
+  "otherAccountsUnchanged": null,
+  "sharedSeedAdminUnchanged": null,
+  "tenantOk": null,
+  "registeredActors": 2,
+  "drainedActors": 0,
+  "closedActors": 0,
+  "numberedDocuments": 0,
+  "replayInitialStateAndNumberingBySource": false,
+  "nativeClosed": null,
+  "nativeContainerCount": null,
+  "nativeVolumeCount": null,
+  "nativeNetworkRemoved": false,
+  "privateInputsRemoved": null,
+  "privateInputsRetained": true
+}

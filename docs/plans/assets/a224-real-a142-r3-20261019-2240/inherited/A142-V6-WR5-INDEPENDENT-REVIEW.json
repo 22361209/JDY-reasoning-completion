@@ -1,0 +1,117 @@
+{
+  "task": "A142",
+  "ordinal": 121,
+  "status": "SOURCE_CANDIDATE_ACCEPTED_NOT_ACTIVATED",
+  "reviewedAt": "2026-10-19T14:34:40.143596+00:00",
+  "sourceAccepted": true,
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "restorationAccepted": false,
+  "cleanupAccepted": false,
+  "oldUnknownCleared": false,
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/DELIVERY.json",
+    "sha256": "c835da22935535d1b5e4926fb911e32b071eb7d8c89c67fe3df8a6699f1619b6",
+    "bytes": 35361
+  },
+  "priorDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/DELIVERY.json",
+    "sha256": "d155b7cce4a3778f4438e718526a73e3e8e3c7f4627e956f496b8336ec3b2f50",
+    "bytes": 45842
+  },
+  "diagnosticFinitePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/ONE-LEAF-DIAGNOSTIC-RESULT.json",
+    "sha256": "647a1677b3c82857084a26bb420725900a8fb9e3246235110454c3d5cee403d9",
+    "bytes": 4205
+  },
+  "sourceVerification": {
+    "newPinsRehashed": 29,
+    "oldPinsRehashed": 29,
+    "pinMismatches": 0,
+    "actualSameFiles": 23,
+    "actualChangedFiles": 6,
+    "fullInverseExactFiles": 6,
+    "oldP5Wr4SourcesUnmodified": true,
+    "sourceRoots": {
+      "priorFinance": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5",
+      "newFinance": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6",
+      "priorWrapper": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4",
+      "newWrapper": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5"
+    }
+  },
+  "changedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "0df9b691c89072c43cdf51f294c199e989a9319d2d05bc6bd2e4b87f5e490044",
+      "bytes": 145150
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/build-document-proposals.mjs",
+      "sha256": "a71a6573d0631ca144525a0507353d07c4ee898d01264ec0196518b10f515f35",
+      "bytes": 7072
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/scripts/document-proposal.mjs",
+      "sha256": "5c253431c68254bc13701c345a1a86142f9255d56c3fcd15af1c5efd727512b5",
+      "bytes": 10111
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/bootstrap.mjs",
+      "sha256": "2472252a39684d33d899befea237c8ec9c4d75bb8c5a4799ac2ea8af88924593",
+      "bytes": 14718
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/contract.json",
+      "sha256": "b87ccabc1377765fb389f83f1841f7c9748ddf2f495d88cc40a9c148572e71d7",
+      "bytes": 4959
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/launch.py",
+      "sha256": "fdec894861b44874d3eaba1f835e6a1f62f050dce1646770355535e92564813f",
+      "bytes": 18355
+    }
+  ],
+  "rationale": [
+    "The sole leaf behavior change fixes custom assert.equal to the existing custom assert(manual.actorHandles.size===0,...). The custom assert has no equal property. The same zero-handle predicate follows the awaited normal logout helper; nonzero/unknown/auth failure still refuses. A successful cleanup assertion can add one record without deleting or relaxing any existing business assertion.",
+    "The session-close helper, document-manual-sessions and VM bridge are byte-identical to P5: normal logout must prove HTTP200, complete body and anonymous session=false before handle removal. Sticky uncertain-actor logic, browser closure/fences and final identity cleanup remain unchanged.",
+    "The FAILED receiver permits only source-derived physical cleanupPhaseErrors0..13 and actorsRemaining0..5. The thirteen distinct cleanup phase sites occur at most once per cleanup invocation. PASS still requires cleanupPhaseErrors=0, actorsRemaining=0, every original passTrue/passFalse/passCount predicate, all20 groups, eight verified public artifacts and closed successful lifecycle. No raw result fields were added.",
+    "All other differences are fresh ports54742/63742/18742/15742 and corresponding builder/PACKAGE/bootstrap paths, plus exact updated leaf source hash/byte length in contract. Full reversal of each changed file equals frozen P5/Wr4 bytes.",
+    "Original20 business groups, finance/stock/numbering/full-row CAS and replay restoration, five actors,11 normalUI logins(seed1+business10),one positive VOID, original logout/auth/password custody and unchanged1MiB owner limit remain required. Old partial/FAILED/UNKNOWN scenes are not restored, cleared, reused or accepted by this review."
+  ],
+  "focusedEvidence": {
+    "logoutFirstPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-diagnostics/logout-seam-v2/FIRST.json",
+      "sha256": "f6d8b9a31b9c5150566550e99e786c6702b0075e3d5880a554f6f9ecdb17b2f3",
+      "bytes": 1005
+    },
+    "finiteFirstPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-diagnostics/logout-seam-v2/FINITE-FIRST.json",
+      "sha256": "45026d68278ba12ce00820bb2cb8f6539a7209502aa2dbe0dcd5940ae8134ca4",
+      "bytes": 1029
+    },
+    "firstOnly": true,
+    "reviewerReruns": 0,
+    "observedProof": "Preserved first logout seam reproduces old TypeError after synthetic200/body/sessionfalse, corrected zero-handle success, nonzero post-helper refusal and3 HTTP/body/session negatives. Preserved finite seam accepts FAILED4/13, rejects14 and PASS4, retains PASS zero contract.",
+    "limits": "Synthetic/source evidence isolates a deterministic source fault; it does not prove the sole historical runtime cause or whole/business restoration."
+  },
+  "futureRequired": [
+    "Root fresh formal proposal/spec/sourcefreeze/approval/READY and independent actual admission.",
+    "Fresh full prepared owner projection within original1MiB, exact native identity/global baseline/new four free ports and fixed browser/dependency proof.",
+    "Any live minimum or new original attempt remains separately root-authorized and serialized; no automatic replay or cleanup."
+  ],
+  "reviewActivity": {
+    "publicSourceEvidenceOnly": true,
+    "testsRun": 0,
+    "candidateImportedOrExecuted": false,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserStarts": 0,
+    "privateReads": 0,
+    "rawLeafReads": 0,
+    "sourceChanges": 0,
+    "onlyNewOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A142-V6-WR5-INDEPENDENT-REVIEW.json"
+  }
+}

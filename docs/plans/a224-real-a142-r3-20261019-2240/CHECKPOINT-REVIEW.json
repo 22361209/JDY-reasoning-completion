@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "6fe5a9d58d57e66eb01d76aae52d9c91",
+  "status": "FAILED_STAGE_ARCHIVE_INTEGRITY_ACCEPTED",
+  "reviewedAt": "2026-10-19T15:23:57.302385+00:00",
+  "accepted": true,
+  "archiveIntegrityAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "knownRuntimeIssueP2": 1,
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/CHECKPOINT-FILES.json",
+    "sha256": "67ce45bf30be6953ca2d9234311cdcc47964352d40926ca869382d3884c3ba3d",
+    "bytes": 28364
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/ARCHIVE-ORIGINS.json",
+    "sha256": "9fe5558eaf6a8a846e28363255e6fa32cf13a6a586caa7af06c751dc223a1619",
+    "bytes": 9123
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/ACTUAL-REVIEW.json",
+    "sha256": "d7064a4619a1617f256d5431ad4891f65dda91eafbb1463f13b6126e88e63d86",
+    "bytes": 8357
+  },
+  "frozenInputPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "01696df68a68e765c5799d22634efc56c050fdd74d4f47cd85c049960a9bbf73",
+    "bytes": 1892
+  },
+  "failurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/ROOT-FAILURE.json",
+    "sha256": "e25c64594ab7e3bea2e73043cc972648f03722f6041d8bc20d845498a5ccc344",
+    "bytes": 3535
+  },
+  "currentLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/CURRENT-14-STATUS.json",
+    "sha256": "c8d8b3effd4f250e8a1532ad7a2bfc4380f6b739546022b573585d3b558bebfe",
+    "bytes": 59506
+  },
+  "verification": {
+    "exactCheckpointFilesRehashed": 71,
+    "uniqueCheckpointPaths": 71,
+    "publicArchiveOriginsIndependentlyMatched": 23,
+    "archiveFilesEqualExplicitOriginSet": true,
+    "pinMismatches": 0,
+    "sourceFreezeFiles": 1514,
+    "mutablePublicFrozenInputsPreservedExact": 3,
+    "other1511UnchangedByRootPostflight": true,
+    "old447ProductionSourcesNotRepeatedlyAudited": true,
+    "oDocAndArchiveLedgerBytesEqual": true,
+    "oDocAndArchiveResultBytesEqual": true,
+    "currentOrdinal121BoundToR3RunProposalWr5": true,
+    "wholeOldR2StatePreservedUnderPriorAttempts": true,
+    "earlierPlanningProposalRemainsNotAuthorized": true,
+    "futureCandidateSourcePathsExcluded": true,
+    "rawJournalsPrivateStreamsCredentialsAndNativePlansExcluded": true
+  },
+  "actualFacts": {
+    "singleBusinessInvocation": 1,
+    "elapsedSeconds": 117.908951,
+    "childExitCode": 1,
+    "cancelled": false,
+    "acceptedOrdinals": 8,
+    "pendingOrdinals": 6,
+    "totalActualBusinessInvocations": 35,
+    "successfulAssertionRecords": 11,
+    "coverageGroupsPassed": 0,
+    "coverageGroupsRequired": 20,
+    "normalUiLogins": 2,
+    "normalUiVoids": 0,
+    "retainedActors": 2,
+    "retainedPrivateInputs": 5,
+    "newResources": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1
+    },
+    "currentNativeCounts": {
+      "containers": 36,
+      "volumes": 35,
+      "networks": 18
+    },
+    "old33C33V17NPreserved": true,
+    "original6343Preserved": true,
+    "childProcessGroupAndOutputClosed": true,
+    "nativeBrowserProcesses": 0,
+    "frontendClosed": true,
+    "backendPgRedisRetained": true
+  },
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "restoreAccepted": false,
+  "cleanupAccepted": false,
+  "resourceReuseApproved": false,
+  "historicalUnknownCleared": false,
+  "rationale": [
+    "All71 exact checkpoint files and23 explicit archive origins match current public bytes. The archive contains the fixed failed result, unchanged outer refusal, actual review with openP2=1, postflight, proposal/source/readiness evidence, and exact three-file frozen-input preservation map.1514 membership is1511 immutable inputs plus3 preserved mutable public docs/ledger; no original source or failure evidence is rewritten.",
+    "Ledger O/D/archive copies match. Ordinal121 current state binds run6fe5a9d58d57e66eb01d76aae52d9c91, final P6 proposal and Wr5 entry/receiver; complete old R2 state is confined to priorAttempts. Current35calls/8of14,0of20,11assertions,2UI,2 retained actors and3C2V1N/5 inputs agree with actual evidence. docs09 labels preceding material historical; docs12 title/startup paragraph and final failure section distinguish pre-run planning from observed failure.",
+    "Archive acceptance is limited to preserving this failed stage for one local checkpoint/commit/bundle/bare-tree check. Runtime receiver P2 remains open: FAILED recoveryErrors1 violates inherited PASS0, while null fields are allowed. Business first cause is still unknown. No whole/business/restoration/cleanup/reuse success or standard reduction is accepted.",
+    "Only P6/Wr5 formal stage sources, root public helpers, task docs and explicit safe public archives are in this71-file set. Future A136/A105/A119/A220 source candidates are absent. No private stream, journal, credential content or native plan is archived."
+  ],
+  "reviewOperations": {
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "privateStats": 0,
+    "tests": 0,
+    "sourceChanges": 0,
+    "gitMutation": 0
+  },
+  "stopWriting": true
+}

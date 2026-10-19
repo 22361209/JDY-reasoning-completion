@@ -1,0 +1,93 @@
+{
+  "task": "A224_REAL_A142_R3",
+  "ordinal": 121,
+  "startedAt": "2026-10-19T15:08:38.670441+00:00",
+  "baseCommit": "a0e06b8ce5816f8935c77bc28c6289011cdcb1e1",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timePolicy": "unbounded wall time;1900-second process watchdog only",
+  "goalTokenBudget": "unbounded",
+  "commitStopThreshold": "unbounded",
+  "plannedStageCommits": 1,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded;exclusive source ownership;read-only otherwise",
+  "allowedFullRegressionRuns": 0,
+  "initialActualRunsPlanned": 1,
+  "automaticRetries": 0,
+  "realRunScope": "Original A142 ordinal121 twenty coverage groups, two original PNGs, full five financial table/stock/numbering restoration and owned-tenant replay; no acceptance criteria weakened",
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 11,
+    "baselineSeedAdminUiLogins": 1,
+    "originalBusinessUiLogins": 10,
+    "normalUiPositiveVoids": 1,
+    "passwordUiSubmissions": 12,
+    "humanReadyClaim": false,
+    "apiPasswordLogin": false,
+    "sessionTokenExport": false
+  },
+  "resources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "backendContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "createdUsers": 5,
+    "seedUsers": 3,
+    "peakTotalUsers": 8,
+    "customRoles": 1,
+    "ownedTenants": 1,
+    "peakBrowserContexts": 6,
+    "maxBrowserStarts": 2,
+    "additionalInitialActivationRows": 1,
+    "additionalFixtureAdjustmentRequests": 1,
+    "additionalFixtureAdjustmentQuantity": 5,
+    "baselineSourceDraftRequests": 3,
+    "baselineSourceAuditRequests": 3,
+    "baselinePositiveReceivables": 1,
+    "baselineReceivableAmount": 0.01,
+    "originalBusinessAdditionalAdjustmentRequests": 0,
+    "ownedProductRows": 1,
+    "ownedZeroBalanceRows": 1
+  },
+  "buildPolicy": "Reuse accepted backend JAR, P03 original375 frontend and fixed505 browser closure; new builds0. A220 206 variant not used.",
+  "failurePolicy": "Preserve every failed version/evidence;minimum failed case then original item. Two attempts without material progress -> independent diagnosis. Unknown/contaminated never PASS.",
+  "stagePackaging": "One stage local commit/bundle/bare restoration tree verification; no repeated package per small fix. Original business restoration remains mandatory.",
+  "sharedResourcePolicy": "DB/permission/browser actual serial; native baseline33C33V17N and every retained old owner preserved. A119 previous minimum closed. File-only preparation/diagnosis may parallel.",
+  "ownerPublicationPreflight": "Compute complete final prepared inputPins and owner schema upper-bound in UTF8 bytes and Java UTF16 units, each <=1048576; no limit increase, no identity/restoration checks dropped.",
+  "explicitlyNotDoing": [
+    "full regression",
+    "push",
+    "merge",
+    "deployment",
+    "business scope expansion",
+    "A220 whole28 retry",
+    "A153 combination before13 predecessors",
+    "A225 before A224 complete"
+  ],
+  "sourceReadinessReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A142-V6-WR5-INDEPENDENT-REVIEW.json",
+    "sha256": "f42fcce7a59c10500d209c168464b5a0b93decae906777b321c53fea5e25a773",
+    "bytes": 7433
+  },
+  "financeDelivery": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/DELIVERY.json",
+    "sha256": "c835da22935535d1b5e4926fb911e32b071eb7d8c89c67fe3df8a6699f1619b6",
+    "bytes": 35361
+  },
+  "a224AcceptedItemsAtActivation": 8,
+  "a224PendingItemsAtActivation": 6,
+  "priorStage": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/DELIVERY-RECEIPT.json",
+    "sha256": "d1ae4ac3e8334547399fb96c7eee13ed1aac0d9d1fc2e4c34725699e94416a85",
+    "bytes": 2385
+  },
+  "wrapperDelivery": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/DELIVERY.json",
+    "sha256": "c835da22935535d1b5e4926fb911e32b071eb7d8c89c67fe3df8a6699f1619b6",
+    "bytes": 35361
+  },
+  "revisionContext": "P6/Wr5: existing custom assert replaces invalid assert.equal in logout closure; minimum seam and independent source review passed. Fresh18742/15742/54742/63742. FAILED finite may record up to original13 cleanup phases; PASS still zero. Original20 criteria, normal11UI+1VOID, full financial/stock/number/replay/CAS/identity/native recovery unchanged. Prior scene retained; no build/full. Early2240 proposal is planning-only and unapproved; new final revision pins final current docs.",
+  "priorBusinessInvocations": 34
+}

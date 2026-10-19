@@ -1,0 +1,36 @@
+{
+  "task": "A142",
+  "runId": "6fe5a9d58d57e66eb01d76aae52d9c91",
+  "attempts": 1,
+  "automaticRetry": false,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/EXECUTION-SPEC.json",
+    "sha256": "796dca7294accb327c0640fc0d3d0496ea7486e7ff1cd9f3894cdf7e37071c6a",
+    "bytes": 1344
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "a74ab6d7eab559bc8d7b9b5a8a0631e706e0c1917051f03a52b4d17b644f734d",
+    "bytes": 4780
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/SOURCE-FREEZE.json",
+    "sha256": "0a9c3573bba65a1530efac198740f3ab10aa33a8316389618aacf1df89d38046",
+    "bytes": 433494
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v6/evidence/admin-reuse-20261019-2240-final/A142-PROPOSAL.json",
+    "sha256": "3247a7138d25f952abe77f5d1817e87a799b0399a832638b43b6be52461cc2a1",
+    "bytes": 1371277
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/A142-APPROVAL.json",
+    "sha256": "d9cfc6a0ba8daf2419020e8d154daec65949c7f7259b89981b36b5490cabe68e",
+    "bytes": 2436
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r3-20261019-2240/evidence/A142-READY.json",
+    "sha256": "3b047a89b7e680643d84e0ce1b3842c12077347cd89a95c914f7c20351e2a00e",
+    "bytes": 864
+  }
+}
