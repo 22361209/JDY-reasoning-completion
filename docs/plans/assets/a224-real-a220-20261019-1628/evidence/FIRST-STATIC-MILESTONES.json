@@ -1,0 +1,38 @@
+{
+  "task": "A220",
+  "runId": "9cabeaec46801722db998c787c2592d7",
+  "kind": "STATIC_MILESTONE_ONLY",
+  "milestones": [
+    {
+      "index": 0,
+      "type": "str",
+      "classes": []
+    },
+    {
+      "index": 1,
+      "type": "str",
+      "classes": []
+    },
+    {
+      "index": 2,
+      "type": "str",
+      "classes": [
+        "DENIED_API_INVARIANT"
+      ]
+    },
+    {
+      "index": 3,
+      "type": "str",
+      "classes": [
+        "READ_MATRIX"
+      ]
+    }
+  ],
+  "artifactKinds": {
+    "OTHER": 1
+  },
+  "sourcePinsUnchanged": true,
+  "businessComplete": false,
+  "privateContentRead": false,
+  "actualRuns": 0
+}

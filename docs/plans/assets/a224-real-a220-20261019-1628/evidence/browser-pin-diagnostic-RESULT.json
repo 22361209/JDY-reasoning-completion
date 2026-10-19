@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "status": "A135_ACCEPTED_BROWSER_CLOSURE_REHASHED_CANDIDATE_NOT_AUTHORIZATION",
+  "A220ActualRuns": 0,
+  "sourceFiles": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/EXTERNAL-INPUTS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-PLAN.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-PLAN.json",
+      "sha256": "b69be930dcbd6c65e4b9d69f8a0a4c10e575c9649ff7930e6c6a6c61e057c003",
+      "bytes": 619539
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/evidence/BROWSER-PINS.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/a141/evidence/BROWSER-PINS.json",
+      "sha256": "fd2246669e672263529aee5e446403ab71f51cc4882645028b4c3935c0c4d5ba",
+      "bytes": 261731
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/PROPOSAL-FREEZE-FIRST-FAILURE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/PROPOSAL-FREEZE-FIRST-FAILURE.json",
+      "sha256": "046977e33fc237814de9a687330d47c20223e0b3869818c73e0518ca447b8b92",
+      "bytes": 1608
+    }
+  ],
+  "currentAddon": {
+    "path": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node",
+    "realpath": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node",
+    "sha256": "365893b145743e7626713cdcc394f31bdcfd048068070fc3bcdf6310ecb804d2",
+    "bytes": 197696,
+    "mtimeNs": 1792172623000000000,
+    "ctimeNs": 1792395816648041756,
+    "packageVersion": "2.3.2"
+  },
+  "binaryDiagnosis": {
+    "currentArchitectures": [
+      {
+        "architecture": "x86_64",
+        "fileOffset": 16384,
+        "bytes": 82960,
+        "signatureOffset": 64528,
+        "signatureBytes": 18432,
+        "signatureSha256": "86ee4897e62d1740696ef09d50c3731de7397dd4ae302d5b39d36f335017af31",
+        "outsideSignatureSha256": "deeb17e36426a6bc7529ec9068c38c560261de4d2e451cc2a93209dc92415f9e",
+        "segments": [
+          {
+            "name": "__TEXT",
+            "offset": 0,
+            "bytes": 32768,
+            "sha256": "c2de27d34e3f8efcf4d77bad0d801ead0587cffcf34b0481850cb58e7030a0fe"
+          },
+          {
+            "name": "__DATA",
+            "offset": 32768,
+            "bytes": 16384,
+            "sha256": "f50146c08b474ed98fb2956e5425125c7acc3e8fe3239a5c0156b5c60d194d3e"
+          },
+          {
+            "name": "__LINKEDIT",
+            "offset": 49152,
+            "bytes": 33808,
+            "sha256": "36b7a6eee52e25170de0ffa5aec822c1c1a1c49b2eea4a8ef1df3e560b06edb4"
+          }
+        ]
+      },
+      {
+        "architecture": "arm64",
+        "fileOffset": 114688,
+        "bytes": 83008,
+        "signatureOffset": 64576,
+        "signatureBytes": 18432,
+        "signatureSha256": "f95e57de1637f41a1db0dabc84b6df77a324f695313c8712db94ac904488c9ba",
+        "outsideSignatureSha256": "a8bed04d5411c0e7bb79cabdc296389c928e625cbb88e090073a5d05e888d5af",
+        "segments": [
+          {
+            "name": "__TEXT",
+            "offset": 0,
+            "bytes": 16384,
+            "sha256": "615f528bba0429fff0e854aa588d86fb48cefdc9e2e6c3b09b5c654486701f83"
+          },
+          {
+            "name": "__DATA_CONST",
+            "offset": 16384,
+            "bytes": 16384,
+            "sha256": "b86624fdf32eefc7b20e67cf59ae25e583e44852c9046be4ae640e862551b1fd"
+          },
+          {
+            "name": "__DATA",
+            "offset": 32768,
+            "bytes": 16384,
+            "sha256": "e36b0964c40831dda5a7db9294557b68572a92b2ac6f78ed1ad3aea3811d5f73"
+          },
+          {
+            "name": "__LINKEDIT",
+            "offset": 49152,
+            "bytes": 33856,
+            "sha256": "82a0b1f5b31fcf34460c15c2139a13653a9570aec98b4153796f891102f62a83"
+          }
+        ]
+      }
+    ],
+    "comparisons": [
+      {
+        "comparison": "exact_old_944862",
+        "pin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/node_modules/playwright/node_modules/fsevents/fsevents.node",
+          "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/node_modules/playwright/node_modules/fsevents/fsevents.node",
+          "sha256": "944862a78a5e71e4f1d4ac85a05a0383b4c273920db11776931505e8904d687d",
+          "bytes": 197696
+        },
+        "differingByteCount": 1766,
+        "allDifferencesInsideCodeSignatureRanges": true,
+        "samePerArchitectureOutsideSignatureHashes": true,
+        "architectures": [
+          {
+            "architecture": "x86_64",
+            "fileOffset": 16384,
+            "bytes": 82960,
+            "signatureOffset": 64528,
+            "signatureBytes": 18432,
+            "signatureSha256": "7eed545700e414d6d2dd3fd66c1e5ddb5dae5c4f935bd6d66385a38d8acf100c",
+            "outsideSignatureSha256": "deeb17e36426a6bc7529ec9068c38c560261de4d2e451cc2a93209dc92415f9e",
+            "segments": [
+              {
+                "name": "__TEXT",
+                "offset": 0,
+                "bytes": 32768,
+                "sha256": "c2de27d34e3f8efcf4d77bad0d801ead0587cffcf34b0481850cb58e7030a0fe"
+              },
+              {
+                "name": "__DATA",
+                "offset": 32768,
+                "bytes": 16384,
+                "sha256": "f50146c08b474ed98fb2956e5425125c7acc3e8fe3239a5c0156b5c60d194d3e"
+              },
+              {
+                "name": "__LINKEDIT",
+                "offset": 49152,
+                "bytes": 33808,
+                "sha256": "d13c39e8a6ac9996de640e550710217c9af45d7623b948bbb4984ef1b183a1cd"
+              }
+            ]
+          },
+          {
+            "architecture": "arm64",
+            "fileOffset": 114688,
+            "bytes": 83008,
+            "signatureOffset": 64576,
+            "signatureBytes": 18432,
+            "signatureSha256": "459ea7ef202e2eadef69b50b6e544c6fe877e416f9eefab51da396805f71955e",
+            "outsideSignatureSha256": "a8bed04d5411c0e7bb79cabdc296389c928e625cbb88e090073a5d05e888d5af",
+            "segments": [
+              {
+                "name": "__TEXT",
+                "offset": 0,
+                "bytes": 16384,
+                "sha256": "615f528bba0429fff0e854aa588d86fb48cefdc9e2e6c3b09b5c654486701f83"
+              },
+              {
+                "name": "__DATA_CONST",
+                "offset": 16384,
+                "bytes": 16384,
+                "sha256": "b86624fdf32eefc7b20e67cf59ae25e583e44852c9046be4ae640e862551b1fd"
+              },
+              {
+                "name": "__DATA",
+                "offset": 32768,
+                "bytes": 16384,
+                "sha256": "e36b0964c40831dda5a7db9294557b68572a92b2ac6f78ed1ad3aea3811d5f73"
+              },
+              {
+                "name": "__LINKEDIT",
+                "offset": 49152,
+                "bytes": 33856,
+                "sha256": "81eb80cd9588c15574e890561165fb18d3ec02a5be62742e230d2d42f39f977a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "comparison": "accepted_A135_a0829395",
+        "pin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/node_modules/fsevents/fsevents.node",
+          "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/node_modules/fsevents/fsevents.node",
+          "sha256": "a0829395050b102c81949a81555b0a6ae03ae434c23928caf3a8c1a19f65df61",
+          "bytes": 197696
+        },
+        "differingByteCount": 4938,
+        "allDifferencesInsideCodeSignatureRanges": true,
+        "samePerArchitectureOutsideSignatureHashes": true,
+        "architectures": [
+          {
+            "architecture": "x86_64",
+            "fileOffset": 16384,
+            "bytes": 82960,
+            "signatureOffset": 64528,
+            "signatureBytes": 18432,
+            "signatureSha256": "9de575ad92638196c3e7567aaf6a6ade7c5216d065ee030e1c227f65550a508a",
+            "outsideSignatureSha256": "deeb17e36426a6bc7529ec9068c38c560261de4d2e451cc2a93209dc92415f9e",
+            "segments": [
+              {
+                "name": "__TEXT",
+                "offset": 0,
+                "bytes": 32768,
+                "sha256": "c2de27d34e3f8efcf4d77bad0d801ead0587cffcf34b0481850cb58e7030a0fe"
+              },
+              {
+                "name": "__DATA",
+                "offset": 32768,
+                "bytes": 16384,
+                "sha256": "f50146c08b474ed98fb2956e5425125c7acc3e8fe3239a5c0156b5c60d194d3e"
+              },
+              {
+                "name": "__LINKEDIT",
+                "offset": 49152,
+                "bytes": 33808,
+                "sha256": "a21d95113627221b0d2241358518327b7f9662db1d1097594bfc005eb5cfde09"
+              }
+            ]
+          },
+          {
+            "architecture": "arm64",
+            "fileOffset": 114688,
+            "bytes": 83008,
+            "signatureOffset": 64576,
+            "signatureBytes": 18432,
+            "signatureSha256": "4be1ab05a1eedd88b5b478f30ad3ccfff56a58003630c06c53067778920644d0",
+            "outsideSignatureSha256": "a8bed04d5411c0e7bb79cabdc296389c928e625cbb88e090073a5d05e888d5af",
+            "segments": [
+              {
+                "name": "__TEXT",
+                "offset": 0,
+                "bytes": 16384,
+                "sha256": "615f528bba0429fff0e854aa588d86fb48cefdc9e2e6c3b09b5c654486701f83"
+              },
+              {
+                "name": "__DATA_CONST",
+                "offset": 16384,
+                "bytes": 16384,
+                "sha256": "b86624fdf32eefc7b20e67cf59ae25e583e44852c9046be4ae640e862551b1fd"
+              },
+              {
+                "name": "__DATA",
+                "offset": 32768,
+                "bytes": 16384,
+                "sha256": "e36b0964c40831dda5a7db9294557b68572a92b2ac6f78ed1ad3aea3811d5f73"
+              },
+              {
+                "name": "__LINKEDIT",
+                "offset": 49152,
+                "bytes": 33856,
+                "sha256": "4c06229a953d6c560b225c4f325a1f4161eb0c5a1321759b80ce8bf732e13196"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "codesign": [
+      {
+        "label": "current_365893",
+        "commands": [
+          {
+            "argv": [
+              "/usr/bin/codesign",
+              "-d",
+              "--verbose=4",
+              "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": "Executable=/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node\nIdentifier=-928abb.out\nFormat=Mach-O universal (x86_64 arm64)\nCodeDirectory v=20400 size=687 flags=0x0(none) hashes=16+2 location=embedded\nVersionPlatform=1\nVersionMin=720896\nVersionSDK=721152\nHash type=sha256 size=32\nCandidateCDHash sha1=89cefe191defc7d9dcb292cfa9481221e98a214f\nCandidateCDHashFull sha1=89cefe191defc7d9dcb292cfa9481221e98a214f\nCandidateCDHash sha256=75338a747caa1714611b9117e9db88f91cf0cdd9\nCandidateCDHashFull sha256=75338a747caa1714611b9117e9db88f91cf0cdd9c4cfd01aebdfc31200c7be07\nHash choices=sha1,sha256\nCMSDigest=8bdaf70d2cdc37868cd530ba7a6d64b4189465fc51345f8d0935c78675390aa2\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x0\nPage size=4096\nCDHash=75338a747caa1714611b9117e9db88f91cf0cdd9\nSignature size=9129\nAuthority=Developer ID Application: OpenAI OpCo, LLC (2DC432GLL2)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=Oct 17, 2026 at 01:43:43\nInfo.plist=not bound\nTeamIdentifier=2DC432GLL2\nSealed Resources=none\nInternal requirements count=1 size=172\nTotal signatures=1\nChosen signature=1\n"
+          },
+          {
+            "argv": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--all-architectures",
+              "--strict",
+              "--verbose=4",
+              "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node: valid on disk\n/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node: satisfies its Designated Requirement\n"
+          }
+        ]
+      },
+      {
+        "label": "exact_old_944862",
+        "commands": [
+          {
+            "argv": [
+              "/usr/bin/codesign",
+              "-d",
+              "--verbose=4",
+              "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/node_modules/playwright/node_modules/fsevents/fsevents.node"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": "Executable=/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/node_modules/playwright/node_modules/fsevents/fsevents.node\nIdentifier=-928abb.out\nFormat=Mach-O universal (x86_64 arm64)\nCodeDirectory v=20400 size=687 flags=0x0(none) hashes=16+2 location=embedded\nVersionPlatform=1\nVersionMin=720896\nVersionSDK=721152\nHash type=sha256 size=32\nCandidateCDHash sha1=89cefe191defc7d9dcb292cfa9481221e98a214f\nCandidateCDHashFull sha1=89cefe191defc7d9dcb292cfa9481221e98a214f\nCandidateCDHash sha256=75338a747caa1714611b9117e9db88f91cf0cdd9\nCandidateCDHashFull sha256=75338a747caa1714611b9117e9db88f91cf0cdd9c4cfd01aebdfc31200c7be07\nHash choices=sha1,sha256\nCMSDigest=8bdaf70d2cdc37868cd530ba7a6d64b4189465fc51345f8d0935c78675390aa2\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x0\nPage size=4096\nCDHash=75338a747caa1714611b9117e9db88f91cf0cdd9\nSignature size=9129\nAuthority=Developer ID Application: OpenAI OpCo, LLC (2DC432GLL2)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=Oct 10, 2026 at 12:57:39\nInfo.plist=not bound\nTeamIdentifier=2DC432GLL2\nSealed Resources=none\nInternal requirements count=1 size=172\nTotal signatures=1\nChosen signature=1\n"
+          },
+          {
+            "argv": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--all-architectures",
+              "--strict",
+              "--verbose=4",
+              "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/node_modules/playwright/node_modules/fsevents/fsevents.node"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/node_modules/playwright/node_modules/fsevents/fsevents.node: valid on disk\n/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/archive153/stage/node_modules/playwright/node_modules/fsevents/fsevents.node: satisfies its Designated Requirement\n"
+          }
+        ]
+      },
+      {
+        "label": "accepted_A135_a0829395",
+        "commands": [
+          {
+            "argv": [
+              "/usr/bin/codesign",
+              "-d",
+              "--verbose=4",
+              "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/node_modules/fsevents/fsevents.node"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": "Executable=/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/node_modules/fsevents/fsevents.node\nIdentifier=-928abb.out\nFormat=Mach-O universal (x86_64 arm64)\nCodeDirectory v=20400 size=687 flags=0x0(none) hashes=16+2 location=embedded\nVersionPlatform=1\nVersionMin=720896\nVersionSDK=721152\nHash type=sha256 size=32\nCandidateCDHash sha1=89cefe191defc7d9dcb292cfa9481221e98a214f\nCandidateCDHashFull sha1=89cefe191defc7d9dcb292cfa9481221e98a214f\nCandidateCDHash sha256=75338a747caa1714611b9117e9db88f91cf0cdd9\nCandidateCDHashFull sha256=75338a747caa1714611b9117e9db88f91cf0cdd9c4cfd01aebdfc31200c7be07\nHash choices=sha1,sha256\nCMSDigest=8bdaf70d2cdc37868cd530ba7a6d64b4189465fc51345f8d0935c78675390aa2\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=16384\nExecutable Segment flags=0x0\nPage size=4096\nCDHash=75338a747caa1714611b9117e9db88f91cf0cdd9\nSignature size=9128\nAuthority=Developer ID Application: OpenAI OpCo, LLC (2DC432GLL2)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=Oct 5, 2026 at 10:43:49\nInfo.plist=not bound\nTeamIdentifier=2DC432GLL2\nSealed Resources=none\nInternal requirements count=1 size=172\nTotal signatures=1\nChosen signature=1\n"
+          },
+          {
+            "argv": [
+              "/usr/bin/codesign",
+              "--verify",
+              "--all-architectures",
+              "--strict",
+              "--verbose=4",
+              "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/node_modules/fsevents/fsevents.node"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/node_modules/fsevents/fsevents.node: valid on disk\n/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/node_modules/fsevents/fsevents.node: satisfies its Designated Requirement\n"
+          }
+        ]
+      }
+    ],
+    "conclusion": "Current and exact old expected files differ only inside the two LC_CODE_SIGNATURE payload ranges; every byte outside these ranges is identical. Both signatures verify for all architectures. Signature metadata records the same OpenAI team/CodeDirectory hash with different signing timestamps. The process that replaced the cached file is not identified."
+  },
+  "preferredReusableBrowser": {
+    "manifest": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/browser-pin-diagnostic-A135-BROWSER-PINS.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/browser-pin-diagnostic-A135-BROWSER-PINS.json",
+      "sha256": "157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8",
+      "bytes": 264244
+    },
+    "fileCount": 505,
+    "rehashSeconds": 0.376,
+    "mismatchCount": 0,
+    "mismatches": [],
+    "everyFilePresentInAcceptedA135Plan": true,
+    "checkedFileCount": 505,
+    "moduleMetadata": [
+      {
+        "modulePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+        "packagePin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/package.json",
+          "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/package.json",
+          "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af",
+          "bytes": 1416
+        },
+        "name": "playwright",
+        "version": "1.62.1"
+      },
+      {
+        "modulePath": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs",
+        "packagePin": {
+          "path": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json",
+          "realpath": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json",
+          "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af",
+          "bytes": 1416
+        },
+        "name": "playwright",
+        "version": "1.62.1"
+      }
+    ],
+    "A135ExecutablePin": {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "realpath": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    },
+    "A141ExecutablePath": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "sameExecutablePath": true,
+    "A141VsA135EquivalentRelativePinDifferences": [
+      {
+        "acceptedA135Path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/node_modules/fsevents/fsevents.node",
+        "A141Path": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node",
+        "acceptedA135Sha256": "a0829395050b102c81949a81555b0a6ae03ae434c23928caf3a8c1a19f65df61",
+        "A141ExpectedSha256": "944862a78a5e71e4f1d4ac85a05a0383b4c273920db11776931505e8904d687d"
+      }
+    ],
+    "moduleLoaded": false,
+    "browserLaunched": false,
+    "scope": "Exact A135 plan/external public browser subset only; no profile, cookie, local storage, credentials, session state or contexts copied."
+  },
+  "recommendation": "Root may minimally parameterize the A220 builder with this separately pinned browser manifest, keeping its original accepted legacy A141 source manifest unchanged. Re-freeze a new proposal revision, bind the entire extracted A135 module/core/browser closure and review actual-run admission. Do not mix the A141 module path with an unused A135 addon pin. Do not rewrite the cached dependency or old BROWSER-PINS.",
+  "operations": {
+    "dependenciesWritten": 0,
+    "oldManifestsWritten": 0,
+    "secretsRead": 0,
+    "browserRuntimeImports": 0,
+    "browserStarts": 0,
+    "logins": 0,
+    "nativeResources": 0,
+    "proposalGenerations": 0
+  },
+  "stoppedWriting": true
+}

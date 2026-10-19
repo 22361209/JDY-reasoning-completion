@@ -1,0 +1,36 @@
+{
+  "task": "A220",
+  "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+  "kind": "SECOND_ITEM_ATTEMPT_AFTER_MINIMAL_COMPILER_AND_ARTIFACT_PROOF",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/EXECUTION-SPEC-R2.json",
+    "sha256": "fdfe784583d582414b0b15999f990c3c431b4a5c3b9a78879eac986ab734c9f2",
+    "bytes": 1365
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/SOURCE-FREEZE-R2.json",
+    "sha256": "0aad569f584b22b73e7548112e8a9bbaa33e8604a562e7cba11686a028f73c73",
+    "bytes": 893233
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/evidence/codex-ui-inspection-20261019-1725/A220-PROPOSAL.json",
+    "sha256": "b505893e28c6994bfddc4b2fd21c29c5befba0e6f50efbdda92d452c7f1f5321",
+    "bytes": 2019415
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-APPROVAL-R2.json",
+    "sha256": "e5e93758731ec0d9282cf0fede24921ebfe622279b0e892049c9cf6e51f3256e",
+    "bytes": 1397
+  },
+  "frozenFiles": 3475,
+  "proposalInputPins": 3453,
+  "frontendAssets": 206,
+  "actualRunStarted": false,
+  "credentialsGenerated": 0,
+  "wholeOrdinalAccepted": false,
+  "firstFailureUntouched": true,
+  "firstDocsStoredBeforeUpdates": true,
+  "newOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2",
+  "readyMustBeFreshAfterReview": true,
+  "fullRuns": 0
+}

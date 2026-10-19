@@ -1,0 +1,26 @@
+{
+  "attempt": 1,
+  "args": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_preparation.py"
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "sha256": "95073c9a4aa88b02f7d9d0f5ea07149408ed5b8dbd67a62d5c1268ca8ac31448",
+      "bytes": 9922
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_preparation.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_preparation.py",
+      "sha256": "ec29ff61af5335611e190a60d1b7069519fbac8fcf70a227d7c0281780a6fc24",
+      "bytes": 974
+    }
+  ],
+  "scope": "two new config-edit guards only;no compiler/copy/build/dependency import",
+  "automaticRetries": 0
+}

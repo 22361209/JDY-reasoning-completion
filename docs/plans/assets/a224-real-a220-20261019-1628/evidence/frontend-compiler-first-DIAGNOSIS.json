@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "status": "CONFIGURATION_ONLY_COMPILER_PATH_PROVED_BUILD_AND_ACTUAL_RUN_NOT_EXECUTED",
+  "originalA220FrozenInputsWritten": false,
+  "firstBusinessFailureUniquelyAttributed": false,
+  "classification": "TOOL_RUNTIME_CONTRACT_INCOMPATIBILITY_WITH_ACCEPTED_INLINE_PRODUCTION_FRONTEND",
+  "acceptedFrontendArtifact": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/dist/assets/index-CX3mLb9B.js",
+    "sha256": "c5e5160525d53c96884621874bf67b4d4a8b040ba6eab0122d9294a3360d182d",
+    "bytes": 1283585,
+    "matchesCurrentProposalPin": true,
+    "frontendTreeCount": 375,
+    "treeMeaning": "dist asset tree, not source tree or a development SFC artifact",
+    "vueParentComponentLiteralCount": 0,
+    "devtoolsRawSetupStateLiteralCount": 0
+  },
+  "originalSourceEntry": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a220-document-role-regression.mjs",
+    "defaultApiOrigin": "http://127.0.0.1:8080",
+    "defaultFrontendOrigin": "http://127.0.0.1:5173/",
+    "directSetupStateDocumentAtLine": 474,
+    "directSetupStateAppEntryAtLine": 507,
+    "interpretation": "Original local Vite development entry and both private setupState access paths align. Source port and package dev script support this inference; no historical devserver process was inspected."
+  },
+  "configurationCandidate": {
+    "pluginOption": "vue({features:{prodDevtools:true}})",
+    "isProduction": true,
+    "requiredNodeEnv": "production",
+    "productSfcChanges": 0,
+    "defineExposeChanges": 0,
+    "authAndPermissionChanges": 0,
+    "handlerOrAssertionSkips": 0,
+    "whyNotInlineTemplateOption": "plugin-vue resolveScript spreads options.script then overwrites inlineTemplate at line280; direct script.inlineTemplate:false is not a supported bypass.",
+    "pluginSource": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/node_modules/@vitejs/plugin-vue/dist/index.mjs",
+      "sha256": "c611e1cad08187d9b4c9c4b4c4d6a535ce4ba0678b0eb018820b8ddafe691b20",
+      "bytes": 60523,
+      "isUseInlineTemplateLines": [
+        268,
+        269
+      ],
+      "defineFlagLine": 1635,
+      "resolvedDevtoolsLine": 1648
+    },
+    "compilerSource": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+      "sha256": "58af300c0b29c8a68df845887e62f6eec0332f410016dfbd04b2c3b798280ea8",
+      "bytes": 869696,
+      "allBindingsLines": [
+        25448,
+        25469
+      ],
+      "returnObjectLines": [
+        25523,
+        25529
+      ]
+    },
+    "runtimeSource": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "domParentMarkerLines": [
+        5698,
+        5700
+      ],
+      "setupResultLines": [
+        8203,
+        8219
+      ]
+    },
+    "effect": "Keeps production mode, changes official Vue compiler/devtools configuration so setup returns original bindings and runtime installs DOM component parent pointers. Four document objects and App.openDocumentFromModule become reachable by the unchanged original tool paths, including EMPTY without a mounted form.",
+    "approvalMeaning": "A new task-only frontend build and its exact artifact closure must be frozen/reviewed; current 375-file dist cannot be relabeled or patched into this result. This is not a product release configuration recommendation."
+  },
+  "sameVersionDependenciesObserved": {
+    "source": "original project frontend/node_modules read only; a222 and a223 public copies have same selected package/source hashes",
+    "vite": "7.3.5",
+    "pluginVue": "6.0.7",
+    "vue": "3.5.38",
+    "compilerSfc": "3.5.38",
+    "postcss": "8.5.15",
+    "toolchainWholeClosureAccepted": false,
+    "firstOriginalImport": "frontend-compiler-first-original-import.json",
+    "memoryCompilerComparison": "frontend-compiler-first-production-comparison.json",
+    "a223ImportFailure": "frontend-compiler-first-import-failure.json",
+    "a223FailureCause": "UNKNOWN; both PostCSS export source endpoints are present. Do not infer Node26 fault or directory corruption."
+  },
+  "vnodeOnlyAlternative": {
+    "complete": false,
+    "implemented": false,
+    "formAndHandlerMapping": {
+      "form": "Mounted DocumentForm instance.props.form or its actual vnode.props.form",
+      "save": "DocumentForm vnode.props.onSave",
+      "startNew": "onCreate",
+      "addLine": "onAddLine",
+      "insertLineAfter": "onInsertLineAfter",
+      "copyLine": "onCopyLine",
+      "removeLine": "onRemoveLine",
+      "audit": "onAudit",
+      "openRiskyActionReverse": "onReverse",
+      "openLifecycleClose": "onCloseDocument",
+      "openLifecycleFreeze": "onFreezeDocument",
+      "openLifecycleVoid": "onVoidDocument",
+      "confirmRiskyAction": "Same owner DocumentDialogs vnode.props.onConfirmRiskyDocumentAction",
+      "confirmLifecycleAction": "Same owner DocumentDialogs vnode.props.onConfirmLifecycleAction",
+      "deleteCurrentSalesOnly": "SalesOrderForm DocumentForm vnode.props.onDeleteDocument",
+      "confirmDeleteDocumentSalesOnly": "SalesOrderForm DocumentDialogs vnode.props.onConfirmDeleteDocument"
+    },
+    "hardGaps": [
+      "PurchaseOrderForm, OtherStockInForm and MaterialIssueForm bind delete-document to their product noop and have no confirmDeleteDocument listener; their private useDocumentModule.deleteCurrent/confirmDeleteDocument are not exposed as true callback references.",
+      "In EMPTY's independent zero-permission App context no form is mounted, so no onRequestOpenDocument child callback can be captured; DataListPage.onOpenDocument is the distinct original openDocumentFromList function and is not an equivalent replacement.",
+      "Current production dist additionally strips DOM __vueParentComponent links. A pure bridge cannot claim complete original internal-call coverage."
+    ],
+    "forbiddenSubstitutions": [
+      "noop",
+      "skip unavailable original method",
+      "replace direct original App entry with a different list callback",
+      "reuse another actor App callback",
+      "reduce check to DOM.disabled"
+    ]
+  },
+  "buttonsAndRemark": {
+    "sourceContractCompatibleForFirstSalesR": true,
+    "firstSalesRExpected": {
+      "new": false,
+      "save": false,
+      "audit": false,
+      "reverse": false,
+      "delete": false,
+      "export": true,
+      "print": true,
+      "remark": false
+    },
+    "sourceRules": "canCreate requires create; canEdit requires create+DRAFT+same session; actions additionally respect locked, saved/current bill and state. ActionBar uses actual disabled. Remark FieldRenderer receives locked||!canEdit||(headerDraftOnly&&!isDraft) and emits actual disabled.",
+    "actualMountedDisabledValuesRead": false,
+    "conclusion": "Static first sales/R button contract matches original expectations, but original finite milestones do not distinguish openDocument/buttons/remark/direct handler failure. Do not claim exact first-error causation or a product defect."
+  },
+  "savedRevocationSemantics": {
+    "required": "Keep the original useDocumentModule object and callbacks captured before role revocation, then after original focus/session refresh invoke those same references. Permission functions consult current reactive session; retain original form equality, full DB snapshot equality and zero POST/PUT/PATCH/DELETE request assertions.",
+    "configurationPathPreservesOriginalSourceCalls": true,
+    "newBridgeWritten": false
+  },
+  "nextMinimalStep": "Root reviews and freezes a fresh owned frontend config/toolchain/artifact with production+prodDevtools. Reuse backend/JAR unchanged. In the separately admitted smallest original sales/R case, emit finite mount-contract booleans/stage and run unchanged direct forbidden calls with full form/DB/zero-request assertions. Only after that result decide the original 28-group attempt.",
+  "boundary": {
+    "noBuild": true,
+    "noServe": true,
+    "noBrowser": true,
+    "noDatabase": true,
+    "noRealRequests": true,
+    "noPrivateConfigurationOrLogsRead": true,
+    "originalProjectReadOnly": true,
+    "sourceCompilerExecutedInMemoryOnly": true
+  },
+  "stoppedWriting": true
+}

@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "task": "A220",
+  "ordinal": 172,
+  "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+  "reviewedAt": "2026-10-19T09:50:36.566849+00:00",
+  "reviewer": "a126_a220_readiness",
+  "status": "SECOND_ACTUAL_ATTEMPT_FAILED_PROCESS_CLOSED_NATIVE_AND_PRIVATE_INPUTS_RETAINED",
+  "accepted": false,
+  "actualResultRecordAccepted": true,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "a224AcceptedItems": 7,
+  "a224ProgressAdded": 0,
+  "wholeItemActualAttempts": 2,
+  "openP1": 0,
+  "openP2": 0,
+  "codeDefectFindings": [],
+  "businessBlockers": [
+    {
+      "code": "NO_COMPLETE_MATRIX_GROUP",
+      "required": 28,
+      "observed": 0
+    },
+    {
+      "code": "UNKNOWN_WRITE_OUTCOME",
+      "unknownWrite": true,
+      "noBusinessNoWritePassClaim": true
+    },
+    {
+      "code": "FIXTURE_CLEANUP_NOT_ACCEPTED",
+      "fixtureCount": 1,
+      "fixturesOk": false
+    },
+    {
+      "code": "OWNED_ACTOR_REMAINS",
+      "created": 1,
+      "remaining": 1
+    },
+    {
+      "code": "NATIVE_SUBSTRATE_RETAINED",
+      "containersAdded": 3,
+      "volumesAdded": 2,
+      "networksAdded": 1
+    },
+    {
+      "code": "PRIVATE_INPUTS_RETAINED",
+      "privateInputsRemoved": false,
+      "privateInputsRetained": true
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ROOT-R2-EXIT-ATTESTATION.json",
+      "sha256": "509eaffad741b6fe67cdb60ca4ce960093af6dee377d01351691b621d2dd19f2",
+      "bytes": 737
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/R2-LEAF-FINITE-PROJECTION.json",
+      "sha256": "93f523e47ea7cacdec07ec4e6929cda6c28244ed4be5c7ba0ac28bc75f81e140",
+      "bytes": 821
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/R2-POSTFLIGHT.json",
+      "sha256": "fbe123da1c7a73359aaf67604a554e7f9c82f6716b04fd2903ac63ed272787fc",
+      "bytes": 7378
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/R2-REVISION-INPUTS-PRESERVATION.json",
+      "sha256": "35f926048493463da1521a826b843842c0f0984381c92501704394bd7dbffe54",
+      "bytes": 1839
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/NATIVE-BASELINE-R2.json",
+      "sha256": "007393555542f73e2dfa0cb3379b6a086076e7a97cc0db9bf37e8e939221d3bf",
+      "bytes": 5476
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FINAL-PREFLIGHT-R2-REVIEW.json",
+      "sha256": "7d6da7b3f1bd83d1c988f2cb5195b63571f142d396a48ba40796eae49dc3ef13",
+      "bytes": 12913
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-RESULT.json",
+      "sha256": "f6f6bd8a632e50135b5aa7db79607dfb1b38b0db5f392c80fdfc4a74c39013cf",
+      "bytes": 1099
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-OUTER-RESULT.json",
+      "sha256": "64d096fa21e00e37b22940891f83ed0e227da93b775568f1765586e77f555bca",
+      "bytes": 3575
+    }
+  ],
+  "originalPublicLeafResultPin": {
+    "path": "/private/tmp/a220-44211af2a318fe522f8aaa3ad6d66acb/project/verification/a220/roles/44211af2a318fe52/result.json",
+    "realpath": "/private/tmp/a220-44211af2a318fe522f8aaa3ad6d66acb/project/verification/a220/roles/44211af2a318fe52/result.json",
+    "sha256": "9920bb95bdc787ba2355c5e56b4f3276c4ad129953c89fdb691ceb5fce604a16",
+    "bytes": 7082
+  },
+  "sourceAndDispatchBinding": {
+    "specPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/EXECUTION-SPEC-R2.json",
+      "sha256": "fdfe784583d582414b0b15999f990c3c431b4a5c3b9a78879eac986ab734c9f2",
+      "bytes": 1365
+    },
+    "sourceFreezePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/SOURCE-FREEZE-R2.json",
+      "sha256": "0aad569f584b22b73e7548112e8a9bbaa33e8604a562e7cba11686a028f73c73",
+      "bytes": 893233
+    },
+    "proposalPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/evidence/codex-ui-inspection-20261019-1725/A220-PROPOSAL.json",
+      "sha256": "b505893e28c6994bfddc4b2fd21c29c5befba0e6f50efbdda92d452c7f1f5321",
+      "bytes": 2019415
+    },
+    "approvalPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-APPROVAL-R2.json",
+      "sha256": "e5e93758731ec0d9282cf0fede24921ebfe622279b0e892049c9cf6e51f3256e",
+      "bytes": 1397
+    },
+    "readyPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-READY-R2.json",
+      "sha256": "6796a52c49b3798420532dc88961e24726f69f5309e7de8a5d134b62485b78a7",
+      "bytes": 193
+    },
+    "preflightReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FINAL-PREFLIGHT-R2-REVIEW.json",
+      "sha256": "7d6da7b3f1bd83d1c988f2cb5195b63571f142d396a48ba40796eae49dc3ef13",
+      "bytes": 12913
+    },
+    "allSevenOuterAdmissionAndResultPinsRecheckedExact": true,
+    "frozenFilesRehashedBeforeDocumentationUpdates": 3475,
+    "allFrozenFileHashesBytesStableIdentityMatched": true,
+    "publicCopiedLeafSourcePinsRehashed": 23,
+    "allCopiedLeafSourceHashesMatched": true,
+    "rootPostflightOriginalProtectedSourceFiles": 6343,
+    "originalHeadPreserved": true,
+    "originalStatusPreserved": true,
+    "originalWritten": false,
+    "historicalDocumentationAndLedgerCopies": [
+      {
+        "originalFrozenPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+          "sha256": "b749a8954ce702ec9af8c8b6e2f1c79317dcdc8fe2c1734548782f453700b4ad",
+          "bytes": 146818
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/09-交接清单.md",
+          "sha256": "b749a8954ce702ec9af8c8b6e2f1c79317dcdc8fe2c1734548782f453700b4ad",
+          "bytes": 146818
+        }
+      },
+      {
+        "originalFrozenPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+          "sha256": "3e6037beb1a4cd202d231d69ac894d95f008ee4a209815d71939f0a3a7928309",
+          "bytes": 3769
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/12-当前批次验收清单.md",
+          "sha256": "3e6037beb1a4cd202d231d69ac894d95f008ee4a209815d71939f0a3a7928309",
+          "bytes": 3769
+        }
+      },
+      {
+        "originalFrozenPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/CURRENT-14-STATUS.json",
+          "sha256": "7a2880f2ad6d29d7555e517a74be6ad04469893e6e9561412e16ea6d4e7e3598",
+          "bytes": 39789
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/CURRENT-14-STATUS.json",
+          "sha256": "7a2880f2ad6d29d7555e517a74be6ad04469893e6e9561412e16ea6d4e7e3598",
+          "bytes": 39789
+        }
+      }
+    ],
+    "allThreePreservedCopiesRehashedExact": true,
+    "authorizedCurrentDocsAndLedgerUpdatesAfterCheckpointAreNotCodeDrift": true,
+    "frozenSourceReviewSafeCheckpointTools": [
+      "c72c89",
+      "d6b260"
+    ],
+    "actualDispatch": {
+      "chunkId": "aef3ec",
+      "sessionId": 56065,
+      "completionChunkId": "d617d3",
+      "exitCode": 1
+    },
+    "dispatchEvidenceKind": "Root observed execution tool/session completion, pinned attestation; reviewer did not rerun.",
+    "elapsedSeconds": 23.408258,
+    "matchesLifecycleNanosecondDifference": true,
+    "singleAttempt": true,
+    "automaticRetries": 0,
+    "fullRuns": 0
+  },
+  "actualObserved": {
+    "outerStatus": "FAILED_RETAIN",
+    "outerUnknown": true,
+    "started": true,
+    "admitted": true,
+    "bodyEntered": true,
+    "businessClosed": false,
+    "error": "DOCUMENT_TARGET_FAILED",
+    "actors": {
+      "created": 1,
+      "remaining": 1
+    },
+    "authentication": {
+      "normalUiLogins": 0,
+      "loginSubmissions": 0,
+      "voidSubmissions": 0,
+      "humanLogins": 0,
+      "apiPasswordSubmissions": 0,
+      "operatorFailed": false
+    },
+    "matrix": {
+      "count": 0,
+      "passed": 0,
+      "exact28": false,
+      "rows": []
+    },
+    "publicLeafFiniteProjectionVerifiedAgainstOriginal": true,
+    "assertionCount": 0,
+    "matrixCount": 0,
+    "cleanupCount": 1,
+    "cleanupAllOk": false,
+    "clientsClosed": true,
+    "unknownWrite": true,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": true,
+    "finiteNativeCleanup": {
+      "closed": null,
+      "containerCount": null,
+      "volumeCount": null,
+      "networkRemoved": false
+    },
+    "finiteLeafCleanup": {
+      "clientsClosed": true,
+      "unknownWrite": true,
+      "recoveryFailed": false,
+      "ownedRolesRemoved": true,
+      "fixtureCount": 1,
+      "fixturesOk": false,
+      "privateInputsRemoved": false,
+      "privateInputsRetained": true
+    },
+    "nativeCleanupNullsMeanUnconfirmedNotZeroOrSuccessful": true,
+    "noBusinessZeroWriteAssuranceCanBeDerivedFromThisFailure": true,
+    "publicLeafReadMode": "Internal parse and finite fields/source pins only; no raw failure/row/token/private text exported."
+  },
+  "closureAndRetention": {
+    "processClosureAccepted": true,
+    "processEvidence": {
+      "childStarted": true,
+      "childClosed": true,
+      "closed": true,
+      "exitCode": 1,
+      "signal": null,
+      "cancelled": false,
+      "failureCode": null,
+      "processGroupEmpty": true,
+      "outputDescriptorsClosed": true,
+      "startedNs": 1792402393989025000,
+      "endedNs": 1792402417397283000
+    },
+    "browserClientsClosedOnly": true,
+    "fixtureCleanupAccepted": false,
+    "actorCleanupAccepted": false,
+    "nativeSubstrateCleanupAccepted": false,
+    "privateInputCleanupAccepted": false,
+    "postflightPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/R2-POSTFLIGHT.json",
+      "sha256": "fbe123da1c7a73359aaf67604a554e7f9c82f6716b04fd2903ac63ed272787fc",
+      "bytes": 7378
+    },
+    "inventoryExactlyBaseline": false,
+    "oldResourcesPreserved": true,
+    "baselineCounts": {
+      "containers": 18,
+      "volumes": 21,
+      "networks": 11
+    },
+    "actualCounts": {
+      "containers": 21,
+      "volumes": 23,
+      "networks": 12
+    },
+    "independentPublicInventorySetComparison": true,
+    "oldBaselineEntriesMissing": {
+      "containers": 0,
+      "volumes": 0,
+      "networks": 0
+    },
+    "onlyThisRunAdditions": {
+      "containers": [
+        "2e199a6bca59984df36dbb0af85c3396746e10cf46ca0682ae9b28529bf7ad0b a220-44211af2a318fe522f8aaa3ad6d66acb-a220 running",
+        "a2a23535e169d391622db6b8105d17780ab53218ae889acd14e9da3aafcdc5ae a220-44211af2a318fe522f8aaa3ad6d66acb-pg running",
+        "dfbf93224928cebe764c5248a8588ac57374d84238c3277d9ba88da8f1795bf7 a220-44211af2a318fe522f8aaa3ad6d66acb-redis running"
+      ],
+      "volumes": [
+        "a220-44211af2a318fe522f8aaa3ad6d66acb-pg",
+        "a220-44211af2a318fe522f8aaa3ad6d66acb-redis"
+      ],
+      "networks": [
+        "aba833933dc815fc561592017769b652dfba34879a4893ea873a9dcedf08034c a220-44211af2a318fe522f8aaa3ad6d66acb-network"
+      ]
+    },
+    "additionCounts": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1
+    },
+    "ports": [
+      {
+        "port": 18420,
+        "closed": false
+      },
+      {
+        "port": 15420,
+        "closed": true
+      },
+      {
+        "port": 54420,
+        "closed": false
+      },
+      {
+        "port": 63420,
+        "closed": false
+      }
+    ],
+    "stillListeningPorts": [
+      18420,
+      54420,
+      63420
+    ],
+    "closedPort": 15420,
+    "siteMustBeRetained": true,
+    "allCredentialInputsLogsJournalsEvidenceMustRemain": true,
+    "r1FourFileCleanupCandidateNotAuthorized": "Its required R2 exact-baseline postflight gate is false; this review does not permit executing or weakening that candidate.",
+    "permittedClaims": [
+      "Actual dispatch completed exit1 in23.408258s; Node child/process group/output FDs closed.",
+      "Public leaf confirms0assertions/0matrix,cleanupfalse/unknownWrite=true with1actorremaining.",
+      "Global native inventory differs only by this run3containers/2volumes/1network;3published ports remain listening; old baseline entries preserved."
+    ],
+    "notPermittedClaims": [
+      "A220 business pass or any complete group pass",
+      "Unknown-write cleared or business data restored",
+      "Native or credential cleanup accepted",
+      "All runtime resources closed merely because the launcher process closed",
+      "Root cause proven from screenshots or private log assumptions"
+    ]
+  },
+  "postflightReadOnlyToolHistory": {
+    "firstAttempt": "Root postflight script first refused with missing realpath KeyError before writing any postflight output or native mutation.",
+    "correction": "Minimal record-shape correction; one successful readonly rerun08aa49 produced the pinned R2-POSTFLIGHT.",
+    "reviewerDidNotRepeatPostflightOrTests": true
+  },
+  "nextScope": {
+    "stage": "Independent minimal browser/runtime diagnosis only, with a separate concrete diagnostic scope before any further actual action.",
+    "reason": "Two whole-item attempts failed. Current finite evidence does not identify the startup/browser trigger, and retained unknown-write state forbids automatic rerun or cleanup assumptions.",
+    "noNewWholeItemAttemptApproved": true,
+    "noCleanupApproved": true,
+    "noNativeMutationApproved": true,
+    "noAssertionsMayBeWeakened": true,
+    "originalAcceptanceStillRequired": "Original28groups,26normalUIlogins/3VOID,real handler zero-write assertions,original CAS/restoration/native cleanup."
+  },
+  "reviewOperations": {
+    "actualRuns": 0,
+    "tests": 0,
+    "browserActions": 0,
+    "apiRequests": 0,
+    "databaseConnections": 0,
+    "nativeMutations": 0,
+    "privateContentsRead": 0,
+    "privatePlanOrJournalOrLogsRead": 0,
+    "cleanupActions": 0,
+    "sourceWrites": 0,
+    "publicReviewFilesWritten": 1,
+    "rawPrivateOrRowOrTokenContentExported": false
+  },
+  "stoppedWriting": true
+}

@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "test_absent_or_ambiguous_plugin_call_refuses (__main__.ConfigEdit.test_absent_or_ambiguous_plugin_call_refuses) ... ok\ntest_only_the_single_plugin_call_changes (__main__.ConfigEdit.test_only_the_single_plugin_call_changes) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+  "seconds": 0.034325,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "sha256": "95073c9a4aa88b02f7d9d0f5ea07149408ed5b8dbd67a62d5c1268ca8ac31448",
+      "bytes": 9922
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_preparation.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_preparation.py",
+      "sha256": "ec29ff61af5335611e190a60d1b7069519fbac8fcf70a227d7c0281780a6fc24",
+      "bytes": 974
+    }
+  ],
+  "automaticRetries": 0,
+  "compilerInvocations": 0,
+  "builds": 0,
+  "privateReads": 0,
+  "oldSuites": 0
+}

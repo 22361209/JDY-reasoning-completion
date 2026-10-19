@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-10-19T08:41:10.333752+00:00",
+  "status": "APPROVED_SINGLE_ACTUAL_ATTEMPT",
+  "accepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "task": "A220",
+  "ordinal": 172,
+  "runId": "9cabeaec46801722db998c787c2592d7",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/EXECUTION-SPEC.json",
+    "sha256": "ef41c383f8f7735be65a9d90fbcda949fbf2b09d39b51f99c1a1927d95644d4a",
+    "bytes": 1309
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/SOURCE-FREEZE.json",
+    "sha256": "f540ce8dd78b5b03fc1c2799f69b867e35f2330f38a944dafb19c23a1145452d",
+    "bytes": 431706
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-APPROVAL.json",
+    "sha256": "09eb4e69499cf80699a2c768172e4d34113cf465ab0b164d31fbe26ebca4c6ad",
+    "bytes": 1386
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/evidence/codex-ui-20261019-1638/A220-PROPOSAL.json",
+    "sha256": "550c9847304d0df8eeb501e699bd47833cbe036630008d70e1090e7435392e4d",
+    "bytes": 1367668
+  },
+  "taskPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/TASK.json",
+      "sha256": "6c6b808b18fd5248e472e312f4407f6849861b6ddbcd10645cad763652faf362",
+      "bytes": 3038
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/TASK.md",
+      "sha256": "0d6fdea103e6f4dbfdcf5659d81a577c8ed2e41f070f8d73b986208f4e75d9a2",
+      "bytes": 2164
+    }
+  ],
+  "implementationIndependence": "independent public source/evidence review; reviewer made no source edits, proposal generations, tests or native/private operations in this admission",
+  "findings": [],
+  "scope": {
+    "onlyOriginalTargetedA220": true,
+    "originalPermissionGroups": 28,
+    "domains": [
+      "sales",
+      "purchase",
+      "inventory",
+      "production"
+    ],
+    "roles": [
+      "R",
+      "RC",
+      "RA",
+      "RV",
+      "RD",
+      "EMPTY",
+      "ADMIN"
+    ],
+    "normalUiLogins": 26,
+    "normalUiVoidConfirmations": 3,
+    "actorCount": 8,
+    "ownedCustomRoles": 6,
+    "ownedAccountSets": 1,
+    "nativeBudget": {
+      "pgContainers": 1,
+      "redisContainers": 1,
+      "backendContainers": 1,
+      "volumes": 2,
+      "networks": 1,
+      "frontendProxy": 1,
+      "peakBrowserContexts": 4,
+      "maxBrowserStarts": 1
+    },
+    "formalWrites": 0,
+    "inventoryAdjustmentRequests": 0,
+    "imagePulls": 0,
+    "fullRegressionRuns": 0,
+    "automaticRetries": 0,
+    "maximumSeconds": 1900,
+    "operator": "codex",
+    "humanReadinessClaim": false,
+    "apiPasswordLogin": false,
+    "sessionTokenExport": false,
+    "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "realOperationsSerial": true
+  },
+  "sourceClosure": {
+    "frozenFilesRehashed": 1509,
+    "mismatches": 0,
+    "proposalInputPins": 1492,
+    "proposalInputPinsCovered": 1492,
+    "requiredWrapperScriptsCandidateRunnerPathsCovered": 23,
+    "productSourceFiles": 447,
+    "sanitizedMigrationFiles": 128,
+    "frontendAssets": 375,
+    "browserFiles": 505,
+    "allFiveExecutionWrapperPinsMatchPriorPreparation": true,
+    "sevenPriorNormalUIReviewedPinsExceptBuilderUnchanged": true,
+    "criticalLeafLifecyclePinsUnchanged": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/candidate/scripts/a220-document-role-regression.mjs",
+        "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+        "bytes": 91337
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+        "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+        "bytes": 5787
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+        "bytes": 39107
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/document-owned-actors.mjs",
+        "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+        "bytes": 10502
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/local-runtime.mjs",
+        "sha256": "d37b0764d639ba97dd832d6151fb95f40bfe3295a9a7dcb781e52cb0452ca11e",
+        "bytes": 34840
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/prepare-document-inputs.mjs",
+        "sha256": "a2f3fb57795040e74e9c402a131b9712741ee996e31b9722988a282df47b034f",
+        "bytes": 6307
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/run-document-native.mjs",
+        "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7",
+        "bytes": 2171
+      }
+    ],
+    "builderPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220/scripts/build-document-proposals.mjs",
+      "sha256": "db9af71bd2df98a75886514f695b730a8c5cae3558cad7656042a4fb4ed1c785",
+      "bytes": 6626
+    },
+    "builderDiff": "exactly one source line replaced: fixed A135-derived manifest path and exact157e1b59...SHA guard; rest of builder bytes match preserved first builder",
+    "unchangedContracts": [
+      "original runApprovedDocument call path",
+      "original28unique permission assertions and original download/print checks",
+      "normal UI login/password scope and26/3 budget",
+      "eight actors/six roles/one owned account set",
+      "ADMIN context reuse",
+      "normal logout and session verification",
+      "full-row ownership/CAS",
+      "request fence andunknown-write retain",
+      "original business/fixture/role/native cleanup"
+    ],
+    "migrationBoundary": "accepted sanitized-clone migrations in fresh owned DB; no formal migration-equivalence claim",
+    "hashCycle": false,
+    "hashCycleBasis": "spec points to review pathname only; review binds final specPin; spec/review/source-freeze files excluded from frozen source files"
+  },
+  "browserProvenance": {
+    "selectedManifestPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/browser-pin-diagnostic-A135-BROWSER-PINS.json",
+      "sha256": "157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8",
+      "bytes": 264244
+    },
+    "selectedManifestExactDigest": "157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8",
+    "all505CurrentPinsMatch": true,
+    "all505PresentWithSameHashInOriginalA135Plan": true,
+    "all505PresentWithSameHashInOriginalA135External": true,
+    "modulePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+    "executablePath": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "playwrightVersion": "1.62.1",
+    "sameExecutableAsA135AndPriorA141": true,
+    "firstDriftPreserved": true,
+    "cacheReplacementProcessIdentified": false,
+    "diagnosticLimit": "signature-only difference is supported by the public binary diagnostic; execution selects the exact unchanged A135 closure instead of changing old pins or dependencies",
+    "oldManifestsOrDependenciesChanged": false
+  },
+  "approvalAndFreshness": {
+    "rootApprovalExactProposalCompactHashMatches": true,
+    "runIdActorNamespaceAndRecipeMatch": true,
+    "budgetAndScopeMatchTask": true,
+    "explicitNormalUIPasswordAndSensitiveFormsApproved": true,
+    "newRunDirAndClaimAbsent": true,
+    "outerAttemptResultAndPrivateStreamsAbsent": true,
+    "outputAndEvidenceCanonicalOwned0700": true,
+    "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-READY.json",
+    "readyStatusAtReview": "not generated by reviewer; root supplies immediately before dispatch",
+    "readyRuntimeRequirement": "fresh CODEX_READY,userProvided=false,operator=codex,source=DIRECT_USER_AUTHORIZATION,same runId, observedAt within120000ms; unchanged initializer enforces before durable native claim/secrets",
+    "singleUse": "exclusive outer durable attempt plus original native claim; one Node dispatch, no automatic retry or rebuild"
+  },
+  "nativeBaseline": {
+    "pin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/NATIVE-BASELINE.json",
+      "sha256": "4ba89c63c1a069f074a6c578603f486e56aa2b8d4fa208fb079e212641e90b13",
+      "bytes": 5224
+    },
+    "recordedCounts": {
+      "containers": 18,
+      "volumes": 21,
+      "networks": 11
+    },
+    "recordedFourPorts": [
+      {
+        "port": 18420,
+        "closed": true
+      },
+      {
+        "port": 15420,
+        "closed": true
+      },
+      {
+        "port": 54420,
+        "closed": true
+      },
+      {
+        "port": 63420,
+        "closed": true
+      }
+    ],
+    "reviewerPerformedLiveNativeProbe": false,
+    "runtimeFailClosed": "unchanged native preflight rechecks daemon/images/input pins and exact ports before provisioning; existing18/21/11 resources remain outside this owner"
+  },
+  "executionAndClosure": {
+    "entry": [
+      "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "-I",
+      "-B",
+      "-S",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-execution/launch.py",
+      "--execute",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/EXECUTION-SPEC.json"
+    ],
+    "nodeVMFlagPresent": true,
+    "cleanEnvironment": true,
+    "privateStdoutStderrExclusive0600": true,
+    "fixedFinitePublicProjection": true,
+    "processClosure": "prior-reviewed pinned child_identity/stop_child plus actual wait, own process-group check and lsof output-descriptor check; cancellation/timeout/remaining group or writers cannot PASS",
+    "failurePolicy": "retain first private logs/claims/state and emit fixed finite failure; no wrapper retry/restore/reset/cleanup escalation",
+    "acceptanceLimit": "this authorizes exactly one attempt; original business assertions, authentication and precise cleanup plus process/FD result still require actual evidence review"
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FREEZE-RECEIPT.json",
+      "sha256": "af2a45a74ff72dbf00c307d421e098b85d5fe3a8d3f5d74b9648932be8f3f072",
+      "bytes": 2100
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-APPROVAL.json",
+      "sha256": "09eb4e69499cf80699a2c768172e4d34113cf465ab0b164d31fbe26ebca4c6ad",
+      "bytes": 1386
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/NATIVE-BASELINE.json",
+      "sha256": "4ba89c63c1a069f074a6c578603f486e56aa2b8d4fa208fb079e212641e90b13",
+      "bytes": 5224
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/BROWSER-MANIFEST-ADAPTATION.json",
+      "sha256": "5897f362d5c506f68c91955cced9e7d8199d07081d32b1215083a63b3bbe6960",
+      "bytes": 845
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/browser-pin-diagnostic-RESULT.json",
+      "sha256": "b55e3d4985d02b880059ab8b9f3b5e32d0b020971dd2490ea15d2df53d699a70",
+      "bytes": 23361
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/browser-pin-diagnostic-A135-BROWSER-PINS.json",
+      "sha256": "157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8",
+      "bytes": 264244
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/PROPOSAL-FREEZE-FIRST-FAILURE.json",
+      "sha256": "046977e33fc237814de9a687330d47c20223e0b3869818c73e0518ca447b8b92",
+      "bytes": 1608
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/PROPOSAL-BUILDER-FIRST.mjs",
+      "sha256": "82374836ea2578837a4004a77619f54179ed5190c953097c7bb4362def3dc9f1",
+      "bytes": 6432
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/PREPARATION-EVIDENCE-REFERENCES.json",
+      "sha256": "880adb4a10f8149199917059652547f7a5852568faaf7ae08b5e033fc03cfea7",
+      "bytes": 972
+    }
+  ],
+  "priorPreparationReviewPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-RESULT-REVIEW.json",
+      "sha256": "271f5ac2a48c33b1312629749965df9b4b616a952c374aece6e0871efcb935bb",
+      "bytes": 29835
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-execution-preparation-REVIEW.json",
+      "sha256": "a2db4fc586e59146a782ef6d2c6896851c1d2b7f67b6d226451d85efe1b6958f",
+      "bytes": 21356
+    }
+  ],
+  "reviewOperations": {
+    "actualBusinessRuns": 0,
+    "browserRuntimeImports": 0,
+    "browserStarts": 0,
+    "nativeCommands": 0,
+    "databaseConnections": 0,
+    "privateCredentialReads": 0,
+    "credentialsGenerated": 0,
+    "testsRun": 0,
+    "sourceEdits": 0,
+    "oldManifestsChanged": 0,
+    "dependenciesChanged": 0
+  },
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "a224AcceptedItemsUnchanged": 7,
+  "stoppedWriting": true
+}

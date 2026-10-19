@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "ORIGINAL_PUBLIC_DEPENDENCY_MINIMAL_IMPORT_RECEIPT",
+  "chunkId": "d6c530",
+  "sessionId": null,
+  "exitCode": 0,
+  "wallTimeSeconds": 0.000013292,
+  "finite": {
+    "kind": "ORIGINAL_DIRECTORY_SCRUBBED_ENV_MINIMAL_COMPILER_IMPORT",
+    "ok": true,
+    "compilerVersion": "3.5.38",
+    "parseFunction": true,
+    "compileScriptFunction": true,
+    "NODE_ENV": "production",
+    "NODE_OPTIONS_Present": false,
+    "NODE_PATH_Present": false,
+    "builds": 0,
+    "servers": 0,
+    "browserStarts": 0,
+    "appRuntimeImports": 0,
+    "databaseConnections": 0,
+    "fileWrites": 0
+  },
+  "originalDependencyWrites": 0,
+  "notAFrontendBuild": true
+}

@@ -1,0 +1,19 @@
+{
+  "task": "A220",
+  "kind": "ACTUAL_SINGLE_FRONTEND_BUILD_CLOSED",
+  "startTool": "2fe58e",
+  "sessionId": 22131,
+  "completionTool": "a9e2e4",
+  "exitCode": 0,
+  "elapsedSeconds": 2.636049,
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-MANIFEST.json",
+    "sha256": "d2a1d26d9f628cfc96c96a7a66ecf60a63bb497bf606c34a80fb2a6b482cee6f",
+    "bytes": 954239
+  },
+  "builds": 1,
+  "backendBuilds": 0,
+  "fullRuns": 0,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false
+}

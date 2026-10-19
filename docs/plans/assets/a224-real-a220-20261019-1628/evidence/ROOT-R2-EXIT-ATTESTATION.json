@@ -1,0 +1,21 @@
+{
+  "task": "A220",
+  "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+  "actualDispatch": {
+    "chunkId": "aef3ec",
+    "sessionId": 56065,
+    "completionChunkId": "d617d3",
+    "exitCode": 1
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-OUTER-RESULT.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-OUTER-RESULT.json",
+    "sha256": "64d096fa21e00e37b22940891f83ed0e227da93b775568f1765586e77f555bca",
+    "bytes": 3575
+  },
+  "elapsedSeconds": 23.408258,
+  "singleAttempt": true,
+  "automaticRetries": 0,
+  "fullRuns": 0,
+  "accepted": false
+}

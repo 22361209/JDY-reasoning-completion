@@ -1,0 +1,24 @@
+{
+  "task": "A220",
+  "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+  "kind": "READONLY_PUBLIC_ORIGINAL_LEAF_PROJECTION",
+  "originalResultPin": {
+    "path": "/private/tmp/a220-44211af2a318fe522f8aaa3ad6d66acb/project/verification/a220/roles/44211af2a318fe52/result.json",
+    "realpath": "/private/tmp/a220-44211af2a318fe522f8aaa3ad6d66acb/project/verification/a220/roles/44211af2a318fe52/result.json",
+    "sha256": "9920bb95bdc787ba2355c5e56b4f3276c4ad129953c89fdb691ceb5fce604a16",
+    "bytes": 7082
+  },
+  "ok": false,
+  "phase": null,
+  "assertionCount": 0,
+  "matrixCount": 0,
+  "cleanupCount": 1,
+  "cleanupAllOk": false,
+  "clientsClosed": true,
+  "unknownWrite": true,
+  "recoveryFailed": false,
+  "ownedRolesRemoved": true,
+  "privateContentRead": false,
+  "actualInvocations": 0,
+  "rawRowsExported": false
+}

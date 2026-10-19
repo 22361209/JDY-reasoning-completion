@@ -1,0 +1,195 @@
+{
+  "task": "A220",
+  "originalManifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/CHECKPOINT-FILES.json",
+    "sha256": "b662fc280eba1df97bbd498e0418449ddc29ce2af1d78b69783309078f5bce66",
+    "bytes": 132853
+  },
+  "revisedManifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/CHECKPOINT-FILES-R2.json",
+    "sha256": "b02d45eff842703e3780ffcd60e9c995935287cea4f5976338f0fb1928381acd",
+    "bytes": 132853
+  },
+  "originalReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/CHECKPOINT-REVIEW.json",
+    "sha256": "1b648d3091cd33f444cf73eb81774da57f3e962720a119186116e5b0b8144a3f",
+    "bytes": 12736
+  },
+  "firstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/CHECKPOINT-DIFF-FIRST-FAILURE.json",
+    "sha256": "01351ab1649c23cd775b0d0878311911b0efcd0885b89abda8e3b4e60a9c9840",
+    "bytes": 3898
+  },
+  "docFormatChanges": [
+    {
+      "relative": "docs/09-交接清单.md",
+      "before": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "4faeedccd0cf463bf06f770da4112c174296dfff4e8d7033fe08a80df4aaf1d1",
+        "bytes": 148549
+      },
+      "after": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "e56d64e54e42f6ce2cdb420471e7146a34bb42d2069dff6dab6f5e0becb80822",
+        "bytes": 148548
+      },
+      "change": "Remove new blank line at EOF only"
+    },
+    {
+      "relative": "docs/12-当前批次验收清单.md",
+      "before": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "d51486d2e28b9992eba76ea9177510ae9c263c0feb3b2c785cf41f12bbcd3d09",
+        "bytes": 5500
+      },
+      "after": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "8185d96f09daacb1a141fc6b432d713e308de59ecd48acec77a91f72e577b098",
+        "bytes": 5499
+      },
+      "change": "Remove new blank line at EOF only"
+    }
+  ],
+  "immutableLicenseExceptions": [
+    {
+      "relative": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/cmaps/LICENSE",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/cmaps/LICENSE",
+      "sha256": "aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2",
+      "bytes": 2080,
+      "issues": [
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/cmaps/LICENSE",
+          "line": 16,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/cmaps/LICENSE",
+          "line": 21,
+          "kind": "trailing whitespace"
+        }
+      ]
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/standard_fonts/LICENSE_LIBERATION",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/standard_fonts/LICENSE_LIBERATION",
+      "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+      "bytes": 4414,
+      "issues": [
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/standard_fonts/LICENSE_LIBERATION",
+          "line": 29,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/standard_fonts/LICENSE_LIBERATION",
+          "line": 86,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/standard_fonts/LICENSE_LIBERATION",
+          "line": 90,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/standard_fonts/LICENSE_LIBERATION",
+          "line": 102,
+          "kind": "new blank line at EOF"
+        }
+      ]
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_OPENJPEG",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_OPENJPEG",
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+      "bytes": 2112,
+      "issues": [
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_OPENJPEG",
+          "line": 2,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_OPENJPEG",
+          "line": 3,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_OPENJPEG",
+          "line": 14,
+          "kind": "trailing whitespace"
+        }
+      ]
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+      "sha256": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc",
+      "bytes": 1121,
+      "issues": [
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 5,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 6,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 7,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 8,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 9,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 12,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 15,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 16,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 17,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 18,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 19,
+          "kind": "trailing whitespace"
+        },
+        {
+          "path": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+          "line": 20,
+          "kind": "trailing whitespace"
+        }
+      ]
+    }
+  ],
+  "businessRuns": 0,
+  "commitAttempted": false,
+  "originalArtifactBytesPreserved": true
+}

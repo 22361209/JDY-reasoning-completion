@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-10-19T08:54:12.943573+00:00",
+  "task": "A220",
+  "ordinal": 172,
+  "runId": "9cabeaec46801722db998c787c2592d7",
+  "status": "FIRST_ACTUAL_ATTEMPT_FAILED_CLOSED_AND_PARTIALLY_CLEANED",
+  "accepted": false,
+  "actualResultRecordAccepted": true,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "a224AcceptedItems": 7,
+  "a224ProgressAdded": 0,
+  "openP1": 0,
+  "openP2": 0,
+  "codeDefectFindings": [],
+  "businessBlockers": [
+    "original28permission groups incomplete:matrix0",
+    "required26normal UI logins incomplete:3observed",
+    "required3positive VOID forms unexecuted:0",
+    "first domain-sales assertion/handler failure not yet classified"
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-RESULT.json",
+      "sha256": "acabc66e39d277d058ae0b2b32370ecae752a20562911170e24b54b198145e51",
+      "bytes": 1091
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-OUTER-RESULT.json",
+      "sha256": "b44a776f1bbf32a79f70482b6fb317cf4ea367efdbd9c8ff6c1370e351f8649d",
+      "bytes": 3508
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-ATTEMPT.json",
+      "sha256": "602ef6a26a97b783b8ee535e5e1bdfca0cdf5838b129ea1702768bd1c2f56eb5",
+      "bytes": 1627
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-READY.json",
+      "sha256": "5f739c08df1135611e3bc4888a9239c71d8d9091ed50ee867faad69a413d0a74",
+      "bytes": 193
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ROOT-FIRST-EXIT-ATTESTATION.json",
+      "sha256": "709d79afcebbd0d2e2c35dd802aa0d9d6f4d0078250c3acf1ea7b3d338003fad",
+      "bytes": 674
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FIRST-LEAF-FINITE-PROJECTION.json",
+      "sha256": "a2933bea17997261eacc53336aa58f9361b0aefb02cebd31013eb16a8ad418bf",
+      "bytes": 1328
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FIRST-POSTFLIGHT.json",
+      "sha256": "411019ac6f0a9d2f30ad8eb98c3caa29343e07d1e9036cf9bb7e1b682ce47275",
+      "bytes": 5661
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/NATIVE-BASELINE.json",
+      "sha256": "4ba89c63c1a069f074a6c578603f486e56aa2b8d4fa208fb079e212641e90b13",
+      "bytes": 5224
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "4add3e462d21fc69bd1cd42744a03a47d686b63b4d3fe6bb4b45249108ce6326",
+      "bytes": 14474
+    }
+  ],
+  "originalLeafResultReferencedByFiniteProjection": {
+    "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/project/verification/a220/roles/9cabeaec46801722/result.json",
+    "sha256": "f67b663576355afd1d803515460ccff1d8957160d4c2043295bedfdfb8d0d083",
+    "bytes": 12201
+  },
+  "rawOriginalLeafResultReadByReviewer": false,
+  "bindings": {
+    "allRunIdsMatch": true,
+    "outerResultPinMatches": true,
+    "outerFiniteResultExactlyEqualsResult": true,
+    "attemptSpecReviewFreezeProposalApprovalReadyPinsMatchCurrentFiles": true,
+    "attemptCount": 1,
+    "automaticRetry": false,
+    "readyWasCodexWithoutHumanClaim": true,
+    "readyAgeAtDispatchSeconds": 0.830108,
+    "frozenSourcesVerifiedByPostflight": 1509
+  },
+  "actualObserved": {
+    "exitCode": 1,
+    "wrapperElapsedSeconds": 219.961697,
+    "rootExitAttestationElapsedSeconds": 219.961697,
+    "leafElapsedSeconds": 202.57,
+    "admitted": true,
+    "started": true,
+    "bodyEntered": true,
+    "actorsCreated": 3,
+    "actorsRemaining": 0,
+    "normalUiLoginsObserved": 3,
+    "loginSubmissions": 3,
+    "voidSubmissions": 0,
+    "humanLogins": 0,
+    "apiPasswordSubmissions": 0,
+    "operatorFailed": false,
+    "matrixRows": 0,
+    "assertionCount": 4,
+    "fixedFailureCodeCount": 0,
+    "phase": "domain-sales"
+  },
+  "closureAndCleanup": {
+    "processClosureAccepted": true,
+    "processEvidence": {
+      "childStarted": true,
+      "childClosed": true,
+      "closed": true,
+      "exitCode": 1,
+      "signal": null,
+      "cancelled": false,
+      "failureCode": null,
+      "processGroupEmpty": true,
+      "outputDescriptorsClosed": true,
+      "startedNs": 1792399504834169000,
+      "endedNs": 1792399724795866000
+    },
+    "leafCleanupReceiptAcceptedForExecutedPrefix": true,
+    "leafEvidence": {
+      "clientsClosed": true,
+      "unknownWrite": false,
+      "recoveryFailed": false,
+      "ownedRolesRemoved": true,
+      "fixtureCount": 1,
+      "fixturesOk": true,
+      "privateInputsRemoved": false,
+      "privateInputsRetained": true
+    },
+    "nativeSubstrateCleanupReceipt": {
+      "closed": true,
+      "containerCount": 2,
+      "volumeCount": 2,
+      "networkRemoved": true
+    },
+    "nativeSubstrateCleanupAccepted": true,
+    "backendAndFrontendNotLeftListening": true,
+    "postflightFourPortsClosed": [
+      18420,
+      15420,
+      54420,
+      63420
+    ],
+    "baselineInventoryExactEqualityIndependentlyCompared": true,
+    "baselineCounts": {
+      "containers": 18,
+      "volumes": 21,
+      "networks": 11
+    },
+    "original6343FilesHeadStatusPreservedByPostflight": true,
+    "permittedClaims": [
+      "actual Node child exited1; own process group empty and output descriptors closed",
+      "executed-prefix owned actors0remaining; browser clients closed; leaf unknownWrite=false/recoveryFailed=false; roles removed and fixture cleanup accepted",
+      "original pinned cleanup reports owned PG/Redis2containers+2volumes+1network closed; postflight exact inventory equals prior18/21/11 and all4published ports closed",
+      "1509frozen inputs and original6343files/HEAD/status preserved according to pinned postflight"
+    ],
+    "notPermittedClaims": [
+      "A220 original business accepted or any complete matrix group passed",
+      "all private inputs removed:result explicitly retains them",
+      "complete global cleanup:historical/private evidence intentionally remains",
+      "outer unknown cleared or failed historical results rewritten"
+    ],
+    "credentialDisposition": "privateInputsRetained=true/privateInputsRemoved=false; reviewer did not inspect or remove credentials, raw logs, POM/XML or private journal"
+  },
+  "unknownMeaning": {
+    "outerUnknown": true,
+    "leafUnknownWrite": false,
+    "leafRecoveryFailed": false,
+    "explanation": "finite projection sets unknown=true for every whole-result failure. This is conservative acceptance state, not a demonstrated unknown DB write. It must remain unchanged while separately accepting the proven cleanup scope."
+  },
+  "minimumDiagnosticDirection": {
+    "rootCauseKnown": false,
+    "wholePackageRerunRequiredNow": false,
+    "noActualRetryAuthorizedByThisReview": true,
+    "evidence": [
+      "finite phase=domain-sales;3actors/3logins;matrix0;assertionCount4;failureCodeCount0",
+      "public masked failure-page PNG shows R actor with sales order form open; only RA matrix screenshot precedes it"
+    ],
+    "sourceReasoning": "source contains only anonymous401 direct assertion pushes plus check(). On first sales/R path, anonymous GET+POST produce2, deniedWrites adds1, readMatrix adds1=4. The next sequence is openDocument -> buttons -> blockedHandlers -> capture -> outputUi -> matrix push. Current evidence is consistent with failure in button/remark enablement checks or blockedHandlers before its fifth check; this remains an inference until original four assertions are classified.",
+    "priorityReadOnlyProjection": [
+      "classify original four assertion strings into fixed anonymousGET/anonymousPOST/deniedWrites/readMatrix milestones without exporting text or identifiers",
+      "classify original failure code and finite phase; optional artifact-kind counts only",
+      "if needed inspect already masked public screenshot/DOM through a fixed allowlist of button and remark testids with enabled/count booleans; no form data/token/free text"
+    ],
+    "nextSourceReviewFocus": [
+      "sales/R button count/enabled and remark enabled assertions in leaf buttons()",
+      "forbidden mounted handlers preserve entire form/business and emit zero writes in blockedHandlers()"
+    ],
+    "out01NotEstablished": "Known A220-OUT-01 is only pushed later in outputUi; current failureCodeCount0 and absence of R capture give no evidence of form CSV no-download. Do not reinstate the old model-failure product attribution.",
+    "limits": "no raw error body/message, token, username, bill/document ID, private recovery rows or journal contents may be sent to model; preserve source/version/first artifacts. Any later smallest case needs its own root-defined scope, not an automatic repeat."
+  },
+  "reviewOperations": {
+    "nativeCommands": 0,
+    "databaseConnections": 0,
+    "browserRuntimeImports": 0,
+    "browserStarts": 0,
+    "privateContentReads": 0,
+    "actualInvocations": 0,
+    "testsRun": 0,
+    "sourceEdits": 0,
+    "publicMaskedPngViewed": 1
+  },
+  "a142SafeCheckpoint": {
+    "status": "STOPPED_ON_A220_RESULT_PRIORITY",
+    "newSourceFiles": 3,
+    "focusedFirstSyntheticCasesPassed": 4,
+    "actualRunReady": false,
+    "runtimeWiringComplete": false,
+    "nonemptyFinanceBaselineUnresolved": true,
+    "proposalApprovalReadyGenerated": false,
+    "sourceOrEvidenceChangedDuringThisReview": false
+  },
+  "stoppedWriting": true
+}

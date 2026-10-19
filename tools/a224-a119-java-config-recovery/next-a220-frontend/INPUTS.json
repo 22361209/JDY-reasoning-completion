@@ -1,0 +1,2926 @@
+{
+  "schemaVersion": 1,
+  "kind": "A220_FRONTEND_INSPECTION_SOURCE_INPUTS",
+  "task": "A220",
+  "sourceRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend",
+  "acceptedSourceComparisonRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend",
+  "sourceFiles": 190,
+  "sourcePairs": [
+    {
+      "relative": "index.html",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/index.html",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/index.html",
+        "sha256": "be1c45dcb5899b410250e1fda56bf43d6940ecaf4cb8cb10fbe4c4ee48958762",
+        "bytes": 604
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/index.html",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/index.html",
+        "sha256": "be1c45dcb5899b410250e1fda56bf43d6940ecaf4cb8cb10fbe4c4ee48958762",
+        "bytes": 604
+      }
+    },
+    {
+      "relative": "package-lock.json",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/package-lock.json",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/package-lock.json",
+        "sha256": "11a509eb69e2a55fd3c48576500718e542a9aca453acefec85488560265a15cf",
+        "bytes": 55331
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/package-lock.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/package-lock.json",
+        "sha256": "11a509eb69e2a55fd3c48576500718e542a9aca453acefec85488560265a15cf",
+        "bytes": 55331
+      }
+    },
+    {
+      "relative": "package.json",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/package.json",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/package.json",
+        "sha256": "ba3b707f25f2d1c59f31e833149148df3ef245d172edb1659dd3c4cf18f7cec5",
+        "bytes": 451
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/package.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/package.json",
+        "sha256": "ba3b707f25f2d1c59f31e833149148df3ef245d172edb1659dd3c4cf18f7cec5",
+        "bytes": 451
+      }
+    },
+    {
+      "relative": "src/app/App.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/App.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/App.vue",
+        "sha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+        "bytes": 177086
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/App.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/App.vue",
+        "sha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+        "bytes": 177086
+      }
+    },
+    {
+      "relative": "src/app/deliveryEntryPolicy.generated.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/deliveryEntryPolicy.generated.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/deliveryEntryPolicy.generated.ts",
+        "sha256": "d3c32572e8430efc58d1ce849a36e92da1142d45ed996c4236bd09f4c5a7f4ad",
+        "bytes": 13222
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/deliveryEntryPolicy.generated.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/deliveryEntryPolicy.generated.ts",
+        "sha256": "d3c32572e8430efc58d1ce849a36e92da1142d45ed996c4236bd09f4c5a7f4ad",
+        "bytes": 13222
+      }
+    },
+    {
+      "relative": "src/app/deliveryEntryPolicy.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/deliveryEntryPolicy.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/deliveryEntryPolicy.ts",
+        "sha256": "24c95cbde147551cacdca86d2ccf4e6a66e193542f79a7da71984a869c8f4520",
+        "bytes": 1183
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/deliveryEntryPolicy.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/deliveryEntryPolicy.ts",
+        "sha256": "24c95cbde147551cacdca86d2ccf4e6a66e193542f79a7da71984a869c8f4520",
+        "bytes": 1183
+      }
+    },
+    {
+      "relative": "src/app/documentLifecyclePolicy.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/documentLifecyclePolicy.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/documentLifecyclePolicy.ts",
+        "sha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793",
+        "bytes": 4174
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/documentLifecyclePolicy.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/documentLifecyclePolicy.ts",
+        "sha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793",
+        "bytes": 4174
+      }
+    },
+    {
+      "relative": "src/app/documentModel.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/documentModel.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/documentModel.ts",
+        "sha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a",
+        "bytes": 12263
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/documentModel.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/documentModel.ts",
+        "sha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a",
+        "bytes": 12263
+      }
+    },
+    {
+      "relative": "src/app/documentPermissions.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/documentPermissions.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/documentPermissions.ts",
+        "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414",
+        "bytes": 2073
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/documentPermissions.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/documentPermissions.ts",
+        "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414",
+        "bytes": 2073
+      }
+    },
+    {
+      "relative": "src/app/entryPaste.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/entryPaste.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/entryPaste.ts",
+        "sha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9",
+        "bytes": 8773
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/entryPaste.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/entryPaste.ts",
+        "sha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9",
+        "bytes": 8773
+      }
+    },
+    {
+      "relative": "src/app/featureScope.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/featureScope.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/featureScope.ts",
+        "sha256": "b77dfcb9cab34d732ffb8f1aeacc6c701a852c14cb0e81b857d529c590d6de5e",
+        "bytes": 27142
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/featureScope.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/featureScope.ts",
+        "sha256": "b77dfcb9cab34d732ffb8f1aeacc6c701a852c14cb0e81b857d529c590d6de5e",
+        "bytes": 27142
+      }
+    },
+    {
+      "relative": "src/app/sourceSelectorLifecycle.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/sourceSelectorLifecycle.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/sourceSelectorLifecycle.ts",
+        "sha256": "171ebf5c89a8cc6f58b0beaf77eeb1c24230f24d29fda3c233c873897a20013b",
+        "bytes": 7012
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/sourceSelectorLifecycle.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/sourceSelectorLifecycle.ts",
+        "sha256": "171ebf5c89a8cc6f58b0beaf77eeb1c24230f24d29fda3c233c873897a20013b",
+        "bytes": 7012
+      }
+    },
+    {
+      "relative": "src/app/taxAmounts.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/taxAmounts.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/taxAmounts.ts",
+        "sha256": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5",
+        "bytes": 1006
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/taxAmounts.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/app/taxAmounts.ts",
+        "sha256": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5",
+        "bytes": 1006
+      }
+    },
+    {
+      "relative": "src/components/ActionBar.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/ActionBar.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/ActionBar.vue",
+        "sha256": "9cceeca4e400883614dd2729778f416edc0f6bec454d5da1fa5ffd25da2c20cb",
+        "bytes": 990
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/ActionBar.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/ActionBar.vue",
+        "sha256": "9cceeca4e400883614dd2729778f416edc0f6bec454d5da1fa5ffd25da2c20cb",
+        "bytes": 990
+      }
+    },
+    {
+      "relative": "src/components/BomEntryTable.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/BomEntryTable.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/BomEntryTable.vue",
+        "sha256": "12cbd067fd7c05960d67d0989c9066c83a30c5a79926582b3995960b475869e2",
+        "bytes": 20757
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/BomEntryTable.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/BomEntryTable.vue",
+        "sha256": "12cbd067fd7c05960d67d0989c9066c83a30c5a79926582b3995960b475869e2",
+        "bytes": 20757
+      }
+    },
+    {
+      "relative": "src/components/CapabilityBoundaryNotice.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/CapabilityBoundaryNotice.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/CapabilityBoundaryNotice.vue",
+        "sha256": "c2eca1231b862b443605d12248f1baa932c5c033a6613be250687c1f6935ad0e",
+        "bytes": 896
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/CapabilityBoundaryNotice.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/CapabilityBoundaryNotice.vue",
+        "sha256": "c2eca1231b862b443605d12248f1baa932c5c033a6613be250687c1f6935ad0e",
+        "bytes": 896
+      }
+    },
+    {
+      "relative": "src/components/DataListPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DataListPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DataListPage.vue",
+        "sha256": "4ca9db36bc9fe3049b062c74301668d48d20ad906deee3ebf9a8082961b5af82",
+        "bytes": 101658
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/DataListPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/DataListPage.vue",
+        "sha256": "4ca9db36bc9fe3049b062c74301668d48d20ad906deee3ebf9a8082961b5af82",
+        "bytes": 101658
+      }
+    },
+    {
+      "relative": "src/components/DocumentCommandHeader.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DocumentCommandHeader.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DocumentCommandHeader.vue",
+        "sha256": "12d4f8dc3d6b0ad940594be5acf28882f34721c3b65cff51476fd4f6f312af4a",
+        "bytes": 735
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/DocumentCommandHeader.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/DocumentCommandHeader.vue",
+        "sha256": "12d4f8dc3d6b0ad940594be5acf28882f34721c3b65cff51476fd4f6f312af4a",
+        "bytes": 735
+      }
+    },
+    {
+      "relative": "src/components/DocumentDialogs.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DocumentDialogs.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DocumentDialogs.vue",
+        "sha256": "e6842032ebb20723cecfe36355f79718ada8bc6c5b492c85a529c3f599f29662",
+        "bytes": 12917
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/DocumentDialogs.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/DocumentDialogs.vue",
+        "sha256": "e6842032ebb20723cecfe36355f79718ada8bc6c5b492c85a529c3f599f29662",
+        "bytes": 12917
+      }
+    },
+    {
+      "relative": "src/components/DocumentForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DocumentForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DocumentForm.vue",
+        "sha256": "800a24913bf147482dceaca8ef94d28d94060eaab6cf3f7769183667ce457b8e",
+        "bytes": 24720
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/DocumentForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/DocumentForm.vue",
+        "sha256": "800a24913bf147482dceaca8ef94d28d94060eaab6cf3f7769183667ce457b8e",
+        "bytes": 24720
+      }
+    },
+    {
+      "relative": "src/components/EntryTable.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/EntryTable.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/EntryTable.vue",
+        "sha256": "d96028ce87beaf86ff70c3fd722a59e0d177786a3ec3407f5d98136c1770c5af",
+        "bytes": 58497
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/EntryTable.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/EntryTable.vue",
+        "sha256": "d96028ce87beaf86ff70c3fd722a59e0d177786a3ec3407f5d98136c1770c5af",
+        "bytes": 58497
+      }
+    },
+    {
+      "relative": "src/components/MasterSelectorDialog.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/MasterSelectorDialog.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/MasterSelectorDialog.vue",
+        "sha256": "e5eeb282fbc5c75eeb2d19fc782b978f9df5976786172aa38024180e1cdb6bd0",
+        "bytes": 9006
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/MasterSelectorDialog.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/MasterSelectorDialog.vue",
+        "sha256": "e5eeb282fbc5c75eeb2d19fc782b978f9df5976786172aa38024180e1cdb6bd0",
+        "bytes": 9006
+      }
+    },
+    {
+      "relative": "src/components/MaterialScrapEntryTable.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/MaterialScrapEntryTable.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/MaterialScrapEntryTable.vue",
+        "sha256": "be1a5bc5448d2ae176204908576a4cf622ed4cc0e3e5eb94bdfd8cd4aaa7241e",
+        "bytes": 19335
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/MaterialScrapEntryTable.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/MaterialScrapEntryTable.vue",
+        "sha256": "be1a5bc5448d2ae176204908576a4cf622ed4cc0e3e5eb94bdfd8cd4aaa7241e",
+        "bytes": 19335
+      }
+    },
+    {
+      "relative": "src/components/ProductCategorySidebar.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/ProductCategorySidebar.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/ProductCategorySidebar.vue",
+        "sha256": "c18f3217e08f793f10d225ee6d0320a27753839aaf622802cf0ad97e62f1b7c7",
+        "bytes": 1435
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/ProductCategorySidebar.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/ProductCategorySidebar.vue",
+        "sha256": "c18f3217e08f793f10d225ee6d0320a27753839aaf622802cf0ad97e62f1b7c7",
+        "bytes": 1435
+      }
+    },
+    {
+      "relative": "src/components/ProductionPlanEntryTable.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/ProductionPlanEntryTable.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/ProductionPlanEntryTable.vue",
+        "sha256": "f24e2867add71d0d96e7d8f128f10efc03e810534c6cba14b0f9e78691362393",
+        "bytes": 14356
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/ProductionPlanEntryTable.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/ProductionPlanEntryTable.vue",
+        "sha256": "f24e2867add71d0d96e7d8f128f10efc03e810534c6cba14b0f9e78691362393",
+        "bytes": 14356
+      }
+    },
+    {
+      "relative": "src/components/README.md",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/README.md",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/README.md",
+        "sha256": "427973615d41e0253a308c76f328cc6af8517a66eca7206927ae4485b532bdb9",
+        "bytes": 91
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/README.md",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/README.md",
+        "sha256": "427973615d41e0253a308c76f328cc6af8517a66eca7206927ae4485b532bdb9",
+        "bytes": 91
+      }
+    },
+    {
+      "relative": "src/components/SourceSelectorDialog.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/SourceSelectorDialog.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/SourceSelectorDialog.vue",
+        "sha256": "ff414193853df12d91435f59471e327d97ab9c7469bf4e1c91ab3169a6a7e535",
+        "bytes": 15828
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/SourceSelectorDialog.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/SourceSelectorDialog.vue",
+        "sha256": "ff414193853df12d91435f59471e327d97ab9c7469bf4e1c91ab3169a6a7e535",
+        "bytes": 15828
+      }
+    },
+    {
+      "relative": "src/components/StandardDocument.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/StandardDocument.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/StandardDocument.vue",
+        "sha256": "d8db06d52eed95b5acbdfaccbdfd00902a2f11a998f7f11ac7c9251717102b23",
+        "bytes": 6431
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/StandardDocument.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/StandardDocument.vue",
+        "sha256": "d8db06d52eed95b5acbdfaccbdfd00902a2f11a998f7f11ac7c9251717102b23",
+        "bytes": 6431
+      }
+    },
+    {
+      "relative": "src/components/actions/actionRegistry.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/actions/actionRegistry.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/actions/actionRegistry.ts",
+        "sha256": "7491133ea10f91ad6681f8cd9c26bdd8dbdd5ce8206c20a4cd7ef4bf1fbfebbc",
+        "bytes": 3439
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/actions/actionRegistry.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/actions/actionRegistry.ts",
+        "sha256": "7491133ea10f91ad6681f8cd9c26bdd8dbdd5ce8206c20a4cd7ef4bf1fbfebbc",
+        "bytes": 3439
+      }
+    },
+    {
+      "relative": "src/components/actions/documentActionRules.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/actions/documentActionRules.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/actions/documentActionRules.ts",
+        "sha256": "e81654a29cd22d18de6e8524f2de82d6fb6ebd52f17a3dd88271cc36f483a366",
+        "bytes": 3682
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/actions/documentActionRules.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/actions/documentActionRules.ts",
+        "sha256": "e81654a29cd22d18de6e8524f2de82d6fb6ebd52f17a3dd88271cc36f483a366",
+        "bytes": 3682
+      }
+    },
+    {
+      "relative": "src/components/entry-table/types.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/entry-table/types.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/entry-table/types.ts",
+        "sha256": "9fd395e11da9b3f437ac1a960520fa4bbd33157bc92ba5e5f207a250cfb1a4e4",
+        "bytes": 3154
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/entry-table/types.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/entry-table/types.ts",
+        "sha256": "9fd395e11da9b3f437ac1a960520fa4bbd33157bc92ba5e5f207a250cfb1a4e4",
+        "bytes": 3154
+      }
+    },
+    {
+      "relative": "src/components/entry-table/useEntryTableCalculations.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/entry-table/useEntryTableCalculations.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/entry-table/useEntryTableCalculations.ts",
+        "sha256": "b084c1330829837cc0bff7cd5c768aa3c3980a5e2d45ab978b60988a328e649c",
+        "bytes": 4173
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/entry-table/useEntryTableCalculations.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/entry-table/useEntryTableCalculations.ts",
+        "sha256": "b084c1330829837cc0bff7cd5c768aa3c3980a5e2d45ab978b60988a328e649c",
+        "bytes": 4173
+      }
+    },
+    {
+      "relative": "src/components/entry-table/useEntryTableColumns.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/entry-table/useEntryTableColumns.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/entry-table/useEntryTableColumns.ts",
+        "sha256": "5e8a1be2419cb5dfd357da667941cca50ad589bee65de2dd3a115652518475d2",
+        "bytes": 8893
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/entry-table/useEntryTableColumns.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/entry-table/useEntryTableColumns.ts",
+        "sha256": "5e8a1be2419cb5dfd357da667941cca50ad589bee65de2dd3a115652518475d2",
+        "bytes": 8893
+      }
+    },
+    {
+      "relative": "src/components/entry-table/useEntryTableTestIds.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/entry-table/useEntryTableTestIds.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/entry-table/useEntryTableTestIds.ts",
+        "sha256": "5c05a40b6b6a2e126ab3a527171a26b0bb6dd858ccfeac72732e57d758e43a6d",
+        "bytes": 5037
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/entry-table/useEntryTableTestIds.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/entry-table/useEntryTableTestIds.ts",
+        "sha256": "5c05a40b6b6a2e126ab3a527171a26b0bb6dd858ccfeac72732e57d758e43a6d",
+        "bytes": 5037
+      }
+    },
+    {
+      "relative": "src/components/fields/FieldRenderer.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/fields/FieldRenderer.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/fields/FieldRenderer.vue",
+        "sha256": "e7df41c01e82d99f7a1d93ec14d668da179ad567beeca2f9cef9afdb62b14ce2",
+        "bytes": 7847
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/fields/FieldRenderer.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/fields/FieldRenderer.vue",
+        "sha256": "e7df41c01e82d99f7a1d93ec14d668da179ad567beeca2f9cef9afdb62b14ce2",
+        "bytes": 7847
+      }
+    },
+    {
+      "relative": "src/components/fields/fieldOptions.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/fields/fieldOptions.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/fields/fieldOptions.ts",
+        "sha256": "e0e3e586cb3d6b69cfc5304627b6e21966d39a0dd86031902d0ccfabf3e4470e",
+        "bytes": 406
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/fields/fieldOptions.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/fields/fieldOptions.ts",
+        "sha256": "e0e3e586cb3d6b69cfc5304627b6e21966d39a0dd86031902d0ccfabf3e4470e",
+        "bytes": 406
+      }
+    },
+    {
+      "relative": "src/components/fields/types.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/fields/types.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/fields/types.ts",
+        "sha256": "b3e2e84611251e54b05972c9aa8fbd7a3ce13e4d3a901ccb70e8e694896b420b",
+        "bytes": 1022
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/fields/types.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/fields/types.ts",
+        "sha256": "b3e2e84611251e54b05972c9aa8fbd7a3ce13e4d3a901ccb70e8e694896b420b",
+        "bytes": 1022
+      }
+    },
+    {
+      "relative": "src/components/list/ListQueryBar.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/ListQueryBar.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/ListQueryBar.vue",
+        "sha256": "ae75e6cee1790ba62ab7cee52afb32ab245479d1da80c407aa9eb3daee8d52a9",
+        "bytes": 7591
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/ListQueryBar.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/ListQueryBar.vue",
+        "sha256": "ae75e6cee1790ba62ab7cee52afb32ab245479d1da80c407aa9eb3daee8d52a9",
+        "bytes": 7591
+      }
+    },
+    {
+      "relative": "src/components/list/useDataListColumnPreferences.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/useDataListColumnPreferences.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/useDataListColumnPreferences.ts",
+        "sha256": "9fc1e11a63d5739ff539cc52e5d47a237cb833453289c3cacf98daf4acd5924c",
+        "bytes": 2488
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/useDataListColumnPreferences.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/useDataListColumnPreferences.ts",
+        "sha256": "9fc1e11a63d5739ff539cc52e5d47a237cb833453289c3cacf98daf4acd5924c",
+        "bytes": 2488
+      }
+    },
+    {
+      "relative": "src/components/list/useDataListDefinition.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/useDataListDefinition.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/useDataListDefinition.ts",
+        "sha256": "be762870f8f3ab6605ff673306586a2081e6c2f2039543d1b729d672e0dd03d4",
+        "bytes": 71635
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/useDataListDefinition.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/useDataListDefinition.ts",
+        "sha256": "be762870f8f3ab6605ff673306586a2081e6c2f2039543d1b729d672e0dd03d4",
+        "bytes": 71635
+      }
+    },
+    {
+      "relative": "src/components/list/useDataListSelection.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/useDataListSelection.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/useDataListSelection.ts",
+        "sha256": "4fc09a8adde6404d770fe08a6a7ab327a530845ff0be35131d5516061773cd0b",
+        "bytes": 1199
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/useDataListSelection.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/useDataListSelection.ts",
+        "sha256": "4fc09a8adde6404d770fe08a6a7ab327a530845ff0be35131d5516061773cd0b",
+        "bytes": 1199
+      }
+    },
+    {
+      "relative": "src/components/list/useDataListSummary.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/useDataListSummary.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/list/useDataListSummary.ts",
+        "sha256": "acd2b638bd36802fd1af1c4f518edf33a7f2ec4cfd6f62ebd48b6305c83625aa",
+        "bytes": 3425
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/useDataListSummary.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/list/useDataListSummary.ts",
+        "sha256": "acd2b638bd36802fd1af1c4f518edf33a7f2ec4cfd6f62ebd48b6305c83625aa",
+        "bytes": 3425
+      }
+    },
+    {
+      "relative": "src/components/report/ReportQueryPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/report/ReportQueryPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/report/ReportQueryPage.vue",
+        "sha256": "bd3b9ad414ad429f8aa40f0c57188e6bcab544626a7528f4ba9dcaae02b8efe7",
+        "bytes": 20047
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/report/ReportQueryPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/report/ReportQueryPage.vue",
+        "sha256": "bd3b9ad414ad429f8aa40f0c57188e6bcab544626a7528f4ba9dcaae02b8efe7",
+        "bytes": 20047
+      }
+    },
+    {
+      "relative": "src/components/report/useReportQuery.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/report/useReportQuery.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/report/useReportQuery.ts",
+        "sha256": "765b46edb62acd76ecec02003e27a18c2fc834825f7ab1ef74ca90de7941078a",
+        "bytes": 10246
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/report/useReportQuery.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/report/useReportQuery.ts",
+        "sha256": "765b46edb62acd76ecec02003e27a18c2fc834825f7ab1ef74ca90de7941078a",
+        "bytes": 10246
+      }
+    },
+    {
+      "relative": "src/components/table/ColumnFilterPopover.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/ColumnFilterPopover.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/ColumnFilterPopover.vue",
+        "sha256": "133ef00b8ecea47cea7c89324afae40e2413240d6b2fbf3e201f3e5fd20c8786",
+        "bytes": 1317
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/ColumnFilterPopover.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/ColumnFilterPopover.vue",
+        "sha256": "133ef00b8ecea47cea7c89324afae40e2413240d6b2fbf3e201f3e5fd20c8786",
+        "bytes": 1317
+      }
+    },
+    {
+      "relative": "src/components/table/ColumnSettingsDialog.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/ColumnSettingsDialog.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/ColumnSettingsDialog.vue",
+        "sha256": "d9508293884137bee0f57c0be2137f29ce46eeaef52291a876ce629d60f8459b",
+        "bytes": 1451
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/ColumnSettingsDialog.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/ColumnSettingsDialog.vue",
+        "sha256": "d9508293884137bee0f57c0be2137f29ce46eeaef52291a876ce629d60f8459b",
+        "bytes": 1451
+      }
+    },
+    {
+      "relative": "src/components/table/TableCore.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/TableCore.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/TableCore.vue",
+        "sha256": "2460ebab2a1da57b25971494f7ace12d0dc9693917b77fb925ec216d3d85cf48",
+        "bytes": 11213
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/TableCore.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/TableCore.vue",
+        "sha256": "2460ebab2a1da57b25971494f7ace12d0dc9693917b77fb925ec216d3d85cf48",
+        "bytes": 11213
+      }
+    },
+    {
+      "relative": "src/components/table/TableCoreFrame.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/TableCoreFrame.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/TableCoreFrame.vue",
+        "sha256": "80aec635bfbe4135f6c8ccf31c23972f86bd04f1942a145faf703b8de35fc960",
+        "bytes": 323
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/TableCoreFrame.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/TableCoreFrame.vue",
+        "sha256": "80aec635bfbe4135f6c8ccf31c23972f86bd04f1942a145faf703b8de35fc960",
+        "bytes": 323
+      }
+    },
+    {
+      "relative": "src/components/table/TableCoreHeaderCell.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/TableCoreHeaderCell.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/TableCoreHeaderCell.vue",
+        "sha256": "af0cc4ff85df2e421b048c16dc2516281cf4dfd0c219291fa0d4ae6e55ec18a5",
+        "bytes": 2152
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/TableCoreHeaderCell.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/TableCoreHeaderCell.vue",
+        "sha256": "af0cc4ff85df2e421b048c16dc2516281cf4dfd0c219291fa0d4ae6e55ec18a5",
+        "bytes": 2152
+      }
+    },
+    {
+      "relative": "src/components/table/useColumnFilters.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/useColumnFilters.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/useColumnFilters.ts",
+        "sha256": "d2c4642a3074e7bcf3dabb70db9166e6a5a7ddeb86b497fa1c8f1ad66ec570f7",
+        "bytes": 3213
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/useColumnFilters.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/useColumnFilters.ts",
+        "sha256": "d2c4642a3074e7bcf3dabb70db9166e6a5a7ddeb86b497fa1c8f1ad66ec570f7",
+        "bytes": 3213
+      }
+    },
+    {
+      "relative": "src/components/table/useColumnReorder.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/useColumnReorder.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/useColumnReorder.ts",
+        "sha256": "23f37ad909dd62e703b3a24c26f96fd92cf7ae926653d2babe42f8515eafda49",
+        "bytes": 4135
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/useColumnReorder.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/useColumnReorder.ts",
+        "sha256": "23f37ad909dd62e703b3a24c26f96fd92cf7ae926653d2babe42f8515eafda49",
+        "bytes": 4135
+      }
+    },
+    {
+      "relative": "src/components/table/useListColumnFilters.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/useListColumnFilters.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/table/useListColumnFilters.ts",
+        "sha256": "e1a0c3366dd756e9d8b1cc787a0818c8064d7f0f93a7d760b4b1be938e360fa4",
+        "bytes": 2758
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/useListColumnFilters.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/table/useListColumnFilters.ts",
+        "sha256": "e1a0c3366dd756e9d8b1cc787a0818c8064d7f0f93a7d760b4b1be938e360fa4",
+        "bytes": 2758
+      }
+    },
+    {
+      "relative": "src/components/useProductCategoryFacet.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/useProductCategoryFacet.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/useProductCategoryFacet.ts",
+        "sha256": "334ab5d35dd7e79e53dcbe219131af7e5c20647dc4e45e98fe25d0df71acc9be",
+        "bytes": 1630
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/useProductCategoryFacet.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/components/useProductCategoryFacet.ts",
+        "sha256": "334ab5d35dd7e79e53dcbe219131af7e5c20647dc4e45e98fe25d0df71acc9be",
+        "bytes": 1630
+      }
+    },
+    {
+      "relative": "src/env.d.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/env.d.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/env.d.ts",
+        "sha256": "51ee5d64fdd74d38b0bdf6b09404576aa807e23a498ab540baf0c6b7ceb627fb",
+        "bytes": 235
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/env.d.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/env.d.ts",
+        "sha256": "51ee5d64fdd74d38b0bdf6b09404576aa807e23a498ab540baf0c6b7ceb627fb",
+        "bytes": 235
+      }
+    },
+    {
+      "relative": "src/main.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/main.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/main.ts",
+        "sha256": "bdaee134a07009710b5720c61efc3439e648dd78853472d2edc4a26c08f1d4f2",
+        "bytes": 125
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/main.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/main.ts",
+        "sha256": "bdaee134a07009710b5720c61efc3439e648dd78853472d2edc4a26c08f1d4f2",
+        "bytes": 125
+      }
+    },
+    {
+      "relative": "src/modules/README.md",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/README.md",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/README.md",
+        "sha256": "d01e354d338d006e48393b1833de7325650422d8bfd1d7a3a9b1330af7e5263b",
+        "bytes": 109
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/README.md",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/README.md",
+        "sha256": "d01e354d338d006e48393b1833de7325650422d8bfd1d7a3a9b1330af7e5263b",
+        "bytes": 109
+      }
+    },
+    {
+      "relative": "src/modules/catalog.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/catalog.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/catalog.ts",
+        "sha256": "de3dc93ac09f139076a640a6929165aa8eac4d9ec39fe034641d595bba4213c2",
+        "bytes": 11980
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/catalog.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/catalog.ts",
+        "sha256": "de3dc93ac09f139076a640a6929165aa8eac4d9ec39fe034641d595bba4213c2",
+        "bytes": 11980
+      }
+    },
+    {
+      "relative": "src/modules/documents/useDocumentModule.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/documents/useDocumentModule.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/documents/useDocumentModule.ts",
+        "sha256": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2",
+        "bytes": 89089
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/documents/useDocumentModule.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/documents/useDocumentModule.ts",
+        "sha256": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2",
+        "bytes": 89089
+      }
+    },
+    {
+      "relative": "src/modules/finance/CashTransferForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/finance/CashTransferForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/finance/CashTransferForm.vue",
+        "sha256": "28424be31644d33fc6af3f05b2830847c6b40dff7c58dc0e7d1da83a273d56b4",
+        "bytes": 12313
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/finance/CashTransferForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/finance/CashTransferForm.vue",
+        "sha256": "28424be31644d33fc6af3f05b2830847c6b40dff7c58dc0e7d1da83a273d56b4",
+        "bytes": 12313
+      }
+    },
+    {
+      "relative": "src/modules/finance/SettlementDocumentForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/finance/SettlementDocumentForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/finance/SettlementDocumentForm.vue",
+        "sha256": "1b5438fd41367524765d5eaf8451dca88738a0d1f807cf537eab1f14439d38f0",
+        "bytes": 36570
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/finance/SettlementDocumentForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/finance/SettlementDocumentForm.vue",
+        "sha256": "1b5438fd41367524765d5eaf8451dca88738a0d1f807cf537eab1f14439d38f0",
+        "bytes": 36570
+      }
+    },
+    {
+      "relative": "src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+        "sha256": "4a4ff2613a2f7c78303841141c072c927bfbc65b1122d3a4a4a0ea116633be34",
+        "bytes": 11750
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+        "sha256": "4a4ff2613a2f7c78303841141c072c927bfbc65b1122d3a4a4a0ea116633be34",
+        "bytes": 11750
+      }
+    },
+    {
+      "relative": "src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+        "sha256": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4",
+        "bytes": 8846
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+        "sha256": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4",
+        "bytes": 8846
+      }
+    },
+    {
+      "relative": "src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+        "sha256": "0a247bcd2338578fb2ecec7441db5c78f3726fdbf383fdc26625d72f433562e6",
+        "bytes": 966
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+        "sha256": "0a247bcd2338578fb2ecec7441db5c78f3726fdbf383fdc26625d72f433562e6",
+        "bytes": 966
+      }
+    },
+    {
+      "relative": "src/modules/inventory/other-stock-out/OtherStockOutForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue",
+        "sha256": "06019340ecea9fc8621fcd49db9957cfb9d20b5b2214ec45f59f7ac7fa25b388",
+        "bytes": 8848
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue",
+        "sha256": "06019340ecea9fc8621fcd49db9957cfb9d20b5b2214ec45f59f7ac7fa25b388",
+        "bytes": 8848
+      }
+    },
+    {
+      "relative": "src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+        "sha256": "244b825477244b8b7a2f0e29b276d1c48927ed7df28d9001689c9ae0133f935e",
+        "bytes": 971
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+        "sha256": "244b825477244b8b7a2f0e29b276d1c48927ed7df28d9001689c9ae0133f935e",
+        "bytes": 971
+      }
+    },
+    {
+      "relative": "src/modules/inventory/stock-alert/definition.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-alert/definition.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-alert/definition.ts",
+        "sha256": "dd485124179a47d6b7e41e7dff60f07a56dbadc3f0c45847e27fb9587764ed55",
+        "bytes": 302
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-alert/definition.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-alert/definition.ts",
+        "sha256": "dd485124179a47d6b7e41e7dff60f07a56dbadc3f0c45847e27fb9587764ed55",
+        "bytes": 302
+      }
+    },
+    {
+      "relative": "src/modules/inventory/stock-count/StockCountForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+        "sha256": "65559a353da889c36a26cb8eca14440c21bbb17225717ec6fa725b8b451987a7",
+        "bytes": 19800
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+        "sha256": "65559a353da889c36a26cb8eca14440c21bbb17225717ec6fa725b8b451987a7",
+        "bytes": 19800
+      }
+    },
+    {
+      "relative": "src/modules/inventory/stock-count/useStockCountDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+        "sha256": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+        "bytes": 14786
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+        "sha256": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+        "bytes": 14786
+      }
+    },
+    {
+      "relative": "src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+        "sha256": "0f9788cbb297d5204903f29919398d4db3a27657dfae44a907c6478954df654c",
+        "bytes": 1000
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+        "sha256": "0f9788cbb297d5204903f29919398d4db3a27657dfae44a907c6478954df654c",
+        "bytes": 1000
+      }
+    },
+    {
+      "relative": "src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
+        "sha256": "73869d720927be8c3485b58b9af0dac94660f12bc08daeedf860a11d77107148",
+        "bytes": 1000
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
+        "sha256": "73869d720927be8c3485b58b9af0dac94660f12bc08daeedf860a11d77107148",
+        "bytes": 1000
+      }
+    },
+    {
+      "relative": "src/modules/inventory/stock-transfer/StockTransferForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue",
+        "sha256": "60db54775dbee6a42d9dfe57804ea457d7bbcea500b08bde8775b0028a29150c",
+        "bytes": 9241
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue",
+        "sha256": "60db54775dbee6a42d9dfe57804ea457d7bbcea500b08bde8775b0028a29150c",
+        "bytes": 9241
+      }
+    },
+    {
+      "relative": "src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
+        "sha256": "73d29847cb530bf3ca9cc26794a877becfad2020263e03e403cf850ceacac48e",
+        "bytes": 1183
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
+        "sha256": "73d29847cb530bf3ca9cc26794a877becfad2020263e03e403cf850ceacac48e",
+        "bytes": 1183
+      }
+    },
+    {
+      "relative": "src/modules/master-data/MasterDataBatchResult.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/MasterDataBatchResult.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/MasterDataBatchResult.vue",
+        "sha256": "e0f90a66eefd44cc90d30f4c685c21807380815cc7f4ccc9e898d248852467bf",
+        "bytes": 3385
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/MasterDataBatchResult.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/MasterDataBatchResult.vue",
+        "sha256": "e0f90a66eefd44cc90d30f4c685c21807380815cc7f4ccc9e898d248852467bf",
+        "bytes": 3385
+      }
+    },
+    {
+      "relative": "src/modules/master-data/MasterDataFormDialog.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/MasterDataFormDialog.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/MasterDataFormDialog.vue",
+        "sha256": "13f3e7e80cb3cd06c7693ddb45d0464114ae2491de981a8e1a45df84d4d241d2",
+        "bytes": 2591
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/MasterDataFormDialog.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/MasterDataFormDialog.vue",
+        "sha256": "13f3e7e80cb3cd06c7693ddb45d0464114ae2491de981a8e1a45df84d4d241d2",
+        "bytes": 2591
+      }
+    },
+    {
+      "relative": "src/modules/master-data/MasterDataRecordPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/MasterDataRecordPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/MasterDataRecordPage.vue",
+        "sha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+        "bytes": 47645
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/MasterDataRecordPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/MasterDataRecordPage.vue",
+        "sha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+        "bytes": 47645
+      }
+    },
+    {
+      "relative": "src/modules/master-data/auditedMaintenance.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/auditedMaintenance.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/auditedMaintenance.ts",
+        "sha256": "de53fa287e4a1ffe03348addabc3b5ad7809ff3def82a0ccbf97462edd4b037e",
+        "bytes": 1232
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/auditedMaintenance.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/auditedMaintenance.ts",
+        "sha256": "de53fa287e4a1ffe03348addabc3b5ad7809ff3def82a0ccbf97462edd4b037e",
+        "bytes": 1232
+      }
+    },
+    {
+      "relative": "src/modules/master-data/customer/CustomerMasterForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/customer/CustomerMasterForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/customer/CustomerMasterForm.vue",
+        "sha256": "70e146d285b88c1563ec5fee0ad7160056c4b2c98cbe0fe27ac726a78a271df6",
+        "bytes": 682
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/customer/CustomerMasterForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/customer/CustomerMasterForm.vue",
+        "sha256": "70e146d285b88c1563ec5fee0ad7160056c4b2c98cbe0fe27ac726a78a271df6",
+        "bytes": 682
+      }
+    },
+    {
+      "relative": "src/modules/master-data/customer/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/customer/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/customer/fields.ts",
+        "sha256": "cf8cf1197dce867a85c713290bbb1d93c853c18a9058a786278b4e137b75a392",
+        "bytes": 1168
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/customer/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/customer/fields.ts",
+        "sha256": "cf8cf1197dce867a85c713290bbb1d93c853c18a9058a786278b4e137b75a392",
+        "bytes": 1168
+      }
+    },
+    {
+      "relative": "src/modules/master-data/employee/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/employee/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/employee/fields.ts",
+        "sha256": "bad90db1f201557fe3c53f77cbd28d6b691d1d5a5fcf7fde4121f710b757d209",
+        "bytes": 1138
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/employee/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/employee/fields.ts",
+        "sha256": "bad90db1f201557fe3c53f77cbd28d6b691d1d5a5fcf7fde4121f710b757d209",
+        "bytes": 1138
+      }
+    },
+    {
+      "relative": "src/modules/master-data/financial-account/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/financial-account/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/financial-account/fields.ts",
+        "sha256": "856e924686dda1bdbcab7a74baf8ada8490049e10bdbb47e96be32b50c7f789b",
+        "bytes": 2274
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/financial-account/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/financial-account/fields.ts",
+        "sha256": "856e924686dda1bdbcab7a74baf8ada8490049e10bdbb47e96be32b50c7f789b",
+        "bytes": 2274
+      }
+    },
+    {
+      "relative": "src/modules/master-data/import/MasterDataImportPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+        "sha256": "19f95b569408d49f38715d0fb1984df45da1d862864197ec3ae5524709901f8c",
+        "bytes": 23649
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+        "sha256": "19f95b569408d49f38715d0fb1984df45da1d862864197ec3ae5524709901f8c",
+        "bytes": 23649
+      }
+    },
+    {
+      "relative": "src/modules/master-data/import/importRegistry.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/import/importRegistry.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/import/importRegistry.ts",
+        "sha256": "0598b1e072bf48edc2ed1dca8bc5b6ca64ee7abb9ddec1fb88498677465b33e0",
+        "bytes": 1997
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/import/importRegistry.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/import/importRegistry.ts",
+        "sha256": "0598b1e072bf48edc2ed1dca8bc5b6ca64ee7abb9ddec1fb88498677465b33e0",
+        "bytes": 1997
+      }
+    },
+    {
+      "relative": "src/modules/master-data/import/useMasterDataImport.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/import/useMasterDataImport.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/import/useMasterDataImport.ts",
+        "sha256": "f18f4a4f5e55629e2199be37757cfdb8a1a58a9b3461e65420b9d136b4465eb0",
+        "bytes": 27559
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/import/useMasterDataImport.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/import/useMasterDataImport.ts",
+        "sha256": "f18f4a4f5e55629e2199be37757cfdb8a1a58a9b3461e65420b9d136b4465eb0",
+        "bytes": 27559
+      }
+    },
+    {
+      "relative": "src/modules/master-data/product/ProductMasterForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/ProductMasterForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/ProductMasterForm.vue",
+        "sha256": "b93c094bbd73db0a6cafb278015272e2ef5d66aa72097ea30a3ac50748ad06a3",
+        "bytes": 680
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/ProductMasterForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/ProductMasterForm.vue",
+        "sha256": "b93c094bbd73db0a6cafb278015272e2ef5d66aa72097ea30a3ac50748ad06a3",
+        "bytes": 680
+      }
+    },
+    {
+      "relative": "src/modules/master-data/product/ProductPdfPreview.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/ProductPdfPreview.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/ProductPdfPreview.vue",
+        "sha256": "56077257faa45c93247841e4ae4fa420162c10b4d3dbc3a2592e8c2f29d195f0",
+        "bytes": 8094
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/ProductPdfPreview.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/ProductPdfPreview.vue",
+        "sha256": "56077257faa45c93247841e4ae4fa420162c10b4d3dbc3a2592e8c2f29d195f0",
+        "bytes": 8094
+      }
+    },
+    {
+      "relative": "src/modules/master-data/product/attachments.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/attachments.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/attachments.ts",
+        "sha256": "cf0576cf2d32cbb7a8bf0f494917cd2eab8b48681befc0183868363871f49a60",
+        "bytes": 6020
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/attachments.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/attachments.ts",
+        "sha256": "cf0576cf2d32cbb7a8bf0f494917cd2eab8b48681befc0183868363871f49a60",
+        "bytes": 6020
+      }
+    },
+    {
+      "relative": "src/modules/master-data/product/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/fields.ts",
+        "sha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+        "bytes": 4722
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/fields.ts",
+        "sha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+        "bytes": 4722
+      }
+    },
+    {
+      "relative": "src/modules/master-data/product/referencePrice.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/referencePrice.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product/referencePrice.ts",
+        "sha256": "6be12e7411ed8ff4238fff543bcf180e8b20e658b737fe928ed9d85771256d93",
+        "bytes": 841
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/referencePrice.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product/referencePrice.ts",
+        "sha256": "6be12e7411ed8ff4238fff543bcf180e8b20e658b737fe928ed9d85771256d93",
+        "bytes": 841
+      }
+    },
+    {
+      "relative": "src/modules/master-data/product-category/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product-category/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product-category/fields.ts",
+        "sha256": "beeb48423d808ec8633c48b433faae385ae7742dd107dd1808369a5533dcb168",
+        "bytes": 927
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product-category/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product-category/fields.ts",
+        "sha256": "beeb48423d808ec8633c48b433faae385ae7742dd107dd1808369a5533dcb168",
+        "bytes": 927
+      }
+    },
+    {
+      "relative": "src/modules/master-data/product-name/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product-name/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/product-name/fields.ts",
+        "sha256": "852e0a4e7e1e06fec8ef9d3909b397d6e4137f28b079681a82ed7bfc16de802e",
+        "bytes": 385
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product-name/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/product-name/fields.ts",
+        "sha256": "852e0a4e7e1e06fec8ef9d3909b397d6e4137f28b079681a82ed7bfc16de802e",
+        "bytes": 385
+      }
+    },
+    {
+      "relative": "src/modules/master-data/production-department/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/production-department/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/production-department/fields.ts",
+        "sha256": "7eeebe9bb80dfd1d5fbc49ada1d405fcece02ee7c5b7965f56c6eefb89403ab6",
+        "bytes": 876
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/production-department/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/production-department/fields.ts",
+        "sha256": "7eeebe9bb80dfd1d5fbc49ada1d405fcece02ee7c5b7965f56c6eefb89403ab6",
+        "bytes": 876
+      }
+    },
+    {
+      "relative": "src/modules/master-data/registry.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/registry.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/registry.ts",
+        "sha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+        "bytes": 18271
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/registry.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/registry.ts",
+        "sha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+        "bytes": 18271
+      }
+    },
+    {
+      "relative": "src/modules/master-data/supplier/SupplierMasterForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/supplier/SupplierMasterForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/supplier/SupplierMasterForm.vue",
+        "sha256": "93955ed8c0d2ae3a05d3a597e79b1d231522240e5e47efdb0056372606c07317",
+        "bytes": 682
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/supplier/SupplierMasterForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/supplier/SupplierMasterForm.vue",
+        "sha256": "93955ed8c0d2ae3a05d3a597e79b1d231522240e5e47efdb0056372606c07317",
+        "bytes": 682
+      }
+    },
+    {
+      "relative": "src/modules/master-data/supplier/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/supplier/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/supplier/fields.ts",
+        "sha256": "c852d26cb50a769b5c5a777e33c80e3d0d67f0e6b0496c4f254d6f65a603aec4",
+        "bytes": 1100
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/supplier/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/supplier/fields.ts",
+        "sha256": "c852d26cb50a769b5c5a777e33c80e3d0d67f0e6b0496c4f254d6f65a603aec4",
+        "bytes": 1100
+      }
+    },
+    {
+      "relative": "src/modules/master-data/types.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/types.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/types.ts",
+        "sha256": "1cbf94add021a3158a9fc5a5f4db9da69d58c3a527224f075b93b620aed0a938",
+        "bytes": 798
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/types.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/types.ts",
+        "sha256": "1cbf94add021a3158a9fc5a5f4db9da69d58c3a527224f075b93b620aed0a938",
+        "bytes": 798
+      }
+    },
+    {
+      "relative": "src/modules/master-data/unit/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/unit/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/unit/fields.ts",
+        "sha256": "48a0756877722705ab5f64a891b6f3193bb041a7e13b80cab9ef28a7c138fa65",
+        "bytes": 826
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/unit/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/unit/fields.ts",
+        "sha256": "48a0756877722705ab5f64a891b6f3193bb041a7e13b80cab9ef28a7c138fa65",
+        "bytes": 826
+      }
+    },
+    {
+      "relative": "src/modules/master-data/useMasterDataMaintenance.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+        "sha256": "f0b0a2963ef7ee24297155ac2a6cd36809a43763581bd4e2cf5d62f3b752a2f7",
+        "bytes": 14223
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+        "sha256": "f0b0a2963ef7ee24297155ac2a6cd36809a43763581bd4e2cf5d62f3b752a2f7",
+        "bytes": 14223
+      }
+    },
+    {
+      "relative": "src/modules/master-data/warehouse/WarehouseMasterForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/warehouse/WarehouseMasterForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/warehouse/WarehouseMasterForm.vue",
+        "sha256": "66534143fd3cfd225a7eac9c1dc34ff8e7b2108a71ea1122c4d6e607f2116b93",
+        "bytes": 684
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/warehouse/WarehouseMasterForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/warehouse/WarehouseMasterForm.vue",
+        "sha256": "66534143fd3cfd225a7eac9c1dc34ff8e7b2108a71ea1122c4d6e607f2116b93",
+        "bytes": 684
+      }
+    },
+    {
+      "relative": "src/modules/master-data/warehouse/fields.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/warehouse/fields.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/master-data/warehouse/fields.ts",
+        "sha256": "ccd7d0aa5f3f2e687fd7a37133014358250d7a4d3354cdc508cc215ffd0d6a1e",
+        "bytes": 1152
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/warehouse/fields.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/master-data/warehouse/fields.ts",
+        "sha256": "ccd7d0aa5f3f2e687fd7a37133014358250d7a4d3354cdc508cc215ffd0d6a1e",
+        "bytes": 1152
+      }
+    },
+    {
+      "relative": "src/modules/metadata/bills/sales.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/metadata/bills/sales.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/metadata/bills/sales.ts",
+        "sha256": "b6658dbe86707bf3604b4a89aa243cdd95f934e1c027bcc88c5acde665d65f63",
+        "bytes": 6322
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/metadata/bills/sales.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/metadata/bills/sales.ts",
+        "sha256": "b6658dbe86707bf3604b4a89aa243cdd95f934e1c027bcc88c5acde665d65f63",
+        "bytes": 6322
+      }
+    },
+    {
+      "relative": "src/modules/metadata/fragments.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/metadata/fragments.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/metadata/fragments.ts",
+        "sha256": "3849882908fe641847bacd44fc60328f11a8b79b52803544e37a2c35e87a3750",
+        "bytes": 7541
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/metadata/fragments.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/metadata/fragments.ts",
+        "sha256": "3849882908fe641847bacd44fc60328f11a8b79b52803544e37a2c35e87a3750",
+        "bytes": 7541
+      }
+    },
+    {
+      "relative": "src/modules/metadata/registry.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/metadata/registry.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/metadata/registry.ts",
+        "sha256": "8015ce6b500cca8404752f9c45025865ec5191ea548007774f4dc3f4aea1ddfa",
+        "bytes": 973
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/metadata/registry.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/metadata/registry.ts",
+        "sha256": "8015ce6b500cca8404752f9c45025865ec5191ea548007774f4dc3f4aea1ddfa",
+        "bytes": 973
+      }
+    },
+    {
+      "relative": "src/modules/metadata/types.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/metadata/types.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/metadata/types.ts",
+        "sha256": "79d785335dfe32b10f0cd72a12940895a8b83e68c9a9a082443cc12ce26747eb",
+        "bytes": 2549
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/metadata/types.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/metadata/types.ts",
+        "sha256": "79d785335dfe32b10f0cd72a12940895a8b83e68c9a9a082443cc12ce26747eb",
+        "bytes": 2549
+      }
+    },
+    {
+      "relative": "src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+        "sha256": "4779a067a80eed0c8387b760570048760a65693c636c56f03f503da22cc71f8f",
+        "bytes": 35468
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+        "sha256": "4779a067a80eed0c8387b760570048760a65693c636c56f03f503da22cc71f8f",
+        "bytes": 35468
+      }
+    },
+    {
+      "relative": "src/modules/production/bom/BomForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/bom/BomForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/bom/BomForm.vue",
+        "sha256": "83113eb956866fdf9903d3f6fc52337b049ba09b1ddcf4d35fcd1581a5bdf770",
+        "bytes": 26671
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/bom/BomForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/bom/BomForm.vue",
+        "sha256": "83113eb956866fdf9903d3f6fc52337b049ba09b1ddcf4d35fcd1581a5bdf770",
+        "bytes": 26671
+      }
+    },
+    {
+      "relative": "src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+        "sha256": "a60335249d0180f9943e0e84f5639c0078f9f8b20dd0fefe3a68fb9a1b9bbfe3",
+        "bytes": 11513
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+        "sha256": "a60335249d0180f9943e0e84f5639c0078f9f8b20dd0fefe3a68fb9a1b9bbfe3",
+        "bytes": 11513
+      }
+    },
+    {
+      "relative": "src/modules/production/material-issue/MaterialIssueForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+        "sha256": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca",
+        "bytes": 22326
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+        "sha256": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca",
+        "bytes": 22326
+      }
+    },
+    {
+      "relative": "src/modules/production/material-issue/useMaterialIssueDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
+        "sha256": "3cc54b4007011cd4796de6b0f9bddbb319b2f91f6d2afcaf80f7ffce27f84f6d",
+        "bytes": 1319
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
+        "sha256": "3cc54b4007011cd4796de6b0f9bddbb319b2f91f6d2afcaf80f7ffce27f84f6d",
+        "bytes": 1319
+      }
+    },
+    {
+      "relative": "src/modules/production/material-return/MaterialReturnForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-return/MaterialReturnForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-return/MaterialReturnForm.vue",
+        "sha256": "a556d9794ace07755dea109e1fe856b33d4d7cc070359fa10e2c22872d7b7c21",
+        "bytes": 24241
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-return/MaterialReturnForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-return/MaterialReturnForm.vue",
+        "sha256": "a556d9794ace07755dea109e1fe856b33d4d7cc070359fa10e2c22872d7b7c21",
+        "bytes": 24241
+      }
+    },
+    {
+      "relative": "src/modules/production/material-return/useMaterialReturnDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-return/useMaterialReturnDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-return/useMaterialReturnDocument.ts",
+        "sha256": "bbb5243b54b44e14146e7f2d5bfae3071ede29a32d7d360db764839080922b4b",
+        "bytes": 1232
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-return/useMaterialReturnDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-return/useMaterialReturnDocument.ts",
+        "sha256": "bbb5243b54b44e14146e7f2d5bfae3071ede29a32d7d360db764839080922b4b",
+        "bytes": 1232
+      }
+    },
+    {
+      "relative": "src/modules/production/material-scrap/MaterialScrapForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+        "sha256": "f152ff16e3f4f1fe34ea80bbdcc27bc81804f7840608be351cb81041a97400af",
+        "bytes": 14198
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+        "sha256": "f152ff16e3f4f1fe34ea80bbdcc27bc81804f7840608be351cb81041a97400af",
+        "bytes": 14198
+      }
+    },
+    {
+      "relative": "src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+        "sha256": "15966c8fe2831d87e61886800e7efbf89e41f33399743aa3c4ec1c5ca451ca63",
+        "bytes": 24662
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+        "sha256": "15966c8fe2831d87e61886800e7efbf89e41f33399743aa3c4ec1c5ca451ca63",
+        "bytes": 24662
+      }
+    },
+    {
+      "relative": "src/modules/production/product-in/ProductInForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/product-in/ProductInForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/product-in/ProductInForm.vue",
+        "sha256": "b3836b5722c97e1144e1de7af946bdbaeb04fa9230085a6442cb728b02752d3e",
+        "bytes": 16220
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/product-in/ProductInForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/product-in/ProductInForm.vue",
+        "sha256": "b3836b5722c97e1144e1de7af946bdbaeb04fa9230085a6442cb728b02752d3e",
+        "bytes": 16220
+      }
+    },
+    {
+      "relative": "src/modules/production/product-in/useProductInDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/product-in/useProductInDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/product-in/useProductInDocument.ts",
+        "sha256": "de918cd21e89141b17ec806d0c7e903df37ea3c558fbbe92a6a4a000cc8f408d",
+        "bytes": 2101
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/product-in/useProductInDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/product-in/useProductInDocument.ts",
+        "sha256": "de918cd21e89141b17ec806d0c7e903df37ea3c558fbbe92a6a4a000cc8f408d",
+        "bytes": 2101
+      }
+    },
+    {
+      "relative": "src/modules/production/production-plan/ProductionPlanForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+        "sha256": "554c7b1fd53e0488d20d51169587a25c45c44465ccff34d92ff07e094ad1023b",
+        "bytes": 24594
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+        "sha256": "554c7b1fd53e0488d20d51169587a25c45c44465ccff34d92ff07e094ad1023b",
+        "bytes": 24594
+      }
+    },
+    {
+      "relative": "src/modules/production/production-task/ProductionTaskForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+        "sha256": "45da110124f1f383ccf74bc24b400b5781862d13f3cd3f3beebd1e4f0fe8b52c",
+        "bytes": 29332
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+        "sha256": "45da110124f1f383ccf74bc24b400b5781862d13f3cd3f3beebd1e4f0fe8b52c",
+        "bytes": 29332
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-in/PurchaseInForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue",
+        "sha256": "2fa30779a960c1c6dbb3d7a26a28779ec11273cb578cc7ca9977058049361ea0",
+        "bytes": 22410
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue",
+        "sha256": "2fa30779a960c1c6dbb3d7a26a28779ec11273cb578cc7ca9977058049361ea0",
+        "bytes": 22410
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+        "sha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+        "bytes": 1134
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+        "sha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+        "bytes": 1134
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+        "sha256": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3",
+        "bytes": 23125
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+        "sha256": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3",
+        "bytes": 23125
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+        "sha256": "853e77eb63dfe5ec469ed83e9c6ad168ee27671f32ed11b25b9fc9cdb6e31cd6",
+        "bytes": 868
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+        "sha256": "853e77eb63dfe5ec469ed83e9c6ad168ee27671f32ed11b25b9fc9cdb6e31cd6",
+        "bytes": 868
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+        "sha256": "8cb4a3a57dfeeb41eb1e21014cf35bd34d3737ff1759fef3ac8a8e5fac38c223",
+        "bytes": 11007
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+        "sha256": "8cb4a3a57dfeeb41eb1e21014cf35bd34d3737ff1759fef3ac8a8e5fac38c223",
+        "bytes": 11007
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+        "sha256": "bcffe9897103e800fa9dd5af9ebda6e452f4d4ef4d80a43c7c0babdd465287f8",
+        "bytes": 15013
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+        "sha256": "bcffe9897103e800fa9dd5af9ebda6e452f4d4ef4d80a43c7c0babdd465287f8",
+        "bytes": 15013
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+        "sha256": "01455f03f7fc65246cba6b81cf3cacb32f9e611c39dd489f2f8350405d560d09",
+        "bytes": 17747
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+        "sha256": "01455f03f7fc65246cba6b81cf3cacb32f9e611c39dd489f2f8350405d560d09",
+        "bytes": 17747
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+        "sha256": "216116574ab7b0d2a1bd1bb3ea3986836654a0f66389c3183d2cc8d4d41293c6",
+        "bytes": 21701
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+        "sha256": "216116574ab7b0d2a1bd1bb3ea3986836654a0f66389c3183d2cc8d4d41293c6",
+        "bytes": 21701
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+        "sha256": "7432be76d7e5df6a639151bb32b6d3a5c708125657d92b72a6781e94dcce8b4c",
+        "bytes": 7914
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+        "sha256": "7432be76d7e5df6a639151bb32b6d3a5c708125657d92b72a6781e94dcce8b4c",
+        "bytes": 7914
+      }
+    },
+    {
+      "relative": "src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+        "sha256": "ddfcf5c60d3c10c49395d1ecda68c7d9232feb1815f8654bf050a59c7188ed85",
+        "bytes": 9325
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+        "sha256": "ddfcf5c60d3c10c49395d1ecda68c7d9232feb1815f8654bf050a59c7188ed85",
+        "bytes": 9325
+      }
+    },
+    {
+      "relative": "src/modules/reports/financeReports.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/financeReports.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/financeReports.ts",
+        "sha256": "9573867979387a0a35f94dadc9d1fa1c36fe7a50da18116c4434aeaec6541e30",
+        "bytes": 8298
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/financeReports.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/financeReports.ts",
+        "sha256": "9573867979387a0a35f94dadc9d1fa1c36fe7a50da18116c4434aeaec6541e30",
+        "bytes": 8298
+      }
+    },
+    {
+      "relative": "src/modules/reports/inventoryMovementReport.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/inventoryMovementReport.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/inventoryMovementReport.ts",
+        "sha256": "79aaf3d95c34ea614c67b0d3bcbc3a6aae2d454ebf4b790a3eb422ccede5f0d6",
+        "bytes": 3457
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/inventoryMovementReport.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/inventoryMovementReport.ts",
+        "sha256": "79aaf3d95c34ea614c67b0d3bcbc3a6aae2d454ebf4b790a3eb422ccede5f0d6",
+        "bytes": 3457
+      }
+    },
+    {
+      "relative": "src/modules/reports/materialScrapReport.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/materialScrapReport.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/materialScrapReport.ts",
+        "sha256": "f18323949221e02878d8372c620f02599aa20b4fcbe48a26a5628eeb9be8b635",
+        "bytes": 2099
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/materialScrapReport.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/materialScrapReport.ts",
+        "sha256": "f18323949221e02878d8372c620f02599aa20b4fcbe48a26a5628eeb9be8b635",
+        "bytes": 2099
+      }
+    },
+    {
+      "relative": "src/modules/reports/reportRegistry.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/reportRegistry.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/reportRegistry.ts",
+        "sha256": "802e459ab5ca583e1e2318c4fae1dc8243c602f2c991c0a0606648d67a428da5",
+        "bytes": 1073
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/reportRegistry.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/reportRegistry.ts",
+        "sha256": "802e459ab5ca583e1e2318c4fae1dc8243c602f2c991c0a0606648d67a428da5",
+        "bytes": 1073
+      }
+    },
+    {
+      "relative": "src/modules/reports/reportTypes.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/reportTypes.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/reportTypes.ts",
+        "sha256": "0a33b8077bcde0010b933207574baee46c18a750449b68687af28e576fbac4dd",
+        "bytes": 3091
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/reportTypes.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/reportTypes.ts",
+        "sha256": "0a33b8077bcde0010b933207574baee46c18a750449b68687af28e576fbac4dd",
+        "bytes": 3091
+      }
+    },
+    {
+      "relative": "src/modules/reports/salesReports.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/salesReports.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/reports/salesReports.ts",
+        "sha256": "c66610b36004981445e182bc6307def59b9e1e663fff02f088d39cb2cc8a1278",
+        "bytes": 10550
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/salesReports.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/reports/salesReports.ts",
+        "sha256": "c66610b36004981445e182bc6307def59b9e1e663fff02f088d39cb2cc8a1278",
+        "bytes": 10550
+      }
+    },
+    {
+      "relative": "src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
+        "sha256": "9b9aeee2e6ce20020392c6d1b784fbfa9decb3d1f84a054f21d2c3e4268b167e",
+        "bytes": 20901
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
+        "sha256": "9b9aeee2e6ce20020392c6d1b784fbfa9decb3d1f84a054f21d2c3e4268b167e",
+        "bytes": 20901
+      }
+    },
+    {
+      "relative": "src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
+        "sha256": "530073e2b09cb1a12fb49dfdd690a7e9ac59989783a4864cd5f37a7bbf2a8634",
+        "bytes": 955
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
+        "sha256": "530073e2b09cb1a12fb49dfdd690a7e9ac59989783a4864cd5f37a7bbf2a8634",
+        "bytes": 955
+      }
+    },
+    {
+      "relative": "src/modules/sales/sales-order/SalesOrderForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+        "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298",
+        "bytes": 21465
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+        "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298",
+        "bytes": 21465
+      }
+    },
+    {
+      "relative": "src/modules/sales/sales-order/useSalesOrderDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+        "sha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+        "bytes": 1084
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+        "sha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+        "bytes": 1084
+      }
+    },
+    {
+      "relative": "src/modules/sales/sales-out/SalesOutForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-out/SalesOutForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-out/SalesOutForm.vue",
+        "sha256": "4b92c20d94c9255408c914508689aef0a8fb223cf1dae0266d48dd08c7c33654",
+        "bytes": 19058
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-out/SalesOutForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-out/SalesOutForm.vue",
+        "sha256": "4b92c20d94c9255408c914508689aef0a8fb223cf1dae0266d48dd08c7c33654",
+        "bytes": 19058
+      }
+    },
+    {
+      "relative": "src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+        "sha256": "7fa1303f9f299890e469cae45f1c44a40d66c805b29b11e1b6429d79cec44428",
+        "bytes": 77149
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+        "sha256": "7fa1303f9f299890e469cae45f1c44a40d66c805b29b11e1b6429d79cec44428",
+        "bytes": 77149
+      }
+    },
+    {
+      "relative": "src/modules/sales/sales-quote/SalesQuoteForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue",
+        "sha256": "9e43807cf4e372c7173c24acb9e36ac675502013bba771351a1b24320250ae22",
+        "bytes": 10567
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue",
+        "sha256": "9e43807cf4e372c7173c24acb9e36ac675502013bba771351a1b24320250ae22",
+        "bytes": 10567
+      }
+    },
+    {
+      "relative": "src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+        "sha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+        "bytes": 913
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+        "sha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+        "bytes": 913
+      }
+    },
+    {
+      "relative": "src/modules/sales/sales-return/SalesReturnForm.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-return/SalesReturnForm.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-return/SalesReturnForm.vue",
+        "sha256": "fcc8c21c76d959aa4e5645439ae053b786fb19983c34a1d6ef620a7f06a4920f",
+        "bytes": 18216
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-return/SalesReturnForm.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-return/SalesReturnForm.vue",
+        "sha256": "fcc8c21c76d959aa4e5645439ae053b786fb19983c34a1d6ef620a7f06a4920f",
+        "bytes": 18216
+      }
+    },
+    {
+      "relative": "src/modules/sales/sales-return/useSalesReturnDocument.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts",
+        "sha256": "c38092cecc32c3ec6ca01ab26aaa55c0a86746782980f4a17ce211c3f0e903a3",
+        "bytes": 1201
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts",
+        "sha256": "c38092cecc32c3ec6ca01ab26aaa55c0a86746782980f4a17ce211c3f0e903a3",
+        "bytes": 1201
+      }
+    },
+    {
+      "relative": "src/modules/shell/HomeFeatureSearch.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/HomeFeatureSearch.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/HomeFeatureSearch.vue",
+        "sha256": "3478c675fb6ec042cb7eddc05f2e1d4d297c17437f041f955b7260321e485f2d",
+        "bytes": 3035
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/HomeFeatureSearch.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/HomeFeatureSearch.vue",
+        "sha256": "3478c675fb6ec042cb7eddc05f2e1d4d297c17437f041f955b7260321e485f2d",
+        "bytes": 3035
+      }
+    },
+    {
+      "relative": "src/modules/shell/formatters.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/formatters.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/formatters.ts",
+        "sha256": "8cbae1504590eb76af600e66a73c66ea2fc2768231c7df242a7ac364bc2690ad",
+        "bytes": 703
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/formatters.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/formatters.ts",
+        "sha256": "8cbae1504590eb76af600e66a73c66ea2fc2768231c7df242a7ac364bc2690ad",
+        "bytes": 703
+      }
+    },
+    {
+      "relative": "src/modules/shell/homeNavigation.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/homeNavigation.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/homeNavigation.ts",
+        "sha256": "a307ad56eec70a03d91866fbc11e30954d4d8f081ad6672cbcfbddae924b02eb",
+        "bytes": 3024
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/homeNavigation.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/homeNavigation.ts",
+        "sha256": "a307ad56eec70a03d91866fbc11e30954d4d8f081ad6672cbcfbddae924b02eb",
+        "bytes": 3024
+      }
+    },
+    {
+      "relative": "src/modules/shell/homePendingTodos.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/homePendingTodos.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/homePendingTodos.ts",
+        "sha256": "3d077afb79de05915f0de841d78cac514c7a2a0f57fb5e629a412f50eba7e158",
+        "bytes": 1019
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/homePendingTodos.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/homePendingTodos.ts",
+        "sha256": "3d077afb79de05915f0de841d78cac514c7a2a0f57fb5e629a412f50eba7e158",
+        "bytes": 1019
+      }
+    },
+    {
+      "relative": "src/modules/shell/useHomePendingTodos.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/useHomePendingTodos.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/useHomePendingTodos.ts",
+        "sha256": "be6163ec9820995859c8a5d31dffdf4ee42cd178beaf7c91dfb9f18f2b195abf",
+        "bytes": 2462
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/useHomePendingTodos.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/useHomePendingTodos.ts",
+        "sha256": "be6163ec9820995859c8a5d31dffdf4ee42cd178beaf7c91dfb9f18f2b195abf",
+        "bytes": 2462
+      }
+    },
+    {
+      "relative": "src/modules/shell/useShellSession.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/useShellSession.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/shell/useShellSession.ts",
+        "sha256": "291297ec0e3aa40cf7fecc260dfb1e677ff9647fd39fecdf81051823620660f0",
+        "bytes": 10797
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/useShellSession.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/shell/useShellSession.ts",
+        "sha256": "291297ec0e3aa40cf7fecc260dfb1e677ff9647fd39fecdf81051823620660f0",
+        "bytes": 10797
+      }
+    },
+    {
+      "relative": "src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+        "sha256": "652915239c52141868bff12568b8e90da21550629bd494499ea21bd24ad876aa",
+        "bytes": 26386
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+        "sha256": "652915239c52141868bff12568b8e90da21550629bd494499ea21bd24ad876aa",
+        "bytes": 26386
+      }
+    },
+    {
+      "relative": "src/modules/system/auth/LoginPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/LoginPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/LoginPage.vue",
+        "sha256": "f176681f7db4dee86f7a09ddd6a33aaf60864c0575fbd577f6bc62e45b80796b",
+        "bytes": 3837
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/auth/LoginPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/auth/LoginPage.vue",
+        "sha256": "f176681f7db4dee86f7a09ddd6a33aaf60864c0575fbd577f6bc62e45b80796b",
+        "bytes": 3837
+      }
+    },
+    {
+      "relative": "src/modules/system/auth/PasswordChangeDialog.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/PasswordChangeDialog.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/PasswordChangeDialog.vue",
+        "sha256": "be097442aef007dc068298e13ca61385564d8cc4b104dbf5ee960ee1db0b28b8",
+        "bytes": 2010
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/auth/PasswordChangeDialog.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/auth/PasswordChangeDialog.vue",
+        "sha256": "be097442aef007dc068298e13ca61385564d8cc4b104dbf5ee960ee1db0b28b8",
+        "bytes": 2010
+      }
+    },
+    {
+      "relative": "src/modules/system/auth/useAuthForms.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/useAuthForms.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/auth/useAuthForms.ts",
+        "sha256": "39c7cfd5721618818700f5c9ff0cfce593a2028ced47c3f996b94e41332b0776",
+        "bytes": 6894
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/auth/useAuthForms.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/auth/useAuthForms.ts",
+        "sha256": "39c7cfd5721618818700f5c9ff0cfce593a2028ced47c3f996b94e41332b0776",
+        "bytes": 6894
+      }
+    },
+    {
+      "relative": "src/modules/system/notification/NotificationOutboxPanel.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/notification/NotificationOutboxPanel.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/notification/NotificationOutboxPanel.vue",
+        "sha256": "b79daaa5109566e4547622b7c1e58c0ea787dc94f0fd15363fe116bc01815675",
+        "bytes": 2633
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/notification/NotificationOutboxPanel.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/notification/NotificationOutboxPanel.vue",
+        "sha256": "b79daaa5109566e4547622b7c1e58c0ea787dc94f0fd15363fe116bc01815675",
+        "bytes": 2633
+      }
+    },
+    {
+      "relative": "src/modules/system/notification/NotificationProviderSettingsPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
+        "sha256": "74c351e48ffd8dfd1ba9887a1e425e9e5c0acfa31bcf6d6451aa2c6227934211",
+        "bytes": 6271
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
+        "sha256": "74c351e48ffd8dfd1ba9887a1e425e9e5c0acfa31bcf6d6451aa2c6227934211",
+        "bytes": 6271
+      }
+    },
+    {
+      "relative": "src/modules/system/notification/useNotificationOutbox.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/notification/useNotificationOutbox.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/notification/useNotificationOutbox.ts",
+        "sha256": "10b2d37c2d926a7a0f96e1d76931b1482b3999b9b1d6a7f28394b300a0955342",
+        "bytes": 2986
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/notification/useNotificationOutbox.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/notification/useNotificationOutbox.ts",
+        "sha256": "10b2d37c2d926a7a0f96e1d76931b1482b3999b9b1d6a7f28394b300a0955342",
+        "bytes": 2986
+      }
+    },
+    {
+      "relative": "src/modules/system/notification/useNotificationProviderSettingsPage.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/notification/useNotificationProviderSettingsPage.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/notification/useNotificationProviderSettingsPage.ts",
+        "sha256": "2e6945e3538e76722decb46e9c79a3357cd7278159919bbd1506dc17bde2f9e1",
+        "bytes": 3130
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/notification/useNotificationProviderSettingsPage.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/notification/useNotificationProviderSettingsPage.ts",
+        "sha256": "2e6945e3538e76722decb46e9c79a3357cd7278159919bbd1506dc17bde2f9e1",
+        "bytes": 3130
+      }
+    },
+    {
+      "relative": "src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+        "sha256": "cacd2ccd08f1a8217812531b7179c05f8f42306e06a34ffb470c5c07897d9936",
+        "bytes": 15536
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+        "sha256": "cacd2ccd08f1a8217812531b7179c05f8f42306e06a34ffb470c5c07897d9936",
+        "bytes": 15536
+      }
+    },
+    {
+      "relative": "src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+        "sha256": "0117c31189600daba9b6c9077c5d9270b90b38633a5bb01404c3c289aacbd0bf",
+        "bytes": 4767
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+        "sha256": "0117c31189600daba9b6c9077c5d9270b90b38633a5bb01404c3c289aacbd0bf",
+        "bytes": 4767
+      }
+    },
+    {
+      "relative": "src/modules/system/permission/PermissionMatrixPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+        "sha256": "c62ba39ca041979daaf37d9d8cc9d53075bd1e8390f6d3b487faf44492133a4f",
+        "bytes": 5350
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+        "sha256": "c62ba39ca041979daaf37d9d8cc9d53075bd1e8390f6d3b487faf44492133a4f",
+        "bytes": 5350
+      }
+    },
+    {
+      "relative": "src/modules/system/permission/usePermissionMatrixPage.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+        "sha256": "88ca8719ce3926f021e4d111fcd597d5aa45bfac318eee37e62e19478aeaa769",
+        "bytes": 6410
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+        "sha256": "88ca8719ce3926f021e4d111fcd597d5aa45bfac318eee37e62e19478aeaa769",
+        "bytes": 6410
+      }
+    },
+    {
+      "relative": "src/modules/system/security/SecuritySettingsPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/security/SecuritySettingsPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/security/SecuritySettingsPage.vue",
+        "sha256": "b67141dd45020709766ac27ed4b56230379cb8a8908516881ff429d09077934c",
+        "bytes": 6746
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/security/SecuritySettingsPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/security/SecuritySettingsPage.vue",
+        "sha256": "b67141dd45020709766ac27ed4b56230379cb8a8908516881ff429d09077934c",
+        "bytes": 6746
+      }
+    },
+    {
+      "relative": "src/modules/system/security/useSecuritySettingsPage.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/security/useSecuritySettingsPage.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/security/useSecuritySettingsPage.ts",
+        "sha256": "63c65184f3efe5170d9abe5c076436a157c0e4604d4463a38f5568d1c5e0c0d8",
+        "bytes": 7099
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/security/useSecuritySettingsPage.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/security/useSecuritySettingsPage.ts",
+        "sha256": "63c65184f3efe5170d9abe5c076436a157c0e4604d4463a38f5568d1c5e0c0d8",
+        "bytes": 7099
+      }
+    },
+    {
+      "relative": "src/modules/system/user/UserManagementPage.vue",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/user/UserManagementPage.vue",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/user/UserManagementPage.vue",
+        "sha256": "f9f76be8b069f65fdd12636504862b36f351fc3cf0b1bd9cb06eeef0823cfaa8",
+        "bytes": 14602
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/user/UserManagementPage.vue",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/user/UserManagementPage.vue",
+        "sha256": "f9f76be8b069f65fdd12636504862b36f351fc3cf0b1bd9cb06eeef0823cfaa8",
+        "bytes": 14602
+      }
+    },
+    {
+      "relative": "src/modules/system/user/useUserManagementPage.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/user/useUserManagementPage.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/modules/system/user/useUserManagementPage.ts",
+        "sha256": "9ff004b880d347d808d31e6b019fc89345fd9d4cdfc8843249331115a882a126",
+        "bytes": 14494
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/user/useUserManagementPage.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/modules/system/user/useUserManagementPage.ts",
+        "sha256": "9ff004b880d347d808d31e6b019fc89345fd9d4cdfc8843249331115a882a126",
+        "bytes": 14494
+      }
+    },
+    {
+      "relative": "src/services/documentApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/documentApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/documentApi.ts",
+        "sha256": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b",
+        "bytes": 24859
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/documentApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/documentApi.ts",
+        "sha256": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b",
+        "bytes": 24859
+      }
+    },
+    {
+      "relative": "src/services/financeApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/financeApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/financeApi.ts",
+        "sha256": "8a21d0b4e05ef077f1a64e321029e2b638accb8a203deef6944e413347f6f91c",
+        "bytes": 17542
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/financeApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/financeApi.ts",
+        "sha256": "8a21d0b4e05ef077f1a64e321029e2b638accb8a203deef6944e413347f6f91c",
+        "bytes": 17542
+      }
+    },
+    {
+      "relative": "src/services/listApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/listApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/listApi.ts",
+        "sha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b",
+        "bytes": 19635
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/listApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/listApi.ts",
+        "sha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b",
+        "bytes": 19635
+      }
+    },
+    {
+      "relative": "src/services/masterCandidateApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/masterCandidateApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/masterCandidateApi.ts",
+        "sha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+        "bytes": 11095
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/masterCandidateApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/masterCandidateApi.ts",
+        "sha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+        "bytes": 11095
+      }
+    },
+    {
+      "relative": "src/services/masterDataImportApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/masterDataImportApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/masterDataImportApi.ts",
+        "sha256": "e28c60ceafd9db9c0f7f243c47bd616acf47ac990ac027258f40c5449e85f917",
+        "bytes": 15877
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/masterDataImportApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/masterDataImportApi.ts",
+        "sha256": "e28c60ceafd9db9c0f7f243c47bd616acf47ac990ac027258f40c5449e85f917",
+        "bytes": 15877
+      }
+    },
+    {
+      "relative": "src/services/numberingApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/numberingApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/numberingApi.ts",
+        "sha256": "fe4cb42f5b6e505d35eb5e31f8370c783fab959bbded000d6c5c287beb47c865",
+        "bytes": 4817
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/numberingApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/numberingApi.ts",
+        "sha256": "fe4cb42f5b6e505d35eb5e31f8370c783fab959bbded000d6c5c287beb47c865",
+        "bytes": 4817
+      }
+    },
+    {
+      "relative": "src/services/openingStockApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/openingStockApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/openingStockApi.ts",
+        "sha256": "2679d981370b683a83935dec7b9d285b4fb106077abca9bdfc719ada8cb69dbc",
+        "bytes": 3099
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/openingStockApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/openingStockApi.ts",
+        "sha256": "2679d981370b683a83935dec7b9d285b4fb106077abca9bdfc719ada8cb69dbc",
+        "bytes": 3099
+      }
+    },
+    {
+      "relative": "src/services/outsourcingApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/outsourcingApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/outsourcingApi.ts",
+        "sha256": "a0d609ece8ef725ac803e1a32be83355f582b2ee9e0eaa97d29c703345765a4e",
+        "bytes": 5705
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/outsourcingApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/outsourcingApi.ts",
+        "sha256": "a0d609ece8ef725ac803e1a32be83355f582b2ee9e0eaa97d29c703345765a4e",
+        "bytes": 5705
+      }
+    },
+    {
+      "relative": "src/services/productionApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/productionApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/productionApi.ts",
+        "sha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+        "bytes": 15836
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/productionApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/productionApi.ts",
+        "sha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+        "bytes": 15836
+      }
+    },
+    {
+      "relative": "src/services/purchaseInApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/purchaseInApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/purchaseInApi.ts",
+        "sha256": "de6e740bb68041c07ddaa01f45ea4d055bbd143abc4411b433c5fe20bf87f599",
+        "bytes": 2458
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/purchaseInApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/purchaseInApi.ts",
+        "sha256": "de6e740bb68041c07ddaa01f45ea4d055bbd143abc4411b433c5fe20bf87f599",
+        "bytes": 2458
+      }
+    },
+    {
+      "relative": "src/services/purchaseOrderApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/purchaseOrderApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/purchaseOrderApi.ts",
+        "sha256": "d675ff5f04a9fa359458f2d887bbcc2e929e1fb3a247b9312a5db28b91f901b6",
+        "bytes": 3340
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/purchaseOrderApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/purchaseOrderApi.ts",
+        "sha256": "d675ff5f04a9fa359458f2d887bbcc2e929e1fb3a247b9312a5db28b91f901b6",
+        "bytes": 3340
+      }
+    },
+    {
+      "relative": "src/services/purchasePlanningApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/purchasePlanningApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/purchasePlanningApi.ts",
+        "sha256": "21821a43d43b95220a809f14e6cafd791a3bbaa35674e806414e854ed20f6d38",
+        "bytes": 6486
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/purchasePlanningApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/purchasePlanningApi.ts",
+        "sha256": "21821a43d43b95220a809f14e6cafd791a3bbaa35674e806414e854ed20f6d38",
+        "bytes": 6486
+      }
+    },
+    {
+      "relative": "src/services/purchaseReturnReplenishmentApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/purchaseReturnReplenishmentApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/purchaseReturnReplenishmentApi.ts",
+        "sha256": "f6a85824036d1be7dbc6431aa778dbb7b482e582cd45cd94542bae80a40e5f09",
+        "bytes": 3860
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/purchaseReturnReplenishmentApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/purchaseReturnReplenishmentApi.ts",
+        "sha256": "f6a85824036d1be7dbc6431aa778dbb7b482e582cd45cd94542bae80a40e5f09",
+        "bytes": 3860
+      }
+    },
+    {
+      "relative": "src/services/reportApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/reportApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/reportApi.ts",
+        "sha256": "8b982ad1ce3edc4a955d20f5dfbf047a951d0efdde6fe9bd28cf5f82b19ae679",
+        "bytes": 4177
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/reportApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/reportApi.ts",
+        "sha256": "8b982ad1ce3edc4a955d20f5dfbf047a951d0efdde6fe9bd28cf5f82b19ae679",
+        "bytes": 4177
+      }
+    },
+    {
+      "relative": "src/services/salesOrderApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/salesOrderApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/salesOrderApi.ts",
+        "sha256": "a5f66c492bfe0ab64d92771dc325b1d2606653cfce3645ed4bb44be4449e8425",
+        "bytes": 6230
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/salesOrderApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/salesOrderApi.ts",
+        "sha256": "a5f66c492bfe0ab64d92771dc325b1d2606653cfce3645ed4bb44be4449e8425",
+        "bytes": 6230
+      }
+    },
+    {
+      "relative": "src/services/salesQuoteApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/salesQuoteApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/salesQuoteApi.ts",
+        "sha256": "e96b8f584671310289943a688d719bcad16c0c6527978599d27ccf76eeec0103",
+        "bytes": 2913
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/salesQuoteApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/salesQuoteApi.ts",
+        "sha256": "e96b8f584671310289943a688d719bcad16c0c6527978599d27ccf76eeec0103",
+        "bytes": 2913
+      }
+    },
+    {
+      "relative": "src/services/salesReturnApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/salesReturnApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/salesReturnApi.ts",
+        "sha256": "d0084f945416e8d9e32bdfbc582ff89c25e0f2ba1262a811a14e390405ba43a4",
+        "bytes": 4936
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/salesReturnApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/salesReturnApi.ts",
+        "sha256": "d0084f945416e8d9e32bdfbc582ff89c25e0f2ba1262a811a14e390405ba43a4",
+        "bytes": 4936
+      }
+    },
+    {
+      "relative": "src/services/sourceSelectorListApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/sourceSelectorListApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/sourceSelectorListApi.ts",
+        "sha256": "3ff120ca445c5111648f0204ff114c0288fa415009cd1f780fc27b0d64a2f23f",
+        "bytes": 1643
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/sourceSelectorListApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/sourceSelectorListApi.ts",
+        "sha256": "3ff120ca445c5111648f0204ff114c0288fa415009cd1f780fc27b0d64a2f23f",
+        "bytes": 1643
+      }
+    },
+    {
+      "relative": "src/services/systemApi.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/systemApi.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/systemApi.ts",
+        "sha256": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e",
+        "bytes": 33365
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/systemApi.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/services/systemApi.ts",
+        "sha256": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e",
+        "bytes": 33365
+      }
+    },
+    {
+      "relative": "src/stores/preferences.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/stores/preferences.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/stores/preferences.ts",
+        "sha256": "58813c830e02688853b27477598059789441788a6a86bb89dbd06b3e108be43a",
+        "bytes": 139
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/stores/preferences.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/stores/preferences.ts",
+        "sha256": "58813c830e02688853b27477598059789441788a6a86bb89dbd06b3e108be43a",
+        "bytes": 139
+      }
+    },
+    {
+      "relative": "src/stores/session.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/stores/session.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/stores/session.ts",
+        "sha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac",
+        "bytes": 1389
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/stores/session.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/stores/session.ts",
+        "sha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac",
+        "bytes": 1389
+      }
+    },
+    {
+      "relative": "src/stores/tabs.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/stores/tabs.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/stores/tabs.ts",
+        "sha256": "c54779cf56b4fe3afe05e77ac531c54cefdaf4a3bb4139f834ad55ccdee1339f",
+        "bytes": 2742
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/stores/tabs.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/stores/tabs.ts",
+        "sha256": "c54779cf56b4fe3afe05e77ac531c54cefdaf4a3bb4139f834ad55ccdee1339f",
+        "bytes": 2742
+      }
+    },
+    {
+      "relative": "src/styles/base.css",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/styles/base.css",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/styles/base.css",
+        "sha256": "fed21676481b40df8fecbc905c02b4551e9e7a0184c06ecf156363274fee0b59",
+        "bytes": 104795
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/styles/base.css",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/src/styles/base.css",
+        "sha256": "fed21676481b40df8fecbc905c02b4551e9e7a0184c06ecf156363274fee0b59",
+        "bytes": 104795
+      }
+    },
+    {
+      "relative": "tsconfig.json",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/tsconfig.json",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/tsconfig.json",
+        "sha256": "517567ff48e6e7e74a96311a8dd109735e3fde262305795802a9e52b686fc0f4",
+        "bytes": 431
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/tsconfig.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/tsconfig.json",
+        "sha256": "517567ff48e6e7e74a96311a8dd109735e3fde262305795802a9e52b686fc0f4",
+        "bytes": 431
+      }
+    },
+    {
+      "relative": "tsconfig.node.json",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/tsconfig.node.json",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/tsconfig.node.json",
+        "sha256": "66362d3973b411c9da6f18808a7149f5e1cf0c3e099815a107a61a71db792adc",
+        "bytes": 187
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/tsconfig.node.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/tsconfig.node.json",
+        "sha256": "66362d3973b411c9da6f18808a7149f5e1cf0c3e099815a107a61a71db792adc",
+        "bytes": 187
+      }
+    },
+    {
+      "relative": "vite.config.ts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/vite.config.ts",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/vite.config.ts",
+        "sha256": "6dfe4fb9887f1fb727a387c5f99a5dbc2cf17c858fa2dd5ccfd2dcb4a4ee8748",
+        "bytes": 2589
+      },
+      "acceptedComparison": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/vite.config.ts",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/vite.config.ts",
+        "sha256": "6dfe4fb9887f1fb727a387c5f99a5dbc2cf17c858fa2dd5ccfd2dcb4a4ee8748",
+        "bytes": 2589
+      }
+    }
+  ],
+  "toolAndControllerPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "sha256": "95073c9a4aa88b02f7d9d0f5ea07149408ed5b8dbd67a62d5c1268ca8ac31448",
+      "bytes": 9922
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/build.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/build.mjs",
+      "sha256": "b11abfa0faba5620b0d7d455c5f25958b98bef4d4d5f11f983389e5146ea0325",
+      "bytes": 1222
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_preparation.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_preparation.py",
+      "sha256": "ec29ff61af5335611e190a60d1b7069519fbac8fcf70a227d7c0281780a6fc24",
+      "bytes": 974
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-execution/launch.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-execution/launch.py",
+      "sha256": "d52dd62543454308cfeb16ada833b444075b290bc9d4e28500321794ca257c06",
+      "bytes": 16916
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+      "bytes": 32936
+    },
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "realpath": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+      "bytes": 17204528
+    },
+    {
+      "path": "/bin/ps",
+      "realpath": "/bin/ps",
+      "sha256": "a06fe087161557f1f8c030672eaedcd90bc6a8e92b8f2d44e07cffedc3349205",
+      "bytes": 268736
+    },
+    {
+      "path": "/usr/bin/pgrep",
+      "realpath": "/usr/bin/pgrep",
+      "sha256": "eb4d311747498ac6f97ac7fd6c4d0bc8f2dbe77d6a427d645b263760f0fbd027",
+      "bytes": 219824
+    },
+    {
+      "path": "/usr/sbin/lsof",
+      "realpath": "/usr/sbin/lsof",
+      "sha256": "deff85c7b4750a948a69fcd48eae3b394a37575e5048e5eb4a35b7a0482c3dc8",
+      "bytes": 470608
+    }
+  ],
+  "fixedBuildRoot": "/private/tmp/a220-frontend-inspection-20261019",
+  "fixedDependencyManifest": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-DEPENDENCIES.json",
+  "fixedDependencyRoot": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/node_modules",
+  "actualPrepareOrBuildExecuted": false
+}

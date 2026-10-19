@@ -1,0 +1,69 @@
+{
+  "task": "A224_REAL_A220",
+  "ordinal": 172,
+  "startedAt": "2026-10-19T08:29:44.130485+00:00",
+  "baseCommit": "672af846c531c9e0bde2fe40ac9044b679142933",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timePolicy": "unbounded wall time;1900-second per-process watchdog does not limit task continuation",
+  "goalTokenBudget": "unbounded",
+  "commitStopThreshold": "unbounded",
+  "plannedStageCommits": 1,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded;read-only by default,exact exclusive source writes only",
+  "allowedFullRegressionRuns": 0,
+  "initialActualRunsPlanned": 1,
+  "automaticRetries": 0,
+  "realRunScope": "Unchanged original A220 four representative documents and28 exact permission groups,real downloads/print,normal logout,fence,full-row ownership/CAS and exact cleanup.",
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 26,
+    "positiveVoidPasswordForms": 3,
+    "humanReadyClaim": false,
+    "apiPasswordLogin": false,
+    "sessionTokenExport": false
+  },
+  "resources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "backendContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "users": 8,
+    "customRoles": 6,
+    "ownedAccountSets": 1,
+    "peakBrowserContexts": 4,
+    "maxBrowserStarts": 1,
+    "inventoryAdjustmentRequests": 0
+  },
+  "failurePolicy": "Preserve first logs/version/state;smallest failing case first,then original item. Two attempts without substantive progress become separate diagnosis while advancing independent ready items. Verify before reuse;no contaminated/unknown state PASS or automatic rebuild.",
+  "stagePackaging": "One local commit/bundle/recovery verification only at stage delivery;original business cleanup/restoration requirements retained.",
+  "explicitlyNotDoing": [
+    "full regression",
+    "push",
+    "merge",
+    "deployment",
+    "business expansion",
+    "rewrite historical failures",
+    "A153 before prerequisites",
+    "A225 before A224 complete"
+  ],
+  "priorA119Delivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/DELIVERY-RECEIPT.json",
+    "sha256": "1df5624697c5d7a80c2418a30b6301e3e977ef03d65ca5f34bec9a5d150133b2",
+    "bytes": 2919
+  },
+  "preparationReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-RESULT-REVIEW.json",
+    "sha256": "271f5ac2a48c33b1312629749965df9b4b616a952c374aece6e0871efcb935bb",
+    "bytes": 29835
+  },
+  "executionPreparationReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-execution-preparation-REVIEW.json",
+    "sha256": "a2db4fc586e59146a782ef6d2c6896851c1d2b7f67b6d226451d85efe1b6958f",
+    "bytes": 21356
+  },
+  "a224AcceptedItemsAtActivation": 7,
+  "a224PendingItemsAtActivation": 7
+}

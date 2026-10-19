@@ -1,0 +1,53 @@
+{
+  "task": "A220",
+  "kind": "INDEPENDENT_ROOT_ACTUAL_FRONTEND_RESOURCE_CLOSURE",
+  "status": "ARTIFACT_REFERENCE_CLOSURE_VERIFIED_NOT_BUSINESS_ACCEPTED",
+  "at": "2026-10-19T09:24:44.000377+00:00",
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-MANIFEST.json",
+    "sha256": "d2a1d26d9f628cfc96c96a7a66ecf60a63bb497bf606c34a80fb2a6b482cee6f",
+    "bytes": 954239
+  },
+  "actualFiles": 206,
+  "everyOutputAndBuildInputRehashed": true,
+  "filePinsVerified": 206,
+  "buildInputPinsVerified": 2312,
+  "indexAndCssReferences": [
+    {
+      "from": "index.html",
+      "to": "assets/index-Cq5rS3f1.js",
+      "kind": "html-script"
+    },
+    {
+      "from": "index.html",
+      "to": "assets/index-zE-VbOb1.css",
+      "kind": "html-link"
+    }
+  ],
+  "viteDeclaredReferences": 4,
+  "allViteReferencesPresent": true,
+  "pdfResourceFiles": 201,
+  "pdfResourcesExactlyCurrentPinnedDependencyFiles": true,
+  "workerAssetReferences": [
+    "assets/pdf.worker-CLesOks4.mjs"
+  ],
+  "compiledRuntimeInterface": {
+    "domParentMarkerCount": 1,
+    "returnedDocumentKeyCount": 20,
+    "returnedAppEntryKeyCount": 1,
+    "originalPrivateProbeContractAvailableByCompiledStructure": true,
+    "realMountedBusinessStillUnexecuted": true
+  },
+  "configurationDelta": "vue() -> vue({features:{prodDevtools:true}}) only",
+  "noSourceOrDependencyWrites": true,
+  "noEnvironmentFilesCopiedOrRead": true,
+  "resourceClosureReviewRequiredResolved": true,
+  "artifactMayEnterFreshProposal": true,
+  "wholeOrdinalAccepted": false,
+  "businessRuns": 0,
+  "browserActions": 0,
+  "databaseConnections": 0,
+  "nativeMutations": 0,
+  "backendBuilds": 0,
+  "fullRuns": 0
+}

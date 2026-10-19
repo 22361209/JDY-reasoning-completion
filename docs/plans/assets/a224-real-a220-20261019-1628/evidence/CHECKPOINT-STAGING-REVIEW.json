@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "task": "A224_REAL_A220",
+  "kind": "INDEPENDENT_EXACT_STAGING_DELTA_REVIEW",
+  "reviewedAt": "2026-10-19T10:01:21.618967+00:00",
+  "reviewer": "a119_startup_review",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/CHECKPOINT-FILES-R2.json",
+    "sha256": "b02d45eff842703e3780ffcd60e9c995935287cea4f5976338f0fb1928381acd",
+    "bytes": 132853
+  },
+  "correctionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/CHECKPOINT-STAGING-CORRECTION.json",
+    "sha256": "36bf53c79ed679166860a26112829fa161623fa4389ed092a798c6cdc3020ee6",
+    "bytes": 8230
+  },
+  "priorCheckpointReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/CHECKPOINT-REVIEW.json",
+    "sha256": "1b648d3091cd33f444cf73eb81774da57f3e962720a119186116e5b0b8144a3f",
+    "bytes": 12736
+  },
+  "firstDiffFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/CHECKPOINT-DIFF-FIRST-FAILURE.json",
+    "sha256": "01351ab1649c23cd775b0d0878311911b0efcd0885b89abda8e3b4e60a9c9840",
+    "bytes": 3898
+  },
+  "revisedSaveSourcePin": {
+    "path": "/private/tmp/a224-a220-save-checkpoint-r2.py",
+    "sha256": "fef0eb3a9f63a6b0e7672ec0fe11967eb5e2373fd9c95ab627c55b47e18f0816",
+    "bytes": 5890
+  },
+  "reviewScope": "Targeted two-doc formatting/four exact immutable-license exceptions/new save-script staged-set binding only. Prior333 substantive review remains unchanged; no business or native acceptance.",
+  "manifestDelta": {
+    "pathSetUnchanged": 333,
+    "changedPaths": [
+      "docs/09-交接清单.md",
+      "docs/12-当前批次验收清单.md"
+    ],
+    "other331PinRecordsIdentical": true,
+    "twoDocsEachLoseExactlyOneTrailingLf": true,
+    "documentContentOtherwiseUnchanged": true
+  },
+  "immutableLicenseReview": [
+    {
+      "relative": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/cmaps/LICENSE",
+      "sha256": "aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2",
+      "bytes": 2080,
+      "trailingWhitespaceLines": [
+        16,
+        21
+      ],
+      "newBlankAtEofLines": []
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/standard_fonts/LICENSE_LIBERATION",
+      "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+      "bytes": 4414,
+      "trailingWhitespaceLines": [
+        29,
+        86,
+        90
+      ],
+      "newBlankAtEofLines": [
+        102
+      ]
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_OPENJPEG",
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+      "bytes": 2112,
+      "trailingWhitespaceLines": [
+        2,
+        3,
+        14
+      ],
+      "newBlankAtEofLines": []
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a220-20261019-1628/frontend-artifact/pdfjs/wasm/LICENSE_QCMS",
+      "sha256": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc",
+      "bytes": 1121,
+      "trailingWhitespaceLines": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        12,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "newBlankAtEofLines": []
+    }
+  ],
+  "licenseReason": "These are the original206-output dependency license bytes. Archive/source/manifest hashes are equal; preserve their fixed trailing spaces and one fixed EOF blank line. Exemption applies only to these four exact paths and hashes, not a general license/directory exemption.",
+  "historicalPreservation": {
+    "original333ManifestUnchanged": true,
+    "originalCheckpointReviewUnchanged": true,
+    "firstFailureUnchanged": true,
+    "firstFailureExit": 2,
+    "commitAtFirstFailure": false
+  },
+  "saveBoundary": {
+    "initialStagedSetRequired": 334,
+    "newFinalStagedSetExpected": 338,
+    "fourAddedRecords": [
+      "archived CHECKPOINT-STAGING-REVIEW.json",
+      "archived CHECKPOINT-STAGING-CORRECTION.json",
+      "archived CHECKPOINT-DIFF-FIRST-FAILURE.json",
+      "archived CHECKPOINT-FILES-R2.json"
+    ],
+    "requiresExactDeltaManifestAndCorrectionPins": true,
+    "rechecksAllRevisedPinsBeforeRootSave": true,
+    "requiresExactInitialAndFinalStagedPathSets": true,
+    "forceAddsOnlyFenceControlClass": true,
+    "diffCheckExcludesOnlyFourHashReverifiedLicenses": true,
+    "otherWhitespaceFailureStopsBeforeCommit": true,
+    "singleCommitBundleBareTreeProofRetained": true,
+    "noFutureOtherItemSourcesAdded": true,
+    "scriptNotRunByReviewer": true
+  },
+  "rationale": "The new manifest differs from the reviewed333 file records only for the two verified one-byte EOF edits. Four unchanged output licenses retain exact bytes and exact reported issue lines. The revised save script binds both old and delta reviews to their manifests/correction, admits only the previously staged334 set plus four fixed finite records, and keeps failure statuses and resource retention unchanged. Local failed-stage save is accepted; original28 and cleanup remain unaccepted.",
+  "reviewOperations": {
+    "old333FullRehashRepeated": false,
+    "database": 0,
+    "privateReads": 0,
+    "native": 0,
+    "browser": 0,
+    "tests": 0,
+    "builds": 0,
+    "git": 0,
+    "writes": [
+      "evidence/CHECKPOINT-STAGING-REVIEW.json"
+    ]
+  },
+  "stoppedWriting": true
+}

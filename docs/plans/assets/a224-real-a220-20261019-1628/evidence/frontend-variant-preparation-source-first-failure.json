@@ -1,0 +1,15 @@
+{
+  "status": "SOURCE_MANIFEST_GENERATION_REFUSED_BEFORE_WRITE",
+  "expectedFiles": 189,
+  "observedSrcFiles": 184,
+  "sixConfigs": 6,
+  "a223SrcFiles": 184,
+  "onlyRepository": [],
+  "onlyA223": [],
+  "hiddenPaths": [],
+  "externalBuildRootCreated": false,
+  "builds": 0,
+  "moduleImports": 0,
+  "automaticRetry": false,
+  "failure": "first in-memory source list count assertion refused;INPUTS.json not written"
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "kind": "FIRST_CAPTURABLE_REAL_COMPILER_IMPORT_FAILURE",
+  "stage": "COMPILER_MODULE_IMPORT_BEFORE_SFC_PARSE",
+  "chunkId": "3e844f",
+  "sessionId": null,
+  "exitCode": 1,
+  "wallTimeSeconds": 0.00000775,
+  "errorCode": "COMPILER_IMPORT_POSTCSS_REGISTERPOSTCSS_NOT_FUNCTION",
+  "publicFailureLocation": "postcss/lib/postcss.js:98",
+  "rawStderrOriginallyPersisted": false,
+  "receiptCreatedAfterToolResult": true,
+  "firstFailedDirectory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/node_modules",
+  "environment": {
+    "scrubbed": true,
+    "passedVariableNames": [
+      "PATH",
+      "LANG"
+    ],
+    "NODE_OPTIONS_Present": false,
+    "NODE_PATH_Present": false,
+    "NODE_ENV_Present": false,
+    "privateEnvironmentValuesExported": false
+  },
+  "priorUncapturedReadOnlyAttempt": {
+    "occurred": true,
+    "visibleOutputWasEmpty": true,
+    "underlyingExitAndSessionNotRetained": true,
+    "acceptedCompilerEvidence": false
+  },
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+      "sha256": "58af300c0b29c8a68df845887e62f6eec0332f410016dfbd04b2c3b798280ea8",
+      "bytes": 869696
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/node_modules/postcss/lib/postcss.js",
+      "sha256": "8314c843f5dfa922e6f3fb9b8d8bf3e4b0be0d94b08075e1b4f3599f4276fb67",
+      "bytes": 2898
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/frontend/node_modules/postcss/lib/lazy-result.js",
+      "sha256": "16c1305def71004a5feff77b5b4c38f2e9c2148b29460df65c078d12889227dd",
+      "bytes": 13869
+    }
+  ],
+  "staticExportCheck": {
+    "lazyResultClassPresent": true,
+    "lazyResultRegisterPostcssDefinedAtLine": 555,
+    "lazyResultModuleExportsAtLine": 559,
+    "postcssRegisterInvocationAtLine": 98,
+    "conclusion": "Both ends are present in public source. No Node-version or directory-corruption cause is established."
+  },
+  "builds": 0,
+  "servers": 0,
+  "browserStarts": 0,
+  "appRuntimeImports": 0,
+  "databaseConnections": 0,
+  "compilerSourceParsed": false
+}

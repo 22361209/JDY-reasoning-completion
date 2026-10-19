@@ -1,0 +1,23 @@
+{
+  "task": "A220",
+  "sourcePreparationReferences": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-normal-ui-RESULT-REVIEW.json",
+      "sha256": "271f5ac2a48c33b1312629749965df9b4b616a952c374aece6e0871efcb935bb",
+      "bytes": 29835
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-execution-preparation-DELIVERY.json",
+      "sha256": "a5f7e1d74c6a97e6ecb3ac7c18b230beff4bbaaeb6a28ae505f294e1f2dcc7d7",
+      "bytes": 17652
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/a220-execution-preparation-REVIEW.json",
+      "sha256": "a2db4fc586e59146a782ef6d2c6896851c1d2b7f67b6d226451d85efe1b6958f",
+      "bytes": 21356
+    }
+  ],
+  "actualRuns": 0,
+  "oldSuitesRerun": 0,
+  "oldFailureEvidencePreserved": true
+}

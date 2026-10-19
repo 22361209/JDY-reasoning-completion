@@ -1,0 +1,89 @@
+{
+  "task": "A224_REAL_A220_PHASE2_FRONTEND_INTERFACE",
+  "activeParentTask": "A224_REAL_A220",
+  "ordinal": 172,
+  "startedAt": "2026-10-19T09:03:23.778196+00:00",
+  "timePolicy": "unbounded wall time;1900-second single-process watchdog only",
+  "goalTokenBudget": "unbounded",
+  "maximumCommits": "unbounded by direct user authorization",
+  "plannedStageCommits": 1,
+  "concurrentSubagentSlots": 3,
+  "cumulativeSubagentPolicy": "unbounded;root sole docs/config/admission/ledger/archive writer;exclusive candidate directories assigned",
+  "allowedFullRegressionRuns": 0,
+  "automaticRetries": 0,
+  "minimalValidation": "First run only the affected compiler contract on four original SFC forms and App using the fixed actual Vue compiler; preserve first result. No business PASS from compiler results.",
+  "additionalTargetedItemRunsPlanned": 1,
+  "prerequisiteBeforeAdditionalRun": "Minimal compiler contract succeeds, exact current189 frontend source/config equality and dependency/build provenance verified, fresh proposal/approval/ready/current source freeze, independent single-run preflight accepted.",
+  "firstActual": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-OUTER-RESULT.json",
+    "sha256": "b44a776f1bbf32a79f70482b6fb317cf4ea367efdbd9c8ff6c1370e351f8649d",
+    "bytes": 3508
+  },
+  "firstActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ACTUAL-FIRST-REVIEW.json",
+    "sha256": "1edd323973e01205d9e3a1f0b1aac84b02932df2db2f0ac39c1cd0dd89455981",
+    "bytes": 9726
+  },
+  "firstPostflight": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FIRST-POSTFLIGHT.json",
+    "sha256": "411019ac6f0a9d2f30ad8eb98c3caa29343e07d1e9036cf9bb7e1b682ce47275",
+    "bytes": 5661
+  },
+  "firstWholeOrdinalAccepted": false,
+  "firstActualMatrixPassed": 0,
+  "firstActualNativeSubstrateCleaned": true,
+  "firstCredentialInputsRetained": true,
+  "technicalProblem": "Original browser handler probes require setupState.document/openDocumentFromModule; accepted production inline-template compilation closes these bindings over render. Three VOID form templates do not expose the private delete handlers, so substituting noop/omitting calls is forbidden.",
+  "proposedLimitedFix": "Build a local verification-only frontend from the exact same product source with vue features.prodDevtools=true in the isolated copied Vite configuration. Preserve production mode, real authentication, real permissions, original4-document28-group assertions, callback calls, original logout/fence/full-row CAS/restoration/cleanup. Backend JAR and447 production source/128 sanitized migration applicability reused.",
+  "buildPolicy": {
+    "frontendBuildsPlanned": 1,
+    "backendBuildsPlanned": 0,
+    "fullBundlesBeforeStageDelivery": 0,
+    "stageBundleRecoveryVerification": 1,
+    "originalItemRecoveryRequirements": "unchanged"
+  },
+  "scope": "A220 only active. A126/A142 independent preparation only;actual DB/permission work serialized. No A153/A225 activation.",
+  "explicitlyNotDoing": [
+    "product source or business changes",
+    "noop handler substitution",
+    "weaken or omit assertions",
+    "auth bypass",
+    "password API login",
+    "token export",
+    "full regression",
+    "push",
+    "merge",
+    "deployment",
+    "rewrite first failures"
+  ],
+  "writers": {
+    "root": "docs/config/current ledger/admission/archive",
+    "a119_startup_review": "next-a126 only",
+    "a126_a220_readiness": "read-only compiler/runtime diagnosis and finite evidence",
+    "a136_a142_readiness": "next-a220-frontend/next-a220-inspection/next-a220-inspection-execution only"
+  },
+  "sourceCountClarification": {
+    "task": "A220",
+    "at": "2026-10-19T09:10:44.574999+00:00",
+    "kind": "SOURCE_SUBSET_COUNT_CLARIFICATION",
+    "priorObservationTool": "bc8d53",
+    "priorVerifiedSubsetFiles": 189,
+    "priorContains": "all184src + package.json/package-lock.json/index.html/tsconfig.json/vite.config.ts",
+    "nonexistentListedPath": "tsconfig.app.json",
+    "completeRequiredFiles": 190,
+    "addedConfig": "tsconfig.node.json",
+    "addedConfigBothSourceSha256": "66362d3973b411c9da6f18808a7149f5e1cf0c3e099815a107a61a71db792adc",
+    "addedConfigBytes": 187,
+    "addedConfigProofTool": "3b803e",
+    "addedConfigExactMatch": true,
+    "requirement": "complete184src+actual6config full paths+SHA equality before build; no index.html omission",
+    "priorObservationsRewritten": false,
+    "businessSourceChanges": 0,
+    "actualRuns": 0
+  },
+  "newFrontendOutputContract": {
+    "evidence": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FRONTEND-OUTPUT-CONTRACT.json",
+    "fileCount": "bind exact fresh complete output manifest; do not impose legacy375 or copy old extras",
+    "wholeItemCriteria": "unchanged original28/26/3 plus original restoration and cleanup"
+  }
+}

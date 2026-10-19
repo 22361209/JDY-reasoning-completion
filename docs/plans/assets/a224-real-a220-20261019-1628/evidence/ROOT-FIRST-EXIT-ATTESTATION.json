@@ -1,0 +1,20 @@
+{
+  "task": "A220",
+  "runId": "9cabeaec46801722db998c787c2592d7",
+  "status": "ACTUAL_SINGLE_ATTEMPT_CLOSED_FAILED",
+  "startToolChunk": "6c1ef8",
+  "startSessionId": 94825,
+  "completionToolChunk": "1d60d7",
+  "actualExitCode": 1,
+  "elapsedSeconds": 219.961697,
+  "outerResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-OUTER-RESULT.json",
+    "sha256": "b44a776f1bbf32a79f70482b6fb317cf4ea367efdbd9c8ff6c1370e351f8649d",
+    "bytes": 3508
+  },
+  "wholeOrdinalAccepted": false,
+  "additionalActualInvocations": 1,
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "at": "2026-10-19T08:50:53.180614+00:00"
+}

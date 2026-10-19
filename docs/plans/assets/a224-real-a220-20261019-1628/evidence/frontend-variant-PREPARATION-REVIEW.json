@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "kind": "A220_FRONTEND_VARIANT_PREPARATION_SOURCE_REVIEW",
+  "task": "A220",
+  "reviewedAt": "2026-10-19T09:20:50.965847+00:00",
+  "reviewer": "a126_a220_readiness",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "acceptedScope": "ROOT_ONE_FILE_ONLY_PREPARE_BUILD_FROM_THESE_FROZEN_SOURCES",
+  "rootSingleFileOnlyPrepareBuildAccepted": true,
+  "maximumFrontendBuilds": 1,
+  "backendBuilds": 0,
+  "fullRuns": 0,
+  "proposalGenerationApprovedByThisReview": false,
+  "nativeExecutionApproved": false,
+  "actualRunApproved": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "deliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-preparation-DELIVERY-r2.json",
+    "sha256": "82e8757ab9e15b8d433080bff93844cf275665765af484992a016a372360a67e",
+    "bytes": 52284
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/INPUTS-r2.json",
+      "sha256": "5640040cd77e1fbe78f41eff57c53b177fe9aa959930e6a14e0a3a2a8e4b3c56",
+      "bytes": 182422
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/INPUTS.json",
+      "sha256": "19dd4168bdfd1b946fb8576d5aa67045d780363eb5e828774ca4608dae0a0035",
+      "bytes": 181792
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/build.mjs",
+      "sha256": "ead1c238eb0a636e9f88e6f820797e3dcb67e485a4fdb99e59e59ebf8a230301",
+      "bytes": 2118
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "sha256": "bff25105fc34e7f01dfe7ca67958b71cfb669ce370df5592bb053338ed44ce49",
+      "bytes": 11025
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_output_manifest.py",
+      "sha256": "8fa34acf118f747e402024b314ece63de5f0c15b5da787525e7683c59ea99612",
+      "bytes": 1291
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_preparation.py",
+      "sha256": "ec29ff61af5335611e190a60d1b7069519fbac8fcf70a227d7c0281780a6fc24",
+      "bytes": 974
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "34602e3907f3ea1ed743ed4aa62a1c3add8c5c26a18c71579998edb6f81de5b1",
+      "bytes": 143287
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+      "bytes": 91337
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "4a2594465fc36ae148dcdf0f74b3f5d66da9b62e990b2f08a90f88151a617a16",
+      "bytes": 7392
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+      "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+      "bytes": 5787
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/build-document-proposals.mjs",
+      "sha256": "0691c79e8b1eff2ac6ced6189d8369c5bc448098041a40dabc03249e0fe6b524",
+      "bytes": 8226
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/document-manual-sessions.mjs",
+      "sha256": "6a0c1e3e869a87d06c7caabe72abd0471bec8ac1eddf71618454d7d72ace66a4",
+      "bytes": 16245
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/document-native-driver.mjs",
+      "sha256": "35f33ff5a0c2be0e175953f97c9f6ce41ee34349042863e2d3ab81e3d629174d",
+      "bytes": 25589
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/document-normal-ui-operator.mjs",
+      "sha256": "094bef7e3ec4c558bc394f04ca99d5391e25fc04f7eb842701f702ae6b5684b8",
+      "bytes": 6494
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/document-proposal.mjs",
+      "sha256": "012d7734969d6dcab5f148735eed033d544075b09e2d7f1c4a436642e94de9a7",
+      "bytes": 9147
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/initialize-document-run.mjs",
+      "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+      "bytes": 6944
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/local-runtime.mjs",
+      "sha256": "d37b0764d639ba97dd832d6151fb95f40bfe3295a9a7dcb781e52cb0452ca11e",
+      "bytes": 34840
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/offline-preflight.mjs",
+      "sha256": "2eac9e28e858ae15b45b5bf978ad8b5a0584e4ceb0a99bd44e97a18f7ca47333",
+      "bytes": 2370
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/prepare-document-inputs.mjs",
+      "sha256": "1b196f792c0a51a73239fdb55feda9c37b0ee471cc9ad47bab4b7e1242ce0349",
+      "bytes": 6457
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/run-approved-document.mjs",
+      "sha256": "e4ef1829c07072fac01b0a6026cb997eb9e7c1c6dbabc8a9f3e643557d096da8",
+      "bytes": 4375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/run-document-native.mjs",
+      "sha256": "3908908f14433ee48c0ba1f884be68958b65725da1767d195a60edaaa83489c7",
+      "bytes": 2171
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/SPEC-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "1ecaebf7952856fcbc5be01174f9efbae3ded64a8db5137459a609bab2c1e4d9",
+      "bytes": 263
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/bootstrap.mjs",
+      "sha256": "9050490e532a9f709cd17661704c6d21e93860c1c67a7424472e656c0a2293a2",
+      "bytes": 5845
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/launch.py",
+      "sha256": "bc4fc27dd8003f514e6373f9a9a865fd1ba25ae80c964ada1e8b8f2e2f75b985",
+      "bytes": 16927
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/test_launch.py",
+      "sha256": "cb4bce4f072253c30e0026dc17175ed8831359d85375b69ec49eb645e14408f4",
+      "bytes": 6456
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection-execution/test_projection.mjs",
+      "sha256": "7a3b92e6f59c65d38dc54fe0f16d493fcd593341370e95f3191ca170c7301c59",
+      "bytes": 3360
+    }
+  ],
+  "sourceFiles": 28,
+  "sourcePinVerification": {
+    "rehashCount": 28,
+    "allMatched": true,
+    "exactThreeOwnedRootInventory": true,
+    "toolAndControllerPinsRehashed": 11,
+    "evidencePinsRehashed": 13,
+    "sourcePairHashGroupRepeated": false,
+    "dependencyWholeTreeGroupRepeated": false
+  },
+  "activeSourceInputManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/INPUTS-r2.json",
+    "sha256": "5640040cd77e1fbe78f41eff57c53b177fe9aa959930e6a14e0a3a2a8e4b3c56",
+    "bytes": 182422
+  },
+  "historicalInputManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/INPUTS.json",
+    "sha256": "19dd4168bdfd1b946fb8576d5aa67045d780363eb5e828774ca4608dae0a0035",
+    "bytes": 181792
+  },
+  "dependencyManifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-DEPENDENCIES.json",
+    "sha256": "4d94bf345190f96d47027da358aea36cb1c2b3c95a811588929c06b9525d3cb9",
+    "bytes": 746723
+  },
+  "outputContractPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FRONTEND-OUTPUT-CONTRACT.json",
+    "sha256": "b8b3af7a01d9668373fea6ab0c18ab7970094b2432809eea73911122a2f5d056",
+    "bytes": 51081
+  },
+  "phaseTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/PHASE2-TASK.json",
+    "sha256": "adb4fab8f4ff7bebbb9814b7c0c15a1c435a82cfd997350373c95006fab4629e",
+    "bytes": 4993
+  },
+  "sourceReview": {
+    "configurationDelta": "Owned fresh copy replaces exactly one vue() with vue({features:{prodDevtools:true}}); no other product/config bytes change.",
+    "productPdfAssetsUnchanged": true,
+    "productSfcAndAuthSourceUnchanged": true,
+    "sourceInputCount": 190,
+    "sourceBreakdown": "184 src + six actual configs, including tsconfig.node.json; original 189 subset observation and first refusal remain preserved.",
+    "productionMode": "Pinned Vite build resolves command build with default mode and NODE_ENV production; no devserver is started.",
+    "loader": "Pinned Vite native config loader imports only the owned copied vite.config.ts; no bundle-loader .vite-temp write in original dependencies.",
+    "cacheAndTmp": "Owned build root/.vite-cache and /tmp; external root must not exist and output manifest must not exist before the single claim.",
+    "dependencyReadOnly": "Literal original-project node_modules only; strict fixed manifest schema; 1728 regular files,8 aliases,226 directories and metadata compared before and after build. No install/copy/patch of original dependencies.",
+    "envBoundary": "Only frozen whitelist source/config files copied; .env* path components refused. Original config explicit loadEnv sees fresh owned cwd only. Child environment excludes NODE_OPTIONS,NODE_PATH and inherited loader/proxy/Java/Python variables.",
+    "stableIo": "Canonical non-symlink paths and regular stable fd/path signatures; outputs exclusive0600, root0700; no original target is overwritten.",
+    "closedProcessReuse": "Reviewed next-a220-execution.run_process reused without source changes; only in-memory PACKAGE becomes owned build root. Pinned resume identity/stop functions, direct-child fallback, signal deferral,600s watchdog, group-empty and FD-closed proof retained.",
+    "privateOutput": "Legacy build streams go to exclusive0600 owned .private-a220 stdout/stderr; public stdout is finite fixed status/pins and fixed failure code.",
+    "failureRetention": "No automatic retry or cleanup; process-result, actual dist and output-inventory persist before output-contract validation. Unknown lifecycle refuses manifest acceptance.",
+    "runtimeNotInvokedByPreparation": "No serve/browser/login/native/DB or backend build entry in the prepare/build command."
+  },
+  "technicalArtifactContractReview": {
+    "newArtifact": true,
+    "historical375Inherited": false,
+    "noDedupDeleteOrPadding": true,
+    "historical375Explanation": "Old375 contains158 space-2 suffix names; index2/worker2 were examples, not the total. Fresh output count is not predicted from old dirty dist.",
+    "actualOutputRequirements": "Nonempty unique complete regular-file tree with index.html, exact actual fileCount and all actual hashes; exact equality with Vite returned output metadata names.",
+    "declaredReferences": "Every declared Vite chunk import,dynamicImport,referencedFile,imported CSS/asset must exist in that same output set.",
+    "rootResourceClosureReviewStillRequired": true,
+    "notYetProven": "Actual index/module/CSS/runtime PDF reference closure and real mounted private interfaces remain pending the one actual build and root independent output review.",
+    "manifestStatus": "BUILT_OUTPUT_PINNED_REFERENCE_REVIEW_REQUIRED",
+    "proposalPinClosure": "New builder requires exact variant manifest SHA and adds all actual asset pins, Vite output meta and all buildInputPins to the future proposal.",
+    "copyContract": "Future prepare keeps exact actual asset-set equality and every-asset digest; sourceFileCount is bound to new manifest actual fileCount.",
+    "legacyContractsUntouched": true
+  },
+  "reuseReview": {
+    "packageFiles": 17,
+    "byteIdenticalPackageFiles": 14,
+    "technicalOnlyPackageChanges": [
+      "scripts/build-document-proposals.mjs",
+      "scripts/document-proposal.mjs",
+      "scripts/prepare-document-inputs.mjs"
+    ],
+    "executionFiles": 5,
+    "byteIdenticalExecutionFiles": 3,
+    "executionChangesOnly": [
+      "bootstrap import next-a220-inspection",
+      "launch PACKAGE next-a220-inspection"
+    ],
+    "fiveCandidateFilesByteIdentical": true,
+    "oldP220AndExecutionFirstFreezePreserved": true,
+    "unchangedRequirements": [
+      "Original four document domains x seven roles =28 groups",
+      "Original blocked private handler calls and callback permission-revocation assertions; no noop/skip/DOM-only replacement",
+      "26 normal UI logins/submissions +3 original VOID confirmations;8 actors",
+      "17 reset configuration keys,normal logout/request fence/account-set and role boundaries",
+      "Business zero-write assertions/full-row CAS/advisory locks/unknown retention/original restore and native cleanup",
+      "Accepted P03/JAR/backend447/sanitized migrations128/browser505 remain individually pinned"
+    ],
+    "noA105TableRestoreCopied": true
+  },
+  "validationEvidence": {
+    "r1NewConfigEditGuards": {
+      "cases": 2,
+      "firstPass": true,
+      "repeatedByReviewer": false,
+      "pin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-preparation-affected-first-result.json",
+        "sha256": "613960b68680e62e14ceec92e67c68d2e9bcd2588ae36b5d344f289ad33c187b",
+        "bytes": 1390
+      }
+    },
+    "r2NewOutputContractGuards": {
+      "cases": 2,
+      "firstPass": true,
+      "repeatedByReviewer": false,
+      "pin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-preparation-output-affected-first-result.json",
+        "sha256": "43dc9f1f74e06f57afc5f3c36d40330c07c16eed2ddf8451c6c859ccd4163ed3",
+        "bytes": 1482
+      }
+    },
+    "r2ParseOnly": {
+      "newAffectedJavaScriptFiles": 4,
+      "pythonAstOnly": 1,
+      "pass": true,
+      "repeatedByReviewer": false,
+      "pin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-preparation-output-syntax-first.json",
+        "sha256": "62528652ac8a183465b7d25c1a59217e24207a9b665d628cd3341337c2a62c38",
+        "bytes": 1175
+      }
+    },
+    "fixedDependencyCheckPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-preparation-dependency-check.json",
+      "sha256": "cf5a2e51ab2fe720a51523609140808f214724ba9078156dd9380139ebc9f915",
+      "bytes": 759
+    },
+    "existingCompilerComparisonPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-compiler-first-production-comparison.json",
+      "sha256": "db154ade1928c56292909f0ea4e5ff577e9977a802a231a0c8cf01e6b09c9f07",
+      "bytes": 6971
+    },
+    "compilerGroupsRepeated": 0,
+    "oldSuitesRepeated": 0,
+    "buildsRunByReviewer": 0
+  },
+  "firstEvidencePreservationPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-OUTER-RESULT.json",
+      "sha256": "b44a776f1bbf32a79f70482b6fb317cf4ea367efdbd9c8ff6c1370e351f8649d",
+      "bytes": 3508
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ACTUAL-FIRST-REVIEW.json",
+      "sha256": "1edd323973e01205d9e3a1f0b1aac84b02932df2db2f0ac39c1cd0dd89455981",
+      "bytes": 9726
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FIRST-POSTFLIGHT.json",
+      "sha256": "411019ac6f0a9d2f30ad8eb98c3caa29343e07d1e9036cf9bb7e1b682ce47275",
+      "bytes": 5661
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-preparation-source-first-failure.json",
+      "sha256": "b8deaca1ce0904b11c17f14dd1d0f55418c3c4ab97bd652cea54cf6008144809",
+      "bytes": 415
+    }
+  ],
+  "nextAuthorizedRootAction": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+    "--prepare-build",
+    "4d94bf345190f96d47027da358aea36cb1c2b3c95a811588929c06b9525d3cb9"
+  ],
+  "nextRequiredBeforeAnyBusinessRun": [
+    "Root consumes the single file-only build and verifies lifecycle plus original dependency full-tree unchanged result.",
+    "Root independently verifies actual new index/chunk/CSS/runtime PDF references and records exact manifest pin; this review does not claim output acceptance.",
+    "Only then create a fresh proposal revision/source freeze/preflight review and apply the existing one-spec native admission; original28/26/3 acceptance and recovery remain mandatory."
+  ],
+  "reviewerActualOperations": {
+    "builds": 0,
+    "serves": 0,
+    "proposals": 0,
+    "approvals": 0,
+    "readyRecords": 0,
+    "browser": 0,
+    "database": 0,
+    "native": 0,
+    "privateReads": 0,
+    "sourceWrites": 0,
+    "testExecutions": 0,
+    "publicReviewFilesWritten": 1
+  },
+  "stoppedWriting": true
+}

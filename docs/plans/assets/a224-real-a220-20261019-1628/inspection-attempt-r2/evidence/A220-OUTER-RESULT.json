@@ -1,0 +1,109 @@
+{
+  "task": "A220",
+  "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+  "status": "FAILED_RETAIN",
+  "unknown": true,
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792402393989025000,
+    "endedNs": 1792402417397283000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-RESULT.json",
+    "sha256": "f6f6bd8a632e50135b5aa7db79607dfb1b38b0db5f392c80fdfc4a74c39013cf",
+    "bytes": 1099
+  },
+  "finiteResult": {
+    "schemaVersion": 1,
+    "kind": "A220_TARGETED_FINITE",
+    "task": "A220",
+    "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+    "status": "FAILED_RETAIN",
+    "ok": false,
+    "started": true,
+    "admitted": true,
+    "bodyEntered": true,
+    "closed": false,
+    "unknown": true,
+    "actors": {
+      "created": 1,
+      "remaining": 1
+    },
+    "authentication": {
+      "normalUiLogins": 0,
+      "loginSubmissions": 0,
+      "voidSubmissions": 0,
+      "humanLogins": 0,
+      "apiPasswordSubmissions": 0,
+      "operatorFailed": false
+    },
+    "matrix": {
+      "count": 0,
+      "passed": 0,
+      "exact28": false,
+      "rows": []
+    },
+    "nativeCleanup": {
+      "closed": null,
+      "containerCount": null,
+      "volumeCount": null,
+      "networkRemoved": false
+    },
+    "leafCleanup": {
+      "clientsClosed": true,
+      "unknownWrite": true,
+      "recoveryFailed": false,
+      "ownedRolesRemoved": true,
+      "fixtureCount": 1,
+      "fixturesOk": false,
+      "privateInputsRemoved": false,
+      "privateInputsRetained": true
+    },
+    "error": "DOCUMENT_TARGET_FAILED",
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "privateRawContentExported": false
+  },
+  "failureCode": null,
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/EXECUTION-SPEC-R2.json",
+    "sha256": "fdfe784583d582414b0b15999f990c3c431b4a5c3b9a78879eac986ab734c9f2",
+    "bytes": 1365
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FINAL-PREFLIGHT-R2-REVIEW.json",
+    "sha256": "7d6da7b3f1bd83d1c988f2cb5195b63571f142d396a48ba40796eae49dc3ef13",
+    "bytes": 12913
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/SOURCE-FREEZE-R2.json",
+    "sha256": "0aad569f584b22b73e7548112e8a9bbaa33e8604a562e7cba11686a028f73c73",
+    "bytes": 893233
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/evidence/codex-ui-inspection-20261019-1725/A220-PROPOSAL.json",
+    "sha256": "b505893e28c6994bfddc4b2fd21c29c5befba0e6f50efbdda92d452c7f1f5321",
+    "bytes": 2019415
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-APPROVAL-R2.json",
+    "sha256": "e5e93758731ec0d9282cf0fede24921ebfe622279b0e892049c9cf6e51f3256e",
+    "bytes": 1397
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-READY-R2.json",
+    "sha256": "6796a52c49b3798420532dc88961e24726f69f5309e7de8a5d134b62485b78a7",
+    "bytes": 193
+  }
+}

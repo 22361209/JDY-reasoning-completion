@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-19T08:36:41.945153+00:00",
+  "task": "A220",
+  "change": "One fixed browser manifest source plus exact digest guard;no business/driver/leaf/assertion change.",
+  "oldBuilderSha256": "82374836ea2578837a4004a77619f54179ed5190c953097c7bb4362def3dc9f1",
+  "newBuilderSha256": "db9af71bd2df98a75886514f695b730a8c5cae3558cad7656042a4fb4ed1c785",
+  "browserManifestSha256": "157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8",
+  "basis": "Existing A135 real-accepted 505-file browser closure;Playwright1.62.1 and browser executable unchanged.",
+  "newBrowserInstallations": 0,
+  "dependencyWrites": 0,
+  "actualRuns": 0,
+  "nativeResourcesCreated": 0,
+  "credentialsGenerated": 0,
+  "failedRevisionRetained": "next-a220/evidence/codex-ui-20261019-1628",
+  "nextRevision": "next-a220/evidence/codex-ui-20261019-1638"
+}

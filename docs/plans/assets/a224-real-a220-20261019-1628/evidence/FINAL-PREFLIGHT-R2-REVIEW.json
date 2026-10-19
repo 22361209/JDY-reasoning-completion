@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "kind": "A220_R2_INDEPENDENT_SINGLE_TARGETED_PREFLIGHT_REVIEW",
+  "task": "A220",
+  "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+  "reviewedAt": "2026-10-19T09:32:39.300156+00:00",
+  "reviewer": "a126_a220_readiness",
+  "accepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/EXECUTION-SPEC-R2.json",
+    "sha256": "fdfe784583d582414b0b15999f990c3c431b4a5c3b9a78879eac986ab734c9f2",
+    "bytes": 1365
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/SOURCE-FREEZE-R2.json",
+    "sha256": "0aad569f584b22b73e7548112e8a9bbaa33e8604a562e7cba11686a028f73c73",
+    "bytes": 893233
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/evidence/codex-ui-inspection-20261019-1725/A220-PROPOSAL.json",
+    "sha256": "b505893e28c6994bfddc4b2fd21c29c5befba0e6f50efbdda92d452c7f1f5321",
+    "bytes": 2019415
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-APPROVAL-R2.json",
+    "sha256": "e5e93758731ec0d9282cf0fede24921ebfe622279b0e892049c9cf6e51f3256e",
+    "bytes": 1397
+  },
+  "scopeTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/PHASE2-TASK.json",
+    "sha256": "adb4fab8f4ff7bebbb9814b7c0c15a1c435a82cfd997350373c95006fab4629e",
+    "bytes": 4993
+  },
+  "admissionContextPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/R2-ADMISSION-CONTEXT.json",
+    "sha256": "6e7a8b9383957fb945ee44d2cbde9660356864f83758444dce901f7bf546dbf4",
+    "bytes": 1616
+  },
+  "sourceAndInputVerification": {
+    "frozenFiles": 3475,
+    "actualStableRegularFileRehashMatches": 3475,
+    "duplicatePaths": 0,
+    "proposalInputPins": 3453,
+    "allProposalInputsCoveredByFreezeAndExact": true,
+    "ownedExecutableSourcePathsCovered": 23,
+    "regularNonSymlinkCanonicalPaths": true,
+    "privateCredentialOrEnvFileContentsRead": false,
+    "tooling": "Fixed Node/Python/Docker plus pinned identity/process-close helpers are included in actual rehash.",
+    "allWriterSourcesStopped": true,
+    "sourceWrittenByReviewer": 0,
+    "verificationTool": "c4700f",
+    "scopeAndActorsTool": "2ac99a",
+    "metadataScreeningInitialRefusal": "Initial lexical private-component screen matched the macOS /private root before any target hash read; corrected to screen sensitive components below that filesystem root. Source and native state were not changed."
+  },
+  "scopeReview": {
+    "activePackage": "A224_REAL_A220_PHASE2_FRONTEND_INTERFACE",
+    "ordinal": 172,
+    "newRunId": "44211af2a318fe522f8aaa3ad6d66acb",
+    "oldRunIdNotReused": true,
+    "newRunDirectory": "/private/tmp/a220-44211af2a318fe522f8aaa3ad6d66acb",
+    "newClaimDirectory": "/private/tmp/a220-44211af2a318fe522f8aaa3ad6d66acb-approval",
+    "singleAdditionalTargetedAttempt": true,
+    "automaticRetries": 0,
+    "fullRuns": 0,
+    "backendBuilds": 0,
+    "frontendBuildsConsumed": 1,
+    "additionalFrontendBuildsApproved": 0,
+    "businessCriteriaChanged": false,
+    "newBusinessDecisionOrReleaseApproval": false,
+    "sourceSubsetErratum": "Original189 observation retained; active complete190 inputs=184src+actual6configs, with tsconfig.node.json187B samehash in both roots.",
+    "buildArtifactTechnicalContract": "New fresh output actual fileCount206 replaces legacy375 only in new inspection artifact path; old P03/P220 contracts and first records are preserved.",
+    "rootOnlyActualExecution": true,
+    "otherDependencyActualDatabaseAndPermissionRunsMustRemainSerialized": true
+  },
+  "artifactReview": {
+    "manifestPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-MANIFEST.json",
+      "sha256": "d2a1d26d9f628cfc96c96a7a66ecf60a63bb497bf606c34a80fb2a6b482cee6f",
+      "bytes": 954239
+    },
+    "preparationReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-PREPARATION-REVIEW.json",
+      "sha256": "856946a627c7f692161f6955d846761b8ef6bf8b082dd4f15c6aefce4dd11b9e",
+      "bytes": 19689
+    },
+    "resourceClosurePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FRONTEND-RESOURCE-CLOSURE.json",
+      "sha256": "ea6fcadbbc9db50b404d9141b963b654438033a9b54cfb839b38d88c161cb48c",
+      "bytes": 1733
+    },
+    "independentlyRehashedOutputFiles": 206,
+    "exactActualTreeMatchesManifest": true,
+    "viteMetadataWholeOutputSetExact": true,
+    "allFourDeclaredViteReferencesPresent": true,
+    "rootAllBuildInputPinsVerified": 2312,
+    "rootCompletePdfResourcesMatched": 201,
+    "rootIndexCssAndWorkerReferencesVerified": true,
+    "originalPdfPluginUnchanged": true,
+    "configurationDeltaExactlyVueProdDevtoolsOnly": true,
+    "productionModePreserved": true,
+    "originalDependenciesUnchangedBeforeAndAfterBuild": true,
+    "buildLifecycle": {
+      "childStarted": true,
+      "childClosed": true,
+      "closed": true,
+      "exitCode": 0,
+      "signal": null,
+      "cancelled": false,
+      "failureCode": null,
+      "processGroupEmpty": true,
+      "outputDescriptorsClosed": true,
+      "startedNs": 1792401694100678000,
+      "endedNs": 1792401696736727000
+    },
+    "resourceClosureReviewRequiredResolvedByRoot": true,
+    "compiledNamedComponents": [
+      {
+        "component": "SalesOrderForm",
+        "returnedSetupKey": "document",
+        "setupObjectReturned": true
+      },
+      {
+        "component": "PurchaseOrderForm",
+        "returnedSetupKey": "document",
+        "setupObjectReturned": true
+      },
+      {
+        "component": "OtherStockInForm",
+        "returnedSetupKey": "document",
+        "setupObjectReturned": true
+      },
+      {
+        "component": "MaterialIssueForm",
+        "returnedSetupKey": "document",
+        "setupObjectReturned": true
+      },
+      {
+        "component": "App",
+        "returnedSetupKey": "openDocumentFromModule",
+        "setupObjectReturned": true
+      }
+    ],
+    "compiledDomParentMarkerCount": 1,
+    "compiledArtifactSourcePin": {
+      "path": "/private/tmp/a220-frontend-inspection-20261019/dist/assets/index-Cq5rS3f1.js",
+      "sha256": "44ffd370abb3b1d093865c4953387d27a39a934184ebe76cb9bf6ac2ae60f144",
+      "bytes": 1395353
+    },
+    "staticMarkerObservation": "Actual compiler returns each named setup object with __isScriptSetup enumerable:false/value:true; early overly narrow literal pattern omitted enumerable and was not a runtime/product failure.",
+    "actualMountedBusinessAssertionsStillPending": true
+  },
+  "unchangedRuntimeAcceptance": {
+    "domains": 4,
+    "rolesPerDomain": 7,
+    "requiredMatrixGroups": 28,
+    "normalUiLogins": 26,
+    "normalUiLoginSubmissions": 26,
+    "originalVoidConfirmations": 3,
+    "actors": 8,
+    "actorAndRunIdDerivationMatchesOriginalAlgorithm": true,
+    "passwordApiLogin": false,
+    "humanReadyClaim": false,
+    "originalBlockedHandlerCallsAndSavedCallbacksRetained": true,
+    "noNoopSkipOrDomOnlySubstitution": true,
+    "originalBusinessZeroWritesSnapshotsFenceLogoutFullRowCasAndRecoveryRetained": true,
+    "originalPrivateFormAndAppEntryFunctionsRequiredByLeaf": true,
+    "resetConfigurationKeys": 17,
+    "stockAdjustmentRequests": 0,
+    "acceptedJarSha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "productionSourceFiles": 447,
+    "sanitizedMigrations": 128,
+    "browserPins": 505,
+    "normalRoleAndAccountSetAssertionsUnchanged": true,
+    "unknownOrClosureFailureMustRetainAndCannotPass": true,
+    "nativeCleanupAndOriginalRestoreAlgorithmsUnchanged": true
+  },
+  "approvalReview": {
+    "canonicalProposalDigestMatchesApproval": true,
+    "approvalBudgetScopeRunIdAndClaimMatch": true,
+    "oneRunProvisioningAndPrivateInitializationExplicitlyApproved": true,
+    "normalUiLoginAndSensitivePasswordControlsExplicitlyApproved": true,
+    "automaticPasswordApiLoginHumanReadyFormalWritesAndFullAllFalse": true,
+    "singleExistingSpecAdmissionOnly": true
+  },
+  "freshnessAndProcessReview": {
+    "newOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2",
+    "outputRootAndEvidenceMode700AndOwned": true,
+    "freshCheckedPaths": [
+      "/private/tmp/a220-44211af2a318fe522f8aaa3ad6d66acb",
+      "/private/tmp/a220-44211af2a318fe522f8aaa3ad6d66acb-approval",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/.private-a220-stdout",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/.private-a220-stderr",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-ATTEMPT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-RESULT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-OUTER-RESULT.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-READY-R2.json",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FINAL-PREFLIGHT-R2-REVIEW.json"
+    ],
+    "allAbsentAtReviewBeforeWritingThisReview": true,
+    "readyWrittenByReviewer": false,
+    "readyMustBeFreshAfterThisReview": true,
+    "readyMaximumAgeMilliseconds": 120000,
+    "launcherRechecksSourceFreezeProposalApprovalSpecReviewAndReadyBeforeDispatch": true,
+    "exclusiveClaimAndNoAutomaticRetry": true,
+    "privateStdoutAndStderr0600": true,
+    "maximumSeconds": 1900,
+    "sigintSigtermSighupDeferredDuringPopenHandleAssignment": true,
+    "directChildHandleFallbackTermKillWait": true,
+    "childGroupAndFdClosureRequired": true,
+    "finitePublicWhitelistOnly": true,
+    "unknownNeverPass": true
+  },
+  "nativeBaselineReview": {
+    "pin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/NATIVE-BASELINE-R2.json",
+      "sha256": "007393555542f73e2dfa0cb3379b6a086076e7a97cc0db9bf37e8e939221d3bf",
+      "bytes": 5476
+    },
+    "basis": "Root current finite native metadata observation; reviewer did not connect to Docker or DB.",
+    "originalProtectedSourceFiles": 6343,
+    "inventoryExactlyFirstBaseline": true,
+    "containers": 18,
+    "volumes": 21,
+    "networks": 11,
+    "ports": [
+      {
+        "port": 18420,
+        "closed": true
+      },
+      {
+        "port": 15420,
+        "closed": true
+      },
+      {
+        "port": 54420,
+        "closed": true
+      },
+      {
+        "port": 63420,
+        "closed": true
+      }
+    ],
+    "noNewResourcesOrCredentialsBeforeActualRun": true
+  },
+  "historicalFailurePreservation": {
+    "firstFailureStillFailedAndClosed": true,
+    "firstRunNotAccepted": true,
+    "pins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-OUTER-RESULT.json",
+        "sha256": "b44a776f1bbf32a79f70482b6fb317cf4ea367efdbd9c8ff6c1370e351f8649d",
+        "bytes": 3508
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ACTUAL-FIRST-REVIEW.json",
+        "sha256": "1edd323973e01205d9e3a1f0b1aac84b02932df2db2f0ac39c1cd0dd89455981",
+        "bytes": 9726
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FIRST-POSTFLIGHT.json",
+        "sha256": "411019ac6f0a9d2f30ad8eb98c3caa29343e07d1e9036cf9bb7e1b682ce47275",
+        "bytes": 5661
+      }
+    ],
+    "allHistoricalPinsRecheckedExact": true,
+    "firstDocsAndOldFrozenSourcesNotOverwritten": true,
+    "oldRetainedPrivateInputsNotReadOrDeleted": true
+  },
+  "permissionMeaning": "Approves only the current one targeted A220 attempt after Root writes fresh CODEX_READY; no successful business outcome is claimed.",
+  "rootNextAction": "Write fresh CODEX_READY at spec.readyPath for this runId, then invoke the already pinned inspection-execution launcher exactly once with this spec.",
+  "reviewerActualOperations": {
+    "frontendBuilds": 0,
+    "backendBuilds": 0,
+    "tests": 0,
+    "browser": 0,
+    "database": 0,
+    "apiRequests": 0,
+    "nativeMutations": 0,
+    "privateReads": 0,
+    "sourceWrites": 0,
+    "publicReviewFilesWritten": 1
+  },
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "stoppedWriting": true
+}

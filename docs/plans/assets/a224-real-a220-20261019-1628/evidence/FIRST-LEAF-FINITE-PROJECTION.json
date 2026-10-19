@@ -1,0 +1,38 @@
+{
+  "task": "A220",
+  "runId": "9cabeaec46801722db998c787c2592d7",
+  "kind": "READONLY_PUBLIC_ORIGINAL_LEAF_PROJECTION",
+  "originalResultPin": {
+    "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/project/verification/a220/roles/9cabeaec46801722/result.json",
+    "sha256": "f67b663576355afd1d803515460ccff1d8957160d4c2043295bedfdfb8d0d083",
+    "bytes": 12201
+  },
+  "ok": false,
+  "phase": "domain-sales",
+  "assertionCount": 4,
+  "sourceLiteralAssertions": [],
+  "matrixCount": 0,
+  "failureCodeCount": 0,
+  "screenshotPins": [
+    {
+      "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/project/verification/a220/roles/9cabeaec46801722/matrix-salesOrder-RA.png",
+      "sha256": "c332bc1d8abcce0f451961e3404e015429fdb893893a7bc638ad8ad2bf122b6e",
+      "bytes": 178586
+    },
+    {
+      "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/project/verification/a220/roles/9cabeaec46801722/failure-page-0.png",
+      "sha256": "d9e96514b74df4c04a3ba5c8b9b2d2fa1dc0a44771a9b6cb8f2345693d82a28c",
+      "bytes": 98648
+    }
+  ],
+  "cleanupCount": 1,
+  "cleanupAllOk": true,
+  "clientsClosed": true,
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "ownedRolesRemoved": true,
+  "elapsedSeconds": 202.57,
+  "privateContentRead": false,
+  "actualInvocations": 0,
+  "rawRowsExported": false
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "kind": "A220_TARGETED_FINITE",
+  "task": "A220",
+  "runId": "44211af2a318fe522f8aaa3ad6d66acb",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "started": true,
+  "admitted": true,
+  "bodyEntered": true,
+  "closed": false,
+  "unknown": true,
+  "actors": {
+    "created": 1,
+    "remaining": 1
+  },
+  "authentication": {
+    "normalUiLogins": 0,
+    "loginSubmissions": 0,
+    "voidSubmissions": 0,
+    "humanLogins": 0,
+    "apiPasswordSubmissions": 0,
+    "operatorFailed": false
+  },
+  "matrix": {
+    "count": 0,
+    "passed": 0,
+    "exact28": false,
+    "rows": []
+  },
+  "nativeCleanup": {
+    "closed": null,
+    "containerCount": null,
+    "volumeCount": null,
+    "networkRemoved": false
+  },
+  "leafCleanup": {
+    "clientsClosed": true,
+    "unknownWrite": true,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": true,
+    "fixtureCount": 1,
+    "fixturesOk": false,
+    "privateInputsRemoved": false,
+    "privateInputsRetained": true
+  },
+  "error": "DOCUMENT_TARGET_FAILED",
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

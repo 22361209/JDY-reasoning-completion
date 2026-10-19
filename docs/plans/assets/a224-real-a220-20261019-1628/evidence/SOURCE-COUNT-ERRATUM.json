@@ -1,0 +1,19 @@
+{
+  "task": "A220",
+  "at": "2026-10-19T09:10:44.574999+00:00",
+  "kind": "SOURCE_SUBSET_COUNT_CLARIFICATION",
+  "priorObservationTool": "bc8d53",
+  "priorVerifiedSubsetFiles": 189,
+  "priorContains": "all184src + package.json/package-lock.json/index.html/tsconfig.json/vite.config.ts",
+  "nonexistentListedPath": "tsconfig.app.json",
+  "completeRequiredFiles": 190,
+  "addedConfig": "tsconfig.node.json",
+  "addedConfigBothSourceSha256": "66362d3973b411c9da6f18808a7149f5e1cf0c3e099815a107a61a71db792adc",
+  "addedConfigBytes": 187,
+  "addedConfigProofTool": "3b803e",
+  "addedConfigExactMatch": true,
+  "requirement": "complete184src+actual6config full paths+SHA equality before build; no index.html omission",
+  "priorObservationsRewritten": false,
+  "businessSourceChanges": 0,
+  "actualRuns": 0
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "AUTHORIZED_FRESH_OUTPUT_CONTRACT_REVISION_SYNTAX_ONLY",
+  "status": "PASS",
+  "nodeParseOnly": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/build.mjs",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/build-document-proposals.mjs",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/document-proposal.mjs",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-inspection/scripts/prepare-document-inputs.mjs",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "pythonASTParseOnly": 1,
+  "compilerInvocations": 0,
+  "builds": 0,
+  "testCasesRepeated": 0,
+  "automaticRetries": 0
+}

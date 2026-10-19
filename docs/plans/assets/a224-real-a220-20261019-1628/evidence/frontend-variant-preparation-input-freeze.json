@@ -1,0 +1,31 @@
+{
+  "sourcePairs": 190,
+  "matchedSourceHashes": 190,
+  "sourceBreakdown": {
+    "src": 184,
+    "configs": [
+      "package.json",
+      "package-lock.json",
+      "index.html",
+      "tsconfig.json",
+      "tsconfig.node.json",
+      "vite.config.ts"
+    ]
+  },
+  "old189ObservationAndGenerationFirstFailureRetained": true,
+  "rootCountClarification": "tsconfig.app.json did not exist in old check;tsconfig.node.json added to actual six config inputs",
+  "inputManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/INPUTS.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/INPUTS.json",
+    "sha256": "19dd4168bdfd1b946fb8576d5aa67045d780363eb5e828774ca4608dae0a0035",
+    "bytes": 181792
+  },
+  "dependencyManifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-DEPENDENCIES.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-DEPENDENCIES.json",
+    "sha256": "4d94bf345190f96d47027da358aea36cb1c2b3c95a811588929c06b9525d3cb9",
+    "bytes": 746723
+  },
+  "externalBuildRootCreated": false,
+  "actualBuilds": 0
+}

@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "kind": "INDEPENDENT_FAILURE_STAGE_CHECKPOINT_REVIEW",
+  "task": "A224_REAL_A220",
+  "ordinal": 172,
+  "reviewedAt": "2026-10-19T09:58:34.585980+00:00",
+  "reviewer": "a119_startup_review",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "acceptanceMeaning": "Accept only the exact failed-stage record and reviewed local checkpoint save scope. No original28 business acceptance, retained-state reuse/cleanup permission or whole-item retry.",
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/CHECKPOINT-FILES.json",
+    "sha256": "b662fc280eba1df97bbd498e0418449ddc29ce2af1d78b69783309078f5bce66",
+    "bytes": 132853
+  },
+  "reviewedCheckpointFiles": 333,
+  "reviewedStagingAfterReviewCopy": 334,
+  "all333CurrentHashesAndSizesExact": true,
+  "allPathsUniqueAndRegular": true,
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/CHECKPOINT-FILES.json",
+      "sha256": "b662fc280eba1df97bbd498e0418449ddc29ce2af1d78b69783309078f5bce66",
+      "bytes": 132853
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/A220-ROOT-FAILURE.json",
+      "sha256": "390a775aa43e019d1353595773bafa6c7bbf81bdf3cce1705bcb863e41eb337c",
+      "bytes": 3505
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/CURRENT-14-STATUS.json",
+      "sha256": "9df18ef66835c966c40e516b76eb75f7cb6f139049fb9a0d728d8fa958017741",
+      "bytes": 41628
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a220-20261019/RESULT.md",
+      "sha256": "99dd1e321a3aa2650465caa58df021fe229378cd4c0a2df8548bcdb8ef49123c",
+      "bytes": 1813
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ACTUAL-FIRST-REVIEW.json",
+      "sha256": "1edd323973e01205d9e3a1f0b1aac84b02932df2db2f0ac39c1cd0dd89455981",
+      "bytes": 9726
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/ACTUAL-R2-REVIEW.json",
+      "sha256": "4f4fdd1a9ff6624e7d70d5d1faa6f27b255883bd8b854615f675d73115b579af",
+      "bytes": 14770
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/A220-OUTER-RESULT.json",
+      "sha256": "b44a776f1bbf32a79f70482b6fb317cf4ea367efdbd9c8ff6c1370e351f8649d",
+      "bytes": 3508
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/inspection-attempt-r2/evidence/A220-OUTER-RESULT.json",
+      "sha256": "64d096fa21e00e37b22940891f83ed0e227da93b775568f1765586e77f555bca",
+      "bytes": 3575
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/R2-LEAF-FINITE-PROJECTION.json",
+      "sha256": "93f523e47ea7cacdec07ec4e6929cda6c28244ed4be5c7ba0ac28bc75f81e140",
+      "bytes": 821
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/R2-POSTFLIGHT.json",
+      "sha256": "fbe123da1c7a73359aaf67604a554e7f9c82f6716b04fd2903ac63ed272787fc",
+      "bytes": 7378
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/R2-REVISION-INPUTS-PRESERVATION.json",
+      "sha256": "35f926048493463da1521a826b843842c0f0984381c92501704394bd7dbffe54",
+      "bytes": 1839
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FRONTEND-ACTUAL-BUILD-ATTESTATION.json",
+      "sha256": "bd9039f6b4aeb447ad10bd664f0216b168cd93779bc14491cc1d7e56ba8988d1",
+      "bytes": 562
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/FRONTEND-RESOURCE-CLOSURE.json",
+      "sha256": "ea6fcadbbc9db50b404d9141b963b654438033a9b54cfb839b38d88c161cb48c",
+      "bytes": 1733
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-MANIFEST.json",
+      "sha256": "d2a1d26d9f628cfc96c96a7a66ecf60a63bb497bf606c34a80fb2a6b482cee6f",
+      "bytes": 954239
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "4faeedccd0cf463bf06f770da4112c174296dfff4e8d7033fe08a80df4aaf1d1",
+      "bytes": 148549
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "d51486d2e28b9992eba76ea9177510ae9c263c0feb3b2c785cf41f12bbcd3d09",
+      "bytes": 5500
+    },
+    {
+      "path": "/private/tmp/a224-a220-checkpoint.py",
+      "sha256": "3c50cc27d6be9c08d54812a87b47a9b5fa8ad2310b844557c49e6ca5934db576",
+      "bytes": 8022
+    },
+    {
+      "path": "/private/tmp/a224-a220-save-checkpoint.py",
+      "sha256": "b2032ec5db63d72899836cd66a691a30bc1d3590b1c9f1bc59e8f0a26aa6a214",
+      "bytes": 4624
+    }
+  ],
+  "facts": {
+    "actualA220WholeItemAttempts": 2,
+    "firstRunId": "9cabeaec46801722db998c787c2592d7",
+    "secondRunId": "44211af2a318fe522f8aaa3ad6d66acb",
+    "wholeMatrixGroupsAccepted": 0,
+    "normalUiLoginsAcrossAttempts": 3,
+    "sensitiveVoidSubmissionsAcrossAttempts": 0,
+    "frontendBuilds": 1,
+    "backendBuilds": 0,
+    "fullRuns": 0,
+    "a224BusinessItemInvocations": 27,
+    "acceptedOrdinals": [
+      106,
+      111,
+      119,
+      122,
+      124,
+      129,
+      134
+    ],
+    "pendingOrdinals": [
+      93,
+      105,
+      107,
+      112,
+      121,
+      136,
+      172
+    ],
+    "ledgerOnlyItemChangedSinceR2FrozenCopy": 172,
+    "ledgerRunsBefore": 26,
+    "ledgerRunsAfter": 27,
+    "O_D_ArchiveRootFailureLedgerResultCopiesExact": true
+  },
+  "failureAndCleanupReview": {
+    "firstAttempt": "Exit1 at domain-sales,0/28 matrix and3 real normal logins. Original fixture/business/native cleanup accepted; four private inputs remain. No first whole-item PASS.",
+    "secondAttempt": "Exit1 in23.408258s,0 login submissions,0 assertions/0 matrix and1 actor remaining. Node child/process group/output FDs and browser clients closed, but unknownWrite=true, fixture cleanupfalse, native cleanup unconfirmed and private inputs retained.",
+    "secondRetained": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1,
+      "listeningPorts": [
+        18420,
+        54420,
+        63420
+      ],
+      "closedPorts": [
+        15420
+      ]
+    },
+    "baseline": "Pinned public postflight21/23/12 equals original18/21/11 plus exact this-run3/2/1; all baseline entries and original6343-source/HEAD/status preservation supported by that record. No reviewer live verification.",
+    "nativeNullCountsNotSuccess": true,
+    "noZeroWriteInference": true,
+    "compilerInterfaceVsBrowserBoot": "Isolated compiler/source proof resolves the old compiled DOM-parent/setupState interface dependency. Actual R2 browser boot cause remains unproven; only a future smallest anonymous diagnostic is proposed, no28 rerun."
+  },
+  "frontendArtifactReview": {
+    "manifestPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-MANIFEST.json",
+      "sha256": "d2a1d26d9f628cfc96c96a7a66ecf60a63bb497bf606c34a80fb2a6b482cee6f",
+      "bytes": 954239
+    },
+    "newBuildCount": 1,
+    "sourceAndConfigFiles": 190,
+    "sourceParity": true,
+    "onlyDelta": "vue() -> vue({features:{prodDevtools:true}}) only",
+    "archivedFiles": 206,
+    "sourceAndCopyHashesRecomputed": 206,
+    "archiveSetExactlyManifest": true,
+    "pdfResourcesFromPinnedClosure": 201,
+    "oldP03PackageKept": true,
+    "compilerProofIsNotBusinessAcceptance": true,
+    "limit": "Recomputed206 outputs/source copies and exact set. Pinned independent reference-closure record supports2312 build inputs and Vite/PDF analysis; reviewer did not rebuild."
+  },
+  "historicalEvidenceReview": {
+    "preservedInputs": [
+      {
+        "originalFrozenPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+          "sha256": "b749a8954ce702ec9af8c8b6e2f1c79317dcdc8fe2c1734548782f453700b4ad",
+          "bytes": 146818
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/09-交接清单.md",
+          "sha256": "b749a8954ce702ec9af8c8b6e2f1c79317dcdc8fe2c1734548782f453700b4ad",
+          "bytes": 146818
+        }
+      },
+      {
+        "originalFrozenPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+          "sha256": "3e6037beb1a4cd202d231d69ac894d95f008ee4a209815d71939f0a3a7928309",
+          "bytes": 3769
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/12-当前批次验收清单.md",
+          "sha256": "3e6037beb1a4cd202d231d69ac894d95f008ee4a209815d71939f0a3a7928309",
+          "bytes": 3769
+        }
+      },
+      {
+        "originalFrozenPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/CURRENT-14-STATUS.json",
+          "sha256": "7a2880f2ad6d29d7555e517a74be6ad04469893e6e9561412e16ea6d4e7e3598",
+          "bytes": 39789
+        },
+        "preservedPin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/CURRENT-14-STATUS.json",
+          "sha256": "7a2880f2ad6d29d7555e517a74be6ad04469893e6e9561412e16ea6d4e7e3598",
+          "bytes": 39789
+        }
+      }
+    ],
+    "allThreeMatchOriginalFrozenR2PinsAndArchive": true,
+    "originalDocsBytesRemainPrefixOfCurrentDocs": true,
+    "previousActualReviewsAreAcceptedRecordOnly": true,
+    "historicalFailureAndUnknownStatusesKept": true
+  },
+  "archiveBoundary": {
+    "allowed": "333 exact A220 source/task/proposal/public-evidence/doc paths and206 frontend outputs; only copied review added before save.",
+    "excluded": [
+      "R2 private streams,credentials,configs,logs,journals",
+      "future next-a126/next-a105-number-scope/next-a136/next-a142 preparation sources and receipts",
+      "new boot-diagnostic/private-input-cleanup preparation",
+      "bundle/patch/delivery generated after save"
+    ],
+    "noExcludedFutureScopeLeaks": true,
+    "legacyDependencies": "Two unchanged A142-named candidate dependencies already inside the reviewed next-a220-inspection closure are included. They are not future next-a142 preparation.",
+    "noProductSourcePathsChanged": true,
+    "futurePreparationOutsideSave": true
+  },
+  "saveSourceReview": {
+    "sourcePin": {
+      "path": "/private/tmp/a224-a220-save-checkpoint.py",
+      "sha256": "b2032ec5db63d72899836cd66a691a30bc1d3590b1c9f1bc59e8f0a26aa6a214",
+      "bytes": 4624
+    },
+    "reviewManifestBindingFixed": true,
+    "admission": "accepted=true/openP=0, exact review.checkpointFilesPin equals current manifest pin, wholeOrdinalAccepted=false.",
+    "exactStage": "Rehash manifest rows; add333 exact paths plus copied review; verify staged-name set equality; no broad add. Only explicit control/FenceControl.class paths may force-add.",
+    "formatFailure": "Any other ignored file or whitespace failure stops before commit and records the first diff-check failure; immutable evidence must not be trimmed.",
+    "commitAndRecovery": "One local commit from exact672af846 base, one binary patch/bundle, one new bare proof clone and committed-tree equality, tracked diff/index clean. No push/merge/deploy or runtime/resource operations.",
+    "scriptNotExecuted": true,
+    "reviewerGitOperations": 0
+  },
+  "reviewerValidationNote": "One read-only verification assertion initially treated every a142-* filename as future scope; it rejected two preexisting A220 dependency filenames. The scope classifier was corrected without changing333 files or business evidence. No tests/runtime were run.",
+  "reviewOperations": {
+    "publicSourceAndFiniteEvidenceOnly": true,
+    "publicHashesRecomputed": true,
+    "privateContentReads": 0,
+    "nativeCommands": 0,
+    "database": 0,
+    "browser": 0,
+    "testsOrBusinessReruns": 0,
+    "builds": 0,
+    "git": 0,
+    "writes": [
+      "evidence/CHECKPOINT-REVIEW.json"
+    ]
+  },
+  "stoppedWriting": true
+}

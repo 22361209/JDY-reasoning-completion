@@ -1,0 +1,72 @@
+{
+  "task": "A220",
+  "runId": "9cabeaec46801722db998c787c2592d7",
+  "kind": "RETAINED_PRIVATE_INPUT_METADATA_ONLY",
+  "planPin": {
+    "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/document-plan.json",
+    "sha256": "7b54b7e92b4815ae9e3b6823a535a92ab92a750b11c7dbc671bc56e64f8b678a",
+    "bytes": 1270585
+  },
+  "metadata": [
+    {
+      "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/private/actor-hashes.json",
+      "realpath": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/private/actor-hashes.json",
+      "mode": 384,
+      "uid": 501,
+      "identity": {
+        "dev": 16777230,
+        "ino": 154707388,
+        "size": 1073,
+        "mtimeMs": 1792399506288.1973,
+        "ctimeMs": 1792399506288.1973
+      }
+    },
+    {
+      "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/private/login-credentials.txt",
+      "realpath": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/private/login-credentials.txt",
+      "mode": 384,
+      "uid": 501,
+      "identity": {
+        "dev": 16777230,
+        "ino": 154707389,
+        "size": 1171,
+        "mtimeMs": 1792399506292.6367,
+        "ctimeMs": 1792399506292.6367
+      }
+    },
+    {
+      "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/private/native-input.json",
+      "realpath": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/private/native-input.json",
+      "mode": 384,
+      "uid": 501,
+      "identity": {
+        "dev": 16777230,
+        "ino": 154707390,
+        "size": 288,
+        "mtimeMs": 1792399506296.5576,
+        "ctimeMs": 1792399506296.5576
+      }
+    },
+    {
+      "path": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/main/backend.properties",
+      "realpath": "/private/tmp/a220-9cabeaec46801722db998c787c2592d7/main/backend.properties",
+      "mode": 384,
+      "uid": 501,
+      "identity": {
+        "dev": 16777230,
+        "ino": 154707391,
+        "size": 2108,
+        "mtimeMs": 1792399506305.384,
+        "ctimeMs": 1792399506305.384
+      }
+    }
+  ],
+  "files": 4,
+  "allOriginalIdentityMatch": true,
+  "privateContentsRead": false,
+  "privateValuesOrHashesExported": false,
+  "deletions": 0,
+  "nativeMutations": 0,
+  "actualRuns": 0,
+  "wholeOrdinalAccepted": false
+}

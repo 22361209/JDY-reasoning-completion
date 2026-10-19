@@ -1,0 +1,22 @@
+{
+  "task": "A220",
+  "operation": "R2_READONLY_POSTFLIGHT",
+  "firstAttempt": {
+    "chunkId": "712ffd",
+    "exitCode": 1,
+    "failureCode": "KeyError_REALPATH_FIELD_ABSENT_IN_FREEZE",
+    "outputFilesWritten": 0,
+    "nativeMutations": 0
+  },
+  "minimalCorrection": "Validate canonical absolute path directly; historical freeze rows contain path,sha256,bytes and have no realpath key.",
+  "correctedAttempt": {
+    "chunkId": "08aa49",
+    "exitCode": 0,
+    "frozenFilesVerified": 3475,
+    "originalFilesVerified": 6343,
+    "databaseContentRead": false,
+    "nativeMutations": 0
+  },
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false
+}

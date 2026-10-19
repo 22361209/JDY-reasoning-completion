@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "test_actual_count_is_bound_to_complete_manifest_not_historical375 (__main__.OutputManifest.test_actual_count_is_bound_to_complete_manifest_not_historical375) ... ok\ntest_missing_declared_chunk_reference_refuses (__main__.OutputManifest.test_missing_declared_chunk_reference_refuses) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+  "seconds": 0.036177,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "sha256": "bff25105fc34e7f01dfe7ca67958b71cfb669ce370df5592bb053338ed44ce49",
+      "bytes": 11025
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_output_manifest.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_output_manifest.py",
+      "sha256": "8fa34acf118f747e402024b314ece63de5f0c15b5da787525e7683c59ea99612",
+      "bytes": 1291
+    }
+  ],
+  "automaticRetries": 0,
+  "builds": 0,
+  "compilerInvocations": 0,
+  "oldSuitesRun": 0,
+  "oldConfigGuardCasesRepeated": false
+}

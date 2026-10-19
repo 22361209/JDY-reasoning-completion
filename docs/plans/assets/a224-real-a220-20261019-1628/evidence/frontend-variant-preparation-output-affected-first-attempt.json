@@ -1,0 +1,28 @@
+{
+  "attempt": 1,
+  "args": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_output_manifest.py"
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/prepare.py",
+      "sha256": "bff25105fc34e7f01dfe7ca67958b71cfb669ce370df5592bb053338ed44ce49",
+      "bytes": 11025
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_output_manifest.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-frontend/test_output_manifest.py",
+      "sha256": "8fa34acf118f747e402024b314ece63de5f0c15b5da787525e7683c59ea99612",
+      "bytes": 1291
+    }
+  ],
+  "scope": "new actual output count/missing declared reference2cases only",
+  "oldConfigGuardOrCompilerCasesRepeated": false,
+  "actualBuilds": 0,
+  "automaticRetry": false
+}

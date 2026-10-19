@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "kind": "FIRST_SUCCESSFUL_COMPILER_INTERFACE_COMPARISON",
+  "chunkId": "dc0506",
+  "sessionId": null,
+  "exitCode": 0,
+  "wallTimeSeconds": 0.139508167,
+  "proof": {
+    "kind": "REAL_COMPILER_MEMORY_ONLY_PRODUCTION_INLINE_COMPARISON",
+    "compilerVersion": "3.5.38",
+    "compiler": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+      "sha256": "58af300c0b29c8a68df845887e62f6eec0332f410016dfbd04b2c3b798280ea8",
+      "bytes": 869696
+    },
+    "plugin": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/node_modules/@vitejs/plugin-vue/dist/index.mjs",
+      "sha256": "c611e1cad08187d9b4c9c4b4c4d6a535ce4ba0678b0eb018820b8ddafe691b20",
+      "bytes": 60523
+    },
+    "rows": [
+      {
+        "relative": "modules/sales/sales-order/SalesOrderForm.vue",
+        "required": "document",
+        "inputSha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298",
+        "inputBytes": 21465,
+        "options": [
+          {
+            "isProd": true,
+            "inlineTemplate": true,
+            "success": true,
+            "requiredBindingRetained": false,
+            "returnedObjectPresent": false,
+            "scriptSetupMarker": false,
+            "bindingType": "setup-maybe-ref",
+            "outputSha256": "5f8cae9c4d9a7edd816417928d5c6453540a9c4be21c28e9d4ecc33a2c9a0269",
+            "outputBytes": 26954
+          },
+          {
+            "isProd": true,
+            "inlineTemplate": false,
+            "success": true,
+            "requiredBindingRetained": true,
+            "returnedObjectPresent": true,
+            "scriptSetupMarker": true,
+            "bindingType": "setup-maybe-ref",
+            "outputSha256": "207ac0f57aa1897f4517683a31f0c338a915bca4b201494840a844dea8682019",
+            "outputBytes": 14680
+          }
+        ]
+      },
+      {
+        "relative": "modules/purchase/purchase-order/PurchaseOrderForm.vue",
+        "required": "document",
+        "inputSha256": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3",
+        "inputBytes": 23125,
+        "options": [
+          {
+            "isProd": true,
+            "inlineTemplate": true,
+            "success": true,
+            "requiredBindingRetained": false,
+            "returnedObjectPresent": false,
+            "scriptSetupMarker": false,
+            "bindingType": "setup-maybe-ref",
+            "outputSha256": "ecc5c48cbe6a8b34013f598fbf6ac4a8b49f34fd8b36f20a6f83c3062ca702e3",
+            "outputBytes": 29324
+          },
+          {
+            "isProd": true,
+            "inlineTemplate": false,
+            "success": true,
+            "requiredBindingRetained": true,
+            "returnedObjectPresent": true,
+            "scriptSetupMarker": true,
+            "bindingType": "setup-maybe-ref",
+            "outputSha256": "c67f2c832dadfeb36e8bf1cc1886d1ef81ab9783f0b5807843aad7591c114e25",
+            "outputBytes": 14317
+          }
+        ]
+      },
+      {
+        "relative": "modules/inventory/other-stock-in/OtherStockInForm.vue",
+        "required": "document",
+        "inputSha256": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4",
+        "inputBytes": 8846,
+        "options": [
+          {
+            "isProd": true,
+            "inlineTemplate": true,
+            "success": true,
+            "requiredBindingRetained": false,
+            "returnedObjectPresent": false,
+            "scriptSetupMarker": false,
+            "bindingType": "setup-maybe-ref",
+            "outputSha256": "a91aeca07d9a34d96f29fb70346f62cd5f41f1e8acaed79e21c8206d0eeb73a1",
+            "outputBytes": 12111
+          },
+          {
+            "isProd": true,
+            "inlineTemplate": false,
+            "success": true,
+            "requiredBindingRetained": true,
+            "returnedObjectPresent": true,
+            "scriptSetupMarker": true,
+            "bindingType": "setup-maybe-ref",
+            "outputSha256": "66cb2cf894e1cb0b297572326e648fb2e3829b5c6dc66127e6f0e144bf82fd42",
+            "outputBytes": 4424
+          }
+        ]
+      },
+      {
+        "relative": "modules/production/material-issue/MaterialIssueForm.vue",
+        "required": "document",
+        "inputSha256": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca",
+        "inputBytes": 22326,
+        "options": [
+          {
+            "isProd": true,
+            "inlineTemplate": true,
+            "success": true,
+            "requiredBindingRetained": false,
+            "returnedObjectPresent": false,
+            "scriptSetupMarker": false,
+            "bindingType": "setup-maybe-ref",
+            "outputSha256": "f06b0ee88daa4e4c5c19149827b972336c4b301dd9de2af7c3301b6e282560c9",
+            "outputBytes": 26734
+          },
+          {
+            "isProd": true,
+            "inlineTemplate": false,
+            "success": true,
+            "requiredBindingRetained": true,
+            "returnedObjectPresent": true,
+            "scriptSetupMarker": true,
+            "bindingType": "setup-maybe-ref",
+            "outputSha256": "e444ead0aedd86f702e2297264f4d637239d7ab45634b5984e4dfbf0dbda8ccf",
+            "outputBytes": 16120
+          }
+        ]
+      },
+      {
+        "relative": "app/App.vue",
+        "required": "openDocumentFromModule",
+        "inputSha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+        "inputBytes": 177086,
+        "options": [
+          {
+            "isProd": true,
+            "inlineTemplate": true,
+            "success": true,
+            "requiredBindingRetained": false,
+            "returnedObjectPresent": false,
+            "scriptSetupMarker": false,
+            "bindingType": "setup-const",
+            "outputSha256": "778c0e33de6d3d3755c5753fc17465d6e89768ff29336396feb577a42bb022d2",
+            "outputBytes": 261945
+          },
+          {
+            "isProd": true,
+            "inlineTemplate": false,
+            "success": true,
+            "requiredBindingRetained": true,
+            "returnedObjectPresent": true,
+            "scriptSetupMarker": true,
+            "bindingType": "setup-const",
+            "outputSha256": "396ab9a1ff7b63b5021a254431ffe9caa2a159061a0f164b3b2513bb9fadef38",
+            "outputBytes": 138038
+          }
+        ]
+      }
+    ],
+    "allTenCompilationsSucceeded": true,
+    "allFiveNonInlineBindingsRetained": true,
+    "allFiveInlineReturnedObjectsAbsent": true,
+    "NODE_ENV": "production",
+    "NODE_OPTIONS_Present": false,
+    "NODE_PATH_Present": false,
+    "builds": 0,
+    "servers": 0,
+    "browserStarts": 0,
+    "appRuntimeImports": 0,
+    "databaseConnections": 0,
+    "fileWrites": 0
+  },
+  "interpretation": "Real primary compiler parses the unchanged four form SFCs and App in memory. This proves compiler output bindings, not a successful Vite build, mounted browser or original A220 business acceptance."
+}

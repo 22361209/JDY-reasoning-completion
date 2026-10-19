@@ -1,0 +1,18 @@
+{
+  "status": "ALL_FIXED_PUBLIC_DEPENDENCY_PINS_AND_ALIAS_SCHEMA_MATCH",
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-DEPENDENCIES.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/frontend-variant-DEPENDENCIES.json",
+    "sha256": "4d94bf345190f96d47027da358aea36cb1c2b3c95a811588929c06b9525d3cb9",
+    "bytes": 746723
+  },
+  "files": 1728,
+  "aliases": 8,
+  "directories": 226,
+  "metadataEntries": 1962,
+  "sourceRoot": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/node_modules",
+  "dependencyRuntimeImports": 0,
+  "externalBuildRootCreated": false,
+  "actualBuilds": 0,
+  "privateReads": 0
+}

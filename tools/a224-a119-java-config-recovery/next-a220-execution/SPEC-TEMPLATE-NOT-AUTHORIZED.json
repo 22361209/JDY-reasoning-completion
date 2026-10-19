@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "status": "NOT_AUTHORIZED",
+  "task": "A220",
+  "runId": null,
+  "proposalPin": null,
+  "approvalPin": null,
+  "readyPath": null,
+  "outputRoot": null,
+  "sourceFreezePin": null,
+  "preflightReviewPath": null,
+  "maximumSeconds": 1900
+}
