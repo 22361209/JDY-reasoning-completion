@@ -1,0 +1,8 @@
+{
+  "firstSavePrecheckExit": 1,
+  "cause": "DOCUMENT_REVIEW_STATUS_SCHEMA_NOT_ACCEPTED_BOOLEAN",
+  "priorGitStageExecuted": false,
+  "priorCommitExecuted": false,
+  "businessRerun": false,
+  "resolution": "Save precondition now binds status ACCEPTED and zero document P1/P2; immutable review unchanged"
+}

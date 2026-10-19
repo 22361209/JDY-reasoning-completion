@@ -1,0 +1,31 @@
+{
+  "reason": "Adopt prior exact inherited whitespace mapping; frozen copied source bytes verified unchanged",
+  "adoptedProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/GIT-DIFF-WHITESPACE-EXCEPTIONS.json",
+    "sha256": "4ef4f7beb0ec5acac7ebd0bbf69ecbdd2521f89aca85329a6142ba27bde5050d",
+    "bytes": 957
+  },
+  "originalSourceSha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+  "exactExceptions": [
+    {
+      "path": "tools/a224-real-a105-r2/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "lines": [
+        457,
+        482
+      ],
+      "originalLineMapping": [
+        {
+          "currentLine": 457,
+          "originalLine": 456
+        },
+        {
+          "currentLine": 482,
+          "originalLine": 481
+        }
+      ],
+      "inheritedOriginalBytesVerified": true
+    }
+  ],
+  "unlistedWhitespaceExceptionsAllowed": false
+}

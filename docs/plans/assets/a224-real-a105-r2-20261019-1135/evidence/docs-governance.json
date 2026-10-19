@@ -1,0 +1,8 @@
+{
+  "exitCode": 0,
+  "command": [
+    "node",
+    "scripts/docs-governance-check.mjs"
+  ],
+  "wholeBusinessAcceptance": false
+}

@@ -1,0 +1,55 @@
+{
+  "task": "A105_REAL_R2",
+  "newDistinctContracts": 16,
+  "newGroups": {
+    "binding": 1,
+    "nativeIntegration": 5,
+    "retainedMetadata": 10
+  },
+  "firstGatesPassed": true,
+  "reruns": 0,
+  "oldSuitesRerun": 0,
+  "priorA105ContractsAdopted": 70,
+  "priorCandidateContractGroupsAdopted": 6,
+  "priorCandidateInternalScenariosNotAdditionalTests": 28,
+  "adoptionProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/SOURCE-BINDING-EQUIVALENCE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/SOURCE-BINDING-EQUIVALENCE.json",
+    "sha256": "a75d8615a011d419dcb4c1110e031c0db4b3088d324c7e4b1b724f8b00e982e2",
+    "bytes": 21881
+  },
+  "newEvidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/binding-first.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/binding-first.json",
+      "sha256": "b1b15445b2c5dee95e58ff0cc84c6b08f1602332d63ea6fc7a1d689d18a38dd4",
+      "bytes": 2349
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first.json",
+      "sha256": "4e5a5484f3af8aea22fbbe0b442f846f57e470d9fc332a74e7ae0e08c512666b",
+      "bytes": 15976
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-implementation-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-implementation-receipt.json",
+      "sha256": "6dccd9774d43384f7965a06f2a9b99a91cd51d99fd6561c799a7aa144500ad75",
+      "bytes": 7518
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/INTEGRATION-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/INTEGRATION-REVIEW.json",
+      "sha256": "1f0262b5d3a7e9f0198922f43b2e9d07d7358a816308342cd3c4852c5df405fa",
+      "bytes": 20918
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/RETAINED-STATE-SAFETY-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/RETAINED-STATE-SAFETY-REVIEW.json",
+      "sha256": "ea63ba015fa1ed16d3d71f47654025c8ac5ddeef85a094e522122c5a9a3f280a",
+      "bytes": 14254
+    }
+  ],
+  "actualBusinessRuns": 0,
+  "wholeOrdinalAccepted": false
+}

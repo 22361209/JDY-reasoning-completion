@@ -1,0 +1,12 @@
+{
+  "createdAt": "2026-10-19T04:04:15.530271+00:00",
+  "scope": "fixed new-owner container metadata only",
+  "containers": [
+    "f5f7ba4eb89a5918365203fce84ccf7c55d2223b076cc2e7c4baebee3ffd5f83 a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-a105 running",
+    "0080acb85ac58e09b6731a77b195cbc07ad6bc2208b7b595176538425ea7db79 a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-redis running",
+    "fd516438b4c45dac3538918c44c9cfc9e9cfa2991e94b71dcc96bc441fbeea66 a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-pg running"
+  ],
+  "resultPresent": false,
+  "businessAcceptanceClaimed": false,
+  "privateContentsRead": false
+}

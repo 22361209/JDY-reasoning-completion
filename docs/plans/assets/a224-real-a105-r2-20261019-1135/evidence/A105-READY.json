@@ -1,0 +1,7 @@
+{
+  "status": "CODEX_OPERATOR_READY",
+  "operator": "codex",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "authenticationMethod": "normal-ui-password",
+  "userInstructionsSha256": "3db55813017294e2a1bf7d58e25fda3844ac995891915419ca4b03b3d8a750c5"
+}

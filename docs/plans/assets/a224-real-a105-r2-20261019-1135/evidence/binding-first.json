@@ -1,0 +1,45 @@
+{
+  "startedAt": "2026-10-19T03:40:51.713676+00:00",
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--test",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/binding-contract.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.132813457865268,
+  "distinctContracts": 1,
+  "actualBusinessRuns": 0,
+  "oldSuitesRun": 0,
+  "testSource": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/binding-contract.test.mjs",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/binding-contract.test.mjs",
+    "sha256": "bd1752be8bff9d1ea6ae9d669d67ead1472a2ca687bdba9be49cba63a316664a",
+    "bytes": 2792
+  },
+  "productionInputs": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-initializer.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-initializer.mjs",
+      "sha256": "d80c23d411039c90fc21140dc69c2584269fba705daafd2884c1a865a00e43a4",
+      "bytes": 21308
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "bc642477521599e06cd60d03c1676873246684e147aa04f9375c71c384135bc5",
+      "bytes": 15956
+    }
+  ],
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/binding-first.stdout",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/binding-first.stdout",
+    "sha256": "9ac9229e412876486cf92addd533e2fc44c2fe96754f68ccd6dbffe652ea8e79",
+    "bytes": 234
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/binding-first.stderr",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/binding-first.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

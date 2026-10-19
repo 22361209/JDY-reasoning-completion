@@ -1,0 +1,28 @@
+{
+  "createdAt": "2026-10-19T03:39:30.742613+00:00",
+  "task": "A105",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "scope": "One new independent owned A105 full original lifecycle attempt; previous failed attempt unchanged.",
+  "requirements": [
+    "Original dirty worktree 6343 source pins, HEAD and status unchanged; old frozen A105 and candidate source hashes unchanged.",
+    "Retained-state verifier independently approved before its single actual metadata-only run. Exact 16/19/10 inventory and old retained A105 identities preserved; UNKNOWN not upgraded to clean or reusable.",
+    "Root resource decision explicitly selects fresh new owner after metadata proof; new run/ports/directories absent and preflight rechecks fixed old state.",
+    "Old production sources byte-identical after exact run/output/port substitution except approved owner and minimal native closure integration. All original 81 assertion calls, 13 business descriptions,105-table roster and restore rules preserved.",
+    "Approved FIFO owner byte-exact; original API logout/context close, canonical snapshot barriers, one-use evidence cuts and sticky unknown preserved.",
+    "New strict native quiet closure checks cover all fields and real SQL last-dispatch/preclose fsync/cleanup boundaries; targeted new contracts pass with all failures preserved, no wholesale prior-suite reruns.",
+    "One normal UI login, three original VOID password forms, one logout, one screenshot, fixed resource budget; no direct password-login HTTP, copied tokens or model-read credentials.",
+    "Frozen exact sources/manifest/project closure/833 runtime files/375 frontend files/JAR and seven aliases verified before claim/Popen and native initialization. No future source edits after freeze.",
+    "Root launcher one attempt only, private streams never forwarded, closed process/exit receipt required. Scope-valid reviewer bound to exact freeze/plan/approval/ready and all prior evidence pins.",
+    "Unknown, SQL uncertainty, missing quiescence, unrestored data, unproven logout or absent durable proof must block substrate/private deletion while independently closing browser/backend/frontend.",
+    "No full/push/merge/deploy; A153/A225 remain unstarted. Successful runtime envelope alone does not establish whole acceptance; independent actual review of business/assertions/PNG/restore/logout/cleanup and original retained resources required."
+  ],
+  "wholeAcceptanceCriteria": [
+    "Raw A105_PASS with outer closed exit0 and no timeout/cancellation, original business body ok and 13 descriptions corresponding to original assertions.",
+    "Correct and incorrect database credential probes, owned fixture and original CP-001 protection.",
+    "Normal UI login and three exact sensitive forms; original leaf assertions prove correct password business behavior, wrong password401 and downstream409.",
+    "Normal logout200 body complete anonymous, browser/context closed, requests known/quiet/sealed and every completed receipt consumed.",
+    "Original105-table restore one COMMIT, verified exact restored state and closed/drained native fence.",
+    "Durable preclose result and one valid original PNG inspected; exact new resources removed only after original restore/quiet/control guards.",
+    "Independent postflight proves old inventory/identities and original6343 unchanged, new four ports closed, exact private credentials/config removed while journal/claim retained."
+  ]
+}

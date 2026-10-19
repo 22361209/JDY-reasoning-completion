@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/preflight.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 2.9580682499799877,
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/preflight-actual.stdout",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/preflight-actual.stdout",
+    "sha256": "d1c390c62f1935a4a29384d6d4a0fea70d1b53d30707e8988988338a404d6fe4",
+    "bytes": 249
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/preflight-actual.stderr",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/preflight-actual.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "actualBusinessRuns": 0
+}

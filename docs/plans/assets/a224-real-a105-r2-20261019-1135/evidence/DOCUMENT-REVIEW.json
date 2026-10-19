@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REAL_R2",
+  "ordinal": 93,
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "reviewer": "/root/a105_fixture",
+  "reviewedAt": "2026-10-19T04:19:45.379516+00:00",
+  "status": "ACCEPTED",
+  "scope": "INDEPENDENT_DOCUMENT_AND_FAILURE_CHECKPOINT_REVIEW_ONLY",
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "documentFindings": [],
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessReviewStatus": "NOT_ACCEPTED",
+  "carriedBusinessBlockers": {
+    "openP1": 1,
+    "openP2": 0,
+    "newSafetyFindingsP1P2": 0,
+    "disposition": "A105_REQUEST_NUMBER_DELTA remains unresolved; preserve failed attempt and no automatic rerun."
+  },
+  "conclusion": "Final report, RESULT, root failure receipt, current14 index, handoff/current-task documents and selected public archive copies accurately preserve this failed R2 attempt without claiming whole acceptance or repeating the old request-unknown diagnosis.",
+  "verifiedClaims": {
+    "newOfflineDistinct": 16,
+    "newOfflineGroups": {
+      "binding": 1,
+      "nativeIntegration": 5,
+      "retainedMetadata": 10
+    },
+    "newBusinessRuns": 1,
+    "a105CumulativeBusinessRuns": 2,
+    "totalRealAttempts": 22,
+    "wholeAccepted": 6,
+    "wholePending": 8,
+    "normalUiLoginProven": true,
+    "normalLogoutCompleteAndAnonymousProven": true,
+    "sensitiveVoidSubmissions": 0,
+    "bodyFailure": "A105_REQUEST_NUMBER_DELTA",
+    "requestAdapterUnknown": false,
+    "completed": 13,
+    "consumed": 12,
+    "restoreCommitAttempts": 0,
+    "requestAdapterRestorationStateUnknown": false,
+    "recoveryLocalUnknownExplanation": "Static createA105OwnedRecovery.afterRequest catch marks its own local unknown after validateRequestDelta throws; cleanup refuses before fence or COMMIT. This local flag is distinct from adapter.restorationState.unknown=false. Completed/consumed mismatch separately fails native strict quiet gate. No failed conjunct/private row or exact root cause is inferred.",
+    "normalLogoutDoesNotImplyWholePass": true,
+    "precloseNotProduced": true,
+    "screenshotAcceptance": false,
+    "oldInventoryCounts": {
+      "containers": 16,
+      "volumes": 19,
+      "networks": 10
+    },
+    "currentInventoryCounts": {
+      "containers": 18,
+      "volumes": 21,
+      "networks": 11
+    },
+    "oldResourcesAndMetadataUnchangedAsPubliclyVerified": true,
+    "newRetainedOwnedResources": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1
+    },
+    "newPrivateFilesRetained": 4,
+    "originalFilesPreserved": 6343,
+    "frozenProductionFilesPreserved": 27,
+    "priorOldFailureReceiptHashVerified": true,
+    "oldRequestUnknownAnd42ReceiptConclusionUnchanged": true,
+    "reportCount": 337,
+    "docs12State": "idle",
+    "docs12TaskId": null,
+    "nextSeparatePackage": "A119 Java ordinal106 with fresh ordinary bridge and bounded host JVM/JDBC authentication proof",
+    "a153PrerequisitesPreserved": true,
+    "a225NotStarted": true
+  },
+  "phaseBoundaries": {
+    "offlineSummaryActualBusinessRunsZero": "Preserved preparatory snapshot; final root failure and actual review truthfully record one later real business attempt.",
+    "actualReviewSupportFailure": "Single support helper refused its attestation schema; original failure kept, no support PASS or rerun claimed, not counted as business/offline contract. Independent actual review relied on bound public evidence.",
+    "historicalIndex": "Earlier admin-reuse CURRENT14 is an immutable historical snapshot; current documents point to R2 CURRENT14 instead of rewriting it.",
+    "deliveryReceipt": "Elapsed package time/commit/bundle completion remain deferred to root DELIVERY-RECEIPT; no completed commit or bundle is inferred here."
+  },
+  "archiveCopiesMatched": [
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/RESULT.md",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/RESULT.md",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/A105-ROOT-FAILURE.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/A105-ROOT-FAILURE.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/CURRENT-14-STATUS.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/CURRENT-14-STATUS.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/SOURCE-FREEZE.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/SOURCE-FREEZE.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/ACTUAL-REVIEW.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/A105-EXECUTION-RESULT.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/A105-OUTER-EXECUTION.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/INDEPENDENT-POSTFLIGHT.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/docs-governance.json"
+  ],
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/A105-ROOT-FAILURE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/A105-ROOT-FAILURE.json",
+      "sha256": "f0d17ec8643ea779d47fcdebda5a253360d7d94fe112645bab8ea2e13f969adc",
+      "bytes": 6440
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/CURRENT-14-STATUS.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/CURRENT-14-STATUS.json",
+      "sha256": "a9855227b74e9ec44635b1b08a488bb63f2ecfce58eb158fc73264671cb9e9c7",
+      "bytes": 32079
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ACTUAL-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ACTUAL-REVIEW.json",
+      "sha256": "5a30c45f2d075cb7fccb2c0327bca51790c874fbe1852c5e3578c6b9513d780e",
+      "bytes": 34011
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-EXECUTION-RESULT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "fe9abc4d0fce505940b4f86139a21cfcfe8b6357b870f78a594f62334c239519",
+      "bytes": 9439
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-OUTER-EXECUTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-OUTER-EXECUTION.json",
+      "sha256": "df6452b140cd34f73177d5aa3c09cd5076936816fc4b2040265c9ec6bde4df10",
+      "bytes": 1269
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "9c87c23bb9b6d04df66235d64d34c93d750d5b4dd6e3965adf13f43371575cc8",
+      "bytes": 23081
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "424986b07f0097f3e1a1b98a5060e5abb758bb8b760ec3c6a7d26da834fbd413",
+      "bytes": 2824
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "sha256": "132cf95464f28163cd6bf90a5af202bf544981dc33aec7c48259b22430104375",
+      "bytes": 325
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ROOT-POSTFLIGHT-EXIT-ATTESTATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ROOT-POSTFLIGHT-EXIT-ATTESTATION.json",
+      "sha256": "7ef585eea0009a540331ff5e1380cbdaaa0ff53ffd500b30d29c5ef75df0f310",
+      "bytes": 373
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/docs-governance.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/docs-governance.json",
+      "sha256": "02eedcf63ffba9ef14ca4793e7fb953b174410ee3abed621a79de28c24d2b7aa",
+      "bytes": 128
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/A105-ROOT-FAILURE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/A105-ROOT-FAILURE.json",
+      "sha256": "a72339d0670a2d81d3c391310d5ae2b7da1686e0ea57e1dc0334de5c4a8e7dd3",
+      "bytes": 6399
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/ACTUAL-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/ACTUAL-REVIEW.json",
+      "sha256": "dcacea606a05593e631b78032777197b955b84ccf4365af9346a74501a32e6e5",
+      "bytes": 16243
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-EXECUTION-RESULT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "28494a7250e053b2de3c911a68cfd33e8e599ec1920313aa46bed17d5782fbcd",
+      "bytes": 12094
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/RESULT.md",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/RESULT.md",
+      "sha256": "433a32437db55836094a9c351bf6bd95cc72423495929b5cd05da8760aec3c55",
+      "bytes": 2871
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/RESULT.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/RESULT.md",
+      "sha256": "433a32437db55836094a9c351bf6bd95cc72423495929b5cd05da8760aec3c55",
+      "bytes": 2871
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/RESULT.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/RESULT.md",
+      "sha256": "433a32437db55836094a9c351bf6bd95cc72423495929b5cd05da8760aec3c55",
+      "bytes": 2871
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/A105-ROOT-FAILURE.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/A105-ROOT-FAILURE.json",
+      "sha256": "f0d17ec8643ea779d47fcdebda5a253360d7d94fe112645bab8ea2e13f969adc",
+      "bytes": 6440
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/A105-ROOT-FAILURE.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/A105-ROOT-FAILURE.json",
+      "sha256": "f0d17ec8643ea779d47fcdebda5a253360d7d94fe112645bab8ea2e13f969adc",
+      "bytes": 6440
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/CURRENT-14-STATUS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/CURRENT-14-STATUS.json",
+      "sha256": "a9855227b74e9ec44635b1b08a488bb63f2ecfce58eb158fc73264671cb9e9c7",
+      "bytes": 32079
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/CURRENT-14-STATUS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/CURRENT-14-STATUS.json",
+      "sha256": "a9855227b74e9ec44635b1b08a488bb63f2ecfce58eb158fc73264671cb9e9c7",
+      "bytes": 32079
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/SOURCE-FREEZE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/SOURCE-FREEZE.json",
+      "sha256": "e8553b6e4a9514da31a4327ab2cdbf49b0ecd8e8173523299a10391e555f7998",
+      "bytes": 10840
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/SOURCE-FREEZE.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019/SOURCE-FREEZE.json",
+      "sha256": "e8553b6e4a9514da31a4327ab2cdbf49b0ecd8e8173523299a10391e555f7998",
+      "bytes": 10840
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/SOURCE-FREEZE.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/SOURCE-FREEZE.json",
+      "sha256": "e8553b6e4a9514da31a4327ab2cdbf49b0ecd8e8173523299a10391e555f7998",
+      "bytes": 10840
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/ACTUAL-REVIEW.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/ACTUAL-REVIEW.json",
+      "sha256": "5a30c45f2d075cb7fccb2c0327bca51790c874fbe1852c5e3578c6b9513d780e",
+      "bytes": 34011
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/A105-EXECUTION-RESULT.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "fe9abc4d0fce505940b4f86139a21cfcfe8b6357b870f78a594f62334c239519",
+      "bytes": 9439
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/A105-OUTER-EXECUTION.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/A105-OUTER-EXECUTION.json",
+      "sha256": "df6452b140cd34f73177d5aa3c09cd5076936816fc4b2040265c9ec6bde4df10",
+      "bytes": 1269
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "9c87c23bb9b6d04df66235d64d34c93d750d5b4dd6e3965adf13f43371575cc8",
+      "bytes": 23081
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "424986b07f0097f3e1a1b98a5060e5abb758bb8b760ec3c6a7d26da834fbd413",
+      "bytes": 2824
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/docs-governance.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a105-r2-20261019-1135/evidence/docs-governance.json",
+      "sha256": "02eedcf63ffba9ef14ca4793e7fb953b174410ee3abed621a79de28c24d2b7aa",
+      "bytes": 128
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "28715c03366c29b2c1953e3e74c115c2a8e4bea3a7d9d6f10c41682207845006",
+      "bytes": 3134612
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/验收报告-A224-A105第二次真实验收失败检查点-20261019.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/验收报告-A224-A105第二次真实验收失败检查点-20261019.md",
+      "sha256": "c490cb136a31caa9c7337d12e1153282623b443a1a41952a5b41d9e434a7ae4a",
+      "bytes": 3224
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "ae703ab94e8cf0cbf2ec953e1a0404882823728dab4e8e25e69117e0290abb42",
+      "bytes": 142755
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "bb234b3b61207f5fcfcdefb3403d0ce6e9c9952550f56a4df93ccba217fa401f",
+      "bytes": 2937
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/README.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/README.md",
+      "sha256": "65e5f99e51c9106e9f9008e91e9c8e735f2f3fbc2150714630a3258384827bca",
+      "bytes": 40312
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e62d4c43afebf7f48c2e7dd718aa36992ab8bb8afe12dfdb123e7507226888c0",
+      "bytes": 32918
+    }
+  ],
+  "reviewerOperations": {
+    "businessRuns": 0,
+    "tests": 0,
+    "runtimeCommands": 0,
+    "databaseOperations": 0,
+    "dockerCommands": 0,
+    "browserOperations": 0,
+    "privateMetadataReads": 0,
+    "privateContentsRead": false,
+    "frozenSourceWrites": 0,
+    "historicalReceiptWrites": 0,
+    "otherDocumentWrites": 0
+  },
+  "stoppedWriting": true
+}

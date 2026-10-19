@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "A224_A105_FAILED_ATTEMPT_CHECKPOINT_V2",
+  "createdAt": "2026-10-19T04:16:45.028606+00:00",
+  "ordinal": 93,
+  "task": "A105_REAL_R2",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "status": "FAILED_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "failureEvidenceAccepted": true,
+  "a224Closed": false,
+  "acceptedA224Items": 6,
+  "pendingA224Items": 8,
+  "actualAttempts": 1,
+  "actualElapsedSeconds": 223.64440254098736,
+  "actualSuccessfulAgentLogins": 1,
+  "actualHumanLogins": 0,
+  "actualSensitiveSubmissions": 0,
+  "normalLogoutAccepted": true,
+  "restorationCommitAttempts": 0,
+  "requests": {
+    "unknown": false,
+    "active": 0,
+    "completed": 13,
+    "consumed": 12,
+    "queued": 0,
+    "completing": 0,
+    "unresolved": 0,
+    "admissionSealed": true,
+    "sealed": true,
+    "generation": 247,
+    "admissionGeneration": 13
+  },
+  "publicBodyFailure": "A105_REQUEST_NUMBER_DELTA",
+  "publicRestoreFailure": "A105_CLIENT_OR_REQUEST_CLOSURE_UNPROVEN",
+  "firstFailureRootCauseEstablished": false,
+  "precloseProofProduced": false,
+  "screenshotAcceptance": false,
+  "closedComponents": [
+    "browser-context",
+    "browser",
+    "backend",
+    "frontend-proxy"
+  ],
+  "retainedNewResources": {
+    "containers": [
+      "0080acb85ac58e09b6731a77b195cbc07ad6bc2208b7b595176538425ea7db79 a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-redis running",
+      "fd516438b4c45dac3538918c44c9cfc9e9cfa2991e94b71dcc96bc441fbeea66 a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-pg running"
+    ],
+    "volumes": [
+      "a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-pg",
+      "a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-redis"
+    ],
+    "networks": [
+      "6ead81596547907d663e107ba78ccfaed4e3856ad21e8fceb4d3ec61ac2edec9 a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-network"
+    ]
+  },
+  "retainedPrivateFileMetadata": [
+    {
+      "path": "/private/tmp/a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-credentials",
+      "exists": true,
+      "regularFile": false,
+      "directory": true,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o700",
+      "bytes": 128
+    },
+    {
+      "path": "/private/tmp/a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-credentials/login-credentials.json",
+      "exists": true,
+      "regularFile": true,
+      "directory": false,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o600",
+      "bytes": 162
+    },
+    {
+      "path": "/private/tmp/a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-credentials/database.password",
+      "exists": true,
+      "regularFile": true,
+      "directory": false,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o600",
+      "bytes": 44
+    },
+    {
+      "path": "/private/tmp/a224-a105-6519b8f9fd63488f9e07fd360b8e9aff/private/a105-initial-hash.json",
+      "exists": true,
+      "regularFile": true,
+      "directory": false,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o600",
+      "bytes": 139
+    },
+    {
+      "path": "/private/tmp/a224-a105-6519b8f9fd63488f9e07fd360b8e9aff/a105/backend.properties",
+      "exists": true,
+      "regularFile": true,
+      "directory": false,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o600",
+      "bytes": 1924
+    }
+  ],
+  "ports": [
+    {
+      "port": 54274,
+      "closed": false
+    },
+    {
+      "port": 63274,
+      "closed": false
+    },
+    {
+      "port": 18274,
+      "closed": true
+    },
+    {
+      "port": 15274,
+      "closed": true
+    }
+  ],
+  "newDistinctOfflineContracts": 16,
+  "frozenProductionFiles": 27,
+  "originalWorktreeModified": false,
+  "oldRetainedResourcesModified": false,
+  "fullRuns": 0,
+  "push": false,
+  "merge": false,
+  "deployment": false,
+  "a153Started": false,
+  "a225Started": false,
+  "nextPackage": "A119 Java ordinal106 fresh ordinary bridge with bounded JVM/JDBC positive and negative proof, preserving all old failed resources. A105 number-delta diagnosis remains separate.",
+  "evidence": {
+    "A105-EXECUTION-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "fe9abc4d0fce505940b4f86139a21cfcfe8b6357b870f78a594f62334c239519",
+      "bytes": 9439
+    },
+    "A105-OUTER-EXECUTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-OUTER-EXECUTION.json",
+      "sha256": "df6452b140cd34f73177d5aa3c09cd5076936816fc4b2040265c9ec6bde4df10",
+      "bytes": 1269
+    },
+    "ROOT-OUTER-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "sha256": "132cf95464f28163cd6bf90a5af202bf544981dc33aec7c48259b22430104375",
+      "bytes": 325
+    },
+    "INDEPENDENT-POSTFLIGHT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "9c87c23bb9b6d04df66235d64d34c93d750d5b4dd6e3965adf13f43371575cc8",
+      "bytes": 23081
+    },
+    "ACTUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ACTUAL-REVIEW.json",
+      "sha256": "5a30c45f2d075cb7fccb2c0327bca51790c874fbe1852c5e3578c6b9513d780e",
+      "bytes": 34011
+    },
+    "FINAL-PREFLIGHT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "28715c03366c29b2c1953e3e74c115c2a8e4bea3a7d9d6f10c41682207845006",
+      "bytes": 3134612
+    },
+    "OFFLINE-VALIDATION-SUMMARY.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "424986b07f0097f3e1a1b98a5060e5abb758bb8b760ec3c6a7d26da834fbd413",
+      "bytes": 2824
+    }
+  },
+  "frozenSources": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/SOURCE-FREEZE.json",
+    "sha256": "e8553b6e4a9514da31a4327ab2cdbf49b0ecd8e8173523299a10391e555f7998",
+    "bytes": 10840
+  },
+  "note": "Normal login and logout passed, but business failed before VOID. Request unknown is false; completed/consumed mismatch prevents restoration. Neither an unknown-state repeat nor a whole acceptance pass."
+}

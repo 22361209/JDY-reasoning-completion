@@ -1,0 +1,11 @@
+{
+  "execSessionId": 78217,
+  "actualOuterExitCode": 0,
+  "childClosed": true,
+  "postflight": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/INDEPENDENT-POSTFLIGHT.json",
+    "sha256": "9c87c23bb9b6d04df66235d64d34c93d750d5b4dd6e3965adf13f43371575cc8",
+    "bytes": 23081
+  },
+  "rawPrivateContentsRead": false
+}

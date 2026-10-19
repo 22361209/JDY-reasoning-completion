@@ -1,0 +1,81 @@
+{
+  "createdAt": "2026-10-19T04:03:54.987449+00:00",
+  "kind": "READONLY_FUTURE_PREPARATION",
+  "taskNotActivated": true,
+  "ordinal": 107,
+  "preparedBy": "a105_operator",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/run-approved-document.mjs",
+      "sha256": "85f8bd65016fe71aa25077bd3a972c4648f688942e7d8e13844c9d8881caf417",
+      "bytes": 5071
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/initialize-document-run.mjs",
+      "sha256": "9eb957ca1788c77d6d3c6ca4432c8c31770ed87b490e0ab8740898977cf1038c",
+      "bytes": 6935
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-native-driver.mjs",
+      "sha256": "52729ce118e1c8d03a8ef45b478b59032aa5ab5148fe3a3fb4e3df27c0e2db9b",
+      "bytes": 23986
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/scripts/document-manual-sessions.mjs",
+      "sha256": "89c1893330cb2ad6b4526c365fea1a879d31b94ce9c68d780212a130feaa53f4",
+      "bytes": 18423
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "57681a20adbcb0612d04659b06323a5f412e9ef49a4d33a1ee7ee262aaa25ff7",
+      "bytes": 45553
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-cleanup-order.mjs",
+      "sha256": "ffb34ed52ca53f10cec64799355db11b7f9abd1a6f66612704cae12ee87f2d63",
+      "bytes": 3954
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-document-adapters/a126/candidate/scripts/helpers/a126-fixture-cleanup.mjs",
+      "sha256": "fd514585ec2c7ca8cb369cf0b8941a05cc17d055ea85fad73a5238bd19f8fbb0",
+      "bytes": 35266
+    }
+  ],
+  "realEntryExists": true,
+  "chain": [
+    "runApprovedDocument",
+    "initializeApprovedDocument",
+    "runDocumentPlan",
+    "createDocumentNativeDriver.run",
+    "evaluateDocumentLeaf"
+  ],
+  "existingCleanupOrder": [
+    "two normal logouts200/body/anonymous",
+    "fence CLOSED0",
+    "business snapshot CAS",
+    "two identity CAS",
+    "clients",
+    "native resource cleanup"
+  ],
+  "keep": [
+    "F021 approved exception; F022/F023 original 10 business groups and amount/permission/UI assertions",
+    "7 inventory adjustment and256 adapter API boundaries are not all browser HTTP limits",
+    "original A126 business restoration helper; do not transplant A105105-table algorithm"
+  ],
+  "newSeams": [
+    "fresh fixed proposal/run/paths/ports/actors/claim and correct Codex authorization instead of fake READY_AT_MAC",
+    "private JSON credentials for exactly ADMIN and WAREHOUSE; normal UI callback after response observer is armed",
+    "five original sensitive forms: ADMIN audited409, ADMIN draft wrong-password original allowed set+reason, same draft correct200, ADMIN downstream409, WAREHOUSE legacy sales-out void200",
+    "adapt reviewed A105 secret-file/DOM/single-submit/cancellation/clear-memory patterns to two identities and seven submissions; no API password-login",
+    "prove owned sale/inventory product + unique balance before original baseline; existing CP-001 selection has no dedicated fixture creation guarantee",
+    "prove WAREHOUSE lacks sales.order.read; preserve original rights and CAS",
+    "public outer exit/preclose + independent client/backend/frontend closure on failed cleanup"
+  ],
+  "fixturePrecision": "SALE is capability is_sale, not the product_type label. Current sales order service requires Capability.SALE; the original A126 lookup only checks enabled CP-001. No live seed state was read or presumed in this preparation.",
+  "counts": {
+    "actualBusinessRuns": 0,
+    "resourceOperations": 0,
+    "privateReads": 0,
+    "tests": 0
+  }
+}

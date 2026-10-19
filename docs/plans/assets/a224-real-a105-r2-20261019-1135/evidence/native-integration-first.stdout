@@ -1,0 +1,15 @@
+(node:42324) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ SQL_STATE: canonical observer admits the current lease while strict restore requires every quiet field (5.115875ms)
+✔ SQL_DISPATCH: real executor rechecks after scope await and runtime final boundary without sending restore (5.609916ms)
+✔ PRECLOSE_DURABILITY: state changing during final proof fsync never publishes a usable proof (8.649959ms)
+✔ CLEANUP_INDEPENDENCE: missing state, changed awaited gate and client failure still close all independent owners (8.66725ms)
+✔ SUBSTRATE_FINAL_DISPATCH: cleanup identity await cannot send stop/remove after queue state changes (3.611458ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.105667

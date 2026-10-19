@@ -1,0 +1,28 @@
+{
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/native-build-plan.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 1.5700747920200229,
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/plan-build.stdout",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/plan-build.stdout",
+    "sha256": "31bf3b5c25170c6e4b88030d3b647237e444e5d236c3b3bdaf5cd49742d79c0d",
+    "bytes": 244
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/plan-build.stderr",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/plan-build.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/SOURCE-FREEZE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/SOURCE-FREEZE.json",
+    "sha256": "e8553b6e4a9514da31a4327ab2cdbf49b0ecd8e8173523299a10391e555f7998",
+    "bytes": 10840
+  },
+  "actualRuns": 0,
+  "claimsConsumed": 0
+}

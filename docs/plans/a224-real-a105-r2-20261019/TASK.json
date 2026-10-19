@@ -1,0 +1,81 @@
+{
+  "task": "A105_REAL_R2",
+  "ordinal": 93,
+  "startedAt": "2026-10-19T03:35:45.244532+00:00",
+  "baseCommit": "8ace975ccf0072b20026ac2f9e58e3f7b9ae414f",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "timeStrategy": "unbounded_wall_clock",
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxConcurrentChildren": 3,
+  "cumulativeChildren": "unbounded",
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 1,
+  "automaticReruns": 0,
+  "retainedRunId": "1faf049c385b40108a643647e7a562a1",
+  "resourceDecision": "FRESH_INDEPENDENT_BASELINE_AFTER_RETAINED_STATE_VERIFICATION",
+  "resourceBudget": {
+    "pg": 1,
+    "redis": 1,
+    "backend": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontend": 1,
+    "browser": 1,
+    "context": 1,
+    "admin": 1,
+    "normalUiLogins": 1,
+    "voidSubmissions": 3,
+    "normalLogout": 1,
+    "screenshots": 1
+  },
+  "paths": {
+    "tools": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2",
+    "output": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135",
+    "docs": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a105-r2-20261019"
+  },
+  "ports": {
+    "pg": 54274,
+    "redis": 63274,
+    "backend": 18274,
+    "frontend": 15274
+  },
+  "candidateSha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+  "nonGoals": [
+    "No old resource mutation or old UNKNOWN clearance",
+    "No model reading credentials/config/private journals/raw stdout/raw SQL/XML",
+    "No original dirty worktree writes",
+    "No full/push/merge/deploy/A153/A225"
+  ],
+  "writeOwners": {
+    "root": [
+      "docs/config/archive/entry/build/binding/acceptance",
+      "tests/binding-contract.test.mjs"
+    ],
+    "fixture": [
+      "retained-state.py",
+      "preflight.py",
+      "postflight/verify-protection.py",
+      "tests/retained_state_contract.py"
+    ],
+    "operator": [
+      "stage/scripts/a105-native-driver.mjs",
+      "metadata safety review only"
+    ],
+    "native": [
+      "tests/native-closure-integration.test.mjs",
+      "tests/native-closure-fixture.mjs",
+      "review receipts"
+    ]
+  },
+  "resourceOwner": "a224-a105-6519b8f9fd63488f9e07fd360b8e9aff",
+  "operationalAttemptDeadlineMs": 1800000,
+  "operator": "codex",
+  "resourceDecisionEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ROOT-RESOURCE-DECISION.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/ROOT-RESOURCE-DECISION.json",
+    "sha256": "6f99ecb3aebc14fb6ec9205f6618740fba50c8624a02337048af1b0d37aa7d6d",
+    "bytes": 1818
+  }
+}

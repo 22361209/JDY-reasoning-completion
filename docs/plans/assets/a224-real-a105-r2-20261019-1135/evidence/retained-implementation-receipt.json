@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REAL_R2",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "retainedRunId": "1faf049c385b40108a643647e7a562a1",
+  "createdAt": "2026-10-19T03:47:13.786244+00:00",
+  "status": "OFFLINE_CONTRACTS_PASSED",
+  "stoppedWriting": true,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/retained-state.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/retained-state.py",
+      "sha256": "8c232551918a136078d91d169f401fff3a6a4536c35c812a20e4911ea2057ec1",
+      "bytes": 21230
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/preflight.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/preflight.py",
+      "sha256": "37eb243f39008058fac8832d2a71616e2ff49db480250ff6445df30a06c0837d",
+      "bytes": 2675
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/postflight/verify-protection.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/postflight/verify-protection.py",
+      "sha256": "34d0e43d516fe58a1a1094b21220a29215a28e1ac22e3c2343389e2f9f36eb73",
+      "bytes": 8605
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/retained_state_contract.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/retained_state_contract.py",
+      "sha256": "fa0dc172d3014370c768bc2b1232d1b60aaf43260812db47727234cabb999826",
+      "bytes": 17671
+    }
+  ],
+  "firstGate": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first.result.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first.result.json",
+    "sha256": "4e26b6ba0d95926b2f66579213485763e02d5414235dce6f83b4be01a34c205d",
+    "bytes": 3181
+  },
+  "firstSourceCopies": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first-source-0.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first-source-0.py",
+      "sha256": "8c232551918a136078d91d169f401fff3a6a4536c35c812a20e4911ea2057ec1",
+      "bytes": 21230
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first-source-1.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first-source-1.py",
+      "sha256": "37eb243f39008058fac8832d2a71616e2ff49db480250ff6445df30a06c0837d",
+      "bytes": 2675
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first-source-2.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first-source-2.py",
+      "sha256": "34d0e43d516fe58a1a1094b21220a29215a28e1ac22e3c2343389e2f9f36eb73",
+      "bytes": 8605
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first-source-3.py",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first-source-3.py",
+      "sha256": "fa0dc172d3014370c768bc2b1232d1b60aaf43260812db47727234cabb999826",
+      "bytes": 17671
+    }
+  ],
+  "gateOutputs": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first.stdout.log",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first.stderr.log",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first.stderr.log",
+      "sha256": "020bd49c5e502a8e348820917640a2f8371bd9a28a5e08c3048278f59b5c970d",
+      "bytes": 1709
+    }
+  ],
+  "distinctTests": 10,
+  "groups": [
+    "real verifier/preflight/postflight chain and retained new-owner resources",
+    "fixed commands/fields/CLI parameters",
+    "extra/duplicate/unknown and incorrect field types",
+    "full identity and before-after drift",
+    "16/19/10 inventory and unauthorized additions",
+    "private metadata-only ownership/no-follow/stability",
+    "expected UNKNOWN receipt and fresh path/ports refusal",
+    "finite deadline and redacted no-partial-proof failures",
+    "stable no-follow public descriptor hash",
+    "all27 public freeze paths validated before content reads"
+  ],
+  "gateRuns": 1,
+  "affectedReruns": 0,
+  "firstFailure": null,
+  "python": {
+    "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "realpath": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+    "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+    "bytes": 17204528
+  },
+  "elapsedGateSeconds": 0.08074470795691013,
+  "actualDockerCommands": 0,
+  "actualPrivateMetadataReads": 0,
+  "actualPrivateContentsRead": false,
+  "actualBusinessRuns": 0,
+  "actualPreflightRuns": 0,
+  "actualPostflightRuns": 0,
+  "actualResourcesCreated": 0,
+  "originalWorktreeWrites": 0,
+  "fullRuns": 0,
+  "contracts": {
+    "cli": "fixed paths, no CLI/env override; finite own error enum",
+    "retainedOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-state.json",
+    "preflightOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/READONLY-PREFLIGHT.json",
+    "postflightOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/INDEPENDENT-POSTFLIGHT.json",
+    "retainedStatus": "VERIFIED_RETAINED_UNKNOWN",
+    "retainedBusinessState": "UNKNOWN",
+    "retainedReusable": false,
+    "cleanupAuthorized": false,
+    "baselineCounts": {
+      "containers": 16,
+      "volumes": 19,
+      "networks": 10
+    },
+    "newPorts": [
+      54274,
+      63274,
+      18274,
+      15274
+    ],
+    "privateMetadataWhitelistEntries": 11,
+    "privateMetadataContentOperations": 0,
+    "maxObservationSeconds": 120,
+    "commandTimeoutSeconds": 20,
+    "fixedProductionFreezePaths": 27,
+    "frontendIdentityLimitation": "Historical hash-bound child closure and current port absence; no public PID/start fingerprint is available."
+  },
+  "api": [
+    "verify_retained(io, expected=None, allow_new_owned=False) -> (fixed UNKNOWN receipt, current inventory)",
+    "preflight.build_preflight(io, priorReceipt) -> preflight result; same live retained identity and fresh new targets required",
+    "postflight.check_retained_postflight(io, preflight) -> (retained receipt, current inventory, exact new-owner delta)"
+  ],
+  "reviewState": "AWAITING_INDEPENDENT_REVIEW",
+  "actualStateVerified": false
+}

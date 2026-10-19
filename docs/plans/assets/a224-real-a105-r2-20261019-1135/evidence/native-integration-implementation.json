@@ -1,0 +1,118 @@
+{
+  "task": "A105_REAL_R2",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "createdAt": "2026-10-19T03:40:13.925452+00:00",
+  "status": "FINAL_IMPLEMENTATION_PENDING_INDEPENDENT_CONTRACTS_AND_REVIEW",
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+    "sha256": "e62d4c43afebf7f48c2e7dd718aa36992ab8bb8afe12dfdb123e7507226888c0",
+    "bytes": 32918
+  },
+  "mechanicalCloneSha256": "f6b2f75651f149f725a05a1a0561f5d291c1a729450f27c40b59a25df77bc2f9",
+  "unchangedOldDriver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+    "sha256": "e9ec342e47da6e0ef34042c1b12cabdc48eb91e3220576ca15d01fc6ada61fa7",
+    "bytes": 30574
+  },
+  "unchangedProtectedSources": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    }
+  ],
+  "quietPredicate": {
+    "unknown": false,
+    "active": 0,
+    "queued": 0,
+    "completing": 0,
+    "unresolved": 0,
+    "sealed": true,
+    "admissionSealed": true,
+    "completedEqualsConsumed": true,
+    "countsRequireNonnegativeSafeIntegers": true,
+    "missingFieldsRejected": true
+  },
+  "integrations": [
+    {
+      "boundary": "SQL",
+      "sites": [
+        "before assertScope",
+        "after awaited assertScope",
+        "original runtime.pg.exec beforeDispatch callback"
+      ],
+      "detail": "Original execute is extracted into createA105SqlExecutor with late-bound production getters. Bootstrap before adapter creation is unchanged. Once adapter exists, noncanonical SQL requires strict quiet; exact canonicalObserverSql/readOnly:true/same-run allows active0 or1 and nonzero queue/completion counts."
+    },
+    {
+      "boundary": "preclose",
+      "sites": [
+        "entry",
+        "after evidence-file pins",
+        "before proof open/write",
+        "after proof+directory fsync before precloseProof publication"
+      ],
+      "detail": "Original body/13 assertions/one COMMIT/postverified/logout/body/anonymous/client closure/credential proof/screenshot checks remain. A state change across asynchronous persistence cannot publish a durable precloseProof."
+    },
+    {
+      "boundary": "cleanup gate",
+      "sites": [
+        "assertA105NativeCleanupGate requestState argument"
+      ],
+      "detail": "Replaces the old unknown/active-only check with strict quiet while retaining allocation/restore guards."
+    },
+    {
+      "boundary": "substrate",
+      "sites": [
+        "after preclose pin verification",
+        "inside closeAndDrainClients",
+        "after await runtime.drainClients",
+        "each final io.command dispatch during runtime.cleanup",
+        "after cleanup return"
+      ],
+      "detail": "Temporary io.command wrapper performs fresh control+quiet checks immediately before the unchanged native command implementation. finally restores the original method. Independent clients/backend/frontend closures occur outside this wrapper."
+    }
+  ],
+  "narrowExports": [
+    "assertA105RequestQuiet(state)",
+    "assertA105SqlRequestState(state,{statement,options={},scope})",
+    "createA105SqlExecutor({plan,control,assertScope,getAdapter,getIO,getRuntime})"
+  ],
+  "finiteNewCodes": [
+    "A105_REQUEST_STATE_REQUIRED",
+    "A105_REQUESTS_NOT_QUIET"
+  ],
+  "preservation": {
+    "bootstrapFunctionByteIdentical": true,
+    "runBodyByteIdentical": true,
+    "independentClosureAndProjectionByteIdentical": true,
+    "canonicalOwnerCopiedExact": true,
+    "leafAndRestoreCopiedExact": true,
+    "originalNativeGuardsRemoved": false,
+    "httpRetriesIntroduced": false,
+    "privateContentRead": false
+  },
+  "validation": {
+    "syntaxCheck": {
+      "command": "node --check tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+      "exitCode": 0,
+      "sourceSha256": "e62d4c43afebf7f48c2e7dd718aa36992ab8bb8afe12dfdb123e7507226888c0"
+    },
+    "targetedContractsRunByImplementer": 0,
+    "oldSuites": 0,
+    "realResources": 0,
+    "businessRuns": 0,
+    "passwordSubmissions": 0
+  },
+  "minimalDiff": "--- mechanical-r2-clone\n+++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs\n@@ -29,7 +29,31 @@\n  DO $a105_proof$ BEGIN IF (SELECT count(*) FROM public.sys_user_role WHERE user_id=${actor})<>1 OR (SELECT count(*) FROM public.sys_user_account_set WHERE user_id=${actor})<>1 OR NOT EXISTS(SELECT 1 FROM public.sys_user WHERE id=${actor} AND created_by=id AND updated_by=id AND enabled AND session_generation=0) THEN RAISE EXCEPTION 'A105_SELF_OWNED_ACTOR_PROOF'; END IF; END $a105_proof$; COMMIT;\n  SELECT jsonb_build_object('terminal','COMMIT','actorId',${lit(metadata.actorId)},'createdBySelf',TRUE,'updatedBySelf',TRUE,'roleLinks',1,'accountGrants',1);`;\n }\n-export function assertA105NativeCleanupGate({bodyEntered,result,ownerState,nativeState,backendState}){check(!nativeState?.unknown&&!nativeState?.pending?.length&&!backendState?.unknown&&!backendState?.pending,'A105_RETAIN_UNKNOWN_NATIVE_ALLOCATION');if(bodyEntered)check(result?.businessRestore?.ok===true&&result.businessRestore.commitAttempts===1&&ownerState?.commitAttempted===true&&ownerState.commitSucceeded===true&&ownerState.postVerified===true&&ownerState.unknown===false,'A105_RETAIN_UNVERIFIED_RESTORE');return true;}\n+// These are dispatch/closure checks, not a replacement for the original SQL CAS.\n+function assertA105RequestState(state){\n+ check(state&&typeof state.unknown==='boolean'&&typeof state.sealed==='boolean'&&typeof state.admissionSealed==='boolean'&&state.sealed===state.admissionSealed&&['active','queued','completing','unresolved','completed','consumed'].every(key=>Number.isSafeInteger(state[key])&&state[key]>=0)&&state.consumed<=state.completed,'A105_REQUEST_STATE_REQUIRED');\n+}\n+export function assertA105RequestQuiet(state){\n+ assertA105RequestState(state);\n+ check(state.unknown===false&&state.active===0&&state.queued===0&&state.completing===0&&state.unresolved===0&&state.sealed===true&&state.admissionSealed===true&&state.completed===state.consumed,'A105_REQUESTS_NOT_QUIET');return true;\n+}\n+export function assertA105SqlRequestState(state,{statement,options={},scope}){\n+ assertA105RequestState(state);check(state.unknown===false,'A105_SQL_HTTP_UNKNOWN');\n+ const canonical=options.readOnly===true&&options.runId===scope.runId&&statement===canonicalObserverSql(scope.tables,scope.runId,scope.accountSetId);\n+ // A current request owns both its before/after canonical observations. Waiting\n+ // tickets and its completing phase must not invalidate this exact read-only SQL.\n+ if(canonical){check(state.active===0||state.active===1,'A105_SQL_HTTP_PENDING');return true;}\n+ return assertA105RequestQuiet(state);\n+}\n+export function createA105SqlExecutor({plan,control,assertScope,getAdapter,getIO,getRuntime}){\n+ return async(statement,options={})=>{\n+  const dispatch=()=>{control.assertActive();const adapter=getAdapter();if(adapter)assertA105SqlRequestState(adapter.state(),{statement,options,scope:{...plan.scope,runId:plan.runId}});};\n+  dispatch();await assertScope();dispatch();\n+  getIO().registerFrozenStatement({owner:'A105',statement,sha256:hash(statement),privateOwnerCapability:plan.privateOwnerCapability});\n+  return getRuntime().pg.exec(statement,{beforeDispatch:dispatch});\n+ };\n+}\n+export function assertA105NativeCleanupGate({bodyEntered,result,ownerState,nativeState,backendState,requestState}){assertA105RequestQuiet(requestState);check(!nativeState?.unknown&&!nativeState?.pending?.length&&!backendState?.unknown&&!backendState?.pending,'A105_RETAIN_UNKNOWN_NATIVE_ALLOCATION');if(bodyEntered)check(result?.businessRestore?.ok===true&&result.businessRestore.commitAttempts===1&&ownerState?.commitAttempted===true&&ownerState.commitSucceeded===true&&ownerState.postVerified===true&&ownerState.unknown===false,'A105_RETAIN_UNVERIFIED_RESTORE');return true;}\n // Importing this module neither allocates nor reads approval/private credentials.\n export function createA105NativeDriver(plan,{mockExec,fsIO=fs,chromium,signal,control=plan.a105Control}={}){\n  check(control&&control===plan.a105Control&&signal===control.signal,'A105_SHARED_CONTROL_REQUIRED');\n@@ -37,7 +61,7 @@\n  const admission=async()=>{control.assertActive();check(!admitted&&plan.task==='A105'&&plan.admission?.source==='A105'&&plan.admission?.approved===true&&plan.admission.futureApprovalId,'A105_EXACT_FUTURE_ADMISSION');check(plan.approvalFile&&plan.approvalSha256,'A105_REVIEWABLE_APPROVAL_PIN');const raw=await fsIO.readFile(plan.approvalFile);check(hash(raw)===plan.approvalSha256,'A105_APPROVAL_CHANGED');const a=JSON.parse(raw);check(a.status==='APPROVED'&&a.task==='A105'&&a.runId===plan.runId&&a.approvalId===plan.admission.futureApprovalId&&a.scopeDigest===plan.scopeDigest&&a.authenticationOperator==='codex'&&a.normalUiOnly===true&&a.automaticPasswordLogin===true&&a.passwordSubmissionByTool===true&&JSON.stringify(a.manualOriginalClauses)===JSON.stringify(plan.manualOriginalClauses),'A105_APPROVAL_SCOPE');admitted=true;};\n  const cid=role=>{const c=runtime.state.containers.find(c=>c.role===role);check(c,'A105_SUBSTRATE_MISSING');return c.id;};\n  const assertScope=async()=>{control.assertActive();check(admitted&&started&&!closed&&!signal?.aborted,'A105_DRIVER_NOT_ACTIVE');await runtime.assertCurrentIdentity();await phases.observeBackendContainer();check(plan.frontendIdentity&&plan.driverIdentity,'A105_DRIVER_FRONTEND_IDENTITIES_REQUIRED');for(const pinned of [plan.driverIdentity,plan.frontendIdentity]){const observed=await io.observeHost(pinned);check(io.exactHost(pinned,observed),'A105_CURRENT_HOST_IDENTITY_CHANGED');}await verifyInputPins(plan.inputPins,fsIO);control.assertActive();};\n- const execute=async(statement,options={})=>{const dispatch=()=>{control.assertActive();const state=adapter?.state();check(!state?.unknown,'A105_SQL_HTTP_UNKNOWN');if(state?.active)check(state.active===1&&options.readOnly===true&&options.runId===plan.runId&&statement===canonicalObserverSql(plan.scope.tables,plan.runId,plan.scope.accountSetId),'A105_SQL_HTTP_PENDING');};dispatch();await assertScope();dispatch();io.registerFrozenStatement({owner:'A105',statement,sha256:hash(statement),privateOwnerCapability:plan.privateOwnerCapability});return runtime.pg.exec(statement,{beforeDispatch:dispatch});};\n+ const execute=createA105SqlExecutor({plan,control,assertScope,getAdapter:()=>adapter,getIO:()=>io,getRuntime:()=>runtime});\n  async function writeNativeOwner(){\n   check(/^[a-f0-9]{32}$/.test(plan.runId)&&/^[a-f0-9]{32}$/.test(plan.privateFenceCapability)&&/^r_[a-z0-9_]{1,58}_[a-f0-9]{12,32}$/.test(plan.scope.actorUsername),'A105_NATIVE_OWNER_FORMAT');\n   const root=plan.backend.tmpPath+'/jdy-erp-regression-suite.lock';if(ownerRevision===0)await fsIO.mkdir(root,{mode:0o700});const st=await fsIO.lstat(root);check(st.isDirectory()&&!st.isSymbolicLink()&&(st.mode&0o777)===0o700&&st.uid===plan.backend.hostUid,'A105_NATIVE_OWNER_DIRECTORY');if(ownerRevision===0)await fsIO.mkdir(root+'/private',{mode:0o700});\n@@ -91,21 +115,31 @@\n  async function cleanup(){\n   const operations={\n    clients:async()=>{if(!manual){check(!bodyEntered,'A105_NO_CLIENT_OWNER_AFTER_BODY');return;}const r=await manual.closeContexts();check(r.resourcesRemaining===0&&r.errors.length===0,'A105_BROWSER_DRAIN_UNPROVEN');await Promise.allSettled([...humanWaits]);check(humanWaits.size===0,'A105_HUMAN_WAIT_UNDRAINED');},\n-   gate:async()=>{check(precloseProof?.durable===true,'A105_PRECLOSE_NOT_DURABLE');await verifyInputPins([precloseProof.pin],fsIO);if(adapter)check(!adapter.state().unknown&&adapter.state().active===0,'A105_RETAIN_UNKNOWN_NATIVE');if(fixture)check(fixture.state().verified===true&&fixture.state().unknown===false,'A105_FIXTURE_NOT_VERIFIED');assertA105NativeCleanupGate({bodyEntered,result:runResult,ownerState:adapter?.owner.restorationState(),nativeState:runtime?.state,backendState:phases?.evidence()});},\n+   gate:async()=>{check(precloseProof?.durable===true,'A105_PRECLOSE_NOT_DURABLE');await verifyInputPins([precloseProof.pin],fsIO);if(fixture)check(fixture.state().verified===true&&fixture.state().unknown===false,'A105_FIXTURE_NOT_VERIFIED');assertA105NativeCleanupGate({bodyEntered,result:runResult,ownerState:adapter?.owner.restorationState(),nativeState:runtime?.state,backendState:phases?.evidence(),requestState:adapter?.state()});},\n    backend:async()=>{if(phases?.evidence().current)await phases.stopExactBackendContainer();},\n    frontend:async()=>{if(frontendServer){await frontendServer.close();check(frontendServer.drained(),'A105_FRONTEND_NOT_DRAINED');check(await io.fixedPortEmpty(plan.ports.frontend),'A105_FRONTEND_PORT_REMAINS');frontendServer=null;}},\n-   substrate:async()=>{if(runtime){await verifyInputPins([precloseProof.pin],fsIO);control.assertActive();io.closeAndDrainClients=async()=>true;await runtime.drainClients();control.assertActive();await runtime.cleanup();}}\n+   substrate:async()=>{if(runtime){\n+    await verifyInputPins([precloseProof.pin],fsIO);control.assertActive();assertA105RequestQuiet(adapter?.state());\n+    io.closeAndDrainClients=async()=>{control.assertActive();assertA105RequestQuiet(adapter?.state());return true;};\n+    await runtime.drainClients();control.assertActive();assertA105RequestQuiet(adapter?.state());\n+    // Only substrate deletion uses this last-dispatch check. Independent client,\n+    // backend and frontend closure remains available when request proof failed.\n+    const command=io.command;\n+    io.command=function(...args){control.assertActive();assertA105RequestQuiet(adapter?.state());return command.apply(this,args);};\n+    try{await runtime.cleanup();control.assertActive();assertA105RequestQuiet(adapter?.state());}finally{io.command=command;}\n+   }}\n   };\n   try{const receipt=await closeA105Independently(operations,control);closed=receipt.closed;cleanupReport={...receipt,formalWrites:0};return cleanupReport;}catch(error){cleanupReport=projectA105CleanupFailure(error);throw error;}\n  }\n \n  const evidence=()=>({started,admitted,closed,requests:adapter?.state(),backend:phases?.evidence(),restoration:adapter?.owner.restorationState(),bodyEntered,pgCredentialProof,actorPin,publicReceipts,precloseProof,cleanupReport,fixture:fixture?.state(),operator:operator?.coverage(),native:runtime?{unknown:runtime.state.unknown,pending:runtime.state.pending.length,cleanupComplete:runtime.state.cleanupComplete,cleanupReceipt:runtime.state.cleanupReceipt}:null,originalResult:runResult?{ok:runResult.ok,businessRestore:runResult.businessRestore}:null,actualAcceptance:false,formalWrites:0});\n  async function sealPreclose(){\n-  control.assertActive();check(runResult?.ok===true&&runResult.assertions?.length===13,'A105_ORIGINAL_BODY_REQUIRED');check(runResult.businessRestore?.ok===true&&runResult.businessRestore.commitAttempts===1,'A105_PRECLOSE_RESTORE_REQUIRED');\n+  control.assertActive();assertA105RequestQuiet(adapter?.state());check(runResult?.ok===true&&runResult.assertions?.length===13,'A105_ORIGINAL_BODY_REQUIRED');check(runResult.businessRestore?.ok===true&&runResult.businessRestore.commitAttempts===1,'A105_PRECLOSE_RESTORE_REQUIRED');\n   check(pgCredentialProof?.positiveCount===1&&pgCredentialProof.negativeCount===1&&pgCredentialProof.wrongPasswordRejected===true,'A105_PRECLOSE_PG_PROOF');check(actorPin?.id===plan.scope.actorId,'A105_PRECLOSE_ACTOR_PIN');const logout=publicReceipts.filter(r=>['API_LOGOUT','UI_LOGOUT'].includes(r.kind));check(logout.length===1&&logout[0].status===200&&logout[0].bodyFinished===true&&logout[0].authenticated===false,'A105_PRECLOSE_LOGOUT');const close=publicReceipts.filter(r=>r.kind==='BROWSER_CLEANUP').at(-1);check(close?.resourcesRemaining===0&&close.errors?.length===0&&close.contextsStarted===1,'A105_PRECLOSE_BROWSER_CLOSED');const coverage=operator.coverage();check(coverage.agentLoginSubmissions===1&&coverage.sensitiveVoidSubmissions===3&&!coverage.failed,'A105_PRECLOSE_OPERATOR_COVERAGE');\n   const screenshots=runResult.ui?.screenshots;check(Array.isArray(screenshots)&&screenshots.length===1,'A105_SCREENSHOT_REQUIRED');const pins=[];\n   for(const relative of ['verification/a105-bill-lifecycle-regression.json',...screenshots]){check(relative==='verification/a105-bill-lifecycle-regression.json'||/^verification\\/playwright\\/a105-[A-Za-z0-9_.-]+\\.png$/.test(relative),'A105_PRECLOSE_FILE_SCOPE');const file=plan.sourceRoot+'/'+relative;const st=await fsIO.lstat(file);check(st.isFile()&&!st.isSymbolicLink()&&st.nlink===1&&st.uid===process.getuid()&&st.size>0&&st.size<32*1024*1024&&await fsIO.realpath(file)===file,'A105_PRECLOSE_FILE_IDENTITY');const bytes=await fsIO.readFile(file);const after=await fsIO.lstat(file);check(['dev','ino','size','mtimeMs','ctimeMs'].every(k=>st[k]===after[k]),'A105_PRECLOSE_FILE_CHANGED');if(relative.endsWith('.json'))check(JSON.stringify(JSON.parse(bytes))===JSON.stringify(runResult),'A105_PRECLOSE_BODY_CHANGED');else check(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&bytes.readUInt32BE(16)>0&&bytes.readUInt32BE(20)>0,'A105_SCREENSHOT_PNG');const fd=await fsIO.open(file,constants.O_RDONLY|constants.O_NOFOLLOW);try{await fd.sync();}finally{await fd.close();}const dir=await fsIO.open(path.dirname(file),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await dir.sync();}finally{await dir.close();}pins.push({path:file,realpath:file,sha256:hash(bytes),bytes:bytes.length,...(relative.endsWith('.png')?{width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)}:{})});}\n-  const file='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-PRECLOSE-PROOF.json',text=JSON.stringify({contractVersion:1,runId:plan.runId,body:runResult,evidence:evidence(),files:pins,actualAcceptance:false,substrateDeletionNotYetAttempted:true},null,2)+'\\n';control.assertActive();const fd=await fsIO.open(file,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);try{await fd.writeFile(text);await fd.sync();}finally{await fd.close();}const dir=await fsIO.open(path.dirname(file),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await dir.sync();}finally{await dir.close();}control.assertActive();precloseProof={durable:true,pin:{path:file,realpath:file,sha256:hash(text)},files:pins};return precloseProof;\n+  control.assertActive();assertA105RequestQuiet(adapter?.state());\n+  const file='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/A105-PRECLOSE-PROOF.json',text=JSON.stringify({contractVersion:1,runId:plan.runId,body:runResult,evidence:evidence(),files:pins,actualAcceptance:false,substrateDeletionNotYetAttempted:true},null,2)+'\\n';control.assertActive();assertA105RequestQuiet(adapter?.state());const fd=await fsIO.open(file,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);try{control.assertActive();assertA105RequestQuiet(adapter?.state());await fd.writeFile(text);await fd.sync();}finally{await fd.close();}const dir=await fsIO.open(path.dirname(file),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await dir.sync();}finally{await dir.close();}control.assertActive();assertA105RequestQuiet(adapter?.state());precloseProof={durable:true,pin:{path:file,realpath:file,sha256:hash(text)},files:pins};return precloseProof;\n  }\n  return Object.freeze({inspectLeafClosure:async()=>{await loadLeaf();return {linked:true,leafPath:plan.leafPath,executed:false};},run,sealPreclose,cleanup,evidence});\n }\n",
+  "stopState": "FINAL_STOPPED_WRITING_AWAITING_NATIVE_CONTRACTS_AND_INDEPENDENT_REVIEW"
+}

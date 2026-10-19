@@ -1,0 +1,10 @@
+{
+  "createdAt": "2026-10-19T04:06:52.974101+00:00",
+  "execSessionId": 57338,
+  "actualOuterExitCode": 1,
+  "childClosed": true,
+  "reportedElapsedSeconds": 223.64440254098736,
+  "resultSha256": "fe9abc4d0fce505940b4f86139a21cfcfe8b6357b870f78a594f62334c239519",
+  "privateStdoutRead": false,
+  "privateStderrRead": false
+}

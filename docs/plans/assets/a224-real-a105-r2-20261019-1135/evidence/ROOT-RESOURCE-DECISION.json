@@ -1,0 +1,41 @@
+{
+  "createdAt": "2026-10-19T03:52:58.291299+00:00",
+  "task": "A105_REAL_R2",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "decision": "FRESH_INDEPENDENT_BASELINE_AFTER_RETAINED_STATE_VERIFICATION",
+  "retainedProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-state.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-state.json",
+    "sha256": "09aadbabca3b03e2258ac2c52ccadefd3f8c6b5ba1665aab73bb329aa72a6c22",
+    "bytes": 13612
+  },
+  "retainedExecution": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-actual-execution.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-actual-execution.json",
+    "sha256": "d0a4c9fa2283f7cc34599e061e779f327bcc3b4c2b9ca79bba4a363f4c250d07",
+    "bytes": 961
+  },
+  "oldState": "FAILED_RETAINED_UNKNOWN",
+  "oldReusable": false,
+  "oldRestoreCommitAttempted": false,
+  "oldCleanupAuthorized": false,
+  "oldUnknownCleared": false,
+  "rationale": "The old failed run has unknown request effects and no completed restoration. Metadata proves current identity/preservation but not a safe business continuation baseline. Preserve its complete resources/evidence and use the separately reviewed new run/owner for the unchanged full original lifecycle.",
+  "newOwner": "a224-a105-6519b8f9fd63488f9e07fd360b8e9aff",
+  "newPorts": [
+    54274,
+    63274,
+    18274,
+    15274
+  ],
+  "newResourceBudget": {
+    "pg": 1,
+    "redis": 1,
+    "backend": 1,
+    "volumes": 2,
+    "network": 1,
+    "browser": 1,
+    "context": 1
+  },
+  "businessExecutionStillRequiresFinalIndependentPreflight": true
+}

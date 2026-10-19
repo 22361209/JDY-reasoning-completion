@@ -1,0 +1,71 @@
+{
+  "task": "A105_REAL_R2",
+  "priorEvidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/SOURCE-FREEZE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/SOURCE-FREEZE.json",
+      "sha256": "5f25cfaea0d651d8f48cf7520ce12e80c37824e6520ec06bc0ac7b7cada6a1cc",
+      "bytes": 10623
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "cf098ecd04414a243148a3e5e24e852b460783f2f36802c70f298e1461e0601b",
+      "bytes": 3134
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "482b01c36518c3cd2da6615de4e8b852fc6b25653170b46aa5f6026b2054c9ee",
+      "bytes": 3114404
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/ACTUAL-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/ACTUAL-REVIEW.json",
+      "sha256": "dcacea606a05593e631b78032777197b955b84ccf4365af9346a74501a32e6e5",
+      "bytes": 16243
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/A105-ROOT-FAILURE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/A105-ROOT-FAILURE.json",
+      "sha256": "a72339d0670a2d81d3c391310d5ae2b7da1686e0ea57e1dc0334de5c4a8e7dd3",
+      "bytes": 6399
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/CANDIDATE-SOURCE-FREEZE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/CANDIDATE-SOURCE-FREEZE.json",
+      "sha256": "5de353d5069d55719c693c06c224666ef49089778630c60ea0bfe37fcfb5f32a",
+      "bytes": 1372
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/CANDIDATE-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/CANDIDATE-REVIEW.json",
+      "sha256": "856bfcefbec3bd7697bde2b8891f3dd74edbf8672c7445f438190198f348a908",
+      "bytes": 22869
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-receipt.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/observer-serialization-receipt.json",
+      "sha256": "587fe9217310961633b67a1e8214215a7ba921ea10f1ef9a10ce9c883b4044e3",
+      "bytes": 18892
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/A105-DIAGNOSTIC-ROOT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/A105-DIAGNOSTIC-ROOT.json",
+      "sha256": "6f3220461713eac85793829230c84397341fa5fc1942f598416a3ff0f48ba8fe",
+      "bytes": 5966
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/NEXT-A105-STATE-REQUIREMENTS.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-request-diagnostics-20261019-1029/evidence/NEXT-A105-STATE-REQUIREMENTS.json",
+      "sha256": "1a8f3b79e85e5571c9332e626fbdd51ac52d3bcd441050461238b0616c565ffa",
+      "bytes": 3458
+    }
+  ],
+  "adoptionBasis": "Byte equality and exact mechanical binding substitution to be verified after all source writers stop. Prior offline tests are inherited evidence only, not rerun or new tests. Prior actual failure remains failed.",
+  "priorA105OfflineContracts": 70,
+  "candidateDistinctContractGroups": 6,
+  "candidateInternalScenariosNotAdditionalTests": 28,
+  "newActualRuns": 0,
+  "wholeOrdinalAccepted": false
+}

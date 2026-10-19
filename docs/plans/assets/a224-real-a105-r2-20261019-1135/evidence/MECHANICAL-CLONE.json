@@ -1,0 +1,18 @@
+{
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "oldRunId": "1faf049c385b40108a643647e7a562a1",
+  "changedBindings": [
+    "entry.mjs",
+    "launch.py",
+    "preflight.py",
+    "postflight/verify-protection.py",
+    "stage/scripts/a105-initializer.mjs",
+    "stage/scripts/local-runtime.mjs",
+    "stage/scripts/a105-native-driver.mjs",
+    "stage/scripts/a105-pg-credential-proof.mjs",
+    "stage/scripts/helpers/a105-owned-fixture.mjs",
+    "stage/scripts/helpers/agent-ui-login.mjs"
+  ],
+  "candidateCopiedExact": true,
+  "actualRuns": 0
+}

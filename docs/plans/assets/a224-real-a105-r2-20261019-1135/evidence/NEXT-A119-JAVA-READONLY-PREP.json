@@ -1,0 +1,55 @@
+{
+  "createdAt": "2026-10-19T04:03:54.985354+00:00",
+  "kind": "READONLY_FUTURE_PREPARATION",
+  "taskNotActivated": true,
+  "ordinal": 106,
+  "preparedBy": "a105_fixture",
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-archive-order-20261019-0607/evidence/compare-next-java-implementation-readiness.json",
+      "sha256": "7813650add83599e7ebd16d87915f66ef67aba916458d94239d0f49abf623c82",
+      "bytes": 15331
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-baseline-20261019-0518/evidence/next-a119-java-direct-readiness.json",
+      "sha256": "31ba005f2c8b68a07e05cf1a95dbefb0ef45a1b0532aaa8639249478593d9e09",
+      "bytes": 3238
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/java106-recovery.py",
+      "sha256": "c328b0905986405d41fe5c9cbc100745fdf520666f734f0923c97de66708c8c4",
+      "bytes": 29303
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-java106/scripts/java106-human.py",
+      "sha256": "05b96079a7e76f6b752889adb87de71edc4a82dfd40b6c1c88436a9b0026906d",
+      "bytes": 33531
+    }
+  ],
+  "keep": [
+    "8 original classes / 34 methods and 3 authorized fixture authentication exceptions",
+    "verify_source_inputs/copy_pinned/exact_private_tree/verify_launch_inputs/file_identity/child_identity/cancellation/maven_args/maven_environment/run_maven",
+    "offline Maven, default private backend/target/surefire-reports, fork1/reuse/no parallel/rerun0",
+    "closed exit0, empty process group and closed output descriptors before original strict XML safe projection",
+    "original surefire_reports.validate and public_projection.validated_projection exact bytes"
+  ],
+  "newSeams": [
+    "fresh owner/run/claim/ports and ordinary bridge Internal=false; reject old takeover/relay/credential reuse",
+    "exact actual NetworkSettings.Ports after start; distinct stopped terminal proof",
+    "bounded pinned JVM/JDBC helper before Maven: one correct password identity systemIdentifier/dbOid/db/user, one distinct wrong password SQLSTATE28P01",
+    "bounded host Redis PING/PONG; all JDBC connections/resultsets/statements/sockets/child group closed before Maven",
+    "new-only cleanup after strict34 and complete process/socket closure, old unknown resources retained"
+  ],
+  "scope": [
+    "new owned PG bootstrap superuser semantics only; no old instance privilege,pg_hba,password or credential changes",
+    "probe accepts fixed private0600 input internally, no secrets in argv/output/model; fixed read-only catalog/control query only",
+    "pin/compile Java helper before real resources; no runtime dependency downloads"
+  ],
+  "counts": {
+    "actualBusinessRuns": 0,
+    "resourceOperations": 0,
+    "privateReads": 0,
+    "tests": 0
+  },
+  "note": "Readiness is not runtime proof; all transport/auth/dependency/34-method outcomes remain to be executed in the next independent package."
+}

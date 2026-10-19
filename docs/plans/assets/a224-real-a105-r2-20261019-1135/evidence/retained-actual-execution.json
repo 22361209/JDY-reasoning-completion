@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-10-19T03:52:12.257416+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 3.0722873751074076,
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-actual.stdout",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-actual.stdout",
+    "sha256": "57151559293b8044655dcb0b9aeb26dfbfc448d0fa3ceccacad3570f0e7b9383",
+    "bytes": 185
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-actual.stderr",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-actual.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "actualBusinessRuns": 0,
+  "privateContentsRead": false,
+  "databaseContentsRead": false
+}

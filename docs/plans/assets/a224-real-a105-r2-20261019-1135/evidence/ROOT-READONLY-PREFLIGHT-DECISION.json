@@ -1,0 +1,28 @@
+{
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/preflight.py",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/preflight.py",
+    "sha256": "37eb243f39008058fac8832d2a71616e2ff49db480250ff6445df30a06c0837d",
+    "bytes": 2675
+  },
+  "retainedModule": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/retained-state.py",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/retained-state.py",
+    "sha256": "8c232551918a136078d91d169f401fff3a6a4536c35c812a20e4911ea2057ec1",
+    "bytes": 21230
+  },
+  "rootReviewed": true,
+  "scope": "Read-only preflight repeats the reviewed fixed retained identity check, validates the exact preceding receipt and checks fixed new paths/ports/cached images. No new resources, credentials, HTTP, DB content, cleanup or business invocation.",
+  "independentMetadataReviewOnly": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/RETAINED-STATE-SAFETY-REVIEW.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/RETAINED-STATE-SAFETY-REVIEW.json",
+    "sha256": "ea63ba015fa1ed16d3d71f47654025c8ac5ddeef85a094e522122c5a9a3f280a",
+    "bytes": 14254
+  },
+  "newOfflineContracts": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first.result.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/retained-first.result.json",
+    "sha256": "4e26b6ba0d95926b2f66579213485763e02d5414235dce6f83b4be01a34c205d",
+    "bytes": 3181
+  }
+}

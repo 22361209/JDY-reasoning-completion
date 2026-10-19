@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_REAL_R2",
+  "runId": "6519b8f9fd63488f9e07fd360b8e9aff",
+  "kind": "NATIVE_INTEGRATION_SOURCE_AND_NEW_CONTRACT_REVIEW",
+  "completedAt": "2026-10-19T03:43:53.321710+00:00",
+  "accepted": true,
+  "reviewCompleted": true,
+  "openP1P2": 0,
+  "findings": [],
+  "acceptedMeaning": "The narrow native integration and five new offline contract groups are accepted for this source version. Actual metadata verification, final preflight approval and the one authorized real business run remain separate.",
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+    "sha256": "e62d4c43afebf7f48c2e7dd718aa36992ab8bb8afe12dfdb123e7507226888c0",
+    "bytes": 32918
+  },
+  "testPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/native-closure-integration.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/native-closure-integration.test.mjs",
+      "sha256": "f7c4fb1b50c4e4787941b7476a1c8457215a3e51c61bab4b5d4a411a009a23c5",
+      "bytes": 6665
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/native-closure-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/native-closure-fixture.mjs",
+      "sha256": "2bf7e828164ad24f3aefa9ac5eb11066f82cb5a2c1e31561d10e72ee34e0f952",
+      "bytes": 14537
+    }
+  ],
+  "implementationReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-implementation.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-implementation.json",
+    "sha256": "a8f2607783be4c92eda05270a0ae5b3c93c609ba7edd624089ec004b6ce74fc2",
+    "bytes": 20485
+  },
+  "contractReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first.json",
+    "sha256": "4e5a5484f3af8aea22fbbe0b442f846f57e470d9fc332a74e7ae0e08c512666b",
+    "bytes": 15976
+  },
+  "stdout": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first.stdout",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first.stdout",
+    "sha256": "1f8737c34c98b81c1f8a72cb084bc6d3e4fa31ac3e4a7e00610af12691a563d0",
+    "bytes": 883
+  },
+  "stderr": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first.stderr",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "firstSourceCopies": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first-source-driver.mjs",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first-source-driver.mjs",
+      "sha256": "e62d4c43afebf7f48c2e7dd718aa36992ab8bb8afe12dfdb123e7507226888c0",
+      "bytes": 32918
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first-source-fixture.mjs",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first-source-fixture.mjs",
+      "sha256": "2bf7e828164ad24f3aefa9ac5eb11066f82cb5a2c1e31561d10e72ee34e0f952",
+      "bytes": 14537
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first-source-test.mjs",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/native-integration-first-source-test.mjs",
+      "sha256": "f7c4fb1b50c4e4787941b7476a1c8457215a3e51c61bab4b5d4a411a009a23c5",
+      "bytes": 6665
+    }
+  ],
+  "sourceClosurePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-human-void.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-human-void.mjs",
+      "sha256": "44fcae484f16627d1927df3aa2ed7968d372032cf0aa6a5857162405516c72a8",
+      "bytes": 1591
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-initializer.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-initializer.mjs",
+      "sha256": "d80c23d411039c90fc21140dc69c2584269fba705daafd2884c1a865a00e43a4",
+      "bytes": 21308
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e62d4c43afebf7f48c2e7dd718aa36992ab8bb8afe12dfdb123e7507226888c0",
+      "bytes": 32918
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-operator.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-operator.mjs",
+      "sha256": "2e40703cef57f0f537e6aef4f76477a8ab56ecea216bca8e2f49cfa1a339ec4a",
+      "bytes": 318
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-owner.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-pg-credential-proof.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-pg-credential-proof.mjs",
+      "sha256": "21bc46318816164b5fec0777189b3c2574bd471b7c023437630f2b8688eb9adc",
+      "bytes": 12653
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/assembly-substrate-ready.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "43f6e3463df0d1aaa9e57a609c331a9aad583f07b86b77901ec041fe84ce88dc",
+      "bytes": 5854
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/a105-owned-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/a105-owned-fixture.mjs",
+      "sha256": "586053818d1aa41dce4ec5e114a713035eff71fbeab1eb7570f56240263669e6",
+      "bytes": 17433
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "bc642477521599e06cd60d03c1676873246684e147aa04f9375c71c384135bc5",
+      "bytes": 15956
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/login-dom-contract.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "6d97332fb7d5b4845e2471457aab8ad3f5b81d0f11f31c2121e4da95b46b7eb5",
+      "bytes": 23216
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/manual-original-form.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "3a352d56fc639b08bd3572f1d469238b8590562d670f50ddda2bced32096e4f3",
+      "bytes": 5620
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/owned-frontend.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+      "bytes": 5109
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/local-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/local-runtime.mjs",
+      "sha256": "7bdc4ef217469b221966923021415760f8ec5dab41fcbd1ed68f2a39cd58882a",
+      "bytes": 44591
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/native-closure-fixture.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/native-closure-fixture.mjs",
+      "sha256": "2bf7e828164ad24f3aefa9ac5eb11066f82cb5a2c1e31561d10e72ee34e0f952",
+      "bytes": 14537
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/native-closure-integration.test.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/tests/native-closure-integration.test.mjs",
+      "sha256": "f7c4fb1b50c4e4787941b7476a1c8457215a3e51c61bab4b5d4a411a009a23c5",
+      "bytes": 6665
+    }
+  ],
+  "publicRosterPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+    "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+    "bytes": 3037
+  },
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "firstGate": {
+    "executedGroups": 5,
+    "passedGroups": 5,
+    "failedGroups": 0,
+    "cancelledGroups": 0,
+    "skippedGroups": 0,
+    "exitCode": 0,
+    "timedOut": false,
+    "elapsedSeconds": 0.148622167063877,
+    "affectedReruns": 0,
+    "distinctNewGroups": 5,
+    "internalCasesCountedAsExtraGroups": false
+  },
+  "productionPathsExercised": [
+    {
+      "group": "SQL_STATE",
+      "actualCode": [
+        "assertA105RequestQuiet",
+        "assertA105SqlRequestState",
+        "assertA105NativeCleanupGate",
+        "canonicalObserverSql"
+      ],
+      "verified": [
+        "Exact same-run/readOnly canonical SQL permits active1 with queued/completing/unresolved and incomplete consumption.",
+        "Missing state fields, invalid types/counters, unknown, nonzero closure counters, unsealed state or unmatched consumption cannot authorize restore SQL.",
+        "Wrong-run, changed SQL bytes or non-readOnly statements do not get the pending-observer exception."
+      ]
+    },
+    {
+      "group": "SQL_DISPATCH",
+      "actualCode": [
+        "createA105SqlExecutor"
+      ],
+      "verified": [
+        "State changes after awaited scope validation refuse before SQL dispatch.",
+        "State changes at runtime.pg.exec beforeDispatch refuse at the final boundary.",
+        "Both failure cases send zero SQL; the exact read-only canonical statement remains permitted while the current lease and queued tickets exist."
+      ]
+    },
+    {
+      "group": "PRECLOSE_DURABILITY",
+      "actualCode": [
+        "createA105NativeDriver.run",
+        "sealPreclose",
+        "cleanup",
+        "cleanupA105Private"
+      ],
+      "verified": [
+        "State changes while the public proof file fsync or parent-directory fsync is awaited never publish precloseProof.",
+        "A written proof file without the final guard is not usable evidence.",
+        "Cleanup still attempts clients, backend and frontend, and performs zero substrate/private deletions."
+      ]
+    },
+    {
+      "group": "CLEANUP_INDEPENDENCE",
+      "actualCode": [
+        "createA105NativeDriver.cleanup",
+        "assertA105NativeCleanupGate",
+        "closeA105Independently",
+        "projectA105CleanupFailure",
+        "cleanupA105Private"
+      ],
+      "verified": [
+        "A missing queue field, state change during awaited proof verification or client-close failure retains data.",
+        "Clients, backend and frontend each receive their independent closure attempt.",
+        "Substrate cleanup is not entered; private unlink/rmdir remain zero; finite cleanupReport retains the failure."
+      ]
+    },
+    {
+      "group": "SUBSTRATE_FINAL_DISPATCH",
+      "actualCode": [
+        "createA105NativeDriver.cleanup temporary io.command wrapper",
+        "closeA105Independently",
+        "cleanupA105Private"
+      ],
+      "verified": [
+        "A queue change after the simulated runtime identity await cannot issue stop or rm.",
+        "The original io.command is restored in finally after the refusal.",
+        "Independent closures still occur and sticky retain prevents private deletion."
+      ]
+    }
+  ],
+  "fixtureBoundaries": {
+    "actualNativeDriverLoadedUnmodifiedViaVm": true,
+    "actualExecutorAndQuietGuardsExecuted": true,
+    "actualPrivateCleanupGuardExecuted": true,
+    "actualCanonicalSqlGeneratorUsed": true,
+    "syntheticOnly": [
+      "Docker and host commands",
+      "native provisioning and runtime DB identity/PG results",
+      "backend/frontend ownership and closure",
+      "browser/manual runtime public receipts",
+      "credential-proof and actor/fixture results",
+      "original leaf body with13 synthetic assertions and restore marker",
+      "private owner journal and public-proof filesystem",
+      "restore-helper dynamic import boundary"
+    ],
+    "noFallbackToRealBoundaryIo": true,
+    "testPublicSourceReadClosurePinned": true,
+    "limitations": [
+      "This test does not execute the original81 assertions,13 business clauses, real105-table restoration or actual browser login/logout.",
+      "The prior frozen70-contract baseline and observer candidate tests are preserved, not rerun or recounted here.",
+      "The memory filesystem uses synthetic bytes only. Its apparent fixed proof path does not create or read the actual run/output evidence file.",
+      "The private cleanup guard is called only after sticky retain and rejects before any private file read/stat/unlink/rmdir."
+    ]
+  },
+  "independentStaticReview": {
+    "oldNativeDriverUnmodified": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e9ec342e47da6e0ef34042c1b12cabdc48eb91e3220576ca15d01fc6ada61fa7",
+      "bytes": 30574
+    },
+    "protectedSources": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-owner.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/scripts/a105-owner.mjs",
+        "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+        "bytes": 45019
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+        "bytes": 33490
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+        "bytes": 34311
+      }
+    ],
+    "bootstrapFunctionByteIdentical": true,
+    "originalRunBodyByteIdentical": true,
+    "independentClosureAndFiniteProjectionByteIdentical": true,
+    "originalChecksPreserved": [
+      "exact native allocation and restore state",
+      "one restore COMMIT and postimage proof",
+      "original body13 assertion receipt",
+      "one positive and one negative PG authentication proof",
+      "normal logout complete body plus anonymous session",
+      "one closed browser context",
+      "normal UI operator1 login and3 sensitive submits",
+      "original body file and actual PNG identity/digest persistence"
+    ],
+    "newStrictQuiet": "unknown=false; active/queued/completing/unresolved=0; sealed=admissionSealed=true; completed=consumed; all six counters are nonnegative safe integers and missing fields reject.",
+    "sqlReadException": "Only exact canonicalObserverSql with readOnly:true and same run may observe an active0/1 lease. No queued/completing rule blocks that necessary canonical observation.",
+    "restoreFinalDispatch": "The extracted executor is the sole production execute closure; checks occur before and after assertScope and in the existing runtime.pg.exec beforeDispatch callback.",
+    "preclosePublication": "Strict quiet is checked before reading/pinning evidence, before proof open/write and after file+directory durability, immediately before usable proof publication.",
+    "cleanupFinalDispatch": "Cleanup gate, substrate pin verification, client drain and every dynamic io.command call during runtime.cleanup require current quiet/control. Independent client/backend/frontend closure remains outside that wrapper.",
+    "requestOwnerCandidateCopiedByteExact": true,
+    "originalLeafAndRestoreCopiedByteExact": true,
+    "httpRetryAdded": false,
+    "oldUnknownOrClaimsCleared": false
+  },
+  "relatedButNotRerun": {
+    "rootBindingReceipt": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/binding-first.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/binding-first.json",
+      "sha256": "b1b15445b2c5dee95e58ff0cc84c6b08f1602332d63ea6fc7a1d689d18a38dd4",
+      "bytes": 2349
+    },
+    "metadataSafetyReview": "Assigned by root to operator; this integration receipt is not metadata execution approval.",
+    "realNativeAdmission": "Root final source/input freeze and independent preflight review remain required."
+  },
+  "actualOperations": {
+    "privateContentsRead": 0,
+    "privateMetadataRead": 0,
+    "credentialReads": 0,
+    "browserOperations": 0,
+    "databaseOperations": 0,
+    "networkOperations": 0,
+    "dockerOrResourceOperations": 0,
+    "businessRuns": 0,
+    "oldSuiteRuns": 0,
+    "fullRuns": 0,
+    "commits": 0
+  },
+  "actualBusinessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "actualRuntimeApproved": false,
+  "stoppedWriting": true,
+  "stopState": "FINAL_STOPPED_WRITING"
+}

@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/actual-review-support.py", line 176, in <module>
+    main()
+  File "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r2-20261019-1135/evidence/actual-review-support.py", line 85, in main
+    raise ValueError('ROOT_CLOSED_AND_POSTFLIGHT_REQUIRED')
+ValueError: ROOT_CLOSED_AND_POSTFLIGHT_REQUIRED
