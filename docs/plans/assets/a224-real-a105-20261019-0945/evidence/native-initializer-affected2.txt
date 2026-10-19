@@ -1,0 +1,14 @@
+✔ A105 proposal is public-only and exact Codex one-login three-void admission rejects legacy human permission and expanded scope (2.110792ms)
+(node:70880) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A105 failed body and independent cleanup failures both persist durably with no secret content and consumed one-run claim (11.865542ms)
+✔ A105 stale review rejects before claim/private initialization while preserving a finite failed result (1.701875ms)
+✔ A105 late retain during cleanup cannot publish PASS even when the fake original body succeeds (3.035292ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.06175

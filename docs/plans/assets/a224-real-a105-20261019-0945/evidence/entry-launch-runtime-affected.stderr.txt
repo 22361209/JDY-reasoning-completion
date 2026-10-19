@@ -1,0 +1,6 @@
+test_changed_runtime_dependency_rejected_before_process_can_import_it (__main__.LauncherContract.test_changed_runtime_dependency_rejected_before_process_can_import_it) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK

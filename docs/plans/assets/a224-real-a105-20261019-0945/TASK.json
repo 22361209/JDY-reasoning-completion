@@ -1,0 +1,70 @@
+{
+  "task": "A105_AGENT_REAL_ACCEPTANCE",
+  "ordinal": 93,
+  "startedAt": "2026-10-19T01:41:21.645296+00:00",
+  "baseCommit": "d603696f4ce24a18198de97a83b2cd2a72042fdf",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "resourceOwner": "a224-a105-1faf049c385b40108a643647e7a562a1",
+  "runDir": "/private/tmp/a224-a105-1faf049c385b40108a643647e7a562a1",
+  "timeStrategy": "unbounded_wall_clock",
+  "goalTokens": "unbounded",
+  "maxCommits": "unbounded",
+  "plannedCommits": 1,
+  "maxConcurrentChildren": 3,
+  "cumulativeChildren": "unbounded",
+  "maxFullRuns": 0,
+  "plannedBusinessRuns": 1,
+  "automaticReruns": 0,
+  "operationalAttemptDeadlineMs": 1800000,
+  "operator": "codex",
+  "goalCumulativeAtActivation": 7970654,
+  "goalObservationCurrent": false,
+  "ports": {
+    "pg": 54275,
+    "redis": 63275,
+    "backend": 18275,
+    "frontend": 15275
+  },
+  "allowedResources": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "backendContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "browsers": 1,
+    "browserContexts": 1,
+    "newOwnedAdmin": 1,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 3,
+    "ownedSaleProduct": 1,
+    "ownedInitialStockBalance": 1,
+    "databaseCredentialPositiveProbes": 1,
+    "databaseWrongPasswordProbes": 1,
+    "migrationSeedActors": 3,
+    "inventoryAdjustmentRequests": 1,
+    "normalLogout": 1,
+    "screenshots": 1
+  },
+  "scope": [
+    "Preserve and execute existing A105 lifecycle leaf and full 105-table recovery contract.",
+    "Use Codex normal UI login and three original password-bearing clauses, no copied tokens or API login.",
+    "Adapt exact owned fixture before recovery baseline, 17 reset properties, fixed native fence, cancellation and independent closure.",
+    "One new fresh owned substrate only after offline contracts and independent preflight; preserve all prior unknown resources."
+  ],
+  "nonGoals": [
+    "No original worktree or product edits, no weakening business assertions or 105-table restore.",
+    "No A119 retry or old retained-resource changes.",
+    "No full, push, merge, deploy or A225 before A224 acceptance.",
+    "No raw credentials, logs or recovery snapshots in public evidence/model output."
+  ],
+  "fixtureDecision": {
+    "kind": "NON_BUSINESS_TEST_FIXTURE",
+    "zeroBalanceOnly": true,
+    "preBusinessRecoveryBaseline": true,
+    "noInventoryQuantityOrLedgerPosting": true,
+    "priorProductsBalancesTransactionsProtected": true,
+    "individualFixtureCleanup": false,
+    "cleanup": "owned full substrate deletion only after exact original 105-table restore proof"
+  }
+}

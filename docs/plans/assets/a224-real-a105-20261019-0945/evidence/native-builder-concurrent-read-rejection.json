@@ -1,0 +1,10 @@
+{
+  "status": "REJECTED_BEFORE_ANY_CLAIM",
+  "stage": "read-only buildNativeA105Plan",
+  "reason": "pre/post lstat identity or timestamp changed during public source read",
+  "observedErrorClass": "ERR_ASSERTION",
+  "actualRuns": 0,
+  "claimsConsumed": 0,
+  "credentialsGenerated": 0,
+  "note": "Recorded original safe rejection; all owners were still editing. No retry or actual resource command occurred."
+}

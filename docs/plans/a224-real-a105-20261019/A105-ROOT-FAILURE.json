@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "A224_A105_FAILED_ATTEMPT_CHECKPOINT_V1",
+  "createdAt": "2026-10-19T02:24:12.310022+00:00",
+  "ordinal": 93,
+  "task": "A105_AGENT_REAL_ACCEPTANCE",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "status": "FAILED_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "resourceCleanupAccepted": false,
+  "failureEvidenceAccepted": true,
+  "a224Closed": false,
+  "acceptedA224Items": 6,
+  "pendingA224Items": 8,
+  "actualAttempts": 1,
+  "actualElapsedSeconds": 534.7619659160264,
+  "actualSuccessfulAgentLogins": 1,
+  "actualHumanLogins": 0,
+  "actualSensitiveSubmissions": 3,
+  "independentlyProvenSensitiveStatuses": [
+    401,
+    409
+  ],
+  "positiveVoid200SubmissionObserved": true,
+  "positiveVoid200StandalonePublicReceipt": false,
+  "normalLogoutAccepted": false,
+  "restorationCommitAttempts": 0,
+  "requests": {
+    "unknown": true,
+    "active": 0,
+    "completed": 42,
+    "consumed": 42
+  },
+  "publicBodyFailure": "A105_CONTROLLED_OPERATION_FAILED",
+  "publicCleanupLogoutError": "A105_OVERLAPPING_REQUEST_UNKNOWN",
+  "firstFailureRootCauseEstablished": false,
+  "precloseProofProduced": false,
+  "screenshotAcceptance": false,
+  "closedComponents": [
+    "browser-context",
+    "browser",
+    "backend",
+    "frontend-proxy"
+  ],
+  "retainedNewResources": {
+    "containers": [
+      "d78628c47d8ffd8f00cc43ff22d0ec7cfbdc9dfb9bde16bec3789271c9792df4 a224-a105-1faf049c385b40108a643647e7a562a1-redis running",
+      "ec25c0a053706d3437a7bb5064c2274659d37e5a3d6a7017ff3b1a71cfadbfdb a224-a105-1faf049c385b40108a643647e7a562a1-pg running"
+    ],
+    "volumes": [
+      "a224-a105-1faf049c385b40108a643647e7a562a1-pg",
+      "a224-a105-1faf049c385b40108a643647e7a562a1-redis"
+    ],
+    "networks": [
+      "c2fdb8fa366e27995bc1e9e926ea86b4df9774f10cfab9ef261dff0175021ba7 a224-a105-1faf049c385b40108a643647e7a562a1-network"
+    ]
+  },
+  "retainedPrivateFileMetadata": [
+    {
+      "path": "/private/tmp/a224-a105-1faf049c385b40108a643647e7a562a1-credentials",
+      "exists": true,
+      "regularFile": false,
+      "directory": true,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o700",
+      "bytes": 128
+    },
+    {
+      "path": "/private/tmp/a224-a105-1faf049c385b40108a643647e7a562a1-credentials/login-credentials.json",
+      "exists": true,
+      "regularFile": true,
+      "directory": false,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o600",
+      "bytes": 162
+    },
+    {
+      "path": "/private/tmp/a224-a105-1faf049c385b40108a643647e7a562a1-credentials/database.password",
+      "exists": true,
+      "regularFile": true,
+      "directory": false,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o600",
+      "bytes": 44
+    },
+    {
+      "path": "/private/tmp/a224-a105-1faf049c385b40108a643647e7a562a1/private/a105-initial-hash.json",
+      "exists": true,
+      "regularFile": true,
+      "directory": false,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o600",
+      "bytes": 139
+    },
+    {
+      "path": "/private/tmp/a224-a105-1faf049c385b40108a643647e7a562a1/a105/backend.properties",
+      "exists": true,
+      "regularFile": true,
+      "directory": false,
+      "symlink": false,
+      "uid": 501,
+      "mode": "0o600",
+      "bytes": 1924
+    }
+  ],
+  "ports": [
+    {
+      "port": 54275,
+      "closed": false
+    },
+    {
+      "port": 63275,
+      "closed": false
+    },
+    {
+      "port": 18275,
+      "closed": true
+    },
+    {
+      "port": 15275,
+      "closed": true
+    }
+  ],
+  "newDistinctOfflineContracts": 70,
+  "frozenProductionFiles": 26,
+  "originalWorktreeModified": false,
+  "oldRetainedResourcesModified": false,
+  "fullRuns": 0,
+  "push": false,
+  "merge": false,
+  "deployment": false,
+  "a153Started": false,
+  "a225Started": false,
+  "nextPackage": "A105 finite failure projection and request-observer contract diagnosis; preserve this consumed attempt and verify current state before any continuation",
+  "evidence": {
+    "A105-EXECUTION-RESULT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "28494a7250e053b2de3c911a68cfd33e8e599ec1920313aa46bed17d5782fbcd",
+      "bytes": 12094
+    },
+    "A105-OUTER-EXECUTION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-OUTER-EXECUTION.json",
+      "sha256": "6fec9c947d9521fc08b1976e05c3064b4eff0a8c523fefb1ac81d4aaeadd194f",
+      "bytes": 1260
+    },
+    "ROOT-OUTER-EXIT-ATTESTATION.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/ROOT-OUTER-EXIT-ATTESTATION.json",
+      "sha256": "396649ecd9995010c7ff389433d4768054a6948f3424ed77ec3d10f633a09fc1",
+      "bytes": 460
+    },
+    "INDEPENDENT-POSTFLIGHT.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "a0993680be889c4af9a52b3862249a5ab3171c60c88ad46f10abea485af3aac3",
+      "bytes": 8184
+    },
+    "ACTUAL-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/ACTUAL-REVIEW.json",
+      "sha256": "dcacea606a05593e631b78032777197b955b84ccf4365af9346a74501a32e6e5",
+      "bytes": 16243
+    },
+    "FINAL-PREFLIGHT-REVIEW.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "482b01c36518c3cd2da6615de4e8b852fc6b25653170b46aa5f6026b2054c9ee",
+      "bytes": 3114404
+    },
+    "OFFLINE-VALIDATION-SUMMARY.json": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/OFFLINE-VALIDATION-SUMMARY.json",
+      "sha256": "cf098ecd04414a243148a3e5e24e852b460783f2f36802c70f298e1461e0601b",
+      "bytes": 3134
+    }
+  },
+  "frozenSources": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/SOURCE-FREEZE.json",
+    "sha256": "5f25cfaea0d651d8f48cf7520ce12e80c37824e6520ec06bc0ac7b7cada6a1cc",
+    "bytes": 10623
+  },
+  "note": "One successful login and three sensitive submissions are partial evidence, not original lifecycle or full acceptance. Cleanup overlap may be secondary; no private error text or snapshots read."
+}

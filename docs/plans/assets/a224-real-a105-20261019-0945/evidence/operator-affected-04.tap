@@ -1,0 +1,15 @@
+✔ actual operator/helper/runtime perform login and 401/200/409 in exact order with observers armed and no sensitive reads (18.06225ms)
+✔ credential identity remains stable across login and sensitive clauses (8.705292ms)
+✔ document replacement after password fill refuses submit and closes document handle (2.995208ms)
+✔ config mutation and cancellation during credential read prevent fill and submit (3.665417ms)
+✔ cancelled late file open is eventually closed and cannot submit (19.57875ms)
+✔ product VOID is bound to the exact draft from the preceding 401 (7.202834ms)
+✔ argument accessors refuse without reading them or touching credentials (0.1725ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.128625

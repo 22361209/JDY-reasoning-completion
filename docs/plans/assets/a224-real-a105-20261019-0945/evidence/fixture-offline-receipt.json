@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_AGENT_REAL_ACCEPTANCE",
+  "component": "owned-fixture-and-restore-seams",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "recordedAt": "2026-10-19T01:54:40.334524+00:00",
+  "status": "OFFLINE_CONTRACTS_PASSED",
+  "actualAcceptance": false,
+  "uniqueOfflineContracts": 19,
+  "actualDatabase": 0,
+  "actualNetwork": 0,
+  "actualBrowser": 0,
+  "actualCredentialsRead": 0,
+  "oldSuitesRun": 0,
+  "sourcePins": [
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/a105-owned-fixture.mjs",
+      "sha256": "c1cd9f5c47379b78f2f3ef1f8b39ae0d2828eaeac6c33abee08d5d446c464123",
+      "bytes": 17433
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453",
+      "bytes": 33715
+    },
+    {
+      "path": "tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    {
+      "path": "tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-contract.test.mjs",
+      "sha256": "cf41ecdeeadc929e20e7fe608646fa87ef49b66a131070b10835bb868f2f4774",
+      "bytes": 20611
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-plpgsql-parser.c",
+      "sha256": "8136ac460ea18b97d5d6e5effc8c36865eb833dd3840a4a9b3d0d4bd07abe21e",
+      "bytes": 970
+    }
+  ],
+  "sourceDelta": {
+    "leafBindingsReplaced": 6,
+    "leafBindingPlumbingEdits": 2,
+    "originalLeafSha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+    "reversedCurrentLeafSha256": "92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382",
+    "originalAssertCallSites": 81,
+    "assertLexicalOccurrencesIncludingDefinition": 82,
+    "allOriginalAssertionSourcesUnchanged": true,
+    "restoreHelperUnchangedSha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+    "ownerChanges": [
+      "Bind first full105 baseline to separate durably verified owned product/zero-balance/metadata receipt hashes; expose productCode to leaf.",
+      "Require shared live control before awaited runtime, final restore SQL and public request dispatch; mark unknown request sticky retain.",
+      "Compare database proof using exactly4 own keys and string values with text numeric IDs, allowing only key-order variation; reject extras/missing/type/value drift."
+    ],
+    "productCode": "A105-SALE-1FAF049C385B40108A643647E7A562A1"
+  },
+  "schema": {
+    "productColumns": 58,
+    "balanceColumns": 12,
+    "source": "Selected public migrations V1,V2,V47,V55,V56,V59,V67,V68,V69,V70,V71,V72,V75; no V20 contents read",
+    "zeroInitializationBasis": "InventoryPostingService.ensureBalance inserts qty_on_hand,qty_available,qty_reserved 0,0,0 without a separate posting; this setup is NON_BUSINESS_TEST_FIXTURE, not inventory opening or authenticated master-data audit."
+  },
+  "contract": {
+    "createApi": "createA105OwnedFixture({scope,sql,persistPrivate,control})",
+    "prepareReturns": [
+      "productId",
+      "productCode",
+      "balanceId",
+      "warehouseId",
+      "customerId",
+      "fixtureReceipt"
+    ],
+    "stateFields": [
+      "entered",
+      "attempted",
+      "verified",
+      "unknown",
+      "receipt"
+    ],
+    "cleanupApi": null,
+    "closure": "Fixture becomes original105-tablebaseline and survives exact business restoration; only verified whole new substrate removal may remove fixtures.",
+    "sql": "One setup COMMIT only, newproduct/newzero-balance INSERTs, full original product/balance/txn rows CAS, metadata/account/actor/grants/session/reference CAS, complete exact postimage and durable receipt before recoverybaseline.",
+    "privateReceipt": "Full rows and before snapshot stay private; public state only IDs/zeroquantities/hashes.",
+    "unknown": "Any unknown or failed prepare retains and refuses retry; verified public receipt not exposed until durable final receipt and control check."
+  },
+  "grammarValidation": {
+    "parserVersion": 160001,
+    "sqlParserSha256": "eb12945aa2214615b4b6b7e3f9e510be4963ccecbd100d0e3dc14bd028d37d0a",
+    "librarySha256": "75660683fa5bae4756917130cda3fed01424653c3f7e1a72313ecee4fe6f202a",
+    "newStatementsOnly": [
+      "buildA105FixtureObservationSql",
+      "buildA105FixtureSetupSql"
+    ],
+    "anonymousDoBodiesParsed": true,
+    "oldRestoreSqlParsedOrExecuted": false,
+    "databaseConnection": false
+  },
+  "evidence": [
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-01.tap",
+      "sha256": "0f45c14c7e8198a0d85d9f17059fe15a09297029e08150baca223bc89bfd4736",
+      "bytes": 6854,
+      "result": "13 passed,4 failed in synthetic test-only tempdir canonical path; original guard correctly refused /var alias"
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-02.tap",
+      "sha256": "e2f9692d47873df0d77f64ff6b63906204bb4b64f9506223b0f0187cd6dd76ef",
+      "bytes": 535,
+      "result": "Only4 affected restore cases passed after test realpath correction"
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-03.tap",
+      "sha256": "ace1f7e407e98cb0cd623a5490adcb47fae763f3e0b023d9917d3938c48a618e",
+      "bytes": 856,
+      "result": "7 passed:1 new dollar-delimiter/PG16PLpgSQL contract and6 affected durability/cancellation cases"
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-04.tap",
+      "sha256": "968b4599e7863df9d92571dfa91200c270ccfbfd4c5ae45c4a15ec1648ba70a0",
+      "bytes": 280,
+      "result": "Only corrected source-invariance call-count contract passed"
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-05.tap",
+      "sha256": "1a07f8f2899c464946bc7ab8cd85678c92bc6ed450f48d148e593741558b4e66",
+      "bytes": 794,
+      "result": "6 passed:1 new exact typed database-proof/key-order contract (12 variants) and5 affected owner/restore contracts"
+    }
+  ],
+  "knownLimitations": [
+    "No live fixture/SQL/UI/business execution; actual readiness and A105 acceptance remain root-owned.",
+    "First gate4failures preserved; test-only realpath repair did not weaken any production guard.",
+    "Independent operator review accepted9 unchanged operatorpins; its owner contextpin predates the subsequently requested key-order correction, covered by gate05 and this finalsourcepin."
+  ],
+  "commits": 0,
+  "fullRuns": 0,
+  "pushes": 0
+}

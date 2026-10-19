@@ -1,0 +1,20 @@
+✔ A105 scope and complete strict 17 defaults use same bridge DNS; old admission/duplicate/config drift reject (6.412708ms)
+✔ actual runtime rejects provisioning after awaited journal cancellation and checks retain after daemon await before substrate rm (1.1775ms)
+✔ actual backend lifecycle checks cancellation after create receipt/pins and before start; one exact main only (1.662041ms)
+(node:70569) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ concrete adapter checks immediately before spawn; stop/remove remain available and all clients independently drain (3.833084ms)
+✔ A105 independent cleanup closes clients backend and proxy after restore/client failure and never deletes retained substrate (0.391875ms)
+✔ A105 live control retains monotonically on deadline and cancellation (0.160584ms)
+✔ A105 SQL final dispatch refuses cancellation after daemon await and pending observer callback receives final boundary (0.151417ms)
+✔ one positive read-only connection binds two DB observations; one exact negative; no secret projection and no retry (2.4405ms)
+✔ wrong-password success, nonexact refusal, unclosed/timeout and identity drift never prove credentials (1.627417ms)
+✔ unsafe file, cancellation and forged/getter errors have finite failure with no private output (0.620666ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.213125

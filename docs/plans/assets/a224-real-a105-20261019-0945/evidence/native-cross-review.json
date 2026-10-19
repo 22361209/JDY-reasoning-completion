@@ -1,0 +1,60 @@
+{
+  "reviewer": "a105_native",
+  "mode": "READ_ONLY_SOURCE_REVIEW",
+  "scope": "fixture ownership, 105-table recovery boundary, root entry/launch/preflight",
+  "openP1": 0,
+  "openP2": 0,
+  "actualRuns": 0,
+  "checks": [
+    "Fixture original rows retained as full raw canonical strings and compare-and-swap before/after owned inserts.",
+    "Owned SALE and zero stock balance receipt tied to actor/account/database and first original 105-table baseline.",
+    "Original leaf retains 13 business assertions and single restore; only product binding changed.",
+    "Observer exception remains canonical read-only while HTTP active=1; mutation and restore dispatch require live control.",
+    "Outer closed zero exit plus PASS and no retain required; signals, missing/malformed result, watchdog and process error reject."
+  ],
+  "limitations": [
+    "Review is static and does not establish DB/business acceptance.",
+    "No rerun of fixture or root test suite."
+  ],
+  "reviewedFiles": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/a105-owned-fixture.mjs",
+      "sha256": "c1cd9f5c47379b78f2f3ef1f8b39ae0d2828eaeac6c33abee08d5d446c464123"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/entry.mjs",
+      "sha256": "00f12427846480511796ab99a624ad671fa73cec1d16400bf522f7965d744c44"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/launch.py",
+      "sha256": "62835842787ff8e33ac687b9bcf68c6a992e3ee3e89b37ca0292f83b33625a9b"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/preflight.py",
+      "sha256": "6176da17b0894be53a1769aaa009c84898be3b8769daa82c33c0368ddcc91356"
+    }
+  ],
+  "status": "RESOLVED_PENDING_OPERATOR_FINAL_REVIEW",
+  "findings": [
+    {
+      "id": "NATIVE_ROOT_RUNTIME_IMPORT_ORDER",
+      "priority": "P1",
+      "condition": "Unless final review inputPins already include all external runtimeFiles, root entry imports Playwright before full transitive runtime validation.",
+      "resolutionRequested": "Bind all external runtimeFiles in proposal inputPins (outer already checks them), or validate all before entry import.",
+      "resolvedBy": "native-build-plan a105PublicInputPins includes all external runtimeFiles before existing frozen outer Popen"
+    }
+  ],
+  "resolutionEvidence": "native-review-fixes.txt"
+}

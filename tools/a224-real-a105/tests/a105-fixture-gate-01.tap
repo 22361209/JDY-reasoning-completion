@@ -1,0 +1,79 @@
+✔ public schema migrations bind every product and balance column; ensureBalance is zero initialization (3.443208ms)
+✔ original leaf is byte-recoverable by reversing exactly six fixture bindings; 82 assertions and restore bytes unchanged (0.871416ms)
+✔ fresh fixture receipt binds exact full rows, metadata, zero inventory and preserved CP-001 without a row cleanup API (1.741042ms)
+✔ preconditions reject capability references, duplicate ownership, sessions, unknown columns and rounded OIDs before dispatch (1.7695ms)
+✔ post-COMMIT refuses changed original rows, txn insertion, nonzero balance, SALE disable, unknown field and receipt substitution (1.255708ms)
+✔ sticky cancellation after fixture-before prevents later dispatch or accepted fixture (0.276916ms)
+✔ sticky cancellation after fixture-intent prevents later dispatch or accepted fixture (0.320208ms)
+✔ sticky cancellation after fixture-commit prevents later dispatch or accepted fixture (0.331916ms)
+✔ sticky cancellation after fixture-verified prevents later dispatch or accepted fixture (0.673708ms)
+✔ unknown SQL body and failed durable verified receipt retain with no retry (0.758584ms)
+✔ new SQL is exact INSERT-only CAS, never seed mutation or opening and PG16 parses both new statements (7.169125ms)
+✔ owner baseline accepts exact fixture and rejects absent, tampered or duplicate matching balance before business (5.009875ms)
+✔ original recovery still blocks closure on pending and unknown requests before any fence or SQL (0.234792ms)
+✖ new zero fixture through original 105-table recovery: verified preserves one attempt (0.757917ms)
+✖ new zero fixture through original 105-table recovery: unknown-write preserves one attempt (0.321625ms)
+✖ new zero fixture through original 105-table recovery: bad-commit preserves one attempt (0.454333ms)
+✖ new zero fixture through original 105-table recovery: post-drift preserves one attempt (0.467917ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 13
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.354125
+
+✖ failing tests:
+
+test at tools/a224-real-a105/tests/a105-fixture-contract.test.mjs:91:78
+✖ new zero fixture through original 105-table recovery: verified preserves one attempt (0.757917ms)
+  Error: A105_PRIVATE_CANONICAL
+      at check (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:4:47)
+      at safeDirectory (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:34:27)
+      at Object.assertOwnedScope (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:36:156)
+      at async Object.initialize (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs:273:26)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-fixture-contract.test.mjs:99:49)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'A105_PRIVATE_CANONICAL'
+  }
+
+test at tools/a224-real-a105/tests/a105-fixture-contract.test.mjs:91:78
+✖ new zero fixture through original 105-table recovery: unknown-write preserves one attempt (0.321625ms)
+  Error: A105_PRIVATE_CANONICAL
+      at check (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:4:47)
+      at safeDirectory (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:34:27)
+      at Object.assertOwnedScope (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:36:156)
+      at async Object.initialize (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs:273:26)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-fixture-contract.test.mjs:99:49)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'A105_PRIVATE_CANONICAL'
+  }
+
+test at tools/a224-real-a105/tests/a105-fixture-contract.test.mjs:91:78
+✖ new zero fixture through original 105-table recovery: bad-commit preserves one attempt (0.454333ms)
+  Error: A105_PRIVATE_CANONICAL
+      at check (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:4:47)
+      at safeDirectory (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:34:27)
+      at Object.assertOwnedScope (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:36:156)
+      at async Object.initialize (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs:273:26)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-fixture-contract.test.mjs:99:49)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'A105_PRIVATE_CANONICAL'
+  }
+
+test at tools/a224-real-a105/tests/a105-fixture-contract.test.mjs:91:78
+✖ new zero fixture through original 105-table recovery: post-drift preserves one attempt (0.467917ms)
+  Error: A105_PRIVATE_CANONICAL
+      at check (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:4:47)
+      at safeDirectory (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:34:27)
+      at Object.assertOwnedScope (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs:36:156)
+      at async Object.initialize (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs:273:26)
+      at async TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-fixture-contract.test.mjs:99:49)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'A105_PRIVATE_CANONICAL'
+  }

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_AGENT_REAL_ACCEPTANCE",
+  "component": "operator",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "status": "OFFLINE_CONTRACTS_PASSED",
+  "actualAcceptance": false,
+  "actualBrowser": 0,
+  "actualNetwork": 0,
+  "actualDatabase": 0,
+  "actualLoginSubmissions": 0,
+  "actualSensitiveVoidSubmissions": 0,
+  "uniqueOfflineContracts": 19,
+  "acceptedLoginDomCopiedUnchanged": true,
+  "syntheticSuccessfulLaneSequence": [
+    "ADMIN_UI",
+    "VOID_401",
+    "VOID_200",
+    "VOID_409"
+  ],
+  "syntheticSuccessfulCounts": {
+    "agentLoginAttempts": 1,
+    "agentLoginSubmissions": 1,
+    "sensitiveVoidAttempts": 3,
+    "sensitiveVoidSubmissions": 3,
+    "humanLoginCount": 0,
+    "credentialReads": 4,
+    "outboundSensitiveBodyInspections": 0
+  },
+  "evidence": [
+    {
+      "path": "operator-targeted-01.tap",
+      "result": "fixture import failure: incorrect synthetic string length; preserved"
+    },
+    {
+      "path": "operator-targeted-02.tap",
+      "result": "15 passed; 1 test assertion used rejects for synchronous guard"
+    },
+    {
+      "path": "operator-affected-03.tap",
+      "result": "1 affected contract passed"
+    },
+    {
+      "path": "operator-affected-04.tap",
+      "result": "7 affected contracts passed including 2 new safety contracts"
+    },
+    {
+      "path": "operator-affected-05.tap",
+      "result": "2 affected contracts passed including unknown click accounting"
+    }
+  ],
+  "notes": [
+    "Original A105 observeHumanRequest retained; no API route added.",
+    "Original negative form request path/method/JSON reason unchanged; callback acts only after response observer armed.",
+    "Product VOID 200 requires same document path as preceding 401; 409 requires different downstream path.",
+    "Private JSON only read internally with NOFOLLOW and owner/mode/nlink/stable identity checks.",
+    "Normal logout must finish HTTP200 body and anonymous session before context close; failure stays retained.",
+    "Single context and normal login budget; runtime and operator counts distinguish hook invocation, click attempts and submissions.",
+    "No actual run, full, commit, push, merge or deploy performed."
+  ],
+  "sourcePins": [
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-operator.mjs",
+      "sha256": "2e40703cef57f0f537e6aef4f76477a8ab56ecea216bca8e2f49cfa1a339ec4a"
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-human-void.mjs",
+      "sha256": "44fcae484f16627d1927df3aa2ed7968d372032cf0aa6a5857162405516c72a8"
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "acead4679128cd081cf8dfb274f9b1a1c920b5b5611e6a3e0082e5c84d75b433"
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc"
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "6d97332fb7d5b4845e2471457aab8ad3f5b81d0f11f31c2121e4da95b46b7eb5"
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "3a352d56fc639b08bd3572f1d469238b8590562d670f50ddda2bced32096e4f3"
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-operator-fixture.mjs",
+      "sha256": "c8ae52750289f0f9264ec4ff796a338c9a8cdc89f8d444a810bcad122cc0c7cc"
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-operator-contract.test.mjs",
+      "sha256": "a4f55562e0aef9bfaf30d141f73adafa0d97c48c5513af7a246c0b265a3e86de"
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-sensitive-contract.test.mjs",
+      "sha256": "f40c3ed062a8c3297f63cf822d0ec247d2daa59c938945fbdbd05d01b4521df2"
+    }
+  ]
+}

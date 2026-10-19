@@ -1,0 +1,113 @@
+{
+  "status": "OFFLINE_CONTRACTS_COMPLETE_PENDING_INDEPENDENT_REVIEW",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "uniqueContractCount": 22,
+  "realResources": 0,
+  "claimsConsumed": 0,
+  "actualRuns": 0,
+  "originalWorktreeWrites": 0,
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/native-build-plan.mjs",
+      "sha256": "6c47930658763cc23a2143936199b3bdf75268a96f76b7df3f4872a5d0e15cf4",
+      "bytes": 6548
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e9ec342e47da6e0ef34042c1b12cabdc48eb91e3220576ca15d01fc6ada61fa7",
+      "bytes": 30574
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/local-runtime.mjs",
+      "sha256": "592ebbaab40b3fec58b4d6217110744d521ec5cbef9b0588d4182ce870987419",
+      "bytes": 44591
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "43f6e3463df0d1aaa9e57a609c331a9aad583f07b86b77901ec041fe84ce88dc",
+      "bytes": 5854
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-initializer.mjs",
+      "sha256": "350be1994e45b6927a1131442a56bbcf6ec443085d0c595639cd1ba103ec3a15",
+      "bytes": 21305
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-control.mjs",
+      "sha256": "2f7f00218cead9ccb8ec84368e305712c599c3d483c3cb7c94928f1e1b09af50",
+      "bytes": 1061
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-pg-credential-proof.mjs",
+      "sha256": "9a8d207daed35acdfa7feba4025da21db764601daf5142758d06bdbf47e35d1f",
+      "bytes": 12653
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-closure.test.mjs",
+      "sha256": "98623d5674dedbbfd5f8f96c275fd387d2f95803e24a03dc71adc580194f4fc9",
+      "bytes": 3014
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-contract.test.mjs",
+      "sha256": "955a8c2266c1c04cdb9f94658fd128327bd4866e222113e519fe4efcec68c714",
+      "bytes": 10226
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-fixture.mjs",
+      "sha256": "0d8c22c851f3799f8969b8e8dd52b7d9b0a557f710c6af4b4d2f73b6556b7ad7",
+      "bytes": 3419
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-initializer.test.mjs",
+      "sha256": "eb8792368a15470df99acf261894d039d37616b7078f428ced93a753ab1a7dc9",
+      "bytes": 11146
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-pg.test.mjs",
+      "sha256": "0015a93b935c252edb83499f584e3d44f7740098d70e3d14b98b2d163cf57cd7",
+      "bytes": 6617
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-review-fixes.test.mjs",
+      "sha256": "0065916f8b91b91aebba00257c8f839c5f73f1d0a754523ab600d764193c4c46",
+      "bytes": 2395
+    }
+  ],
+  "evidence": [
+    "native-contract-first.txt",
+    "native-initializer-first.txt",
+    "native-initializer-affected.txt",
+    "native-initializer-affected2.txt",
+    "native-closeout-affected.txt",
+    "native-vm-closure.txt",
+    "native-builder-concurrent-read-rejection.json",
+    "native-builder-readonly-diagnostic.txt",
+    "native-review-fixes.txt",
+    "native-builder-readonly-accepted.txt"
+  ],
+  "notes": [
+    "10 first native/PG contracts, 7 initializer contracts, 1 extra PG readiness binding, 1 actual VM source closure = 19 unique contracts.",
+    "Syntax failures retained; only affected initializer/native syntax and PG readiness tests rerun.",
+    "All IO was synthetic except read-only public source hashing and temporary public-copy VM closure; no Docker/DB/browser/network activation.",
+    "3 additional affected review-fix contracts passed; no PG/VM/old suite rerun.",
+    "Public source builder safe read rejection first attributed to concurrent edits; later finite diagnostic identified ctime-only change on fixed historical artifact first read. Subsequent read matched accepted SHA. Expected-SHA pre-read then stable stat+hash pin preserves verification.",
+    "Readonly build completed full fixed external pins and 21 project sources; no public proposal files written."
+  ],
+  "reviewFixes": [
+    {
+      "priority": "P1",
+      "id": "RUNTIME_IMPORT_PINS",
+      "resolution": "Proposal inputPins includes the full fixed external.runtimeFiles set; frozen outer validates all before Popen/import."
+    },
+    {
+      "priority": "P2",
+      "id": "CANONICAL_ACQUISITION_PATH",
+      "resolution": "Final acquire and ensure guards reject noncanonical or escaped paths before filesystem mutation."
+    },
+    {
+      "priority": "P2",
+      "id": "PUBLIC_CLEANUP_COMPONENTS",
+      "resolution": "Driver evidence keeps bounded cleanupReport completed/failures after independent closure."
+    }
+  ]
+}

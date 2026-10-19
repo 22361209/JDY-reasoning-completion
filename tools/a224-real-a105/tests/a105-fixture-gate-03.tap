@@ -1,0 +1,15 @@
+✔ fresh fixture receipt binds exact full rows, metadata, zero inventory and preserved CP-001 without a row cleanup API (2.649ms)
+✔ sticky cancellation after fixture-before prevents later dispatch or accepted fixture (0.409917ms)
+✔ sticky cancellation after fixture-intent prevents later dispatch or accepted fixture (0.410625ms)
+✔ sticky cancellation after fixture-commit prevents later dispatch or accepted fixture (0.391584ms)
+✔ sticky cancellation after fixture-verified prevents later dispatch or accepted fixture (0.709417ms)
+✔ unknown SQL body and failed durable verified receipt retain with no retry (0.730709ms)
+✔ new fixture SQL refuses dollar delimiter injection and PG16 parses anonymous PLpgSQL bodies (1188.2035ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1244.7345

@@ -1,0 +1,64 @@
+{
+  "createdAt": "2026-10-19T02:01:29.651284+00:00",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "status": "OFFLINE_ONLY",
+  "distinctContracts": 70,
+  "components": [
+    {
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-offline-receipt.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-offline-receipt.json",
+        "sha256": "093dd7476196b93fa1fcbdc1258c689fbf1fce0bd50afce216a59634fb703c14",
+        "bytes": 5429
+      },
+      "distinctContracts": 22
+    },
+    {
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/operator-offline-receipt.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/operator-offline-receipt.json",
+        "sha256": "14142269d2ab3d31cc32b8ebd7da230ba7434fde7b306f553237d293153921b1",
+        "bytes": 3780
+      },
+      "distinctContracts": 19
+    },
+    {
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/fixture-offline-receipt.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/fixture-offline-receipt.json",
+        "sha256": "400eb89e475a27df89c1a2aa39ab685cce9f0aecadefd1506a940d65e7aa90b0",
+        "bytes": 6656
+      },
+      "distinctContracts": 19
+    },
+    {
+      "component": "root fixed entry and launcher",
+      "distinctContracts": 10,
+      "evidence": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-launch-first.result.json",
+          "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-launch-first.result.json",
+          "sha256": "9ba7a61c90938ee2a1b232909df724409d219ea1cc6f5cc1ecc37fbcbd2eab59",
+          "bytes": 300
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-vm-first.result.json",
+          "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-vm-first.result.json",
+          "sha256": "fffe3663891f8c97fc4a610220c65eb8d81a5b1fd6bbc6b26b2567601b537e42",
+          "bytes": 297
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-launch-runtime-affected.result.json",
+          "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-launch-runtime-affected.result.json",
+          "sha256": "76b21515dcc8f581d5b17506e7b0df9b2f88caa1e4d560ac52fb874c23a137f5",
+          "bytes": 316
+        }
+      ]
+    }
+  ],
+  "scope": "Only new A105 tool contracts and directly affected rechecks; no old suite rerun.",
+  "firstFailuresPreserved": true,
+  "actualBusinessRuns": 0,
+  "fullRuns": 0,
+  "wholeOrdinalAccepted": false
+}

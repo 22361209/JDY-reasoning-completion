@@ -1,0 +1,11 @@
+✔ proposal pins every transitive runtime module for outer verification before entry import (1.068ms)
+✔ initializer final path guard rejects lexical prefix traversal before acquiring any path (0.243125ms)
+✔ public cleanup failure keeps every independent completion and bounded failed component without raw errors (0.5805ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.225542

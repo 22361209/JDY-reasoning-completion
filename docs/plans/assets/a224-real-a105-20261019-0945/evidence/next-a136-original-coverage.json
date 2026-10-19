@@ -1,0 +1,2308 @@
+{
+  "schemaVersion": 1,
+  "status": "READ_ONLY_ORIGINAL_COVERAGE_GAP_MATRIX_NOT_ACTIVATED",
+  "task": "A136",
+  "ordinal": 112,
+  "preparedAt": "2026-10-19T02:20:28.765617+00:00",
+  "activePackageAtPreparation": "A105 is the sole active package and is running as reported by parent; no A105 outcome is inferred here.",
+  "a136Activated": false,
+  "newActualRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "originalScriptExecuted": false,
+  "onlyOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a136-original-coverage.json",
+  "scope": {
+    "publicSourcesAndArchivedPublicEvidenceOnly": true,
+    "tests": 0,
+    "actualIOCalls": 0,
+    "resourceQueries": 0,
+    "privateFileReads": 0,
+    "passwordReads": 0,
+    "rawLogsRead": 0,
+    "sourceEdits": 0,
+    "historicalEdits": 0,
+    "evidenceFilesWritten": 1
+  },
+  "conclusion": [
+    "Nine current cases plus seven technical original receipts do not equal the original comprehensive A136 contract. Several concrete assertions/operations are absent or weaker; future actual success still requires this matrix reconciliation.",
+    "V96/V97 and unchanged historical semantics have real accepted evidence and a prior explicit retention decision. A new historical migration replay is not implied or authorized by this analysis.",
+    "Some rows are connected and need actual current execution; others need exact assertion additions, current operation additions or a separately documented row-specific applicability proof. SQL fixtures and one historical row cannot silently substitute user-create audit or multi-page completeness.",
+    "The legal terminal claim can be composite current-plus-retained-history acceptance. It must not claim the original script was rerun, the130109original dataset was replayed, or the old full parent suite passed."
+  ],
+  "precedingPreparationCorrection": {
+    "sourceId": "priorPreparation",
+    "jsonPath": "originalSensitiveClauses[id=denied-reset-403-exact-security-log].proof",
+    "incorrectPhrase": "current account scope",
+    "correctRequirement": "accountSetCode exactly platform, as current original clauses line39 and original script line1687 require",
+    "priorFileChanged": false
+  },
+  "currentNineCaseIds": [
+    "A136-CURRENT-USER-AUDIT-REVERSE",
+    "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+    "A136-CURRENT-WRITE-DENIED-ONCE",
+    "A136-CURRENT-SYSTEM-RETRY",
+    "A136-CURRENT-RESTART-ACTOR-PERSISTENCE",
+    "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+    "A136-CURRENT-DETAIL-SCOPE-404",
+    "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION",
+    "A136-CURRENT-NO-SECRET-MARKERS"
+  ],
+  "currentSevenOriginalClauseIds": [
+    "wrong-login-api-401-anonymous-log",
+    "same-password-400-private-row-unchanged-and-failed-log",
+    "login-rename-two-user-snapshots",
+    "own-change-200-user-log-and-no-password-leak",
+    "denied-reset-403-exact-security-log",
+    "known-three-password-scan",
+    "anonymous-list-csv-and-operator-labels"
+  ],
+  "historicalEvidence": {
+    "r4Detailed": {
+      "sourceId": "r4Actor",
+      "suiteRunId": "4da25c68b0f34fd7b9136e154d96f90f",
+      "actorEvidencePinVerifiedAgainstIndex": true,
+      "suitePinVerifiedAgainstIndex": true,
+      "targetedOnly": true,
+      "publicLegacy": {
+        "total": 1005,
+        "users": 502,
+        "invalid": 0,
+        "orphans": 0,
+        "unknown": 503
+      },
+      "tenantLegacyRows": 6,
+      "v96Tables": 72,
+      "v96ForeignKeys": 0,
+      "migrationExecutions": [
+        {
+          "target": "96",
+          "driver": "filesystem SQL",
+          "historyCount": 94,
+          "allSuccess": true
+        },
+        {
+          "target": "97",
+          "driver": "filesystem SQL",
+          "historyCount": 95,
+          "allSuccess": true
+        },
+        {
+          "target": "126",
+          "driver": "spring-boot:run / classpath:db/migration",
+          "historyCount": 124,
+          "allSuccess": true
+        },
+        {
+          "target": "126",
+          "driver": "spring-boot:run / classpath:db/migration",
+          "historyCount": 124,
+          "allSuccess": true
+        }
+      ],
+      "migrationRepeat": {
+        "unchanged": true,
+        "historySha256": "dcca6f2c4181adce616ddfeee3e10e97b7a27a9481f794870362c4818ecb8f36"
+      },
+      "historicalCompleteness": {
+        "label": "historical full legacy blank-account completeness",
+        "scope": "historical",
+        "rowCount": 1005,
+        "baselineRowCount": 1005,
+        "pageCount": 2,
+        "idOrder": "id asc",
+        "idSha256": "59c974906cef4f345a12025c653097b5ffa5ba36294df22ab64136e5156330a5",
+        "baselineIdSha256": "59c974906cef4f345a12025c653097b5ffa5ba36294df22ab64136e5156330a5",
+        "baselineAllAccessible": true,
+        "listCsvExactIdParity": true
+      },
+      "scopeMatrixCount": 42,
+      "sessionLogoutCount": 7,
+      "historicalContract": {
+        "status": "not_replayed",
+        "reason": "Original historical dataset not replayed; run-owned fixtures prove migration and business semantics only",
+        "baselinePath": "verification/a136-operation-log-actor-baseline.json",
+        "frozenBaseline": {
+          "generatedAt": "2026-07-12T23:35:41Z",
+          "public": {
+            "total": 130109,
+            "operatedByNull": 54203,
+            "operatedByNonNull": 75906,
+            "beforeStateNull": 130109,
+            "afterStateNull": 130109,
+            "accountSetBlank": 114031,
+            "idSha256": "13f8beeb22e50f4540c542b3a811fb87d5acd1978001ff68f55a43ac779e47c2"
+          }
+        }
+      },
+      "limits": "R4 original entry hash differs from current original; use R4 to establish specific historical semantic evidence, with the later A220 identical-entry receipt and applicability/source pins for continuity. No raw invocation/credential/log attachment read."
+    },
+    "a214LaterPublicProjection": {
+      "sourceId": "a214Projection",
+      "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+      "ok": true,
+      "migrationSemantics": {
+        "ok": true,
+        "originalFieldsAndIdsUnchanged": true,
+        "historicalDisplayNamesNotInferred": true
+      },
+      "migrationRepeat": {
+        "unchanged": true,
+        "historySha256": "dbee4df8e956c51e5e02b0d62a1262e0a870c779fe4aecce3946f62c12478cbf"
+      },
+      "fullHistoricalDataset": "not_replayed",
+      "scopeMatrix": {
+        "count": 42,
+        "allExpectedStatuses": true
+      },
+      "scope": "Historical only; not fresh A136 native evidence."
+    },
+    "a220LaterIdenticalEntry": {
+      "sourceId": "a220Coverage",
+      "reconciliationSourceId": "reconciliation",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "childOk": true,
+      "childStatus": 0,
+      "parentOverallOk": false,
+      "historicalOriginalEntrySha256": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582",
+      "currentOriginalSha256": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582",
+      "entryStillMatches": true,
+      "rawInvocationAttachmentRead": false,
+      "limit": "历史子项PASS不等于父套件整体PASS；原脚本摘要相同不代表应用、认证、运行候选或当前清理已验。"
+    }
+  },
+  "applicabilityReconciliation": {
+    "sourceId": "applicability",
+    "entry": 112,
+    "decision": "MANUAL_TARGETED_RECHECK",
+    "rules": [
+      "AUTH",
+      "LIST",
+      "ENTRY",
+      "SALES"
+    ],
+    "historicalNativeUnchangedAssertionsRetained": true,
+    "changedAssertionsStillNeedCurrentActual": [
+      "当前tenant wrong-login401/exact actor-log",
+      "密码失败400/no-row-change/logdedup、change/reset403actor",
+      "tenant FINANCE403/logdedup/native restore日志保留"
+    ],
+    "historicalFalseFieldExplanation": {
+      "sourceId": "reconciliation",
+      "field": "retainedApplicability.unchangedDDLBackfillIdempotencyRetained",
+      "storedValue": false,
+      "builderSourceId": "reconciliationBuilder",
+      "line": 109,
+      "derivation": "a.get('historicalDDLBackfillIdempotencyRetained', False)",
+      "A136SourceFieldAbsent": true,
+      "actualA136SourceField": "historicalNativeUnchangedAssertionsRetained=true",
+      "interpretation": "This false is a missing-key default for a different ledger field; it is not an affirmative revocation of A136 native historical retention. Preserve both original files and explicitly reconcile the naming in the future package."
+    },
+    "currentSourceVerification": {
+      "migrationSources": 129,
+      "migrationHeadHelpers": 1,
+      "all130HistoricalPinsStillMatch": true,
+      "v97MatchesOriginalJulyReport": true,
+      "actorWriterAndListPinsMatchOct11Applicability": 6,
+      "scopeLimit": "Global rules mention132 migration/helper pins; this preparation independently checked129 migration sources plus1 current-migration-head helper only. It did not read POM/XML, private runtime config or raw historical invocation attachments. Current built artifact/runtime applicability still requires final package freeze and startup proof."
+    },
+    "retentionCondition": "Independent reviewer must link each retained row to exact unchanged inputs and the actual historical receipt. Generic historicalNative=true is not permission to ignore an unverified changed auth/native-restore clause or to mark a reduced current assertion as the original assertion."
+  },
+  "coverageMatrix": [
+    {
+      "id": "M01",
+      "originalClause": "V96 owned tenant topology and pre-V97 fixture",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          201,
+          339
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [],
+        "state": "NOT_IN_CURRENT_CHAIN",
+        "detail": "Fresh current migration plus one manually inserted historical projection cannot prove V96 topology or V97 backfill."
+      },
+      "knownEvidence": [
+        "r4Actor.v96TenantProvision:72 tables/zero FKs/defaults4,5,8,5",
+        "r4Actor.migrationExecutions:V96 94SQL; V97 95SQL; all success",
+        "r4Report accepted targeted run 4da25c68b0f34fd7b9136e154d96f90f",
+        "applicability historicalNativeUnchangedAssertionsRetained=true; current original hash still historical"
+      ],
+      "gap": "No new V96 execution; that is an explicit retained component, not covered by nine cases.",
+      "requiredBeforeWholeAcceptance": "Retain only the declared immutable V96/V97 semantics using exact historical evidence/source pins and independent applicability reconciliation. If any relevant migration/provisioner fixture input drifts, reopen that dependency; no old runner or original dataset replay is authorized now.",
+      "disposition": "HISTORICAL_RETENTION_SUPPORTED_NO_NEW_REPLAY_CLAIM",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M02",
+      "originalClause": "V97 NULL/non-NULL actor mapping, no invented display names, exact legacy IDs/core fields and orphan zero",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          341,
+          369
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [],
+        "state": "NOT_IN_CURRENT_CHAIN",
+        "detail": "One post-migration HISTORICAL_UNKNOWN row has no before-V97 image and no USER legacy population."
+      },
+      "knownEvidence": [
+        "r4Actor.migrationSemantics public1005=503unknown+502USER; tenant6=3+3; invalid/orphan0; full core unchanged",
+        "r4Actor.migrationSemantics.coreSha256=adf73ff201dbacdcfc7ff967b9198f38bcbe90891bcc6d6bc7da0543994028ba",
+        "current V97 hash a440f7a3e2fe99bd347aaded6ea3b4df471a6fcf150a5452cc4dfa2411f16f9a matches frozen original report and A220 index"
+      ],
+      "gap": "Current hand-inserted historical row must not be reported as a V97 migration pass.",
+      "requiredBeforeWholeAcceptance": "Explicitly bind retained V97 proof and its limits; preserve migration core fields and original-data-not-replayed caveat. Do not create a fake before-image in current schema.",
+      "disposition": "HISTORICAL_RETENTION_SUPPORTED_NO_NEW_REPLAY_CLAIM",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M03",
+      "originalClause": "Complete SQL/JDBC migration head and repeat startup idempotency",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          192,
+          231
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-RESTART-ACTOR-PERSISTENCE"
+        ],
+        "state": "PARTIAL_DIFFERENT_ASSERTION",
+        "detail": "Current phase restart proves lifecycle rows persist, but never compares flyway_schema_history against every SQL/JDBC source or prior startup."
+      },
+      "knownEvidence": [
+        "r4Actor complete V126 124history rows including V124 JDBC, repeated history unchanged",
+        "A220 A136 child historical status0 with identical original entry",
+        "129 migration sources+current-migration-head helper all equal current A220 source pins"
+      ],
+      "gap": "Current three backend lifetimes do not themselves prove history equality or current built artifact contains the pinned migration set.",
+      "requiredBeforeWholeAcceptance": "Keep old repeat semantics retained; in new current owner observe exact expected current SQL/JDBC history and compare before/after phase restart under one artifact pin. No new V96 replay required. If omitting this read, independent review must explicitly retain the old assertion and prove current artifact/source applicability rather than count restart as it.",
+      "disposition": "CURRENT_HISTORY_BRIDGE_OR_EXPLICIT_RETAINED_APPLICABILITY_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M04",
+      "originalClause": "Current actor columns, USER/null-shape validity and public actor orphan zero",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1473,
+          1500
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-NO-SECRET-MARKERS"
+        ],
+        "state": "PARTIAL",
+        "detail": "C9 permits actor types on projected since-start rows; it does not check actorColumn/targetNoColumn, USER actor FK/username validity, or non-USER null snapshots/global orphan count."
+      },
+      "knownEvidence": [
+        "r4Actor.baseline.migrationState all valid and orphan0",
+        "Original exact SQL checks are still present"
+      ],
+      "gap": "Enum membership alone omits actor-shape and orphan assertions.",
+      "requiredBeforeWholeAcceptance": "Add scoped current metadata and actor-shape/orphan observations to new owner, before actions and after all newly added close actions; project counts/booleans only. Retained old migration proof does not validate new SQL bootstrap/logs.",
+      "disposition": "ADD_CURRENT_ASSERTIONS",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M05",
+      "originalClause": "Two real users created via managed-user endpoint; exact CREATE_USER audit actor/scope and initial state",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1520,
+          1570
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [],
+        "state": "MISSING_CURRENT_OPERATION",
+        "detail": "future-initializer.actorBootstrapSql inserts all five users directly; no /api/system/managed-users POST and no CREATE_USER audit assertion."
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.createUserLogId exists; original and R4 prove public first user creation",
+        "r4Report full original business assertions passed",
+        "applicability retains unchanged domain/user/password entities at historical baseline"
+      ],
+      "gap": "SQL fixture existence is not application user-creation audit coverage. Original first CREATE_USER requires exactly1, ADMIN actor, platform, targetNo=username, beforeState null, after displayName/roleCode/enabled. Second tenant user must be distinct persisted user.",
+      "requiredBeforeWholeAcceptance": "For complete current original coverage add normal permitted UI user-creation for the two original fixture roles, exact identities and audit-state checks, or obtain row-specific independent historical domain/auth applicability retention. No such current creation proof was located here. If added, update immutable grant/credential form schedule/resource and setup receipt; the existing four-sensitive-form/14-total-submission plan does not include these two password-bearing user creates.",
+      "disposition": "MUST_AUGMENT_OR_EXPLICITLY_JUSTIFY_RETAINED_SCOPE_NOT_SQL_SUBSTITUTION",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M06",
+      "originalClause": "Dual-account stock-count recount/audit/reverse with no gain/loss documents",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1136,
+          1165
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-USER-AUDIT-REVERSE"
+        ],
+        "source": "batch:105",
+        "state": "CONNECTED_PENDING_ACTUAL",
+        "detail": "Exact count id/version/expectedAccountSetId, real preview/recount zero, AUDITED then DRAFT, gainCount/lossCount0 for public and tenant."
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.lifecycle.actionCount=4 across two real user/account sets"
+      ],
+      "gap": "Core operations connected; current schema/product capability setup and exact transaction completion remain unverified.",
+      "requiredBeforeWholeAcceptance": "Perform source-bound current fixture proof and one real two-schema lifecycle chain; preserve no fabricated JSON baseline and no A105 adjustment operation.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M07",
+      "originalClause": "Four lifecycle audit logs include actor, full account provenance, object provenance and exact before/after states",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1167,
+          1189
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-USER-AUDIT-REVERSE"
+        ],
+        "source": "batch:85,105",
+        "state": "PARTIAL_ASSERTIONS",
+        "detail": "Checks action order, actor, targetNo, accountSetCode, success; query filters targetId. Projection omits accountSetId/name; no targetType or beforeState.status/afterState.status assertions."
+      },
+      "knownEvidence": [
+        "r4Actor.lifecycle rows preserve DRAFT→AUDITED and AUDITED→DRAFT with exact account/user/object",
+        "Original lines1181-1187 require full fields"
+      ],
+      "gap": "Returned before/after JSON in evidence is not an assertion; missing accountSetId/name cannot be recovered from projection.",
+      "requiredBeforeWholeAcceptance": "Add exact accountSetId/code/name, targetType stock_count/id/no and both transition state assertions to the new scoped receiver before its first actual run. Expand fixture set metadata and projection accordingly.",
+      "disposition": "ADD_CURRENT_ASSERTIONS",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M08",
+      "originalClause": "Rename preserves old lifecycle snapshots and exact two old/new LOGIN snapshots",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1621,
+          1652
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-USER-RENAME-IMMUTABILITY",
+          "login-rename-two-user-snapshots"
+        ],
+        "source": "batch:106; clauses:25-31",
+        "state": "CONNECTED_WITH_PROJECTION_LIMIT",
+        "detail": "ADMIN PUT rename; equality on collected lifecycle projection; new normal login and exactly2 successful USER login actor snapshots old/new."
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.loginLogIds length2",
+        "Original lifecycle/login old/new name assertions"
+      ],
+      "gap": "Lifecycle comparison omits original accountSetId/name and operation-time/reason fields because current projection narrower. No actual normal login yet.",
+      "requiredBeforeWholeAcceptance": "Expand to the original audit projection or canonical private rows for immutable original fields; assert old/new LOGIN snapshots before own-change third login. Preserve required logout/renewal, no token reuse.",
+      "disposition": "ADD_PROJECTION_AND_CURRENT_REAL_VALIDATION",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M09",
+      "originalClause": "Wrong login401 creates one ANONYMOUS platform failure and no secret leakage",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1575,
+          1598
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "wrong-login-api-401-anonymous-log",
+          "known-three-password-scan"
+        ],
+        "source": "clauses:13-17,51-52",
+        "state": "CONNECTED_PENDING_ACTUAL",
+        "detail": "Native401 observer; exact owned target user failure, null operatedBy/username/display and platform; later raw private scan all log fields."
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.anonymousLogId",
+        "A214 projection and A220 historical child passed"
+      ],
+      "gap": "Needs one true anonymous UI attempt and final secret scan, no fabricated response.",
+      "requiredBeforeWholeAcceptance": "Observe deterministic initial-plus-wrong once, complete401/anonymous context proof, exact audit row and final private scan; unknown retains.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M10",
+      "originalClause": "Same-password400 leaves passwordHash/version/failedLoginCount unchanged and logs one platform failure",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1605,
+          1620
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "same-password-400-private-row-unchanged-and-failed-log"
+        ],
+        "source": "clauses:19-24; adapter:22-23",
+        "state": "CONNECTED_PENDING_ACTUAL",
+        "detail": "Private before/after equality; exact SYSTEM/CHANGE_OWN_PASSWORD/sys_user/owned target/failure/actor username/platform."
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.businessFailureLogId; original semantic stable"
+      ],
+      "gap": "Private comparison boundary and exact live400 not executed.",
+      "requiredBeforeWholeAcceptance": "Preserve native fixed form currentPassword=same newPassword, complete400 and public comparison booleans; never read passwordHash into model/public result.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M11",
+      "originalClause": "Own password change200 USER renamed snapshot, no old/new secret leakage, new credential usable",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1653,
+          1672
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "own-change-200-user-log-and-no-password-leak",
+          "known-three-password-scan"
+        ],
+        "source": "clauses:32-36; adapter:24",
+        "state": "CONNECTED_PENDING_ACTUAL",
+        "detail": "Exact successful owned CHANGE_OWN_PASSWORD USER renamed snapshot; generation old+1; invalidated context close then new normal login."
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.ownPasswordLogId"
+      ],
+      "gap": "New helper must select credential by proved transition and preserve exact outcome; old session invalidation is not normal logout.",
+      "requiredBeforeWholeAcceptance": "One complete200 plus generation proof, fence/provider/fixture pins updated exactly, new secret normal UI login and later private scan. Unknown change has no retry/guess.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M12",
+      "originalClause": "Managed-user reset denied403 is one platform WRITE_DENIED with null targetId",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1673,
+          1689
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "denied-reset-403-exact-security-log",
+          "known-three-password-scan"
+        ],
+        "source": "clauses:37-40",
+        "state": "CONNECTED_PENDING_ACTUAL",
+        "detail": "WAREHOUSE/new credential; exact PUT template http_endpoint, failure, null targetId and USER renamed actor; accountSetCode=platform."
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.permissionDeniedLogId"
+      ],
+      "gap": "Previous minimal-start prose incorrectly called this current account scope; the source and original both require platform.",
+      "requiredBeforeWholeAcceptance": "Keep platform exact; no ADMIN substitution; full native403 and safe log/private scan. This row supersedes only that incorrect prior description without modifying the prior file.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M13",
+      "originalClause": "Tenant finance receipt403 logs once with renamed USER/current BLD-TEST and no business write",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1691,
+          1710
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-WRITE-DENIED-ONCE"
+        ],
+        "source": "batch:107",
+        "state": "CONNECTED_AND_STRONGER_PENDING_ACTUAL",
+        "detail": "Exact POST receipt template, null targetId, currentScopeCode, renamed actor; additional complete six-business-table snapshot equality."
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.tenantPermissionDeniedLogId"
+      ],
+      "gap": "Native changed-auth route remains actual pending; snapshot equality does not replace audit dedup.",
+      "requiredBeforeWholeAcceptance": "One original WAREHOUSE receipt403, exact one log/current scope and owned SQL snapshots; preserve all original denial assertions.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M14",
+      "originalClause": "SYSTEM scheduled notification retry transitions SENT and has null USER fields/platform/id provenance",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1713,
+          1741
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-SYSTEM-RETRY"
+        ],
+        "source": "batch:108",
+        "state": "CONNECTED_PENDING_ACTUAL"
+      },
+      "knownEvidence": [
+        "r4Actor.actorChecks.systemLogId"
+      ],
+      "gap": "Real background execution and exact audit not observed for new artifact/config.",
+      "requiredBeforeWholeAcceptance": "One owned notification, actual scheduler retry/SENT and exactly one SYSTEM row; no fabricated callback or deleting another notification.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M15",
+      "originalClause": "List/CSV scope permission matrix24 and detail correct/wrong scope matrix18",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1754,
+          1789
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+          "A136-CURRENT-DETAIL-SCOPE-404"
+        ],
+        "source": "batch:110-111",
+        "state": "CONNECTED_PENDING_ACTUAL",
+        "detail": "4 roles×3scopes×2list/export=24; ADMIN3×3detail plus other3roles×3=18. Total42, 401/403/404/200 match original."
+      },
+      "knownEvidence": [
+        "r4Actor.scopeMatrix42 statuses all exact",
+        "a214Projection.scopeMatrix count42 allExpectedStatuses"
+      ],
+      "gap": "Current platform representative is SYSTEM notification instead of original CREATE_USER row; permissions broad status covered but original creation row not.",
+      "requiredBeforeWholeAcceptance": "Run all42 with exact roles/accounts and complete bodies; include original CREATE_USER representative if adding M05. Do not state42 as proof of unrelated original clauses.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M16",
+      "originalClause": "Five actor/scope groups preserve list/CSV18 fields, ID order and operator labels",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          972,
+          1007
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-SCOPE-LIST-CSV-PARITY",
+          "anonymous-list-csv-and-operator-labels"
+        ],
+        "source": "batch:110; clauses:42-50",
+        "state": "PARTIAL_ORDER_ASSERTION",
+        "detail": "Current/system/historical one-row groups plus USER and ANONYMOUS groups; USER matching joins CSV by ID and validates18 fields, but ignores returned sequence order."
+      },
+      "knownEvidence": [
+        "r4Actor.parityChecks5small groups; USER rowCount8 exact ids/csvIds sequence",
+        "Original queryListAndCsv uses positional comparison including id"
+      ],
+      "gap": "USER CSV can reorder rows and still pass the current original clause. Smaller pageSize200 also differs from original1000; currently small group is not a full historical pagination test.",
+      "requiredBeforeWholeAcceptance": "Assert exact ordered ID array and positional18-field parity for the multirow USER group; preserve old/new USER operator names, anonymous/system/historical labels and current code.",
+      "disposition": "ADD_CURRENT_ASSERTIONS",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M17",
+      "originalClause": "Entire historical blank-account dataset is reachable over pages and full CSV with deterministic IDs/digests",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1192,
+          1263
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-SCOPE-LIST-CSV-PARITY"
+        ],
+        "source": "adapter:56-57; batch:110",
+        "state": "MISSING_MULTIPAGE_COMPLETENESS",
+        "detail": "One fabricated current historical row queried by exact ID cannot prove1005 rows over2pages, totals, stable ordering or full export."
+      },
+      "knownEvidence": [
+        "r4Actor.historicalCompleteness1005 rows/2pages, baseline accessible, exact ordered IDs/digest",
+        "A214 projection1005/2pages exact parity",
+        "LIST applicability rule and unchanged current OperationLogListQueryAdapter/Row pins"
+      ],
+      "gap": "Neither 9+7 nor one historical row executes original full-list assertion. Existing historical proof may be retained only by explicit row-specific applicability, not inferred from count.",
+      "requiredBeforeWholeAcceptance": "Preferred current supplement: owned tracked >1000 historical fixture rows and exact two-page/count/fullCSV ordering/digests, with no V96 rerun and no production HISTORICAL_UNKNOWN creation claim. Alternative: independent reviewer explicitly retains existing completeness assertion after full list/pagination/export/auth source/artifact applicability proof. That full current chain proof is not established in this preparation.",
+      "disposition": "AUGMENT_OR_ROW_SPECIFIC_HISTORICAL_APPLICABILITY_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M18",
+      "originalClause": "Legacy baseline counts/IDs/core fields remain unchanged through whole business run",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1265,
+          1296
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [],
+        "state": "NOT_IN_CURRENT_CHAIN",
+        "detail": "Current adapter creates one historical row and only snapshots it for final deletion, with no pre-business baseline comparison."
+      },
+      "knownEvidence": [
+        "r4Actor baseline legacyBefore/legacyAfter identical and migrationSemantics core unchanged",
+        "Original calls assertLegacyMigration again after all business actions"
+      ],
+      "gap": "Final cleanup snapshot is not a before/after immutability check.",
+      "requiredBeforeWholeAcceptance": "Retain old V96 legacy semantics under M01/M02; for any new historical fixture used by M17 capture immutable baseline before business and compare exact IDs/fields after all business/restore before cleanup. Do not claim old130109 dataset replay.",
+      "disposition": "RETAIN_LEGACY_AND_ASSERT_ANY_NEW_FIXTURE_IMMUTABILITY",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M19",
+      "originalClause": "Tenant backup audit full account provenance and target number, then restore preserves append-only audit",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1814,
+          1855
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION"
+        ],
+        "source": "batch:112; adapter:43",
+        "state": "PARTIAL_AUDIT_PROVENANCE",
+        "detail": "Native backup and restore200, exact backupID/name/schema, target accountID filter, actor, prior logID survives. Owner additionally pins backup metadata/content and own restore postimage."
+      },
+      "knownEvidence": [
+        "r4Actor.restoreChecks backupLogSurvivedRestore true and exact logIDs",
+        "Original backup audit checks targetNo accountSetCode plus accountSetId/code/name"
+      ],
+      "gap": "Current projection omits accountSetId/name, does not assert backup log targetNo/account code/name; fixture.restore lacks set name/code. Metadata accountSetId guard does not assert log provenance.",
+      "requiredBeforeWholeAcceptance": "Add original backup log targetNo and full account ID/code/name predicates/assertions; execute same real native tenant backup/restore. Preserve full metadata/content CAS and no external dependents.",
+      "disposition": "ADD_CURRENT_ASSERTIONS_AND_REAL_NATIVE_RESTORE",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M20",
+      "originalClause": "Missing-backup404 appends one failed restore and preserves prior success/backup logs",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1857,
+          1877
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-BACKUP-RESTORE-AUDIT-PRESERVATION"
+        ],
+        "source": "batch:112",
+        "state": "CONNECTED_PENDING_ACTUAL",
+        "detail": "Exact missingBackupName, owned targetID, one failure and both prior logIDs survive; current adds actor proof."
+      },
+      "knownEvidence": [
+        "r4Actor.restoreChecks.failedRestoreDeduplicated true",
+        "A220 historical child passed"
+      ],
+      "gap": "Actual native404 and transactionally retained audit still pending.",
+      "requiredBeforeWholeAcceptance": "Execute exact original missing backup404 once; avoid broad backup discovery, cleanup or random substitute errors.",
+      "disposition": "CURRENT_REAL_VALIDATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M21",
+      "originalClause": "All fixture audit fields contain neither three known test passwords nor forbidden markers; no new invalid actor types",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1298,
+          1311
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "A136-CURRENT-NO-SECRET-MARKERS",
+          "known-three-password-scan"
+        ],
+        "source": "batch:113; clauses:51-52; adapter:25-32",
+        "state": "CONNECTED_WITH_LATE_CLOSE_GAP",
+        "detail": "Private scanner reads full raw rows internally with3values and3markers, minimum9rows; C9 actor enum check since fixture.startedAt. Both run before current terminal phase close."
+      },
+      "knownEvidence": [
+        "r4Actor.newHistoricalUnknown0/allowedNewActorViolations0; original final scan after all7logouts"
+      ],
+      "gap": "Future7 added normal logouts can produce late logs after scan; bootstrap cutoff not reconciled; C9 projected-only marker scan insufficient alone, but O7 private full-row scan is meaningful.",
+      "requiredBeforeWholeAcceptance": "Retain private-only raw scanning and final secret disposal; include all owned action logs through verified final logout/drain, then final counts for new HISTORICAL_UNKNOWN/invalid shapes with deliberate old-dated fixture excluded by exact IDs/cutoff. Public result booleans/counts only.",
+      "disposition": "MOVE_OR_REPEAT_ONLY_FINAL_OBSERVATION_AFTER_CLOSE_ACTIONS",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M22",
+      "originalClause": "Normal logout for every valid session; invalidate changed-password session; close clients",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          877,
+          881
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [],
+        "source": "initializer:93-98; provider.closeClients/renewOriginalWarehouseSession",
+        "state": "PARTIAL_SESSION_CLOSURE",
+        "detail": "Two explicit logout sites only. New phase schedule10successful logins produces9normal eligible logouts,1password-invalidated closure plus1anonymous failed context; seven terminal valid handles currently only closeContexts."
+      },
+      "knownEvidence": [
+        "r4Actor.sessionCleanup7 actual native200; old runner fewer sessions than new3phase design",
+        "priorPreparation expected new9=bootstrap1+rename1+phase3+phase4"
+      ],
+      "gap": "Old7 historical receipt cannot close new9 live handles; closing a browser is not logout evidence.",
+      "requiredBeforeWholeAcceptance": "Add per-handle normal native200+body+anonymous-session proof for missing7, sticky singleflight attempts and independent close; separately record invalidated1 and anonymous1. No A105 one-context/one-login constraint.",
+      "disposition": "ADD_CURRENT_NORMAL_LOGOUT_CLOSURE",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M23",
+      "originalClause": "Exact business/resource cleanup; process closure known before destructive work; zero owned residues",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          1313,
+          1444
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [],
+        "source": "adapter.stopExactBackend/cleanupFixtures; fullCas; assembled-entry.finally",
+        "state": "NEW_STRONGER_OWNER_CONTRACT_ACTUAL_PENDING",
+        "detail": "Current full-row and backup metadata/content CAS snapshots final state after drain; exact backend identities; whole isolated substrate later removed. Five users are not individually deleted by cleanupFixtures."
+      },
+      "knownEvidence": [
+        "r4Actor.cleanup business counts0/processes closed/DB absent/Redis0",
+        "Existing current CAS verifies exact perID deletes and private raw row identity"
+      ],
+      "gap": "Do not claim original users0 before substrate removal when only wholeDB removal handles them; auth unknown currently bypasses ordinary-request counter; outer sequential close can skip later owners.",
+      "requiredBeforeWholeAcceptance": "Bind all auth/logout pending/unknown into cleanup gate; persist full public body before first deletion; independently close browser/fence/backend/proxy; prove exact final isolated substrate absent and before/after inventory unchanged. Clearly distinguish per-row CAS deletion from whole owned substrate disappearance. If reporting original per-table users0, obtain actual scoped proof rather than relabeling wholeDB cleanup.",
+      "disposition": "ADD_CURRENT_CLOSEOUT_DURABILITY_AND_REAL_TERMINAL_PROOF",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    },
+    {
+      "id": "M24",
+      "originalClause": "Final result requires business plus cleanup; whole-ordinal reconciliation without lowering original contract",
+      "originalSource": {
+        "sourceId": "original",
+        "lines": [
+          716,
+          735
+        ]
+      },
+      "currentCoverage": {
+        "caseIds": [
+          "CURRENT_NINE_PLUS_SEVEN_ORIGINAL_TECHNICAL_CLAUSES"
+        ],
+        "source": "batch:94,123",
+        "state": "NOT_WHOLE_ACCEPTANCE",
+        "detail": "report.ok is phasesCLOSED+9case receipts; originalTechnicalClausesComplete merely counts7. originalScriptPass/fullPass/originalCoverageComplete remainfalse intentionally."
+      },
+      "knownEvidence": [
+        "currentIndex.wholeOrdinalAccepted=false; historical childPASS but parent overallfalse",
+        "No fresh A136 actual in current public index"
+      ],
+      "gap": "Do not set whole accepted by9+7 or flip originalCoverageComplete without matrix reconciliation.",
+      "requiredBeforeWholeAcceptance": "Require every matrix row either current verified actual proof or independent exact historical-retention decision, no open required delta, complete native cleanup and closed outer exit. Publish composite wholeOrdinalAccepted separately with honest originalScriptExecuted=false and retained-original-data-not-replayed limits.",
+      "disposition": "EXPLICIT_RECONCILIATION_REQUIRED",
+      "newActualStatus": "NOT_EXECUTED_BY_THIS_PREPARATION"
+    }
+  ],
+  "minimalAugmentationBeforeFirstCurrentRun": [
+    {
+      "change": "Restore full original audit projection/assertions",
+      "matrixRows": [
+        "M04",
+        "M07",
+        "M08",
+        "M19"
+      ],
+      "impact": "Only nonsecret actor/account/object/state assertions and metadata; no extra password action by themselves."
+    },
+    {
+      "change": "Make USER list/CSV parity ordered and preserve all18fields",
+      "matrixRows": [
+        "M16"
+      ],
+      "impact": "Same planned responses can prove exact ordered IDs; no extra credential action."
+    },
+    {
+      "change": "Resolve real CREATE_USER coverage",
+      "matrixRows": [
+        "M05"
+      ],
+      "impact": "Missing operation. Actual two-user normal UI creation changes credential/setup schedule; do not silently keep14submission budget. Alternatively independent row-specific retained domain+auth applicability must be explicit and sufficient."
+    },
+    {
+      "change": "Resolve historical full-page and legacy preservation coverage",
+      "matrixRows": [
+        "M17",
+        "M18"
+      ],
+      "impact": "Either scoped owned multipage fixture/current read assertions plus original baseline comparison, or independently justified exact unchanged historical applicability. No V96 rerun by default."
+    },
+    {
+      "change": "Observe current migration-head history/actor shape through phases",
+      "matrixRows": [
+        "M03",
+        "M04"
+      ],
+      "impact": "Scoped read-only native proofs; no old migration invocation."
+    },
+    {
+      "change": "Implement verified9normal logouts with late final secret/actor scan and safe closeout",
+      "matrixRows": [
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "impact": "Seven missing terminal logouts are necessary new close actions. Publish body before destructive work, preserve unknown, and independently close all exact owners."
+    }
+  ],
+  "acceptanceRule": {
+    "requiredRowStates": [
+      "CURRENT_ACTUAL_VERIFIED with complete response and native business/log/assertion receipts",
+      "HISTORICAL_RETAINED_EXPLICITLY with exact original proof, unchanged input provenance and independent applicability decision"
+    ],
+    "allRowsMustBeResolved": true,
+    "countOnlyAcceptanceForbidden": true,
+    "unresolvedMissingCurrentRowsCannotBeWaivedByCleanupSuccess": true,
+    "wholeReceiptRequired": [
+      "All current changed-auth/tenant/native restore clauses pass with exact actor/account/session-generation evidence.",
+      "Each concrete assertion gap is fixed or lawfully retained by row-specific independent review; no weaker one-row/SQL/count substitution.",
+      "All9normal logout plus invalidated/anonymous closures and request/fence drains are known; any unknown retains data and fails whole closure.",
+      "Full body and matrix evidence durable before first destructive cleanup; exact CAS and final owned resource disappearance proven; parent outer process closed.",
+      "Public reconciliation declares historical evidence dates, retained scopes and limits; originalScriptExecuted:false and no old full-suite PASS claim remain truthful."
+    ],
+    "futureResultNaming": "Do not alter frozen current batch originalCoverageComplete:false in this read-only preparation. A future new package may publish wholeOrdinalAccepted after the separate coverage reconciliation, with originalScriptPass/fullPass not falsely asserted."
+  },
+  "publicPins": [
+    {
+      "id": "original",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a136-operation-log-actor-regression.mjs",
+      "sha256": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582",
+      "bytes": 96429
+    },
+    {
+      "id": "batch",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-current-batch.mjs",
+      "sha256": "42cd6fece3cca0b576f562480c66c04c6fbd26e41a1c8dcdda68b120907e08ad",
+      "bytes": 18716
+    },
+    {
+      "id": "clauses",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-original-clauses.mjs",
+      "sha256": "eaa33f65a9ba10607eda197aab17cbd89192ddfef3db914047421542014d9e09",
+      "bytes": 5994
+    },
+    {
+      "id": "cases",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-current-cases.json",
+      "sha256": "bb821fb5d7dcdb518abdc371e8bc6d5d4ff31ce269891fdc611c227ebec36d59",
+      "bytes": 1880
+    },
+    {
+      "id": "adapter",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-native-adapter.mjs",
+      "sha256": "21c817c73e3159c498189bfc1cd71e0f644b7c53d23b566f2620beadfacafd3a",
+      "bytes": 22769
+    },
+    {
+      "id": "provider",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-manual-provider.mjs",
+      "sha256": "2e570c769d9be94edb26139c855ba8fc6ae35347ea3bf6d0963821d69d282660",
+      "bytes": 8774
+    },
+    {
+      "id": "initializer",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/future-initializer.mjs",
+      "sha256": "c3763a50e0dd2738929e31a4a679c47469ad7fc6ade13e22c99abfd02d6bf6be",
+      "bytes": 23916
+    },
+    {
+      "id": "entry",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/assembled-entry.mjs",
+      "sha256": "412dd248426a07623b7fd60f1fe6f7c69276f486795faec0f6c83dac1b38f43c",
+      "bytes": 9899
+    },
+    {
+      "id": "fullCas",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-full-cas.mjs",
+      "sha256": "bb356c49e4cfb5651e4f511354df2aca04929edd8d3ed25a013b0b4e618ac264",
+      "bytes": 4597
+    },
+    {
+      "id": "scannerSource",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/a136-private-password-scan.py",
+      "sha256": "cd374899e5aead6639f90854fa98f881622e7f16dfa71bddfe9a40d2e07bae13",
+      "bytes": 2518
+    },
+    {
+      "id": "phaseGuard",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/scripts/helpers/a136-fixed-proxy-phases.mjs",
+      "sha256": "0625770dfa352e38af694d90501d549fe3101f0194f0bed6ead63b3509449f9a",
+      "bytes": 9748
+    },
+    {
+      "id": "currentIndex",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+      "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883",
+      "bytes": 50399
+    },
+    {
+      "id": "reconciliation",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/reconciliation/ACTUAL-EVIDENCE-MAP.json",
+      "sha256": "5a97b75a3da96c769f2b7611fdc7d39a251d7fd2cf5fad3511fda92fa78d0293",
+      "bytes": 72212
+    },
+    {
+      "id": "reconciliationBuilder",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/reconciliation/build_reconciliation.py",
+      "sha256": "619e3e1feafc43f938305df553a34c5e9ef75f0cf2247a36ff02e24b023bab76",
+      "bytes": 21624
+    },
+    {
+      "id": "applicability",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-applicability-20261011-01/evidence/APPLICABILITY-172.json",
+      "sha256": "64201e732d41103c5815b6e4acb9e7cbbc0eac4426f84e83b1c8a64653af042e",
+      "bytes": 853362
+    },
+    {
+      "id": "rules",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-applicability-20261011-01/evidence/APPLICABILITY-RULES-V2.json",
+      "sha256": "311c494c1ca6d5dc97cb36289128df1865e20d992286853019ab2a6fecc30eb0",
+      "bytes": 20380
+    },
+    {
+      "id": "productDelta",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-applicability-20261011-01/evidence/PRODUCT-SOURCE-DELTA.json",
+      "sha256": "d0bd48824809bfb1b94dd314e3e95edf8902dfa5784dc4574aa98fd3b91781b3",
+      "bytes": 72421
+    },
+    {
+      "id": "migrationDetails",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-applicability-20261011-01/evidence/SPECIAL-MIGRATION-DETAILS.json",
+      "sha256": "55cd3a4b23386abf3895c6aec7759f847281b13754807ceef1268bfb9fdb7730",
+      "bytes": 3868
+    },
+    {
+      "id": "r4Report",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/验收报告-A209-R4-操作员日志验收重建-20261003.md",
+      "sha256": "3918f06376c30ab87459557e450893bcde29f81f0ea524fabf68f9a7988edf9c",
+      "bytes": 5206
+    },
+    {
+      "id": "r4Index",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/assets/A209-R4/evidence-index.json",
+      "sha256": "ce0da0bb4739a2b6abf8c1a14ca67496f2495fe9b353f2a6c189f516cc4a4b4d",
+      "bytes": 1546
+    },
+    {
+      "id": "r4Suite",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/assets/A209-R4/accepted-suite-summary.json",
+      "sha256": "05b413cc1e17ec8f404f487775ba8dae0e6a033d1ef6d2f36cdc7213ad95cd20",
+      "bytes": 1128
+    },
+    {
+      "id": "r4Actor",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/assets/A209-R4/accepted-actor-evidence.json",
+      "sha256": "314dd3594e9e5a58e70d75586177e3ffe9cb32003a124f43935af1708d6ba115",
+      "bytes": 104162
+    },
+    {
+      "id": "a214Projection",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/assets/A214-coverage-04/system-remaining-03/a136-result-summary.json",
+      "sha256": "7350525a399cf869f350ea4089a8fbf0490517a69b2d5306b0854cd2f8c3f0a6",
+      "bytes": 2735
+    },
+    {
+      "id": "a136Report",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/验收报告-A136-操作日志真实主体与状态追溯-20260713.md",
+      "sha256": "773faca25c31e7dc69a186735819b7a9cfa3f81f21b6101fc33dc7395a2573eb",
+      "bytes": 11433
+    },
+    {
+      "id": "a220Coverage",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/assets/A220-R18/final-03/manifest-coverage-01.json",
+      "sha256": "8534e3329eaae5ac0ce3acaaaa959ef084bbdf2d414d8d4af45fe3f7ee408d28",
+      "bytes": 82077
+    },
+    {
+      "id": "a220SourceIndex",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/验收报告/assets/A220-R20/final-01/index.json",
+      "sha256": "1841d8ddc5afb8829279d0bb714c541f36089d0f2172bf140ab126f0cf498744",
+      "bytes": 258841
+    },
+    {
+      "id": "priorPreparation",
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a136-minimal-start.json",
+      "sha256": "18b60c1d4a8b79e24099bc2c19df100016f3a5d1b346f13c1dab9fc23aa189d0",
+      "bytes": 38988
+    }
+  ],
+  "migrationSourcePins": [
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+      "bytes": 6459,
+      "relativePath": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "historicalSha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V100__employee_financial_account_master_data.sql",
+      "sha256": "bf7bf8dd6ea0085f2c1a22e216c4bd318ea9a129a0d8fc0e608dd80b184a2a22",
+      "bytes": 9737,
+      "relativePath": "backend/src/main/resources/db/migration/V100__employee_financial_account_master_data.sql",
+      "historicalSha256": "bf7bf8dd6ea0085f2c1a22e216c4bd318ea9a129a0d8fc0e608dd80b184a2a22",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V101__session_account_scope_authority.sql",
+      "sha256": "23ae6cbc2791f3d8febac72a98c91cac43861b544032026f476e94d129e978a2",
+      "bytes": 923,
+      "relativePath": "backend/src/main/resources/db/migration/V101__session_account_scope_authority.sql",
+      "historicalSha256": "23ae6cbc2791f3d8febac72a98c91cac43861b544032026f476e94d129e978a2",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V102__formal_receipt_payment_documents.sql",
+      "sha256": "b30d6e24d283fd191f7896ffda885aa01ec5dc726fc2a4b412e62e1cfece6810",
+      "bytes": 29048,
+      "relativePath": "backend/src/main/resources/db/migration/V102__formal_receipt_payment_documents.sql",
+      "historicalSha256": "b30d6e24d283fd191f7896ffda885aa01ec5dc726fc2a4b412e62e1cfece6810",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+      "sha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33",
+      "bytes": 15655,
+      "relativePath": "backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+      "historicalSha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V104__master_data_excel_import.sql",
+      "sha256": "8db059956bc08dbf3889e46f8ba596d4b1ea8c1588619b1d0e565be76bb01615",
+      "bytes": 11462,
+      "relativePath": "backend/src/main/resources/db/migration/V104__master_data_excel_import.sql",
+      "historicalSha256": "8db059956bc08dbf3889e46f8ba596d4b1ea8c1588619b1d0e565be76bb01615",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V105__numbering_rule_reliability.sql",
+      "sha256": "c38985f32760888d379e69ec71bee71c2a08cfdce302ed6be570b40b48c244a2",
+      "bytes": 12187,
+      "relativePath": "backend/src/main/resources/db/migration/V105__numbering_rule_reliability.sql",
+      "historicalSha256": "c38985f32760888d379e69ec71bee71c2a08cfdce302ed6be570b40b48c244a2",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V106__inventory_source_trace.sql",
+      "sha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+      "bytes": 10028,
+      "relativePath": "backend/src/main/resources/db/migration/V106__inventory_source_trace.sql",
+      "historicalSha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V107__inventory_source_trace_reaudit_fix.sql",
+      "sha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+      "bytes": 8558,
+      "relativePath": "backend/src/main/resources/db/migration/V107__inventory_source_trace_reaudit_fix.sql",
+      "historicalSha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V108__production_material_scrap.sql",
+      "sha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+      "bytes": 16920,
+      "relativePath": "backend/src/main/resources/db/migration/V108__production_material_scrap.sql",
+      "historicalSha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V109__cash_transfer_document.sql",
+      "sha256": "ebc0aff46d283191012877abec2855809d16332ef018abb627340525b689a691",
+      "bytes": 9082,
+      "relativePath": "backend/src/main/resources/db/migration/V109__cash_transfer_document.sql",
+      "historicalSha256": "ebc0aff46d283191012877abec2855809d16332ef018abb627340525b689a691",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V10__red_reversal_source_links.sql",
+      "sha256": "589becbba07919dc5cef58d5b4abe14f64f03db38d482e77f848148016fe1425",
+      "bytes": 823,
+      "relativePath": "backend/src/main/resources/db/migration/V10__red_reversal_source_links.sql",
+      "historicalSha256": "589becbba07919dc5cef58d5b4abe14f64f03db38d482e77f848148016fe1425",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V110__production_plan_multi_line.sql",
+      "sha256": "9cb9b6155e77a047e91ec3328aa28996835e5ff96d2e63ef3567b06939887118",
+      "bytes": 16155,
+      "relativePath": "backend/src/main/resources/db/migration/V110__production_plan_multi_line.sql",
+      "historicalSha256": "9cb9b6155e77a047e91ec3328aa28996835e5ff96d2e63ef3567b06939887118",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V111__multilevel_production_purchase_planning.sql",
+      "sha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157",
+      "bytes": 26399,
+      "relativePath": "backend/src/main/resources/db/migration/V111__multilevel_production_purchase_planning.sql",
+      "historicalSha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V112__recalculate_purchase_plan_reservations.sql",
+      "sha256": "2cf9d6e02581f83d0790ba6eecc55e9ee965eaa4e32064b1c24b8e6636847b49",
+      "bytes": 1891,
+      "relativePath": "backend/src/main/resources/db/migration/V112__recalculate_purchase_plan_reservations.sql",
+      "historicalSha256": "2cf9d6e02581f83d0790ba6eecc55e9ee965eaa4e32064b1c24b8e6636847b49",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V113__recalculate_backup_purchase_plan_reservations.sql",
+      "sha256": "6f919813ed068f7748057b79bcdf98de499dcea6e2ac868c4b5c8ed9877354a2",
+      "bytes": 1940,
+      "relativePath": "backend/src/main/resources/db/migration/V113__recalculate_backup_purchase_plan_reservations.sql",
+      "historicalSha256": "6f919813ed068f7748057b79bcdf98de499dcea6e2ac868c4b5c8ed9877354a2",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V114__product_name_master_data.sql",
+      "sha256": "951393e99fb8fc93921cca7eea5008820a32c8e3eccbe51021cf53838a0d232e",
+      "bytes": 5725,
+      "relativePath": "backend/src/main/resources/db/migration/V114__product_name_master_data.sql",
+      "historicalSha256": "951393e99fb8fc93921cca7eea5008820a32c8e3eccbe51021cf53838a0d232e",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V115__purchase_plan_to_order_source_trace.sql",
+      "sha256": "901dd3c9f4dc476ef65ac0efbcf8a60bb5f37e4ae395ed57bec27a61f1b0d736",
+      "bytes": 1893,
+      "relativePath": "backend/src/main/resources/db/migration/V115__purchase_plan_to_order_source_trace.sql",
+      "historicalSha256": "901dd3c9f4dc476ef65ac0efbcf8a60bb5f37e4ae395ed57bec27a61f1b0d736",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V116__purchase_plan_price_snapshots.sql",
+      "sha256": "cbadcfc1909adc75e0a31dd499210218acb7b6fe49152917ef516c2b776d1ceb",
+      "bytes": 2420,
+      "relativePath": "backend/src/main/resources/db/migration/V116__purchase_plan_price_snapshots.sql",
+      "historicalSha256": "cbadcfc1909adc75e0a31dd499210218acb7b6fe49152917ef516c2b776d1ceb",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V117__uat_lifecycle_and_purchase_remark.sql",
+      "sha256": "3df66992c2283ec1a2e5a31e06a22f5900c52e564398c50e2b5ccf14dc2542fe",
+      "bytes": 5326,
+      "relativePath": "backend/src/main/resources/db/migration/V117__uat_lifecycle_and_purchase_remark.sql",
+      "historicalSha256": "3df66992c2283ec1a2e5a31e06a22f5900c52e564398c50e2b5ccf14dc2542fe",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V118__harden_payable_reversal_and_transfer_version.sql",
+      "sha256": "7da16c6c7f62c286ee986e9a6ea2f51a479ebe5fb8a978a0504a14f9a5223876",
+      "bytes": 13332,
+      "relativePath": "backend/src/main/resources/db/migration/V118__harden_payable_reversal_and_transfer_version.sql",
+      "historicalSha256": "7da16c6c7f62c286ee986e9a6ea2f51a479ebe5fb8a978a0504a14f9a5223876",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+      "sha256": "7ea4e13e0f0c86800085935768b91def16d570191f7f7318368eed7f12005f65",
+      "bytes": 6550,
+      "relativePath": "backend/src/main/resources/db/migration/V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+      "historicalSha256": "7ea4e13e0f0c86800085935768b91def16d570191f7f7318368eed7f12005f65",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V11__list_filter_presets.sql",
+      "sha256": "539a8af3492d905c99e9c40458b6d2365499384bc6b5279830502d257cbc4e8d",
+      "bytes": 664,
+      "relativePath": "backend/src/main/resources/db/migration/V11__list_filter_presets.sql",
+      "historicalSha256": "539a8af3492d905c99e9c40458b6d2365499384bc6b5279830502d257cbc4e8d",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V120__red_payable_reversal_shape_guard.sql",
+      "sha256": "58e7aa8564255e3713eaa0d4144c5a83a5e5f9b6b1cc177d55dd917758f27e59",
+      "bytes": 13280,
+      "relativePath": "backend/src/main/resources/db/migration/V120__red_payable_reversal_shape_guard.sql",
+      "historicalSha256": "58e7aa8564255e3713eaa0d4144c5a83a5e5f9b6b1cc177d55dd917758f27e59",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V121__production_inventory_header_remarks.sql",
+      "sha256": "51ae101b120f1feaa6464c4ef5a5ca9cb0b2b0b14c80be9946c0a9db2f1bf9cf",
+      "bytes": 5538,
+      "relativePath": "backend/src/main/resources/db/migration/V121__production_inventory_header_remarks.sql",
+      "historicalSha256": "51ae101b120f1feaa6464c4ef5a5ca9cb0b2b0b14c80be9946c0a9db2f1bf9cf",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V122__standard_document_header_remarks.sql",
+      "sha256": "bec79dffb7fd94ca3320de92772227ccb7fad78c43573053d117cf041f5c10c3",
+      "bytes": 10258,
+      "relativePath": "backend/src/main/resources/db/migration/V122__standard_document_header_remarks.sql",
+      "historicalSha256": "bec79dffb7fd94ca3320de92772227ccb7fad78c43573053d117cf041f5c10c3",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V123__production_line_remark_snapshots.sql",
+      "sha256": "946a2ecabfc552473107448ac8861cf43b5be580506507583386b48bbd17d4d1",
+      "bytes": 11225,
+      "relativePath": "backend/src/main/resources/db/migration/V123__production_line_remark_snapshots.sql",
+      "historicalSha256": "946a2ecabfc552473107448ac8861cf43b5be580506507583386b48bbd17d4d1",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V125__production_material_return.sql",
+      "sha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63",
+      "bytes": 6726,
+      "relativePath": "backend/src/main/resources/db/migration/V125__production_material_return.sql",
+      "historicalSha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V126__normalize_material_return_status_constraint.sql",
+      "sha256": "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0",
+      "bytes": 6653,
+      "relativePath": "backend/src/main/resources/db/migration/V126__normalize_material_return_status_constraint.sql",
+      "historicalSha256": "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V127__product_name_import_type.sql",
+      "sha256": "9967fa0c9f6196f1ece73b3bd07623bdce1ca9c7b47c265114b1873814af1f11",
+      "bytes": 7456,
+      "relativePath": "backend/src/main/resources/db/migration/V127__product_name_import_type.sql",
+      "historicalSha256": "9967fa0c9f6196f1ece73b3bd07623bdce1ca9c7b47c265114b1873814af1f11",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V128__account_set_inventory_activation.sql",
+      "sha256": "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763",
+      "bytes": 4100,
+      "relativePath": "backend/src/main/resources/db/migration/V128__account_set_inventory_activation.sql",
+      "historicalSha256": "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+      "sha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+      "bytes": 5400,
+      "relativePath": "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+      "historicalSha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V12__print_templates.sql",
+      "sha256": "8a7ab2841a715fe1469a14138b1318ded6820a0929f38423adb0e274922762b4",
+      "bytes": 1961,
+      "relativePath": "backend/src/main/resources/db/migration/V12__print_templates.sql",
+      "historicalSha256": "8a7ab2841a715fe1469a14138b1318ded6820a0929f38423adb0e274922762b4",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V130__purchase_return_replenishment_basis.sql",
+      "sha256": "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2",
+      "bytes": 5492,
+      "relativePath": "backend/src/main/resources/db/migration/V130__purchase_return_replenishment_basis.sql",
+      "historicalSha256": "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V131__document_action_permissions.sql",
+      "sha256": "971405c7ec012b28a7f98c59336f075361eb537e66e3bd71f0cf3e021d309013",
+      "bytes": 2942,
+      "relativePath": "backend/src/main/resources/db/migration/V131__document_action_permissions.sql",
+      "historicalSha256": "971405c7ec012b28a7f98c59336f075361eb537e66e3bd71f0cf3e021d309013",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V13__list_filter_preset_defaults.sql",
+      "sha256": "1a37dda2747d71f322e7b5f52736b535806545abcc50ff694d9ec78d7aee940b",
+      "bytes": 984,
+      "relativePath": "backend/src/main/resources/db/migration/V13__list_filter_preset_defaults.sql",
+      "historicalSha256": "1a37dda2747d71f322e7b5f52736b535806545abcc50ff694d9ec78d7aee940b",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V14__operation_log_default_preset_status.sql",
+      "sha256": "7f1376e8ecfd7a5deed7df50ed03284c50069a7836ba9f14c8c736472e6a40ad",
+      "bytes": 293,
+      "relativePath": "backend/src/main/resources/db/migration/V14__operation_log_default_preset_status.sql",
+      "historicalSha256": "7f1376e8ecfd7a5deed7df50ed03284c50069a7836ba9f14c8c736472e6a40ad",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V15__list_filter_preset_role_scope.sql",
+      "sha256": "e19b9146431d25722b301b3196266aab59a3edc9a2fd14ad36a9a80cdb0eb559",
+      "bytes": 490,
+      "relativePath": "backend/src/main/resources/db/migration/V15__list_filter_preset_role_scope.sql",
+      "historicalSha256": "e19b9146431d25722b301b3196266aab59a3edc9a2fd14ad36a9a80cdb0eb559",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V16__list_filter_preset_user_scope.sql",
+      "sha256": "53f53400b089d66afc9bd4811aa86c08551617f215d602df6d1804a3e314a8b6",
+      "bytes": 815,
+      "relativePath": "backend/src/main/resources/db/migration/V16__list_filter_preset_user_scope.sql",
+      "historicalSha256": "53f53400b089d66afc9bd4811aa86c08551617f215d602df6d1804a3e314a8b6",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V17__print_template_role_scope.sql",
+      "sha256": "80afe6453993ed5e259542cc38a9accbbec46b8054ebe4d60884173b46aac753",
+      "bytes": 458,
+      "relativePath": "backend/src/main/resources/db/migration/V17__print_template_role_scope.sql",
+      "historicalSha256": "80afe6453993ed5e259542cc38a9accbbec46b8054ebe4d60884173b46aac753",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V18__production_red_source_links.sql",
+      "sha256": "ca161706035c612d7720e0234e0020b34e5367a24bc0c61128f1ac60851d8699",
+      "bytes": 979,
+      "relativePath": "backend/src/main/resources/db/migration/V18__production_red_source_links.sql",
+      "historicalSha256": "ca161706035c612d7720e0234e0020b34e5367a24bc0c61128f1ac60851d8699",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V19__permission_catalog.sql",
+      "sha256": "b6810f7699a158005865dfe91e4291d407779553188f8ffd317b9b4d3585460a",
+      "bytes": 2756,
+      "relativePath": "backend/src/main/resources/db/migration/V19__permission_catalog.sql",
+      "historicalSha256": "b6810f7699a158005865dfe91e4291d407779553188f8ffd317b9b4d3585460a",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V1__baseline.sql",
+      "sha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+      "bytes": 3728,
+      "relativePath": "backend/src/main/resources/db/migration/V1__baseline.sql",
+      "historicalSha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V20__local_login_users.sql",
+      "sha256": "c5c59351c223e7c3fe67e1c44db3369db0a85e9f8641581d5c390f3381d6841f",
+      "bytes": 745,
+      "relativePath": "backend/src/main/resources/db/migration/V20__local_login_users.sql",
+      "historicalSha256": "c5c59351c223e7c3fe67e1c44db3369db0a85e9f8641581d5c390f3381d6841f",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V21__login_lock_audit.sql",
+      "sha256": "d83e618de123d5fd7174e96151adf298e5ea397033d2b81845302004f21706ac",
+      "bytes": 294,
+      "relativePath": "backend/src/main/resources/db/migration/V21__login_lock_audit.sql",
+      "historicalSha256": "d83e618de123d5fd7174e96151adf298e5ea397033d2b81845302004f21706ac",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V22__print_template_page_settings.sql",
+      "sha256": "32a44f6dea2d140f27a4634838e1ec17c90e3b0d132fb6bf5a1544aeb427d1bd",
+      "bytes": 988,
+      "relativePath": "backend/src/main/resources/db/migration/V22__print_template_page_settings.sql",
+      "historicalSha256": "32a44f6dea2d140f27a4634838e1ec17c90e3b0d132fb6bf5a1544aeb427d1bd",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V23__password_reset_requests.sql",
+      "sha256": "fd5b1dbf95c840c722277bd346691ae8dd84c260a41d24d65ff7b457cbb9e00f",
+      "bytes": 843,
+      "relativePath": "backend/src/main/resources/db/migration/V23__password_reset_requests.sql",
+      "historicalSha256": "fd5b1dbf95c840c722277bd346691ae8dd84c260a41d24d65ff7b457cbb9e00f",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V24__single_active_session.sql",
+      "sha256": "c25147e4efc55e0163b412e81301b1eeed39cd1cc36aa7640069498f7d32c6d4",
+      "bytes": 314,
+      "relativePath": "backend/src/main/resources/db/migration/V24__single_active_session.sql",
+      "historicalSha256": "c25147e4efc55e0163b412e81301b1eeed39cd1cc36aa7640069498f7d32c6d4",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V25__security_settings.sql",
+      "sha256": "373d28350daf1dcd45b72c919f38e65b9e620fd8c3edf08827397f30de1365e4",
+      "bytes": 1107,
+      "relativePath": "backend/src/main/resources/db/migration/V25__security_settings.sql",
+      "historicalSha256": "373d28350daf1dcd45b72c919f38e65b9e620fd8c3edf08827397f30de1365e4",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V26__session_timeout_setting.sql",
+      "sha256": "e447d1f7ee0b5e83a58abd9214a390352367f4023a1b46bbdda837497be30bed",
+      "bytes": 141,
+      "relativePath": "backend/src/main/resources/db/migration/V26__session_timeout_setting.sql",
+      "historicalSha256": "e447d1f7ee0b5e83a58abd9214a390352367f4023a1b46bbdda837497be30bed",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V27__password_policy_settings.sql",
+      "sha256": "010bb55fecf6e2414a749a4a174ac80fc668790e06e1909810bbc2d97d61edcf",
+      "bytes": 345,
+      "relativePath": "backend/src/main/resources/db/migration/V27__password_policy_settings.sql",
+      "historicalSha256": "010bb55fecf6e2414a749a4a174ac80fc668790e06e1909810bbc2d97d61edcf",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V28__notification_outbox.sql",
+      "sha256": "a7d7c39ad5d0315e75ecb8904d750a6d4dee8edb64277f31d69320ba6130830f",
+      "bytes": 1241,
+      "relativePath": "backend/src/main/resources/db/migration/V28__notification_outbox.sql",
+      "historicalSha256": "a7d7c39ad5d0315e75ecb8904d750a6d4dee8edb64277f31d69320ba6130830f",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V29__notification_retry_fields.sql",
+      "sha256": "eb2d671fe937d4830554dd22b200f237a07b44f71804384e014f8c8e7a8e6a18",
+      "bytes": 293,
+      "relativePath": "backend/src/main/resources/db/migration/V29__notification_retry_fields.sql",
+      "historicalSha256": "eb2d671fe937d4830554dd22b200f237a07b44f71804384e014f8c8e7a8e6a18",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V2__master_data_seed.sql",
+      "sha256": "853faa0ec63636783bf6684ada7364013b0b0f587f5cf785f09d971496413fa0",
+      "bytes": 4290,
+      "relativePath": "backend/src/main/resources/db/migration/V2__master_data_seed.sql",
+      "historicalSha256": "853faa0ec63636783bf6684ada7364013b0b0f587f5cf785f09d971496413fa0",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V30__notification_provider_receipts.sql",
+      "sha256": "df2ad336c1ddbacf2900fb59afa44a4aed56a9628a3719865e4bda185d386821",
+      "bytes": 746,
+      "relativePath": "backend/src/main/resources/db/migration/V30__notification_provider_receipts.sql",
+      "historicalSha256": "df2ad336c1ddbacf2900fb59afa44a4aed56a9628a3719865e4bda185d386821",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V31__notification_provider_settings.sql",
+      "sha256": "2c1187f51d6b5a7f9ca7ba32f7b864edbcb67e17a3849df5e9ad7312b94dc42a",
+      "bytes": 980,
+      "relativePath": "backend/src/main/resources/db/migration/V31__notification_provider_settings.sql",
+      "historicalSha256": "2c1187f51d6b5a7f9ca7ba32f7b864edbcb67e17a3849df5e9ad7312b94dc42a",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V32__other_stock_in_document.sql",
+      "sha256": "ee8000d02e444bec6ffe7850e0cf071673bf69d8bbf1ec3827078aae4fa2042a",
+      "bytes": 2039,
+      "relativePath": "backend/src/main/resources/db/migration/V32__other_stock_in_document.sql",
+      "historicalSha256": "ee8000d02e444bec6ffe7850e0cf071673bf69d8bbf1ec3827078aae4fa2042a",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V33__other_stock_out_document.sql",
+      "sha256": "7591c018f5904f2433727d9ef851a602fb26310a685da5b5f531099ff3b4a165",
+      "bytes": 2049,
+      "relativePath": "backend/src/main/resources/db/migration/V33__other_stock_out_document.sql",
+      "historicalSha256": "7591c018f5904f2433727d9ef851a602fb26310a685da5b5f531099ff3b4a165",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V34__stock_transfer_document.sql",
+      "sha256": "75c7592763d411557f7b5508f8e930ff71da161095713d4e28d80c019d9a9e04",
+      "bytes": 2155,
+      "relativePath": "backend/src/main/resources/db/migration/V34__stock_transfer_document.sql",
+      "historicalSha256": "75c7592763d411557f7b5508f8e930ff71da161095713d4e28d80c019d9a9e04",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V35__stock_count_document.sql",
+      "sha256": "ccf6c07e0eff5449a34a088ceb4a22bb9bb6ad594c86539bf818f8d9636f0446",
+      "bytes": 2071,
+      "relativePath": "backend/src/main/resources/db/migration/V35__stock_count_document.sql",
+      "historicalSha256": "ccf6c07e0eff5449a34a088ceb4a22bb9bb6ad594c86539bf818f8d9636f0446",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V36__stock_count_gain_document.sql",
+      "sha256": "6c0da09d5f533ac3252309d34acb9091403a003faf9c003de0afc816a417e781",
+      "bytes": 2254,
+      "relativePath": "backend/src/main/resources/db/migration/V36__stock_count_gain_document.sql",
+      "historicalSha256": "6c0da09d5f533ac3252309d34acb9091403a003faf9c003de0afc816a417e781",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V37__stock_count_loss_document.sql",
+      "sha256": "44ccee2087ff420801ca135ba764f88ff2b824f576a55938d04b821b464029d7",
+      "bytes": 2254,
+      "relativePath": "backend/src/main/resources/db/migration/V37__stock_count_loss_document.sql",
+      "historicalSha256": "44ccee2087ff420801ca135ba764f88ff2b824f576a55938d04b821b464029d7",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V38__sales_order_reverse_timestamps.sql",
+      "sha256": "782414f53c46d9beb8aa252a55894d741b6082266fffcfe6cbe23b48eb3a8da8",
+      "bytes": 130,
+      "relativePath": "backend/src/main/resources/db/migration/V38__sales_order_reverse_timestamps.sql",
+      "historicalSha256": "782414f53c46d9beb8aa252a55894d741b6082266fffcfe6cbe23b48eb3a8da8",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V39__sales_document_fields.sql",
+      "sha256": "5eee7665807bd6a3be0526c5134676b70a794a6346379b5107111a83e295b3f1",
+      "bytes": 453,
+      "relativePath": "backend/src/main/resources/db/migration/V39__sales_document_fields.sql",
+      "historicalSha256": "5eee7665807bd6a3be0526c5134676b70a794a6346379b5107111a83e295b3f1",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V3__sales_order_draft.sql",
+      "sha256": "62c2ce1a50aebca6e43d5ae16e8538c3f2dc6a750a3b953b317a63ed3090c63c",
+      "bytes": 1115,
+      "relativePath": "backend/src/main/resources/db/migration/V3__sales_order_draft.sql",
+      "historicalSha256": "62c2ce1a50aebca6e43d5ae16e8538c3f2dc6a750a3b953b317a63ed3090c63c",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V40__document_tax_amounts.sql",
+      "sha256": "75a2073c0c238bcc02ed014917d567fb96dd26e8217b549ef26db2768a5a347d",
+      "bytes": 2782,
+      "relativePath": "backend/src/main/resources/db/migration/V40__document_tax_amounts.sql",
+      "historicalSha256": "75a2073c0c238bcc02ed014917d567fb96dd26e8217b549ef26db2768a5a347d",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V41__production_document_version_columns.sql",
+      "sha256": "460dae2d78c3f0778dc30e3cfe7fd7d615564fcc3003c46b2321a3ee69c56700",
+      "bytes": 203,
+      "relativePath": "backend/src/main/resources/db/migration/V41__production_document_version_columns.sql",
+      "historicalSha256": "460dae2d78c3f0778dc30e3cfe7fd7d615564fcc3003c46b2321a3ee69c56700",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V42__production_document_updated_at_columns.sql",
+      "sha256": "94252ca0379802e80463691a155aa9d2504312adfc47e436456f1f56eb0909a7",
+      "bytes": 225,
+      "relativePath": "backend/src/main/resources/db/migration/V42__production_document_updated_at_columns.sql",
+      "historicalSha256": "94252ca0379802e80463691a155aa9d2504312adfc47e436456f1f56eb0909a7",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V43__line_level_source_order_no.sql",
+      "sha256": "74f64c0dbc7312db6be8d4d3c7d671bfc24def125db391a236fe207c5c7d9490",
+      "bytes": 796,
+      "relativePath": "backend/src/main/resources/db/migration/V43__line_level_source_order_no.sql",
+      "historicalSha256": "74f64c0dbc7312db6be8d4d3c7d671bfc24def125db391a236fe207c5c7d9490",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V44__inventory_stock_alert_settings.sql",
+      "sha256": "f3ba9e72913c9c45f5636f5996cacd5419a52e84728dd087906e9f1d60422e65",
+      "bytes": 2214,
+      "relativePath": "backend/src/main/resources/db/migration/V44__inventory_stock_alert_settings.sql",
+      "historicalSha256": "f3ba9e72913c9c45f5636f5996cacd5419a52e84728dd087906e9f1d60422e65",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V45__inventory_stock_alert_role_permissions.sql",
+      "sha256": "cd5975b7fd4fa00fbb73287ef90bb2ddc71713f67974412185b6ac850bc429f5",
+      "bytes": 249,
+      "relativePath": "backend/src/main/resources/db/migration/V45__inventory_stock_alert_role_permissions.sql",
+      "historicalSha256": "cd5975b7fd4fa00fbb73287ef90bb2ddc71713f67974412185b6ac850bc429f5",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V46__bill_lifecycle_close_freeze_void.sql",
+      "sha256": "21c85aafe91cc8fab5b30acf5a3acc5e08883681c2b1e69d191d65f3914e77d3",
+      "bytes": 11999,
+      "relativePath": "backend/src/main/resources/db/migration/V46__bill_lifecycle_close_freeze_void.sql",
+      "historicalSha256": "21c85aafe91cc8fab5b30acf5a3acc5e08883681c2b1e69d191d65f3914e77d3",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V47__product_default_sale_price.sql",
+      "sha256": "665a08e37056d85aedc3750985304fc385449cd28f014477dc6fa8761bb5f140",
+      "bytes": 308,
+      "relativePath": "backend/src/main/resources/db/migration/V47__product_default_sale_price.sql",
+      "historicalSha256": "665a08e37056d85aedc3750985304fc385449cd28f014477dc6fa8761bb5f140",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V48__document_edit_locks.sql",
+      "sha256": "81d034b2cf00e502c554f84c571ad4ca8fe88ffb61abf841a3475a907fd12a5e",
+      "bytes": 1103,
+      "relativePath": "backend/src/main/resources/db/migration/V48__document_edit_locks.sql",
+      "historicalSha256": "81d034b2cf00e502c554f84c571ad4ca8fe88ffb61abf841a3475a907fd12a5e",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V49__delivery_notice_and_reserved_stock.sql",
+      "sha256": "801cb301b7af6868153800f7d269280e686b7fb84fb0b9fb2e70978fe6901b33",
+      "bytes": 2404,
+      "relativePath": "backend/src/main/resources/db/migration/V49__delivery_notice_and_reserved_stock.sql",
+      "historicalSha256": "801cb301b7af6868153800f7d269280e686b7fb84fb0b9fb2e70978fe6901b33",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V4__purchase_and_stock_documents.sql",
+      "sha256": "86ed1544a5fb9bff6077871b63e7f8773e59792770b82e0fb529f8823a0cc1a9",
+      "bytes": 3422,
+      "relativePath": "backend/src/main/resources/db/migration/V4__purchase_and_stock_documents.sql",
+      "historicalSha256": "86ed1544a5fb9bff6077871b63e7f8773e59792770b82e0fb529f8823a0cc1a9",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V50__delivery_notice_lifecycle_columns.sql",
+      "sha256": "60f9d71eef05cf038aa4d73dd3ae9147be36a12a38174f00e59c35ede72813c9",
+      "bytes": 683,
+      "relativePath": "backend/src/main/resources/db/migration/V50__delivery_notice_lifecycle_columns.sql",
+      "historicalSha256": "60f9d71eef05cf038aa4d73dd3ae9147be36a12a38174f00e59c35ede72813c9",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V51__document_number_sequence.sql",
+      "sha256": "95956b7699ed9c4f2876d4d8060f332b30b9229df72a3b16e6fb7aa5a1cd19c9",
+      "bytes": 227,
+      "relativePath": "backend/src/main/resources/db/migration/V51__document_number_sequence.sql",
+      "historicalSha256": "95956b7699ed9c4f2876d4d8060f332b30b9229df72a3b16e6fb7aa5a1cd19c9",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V52__sales_quote.sql",
+      "sha256": "4723842a033b9122101762fbfc236b4f55d283036e1f8a05f6fabc1354bb3711",
+      "bytes": 1606,
+      "relativePath": "backend/src/main/resources/db/migration/V52__sales_quote.sql",
+      "historicalSha256": "4723842a033b9122101762fbfc236b4f55d283036e1f8a05f6fabc1354bb3711",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V53__sales_order_quote_source.sql",
+      "sha256": "1a8012cea828fca4e4cbbeb04455bc111e92378e55efd3e6ee1d71fe5a491a8f",
+      "bytes": 261,
+      "relativePath": "backend/src/main/resources/db/migration/V53__sales_order_quote_source.sql",
+      "historicalSha256": "1a8012cea828fca4e4cbbeb04455bc111e92378e55efd3e6ee1d71fe5a491a8f",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V54__sales_quote_valid_until.sql",
+      "sha256": "1a5ec89d008603d6577aa834e48273914a6e20379dab879cf48a766d3669d736",
+      "bytes": 332,
+      "relativePath": "backend/src/main/resources/db/migration/V54__sales_quote_valid_until.sql",
+      "historicalSha256": "1a5ec89d008603d6577aa834e48273914a6e20379dab879cf48a766d3669d736",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V55__master_data_enrichment.sql",
+      "sha256": "3ecc1b1bcf9f582287e60297c8a7c389314d4562056a38274ea34ce53fd7d552",
+      "bytes": 1812,
+      "relativePath": "backend/src/main/resources/db/migration/V55__master_data_enrichment.sql",
+      "historicalSha256": "3ecc1b1bcf9f582287e60297c8a7c389314d4562056a38274ea34ce53fd7d552",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V56__product_material_facets.sql",
+      "sha256": "cc7362e81b5385c47bd3cbd0e77c67368248c255e3069af7f309bf51ee9fa66e",
+      "bytes": 824,
+      "relativePath": "backend/src/main/resources/db/migration/V56__product_material_facets.sql",
+      "historicalSha256": "cc7362e81b5385c47bd3cbd0e77c67368248c255e3069af7f309bf51ee9fa66e",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V57__production_plan_and_material_snapshot.sql",
+      "sha256": "03a3c1ea390adca4d17f87a208f510874576fd6ea0af05dba6bd93004610f8f9",
+      "bytes": 2687,
+      "relativePath": "backend/src/main/resources/db/migration/V57__production_plan_and_material_snapshot.sql",
+      "historicalSha256": "03a3c1ea390adca4d17f87a208f510874576fd6ea0af05dba6bd93004610f8f9",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V58__production_snapshot_bom_line_nullable.sql",
+      "sha256": "1243475703ec2a0f181b1cbd6ee0a0d0de884f775e04a4772e448d1235c5f494",
+      "bytes": 353,
+      "relativePath": "backend/src/main/resources/db/migration/V58__production_snapshot_bom_line_nullable.sql",
+      "historicalSha256": "1243475703ec2a0f181b1cbd6ee0a0d0de884f775e04a4772e448d1235c5f494",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V59__product_default_workshop.sql",
+      "sha256": "785f64098d92721c7bd6048d160bd49f4d1d261e5534bd7abe08c00ba788d3b5",
+      "bytes": 83,
+      "relativePath": "backend/src/main/resources/db/migration/V59__product_default_workshop.sql",
+      "historicalSha256": "785f64098d92721c7bd6048d160bd49f4d1d261e5534bd7abe08c00ba788d3b5",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V5__advanced_business_closure.sql",
+      "sha256": "634202b24210e7fb73af60840ea38e550d503443e7bd44fdad5ee4524de7c19e",
+      "bytes": 4992,
+      "relativePath": "backend/src/main/resources/db/migration/V5__advanced_business_closure.sql",
+      "historicalSha256": "634202b24210e7fb73af60840ea38e550d503443e7bd44fdad5ee4524de7c19e",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V60__partner_product_codes_and_customer_order_no.sql",
+      "sha256": "1cc4b53b3a632984762681e999051a7a8eca0c1afeb9936330490edef14d3e6e",
+      "bytes": 1643,
+      "relativePath": "backend/src/main/resources/db/migration/V60__partner_product_codes_and_customer_order_no.sql",
+      "historicalSha256": "1cc4b53b3a632984762681e999051a7a8eca0c1afeb9936330490edef14d3e6e",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V61__rename_customer_material_code.sql",
+      "sha256": "143c22bbde8ef930b6f02ec4f8a37ca16aaf76bb9ca331b321774d6a78899019",
+      "bytes": 373,
+      "relativePath": "backend/src/main/resources/db/migration/V61__rename_customer_material_code.sql",
+      "historicalSha256": "143c22bbde8ef930b6f02ec4f8a37ca16aaf76bb9ca331b321774d6a78899019",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V62__sales_customer_order_no_restore.sql",
+      "sha256": "34346b0204bf142f4661dbf789ff1cf1a7a57647e938d580064bcb64ada08f22",
+      "bytes": 365,
+      "relativePath": "backend/src/main/resources/db/migration/V62__sales_customer_order_no_restore.sql",
+      "historicalSha256": "34346b0204bf142f4661dbf789ff1cf1a7a57647e938d580064bcb64ada08f22",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V63__backfill_price_tax_totals.sql",
+      "sha256": "a145bd6b1e6d168d7e634b4550c4725f0c71388c57456fbd2a6022ac0f5647b2",
+      "bytes": 2867,
+      "relativePath": "backend/src/main/resources/db/migration/V63__backfill_price_tax_totals.sql",
+      "historicalSha256": "a145bd6b1e6d168d7e634b4550c4725f0c71388c57456fbd2a6022ac0f5647b2",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V64__purchase_return_document.sql",
+      "sha256": "4756e157bed4738fba5db6cac80b258abaa5cba1c348595c42713333cc9373c9",
+      "bytes": 2925,
+      "relativePath": "backend/src/main/resources/db/migration/V64__purchase_return_document.sql",
+      "historicalSha256": "4756e157bed4738fba5db6cac80b258abaa5cba1c348595c42713333cc9373c9",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V65__purchase_order_supplier_material_and_delivery_date.sql",
+      "sha256": "61f87038071254ab2ae5b124603acb166d561426e3e3c3bd1409059ed3ce83fc",
+      "bytes": 172,
+      "relativePath": "backend/src/main/resources/db/migration/V65__purchase_order_supplier_material_and_delivery_date.sql",
+      "historicalSha256": "61f87038071254ab2ae5b124603acb166d561426e3e3c3bd1409059ed3ce83fc",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "sha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05",
+      "bytes": 9711,
+      "relativePath": "backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "historicalSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V67__master_data_visible_system_no.sql",
+      "sha256": "7392f2d79928a5885ced13cc2579fb108bc0208ed6392e2b5909d0cafa36700d",
+      "bytes": 3097,
+      "relativePath": "backend/src/main/resources/db/migration/V67__master_data_visible_system_no.sql",
+      "historicalSha256": "7392f2d79928a5885ced13cc2579fb108bc0208ed6392e2b5909d0cafa36700d",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V68__material_category_unit_master_data.sql",
+      "sha256": "b3ea0ef05c7df8c7485440ef5d5328b9eacd7f1f71beb9d6dbd367e9dfed3b94",
+      "bytes": 3629,
+      "relativePath": "backend/src/main/resources/db/migration/V68__material_category_unit_master_data.sql",
+      "historicalSha256": "b3ea0ef05c7df8c7485440ef5d5328b9eacd7f1f71beb9d6dbd367e9dfed3b94",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V69__product_unit_weight_snapshots.sql",
+      "sha256": "87311073492eac3204b69d4ab997d85299f8998774bfc935f1589b7e3161a083",
+      "bytes": 3077,
+      "relativePath": "backend/src/main/resources/db/migration/V69__product_unit_weight_snapshots.sql",
+      "historicalSha256": "87311073492eac3204b69d4ab997d85299f8998774bfc935f1589b7e3161a083",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V6__business_closure_seed_and_indexes.sql",
+      "sha256": "bcdb471e79777c99d389bd662705bec91ea40a3689c669650fead3b61b74fa8e",
+      "bytes": 1305,
+      "relativePath": "backend/src/main/resources/db/migration/V6__business_closure_seed_and_indexes.sql",
+      "historicalSha256": "bcdb471e79777c99d389bd662705bec91ea40a3689c669650fead3b61b74fa8e",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+      "sha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+      "bytes": 3829,
+      "relativePath": "backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+      "historicalSha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V71__product_attachment_fields.sql",
+      "sha256": "adfce7502376330cfc3ce9e6f09bec29fcc5cb8a7c4c526b9c86bb62d1810fc3",
+      "bytes": 240,
+      "relativePath": "backend/src/main/resources/db/migration/V71__product_attachment_fields.sql",
+      "historicalSha256": "adfce7502376330cfc3ce9e6f09bec29fcc5cb8a7c4c526b9c86bb62d1810fc3",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V72__product_master_reference_ids.sql",
+      "sha256": "a767b1ce30d7bc6749a986b3d63188b6c6b66010ae121acdaeaf53162a153297",
+      "bytes": 5015,
+      "relativePath": "backend/src/main/resources/db/migration/V72__product_master_reference_ids.sql",
+      "historicalSha256": "a767b1ce30d7bc6749a986b3d63188b6c6b66010ae121acdaeaf53162a153297",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V73__production_plan_pushdown_purchase_requisition.sql",
+      "sha256": "da1588741f3acbaf3d9e5eed2b067462f751945da9374252e80f8d7360f6b267",
+      "bytes": 4821,
+      "relativePath": "backend/src/main/resources/db/migration/V73__production_plan_pushdown_purchase_requisition.sql",
+      "historicalSha256": "da1588741f3acbaf3d9e5eed2b067462f751945da9374252e80f8d7360f6b267",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V74__bom_history_constraints.sql",
+      "sha256": "03538bb906b39ea9f67b3053150d8dc667422bc8e34192122017b91000de8968",
+      "bytes": 306,
+      "relativePath": "backend/src/main/resources/db/migration/V74__bom_history_constraints.sql",
+      "historicalSha256": "03538bb906b39ea9f67b3053150d8dc667422bc8e34192122017b91000de8968",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V75__account_sets_opening_stock_numbering_rules.sql",
+      "sha256": "db79ba66077817645f8e83c91baeddc097c46ea45989d8c6d8bb90a4bddd3ebc",
+      "bytes": 6181,
+      "relativePath": "backend/src/main/resources/db/migration/V75__account_sets_opening_stock_numbering_rules.sql",
+      "historicalSha256": "db79ba66077817645f8e83c91baeddc097c46ea45989d8c6d8bb90a4bddd3ebc",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V76__bom_document_hardening.sql",
+      "sha256": "e3a8ba452d75a53851f9cebd3310bc368af7da57c86b4381a7bc02da0cae939f",
+      "bytes": 1866,
+      "relativePath": "backend/src/main/resources/db/migration/V76__bom_document_hardening.sql",
+      "historicalSha256": "e3a8ba452d75a53851f9cebd3310bc368af7da57c86b4381a7bc02da0cae939f",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "sha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce",
+      "bytes": 9209,
+      "relativePath": "backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "historicalSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V78__account_set_user_grants.sql",
+      "sha256": "91080f13c25c4234b9b1dd426cb5d2771432c57251579bac175678f71f86c0b6",
+      "bytes": 2310,
+      "relativePath": "backend/src/main/resources/db/migration/V78__account_set_user_grants.sql",
+      "historicalSha256": "91080f13c25c4234b9b1dd426cb5d2771432c57251579bac175678f71f86c0b6",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V79__account_set_operations_maintenance.sql",
+      "sha256": "a1bceaf4817825056bd6ad72084dbfdf48664dacca6bafa58fb3ae0bd7641a97",
+      "bytes": 2301,
+      "relativePath": "backend/src/main/resources/db/migration/V79__account_set_operations_maintenance.sql",
+      "historicalSha256": "a1bceaf4817825056bd6ad72084dbfdf48664dacca6bafa58fb3ae0bd7641a97",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V7__production_document_lines.sql",
+      "sha256": "47f3d7f5f5c4662cc74d0562fbbca748b5c092a1e4ee4b132c27c92bcbff6853",
+      "bytes": 1100,
+      "relativePath": "backend/src/main/resources/db/migration/V7__production_document_lines.sql",
+      "historicalSha256": "47f3d7f5f5c4662cc74d0562fbbca748b5c092a1e4ee4b132c27c92bcbff6853",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V80__production_plan_draft_lifecycle.sql",
+      "sha256": "71e7a1a6ee18fe3de2ec1b98d64275689b20b3b96b8e9ba4ff3715dcb08a5246",
+      "bytes": 73,
+      "relativePath": "backend/src/main/resources/db/migration/V80__production_plan_draft_lifecycle.sql",
+      "historicalSha256": "71e7a1a6ee18fe3de2ec1b98d64275689b20b3b96b8e9ba4ff3715dcb08a5246",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V81__sales_order_close_mode.sql",
+      "sha256": "612c4b61afc8e8fd7043cd45f182f113ab308b306f2ae8df24e8e51a409b4398",
+      "bytes": 179,
+      "relativePath": "backend/src/main/resources/db/migration/V81__sales_order_close_mode.sql",
+      "historicalSha256": "612c4b61afc8e8fd7043cd45f182f113ab308b306f2ae8df24e8e51a409b4398",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V82__bom_last_modified_user.sql",
+      "sha256": "bb2c014efc7c82f99a24e2de691e89395baf1b35431c20015d7234a578c2988c",
+      "bytes": 149,
+      "relativePath": "backend/src/main/resources/db/migration/V82__bom_last_modified_user.sql",
+      "historicalSha256": "bb2c014efc7c82f99a24e2de691e89395baf1b35431c20015d7234a578c2988c",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V83__bom_last_modified_user_backfill.sql",
+      "sha256": "e496d06db35e748ad6805617659e2e94ab4dba656b4b34e4588ea690e0ec30ff",
+      "bytes": 351,
+      "relativePath": "backend/src/main/resources/db/migration/V83__bom_last_modified_user_backfill.sql",
+      "historicalSha256": "e496d06db35e748ad6805617659e2e94ab4dba656b4b34e4588ea690e0ec30ff",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V84__production_task_lifecycle.sql",
+      "sha256": "693beba76a8d6abdebd0a24adac155a1209c107c667154588b3c7173a5c2b523",
+      "bytes": 1379,
+      "relativePath": "backend/src/main/resources/db/migration/V84__production_task_lifecycle.sql",
+      "historicalSha256": "693beba76a8d6abdebd0a24adac155a1209c107c667154588b3c7173a5c2b523",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V85__outsourcing_work_order_source_completion.sql",
+      "sha256": "97da6124049f2b81ad041af06f7bacae2299831871c5f764b23966a3a25d74ec",
+      "bytes": 427,
+      "relativePath": "backend/src/main/resources/db/migration/V85__outsourcing_work_order_source_completion.sql",
+      "historicalSha256": "97da6124049f2b81ad041af06f7bacae2299831871c5f764b23966a3a25d74ec",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V86__drop_document_tax_inclusive_headers.sql",
+      "sha256": "8205f37cc7d1cf0138ab605b7bc9e52c9ce7a410177916dbd3c756033902dc2a",
+      "bytes": 457,
+      "relativePath": "backend/src/main/resources/db/migration/V86__drop_document_tax_inclusive_headers.sql",
+      "historicalSha256": "8205f37cc7d1cf0138ab605b7bc9e52c9ce7a410177916dbd3c756033902dc2a",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V87__production_task_status_lifecycle_only.sql",
+      "sha256": "3a95cba488be7b72d8d486db1c5d1fab7c42ce25fec998c50bed559c0484debf",
+      "bytes": 111,
+      "relativePath": "backend/src/main/resources/db/migration/V87__production_task_status_lifecycle_only.sql",
+      "historicalSha256": "3a95cba488be7b72d8d486db1c5d1fab7c42ce25fec998c50bed559c0484debf",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V88__recalculate_purchase_requisition_ordered_qty.sql",
+      "sha256": "a547eef486bd1f1e254284af586822f378dfe000f2003db79a454203a9a52abf",
+      "bytes": 411,
+      "relativePath": "backend/src/main/resources/db/migration/V88__recalculate_purchase_requisition_ordered_qty.sql",
+      "historicalSha256": "a547eef486bd1f1e254284af586822f378dfe000f2003db79a454203a9a52abf",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V89__seed_factory_production_workshops.sql",
+      "sha256": "a1ea6044b14909e4e771bc476e76a171ecda767669a1ce7bed783daba222abb4",
+      "bytes": 795,
+      "relativePath": "backend/src/main/resources/db/migration/V89__seed_factory_production_workshops.sql",
+      "historicalSha256": "a1ea6044b14909e4e771bc476e76a171ecda767669a1ce7bed783daba222abb4",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V8__source_line_trace.sql",
+      "sha256": "a09bb15dff71c3c7588789ebfcfe5087137fbc271dfc95a854f00239070a5346",
+      "bytes": 329,
+      "relativePath": "backend/src/main/resources/db/migration/V8__source_line_trace.sql",
+      "historicalSha256": "a09bb15dff71c3c7588789ebfcfe5087137fbc271dfc95a854f00239070a5346",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V92__seed_default_workshop_warehouses.sql",
+      "sha256": "6e68971226725327c5f49cb3ffaa787089da2d10acd931e959d9a87e93c1ae5f",
+      "bytes": 6569,
+      "relativePath": "backend/src/main/resources/db/migration/V92__seed_default_workshop_warehouses.sql",
+      "historicalSha256": "6e68971226725327c5f49cb3ffaa787089da2d10acd931e959d9a87e93c1ae5f",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V93__rename_default_workshop_warehouses.sql",
+      "sha256": "699c3b83b41f14bee62614fda0ebfc6cfe89196a91897a762a6cb59a7bd0a31e",
+      "bytes": 2325,
+      "relativePath": "backend/src/main/resources/db/migration/V93__rename_default_workshop_warehouses.sql",
+      "historicalSha256": "699c3b83b41f14bee62614fda0ebfc6cfe89196a91897a762a6cb59a7bd0a31e",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V94__retire_generic_production_department.sql",
+      "sha256": "efd5bb30405e387d52309abdbf57e93f5f567584b80cdc321aa2ffcefe5b28b5",
+      "bytes": 706,
+      "relativePath": "backend/src/main/resources/db/migration/V94__retire_generic_production_department.sql",
+      "historicalSha256": "efd5bb30405e387d52309abdbf57e93f5f567584b80cdc321aa2ffcefe5b28b5",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V95__enforce_factory_workshops_across_tenants.sql",
+      "sha256": "65b8e0ec40038da1886b118e4381fc31f66da585b3fc0fa7cf248d01bbc3a494",
+      "bytes": 3031,
+      "relativePath": "backend/src/main/resources/db/migration/V95__enforce_factory_workshops_across_tenants.sql",
+      "historicalSha256": "65b8e0ec40038da1886b118e4381fc31f66da585b3fc0fa7cf248d01bbc3a494",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V96__password_reset_request_abuse_limits.sql",
+      "sha256": "101c8c73c8dbda867696b142fbab4e3ac48b7c4d5ba292f30baf08460122fcd1",
+      "bytes": 1827,
+      "relativePath": "backend/src/main/resources/db/migration/V96__password_reset_request_abuse_limits.sql",
+      "historicalSha256": "101c8c73c8dbda867696b142fbab4e3ac48b7c4d5ba292f30baf08460122fcd1",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V97__operation_log_actor_provenance.sql",
+      "sha256": "a440f7a3e2fe99bd347aaded6ea3b4df471a6fcf150a5452cc4dfa2411f16f9a",
+      "bytes": 7936,
+      "relativePath": "backend/src/main/resources/db/migration/V97__operation_log_actor_provenance.sql",
+      "historicalSha256": "a440f7a3e2fe99bd347aaded6ea3b4df471a6fcf150a5452cc4dfa2411f16f9a",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V98__tenant_schema_constraint_parity.sql",
+      "sha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+      "bytes": 35548,
+      "relativePath": "backend/src/main/resources/db/migration/V98__tenant_schema_constraint_parity.sql",
+      "historicalSha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V99__tenant_schema_exemption_runtime_guard.sql",
+      "sha256": "aa1628b6776e00b1ce5fe6546d24c833ad27347a505d1d1db50720ddb9fd33a7",
+      "bytes": 3935,
+      "relativePath": "backend/src/main/resources/db/migration/V99__tenant_schema_exemption_runtime_guard.sql",
+      "historicalSha256": "aa1628b6776e00b1ce5fe6546d24c833ad27347a505d1d1db50720ddb9fd33a7",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V9__document_line_remarks.sql",
+      "sha256": "f1b11432f26f7173dfbbd0c828b65ac3bf643366aa36bbe591f8ab4a0496eb02",
+      "bytes": 340,
+      "relativePath": "backend/src/main/resources/db/migration/V9__document_line_remarks.sql",
+      "historicalSha256": "f1b11432f26f7173dfbbd0c828b65ac3bf643366aa36bbe591f8ab4a0496eb02",
+      "matchesHistorical": true
+    },
+    {
+      "id": "migrationDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/helpers/current-migration-head.mjs",
+      "sha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+      "bytes": 5940,
+      "relativePath": "scripts/helpers/current-migration-head.mjs",
+      "historicalSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+      "matchesHistorical": true
+    }
+  ],
+  "actorAndListApplicabilityPins": [
+    {
+      "id": "currentActorProductDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+      "sha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "bytes": 8048,
+      "relativePath": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+      "applicabilitySha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "matchesApplicability": true
+    },
+    {
+      "id": "currentActorProductDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/OperationLogFailureService.java",
+      "sha256": "fdb1aaa7a6e577c1bc2e56dc10177be865d179695b55dada59a7083351888e1e",
+      "bytes": 6398,
+      "relativePath": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogFailureService.java",
+      "applicabilitySha256": "fdb1aaa7a6e577c1bc2e56dc10177be865d179695b55dada59a7083351888e1e",
+      "matchesApplicability": true
+    },
+    {
+      "id": "currentActorProductDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/OperationLogCommand.java",
+      "sha256": "0df658e1d53d0cf775c04f6b7a20225e0abe6cca6ca25c6346969182556f8c6a",
+      "bytes": 8544,
+      "relativePath": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogCommand.java",
+      "applicabilitySha256": "0df658e1d53d0cf775c04f6b7a20225e0abe6cca6ca25c6346969182556f8c6a",
+      "matchesApplicability": true
+    },
+    {
+      "id": "currentActorProductDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/OperationActorProvider.java",
+      "sha256": "49b41d33dfbe3fcb5634419d366f6b42391b02f9879b74b1e1bd185f91dc9e3a",
+      "bytes": 4385,
+      "relativePath": "backend/src/main/java/com/jdy/erp/shared/application/OperationActorProvider.java",
+      "applicabilitySha256": "49b41d33dfbe3fcb5634419d366f6b42391b02f9879b74b1e1bd185f91dc9e3a",
+      "matchesApplicability": true
+    },
+    {
+      "id": "currentActorProductDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/list/OperationLogListQueryAdapter.java",
+      "sha256": "f4feba9e5ce1486d8985d2ed8ae122eea6804ed5ff7fa4dcf9d74b772e706972",
+      "bytes": 18057,
+      "relativePath": "backend/src/main/java/com/jdy/erp/system/application/list/OperationLogListQueryAdapter.java",
+      "applicabilitySha256": "f4feba9e5ce1486d8985d2ed8ae122eea6804ed5ff7fa4dcf9d74b772e706972",
+      "matchesApplicability": true
+    },
+    {
+      "id": "currentActorProductDependency",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/application/list/OperationLogRow.java",
+      "sha256": "26964cd32dde90ba822b9da22cbc35907c49b4cea76f9dd71d1eae03a1651c8f",
+      "bytes": 1520,
+      "relativePath": "backend/src/main/java/com/jdy/erp/system/application/list/OperationLogRow.java",
+      "applicabilitySha256": "26964cd32dde90ba822b9da22cbc35907c49b4cea76f9dd71d1eae03a1651c8f",
+      "matchesApplicability": true
+    }
+  ],
+  "stopState": "Read-only preparation complete; no A136 package/source/runtime activation, no historical rewrites."
+}

@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_AGENT_REAL_ACCEPTANCE",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "reviewer": "a105_operator",
+  "component": "native-initialization-driver-and-closeout",
+  "reviewedAt": "2026-10-19T02:02:03.274998+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "independentReview": true,
+  "openP1P2": [],
+  "findings": [
+    {
+      "id": "RUNTIME_IMPORT_PINS",
+      "priority": "P1",
+      "state": "RESOLVED",
+      "finding": "Proposal inputPins omitted external.runtimeFiles, so the outer launcher checked aliases and the entry module but imported transitive Playwright dependencies before initializer verified their bytes.",
+      "resolution": "a105PublicInputPins now includes all 833 fixed runtimeFiles in proposal.inputPins; the unchanged launch check_pin loop verifies them before its exclusive attempt receipt and Popen. Conflicting duplicate paths reject.",
+      "validation": "Read the final builder and launcher ordering; new fake input-pins contract PASS. Root owns an additional outer drift-before-Popen contract; this review does not claim to have executed it."
+    },
+    {
+      "id": "CANONICAL_ACQUISITION_PATH",
+      "priority": "P2",
+      "state": "RESOLVED",
+      "finding": "Initializer acquire accepted lexical prefixes without canonical normalization, leaving a local path-traversal gap despite the frozen builder rejecting unsafe relative paths.",
+      "resolution": "assertA105InitializationTarget requires an absolute path with path.resolve(target)===target and an exact run/private root boundary. Both ensure and final acquire call it before any target mutation or intent acquisition.",
+      "validation": "Final production call sites reviewed; new targeted fake path-guard contract PASS for valid owned paths and traversal/dot/escaped/relative cases."
+    },
+    {
+      "id": "PUBLIC_CLEANUP_COMPONENTS",
+      "priority": "P2",
+      "state": "RESOLVED",
+      "finding": "Independent cleanup attached completed/failures to its thrown error but initializer retained only the error code, losing component-attempt evidence on the failure path.",
+      "resolution": "Driver cleanup catches only after all independent attempts, stores a finite cleanupReport with allowed component names and closed/retainData fields, and evidence includes that report before final durable execution result publication.",
+      "validation": "Final cleanup catch/evidence integration reviewed; targeted failure contract confirms clients/backend/frontend completed, gate failed, no substrate deletion and no raw diagnostic projection."
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/native-build-plan.mjs",
+      "sha256": "6c47930658763cc23a2143936199b3bdf75268a96f76b7df3f4872a5d0e15cf4",
+      "bytes": 6548
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e9ec342e47da6e0ef34042c1b12cabdc48eb91e3220576ca15d01fc6ada61fa7",
+      "bytes": 30574
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/local-runtime.mjs",
+      "sha256": "592ebbaab40b3fec58b4d6217110744d521ec5cbef9b0588d4182ce870987419",
+      "bytes": 44591
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "43f6e3463df0d1aaa9e57a609c331a9aad583f07b86b77901ec041fe84ce88dc",
+      "bytes": 5854
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-initializer.mjs",
+      "sha256": "350be1994e45b6927a1131442a56bbcf6ec443085d0c595639cd1ba103ec3a15",
+      "bytes": 21305
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-control.mjs",
+      "sha256": "2f7f00218cead9ccb8ec84368e305712c599c3d483c3cb7c94928f1e1b09af50",
+      "bytes": 1061
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-pg-credential-proof.mjs",
+      "sha256": "9a8d207daed35acdfa7feba4025da21db764601daf5142758d06bdbf47e35d1f",
+      "bytes": 12653
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-closure.test.mjs",
+      "sha256": "98623d5674dedbbfd5f8f96c275fd387d2f95803e24a03dc71adc580194f4fc9",
+      "bytes": 3014
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-contract.test.mjs",
+      "sha256": "955a8c2266c1c04cdb9f94658fd128327bd4866e222113e519fe4efcec68c714",
+      "bytes": 10226
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-fixture.mjs",
+      "sha256": "0d8c22c851f3799f8969b8e8dd52b7d9b0a557f710c6af4b4d2f73b6556b7ad7",
+      "bytes": 3419
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-initializer.test.mjs",
+      "sha256": "eb8792368a15470df99acf261894d039d37616b7078f428ced93a753ab1a7dc9",
+      "bytes": 11146
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-pg.test.mjs",
+      "sha256": "0015a93b935c252edb83499f584e3d44f7740098d70e3d14b98b2d163cf57cd7",
+      "bytes": 6617
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-native-review-fixes.test.mjs",
+      "sha256": "0065916f8b91b91aebba00257c8f839c5f73f1d0a754523ab600d764193c4c46",
+      "bytes": 2395
+    }
+  ],
+  "dependencySourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/entry.mjs",
+      "sha256": "00f12427846480511796ab99a624ad671fa73cec1d16400bf522f7965d744c44",
+      "bytes": 3110
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/launch.py",
+      "sha256": "62835842787ff8e33ac687b9bcf68c6a992e3ee3e89b37ca0292f83b33625a9b",
+      "bytes": 8129
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-offline-receipt.json",
+      "sha256": "093dd7476196b93fa1fcbdc1258c689fbf1fce0bd50afce216a59634fb703c14",
+      "bytes": 5429
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-contract-first.txt",
+      "sha256": "6a527c923fe200d0adef90eff8ecf4fd796af1f4a69a71fee875b2747a003077",
+      "bytes": 1537
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-initializer-first.txt",
+      "sha256": "e43c1f36acda51151c42fe15ec4755d1ae9178617cf4b16811cc41429c32869a",
+      "bytes": 1258
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-initializer-affected.txt",
+      "sha256": "fb5a6010134400d5bddbad209917ef6fb8edd0864489bd0f5a1dc962613593ac",
+      "bytes": 1909
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-initializer-affected2.txt",
+      "sha256": "ce8238b52c1125afee2fc49bd00272ad2e8222a6b2c378e830625fe4847d506a",
+      "bytes": 799
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-closeout-affected.txt",
+      "sha256": "b5006cec61a37fbc0f797b6fbf10b5abf2dafa9189d896419054c8b1ce7f0633",
+      "bytes": 1603
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-vm-closure.txt",
+      "sha256": "b118c09bf60b582d3b9a9763fdebd4501ad70e7527be0a9aa3fd2948b1574c11",
+      "bytes": 414
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-builder-concurrent-read-rejection.json",
+      "sha256": "a07eb0b4c5af20bc75a65d9204f4e969309a8355d57999740d1125d69012e40d",
+      "bytes": 410
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-builder-readonly-diagnostic.txt",
+      "sha256": "5a40b826a9ee63db3dad550471c7e2cfc6491b7a70e68422483b3904771c748f",
+      "bytes": 228
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-review-fixes.txt",
+      "sha256": "2a70d2b2e4173d41715f4e2c50109d63cc0781c82bf3d5bf6d6c0b374f284907",
+      "bytes": 443
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/native-builder-readonly-accepted.txt",
+      "sha256": "387ff5cf6e8e95703e048294aabe410758d5cf9640a6adb67b7d6ec3eef550c7",
+      "bytes": 1599
+    }
+  ],
+  "checks": [
+    {
+      "topic": "exact one-run admission and claim",
+      "result": "PASS_STATIC_AND_REPORTED_CONTRACTS",
+      "evidence": "Fixed run/root/ports, Codex operator, normal UI password authorization, one login/three sensitive void submissions and narrow resource budget are reconstructed and compared. Final independent review and exact source/manifest/external pins precede exclusive mode0700 claim and fsynced consumed claim; an existing claim fails without retry."
+    },
+    {
+      "topic": "initialization and private credential custody",
+      "result": "PASS_STATIC",
+      "evidence": "Acquisition intent is durable before each mutation. New actor identity is durable before bootstrap. Login JSON is compact fixed schema with 32 base64url password characters; DB password and password hash remain private. Four mode0600 secret files and their inode/uid/mode/hash pins are captured within canonical mode0700 roots. Complete 17 password-reset properties, isolated bridge DNS, session namespaces and local BLD-TEST adjustment scope are checked exactly."
+    },
+    {
+      "topic": "source/runtime closure and original leaf",
+      "result": "PASS_STATIC_AND_REPORTED_VM_CONTRACT",
+      "evidence": "Builder preserves the accepted historical source hash, fixed external manifest and transitive source pins. Exactly 21 project copies include the unchanged restore helper and 17 static product reads. VM permits only the original bounded builtins and two explicit continuation/target synthetic modules. Existing VM contract linked and evaluated actual copied source without entering the business body or allocating resources."
+    },
+    {
+      "topic": "substrate identity and password proof",
+      "result": "PASS_STATIC_AND_REPORTED_CONTRACTS",
+      "evidence": "Intent-before-create and exact daemon/container/image/volume/network/running identity proofs bind the isolated substrate. Readiness uses TCP metadata. Credential proof requires one positive read-only bridge connection with two identical observations and one exact wrong-password rejection, matching readiness DB OID/system identity. Secrets are internal environment/stdin values, never command arguments or public proof; unstable files, wrong outcomes, cancellation and identity drift retain."
+    },
+    {
+      "topic": "last dispatch and pending-request observer",
+      "result": "PASS_STATIC_AND_REPORTED_CONTRACTS",
+      "evidence": "A shared monotonic control guards creates/starts, owner SQL and deletion after awaited operations and immediately before dispatch. Pending HTTP permits exactly one byte-identical canonical read-only 105-table observer for the same run; arbitrary SQL or unknown HTTP rejects. Frozen SQL registrations and original before-snapshot route observer are preserved."
+    },
+    {
+      "topic": "one actor and owned fixture ordering",
+      "result": "PASS_STATIC_INTERFACE",
+      "evidence": "Bootstrap requires a fresh actor and one fresh migrated BLD-TEST account; exact actor SQL proof precedes fixture setup. Verified non-business SALE product/zero-balance fixture precedes owner baseline and original leaf. No API password/login substitute is introduced. Native wires the accepted operator into the original observer-first login/negative forms and product void dialog."
+    },
+    {
+      "topic": "preclose evidence before deletion",
+      "result": "PASS_STATIC_AND_REPORTED_CONTRACTS",
+      "evidence": "Original result ok with 13 assertions, one successful verified original restore, one positive/negative credential proof, exact actor, one completed logout200 with anonymous session, closed browser/context counts, one login and three completed void submissions are required. Original JSON and PNG files are validated and fsynced with parent directories, then durable exclusive A105-PRECLOSE-PROOF is required before substrate deletion."
+    },
+    {
+      "topic": "independent closeout and monotonic retention",
+      "result": "PASS_STATIC_AND_REPORTED_CONTRACTS",
+      "evidence": "Clients, restore/preclose gate, exact owned backend and frontend each receive a close attempt independently. Any failure/cancellation/unknown outcome retains substrate; current owned backend closure remains independently possible. Full substrate deletion requires every preceding closure, durable preclose pin, no pending/unknown resource and live control at final rm boundaries. Final result cannot pass after body false, preclose persistence failure or late retain."
+    },
+    {
+      "topic": "private cleanup and public projections",
+      "result": "PASS_STATIC_AND_REPORTED_CONTRACTS",
+      "evidence": "Only after verified substrate closure and live control are the exact four private secret files removed using saved/current canonical identity and hash, then exact two private directories removed with parent fsync. Snapshots, journals and claims remain. Final evidence projects finite actor IDs, receipt counts, resource identities, cleanup components and hashes, not raw config/password/token/private stdout."
+    },
+    {
+      "topic": "evidence integrity and gate accounting",
+      "result": "PASS_PINS",
+      "evidence": "All 13 final source/test pins match the native receipt. Existing output proves 19 distinct initial contracts plus 3 review-fix contracts, total22. First initializer syntax failures and initial safe public-source pin rejection are retained. Only affected review-fix tests were added; no old suite or PG/VM rerun was performed for these three changes."
+    }
+  ],
+  "limitations": [
+    "This is independent read-only component review. No real Docker, database, browser, network, private credential/config/log content, actual run or original suite was accessed or executed by the reviewer.",
+    "Reported contract outputs were inspected and current source hashes verified; reviewer did not rerun tests or independently perform the native resource lifecycle.",
+    "Pre-import closure relies on the approved fixed outer launch.py entry, whose plan-input pin checks precede Popen. Direct ad hoc Node entry invocation is outside the admitted run path.",
+    "Acceptance applies only to offline native implementation and its integration contracts. Actual ordinal acceptance still requires final source freeze, independent actual-run preflight, the authorized single attempt, original business assertions, restore and outer/postflight closure."
+  ],
+  "activity": {
+    "sourceWrites": 0,
+    "newTestsRun": 0,
+    "oldSuitesRun": 0,
+    "realResources": 0,
+    "credentialReads": 0,
+    "claimsConsumed": 0,
+    "actualRuns": 0,
+    "actualAcceptance": false
+  }
+}

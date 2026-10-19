@@ -1,0 +1,948 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_FAILURE_PROJECTION_READINESS",
+  "status": "DESIGN_ONLY_PENDING_INDEPENDENT_SAFETY_REVIEW",
+  "createdAt": "2026-10-19T02:26:48.640407+00:00",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "actualProjectionAuthorized": false,
+  "actualProjectionExecuted": false,
+  "privateContentsRead": false,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453",
+      "bytes": 33715
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e9ec342e47da6e0ef34042c1b12cabdc48eb91e3220576ca15d01fc6ada61fa7",
+      "bytes": 30574
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-initializer.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-initializer.mjs",
+      "sha256": "350be1994e45b6927a1131442a56bbcf6ec443085d0c595639cd1ba103ec3a15",
+      "bytes": 21305
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-control.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/a105-control.mjs",
+      "sha256": "2f7f00218cead9ccb8ec84368e305712c599c3d483c3cb7c94928f1e1b09af50",
+      "bytes": 1061
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "6d97332fb7d5b4845e2471457aab8ad3f5b81d0f11f31c2121e4da95b46b7eb5",
+      "bytes": 23216
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-public-receipt.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-public-receipt.mjs",
+      "sha256": "120b0622ccb220ce6d4b868b8f40da6db97b82f5af587ac0aca848d9fae388bc",
+      "bytes": 3498
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/public_projection.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-host-transport/scripts/public_projection.py",
+      "sha256": "88271fd6d539482da85b0e9f7e57f8cfec99f94be4a2b189d91765b5f726d924",
+      "bytes": 7250
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/retained-substrate.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/retained-substrate.mjs",
+      "sha256": "a310c8f994153e8a62d0216f61f19f173a733255827ed32925608af88f89fdf2",
+      "bytes": 36046
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/SOURCE-FREEZE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/SOURCE-FREEZE.json",
+      "sha256": "5f25cfaea0d651d8f48cf7520ce12e80c37824e6520ec06bc0ac7b7cada6a1cc",
+      "bytes": 10623
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-EXECUTION-RESULT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "28494a7250e053b2de3c911a68cfd33e8e599ec1920313aa46bed17d5782fbcd",
+      "bytes": 12094
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-OUTER-EXECUTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-OUTER-EXECUTION.json",
+      "sha256": "6fec9c947d9521fc08b1976e05c3064b4eff0a8c523fefb1ac81d4aaeadd194f",
+      "bytes": 1260
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/INDEPENDENT-POSTFLIGHT.json",
+      "sha256": "a0993680be889c4af9a52b3862249a5ab3171c60c88ad46f10abea485af3aac3",
+      "bytes": 8184
+    }
+  ],
+  "publicEvidenceOnly": {
+    "executionStatus": "A105_FAILED",
+    "bodyFailureField": null,
+    "bodyReportedFailure": "A105_CONTROLLED_OPERATION_FAILED",
+    "publicCleanupErrors": [
+      {
+        "phase": "logout",
+        "code": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+      }
+    ],
+    "requests": {
+      "unknown": true,
+      "active": 0,
+      "completed": 42,
+      "consumed": 42
+    },
+    "restoreCommitAttempted": false,
+    "retainData": true,
+    "childClosed": true,
+    "childExitCode": 1,
+    "elapsedSeconds": 534.7619659160264,
+    "oldResourcesPreserved": true,
+    "originalSourceFilesPreserved": 6343,
+    "rootCauseProven": false
+  },
+  "purpose": "After a separate independent safety review and explicit fixed-scope diagnostic admission, classify the earliest durably recorded request-unknown and correlate only bounded request metadata. Preserve all evidence and retention; do not infer a root cause or authorize recovery.",
+  "confirmedSourceFacts": [
+    {
+      "location": "stage/scripts/a105-initializer.mjs:49; a105-native-driver.mjs:83",
+      "fact": "The request owner privateDirectory is exactly plan.runDir + /private, separate from journal, approval, credential root and backend properties."
+    },
+    {
+      "location": "stage/scripts/a105-owner.mjs:36-42",
+      "fact": "Owner private journal sequence starts at 0 and is shared across every owner kind. Filename is sequence.padStart(6,0) + - + kind + .json. Each write is O_EXCL/O_NOFOLLOW mode0600, file fsync followed by directory fsync. Basename order is persistence-attempt order, not receipt index."
+    },
+    {
+      "location": "stage/scripts/a105-owner.mjs:118",
+      "fact": "request-unknown value is {receiptId: entry?.receiptId ?? null, code: error?.code ?? A105_TRANSPORT_INCOMPLETE}. It is not wrapped in kind/runId/timestamp. unknown and retain are set before persistence; persistence failure is swallowed. Consequently the earliest existing unknown is only the earliest durable record, not proven first actual failure."
+    },
+    {
+      "location": "stage/scripts/a105-owner.mjs:127-140",
+      "fact": "start first checks active===1, then runtime/admission/unknown scope, request policy and before snapshot. Receipt index is assigned only afterward. captureAPI and browser routing receive entry only if start resolves. Overlap or a pre-entry failure may therefore produce null receiptId; do not infer the missing HTTP request from the last completed request or from index42."
+    },
+    {
+      "location": "stage/scripts/a105-owner.mjs:119-129,142-143",
+      "fact": "complete observes after snapshot, assigns response metadata/state, pushes entry into the in-memory receipt array, persists request-completed, then awaits onCompleted. Failure after push/persistence can produce an unknown for the same receipt. Completed=42 is not proof that no later error occurred on one of those receipts."
+    },
+    {
+      "location": "stage/project/scripts/a105-bill-lifecycle-regression.mjs:485-496",
+      "fact": "The business catch assigns the generic A105_CONTROLLED_OPERATION_FAILED when no accepted code is present; finally then calls closeAll and recovery. The public logout overlap is recorded as a cleanup-phase error and cannot by itself identify the initial business failure or initial unknown."
+    },
+    {
+      "location": "stage/scripts/a105-owner.mjs:125,127,137-139; 44",
+      "fact": "Started/completed records contain full before/after105 snapshots; nonsensitive intents may contain request body; completed records may contain response data and login identity. Opening these files with generic JSON pretty printing would expose data outside the requested projection."
+    }
+  ],
+  "safePatternsToReuse": [
+    {
+      "source": "tools/a224-a119-host-transport/scripts/public_projection.py:26-94",
+      "pattern": "Canonical fixed path; regular file/uid/mode/nlink/size checks; O_NOFOLLOW; before/open/after device-inode-size-time checks; independent directory identity check and bounded reads. Reuse the pattern, not its report format or private full-buffer parsing."
+    },
+    {
+      "source": "tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs:10-18",
+      "pattern": "Exact output key set, finite enums, bounded counts, own-data descriptor validation and newly constructed output object. No unknown keys or arbitrary source object cloning."
+    },
+    {
+      "source": "tools/a224-a119-prelogin-recovery/stage/scripts/retained-substrate.mjs:171-182",
+      "pattern": "Own-error branding and finite safe projections rather than arbitrary error fields. A serialized old unknown record has no trusted WeakMap brand, so its code must be exact-enum mapped and all other strings become UNCLASSIFIED_CODE."
+    },
+    {
+      "source": "tools/a224-real-a105/stage/scripts/a105-native-driver.mjs:123",
+      "pattern": "Project only finite cleanup component names; never forward arbitrary exception text. The new file reader must not copy the original leaf uppercase-regex error passthrough policy."
+    }
+  ],
+  "futureInputScope": {
+    "fixedDirectory": "/private/tmp/a224-a105-1faf049c385b40108a643647e7a562a1/private",
+    "directoryAccess": "Only this exact canonical directory, opened by directory fd; no caller CLI path, cwd-relative lookup, symlink alias, environment override, recursive walk, glob over sibling runs or search of private file contents.",
+    "allowedBasenameRegex": "^(?<ordinal>[0-9]{6})-request-(?<kind>unknown|started|completed)\\.json$",
+    "matchingRule": "Full basename match only. Resolve by openat relative to the fixed verified directory fd. Numeric ordinal must be unique among selected request kinds; reject traversal, Unicode lookalikes, added suffixes and symlinks. Six digits is an intentional admitted bound for this run, not a claim about padStart beyond999999.",
+    "metadataEnumeration": "One nonrecursive name-only directory listing is allowed solely to select the exact regex matches and count them. Never report or open nonmatching names. Do not stat or open arbitrary nonmatching children. Before and after the projection, verify fixed directory identity, permission, unchanged listing and matching-file identities.",
+    "forbiddenTargets": [
+      "a105-initial-hash.json",
+      "all other owner kinds including snapshot/registered/plan-frozen/sql-intent/sql-receipt/postverified",
+      "run/journal",
+      "run/a105/backend.properties",
+      "sibling credentials root and all password/login files",
+      "approval claim/intents",
+      "private stdout/stderr/browser logs",
+      "any database/Redis/container or network endpoint"
+    ],
+    "fileIdentity": "Exact directory mode0700 and current fixed owner uid501; each selected file regular, no symlink, nlink1, uid501, mode0600. O_RDONLY|O_NOFOLLOW|O_NONBLOCK plus dirfd. Compare dev/ino/uid/gid/mode/nlink/size/mtime_ns/ctime_ns before open, after open, after streaming and final lstat. Stable identity or list failure refuses the entire projection.",
+    "limits": {
+      "maxDirectoryEntries": 512,
+      "maxMatchingRequestFiles": 256,
+      "maxUnknownFiles": 16,
+      "maxUnknownFilesOpenedAndOutput": 4,
+      "maxMetadataRequestFilesOpened": 256,
+      "maxBytesPerFile": 16777216,
+      "maxTotalStreamedBytes": 268435456,
+      "maxMetadataStringBytes": 8192,
+      "maxCodeStringBytes": 128,
+      "maxNestingDepth": 128,
+      "maxOutputBytes": 16384,
+      "maxWallMs": 30000
+    },
+    "limitBehavior": "Refuse using a fixed public enum; preserve all inputs and do not increase limits, read adjacent paths or automatically retry."
+  },
+  "inputRecordSchemas": {
+    "unknown": {
+      "requiredExactTopLevelKeys": [
+        "receiptId",
+        "code"
+      ],
+      "receiptId": "null or exact fixed-run receipt regex",
+      "code": "Read only a bounded scalar candidate; copy it only if exact member of the frozen allowedCodeEnum. Any other type/value is UNCLASSIFIED_CODE without echo, interpolation, hash, serialization or getter access."
+    },
+    "started": {
+      "requiredExactTopLevelKeys": [
+        "receiptId",
+        "runId",
+        "intent",
+        "before",
+        "state"
+      ],
+      "receiptIdPattern": "^1faf049c385b40108a643647e7a562a1:a105:(?:0|[1-9][0-9]{0,5})$",
+      "runId": "1faf049c385b40108a643647e7a562a1",
+      "state": "INTENT",
+      "metadataReadPaths": [
+        "receiptId",
+        "runId",
+        "state",
+        "intent.method",
+        "intent.pathname"
+      ],
+      "intentRequiredKeys": [
+        "pathname",
+        "method"
+      ],
+      "intentOptionalOpaqueKeys": [
+        "body"
+      ],
+      "opaqueValuePaths": [
+        "before",
+        "intent.body"
+      ]
+    },
+    "completed": {
+      "requiredTopLevelKeys": [
+        "receiptId",
+        "runId",
+        "intent",
+        "before",
+        "state",
+        "status",
+        "bodyFinished",
+        "after",
+        "observedAt"
+      ],
+      "optionalTopLevelKeys": [
+        "data",
+        "publicIdentity"
+      ],
+      "receiptIdPattern": "^1faf049c385b40108a643647e7a562a1:a105:(?:0|[1-9][0-9]{0,5})$",
+      "runId": "1faf049c385b40108a643647e7a562a1",
+      "state": "COMPLETE",
+      "status": "integer100..599",
+      "bodyFinished": true,
+      "metadataReadPaths": [
+        "receiptId",
+        "runId",
+        "state",
+        "status",
+        "bodyFinished",
+        "intent.method",
+        "intent.pathname"
+      ],
+      "intentRequiredKeys": [
+        "pathname",
+        "method"
+      ],
+      "intentOptionalKeys": [
+        "body",
+        "kind",
+        "roleCode",
+        "accountSetCode"
+      ],
+      "opaqueValuePaths": [
+        "before",
+        "after",
+        "data",
+        "publicIdentity",
+        "observedAt",
+        "intent.body",
+        "intent.kind",
+        "intent.roleCode",
+        "intent.accountSetCode"
+      ]
+    },
+    "parserRule": "Use a separately reviewed bounded streaming JSON tokenizer. Validate one strict UTF-8 object and a trailing newline/whitespace only; reject duplicate top-level and intent metadata keys, malformed tokens, missing required keys, unexpected keys and multiple JSON values. Only decode the explicitly listed scalar metadata. Grammar-skip opaque values without constructing row/body/data objects or decoding their string contents; never stringify the original object or input buffer. Duplicate keys inside opaque skipped payloads cannot affect selected metadata and need not be materialized. Parser exceptions, byte snippets and offsets are never output.",
+    "receiptRule": "Index is canonical decimal0..999999 after the exact fixed run prefix; unknown null is retained as null. No cross-run join, UUID substitution, numeric inference or synthetic receipt assignment."
+  },
+  "allowedCodeEnum": [
+    "A105_ADMISSION_REQUIRED",
+    "A105_AGGREGATE_FINAL_SNAPSHOT",
+    "A105_AGGREGATE_SNAPSHOT_CHAIN",
+    "A105_API_JSON_BODY",
+    "A105_AR_SOURCE",
+    "A105_AUTH_ACTOR_ONLY",
+    "A105_BALANCE_MISSING",
+    "A105_BALANCE_MONOTONIC_VERSION",
+    "A105_BALANCE_STABLE_FIELDS",
+    "A105_BALANCE_UPDATED_AT",
+    "A105_BROWSER_BODY_INCOMPLETE",
+    "A105_BROWSER_JSON_BODY",
+    "A105_BROWSER_ORIGIN",
+    "A105_BROWSER_REQUEST_FAILED",
+    "A105_CANONICAL_ARRAY",
+    "A105_COMMIT_RECEIPT",
+    "A105_COMPLETE_BODY_REQUIRED",
+    "A105_COMPLETE_REQUEST_EVIDENCE_REQUIRED",
+    "A105_DATABASE_PROOF_DRIFT",
+    "A105_DISPATCH_REFUSED",
+    "A105_DOCUMENT_CREATOR",
+    "A105_DOCUMENT_LINES",
+    "A105_DRAIN_SCOPE",
+    "A105_DRIVER_ONCE",
+    "A105_EXACT_ONCE_SQL",
+    "A105_FENCE_ALREADY_CLOSED",
+    "A105_FENCE_RECEIPT",
+    "A105_FIXTURE_BASELINE_BINDING",
+    "A105_FIXTURE_RECEIPT_REQUIRED",
+    "A105_FOREIGN_LOCK",
+    "A105_FREEZE_RECEIPTS",
+    "A105_FROZEN",
+    "A105_FULL105_REQUIRED",
+    "A105_LEAF_RECEIPT_MAPPING",
+    "A105_LOGIN_PUBLIC_SESSION_SCOPE",
+    "A105_LOGIN_RECEIPT",
+    "A105_LOG_ACTOR",
+    "A105_METADATA_DRIFT",
+    "A105_METADATA_RAW_REQUIRED",
+    "A105_METHOD_GETTER_REFUSED",
+    "A105_NATIVE_8080_FENCE_SCOPE",
+    "A105_NATIVE_FENCE_HTTP_RECEIPT",
+    "A105_NATIVE_FENCE_NOT_CLOSED",
+    "A105_NATIVE_RUNTIME_REQUIRED",
+    "A105_NONEXPIRED_FOREIGN_LOCK",
+    "A105_NO_REAL_RECEIPT",
+    "A105_NUMBER_SCOPE",
+    "A105_OBSERVER_SCOPE_DRIFT",
+    "A105_OPAQUE_GETTER_REFUSED",
+    "A105_OPAQUE_ORIGIN",
+    "A105_OPAQUE_SENSITIVE_API_REFUSED",
+    "A105_OPTIONS_GETTER_REFUSED",
+    "A105_ORIGINAL_HEADER_CHANGED",
+    "A105_ORIGINAL_LEAF_EXPORT",
+    "A105_ORIGINAL_LINE_CHANGED",
+    "A105_OTHER_POST_BALANCE",
+    "A105_OUTCOME_RETAIN",
+    "A105_OUT_TYPE",
+    "A105_OVERLAPPING_REQUEST_UNKNOWN",
+    "A105_OWNER_EXECUTORS_REQUIRED",
+    "A105_OWNER_SCOPE_REQUIRED",
+    "A105_PENDING_REQUESTS",
+    "A105_PG_DECIMAL_REQUIRED",
+    "A105_PG_RAW_REQUIRED",
+    "A105_POSTING_LINE",
+    "A105_POST_BALANCE",
+    "A105_POST_LOCKS",
+    "A105_POST_TABLE_MISMATCH",
+    "A105_POST_VERIFY_PLAN",
+    "A105_PRIVATE_0700",
+    "A105_PRIVATE_CANONICAL",
+    "A105_PRIVATE_KIND",
+    "A105_PUBLIC_BODY_REFUSED",
+    "A105_RAW_OBJECT_ARRAY",
+    "A105_RECEIPT_INTENT_MISMATCH",
+    "A105_RECEIPT_REQUIRED",
+    "A105_RECEIPT_SCOPE",
+    "A105_REQUEST_FOREIGN_LOG",
+    "A105_REQUEST_FOREIGN_SESSION",
+    "A105_REQUEST_FOREIGN_USER",
+    "A105_REQUEST_NUMBER_DELTA",
+    "A105_REQUEST_UNKNOWN",
+    "A105_REQUEST_UNKNOWN_STICKY",
+    "A105_RESERVE_TYPE",
+    "A105_SCRIPT",
+    "A105_SEED_IN",
+    "A105_SEED_RECEIPT",
+    "A105_SESSION_ACTOR_ONLY",
+    "A105_SINGLE_BALANCE",
+    "A105_SQL_ALREADY_ATTEMPTED",
+    "A105_SQL_RAW_RECEIPT",
+    "A105_TABLE_NAME",
+    "A105_TRANSPORT_INCOMPLETE",
+    "A105_TXN_DOCUMENT_RECEIPT",
+    "A105_TXN_SCOPE",
+    "A105_UNADMITTED_MUTATION",
+    "A105_UNCONSUMED_NONCLEANUP_REQUEST",
+    "A105_UNEXPECTED_DOCUMENT_CREATE",
+    "A105_UNOWNED_DELETE",
+    "ERR_ASSERTION",
+    "UNCLASSIFIED_CODE"
+  ],
+  "pathClassification": {
+    "outputEnums": {
+      "method": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OTHER_METHOD"
+      ],
+      "pathKind": [
+        "SYSTEM_LOGIN",
+        "SYSTEM_LOGOUT",
+        "SYSTEM_SESSION",
+        "INVENTORY_ADJUSTMENT",
+        "DOCUMENT_DRAFT",
+        "DOCUMENT_READ",
+        "DOCUMENT_AUDIT",
+        "DOCUMENT_DELETE",
+        "SALES_ORDER_SELECTABLE_LINES",
+        "DOCUMENT_LIFECYCLE",
+        "DOCUMENT_LINE_LIFECYCLE",
+        "DOCUMENT_LOCK",
+        "OTHER_READ",
+        "UNCLASSIFIED_PATH"
+      ],
+      "documentKind": [
+        "SALES_ORDER",
+        "DELIVERY_NOTICE",
+        "SALES_OUT",
+        "NONE"
+      ],
+      "action": [
+        "NONE",
+        "DRAFT",
+        "READ",
+        "AUDIT",
+        "DELETE",
+        "SELECTABLE_LINES",
+        "CLOSE",
+        "UNCLOSE",
+        "FREEZE",
+        "UNFREEZE",
+        "VOID",
+        "ACQUIRE",
+        "RELEASE"
+      ]
+    },
+    "normalization": "Classify only the scalar intent.pathname in memory. Require leading single /, <=8192 bytes, no scheme/authority/fragment/control bytes. Split query without parsing its values; never URL-decode, print, hash or copy query/document/line identifiers. Noncanonical or unmatched paths become UNCLASSIFIED_PATH; for safe GET/HEAD unrelated known shapes output OTHER_READ. Methods are exact enum, otherwise OTHER_METHOD.",
+    "fixedExactPaths": {
+      "/api/system/login": "SYSTEM_LOGIN",
+      "/api/system/logout": "SYSTEM_LOGOUT",
+      "/api/system/session": "SYSTEM_SESSION",
+      "/api/inventory/adjustments": "INVENTORY_ADJUSTMENT",
+      "/api/sales-orders/selectable-lines": "SALES_ORDER_SELECTABLE_LINES"
+    },
+    "familyRules": [
+      {
+        "shape": "/api/(sales-orders|delivery-notices|sales-outs)/draft",
+        "method": "POST",
+        "pathKind": "DOCUMENT_DRAFT",
+        "action": "DRAFT"
+      },
+      {
+        "shape": "/api/(sales-orders|delivery-notices|sales-outs)/<bounded-segment>/audit",
+        "method": "POST",
+        "pathKind": "DOCUMENT_AUDIT",
+        "action": "AUDIT"
+      },
+      {
+        "shape": "/api/(sales-orders|delivery-notices|sales-outs)/<bounded-segment>",
+        "method": "GET|HEAD or DELETE",
+        "pathKind": "DOCUMENT_READ or DOCUMENT_DELETE",
+        "action": "READ or DELETE"
+      },
+      {
+        "shape": "/api/document-lifecycle/(salesOrder|deliveryNotice|salesOut)/<bounded-segment>/(close|unclose|freeze|unfreeze|void)",
+        "method": "POST",
+        "pathKind": "DOCUMENT_LIFECYCLE",
+        "action": "uppercase frozen final verb"
+      },
+      {
+        "shape": "/api/document-lifecycle/(salesOrder|deliveryNotice|salesOut)/<bounded-segment>/lines/<bounded-segment>/(close|freeze|unfreeze)",
+        "method": "POST",
+        "pathKind": "DOCUMENT_LINE_LIFECYCLE",
+        "action": "uppercase frozen final verb"
+      },
+      {
+        "shape": "/api/document-locks/(salesOrder|deliveryNotice|salesOut)/<bounded-segment>/(acquire|release)",
+        "method": "POST",
+        "pathKind": "DOCUMENT_LOCK",
+        "action": "ACQUIRE or RELEASE"
+      }
+    ],
+    "segmentRule": "Every dynamic segment is bounded to128 bytes and matched as [A-Za-z0-9_-]{1,128}; it is only tested and discarded. No bill number, line number or escaped identifier is emitted. A different shape is unclassified rather than broadened.",
+    "scopeOfInference": "A classified path is a path family only, not proof of request ownership, dispatch, success, transaction completion or business acceptance."
+  },
+  "selectionAndOrdering": [
+    "Sort validated matching basenames by numeric owner-journal ordinal, never mtime and never receipt index. Name gaps are expected because other kinds use the same counter; gaps do not prove corruption or a missing unknown.",
+    "Read at most the first4 request-unknown records; record total unknown filename count <=16. firstPersistedUnknownOrdinal is the first such durable file, or null. Do not call it firstActualUnknown or root cause.",
+    "Stream only permitted metadata from the bounded started/completed file set to find exact receipt IDs referenced by those4 unknowns. Require at most one STARTED and at most one COMPLETED per receipt; duplicates or conflicting run/intent/state refuse the join.",
+    "Output only exact receipt matches, plus at most one immediately preceding STARTED neighbor and one immediately preceding COMPLETED neighbor for a null-receipt first unknown, clearly labeled NEIGHBOR_ONLY. Also permit at most the first STARTED/COMPLETED logout metadata pair. Total output request rows <=12; no wider timeline.",
+    "A completed record preceding an unknown for the same receipt remains COMPLETE metadata, while the unknown is preserved independently. Never erase the unknown or infer that the server rolled back.",
+    "Null receiptId never inherits method/path from neighboring records. If no exact match exists, mark NULL_RECEIPT_UNATTRIBUTABLE or INCOMPLETE_RECORD_SET and stop at that limit.",
+    "Public cleanup logout error stays a distinct source-only field with linkedToFirstUnknown=false. Even the same error code in the first private unknown does not establish causal identity without a receipt and independent phase evidence."
+  ],
+  "exactPublicOutputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "schemaVersion": {
+        "const": 1
+      },
+      "task": {
+        "const": "A105_PUBLIC_FAILURE_METADATA"
+      },
+      "runId": {
+        "const": "1faf049c385b40108a643647e7a562a1"
+      },
+      "status": {
+        "enum": [
+          "PROJECTED_METADATA_ONLY",
+          "NO_DURABLE_UNKNOWN",
+          "REFUSED"
+        ]
+      },
+      "code": {
+        "enum": [
+          "NONE",
+          "NO_DURABLE_UNKNOWN",
+          "INPUT_SCOPE_REFUSED",
+          "INPUT_IDENTITY_CHANGED",
+          "INPUT_LIMIT_EXCEEDED",
+          "INPUT_SCHEMA_REFUSED",
+          "DUPLICATE_METADATA_KEY",
+          "RECEIPT_JOIN_AMBIGUOUS",
+          "OUTPUT_SCHEMA_REFUSED",
+          "PROJECTION_INTERRUPTED",
+          "PROJECTION_UNCLASSIFIED_FAILURE"
+        ]
+      },
+      "rootCauseProven": {
+        "const": false
+      },
+      "firstActualUnknownProven": {
+        "const": false
+      },
+      "journalOrderOnly": {
+        "const": true
+      },
+      "privateDirectoryScopeVerified": {
+        "type": "boolean"
+      },
+      "stableInputsVerified": {
+        "type": "boolean"
+      },
+      "unknownFileCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 16
+      },
+      "unknownsOmittedByOutputBound": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 16
+      },
+      "firstPersistedUnknownOrdinal": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "unknowns": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ordinal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            },
+            "receiptId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^1faf049c385b40108a643647e7a562a1:a105:(?:0|[1-9][0-9]{0,5})$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "code": {
+              "enum": [
+                "A105_ADMISSION_REQUIRED",
+                "A105_AGGREGATE_FINAL_SNAPSHOT",
+                "A105_AGGREGATE_SNAPSHOT_CHAIN",
+                "A105_API_JSON_BODY",
+                "A105_AR_SOURCE",
+                "A105_AUTH_ACTOR_ONLY",
+                "A105_BALANCE_MISSING",
+                "A105_BALANCE_MONOTONIC_VERSION",
+                "A105_BALANCE_STABLE_FIELDS",
+                "A105_BALANCE_UPDATED_AT",
+                "A105_BROWSER_BODY_INCOMPLETE",
+                "A105_BROWSER_JSON_BODY",
+                "A105_BROWSER_ORIGIN",
+                "A105_BROWSER_REQUEST_FAILED",
+                "A105_CANONICAL_ARRAY",
+                "A105_COMMIT_RECEIPT",
+                "A105_COMPLETE_BODY_REQUIRED",
+                "A105_COMPLETE_REQUEST_EVIDENCE_REQUIRED",
+                "A105_DATABASE_PROOF_DRIFT",
+                "A105_DISPATCH_REFUSED",
+                "A105_DOCUMENT_CREATOR",
+                "A105_DOCUMENT_LINES",
+                "A105_DRAIN_SCOPE",
+                "A105_DRIVER_ONCE",
+                "A105_EXACT_ONCE_SQL",
+                "A105_FENCE_ALREADY_CLOSED",
+                "A105_FENCE_RECEIPT",
+                "A105_FIXTURE_BASELINE_BINDING",
+                "A105_FIXTURE_RECEIPT_REQUIRED",
+                "A105_FOREIGN_LOCK",
+                "A105_FREEZE_RECEIPTS",
+                "A105_FROZEN",
+                "A105_FULL105_REQUIRED",
+                "A105_LEAF_RECEIPT_MAPPING",
+                "A105_LOGIN_PUBLIC_SESSION_SCOPE",
+                "A105_LOGIN_RECEIPT",
+                "A105_LOG_ACTOR",
+                "A105_METADATA_DRIFT",
+                "A105_METADATA_RAW_REQUIRED",
+                "A105_METHOD_GETTER_REFUSED",
+                "A105_NATIVE_8080_FENCE_SCOPE",
+                "A105_NATIVE_FENCE_HTTP_RECEIPT",
+                "A105_NATIVE_FENCE_NOT_CLOSED",
+                "A105_NATIVE_RUNTIME_REQUIRED",
+                "A105_NONEXPIRED_FOREIGN_LOCK",
+                "A105_NO_REAL_RECEIPT",
+                "A105_NUMBER_SCOPE",
+                "A105_OBSERVER_SCOPE_DRIFT",
+                "A105_OPAQUE_GETTER_REFUSED",
+                "A105_OPAQUE_ORIGIN",
+                "A105_OPAQUE_SENSITIVE_API_REFUSED",
+                "A105_OPTIONS_GETTER_REFUSED",
+                "A105_ORIGINAL_HEADER_CHANGED",
+                "A105_ORIGINAL_LEAF_EXPORT",
+                "A105_ORIGINAL_LINE_CHANGED",
+                "A105_OTHER_POST_BALANCE",
+                "A105_OUTCOME_RETAIN",
+                "A105_OUT_TYPE",
+                "A105_OVERLAPPING_REQUEST_UNKNOWN",
+                "A105_OWNER_EXECUTORS_REQUIRED",
+                "A105_OWNER_SCOPE_REQUIRED",
+                "A105_PENDING_REQUESTS",
+                "A105_PG_DECIMAL_REQUIRED",
+                "A105_PG_RAW_REQUIRED",
+                "A105_POSTING_LINE",
+                "A105_POST_BALANCE",
+                "A105_POST_LOCKS",
+                "A105_POST_TABLE_MISMATCH",
+                "A105_POST_VERIFY_PLAN",
+                "A105_PRIVATE_0700",
+                "A105_PRIVATE_CANONICAL",
+                "A105_PRIVATE_KIND",
+                "A105_PUBLIC_BODY_REFUSED",
+                "A105_RAW_OBJECT_ARRAY",
+                "A105_RECEIPT_INTENT_MISMATCH",
+                "A105_RECEIPT_REQUIRED",
+                "A105_RECEIPT_SCOPE",
+                "A105_REQUEST_FOREIGN_LOG",
+                "A105_REQUEST_FOREIGN_SESSION",
+                "A105_REQUEST_FOREIGN_USER",
+                "A105_REQUEST_NUMBER_DELTA",
+                "A105_REQUEST_UNKNOWN",
+                "A105_REQUEST_UNKNOWN_STICKY",
+                "A105_RESERVE_TYPE",
+                "A105_SCRIPT",
+                "A105_SEED_IN",
+                "A105_SEED_RECEIPT",
+                "A105_SESSION_ACTOR_ONLY",
+                "A105_SINGLE_BALANCE",
+                "A105_SQL_ALREADY_ATTEMPTED",
+                "A105_SQL_RAW_RECEIPT",
+                "A105_TABLE_NAME",
+                "A105_TRANSPORT_INCOMPLETE",
+                "A105_TXN_DOCUMENT_RECEIPT",
+                "A105_TXN_SCOPE",
+                "A105_UNADMITTED_MUTATION",
+                "A105_UNCONSUMED_NONCLEANUP_REQUEST",
+                "A105_UNEXPECTED_DOCUMENT_CREATE",
+                "A105_UNOWNED_DELETE",
+                "ERR_ASSERTION",
+                "UNCLASSIFIED_CODE"
+              ]
+            }
+          },
+          "required": [
+            "ordinal",
+            "receiptId",
+            "code"
+          ]
+        }
+      },
+      "requests": {
+        "type": "array",
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ordinal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            },
+            "recordKind": {
+              "enum": [
+                "STARTED",
+                "COMPLETED"
+              ]
+            },
+            "receiptId": {
+              "type": "string",
+              "pattern": "^1faf049c385b40108a643647e7a562a1:a105:(?:0|[1-9][0-9]{0,5})$"
+            },
+            "method": {
+              "enum": [
+                "GET",
+                "HEAD",
+                "OPTIONS",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "OTHER_METHOD"
+              ]
+            },
+            "pathKind": {
+              "enum": [
+                "SYSTEM_LOGIN",
+                "SYSTEM_LOGOUT",
+                "SYSTEM_SESSION",
+                "INVENTORY_ADJUSTMENT",
+                "DOCUMENT_DRAFT",
+                "DOCUMENT_READ",
+                "DOCUMENT_AUDIT",
+                "DOCUMENT_DELETE",
+                "SALES_ORDER_SELECTABLE_LINES",
+                "DOCUMENT_LIFECYCLE",
+                "DOCUMENT_LINE_LIFECYCLE",
+                "DOCUMENT_LOCK",
+                "OTHER_READ",
+                "UNCLASSIFIED_PATH"
+              ]
+            },
+            "documentKind": {
+              "enum": [
+                "SALES_ORDER",
+                "DELIVERY_NOTICE",
+                "SALES_OUT",
+                "NONE"
+              ]
+            },
+            "action": {
+              "enum": [
+                "NONE",
+                "DRAFT",
+                "READ",
+                "AUDIT",
+                "DELETE",
+                "SELECTABLE_LINES",
+                "CLOSE",
+                "UNCLOSE",
+                "FREEZE",
+                "UNFREEZE",
+                "VOID",
+                "ACQUIRE",
+                "RELEASE"
+              ]
+            },
+            "state": {
+              "enum": [
+                "INTENT",
+                "COMPLETE"
+              ]
+            },
+            "httpStatus": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 599
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bodyFinished": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selection": {
+              "enum": [
+                "MATCHED_UNKNOWN_RECEIPT",
+                "PREVIOUS_STARTED_NEIGHBOR_ONLY",
+                "PREVIOUS_COMPLETED_NEIGHBOR_ONLY",
+                "LOGOUT_METADATA_ONLY"
+              ]
+            }
+          },
+          "required": [
+            "ordinal",
+            "recordKind",
+            "receiptId",
+            "method",
+            "pathKind",
+            "documentKind",
+            "action",
+            "state",
+            "httpStatus",
+            "bodyFinished",
+            "selection"
+          ]
+        }
+      },
+      "joinStatus": {
+        "enum": [
+          "EXACT_RECEIPT_MATCH",
+          "NULL_RECEIPT_UNATTRIBUTABLE",
+          "NO_UNKNOWN",
+          "INCOMPLETE_RECORD_SET",
+          "REFUSED"
+        ]
+      },
+      "publicCleanupError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "phase": {
+            "const": "logout"
+          },
+          "code": {
+            "const": "A105_OVERLAPPING_REQUEST_UNKNOWN"
+          },
+          "source": {
+            "const": "PUBLIC_EXECUTION_RESULT_ONLY"
+          },
+          "linkedToFirstUnknown": {
+            "const": false
+          }
+        },
+        "required": [
+          "phase",
+          "code",
+          "source",
+          "linkedToFirstUnknown"
+        ]
+      },
+      "oldEvidencePreserved": {
+        "const": true
+      },
+      "cleanupAuthorized": {
+        "const": false
+      },
+      "retryAuthorized": {
+        "const": false
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "task",
+      "runId",
+      "status",
+      "code",
+      "rootCauseProven",
+      "firstActualUnknownProven",
+      "journalOrderOnly",
+      "privateDirectoryScopeVerified",
+      "stableInputsVerified",
+      "unknownFileCount",
+      "unknownsOmittedByOutputBound",
+      "firstPersistedUnknownOrdinal",
+      "unknowns",
+      "requests",
+      "joinStatus",
+      "publicCleanupError",
+      "oldEvidencePreserved",
+      "cleanupAuthorized",
+      "retryAuthorized"
+    ]
+  },
+  "outputSemanticConstraints": [
+    "For REFUSED, unknowns and requests are empty; firstPersistedUnknownOrdinal=null; stableInputsVerified=false; no partial private metadata escapes. Emit only a fixed projection code; stdout/stderr likewise contain only the fixed public envelope.",
+    "For NO_DURABLE_UNKNOWN, unknownFileCount=0, firstPersistedUnknownOrdinal=null, unknowns=[] and requests=[]; this does not contradict sticky unknown because persistence errors are swallowed.",
+    "STARTED rows have state INTENT, httpStatus=null and bodyFinished=null. COMPLETED rows have state COMPLETE, httpStatus100..599 and bodyFinished=true. UNKNOWN rows never invent an HTTP status.",
+    "Exact keys and finite enums only; no freeform explanation, path, filename, SQL, row, body, header, session, password/hash, stack, exception text, parser excerpt, raw timestamp or document identifier. Only validated run-prefixed receipt IDs and journal ordinals may identify private records.",
+    "Persist one new review-approved public file exclusively with mode0600, file fsync and parent fsync; never modify this readiness file, historical failed evidence or any retained private input. Existing output refuses without retry."
+  ],
+  "independentSafetyReviewRequiredBeforeProjection": [
+    "A new diagnostic package is activated separately; this readiness document is not approval to read private files or run a projector.",
+    "Reviewer pins the exact projector source, interpreter/runtime, this design, fixed public execution/outer/postflight and owner freeze. Reviewer confirms child closed exit1 and no authorized writer remains for the fixed owner directory.",
+    "Reviewer verifies all paths are compile-time fixed and only the exact three filename kinds can be opened through the verified dirfd. No filesystem discovery outside that directory or dynamic import of production runner is permitted.",
+    "Meaningful synthetic-only contracts must cover hostile/secret code values, null receipt, duplicate metadata keys, opaque before/after/body/data sentinel values, same-receipt complete-then-unknown, logout secondary-error separation, cross-run receipt, ambiguous duplicate joins, canonical path/symlink/hardlink/mode/uid/TOCTOU, partial JSON, file/total/depth/output limits, cancellation and refusal without partial output.",
+    "Reviewer verifies the tokenizer never materializes or leaks skipped row/body/secret strings and that all errors are locally branded fixed enums. Raw code is not safe merely because it matches an uppercase or A105 prefix regex.",
+    "Execution occurs once only after independent ACCEPTED review and fixed-scope root approval. Failure retains all evidence and resources; there is no automatic broader read, replay, recovery, cleanup or business run."
+  ],
+  "knownLimits": [
+    "The earliest persisted unknown may be later than the true first unknown because failUnknown ignores persistence failures.",
+    "A null-receipt first unknown cannot identify which request triggered active overlap. Nearest journal neighbors do not establish causal attribution.",
+    "The body failure can arise from original UI/assertion logic without a structured code and may precede the first durable request unknown. This metadata-only projection may remain insufficient; any additional fields need a separate explicit review.",
+    "HTTP bodyFinished/status metadata does not prove snapshot validation/onCompleted success or restore safety. Existing unknown, retained substrate and old failure conclusions remain unchanged.",
+    "All schemas and bounds are derived from frozen source and public evidence; no current private filename, size, contents or schema was inspected by this readiness task."
+  ],
+  "activity": {
+    "productionWrites": 0,
+    "existingEvidenceWrites": 0,
+    "privateDirectoryEnumerations": 0,
+    "privateFileStats": 0,
+    "privateFileReads": 0,
+    "projectionsExecuted": 0,
+    "testsRun": 0,
+    "browserLaunches": 0,
+    "httpRequests": 0,
+    "databaseCommands": 0,
+    "resourceCleanup": 0,
+    "onlyNewFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a105-failure-projection-readiness.json"
+  }
+}

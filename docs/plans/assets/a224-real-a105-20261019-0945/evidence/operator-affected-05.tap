@@ -1,0 +1,10 @@
+✔ actual operator/helper/runtime perform login and 401/200/409 in exact order with observers armed and no sensitive reads (17.423417ms)
+✔ unknown click outcome records one attempted submission without claiming completion or retry (6.898333ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.01875

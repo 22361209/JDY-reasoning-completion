@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_AGENT_REAL_ACCEPTANCE",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "reviewer": "a105_fixture",
+  "component": "operator",
+  "reviewedAt": "2026-10-19T01:52:55.011912+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "independentReview": true,
+  "openP1P2": [],
+  "findings": [],
+  "operatorReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/operator-offline-receipt.json",
+    "sha256": "14142269d2ab3d31cc32b8ebd7da230ba7434fde7b306f553237d293153921b1"
+  },
+  "sourcePins": [
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-operator.mjs",
+      "sha256": "2e40703cef57f0f537e6aef4f76477a8ab56ecea216bca8e2f49cfa1a339ec4a",
+      "bytes": 318,
+      "matched": true
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-human-void.mjs",
+      "sha256": "44fcae484f16627d1927df3aa2ed7968d372032cf0aa6a5857162405516c72a8",
+      "bytes": 1591,
+      "matched": true
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "acead4679128cd081cf8dfb274f9b1a1c920b5b5611e6a3e0082e5c84d75b433",
+      "bytes": 15956,
+      "matched": true
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122,
+      "matched": true
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "6d97332fb7d5b4845e2471457aab8ad3f5b81d0f11f31c2121e4da95b46b7eb5",
+      "bytes": 23216,
+      "matched": true
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/manual-original-form.mjs",
+      "sha256": "3a352d56fc639b08bd3572f1d469238b8590562d670f50ddda2bced32096e4f3",
+      "bytes": 5620,
+      "matched": true
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-operator-fixture.mjs",
+      "sha256": "c8ae52750289f0f9264ec4ff796a338c9a8cdc89f8d444a810bcad122cc0c7cc",
+      "bytes": 10793,
+      "matched": true
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-operator-contract.test.mjs",
+      "sha256": "a4f55562e0aef9bfaf30d141f73adafa0d97c48c5513af7a246c0b265a3e86de",
+      "bytes": 4423,
+      "matched": true
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-sensitive-contract.test.mjs",
+      "sha256": "f40c3ed062a8c3297f63cf822d0ec247d2daa59c938945fbdbd05d01b4521df2",
+      "bytes": 4083,
+      "matched": true
+    }
+  ],
+  "contextPins": [
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-initializer.mjs",
+      "sha256": "151e16e016d0ab66a4b557ca2e2a3966450781f71599b8c93db4c097b0a7b5ea",
+      "bytes": 20901
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-native-driver.mjs",
+      "sha256": "d472fb7b05a0deb117e6eadabe56dbeb55ad77a0241b78bb7aa2e195d16f589b",
+      "bytes": 30072
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "23f1a704d622d533873b2bcc1091e73bd29f66397fcd1590dd47db1f2099c4ce",
+      "bytes": 32941
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-control.mjs",
+      "sha256": "2f7f00218cead9ccb8ec84368e305712c599c3d483c3cb7c94928f1e1b09af50",
+      "bytes": 1061
+    },
+    {
+      "path": "tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    }
+  ],
+  "checks": [
+    {
+      "topic": "private credential producer consumer schema",
+      "result": "PASS_STATIC",
+      "locations": [
+        "stage/scripts/a105-initializer.mjs:56-65",
+        "stage/scripts/helpers/agent-ui-login.mjs:20-25,117-143"
+      ],
+      "evidence": "Initializer emits canonical single-line JSON schemaVersion/runId/username/password with 24 random bytes encoded base64url (32 chars), same run/actor/path/origins. Reader requires exact schema/order/newline and no additional key; NOFOLLOW, 0700/0600, uid, nlink, size and before/open/after identity checks. Four reads share one file pin; no raw password response or credential text leaves helper."
+    },
+    {
+      "topic": "exact sensitive actions and body evidence",
+      "result": "PASS_STATIC_AND_REPORTED_FAKE_CONTRACTS",
+      "locations": [
+        "stage/scripts/helpers/agent-ui-login.mjs:45-115,145-165",
+        "stage/scripts/helpers/manual-original-form.mjs:18-27",
+        "stage/scripts/a105-human-void.mjs:2-10",
+        "stage/project/scripts/a105-bill-lifecycle-regression.mjs:313-324"
+      ],
+      "evidence": "ADMIN_UI then VOID401 then VOID200 then VOID409; exact Page/context/document/url/actor/tenant. Product VOID200 uses same bill path as preceding401,409 uses distinct owned downstream bill. Response observers armed before password fill/click. Product response requires full body/statusVOID and unchanged leaf verifies persistedVOID; negatives preserve original401/409."
+    },
+    {
+      "topic": "request-before snapshot and runtime integration",
+      "result": "PASS_STATIC_INTERFACE",
+      "locations": [
+        "stage/scripts/a105-native-driver.mjs:79-89",
+        "stage/scripts/a105-owner.mjs:34-37,120-140",
+        "stage/scripts/helpers/manual-browser-runtime.mjs:113-118,131-143,268-290"
+      ],
+      "evidence": "Native passes same shared control, operator hooks and beforeContextUse adapter.attachContext. Original context route persists complete105-table repeatable-read before image and request-started fsync before route.continue; sensitive body branch precedes postData. Native permits pending HTTP only exact canonical read-only observer; writes/restore excluded. This integration was inspected, not re-executed."
+    },
+    {
+      "topic": "normal logout and independent closure",
+      "result": "PASS_STATIC_AND_REPORTED_FAKE_CONTRACTS",
+      "locations": [
+        "stage/scripts/helpers/manual-browser-runtime.mjs:173-193,195-237",
+        "tests/a105-operator-contract.test.mjs:14-42"
+      ],
+      "evidence": "API logout finishes200 body, disposes response, proves anonymous session, emits receipt then closes context. UI variant preserves page until caller closure. Per-context logout claim prevents fallback retry. Close attempts every context and browser even after prior close error; errors remain in cleanup receipt."
+    },
+    {
+      "topic": "unknown and cancellation retention",
+      "result": "PASS_STATIC_AND_REPORTED_FAKE_CONTRACTS",
+      "locations": [
+        "stage/scripts/helpers/agent-ui-login.mjs:52-63,141-159",
+        "stage/scripts/helpers/manual-browser-runtime.mjs:30-42,145,191-193,217-237",
+        "tests/a105-sensitive-contract.test.mjs:21-51"
+      ],
+      "evidence": "Control checked around awaited operations and before submit; attempted lanes recorded before click. Failures mark monotonic retain and sanitize foreign errors. Late file-open closure is handled independently, document handles disposed, browser closure stays available. Unknown click recordsattempt but no successful submission and cannot retry."
+    },
+    {
+      "topic": "fake tests exercise actual new methods",
+      "result": "PASS_REVIEWED_REPORTED_EVIDENCE",
+      "locations": [
+        "tests/a105-operator-fixture.mjs:1-50",
+        "tests/a105-operator-contract.test.mjs",
+        "tests/a105-sensitive-contract.test.mjs"
+      ],
+      "evidence": "19distinct test definitions import actual operator/helper/runtime/original-form/human-void; synthetic page evaluates real DOM predicates and traps password.value/postData reads. Tests cover ordered lanes, auth/session/logout, files/handles, mutations, context budget, failures and cancellation. Operator evidence preserves first two failures plus affected-only fixes."
+    }
+  ],
+  "limitations": [
+    "Read-only independent source/interface review; no operator source edits and no suites rerun.",
+    "19 reported offline contracts are fake browser/filesystem cases; no real browser, network, SQL, credentials or user session read.",
+    "Full105 snapshot durability ordering is proven here by preserved source and native binding, not an additional live observation.",
+    "ACCEPTED applies to operator offline implementation; actual A105 acceptance still requires root final preflight, one authorized business run and verified closeout."
+  ],
+  "activity": {
+    "sourceWrites": 0,
+    "newTestsRun": 0,
+    "oldSuitesRun": 0,
+    "realIO": 0,
+    "credentialReads": 0,
+    "actualAcceptance": false
+  }
+}

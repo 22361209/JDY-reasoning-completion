@@ -1,0 +1,14 @@
+✔ owner baseline accepts exact fixture and rejects absent, tampered or duplicate matching balance before business (7.333041ms)
+✔ actual owner ignores only database-proof key order and rejects extra keys, changed values and non-text identifiers (6.0555ms)
+✔ new zero fixture through original 105-table recovery: verified preserves one attempt (58.334709ms)
+✔ new zero fixture through original 105-table recovery: unknown-write preserves one attempt (58.869334ms)
+✔ new zero fixture through original 105-table recovery: bad-commit preserves one attempt (64.35025ms)
+✔ new zero fixture through original 105-table recovery: post-drift preserves one attempt (55.733584ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 302.921333

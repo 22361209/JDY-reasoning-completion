@@ -1,0 +1,41 @@
+✔ actual operator/helper/runtime perform login and 401/200/409 in exact order with observers armed and no sensitive reads (17.280583ms)
+✔ normal API logout completes body and anonymous session before actual context close (3.772583ms)
+✔ out-of-order VOID and repeated login refuse without extra password submission (6.3755ms)
+✔ product result must finish fully and report VOID (9.98825ms)
+✖ context budget refuses second context before allocation (2.708125ms)
+✔ login receipt failure sanitizes foreign errors and retains while browser closure remains independent (2.759792ms)
+✔ failed logout status/body/anonymous proof remains sticky through repeat with independent context and browser closure (8.978125ms)
+✔ failed UI logout cannot fall back to second request; context close failures persist in cleanup receipt (5.259791ms)
+✔ original page origin binding refuses before another secret read (3.045875ms)
+✔ private credential permissions owner hardlink and symlink failures refuse before reads (9.437625ms)
+✔ noncanonical JSON extra field and invalid content are never disclosed (4.459041ms)
+✔ credential identity remains stable across login and sensitive clauses (5.437083ms)
+✔ document replacement after password fill refuses submit and closes document handle (2.661875ms)
+✔ config mutation and cancellation during credential read prevent fill and submit (2.82675ms)
+✔ every private file handle closes independently if another close fails (1.519667ms)
+✔ cancelled late file open is eventually closed and cannot submit (18.529875ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.798958
+
+✖ failing tests:
+
+test at tools/a224-real-a105/tests/a105-operator-contract.test.mjs:26:1
+✖ context budget refuses second context before allocation (2.708125ms)
+  AssertionError [ERR_ASSERTION]: A105_ONE_CONTEXT_REQUIRED
+      at Object.openUi (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/stage/scripts/helpers/manual-browser-runtime.mjs:108:5)
+      at TestContext.<anonymous> (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a105/tests/a105-operator-contract.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

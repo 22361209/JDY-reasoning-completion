@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "task": "A105_AGENT_REAL_ACCEPTANCE",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "reviewer": "a105_operator",
+  "component": "fixture-and-root-entry",
+  "reviewedAt": "2026-10-19T01:55:22.308169+00:00",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "independentReview": true,
+  "openP1P2": [],
+  "findings": [],
+  "sourcePins": [
+    {
+      "path": "tools/a224-real-a105/stage/scripts/helpers/a105-owned-fixture.mjs",
+      "sha256": "c1cd9f5c47379b78f2f3ef1f8b39ae0d2828eaeac6c33abee08d5d446c464123",
+      "bytes": 17433
+    },
+    {
+      "path": "tools/a224-real-a105/stage/scripts/a105-owner.mjs",
+      "sha256": "57fce977adcc440dde7338350f9b1e99c14bb8dfdecd59bc3ed59cfa39230453",
+      "bytes": 33715
+    },
+    {
+      "path": "tools/a224-real-a105/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "cc4cd0e534e0b135ba10aa4b88e4dcb7e6aaac39bb0a29ca4c651472d3274657",
+      "bytes": 33490
+    },
+    {
+      "path": "tools/a224-real-a105/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "tools/a224-real-a105/evidence/A105-REVIEWED-TABLES.json",
+      "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+      "bytes": 3037
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-contract.test.mjs",
+      "sha256": "cf41ecdeeadc929e20e7fe608646fa87ef49b66a131070b10835bb868f2f4774",
+      "bytes": 20611
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-plpgsql-parser.c",
+      "sha256": "8136ac460ea18b97d5d6e5effc8c36865eb833dd3840a4a9b3d0d4bd07abe21e",
+      "bytes": 970
+    },
+    {
+      "path": "tools/a224-real-a105/entry.mjs",
+      "sha256": "00f12427846480511796ab99a624ad671fa73cec1d16400bf522f7965d744c44",
+      "bytes": 3110
+    },
+    {
+      "path": "tools/a224-real-a105/launch.py",
+      "sha256": "62835842787ff8e33ac687b9bcf68c6a992e3ee3e89b37ca0292f83b33625a9b",
+      "bytes": 8129
+    },
+    {
+      "path": "tools/a224-real-a105/preflight.py",
+      "sha256": "6176da17b0894be53a1769aaa009c84898be3b8769daa82c33c0368ddcc91356",
+      "bytes": 3601
+    },
+    {
+      "path": "tools/a224-real-a105/postflight/verify-protection.py",
+      "sha256": "eaff729a2a78deb8320786a1843807733d365753e07606c9c8a470435c07c395",
+      "bytes": 5154
+    },
+    {
+      "path": "tools/a224-real-a105/tests/entry-contract.test.mjs",
+      "sha256": "3da643a73b479aec2506404858ece3a28803a4a71f7432ffba7e14bd26f91e08",
+      "bytes": 4982
+    },
+    {
+      "path": "tools/a224-real-a105/tests/launcher-contract.py",
+      "sha256": "c39e50d51b9e815dff9dd8a9956cd2dafd26ad2cd62641e7eef6053c47dad8ae",
+      "bytes": 9047
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-05.tap",
+      "sha256": "1a07f8f2899c464946bc7ab8cd85678c92bc6ed450f48d148e593741558b4e66",
+      "bytes": 794
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-04.tap",
+      "sha256": "968b4599e7863df9d92571dfa91200c270ccfbfd4c5ae45c4a15ec1648ba70a0",
+      "bytes": 280
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-01.tap",
+      "sha256": "0f45c14c7e8198a0d85d9f17059fe15a09297029e08150baca223bc89bfd4736",
+      "bytes": 6854
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-03.tap",
+      "sha256": "ace1f7e407e98cb0cd623a5490adcb47fae763f3e0b023d9917d3938c48a618e",
+      "bytes": 856
+    },
+    {
+      "path": "tools/a224-real-a105/tests/a105-fixture-gate-02.tap",
+      "sha256": "e2f9692d47873df0d77f64ff6b63906204bb4b64f9506223b0f0187cd6dd76ef",
+      "bytes": 535
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-vm-first.result.json",
+      "sha256": "fffe3663891f8c97fc4a610220c65eb8d81a5b1fd6bbc6b26b2567601b537e42",
+      "bytes": 297
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-launch-first.result.json",
+      "sha256": "9ba7a61c90938ee2a1b232909df724409d219ea1cc6f5cc1ecc37fbcbd2eab59",
+      "bytes": 300
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-vm-first.stdout.txt",
+      "sha256": "de8ebd4bf2c490986f5c182769d21c2b2699acac26fc5cb86b72502831a9bb23",
+      "bytes": 690
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/entry-launch-first.stderr.txt",
+      "sha256": "a55e17591c0bf330f129451e247454bed82665760dce946f24cf977c7101bd05",
+      "bytes": 905
+    }
+  ],
+  "checks": [
+    {
+      "topic": "non-business SALE fixture and zero balance",
+      "result": "PASS_STATIC",
+      "evidence": "Setup performs exactly two inserts for fresh run-owned product and balance. SALE+INVENTORY AUDITED material is explicitly NON_BUSINESS_TEST_FIXTURE. Zero quantities match InventoryPostingService.ensureBalance. No opening-stock or master-data API audit is claimed; original leaf later performs its unchanged A105_SEED_IN posting."
+    },
+    {
+      "topic": "original rows and commit ownership",
+      "result": "PASS_STATIC_AND_REPORTED_CONTRACTS",
+      "evidence": "Fresh random IDs, run-specific product code and self-owned prelogin ADMIN required. Full product/balance/txn rows and enabled audited references are captured read-only, locked and compared before and after inserts. CP-001 remains byte-equivalent in full-row CAS; no UPDATE/DELETE/cleanup API. Post-COMMIT reread proves exact new rows and protected originals."
+    },
+    {
+      "topic": "fixture precedes 105-table business baseline",
+      "result": "PASS_STATIC_INTERFACE",
+      "evidence": "Native prepares verified fixture before creating owner/entering leaf. First owner snapshot requires matching fixture run/actor/tenant/product/balance/warehouse, exact product and balance row hashes and metadata hash with zero quantities. Fixture remains baseline until verified removal of the entire new substrate."
+    },
+    {
+      "topic": "original leaf and restore contract unchanged",
+      "result": "PASS_BYTES",
+      "evidence": "Six product bindings and two plumbing fragments reverse exactly to accepted leaf sha256 92f2de71f1812e4c1a328fb40e894b410c411aad329afe22023584e9ad90e382. All original business assertions preserved. Restore helper sha256 remains 72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655; exact reviewed roster has 105 tables and full table CAS/ownership/one-COMMIT/postimage validation remains."
+    },
+    {
+      "topic": "database identity key-order correction",
+      "result": "PASS_STATIC_AND_REPORTED_AFFECTED_CONTRACTS",
+      "evidence": "sameDatabaseProof now ignores only insertion order while requiring exactly database/databaseOid/systemIdentifier/user as nonempty strings, digit-only OID/system ID and strict value equality. Accessors, symbol/extra/missing keys, numeric identifiers and changed values reject. Metadata and table row comparisons are untouched. Gate05 passes six affected owner/restore contracts."
+    },
+    {
+      "topic": "unknown cancellation and last dispatch",
+      "result": "PASS_STATIC",
+      "evidence": "Fixture prepare and restore writes are single attempts, with fsynced intent before control.assertActive and final SQL dispatch. Unknown SQL outcome or durable receipt failure marks retention; no retry or fixture cleanup path exists. Recovery continues to require closed clients, no pending/unknown request, drained native fence and one restore attempt."
+    },
+    {
+      "topic": "fixed root entry and launch source binding",
+      "result": "PASS_STATIC_AND_REPORTED_FAKE_CONTRACTS",
+      "evidence": "Entry rejects arguments and verifies fixed external/runtime module bytes; launcher verifies source-freeze, independent review, plan/manifest and file identity pins before its exclusive attempt claim and child start. Child receives a bounded environment without NODE_OPTIONS/NODE_PATH; private streams use exclusive NOFOLLOW mode0600 and are never forwarded."
+    },
+    {
+      "topic": "outer exit and signal semantics",
+      "result": "PASS_STATIC_AND_REPORTED_FAKE_CONTRACTS",
+      "evidence": "HUP/INT/TERM mark cancellation and forward to direct child; early signal prevents start. Watchdog escalates TERM/KILL and waits. Exit success requires reaped child code0, no cancellation/wait error/timeout, exact persisted result envelope, A105_PASS and retainData false. Incomplete/missing result or unreaped child cannot pass. Entry4 and launcher5 fake tests source hashes match current reviewed files."
+    },
+    {
+      "topic": "independent protection checks",
+      "result": "PASS_STATIC",
+      "evidence": "Preflight compares original source/head/status and exact prior resource inventory, pinned daemon/images, free fixed ports and fresh paths. Postflight never cleans: it requires prior resources unchanged and result/outer hash binding; candidate success additionally requires closed child, no new resources, closed ports and removed private credential/config paths while retaining audit evidence."
+    }
+  ],
+  "limitations": [
+    "Independent read-only code/interface review; no original or new suites rerun and no real browser, network, Docker, DB, credentials or private runtime content inspected.",
+    "Fixture evidence totals 19 distinct offline contracts after database-proof correction; these include PG16 grammar parsing of only new SQL and synthetic owner/restore states, not actual SQL execution.",
+    "Root entry evidence totals 4 VM tests and 5 fake launcher tests; source hashes matched.",
+    "Acceptance applies to these offline components only. Complete native allocation/closeout review is separate and actual ordinal acceptance still requires final frozen preflight, authorized one-run business evidence, original assertions and verified outer/postflight closure."
+  ],
+  "activity": {
+    "sourceWrites": 0,
+    "newTestsRun": 0,
+    "oldSuitesRun": 0,
+    "realIO": 0,
+    "credentialReads": 0,
+    "actualAcceptance": false
+  },
+  "fixtureReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/fixture-offline-receipt.json",
+    "sha256": "400eb89e475a27df89c1a2aa39ab685cce9f0aecadefd1506a940d65e7aa90b0",
+    "bytes": 6656
+  }
+}

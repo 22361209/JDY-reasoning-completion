@@ -1,0 +1,12 @@
+✔ new zero fixture through original 105-table recovery: verified preserves one attempt (62.521625ms)
+✔ new zero fixture through original 105-table recovery: unknown-write preserves one attempt (51.491375ms)
+✔ new zero fixture through original 105-table recovery: bad-commit preserves one attempt (49.96725ms)
+✔ new zero fixture through original 105-table recovery: post-drift preserves one attempt (66.352292ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.931708

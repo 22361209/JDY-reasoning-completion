@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "task": "A119_NEXT_TERMINAL_DIAGNOSTIC_DESIGN",
+  "status": "READONLY_DESIGN_NOT_ACTIVATED",
+  "createdAt": "2026-10-19T02:20:16.150008+00:00",
+  "author": "a105_fixture",
+  "parentActiveTask": "A105",
+  "parentRunId": "1faf049c385b40108a643647e7a562a1",
+  "actualRunApproved": false,
+  "businessAccepted": false,
+  "experimentExecuted": false,
+  "privateContentsRead": false,
+  "inputPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/README.md",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/README.md",
+      "sha256": "fc53878458d4b29648e19a829adbe1aa8a711207c44fb26ef0701ad1a4f57dde",
+      "bytes": 2399
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+      "sha256": "eb0d9d120cda645bb599ba8209925f5776fe2409955b810ed3b6751836c07037",
+      "bytes": 16983
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+      "sha256": "b799ed6e47141a46f7211dc418774b608ee27c4becae8ed096aa7b92354b967e",
+      "bytes": 20481
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+      "sha256": "d94afe35e5595c474366c1da2d94fd133eda472d5f1bffa7a4e996a021f1318e",
+      "bytes": 10872
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+      "sha256": "5c56b85a3e61e31982017dfb8e2a765f29eaac8048d480911935328a442c8c27",
+      "bytes": 16236
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8d472d9aa79c25bd5f32937aa27371e782f22cb3fe293e37b7c956b8097e9ed2",
+      "bytes": 7322
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "936f12b39af60fd9f8bc37cae3750cd2ee5fc84add1a8392c4355f26287153ce",
+      "bytes": 10805
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/A119-BROWSER-HANDOFF-ROOT-RECEIPT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/A119-BROWSER-HANDOFF-ROOT-RECEIPT.json",
+      "sha256": "7b79a45b2061f675b53194ff5cb1e423d5e4129fbd47a889dd3fe2d86b9da79c",
+      "bytes": 4600
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/DELIVERY-RECEIPT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/DELIVERY-RECEIPT.json",
+      "sha256": "d1dcc53624824ca957e6c557356cf8a7d8f84c0fd3741e364280b4e7c0747c09",
+      "bytes": 2201
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-result.json",
+      "sha256": "5e7ad9906d9ed7f116eb289616857a3ad51959d6efd5c6ca429a1c93c79e3b45",
+      "bytes": 3707
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+      "sha256": "60caf6cc8d5ddffb8338d57f5eb26fb008aa11da96693948f5c4fad6ee7e9ef5",
+      "bytes": 9482
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+      "sha256": "90447aedbe98a61ca35719b12c6dd7bf0308e591b336de7e2ceb1e89934a96fd",
+      "bytes": 11024
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-root-execution.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-root-execution.json",
+      "sha256": "05284bee8c7195c340b7eb7890fcfcec45bfea2ae315fbd576ad8fb7101b63d7",
+      "bytes": 1580
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/package.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/package.json",
+      "sha256": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f",
+      "bytes": 876
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+      "bytes": 3425603
+    }
+  ],
+  "conclusion": "Three preserved failures do not identify a terminal-loss root cause. All retain Chromium Fetch interception. The narrow first causal contrast is a fresh two-cell synthetic comparison with identical browser-originated prebound URLs, external fail-closed request policy, and only persistent Playwright interception varied. A differing result can establish interception involvement; equal or ambiguous results must remain inconclusive.",
+  "confirmedSourceFacts": [
+    {
+      "id": "F1",
+      "statement": "The root receipt accepts diagnostic evidence only: all three synthetic scenarios failed, no business acceptance or old unknown was cleared, and the old package authorizes no fourth experiment.",
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/A119-BROWSER-HANDOFF-ROOT-RECEIPT.json",
+          "lines": "status, scenarioResults, limitations"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "The first probe installs context.route(**/*) and the old helper uses a Page route. The proxy runner also installs context.route(**/*). The native probe delegates to that same runner, so it inherits the same interception.",
+      "sources": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-handoff-probe.mjs",
+          "lines": "runSyntheticHandoff: context.route before newPage"
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-proxy-handoff-probe.mjs",
+          "lines": "54-76"
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/browser-native-network-probe.mjs",
+          "lines": "runNativeNetworkProbe: runSyntheticProxyHandoff call"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "The replacement helper still installs page.route(match,handler,{times:1}), captures route.request(), appends the gate nonce through bindRequest, and calls route.continue({url}). Moving the response buffer into the proxy did not remove target-request interception or URL rewriting.",
+      "sources": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+          "lines": "26-40"
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+          "lines": "39-58"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "Pinned playwright-core is 1.62.1. Page.needsRequestInterception is true if either Page or Context has an interceptor. Chromium enables Fetch for URL pattern * at Request stage whenever user interception or HTTP authentication is enabled. Merely narrowing a route predicate or immediately continuing a route does not provide a Fetch-disabled control.",
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/package.json",
+          "lines": "2-3"
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lines": "22177-22179; 35884-35907"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "statement": "With protocol interception enabled, Network.requestWillBeSent and Fetch.requestPaused are paired through request IDs before InterceptableRequest is created. InterceptableRequest takes request URL/method from the paused event when present. continue records overrides and sends Fetch.continueRequest. Existing continued requests can be continued again when a later pause arrives. These are additional state transitions absent from the no-interception path.",
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lines": "35933-35945; 35973-35996; 36045-36072; 36248-36310"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "statement": "Chromium terminal dispatch normally starts with Network.loadingFinished/loadingFailed. A missing mapped request causes loadingFinished to return; loadingFailed first tries a queued requestWillBeSent record, then returns if no request is available. Mapped requests are finalized and emitted via FrameManager. This describes possible loss points, not which branch ran in the failed probes.",
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lines": "36152-36191; 22777-22794"
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "statement": "Server BrowserContextDispatcher emits request terminal channels for the RequestDispatcher; client BrowserContext then emits to Context and Page using the same Request object. Therefore Page and Context observations are useful delivery checks but are not independent Chromium evidence.",
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+          "lines": "53933-53955; 61932-61949"
+        }
+      ]
+    },
+    {
+      "id": "F8",
+      "statement": "Proxy and native receipts show responseReleaseSettled at 95 ms and 92 ms, followed by timeout at about 15001 ms with original terminal NONE. Their gate shows naturalClientClose=true but responseStarted=false and responseFinished=false. This proves the proxy observed a natural connection close, not browser Request completion.",
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+          "lines": "lateDiagnostics; gateState; originalTerminal"
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+          "lines": "lateDiagnostics; gateState; originalTerminal"
+        }
+      ]
+    },
+    {
+      "id": "F9",
+      "statement": "The third observer saw exactly one exact-old-URL/frame/loader candidate but no candidate loading terminal; urlMismatchObserved and unmatchedRequestIdObserved were true. Its code selects exact expectedUrl and ignores other IDs. These booleans also include unrelated navigation/session traffic, so they do not prove a rewritten original-request ID or lost Chromium event.",
+      "sources": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+          "lines": "138-185"
+        },
+        {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+          "lines": "nativeNetworkObserver"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "statement": "The original helper only accepts a terminal for the same captured Request: finished, or failed after switch with exact net::ERR_ABORTED. Proxy proof explicitly says browserRequestTerminalProven=false. Its 15000 ms business deadline and response gate independent 5000 ms cleanup deadline are distinct. Observer close bounds Network.disable to 1000 ms and detach to 4000 ms.",
+      "sources": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+          "lines": "8; 23-25; 46-57"
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/helpers/a119-late-response-gate.mjs",
+          "lines": "5; 38; 99-111"
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/scripts/native-network-observer.mjs",
+          "lines": "187-203"
+        }
+      ]
+    }
+  ],
+  "inferences": [
+    {
+      "id": "I1",
+      "statement": "Persistent Context routing is a plausible contributor because it keeps global Fetch interception enabled even after the times:1 Page route expires. It is not established as the cause by three experiments that all retain it.",
+      "basedOn": [
+        "F2",
+        "F3",
+        "F4"
+      ]
+    },
+    {
+      "id": "I2",
+      "statement": "A target URL rewrite, Fetch/Network event pairing, Chromium terminal production, or Playwright mapping/dispatch could each explain some observations. The current selected CDP candidate and mismatch booleans cannot distinguish them.",
+      "basedOn": [
+        "F5",
+        "F6",
+        "F9"
+      ]
+    },
+    {
+      "id": "I3",
+      "statement": "Proxy buffering itself is not the missing completion proof: the server-side gate has settled while the browser-side terminal wait remains outstanding. Increasing timeouts or accepting proxy close would hide the unmet contract.",
+      "basedOn": [
+        "F8",
+        "F10"
+      ]
+    }
+  ],
+  "unverified": [
+    "Whether Chromium produced the missing terminal on Playwright internal session, another session, or another request ID; raw protocol logs were not read.",
+    "Whether continuous Context interception alone is sufficient to reproduce this behavior when the target request URL is not rewritten.",
+    "Whether the one-shot Page interception or URL rewrite is independently necessary; the proposed initial pair deliberately removes both from both cells.",
+    "Whether a no-interception case preserves the missing event, and whether any result reproduces with the actual A119 business UI/session. No new experiment or actual A119 run was performed.",
+    "Whether an external guard can be proven fail-closed for the selected fixed Chromium process without using Fetch interception. This is a design admission requirement, not a verified implementation."
+  ],
+  "proposedMinimalExperiment": {
+    "activation": "Future separate diagnostic package only, after root activation with a fresh run identity, reviewed frozen source/inputs and one-use admission. This file grants no execution authority and does not change the running A105 plan or the consumed A119 claims.",
+    "question": "Does persistent Playwright Context Fetch interception by itself remove the original Request terminal across the same held-response reload?",
+    "design": "Two cells, one attempt per cell, same pinned Playwright/Chromium and source. Use isolated fresh contexts and gates, preferably fresh browser processes to avoid interception/cache/session carry-over. Do not reuse or toggle interception on an in-flight original request. Fix order and maximum two scenario executions before approval; no retry of a failed cell.",
+    "commonFixture": [
+      "Use only fresh synthetic loopback HTML, fixed owned bill marker, synthetic session endpoint, original list path and a held complete upstream response. No application login, business DB, real session or credential.",
+      "Prebind the existing gate with its exact original untagged list URL before triggering the browser request; put the returned exact nonce URL directly in the frozen synthetic fetch call. Both cells use the same technique. No page.route, route URL override, route.fetch or route.fulfill in either cell.",
+      "Capture the real browser-created Request at Page request event, with exact expected bound URL, GET, original Page/Context/main frame and a single candidate. Register Page/Context terminal listeners and passive CDP Network listeners before trigger. Never fabricate, emit, replace or map a different Request into the success predicate.",
+      "Keep full upstream HTTP200/owned-one-row validation and READY-before-switch. Perform real document reload, prove target synthetic session, release gate, and require target list to be empty. Keep browserRequestTerminalProven=false on every proxy receipt.",
+      "All fixture URLs carry the public diagnostic nonce from request creation, so native CDP exact URL matching has no rewrite ambiguity. Keep raw protocol data, headers, body data and credentials out of the public report."
+    ],
+    "cells": [
+      {
+        "id": "NATIVE_NO_FETCH",
+        "treatment": "No Page or Context route/HAR/WebSocket-route registration and no httpCredentials. Do not send Fetch.enable or any Fetch request-control command. Passive Network.enable is identical in both cells.",
+        "expectedControlProperty": "The request is not paused or rewritten by Playwright interception."
+      },
+      {
+        "id": "CONTEXT_CONTINUE",
+        "treatment": "Install the current persistent context.route(**/*) behavior before navigation, using the same exact GET/origin/path/known nonce guard and route.continue() with no overrides. Still no one-shot Page route.",
+        "onlyChangedFactor": "Persistent Playwright Context request interception, including its documented cache/Fetch effects."
+      }
+    ],
+    "requestGuard": [
+      "Move the mandatory allowlist to an owned fail-closed forwarding proxy before either browser starts. Configure Chromium to use that proxy for loopback as well as other HTTP destinations, with no direct fallback or implicit loopback bypass. Disable unsupported bypass-capable transports or constrain the fresh process to an independently enforced network allowlist. Do not claim this guard verified merely from launch flags.",
+      "The guard accepts only exact method GET, exact fresh owned origin and phase-appropriate /, favicon, synthetic session and the two exact list URLs (untagged target read or the one known nonce URL). Reject unknown host/port/query, redirect, CONNECT, Upgrade/WebSocket and all non-GET before opening any upstream connection. The synthetic upstream likewise accepts only its own exact endpoints.",
+      "CSP/default-src and connect-src, serviceWorkers:block, empty browser profile and fixed DNS/background-network settings remain defense in depth; none replaces the forwarding or process-level guard. Read-only Page request observers can mark failure but cannot be the pre-dispatch enforcement.",
+      "Before admission, independently prove the guard routes valid owned traffic and refuses wrong-origin/path/method traffic without opening an upstream connection; any inability to rule out direct bypass blocks the experiment. Tests would belong to the future package, not this task.",
+      "Do not replace context.route with a narrower excluding route: any remaining interceptor still enables global Fetch and invalidates NATIVE_NO_FETCH."
+    ],
+    "terminalOracle": {
+      "identity": "The exact original Page Request object, captured once before switch. Context observation must reference that same object; native CDP is corroboration only.",
+      "accepted": "Within the unchanged 15000 ms operation window and before cleanup: requestfinished, or requestfailed after markSwitchStarted with failure().errorText exactly net::ERR_ABORTED. Reject duplicates, other failures, wrong Request, wrong frame/session and cleanup-generated terminals.",
+      "businessInvariant": "This synthetic diagnostic never grants A119 business acceptance. Any later integration must retain the original helper/leaf terminal predicate, request ownership, old-bill provenance, target empty-list oracle and all original business assertions. A diagnostic adapter is not a replacement acceptance oracle."
+    },
+    "boundedDiagnostics": [
+      "Record finite phase/time/count fields for Page/Context Request capture and original terminal, target frame navigation, gate READY/release/close, and CDP exact original candidate/request ID alias, responseReceived status, loadingFinished/loadingFailed, session detach and candidate ambiguity.",
+      "Keep bounded IDs as per-run aliases or hashes and frame/loader identity comparisons. Do not read headers, cookies, storage, postData, response body or broad native raw logs. No interception state mutation is performed by observers.",
+      "Latch terminal proof and diagnostic interpretation before cleanup; later events may be counted only as ignored. A missing or ambiguous CDP match is INCONCLUSIVE, never reassigned to a nearby request."
+    ],
+    "cleanup": [
+      "Preserve gate CLOSE_DEADLINE_MS=5000 as a separate monotonic cleanup budget even after the 15000 ms operation deadline. Do not reset, reuse, extend or substitute the expired operation timer.",
+      "Preserve observer Network.disable 1000 ms and detach 4000 ms limits; both attempted independently of prior failure. Finish gate stream close checks with actual close events, clear owned buffers, close context/browser/proxy/upstream independently and verify owned ports free.",
+      "Seal observations before any abort/close/unroute; no cleanup-triggered event counts toward scenario success. Unknown/hung closure is a failed diagnostic with resources retained for separately authorized handling, not another automatic browser attempt."
+    ],
+    "decisionTable": [
+      {
+        "observed": "NATIVE_NO_FETCH has valid original terminal; CONTEXT_CONTINUE lacks it, with both setup/guard/gate/identity conditions valid",
+        "conclusion": "Persistent Context interception is sufficient to cause the observed terminal-loss behavior in this controlled fixture. This identifies interception involvement, not whether the defect is Chromium Fetch or Playwright mapping.",
+        "next": "Use passive CDP: terminal in native CDP but absent Page/Context narrows to Playwright mapping/delivery; terminal absent in native CDP remains Chromium/protocol/session production unresolved. Any implementation repair still needs its own review and unchanged A119 acceptance."
+      },
+      {
+        "observed": "Both cells have valid original terminals",
+        "conclusion": "Persistent no-op Context routing alone is insufficient. The retained one-shot Page route/URL override or another old-flow difference becomes the next hypothesis.",
+        "next": "Stop. Only a separately authorized minimal bridge cell may restore the old one-shot rewrite while holding external guard and all other inputs fixed; do not automatically run it."
+      },
+      {
+        "observed": "Both cells lack original terminals",
+        "conclusion": "A common-path cause remains; the experiment does not establish routing as the cause.",
+        "next": "Stop and preserve. Classify CDP vs Page/Context delivery only when exact candidate identity is proven; do not increase deadlines."
+      },
+      {
+        "observed": "NATIVE_NO_FETCH lacks terminal while CONTEXT_CONTINUE has it, or any candidate/guard/cleanup condition is invalid",
+        "conclusion": "Contradictory or invalid evidence; no root-cause or business acceptance claim.",
+        "next": "Preserve both first results and report INCONCLUSIVE; no automatic retry."
+      }
+    ],
+    "explicitNonGoals": [
+      "No Playwright/browser upgrade, no production helper edit, no business run, no old claim replay, no old resource cleanup, no proxy-terminal substitution, no timeout inflation, no blanket browser or Request API monkeypatch."
+    ]
+  },
+  "priorResults": [
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/browser-probe-result.json",
+      "scenarioPassed": false,
+      "deadlineMs": 15000,
+      "originalTerminal": {
+        "observed": false,
+        "kind": "NONE",
+        "duringSwitch": false,
+        "exactAbort": false
+      },
+      "gateState": null,
+      "nativeNetworkObserver": null,
+      "closureAllTrue": true,
+      "businessAcceptance": false
+    },
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/proxy-probe-result.json",
+      "scenarioPassed": false,
+      "deadlineMs": 15000,
+      "originalTerminal": {
+        "observed": false,
+        "kind": "NONE",
+        "duringSwitch": false,
+        "exactAbort": false
+      },
+      "gateState": {
+        "upstreamComplete": true,
+        "responseStarted": false,
+        "responseFinished": false,
+        "naturalClientClose": true,
+        "bufferCleared": true,
+        "streamsClosed": true,
+        "failed": false,
+        "closed": true
+      },
+      "nativeNetworkObserver": null,
+      "closureAllTrue": true,
+      "businessAcceptance": false
+    },
+    {
+      "file": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-browser-handoff-20261019-0801/evidence/native-probe-result.json",
+      "scenarioPassed": false,
+      "deadlineMs": 15000,
+      "originalTerminal": {
+        "observed": false,
+        "kind": "NONE",
+        "duringSwitch": false,
+        "exactAbort": false
+      },
+      "gateState": {
+        "upstreamComplete": true,
+        "responseStarted": false,
+        "responseFinished": false,
+        "naturalClientClose": true,
+        "bufferCleared": true,
+        "streamsClosed": true,
+        "failed": false,
+        "closed": true
+      },
+      "nativeNetworkObserver": {
+        "schemaVersion": "A119_NATIVE_NETWORK_OBSERVER_V1",
+        "ready": true,
+        "switchStarted": true,
+        "sealed": true,
+        "cancelled": false,
+        "failed": false,
+        "failureCode": "NONE",
+        "setupFailed": false,
+        "captureFailed": false,
+        "windowExpired": true,
+        "originalCaptured": true,
+        "originalResourceType": "FETCH",
+        "page": {
+          "failedCount": 0,
+          "finishedCount": 0,
+          "terminal": "NONE",
+          "failed": false,
+          "failureCode": "NONE",
+          "proven": false
+        },
+        "context": {
+          "failedCount": 0,
+          "finishedCount": 0,
+          "terminal": "NONE",
+          "failed": false,
+          "failureCode": "NONE",
+          "proven": false
+        },
+        "cdp": {
+          "candidateCount": 1,
+          "loadingFailedCount": 0,
+          "loadingFinishedCount": 0,
+          "typeMatched": true,
+          "frameLoaderMatched": true,
+          "redirectObserved": false,
+          "urlMismatchObserved": true,
+          "unmatchedRequestIdObserved": true,
+          "postSwitchCandidateIgnored": false,
+          "candidateTerminal": "NONE",
+          "failed": false,
+          "failureCode": "NONE",
+          "candidateProven": false
+        },
+        "cleanupEventsIgnored": false,
+        "eventsAfterWindowIgnored": false,
+        "beforeReadyIgnored": false,
+        "postSwitchRequestIgnored": false,
+        "cdpClosed": true,
+        "listenersRemoved": true
+      },
+      "closureAllTrue": true,
+      "businessAcceptance": false
+    }
+  ],
+  "activity": {
+    "sourceEdits": 0,
+    "existingEvidenceEdits": 0,
+    "browserLaunches": 0,
+    "serviceStarts": 0,
+    "httpRequests": 0,
+    "databaseCommands": 0,
+    "commandTestsRun": 0,
+    "oldSuitesRun": 0,
+    "privateLogReads": 0,
+    "credentialReads": 0,
+    "sessionReads": 0,
+    "taskActivation": false,
+    "onlyNewFile": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/next-a119-terminal-diagnostic.json"
+  }
+}

@@ -1,0 +1,21 @@
+✔ A105 proposal is public-only and exact Codex one-login three-void admission rejects legacy human permission and expanded scope (2.201084ms)
+(node:71014) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A105 failed body and independent cleanup failures both persist durably with no secret content and consumed one-run claim (11.413ms)
+✔ A105 stale review rejects before claim/private initialization while preserving a finite failed result (1.66825ms)
+✔ A105 late retain during cleanup cannot publish PASS even when the fake original body succeeds (3.017917ms)
+✔ A105 preclose persistence failure retains before cleanup and never removes private files (3.61925ms)
+✔ A105 false original result retains before cleanup and preserves original assertion failure (3.175709ms)
+✔ A105 verified cleanup removes only four exact private files and fsyncs parent directories, preserving journals/claims (3.67275ms)
+✔ one positive read-only connection binds two DB observations; one exact negative; no secret projection and no retry (2.283583ms)
+✔ wrong-password success, nonexact refusal, unclosed/timeout and identity drift never prove credentials (1.618958ms)
+✔ unsafe file, cancellation and forged/getter errors have finite failure with no private output (0.633917ms)
+✔ A105 authenticated bridge proof must match earlier TCP readiness database identity (0.211208ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.19

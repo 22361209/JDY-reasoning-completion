@@ -1,6 +1,6 @@
 ---
-reportCount: 334
-reportFileListSha256: ee0b65d5c8b87c23551281238d34064510e4db67681708e5711bf71da017affa
+reportCount: 335
+reportFileListSha256: 7a147c6994ad1b2ef7c2e54e5f2f5eaca03d1bad992a366a411d254044fdc2ea
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: ee0b65d5c8b87c23551281238d34064510e4db67681708e5711bf71da0
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A224 A105生命周期真实验收失败检查点](验收报告-A224-A105生命周期真实验收失败检查点-20261019.md)：正常登录已执行，原业务/注销/恢复未通过，现场保留，A224仍6/14。
 
 - [A224 A135公共安全边界累计验收](验收报告-A224-A135公共安全边界累计验收-20261019.md)：四次正常登录、22原位点、两图及清理通过，A224累计6/14。
 

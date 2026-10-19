@@ -1,0 +1,22 @@
+{
+  "createdAt": "2026-10-19T01:47:44.043111+00:00",
+  "task": "A105",
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "status": "CRITERIA_ONLY_NOT_RUN_APPROVAL",
+  "required": [
+    "Original leaf source and 17 static product reads pinned; every original assertion unchanged, only owned product binding approved.",
+    "Truthy Codex normal login and scoped private credentials; exact actor UUID from owner SQL, session user/tenant role bound; no API login or session copying.",
+    "One fresh substrate with exact bridge/17 reset parameters/fence+inventory permission; correct and incorrect DB password probe.",
+    "One prebaseline owned SALE+inventory product and zero balance from product initialization semantics; no unrelated product/balance/txn change; exact setup receipt.",
+    "Canonical 105-table snapshot, each mutation before image durable, exact pending readonly observer only; unknown retains.",
+    "Wrong VOID401, normal original dialog VOID200+VOID persisted, downstream VOID409 all real complete bodies on exact owned document/Page/context.",
+    "Original lifecycle, UI danger cancellation, real batch audit and batch delete; screenshot retained and viewed.",
+    "Normal logout before context close; independent backend/proxy/browser closure; exact native fence closedactive0 before restore.",
+    "One restore commit only with exact CAS and full105postverify; monotonic inventory metadata, numbering/audit retained.",
+    "Durable business/cleanup result before removal; source freeze/review pins, outerclosedexit and no late cancellation required.",
+    "Original6343files/Gitstatus and old14containers17vol9net preserved; all exact newresources gone onpass; failure state and journals retained."
+  ],
+  "wholeAcceptanceRequiresIndependentActualReview": true,
+  "offlineChecksAreBusinessAcceptance": false,
+  "fullAllowed": false
+}

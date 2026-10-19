@@ -1,0 +1,14 @@
+(node:70497) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ fixed entry requires exact arguments and runtime module bytes before native invocation (8.526583ms)
+✔ normal fixed entry returns only after native closure and removes own signal handlers (3.478458ms)
+✔ signal during native execution aborts live control and forbids successful exit (2.4765ms)
+✔ durable failed native result preserves failure exit and independent handler cleanup (2.275333ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1633.567375

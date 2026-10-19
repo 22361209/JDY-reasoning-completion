@@ -1,0 +1,34 @@
+{
+  "runId": "1faf049c385b40108a643647e7a562a1",
+  "childStarted": true,
+  "childExitCode": 1,
+  "childClosed": true,
+  "watchdogTimedOut": false,
+  "waitError": false,
+  "outerCancelled": false,
+  "receivedSignals": [],
+  "elapsedSeconds": 534.7619659160264,
+  "sourceFreezeSha256": "5f25cfaea0d651d8f48cf7520ce12e80c37824e6520ec06bc0ac7b7cada6a1cc",
+  "executionResultState": "PARSED_FIXED_ENVELOPE",
+  "executionResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "28494a7250e053b2de3c911a68cfd33e8e599ec1920313aa46bed17d5782fbcd",
+    "bytes": 12094,
+    "status": "A105_FAILED",
+    "retainData": true
+  },
+  "privateStreams": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/.private-a105-stdout",
+      "sha256": "f7ee759dd357e163f1038760386bf316e6b1f1e124763ea896662aba02295eed",
+      "bytes": 4009
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-20261019-0945/.private-a105-stderr",
+      "sha256": "384276de582fc4b156ee5c68a5186f60596e0cbe9167207b17674378d092e4a2",
+      "bytes": 365
+    }
+  ],
+  "actualAcceptanceClaim": false,
+  "fullRuns": 0
+}
