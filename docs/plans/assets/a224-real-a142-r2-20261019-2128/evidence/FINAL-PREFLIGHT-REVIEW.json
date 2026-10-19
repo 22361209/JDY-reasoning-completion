@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "9f5d4d73785529b0e1842650cf21e66a",
+  "status": "SINGLE_ATTEMPT_PREFLIGHT_ACCEPTED",
+  "createdAt": "2026-10-19T13:36:44.893449+00:00",
+  "reviewer": "independent a136_a142_readiness; not author of finance-v5/Wr4 port revision or root r2 preparation helpers",
+  "accepted": true,
+  "sourceAccepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "findings": [],
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/EXECUTION-SPEC.json",
+    "sha256": "32d8fbf0e4a1be05e54a4b016aa2ef13d5400f6910a9c4e298a517b65769df88",
+    "bytes": 1338
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/SOURCE-FREEZE.json",
+    "sha256": "f2ca8d0f5d880e2bfd03fb18fc5244f29cd7dcbf0d7bdfdaf65d219af8fca317",
+    "bytes": 432568
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/A142-PROPOSAL.json",
+    "sha256": "0fb352e589bceb26a609802d050a48724816d4524b1982b870c9fb77c2c47ff5",
+    "bytes": 1371259
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-APPROVAL.json",
+    "sha256": "d8f92e93c738f60942c9ec08e871a8c82a4445bda4eda0fbfd982a14f2ea29cc",
+    "bytes": 2436
+  },
+  "sourceReadinessReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a136-20261019-2049/evidence/A142-V5-WR4-INDEPENDENT-REVIEW.json",
+    "sha256": "fac47808783e3e8aff3ddb3f1ea4546d4029e98b44ef3ad8763354bc7b74f687",
+    "bytes": 15509
+  },
+  "wrapperDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/DELIVERY.json",
+    "sha256": "d155b7cce4a3778f4438e718526a73e3e8e3c7f4627e956f496b8336ec3b2f50",
+    "bytes": 45842
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/NATIVE-BASELINE.json",
+    "sha256": "5ebb8bc8bcdeba79f3f1468c0c5c31a40eb24912fae0781335d8e697de536683",
+    "bytes": 7417
+  },
+  "ownerPreflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "19ab3a77da9c661671b7a63e1766714681cfbb8488213bb9cb315f2b298d3106",
+    "bytes": 801272
+  },
+  "rootHelperPins": [
+    {
+      "path": "/private/tmp/a224-a142-r2-public-preparation.py",
+      "sha256": "56b6e50944b8f2da7c6fa298c4bf3bc780e9a57615561e151ba081946f19105e",
+      "bytes": 8048
+    },
+    {
+      "path": "/private/tmp/a224-a142-r2-protection.py",
+      "sha256": "c5ce31b97cb997a5265938ef85f6614ea268eaed0831c7da49a100400bd0d783",
+      "bytes": 6188
+    }
+  ],
+  "verification": {
+    "frozenFilesRehashedExact": 1510,
+    "frozenPathsUnique": 1510,
+    "proposalInputsIncludedWithExactCanonicalPathAndDigest": 1497,
+    "priorSourceReviewPinsRehashedExact": 29,
+    "executingWrapperScriptsCandidateControlAndResumeImportAllFrozen": true,
+    "acceptedJar447Production128Migration375CompleteFrontend505BrowserClosureVerified": true,
+    "fixtureIdsExactFrozenInput": true,
+    "approvalCanonicalProposalDigest": "c3c5966f69f8da12ed96404e7fb89724cc21e877a1c30a3582860521861b97ca",
+    "approvalBudgetExactProposal": true,
+    "completePreparedVectorIndependentlyReconstructed": 1904,
+    "preparedUniquePaths": 1887,
+    "identicalModuleDuplicatesRetained": 17,
+    "preparedCopyPins": 385,
+    "ownerFields": 23,
+    "ownerUtf8BytesUpperBound": 735090,
+    "ownerJavaUtf16CodeUnitsUpperBound": 735042,
+    "originalOwnerLimit": 1048576,
+    "ownerPinsOrDataRemoved": false,
+    "ownerOrJavaGuardChanged": false,
+    "hashCycleAbsent": true,
+    "freshRunClaimStreamsAttemptResultAndReadyAbsent": true,
+    "rootNativeReceipt": {
+      "source6343Preserved": true,
+      "frozen1510Verified": true,
+      "globalCounts": {
+        "containers": 26,
+        "volumes": 27,
+        "networks": 14
+      },
+      "portsFree": [
+        18542,
+        15542,
+        54542,
+        63542
+      ],
+      "testBrowsers": 0,
+      "reviewerNativeCalls": 0
+    },
+    "finiteContract": {
+      "exactOriginalCoverageGroups": 20,
+      "originalPngs": 2,
+      "sixCopiedSourcePinsRetained": true,
+      "fullPagePngUsesSignatureAndPositiveDimensionsWithoutInventedHeightGate": true,
+      "failedActorsPhysicalUpperBound": 5,
+      "passActorsRemainingExact": 0,
+      "failedLeafOutcomeSurvivesPostVerificationFailure": true,
+      "failedResultDoesNotRequireFutureSuccessPngs": true,
+      "firstFailureAndUnknownRetained": true,
+      "privateRawFieldsExcluded": true,
+      "processGroupDescriptorAndChildClosureRequired": true
+    }
+  },
+  "authorizedScope": {
+    "singleOriginalA142Attempt": true,
+    "maximumSeconds": 1900,
+    "normalUiLogins": 11,
+    "seedUiLogins": 1,
+    "originalBusinessUiLogins": 10,
+    "normalUiPositiveVoids": 1,
+    "baselineSeedAdminLogout": 1,
+    "passwordUiSubmissions": 12,
+    "ownedUsers": 5,
+    "seedUsersExisting": 3,
+    "maxBrowserStarts": 2,
+    "peakBrowsers": 1,
+    "peakContexts": 6,
+    "additionalInitialActivationRows": 1,
+    "fixtureAdjustmentRequests": 1,
+    "fixtureAdjustmentQuantity": 5,
+    "originalBusinessAdditionalAdjustmentRequests": 0,
+    "baselineRealOrderNoticeOutDrafts": 3,
+    "baselineRealOrderNoticeOutAudits": 3,
+    "baselinePositiveReceivables": 1,
+    "baselineReceivableAmount": 0.01,
+    "fullRuns": 0,
+    "automaticRetries": 0,
+    "newBuilds": 0,
+    "apiPasswordLogins": 0,
+    "tokenExport": false,
+    "humanReadinessClaim": false
+  },
+  "standardsPreserved": [
+    "Original20 coverage/assertions and actual two PNGs; no prior13/314 failure turned PASS.",
+    "Five finance tables retain original raw full-row CAS and nonempty public real AR baseline; replay baseline may originally be empty.",
+    "Original stock, numbering, tenant replay, five actor identity deletion, logout/fence, private input closure and exact native cleanup remain success requirements.",
+    "Source-bound finance inferences require frozen successful leaf/driver completion; they cannot replace failed runtime restoration.",
+    "Alias fix remains only three inner range-alias renames. V5/Wr4 adds only accepted package/port binding to preserved Wr3 fixes."
+  ],
+  "beforeDispatch": [
+    "Root produces fresh CODEX_READY using direct authorization and rechecks original6343/freeze1510/native inventory/ports/browser absence.",
+    "Root runs its planned readonly admission minimum; it must PASS before the one actual launch.",
+    "Launcher verifies unchanged spec/review/freeze/proposal/approval/READY snapshot and exclusive fresh attempt paths."
+  ],
+  "history": {
+    "oldA142FailedRetainedScenePreserved": true,
+    "oldA136FailedRetainedScenePreserved": true,
+    "oldA105UnknownPreserved": true,
+    "historicalUnknownCleared": false,
+    "oldSceneRestoreOrCleanupApproved": false,
+    "fileOnlyBuilderMissingParentFirstObservationPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/FILE-ONLY-PREPARATION-FIRST-FAILURE.json",
+      "sha256": "2def785e22c27c6b0c80e43b684b6a95c1a984f162d87bef15faee8d94f274cb",
+      "bytes": 340
+    },
+    "readonlyReviewerInitialObservation": "The first private-path classifier mistook the macOS /private prefix for a secret directory and stopped before the1510 traversal. Only that reviewer classifier was corrected; the necessary public hash check then completed. No candidate source changed and no application/test/admission ran."
+  },
+  "reviewOperations": {
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserStarts": 0,
+    "httpRequests": 0,
+    "privateContentsRead": 0,
+    "credentialContentsRead": 0,
+    "applicationImportsOrExecutions": 0,
+    "testsRun": 0,
+    "admissionInvocations": 0,
+    "businessRuns": 0
+  },
+  "notYetAccepted": {
+    "businessResult": false,
+    "wholeOrdinal": false,
+    "restorationResult": false,
+    "cleanupResult": false
+  },
+  "conclusion": "Only the exact frozen A142 run is admitted subject to final fresh READY and readonly admission. Actual business and cleanup acceptance require the original complete result and independent postflight review."
+}

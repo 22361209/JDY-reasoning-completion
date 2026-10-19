@@ -1,0 +1,11 @@
+{
+  "task": "A142",
+  "operation": "file-only proposal builder",
+  "error": "ENOENT evidence parent missing",
+  "beforeSourceHashing": true,
+  "outputRevisionCreated": false,
+  "actualRuns": 0,
+  "nativeOperations": 0,
+  "credentialsGenerated": 0,
+  "resolution": "Create new empty0700 evidence parent; retry unused public revision only"
+}

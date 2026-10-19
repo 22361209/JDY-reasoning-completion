@@ -1,0 +1,15 @@
+{
+  "task": "A142",
+  "status": "FAILED_STAGE_SAVE_PENDING",
+  "wholeOrdinalAccepted": false,
+  "a224AcceptedItems": 8,
+  "pending": 6,
+  "actualBusinessCalls": 32,
+  "failureReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/ROOT-FAILURE.json",
+    "sha256": "5f08de1ff7b730a9c8008a553a86e6df2074710132b7fc66370327d3475f5cd6",
+    "bytes": 3619
+  },
+  "resourceCleanupAccepted": false,
+  "oldUnknownCleared": false
+}

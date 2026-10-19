@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "9f5d4d73785529b0e1842650cf21e66a",
+  "status": "FAILED_RETAIN_RECORD_ACCEPTED",
+  "createdAt": "2026-10-19T13:51:43.822180+00:00",
+  "accepted": true,
+  "recordAccepted": true,
+  "currentScopedBusinessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "restorationAccepted": false,
+  "cleanupAccepted": false,
+  "reuseApproved": false,
+  "newActualRunApproved": false,
+  "oldUnknownCleared": false,
+  "openP1": 0,
+  "openP2": 0,
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-OUTER-RESULT.json",
+    "sha256": "2e45221d4f9b5402c7d1e04697fddae650ed384b14ec4c2ad6ba296895b768c6",
+    "bytes": 2160
+  },
+  "finiteResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-RESULT.json",
+    "sha256": "8259287540c4a7e92c18809624462b3743194c6700d1f594265b1f92be67e789",
+    "bytes": 4242
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/POSTFLIGHT.json",
+    "sha256": "5a870473095463ee422fec6af38686213bdc732c9b672450d5c0b54f69d61757",
+    "bytes": 9861
+  },
+  "executionBindingPins": {
+    "specPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/EXECUTION-SPEC.json",
+      "sha256": "32d8fbf0e4a1be05e54a4b016aa2ef13d5400f6910a9c4e298a517b65769df88",
+      "bytes": 1338
+    },
+    "reviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "8b9080d5f6a0cb17378feab952b444777d283068845c7e5aa62d5cee45bb66ad",
+      "bytes": 8479
+    },
+    "sourceFreezePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/SOURCE-FREEZE.json",
+      "sha256": "f2ca8d0f5d880e2bfd03fb18fc5244f29cd7dcbf0d7bdfdaf65d219af8fca317",
+      "bytes": 432568
+    },
+    "proposalPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/A142-PROPOSAL.json",
+      "sha256": "0fb352e589bceb26a609802d050a48724816d4524b1982b870c9fb77c2c47ff5",
+      "bytes": 1371259
+    },
+    "approvalPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-APPROVAL.json",
+      "sha256": "d8f92e93c738f60942c9ec08e871a8c82a4445bda4eda0fbfd982a14f2ea29cc",
+      "bytes": 2436
+    },
+    "readyPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-READY.json",
+      "sha256": "f267801aef87c9d550d40c390b1aca9790006e804913c9a21a80830213f2591a",
+      "bytes": 864
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/launch.py",
+      "sha256": "3f4bf5878f539322d525f1cd18ca5e654ccff4c14d6e4ec27792687b4cdd3079",
+      "bytes": 18323
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/bootstrap.mjs",
+      "sha256": "c3088bc5052e48a425d5a1c162a49a82ed016c8a90488682c153d754936eeb4e",
+      "bytes": 14718
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/contract.json",
+      "sha256": "5b35e7440a5b76a4d8b877a8beed597bb8ff8957ec58f9460fcae226803345f8",
+      "bytes": 4959
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-native-driver.mjs",
+      "sha256": "fb74efe0ccc5a01a7e5f9b7008f1d3913807fcfb2d375f0b447ac60e3f48670e",
+      "bytes": 28844
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/run-document-native.mjs",
+      "sha256": "4b357b146488d7119819fbb251da579dedf17a16c631e6aa20d56a702b08bff6",
+      "bytes": 2227
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-finance-producer.mjs",
+      "sha256": "f905eda8265b2a0831018dda7fc6446b4789b5d17bd7d4d33546169c931c6ff3",
+      "bytes": 16353
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "5972381383bec3293623495e7e9bb9f486478e24bc6fc367e9cfe4cda19a0947",
+      "bytes": 145153
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-session-close.mjs",
+      "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+      "bytes": 3229
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    }
+  ],
+  "execution": {
+    "exitCode": 1,
+    "elapsedSeconds": 546.711835,
+    "childClosed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "cancelled": false,
+    "outerFailureCode": "A142_FINITE_RESULT_UNKNOWN_RETAIN",
+    "outerFiniteResultAndPinNull": true,
+    "sixBindingPinsRehashed": true,
+    "finiteFileCanonicalRegular0600CurrentUidNlink1AndMtimeWithinChild": true
+  },
+  "exactProjectionFailure": {
+    "priority": "P2",
+    "location": "next-a142-execution-r4/launch.py finite_result count loop",
+    "predicate": "value[cleanupPhaseErrors] is None OR type(value[cleanupPhaseErrors]) is int AND 0 <= value[cleanupPhaseErrors] <= limit",
+    "status": "FAILED_RETAIN",
+    "field": "cleanupPhaseErrors",
+    "observed": 4,
+    "limit": 0,
+    "sourceOfLimit": "contract.passCounts.cleanupPhaseErrors=0; FAILED branch overrides only actorsRemaining=5",
+    "onlyFiniteCountPredicateFailure": true,
+    "knownKeySetExact": true,
+    "unknownKeyCount": 0,
+    "booleanTypesValid": true,
+    "all20GroupNamesAndBooleanShapeValid": true,
+    "publicArtifactsEmptyValidOnFailure": true,
+    "minimalFutureCorrection": "A future version must retain PASS exact zero while permitting a source-derived bounded physical FAILED phase-error count. Consumed Wr4/history is unchanged; this does not repair runtime cleanup."
+  },
+  "finiteEvidenceOnly": {
+    "reportedPassedGroups": 20,
+    "totalGroups": 20,
+    "successfulAssertionRecords": 403,
+    "screenshotCount": 2,
+    "screenshotPathsExact": true,
+    "publicPngBytesOrHashesVerifiedByThisReview": false,
+    "leafOk": false,
+    "leafFailureEmpty": true,
+    "normalUiLogins": 11,
+    "seedUiLogins": 1,
+    "businessUiLogins": 10,
+    "normalUiVoids": 1,
+    "openingRows": 1,
+    "fixtureAdjustmentRequests": 1,
+    "actorsCreated": 5,
+    "actorsRemaining": 5,
+    "browserStarts": 2,
+    "peakBrowsers": 1,
+    "peakContexts": 5,
+    "requestCount": 164,
+    "apiRecoveryAttempted": true,
+    "balanceFullRowRestored": true,
+    "ownedTransactionsRestored": true,
+    "recoveryErrors": 0,
+    "cleanupPhaseErrors": 4,
+    "businessRestored": false,
+    "sessionClosureProven": false,
+    "requestsDrained": false,
+    "identitiesClosed": false,
+    "requestOutcomeUncertain": false,
+    "pendingRequests": 0,
+    "pendingBrowserWrites": 0,
+    "producerVerified": true,
+    "producerUnknown": true,
+    "privateInputsRetained": true,
+    "nativeClosed": null,
+    "error": "A142_FINANCE_PRODUCER_RETAIN"
+  },
+  "sourceOrderInterpretation": [
+    "Original leaf run reports no run failure, then cleanup records four phase errors and makes leaf.ok=false.",
+    "Driver always calls verifyRetained after the settled leaf; its catch sets producer unknown and raises A142_FINANCE_PRODUCER_RETAIN. That outer code does not locate the first cleanup failure.",
+    "normalSeedLogoutBySource/publicNonemptyBaselineBySource/finalRetainedByDriverReturn are gated by raw success and artifact verification. Their false values on a failed run are not proof that seed preparation logout failed or the initial financial baseline was empty.",
+    "Reported20/20,403 assertions and two screenshot paths are progress evidence only; original restoration and identity closure remain unmet."
+  ],
+  "postflight": {
+    "originalSource6343Preserved": true,
+    "originalHeadAndStatusPreserved": true,
+    "frozenFiles1510VerifiedByRootProtector": true,
+    "preexistingResourcesPreserved": true,
+    "globalCounts": {
+      "containers": 29,
+      "volumes": 29,
+      "networks": 15
+    },
+    "newResourceCounts": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1
+    },
+    "ports": [
+      {
+        "port": 18542,
+        "closed": false
+      },
+      {
+        "port": 15542,
+        "closed": true
+      },
+      {
+        "port": 54542,
+        "closed": false
+      },
+      {
+        "port": 63542,
+        "closed": false
+      }
+    ],
+    "privateInputsRetainedRegular0600CurrentUidNlink1": 5,
+    "ownerBytes": 735051,
+    "ownerProjectedUpperBound": 735090,
+    "originalOwnerLimit": 1048576,
+    "ownerContentsRead": false,
+    "testBrowsers": 0,
+    "cleanupClosed": false
+  },
+  "nextMinimum": {
+    "kind": "SOURCE_ONLY_ONE_LEAF_SANITIZER_BEFORE_ANY_RAW_READ",
+    "oneInput": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/a142-sales-return-regression-9f5d4d73785529b0e1842650cf21e66a.json",
+    "publicSourceBoundPathsOnly": [
+      "cleanup.phaseErrors[].phase",
+      "cleanup.phaseErrors[].message (internal fixed-token tests only)",
+      "cleanup.phaseErrors[].causes (internal fixed-token tests only)",
+      "cleanup fixed booleans and counts",
+      "ownedAccountSet fixed booleans and counts",
+      "failure presence/known fixed tokens only"
+    ],
+    "outputs": "Fixed cleanup phase enum, fixed public-source error-token boolean map/codes, completion/unknown booleans and counts only. No message/SQL/row/id/username export.",
+    "requiresRootFrozenMetadataScopeAndIndependentPinnedSourceReview": true,
+    "executionNotYetAuthorizedByThisRecord": true,
+    "noBlindWholeRerun": true
+  },
+  "reviewOperations": {
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "browserStarts": 0,
+    "httpRequests": 0,
+    "privateStreamsRead": 0,
+    "journalContentsRead": 0,
+    "credentialContentsRead": 0,
+    "originalRawLeafRead": 0,
+    "sourceModified": 0,
+    "testsRun": 0,
+    "businessRuns": 0
+  },
+  "conclusion": "Accept the documented FAILED_RETAIN record only. Preserve all prior failures, UNKNOWN and retained resources. Investigate exact cleanup phases with one approved finite projection before any new original-item attempt.",
+  "openFindingsScope": "Failed-record evidence integrity only; not business acceptance or closure of the consumed wrapper defect.",
+  "finiteReceiverKnownGap": {
+    "priority": "P2",
+    "location": "next-a142-execution-r4/launch.py finite_result count loop",
+    "predicate": "value[cleanupPhaseErrors] is None OR type(value[cleanupPhaseErrors]) is int AND 0 <= value[cleanupPhaseErrors] <= limit",
+    "status": "FAILED_RETAIN",
+    "field": "cleanupPhaseErrors",
+    "observed": 4,
+    "limit": 0,
+    "sourceOfLimit": "contract.passCounts.cleanupPhaseErrors=0; FAILED branch overrides only actorsRemaining=5",
+    "onlyFiniteCountPredicateFailure": true,
+    "knownKeySetExact": true,
+    "unknownKeyCount": 0,
+    "booleanTypesValid": true,
+    "all20GroupNamesAndBooleanShapeValid": true,
+    "publicArtifactsEmptyValidOnFailure": true,
+    "minimalFutureCorrection": "A future version must retain PASS exact zero while permitting a source-derived bounded physical FAILED phase-error count. Consumed Wr4/history is unchanged; this does not repair runtime cleanup.",
+    "uncorrectedInConsumedWrapper": true,
+    "closedByThisReview": false,
+    "countedAsFailedRecordIntegrityDefect": false
+  },
+  "classificationClarification": "The initial review counted the already identified receiver source defect as openP2=1. Root clarified that this failed-record collector uses openP1/P2 for record integrity; the exact uncorrected P2 remains explicit under finiteReceiverKnownGap. No execution, business or restoration fact changed.",
+  "initialClassificationPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-diagnostics/ACTUAL-REVIEW-FIRST-CLASSIFICATION.json",
+    "sha256": "fd7cbf6b8e2c6c09ad30342555f60d288b29f2aaa784dcaec105575cd8ffc4dc",
+    "bytes": 11222
+  }
+}

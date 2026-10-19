@@ -1,0 +1,112 @@
+{
+  "task": "A142",
+  "kind": "R3_FAILURE_PROJECTION_FIRST_RECEIPT",
+  "observedAt": "2026-10-19T12:35:39.507530+00:00",
+  "attempt": 1,
+  "command": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--no-warnings",
+    "--experimental-vm-modules",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/tests/failure-projection.mjs"
+  ],
+  "toolPin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "testSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/tests/failure-projection.mjs",
+      "sha256": "87f85eee4a3808fc6bb2215f7f1d933739fa0a8f0409b45178d027c25e6f8fe1",
+      "bytes": 7632
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/tests/failure-finite.py",
+      "sha256": "c09bc6695b41cd8d1fd16cc35c3892f24c018416692381e6b415687a13f698c3",
+      "bytes": 2694
+    }
+  ],
+  "runtimeSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/bootstrap.mjs",
+      "sha256": "41384738f7fd364dd31bb71de8d0664fea45fe3bb89279603709ba59a05ed78b",
+      "bytes": 14718
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/contract.json",
+      "sha256": "5b35e7440a5b76a4d8b877a8beed597bb8ff8957ec58f9460fcae226803345f8",
+      "bytes": 4959
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/launch.py",
+      "sha256": "32f55e8fb49145d2a6b92ca984c84ce7ab34bb139153af1c3e91a20dade0c7ff",
+      "bytes": 18231
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-native-driver.mjs",
+      "sha256": "fb74efe0ccc5a01a7e5f9b7008f1d3913807fcfb2d375f0b447ac60e3f48670e",
+      "bytes": 28844
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/run-document-native.mjs",
+      "sha256": "4b357b146488d7119819fbb251da579dedf17a16c631e6aa20d56a702b08bff6",
+      "bytes": 2227
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/build-document-proposals.mjs",
+      "sha256": "782facfe929a16c37066d95e7ef7f68ad8cab7a7bdc789ff4240b1b113ab9078",
+      "bytes": 7072
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+      "bytes": 7419
+    }
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.13932304200716317,
+  "stdoutBytes": 549,
+  "stdoutSha256": "d1cf33e1baf5eaf843790e9041571d8c2cc7b6ae03841594da56fbf821875fc5",
+  "stderrBytes": 0,
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "task": "A142",
+    "kind": "R3_FAILURE_PROJECTION_AFFECTED_FIRST_GROUP",
+    "status": "PASS",
+    "cases": [
+      {
+        "case": "SETTLED_LEAF_SURVIVES_POST_VERIFY_AND_CLEANUP_FAILURE",
+        "status": "PASS"
+      },
+      {
+        "case": "FAILED_PARTIAL_SKIPS_FUTURE_PNG_AND_PRESERVES_FIRST_CODE",
+        "status": "PASS"
+      },
+      {
+        "case": "SUCCESS_STILL_REQUIRES_ALL_PUBLIC_ARTIFACTS",
+        "status": "PASS"
+      },
+      {
+        "case": "FAILED_RETAIN_PHYSICAL_COUNT_AND_UNCHANGED_PASS_ZERO",
+        "status": "PASS"
+      }
+    ],
+    "notRun": 0,
+    "oldTestsRerun": 0,
+    "actualBusinessRuns": 0,
+    "privateReads": 0,
+    "nativeActions": 0,
+    "browserStarts": 0,
+    "fullRuns": 0,
+    "automaticRetries": 0
+  },
+  "originalFinanceTestsRerun": 0,
+  "oldFourCasesRerun": 0,
+  "oldPngSevenChecksRerun": 0,
+  "actualBusinessRuns": 0,
+  "privateReads": 0,
+  "nativeCommands": 0,
+  "browserStarts": 0,
+  "automaticRetries": 0,
+  "fullRuns": 0
+}

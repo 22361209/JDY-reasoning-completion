@@ -1,0 +1,14 @@
+{
+  "task": "A142_STAGE_COLLECTION",
+  "status": "REFUSED_BEFORE_MUTATION",
+  "reason": "Collector incorrectly required all actual-review P2 counters zero for a failed archive; first review explicitly counted known finite receiver defect P2=1. Record accepted but business failed.",
+  "nativeOperations": 0,
+  "originalBusinessRuns": 0,
+  "frozenInputsModified": 0,
+  "sourceBeforeFix": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/collector-before-failed-record-fix.py",
+    "sha256": "03bfe421b6523f19412c7b427bb035a48a625a29d3ccab042bb758170d1b5c08",
+    "bytes": 12761
+  },
+  "next": "Preserve both review classifications and known uncorrected P2, accept only failed-record integrity; independently verify fixed public PNG artifacts."
+}

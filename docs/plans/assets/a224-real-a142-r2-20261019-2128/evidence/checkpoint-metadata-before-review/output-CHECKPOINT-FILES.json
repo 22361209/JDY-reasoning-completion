@@ -1,0 +1,668 @@
+{
+  "task": "A142",
+  "status": "EXACT_FAILED_STAGE_CHECKPOINT_FILES",
+  "baseCommit": "a90d79b2f1d99b3a17c9c103a647ff2b58c9bf99",
+  "files": [
+    {
+      "relative": "docs/09-交接清单.md",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "95b42282823d442456df578d6234afeb4b21cbf419f58f8ba913c7e845bf3dd1",
+      "bytes": 156709
+    },
+    {
+      "relative": "docs/12-当前批次验收清单.md",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "20d035c57d0c82d5566c0fd12522044a231c08274e0093d9a98df49eabf7d58f",
+      "bytes": 11014
+    },
+    {
+      "relative": "docs/plans/a224-real-a142-r2-20261019-2128/CURRENT-14-STATUS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-r2-20261019-2128/CURRENT-14-STATUS.json",
+      "sha256": "1b52a266b6bd9e3b48a10761b8687f2b03fc0d947e05342f7a57e40bf47f228b",
+      "bytes": 52289
+    },
+    {
+      "relative": "docs/plans/a224-real-a142-r2-20261019-2128/RESULT.md",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-r2-20261019-2128/RESULT.md",
+      "sha256": "bc9f303881623f44b7bd9e6bbaf097f56bc525cb93ac8c1116776841d116343e",
+      "bytes": 1670
+    },
+    {
+      "relative": "docs/plans/a224-real-a142-r2-20261019-2128/STATUS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-r2-20261019-2128/STATUS.json",
+      "sha256": "72327d19a1ca487ca96a898eae0596b2333eb312ec693f08dadd1af2f89772f4",
+      "bytes": 483
+    },
+    {
+      "relative": "docs/plans/a224-real-a142-r2-20261019-2128/TASK.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-r2-20261019-2128/TASK.json",
+      "sha256": "8d98cfb1870299acb5402e35b2c92f94a436f42ab7df47a14b4d1cb3891b1a96",
+      "bytes": 4545
+    },
+    {
+      "relative": "docs/plans/a224-real-a142-r2-20261019-2128/a224-a142-r2-admission-retest.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-r2-20261019-2128/a224-a142-r2-admission-retest.py",
+      "sha256": "9d092049e478c73ebd165c1a06355f33d6a0484e1e496eb2c8e5f59a2390693a",
+      "bytes": 1548
+    },
+    {
+      "relative": "docs/plans/a224-real-a142-r2-20261019-2128/a224-a142-r2-protection.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-r2-20261019-2128/a224-a142-r2-protection.py",
+      "sha256": "c5ce31b97cb997a5265938ef85f6614ea268eaed0831c7da49a100400bd0d783",
+      "bytes": 6188
+    },
+    {
+      "relative": "docs/plans/a224-real-a142-r2-20261019-2128/a224-a142-r2-public-preparation.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-r2-20261019-2128/a224-a142-r2-public-preparation.py",
+      "sha256": "56b6e50944b8f2da7c6fa298c4bf3bc780e9a57615561e151ba081946f19105e",
+      "bytes": 8048
+    },
+    {
+      "relative": "docs/plans/a224-real-a142-r2-20261019-2128/a224-a142-r2-stage-collect.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-real-a142-r2-20261019-2128/a224-a142-r2-stage-collect.py",
+      "sha256": "5a268a7c1a41d6e87370be4fcab9abf7506cdfe34e5fa9e567deffe539de9369",
+      "bytes": 13631
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/CURRENT-14-STATUS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/CURRENT-14-STATUS.json",
+      "sha256": "1b52a266b6bd9e3b48a10761b8687f2b03fc0d947e05342f7a57e40bf47f228b",
+      "bytes": 52289
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/EXECUTION-SPEC.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/EXECUTION-SPEC.json",
+      "sha256": "32d8fbf0e4a1be05e54a4b016aa2ef13d5400f6910a9c4e298a517b65769df88",
+      "bytes": 1338
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/RESULT.md",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/RESULT.md",
+      "sha256": "bc9f303881623f44b7bd9e6bbaf097f56bc525cb93ac8c1116776841d116343e",
+      "bytes": 1670
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/SOURCE-FREEZE.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/SOURCE-FREEZE.json",
+      "sha256": "f2ca8d0f5d880e2bfd03fb18fc5244f29cd7dcbf0d7bdfdaf65d219af8fca317",
+      "bytes": 432568
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/STATUS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/STATUS.json",
+      "sha256": "72327d19a1ca487ca96a898eae0596b2333eb312ec693f08dadd1af2f89772f4",
+      "bytes": 483
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/TASK.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/TASK.json",
+      "sha256": "8d98cfb1870299acb5402e35b2c92f94a436f42ab7df47a14b4d1cb3891b1a96",
+      "bytes": 4545
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-APPROVAL.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-APPROVAL.json",
+      "sha256": "d8f92e93c738f60942c9ec08e871a8c82a4445bda4eda0fbfd982a14f2ea29cc",
+      "bytes": 2436
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-ATTEMPT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-ATTEMPT.json",
+      "sha256": "7fba4eadfa2b9e2e3a74a94504aa54b1fc6b12bb6a1ecd6c8967225af63b54a9",
+      "bytes": 1655
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-OUTER-RESULT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-OUTER-RESULT.json",
+      "sha256": "2e45221d4f9b5402c7d1e04697fddae650ed384b14ec4c2ad6ba296895b768c6",
+      "bytes": 2160
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-READY.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-READY.json",
+      "sha256": "f267801aef87c9d550d40c390b1aca9790006e804913c9a21a80830213f2591a",
+      "bytes": 864
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-RESULT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/A142-RESULT.json",
+      "sha256": "8259287540c4a7e92c18809624462b3743194c6700d1f594265b1f92be67e789",
+      "bytes": 4242
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/ACTUAL-REVIEW.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/ACTUAL-REVIEW.json",
+      "sha256": "fd7cbf6b8e2c6c09ad30342555f60d288b29f2aaa784dcaec105575cd8ffc4dc",
+      "bytes": 11222
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/COLLECTOR-FIRST-REFUSAL.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/COLLECTOR-FIRST-REFUSAL.json",
+      "sha256": "a8af0e07cacf650ca731d0d228b9d23cd3f0b5b0addb2b3a2ba841e424b6930d",
+      "bytes": 802
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/FILE-ONLY-PREPARATION-FIRST-FAILURE.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/FILE-ONLY-PREPARATION-FIRST-FAILURE.json",
+      "sha256": "2def785e22c27c6b0c80e43b684b6a95c1a984f162d87bef15faee8d94f274cb",
+      "bytes": 340
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "8b9080d5f6a0cb17378feab952b444777d283068845c7e5aa62d5cee45bb66ad",
+      "bytes": 8479
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+      "sha256": "0d2806e2e0c8472aa5205f2468a9918e5d3e6a8353df668673560b0590139c29",
+      "bytes": 1948
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/NATIVE-BASELINE.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/NATIVE-BASELINE.json",
+      "sha256": "5ebb8bc8bcdeba79f3f1468c0c5c31a40eb24912fae0781335d8e697de536683",
+      "bytes": 7417
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/OWNED-FIXTURE-IDS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/OWNED-FIXTURE-IDS.json",
+      "sha256": "2daa09a805f41c2ccf47ea88ea2138043b2d9190508358649ae13970406a748f",
+      "bytes": 113
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "sha256": "19ab3a77da9c661671b7a63e1766714681cfbb8488213bb9cb315f2b298d3106",
+      "bytes": 801272
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/POSTFLIGHT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/POSTFLIGHT.json",
+      "sha256": "5a870473095463ee422fec6af38686213bdc732c9b672450d5c0b54f69d61757",
+      "bytes": 9861
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/PUBLIC-ARTIFACTS-PRESERVATION.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/PUBLIC-ARTIFACTS-PRESERVATION.json",
+      "sha256": "4aff158f86b69ac786622c2e4bcd1315e62a24ecb1031335e3332ba3e107f009",
+      "bytes": 5242
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/READONLY-ADMISSION-RETEST.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/READONLY-ADMISSION-RETEST.json",
+      "sha256": "1f2b0f17fdf7e5f991e2c6a7993d77e9a9152a0e44057dd3203479a3aa885bd8",
+      "bytes": 1242
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/ROOT-FAILURE.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/ROOT-FAILURE.json",
+      "sha256": "5f08de1ff7b730a9c8008a553a86e6df2074710132b7fc66370327d3475f5cd6",
+      "bytes": 3619
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/collector-before-failed-record-fix.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/collector-before-failed-record-fix.py",
+      "sha256": "03bfe421b6523f19412c7b427bb035a48a625a29d3ccab042bb758170d1b5c08",
+      "bytes": 12761
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/09-交接清单.md",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/09-交接清单.md",
+      "sha256": "bb036a1c1aa5dc52df7b1e9e92f26fc62e56decefb3803b71024a7acde81c63a",
+      "bytes": 156194
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+      "sha256": "eba49c15c3f797bab86a73097960d9ceb64f5e23b34e6cca98decde9f30b2832",
+      "bytes": 9316
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+      "sha256": "d637fe326a9fd0de61f4048746f3d8f4ddfb2db4cf7bbae53c3bdeee4fc243fb",
+      "bytes": 50821
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/screenshots/a142-sales-return-1366x768-9f5d4d73785529b0e1842650cf21e66a.png",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/screenshots/a142-sales-return-1366x768-9f5d4d73785529b0e1842650cf21e66a.png",
+      "sha256": "18d8d89a2fd12aeea848f6592eb148407162f6474a48c32bf70783fd71f941f3",
+      "bytes": 103736
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/screenshots/a142-sales-return-list-1920x1080-9f5d4d73785529b0e1842650cf21e66a.png",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/screenshots/a142-sales-return-list-1920x1080-9f5d4d73785529b0e1842650cf21e66a.png",
+      "sha256": "0b467e4dc6ab9d21edb30a0280d78ce0dd18b6e3f47c3d65fff432fc589499d9",
+      "bytes": 109357
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/review-history/ACTUAL-REVIEW-FIRST-CLASSIFICATION.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/review-history/ACTUAL-REVIEW-FIRST-CLASSIFICATION.json",
+      "sha256": "fd7cbf6b8e2c6c09ad30342555f60d288b29f2aaa784dcaec105575cd8ffc4dc",
+      "bytes": 11222
+    },
+    {
+      "relative": "docs/plans/assets/a224-real-a142-r2-20261019-2128/review-history/ACTUAL-REVIEW-INTERIM-RECLASSIFICATION.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/assets/a224-real-a142-r2-20261019-2128/review-history/ACTUAL-REVIEW-INTERIM-RECLASSIFICATION.json",
+      "sha256": "1f510280775fd01d26394c91493e1cf8ca6fd3491a06ffcba43142ae51c64adf",
+      "bytes": 13068
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/a142-sales-return-regression.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "5972381383bec3293623495e7e9bb9f486478e24bc6fc367e9cfe4cda19a0947",
+      "bytes": 145153
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+      "bytes": 3057
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+      "bytes": 7419
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-owned-fixture-binding.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-owned-fixture-binding.mjs",
+      "sha256": "e9cac8a63860200d443ec3be09f66002f848ac9825bccb41fbdb750b2fa67a7b",
+      "bytes": 3363
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-session-close.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/a142-session-close.mjs",
+      "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+      "bytes": 3229
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-empty-business-tables.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-empty-business-tables.json",
+      "sha256": "8b9133bca382fdba410d9b07d1f038f1ae2a95fdc53c9ebfef487927ff0f75c7",
+      "bytes": 2073
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-finance-baseline-contract.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-finance-baseline-contract.mjs",
+      "sha256": "cc4b7c04749b2989994508602b104cbced848f2cd5b7dd8ff2caf8d6cd5905d0",
+      "bytes": 504
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-finance-producer.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-finance-producer.mjs",
+      "sha256": "f905eda8265b2a0831018dda7fc6446b4789b5d17bd7d4d33546169c931c6ff3",
+      "bytes": 16353
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-opening-lock.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-opening-lock.mjs",
+      "sha256": "420547431561c7620ab223cf6a7e0417af83f467add1d7aba410dc6f4e829520",
+      "bytes": 10565
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-owned-fixture.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-owned-fixture.mjs",
+      "sha256": "ae18ed05b9ff979f06d78a971db52c9d505433cd46399b02c8859d49c3f71ec1",
+      "bytes": 17509
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-seed-ui-operator.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/a142-seed-ui-operator.mjs",
+      "sha256": "5d8aca3c7af8799e86296f58209b8e7515d81cf83d40529e4dac10f88b78a489",
+      "bytes": 6043
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/build-document-proposals.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/build-document-proposals.mjs",
+      "sha256": "782facfe929a16c37066d95e7ef7f68ad8cab7a7bdc789ff4240b1b113ab9078",
+      "bytes": 7072
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-manual-sessions.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-manual-sessions.mjs",
+      "sha256": "2e657df27634669de52e2ef8e8276f780da594d6ac886a3928c437bc95cf3707",
+      "bytes": 16709
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-native-driver.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-native-driver.mjs",
+      "sha256": "fb74efe0ccc5a01a7e5f9b7008f1d3913807fcfb2d375f0b447ac60e3f48670e",
+      "bytes": 28844
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-normal-ui-operator.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-normal-ui-operator.mjs",
+      "sha256": "e9c9b2947bf61647c2a83548467fa936dc8f4b66b62f45584fbfff9fbd7cec4c",
+      "bytes": 7073
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-owned-actors.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-proposal.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/document-proposal.mjs",
+      "sha256": "a0740c37e5b3ae7642ca738cac7a50f898513abf47360548da2765da1ffc6070",
+      "bytes": 10111
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/initialize-document-run.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/initialize-document-run.mjs",
+      "sha256": "dc64859a0eb9db736d6f93cdd84db0984e4fd699fd194e5e354861d28cd39e56",
+      "bytes": 7614
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/local-runtime.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/local-runtime.mjs",
+      "sha256": "d37b0764d639ba97dd832d6151fb95f40bfe3295a9a7dcb781e52cb0452ca11e",
+      "bytes": 34840
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/offline-preflight.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/offline-preflight.mjs",
+      "sha256": "13d3994ab1186dc72266a8f5f4eaf4ac820aad2bd5ff20aafbb2ae04220b3c04",
+      "bytes": 1999
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/prepare-document-inputs.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/prepare-document-inputs.mjs",
+      "sha256": "dce0c2cd1db726823fa7600b5b914c975d7b133f2e91768f64dbcd17e93ccd1f",
+      "bytes": 6343
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/run-approved-document.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/run-approved-document.mjs",
+      "sha256": "ed845b49ce9742aa93e333d7edaef9434e5b2f75c7273b992b962f737975aa2f",
+      "bytes": 4493
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/run-document-native.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/scripts/run-document-native.mjs",
+      "sha256": "4b357b146488d7119819fbb251da579dedf17a16c631e6aa20d56a702b08bff6",
+      "bytes": 2227
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/tests/finance-focused-FIRST.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/tests/finance-focused-FIRST.mjs",
+      "sha256": "a23a6bd81b87813fd4dc19b57bb80ce93f44fe34488a44a067c4f6bd5f8e63ad",
+      "bytes": 26117
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v4/tests/finance-focused.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v4/tests/finance-focused.mjs",
+      "sha256": "9bff27db403b41fa53ad1c8661a17689195b98683b330fa100cca439032218fb",
+      "bytes": 26484
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/a142-sales-return-regression.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "5972381383bec3293623495e7e9bb9f486478e24bc6fc367e9cfe4cda19a0947",
+      "bytes": 145153
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-admin-session-reuse.mjs",
+      "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+      "bytes": 3057
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+      "bytes": 7419
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-owned-fixture-binding.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-owned-fixture-binding.mjs",
+      "sha256": "e9cac8a63860200d443ec3be09f66002f848ac9825bccb41fbdb750b2fa67a7b",
+      "bytes": 3363
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-session-close.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/a142-session-close.mjs",
+      "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+      "bytes": 3229
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/A142-APPROVAL-TEMPLATE-NOT-AUTHORIZED.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/A142-APPROVAL-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "05304c48d7e5e7571031c28fded230e4031d0785127b5b167530c9103207fd40",
+      "bytes": 2189
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/A142-PROPOSAL.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/A142-PROPOSAL.json",
+      "sha256": "0fb352e589bceb26a609802d050a48724816d4524b1982b870c9fb77c2c47ff5",
+      "bytes": 1371259
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/A142-READY-TEMPLATE.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/A142-READY-TEMPLATE.json",
+      "sha256": "36bfbc1cc640ea55a34db966319d25aa1d131d1edf9d0122c09bb6b675da6ef5",
+      "bytes": 186
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/BROWSER-PINS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/evidence/admin-reuse-20261019-2128/BROWSER-PINS.json",
+      "sha256": "157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8",
+      "bytes": 264244
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-empty-business-tables.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-empty-business-tables.json",
+      "sha256": "8b9133bca382fdba410d9b07d1f038f1ae2a95fdc53c9ebfef487927ff0f75c7",
+      "bytes": 2073
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-finance-baseline-contract.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-finance-baseline-contract.mjs",
+      "sha256": "cc4b7c04749b2989994508602b104cbced848f2cd5b7dd8ff2caf8d6cd5905d0",
+      "bytes": 504
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-finance-producer.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-finance-producer.mjs",
+      "sha256": "f905eda8265b2a0831018dda7fc6446b4789b5d17bd7d4d33546169c931c6ff3",
+      "bytes": 16353
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-opening-lock.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-opening-lock.mjs",
+      "sha256": "420547431561c7620ab223cf6a7e0417af83f467add1d7aba410dc6f4e829520",
+      "bytes": 10565
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-owned-fixture.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-owned-fixture.mjs",
+      "sha256": "ae18ed05b9ff979f06d78a971db52c9d505433cd46399b02c8859d49c3f71ec1",
+      "bytes": 17509
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-seed-ui-operator.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/a142-seed-ui-operator.mjs",
+      "sha256": "5d8aca3c7af8799e86296f58209b8e7515d81cf83d40529e4dac10f88b78a489",
+      "bytes": 6043
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/build-document-proposals.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/build-document-proposals.mjs",
+      "sha256": "3c6961657edaeec23e25ee20bacdea84d3f7bf9e2707965123d965ba9d765c40",
+      "bytes": 7072
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-manual-sessions.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-manual-sessions.mjs",
+      "sha256": "2e657df27634669de52e2ef8e8276f780da594d6ac886a3928c437bc95cf3707",
+      "bytes": 16709
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-native-driver.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-native-driver.mjs",
+      "sha256": "fb74efe0ccc5a01a7e5f9b7008f1d3913807fcfb2d375f0b447ac60e3f48670e",
+      "bytes": 28844
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-normal-ui-operator.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-normal-ui-operator.mjs",
+      "sha256": "e9c9b2947bf61647c2a83548467fa936dc8f4b66b62f45584fbfff9fbd7cec4c",
+      "bytes": 7073
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-owned-actors.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-proposal.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/document-proposal.mjs",
+      "sha256": "47c1fc677a8339380691b5d15d5afdcf5ea686195ced87668a59bf967845f496",
+      "bytes": 10111
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/initialize-document-run.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/initialize-document-run.mjs",
+      "sha256": "dc64859a0eb9db736d6f93cdd84db0984e4fd699fd194e5e354861d28cd39e56",
+      "bytes": 7614
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/local-runtime.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/local-runtime.mjs",
+      "sha256": "d37b0764d639ba97dd832d6151fb95f40bfe3295a9a7dcb781e52cb0452ca11e",
+      "bytes": 34840
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/offline-preflight.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/offline-preflight.mjs",
+      "sha256": "13d3994ab1186dc72266a8f5f4eaf4ac820aad2bd5ff20aafbb2ae04220b3c04",
+      "bytes": 1999
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/prepare-document-inputs.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/prepare-document-inputs.mjs",
+      "sha256": "dce0c2cd1db726823fa7600b5b914c975d7b133f2e91768f64dbcd17e93ccd1f",
+      "bytes": 6343
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/run-approved-document.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/run-approved-document.mjs",
+      "sha256": "ed845b49ce9742aa93e333d7edaef9434e5b2f75c7273b992b962f737975aa2f",
+      "bytes": 4493
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/run-document-native.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/scripts/run-document-native.mjs",
+      "sha256": "4b357b146488d7119819fbb251da579dedf17a16c631e6aa20d56a702b08bff6",
+      "bytes": 2227
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/tests/finance-focused-FIRST.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/tests/finance-focused-FIRST.mjs",
+      "sha256": "a23a6bd81b87813fd4dc19b57bb80ce93f44fe34488a44a067c4f6bd5f8e63ad",
+      "bytes": 26117
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142/finance-v5/tests/finance-focused.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142/finance-v5/tests/finance-focused.mjs",
+      "sha256": "9bff27db403b41fa53ad1c8661a17689195b98683b330fa100cca439032218fb",
+      "bytes": 26484
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r3/DELIVERY.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/DELIVERY.json",
+      "sha256": "14a0c97b1dcc7cb34d17efbf9112f77feac3ebd55ab28320f1263d4285c47113",
+      "bytes": 68908
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r3/bootstrap.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/bootstrap.mjs",
+      "sha256": "41384738f7fd364dd31bb71de8d0664fea45fe3bb89279603709ba59a05ed78b",
+      "bytes": 14718
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r3/contract.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/contract.json",
+      "sha256": "5b35e7440a5b76a4d8b877a8beed597bb8ff8957ec58f9460fcae226803345f8",
+      "bytes": 4959
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r3/evidence/failure-projection-FIRST.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/evidence/failure-projection-FIRST.json",
+      "sha256": "2f10b895eaa4c5c456deee6e09c475be7a21816b18f9c1fb73a488bb83291d16",
+      "bytes": 4444
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r3/launch.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/launch.py",
+      "sha256": "32f55e8fb49145d2a6b92ca984c84ce7ab34bb139153af1c3e91a20dade0c7ff",
+      "bytes": 18231
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r3/tests/failure-finite.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/tests/failure-finite.py",
+      "sha256": "c09bc6695b41cd8d1fd16cc35c3892f24c018416692381e6b415687a13f698c3",
+      "bytes": 2694
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r3/tests/failure-projection.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r3/tests/failure-projection.mjs",
+      "sha256": "87f85eee4a3808fc6bb2215f7f1d933739fa0a8f0409b45178d027c25e6f8fe1",
+      "bytes": 7632
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r4/DELIVERY.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/DELIVERY.json",
+      "sha256": "d155b7cce4a3778f4438e718526a73e3e8e3c7f4627e956f496b8336ec3b2f50",
+      "bytes": 45842
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r4/bootstrap.mjs",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/bootstrap.mjs",
+      "sha256": "c3088bc5052e48a425d5a1c162a49a82ed016c8a90488682c153d754936eeb4e",
+      "bytes": 14718
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r4/contract.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/contract.json",
+      "sha256": "5b35e7440a5b76a4d8b877a8beed597bb8ff8957ec58f9460fcae226803345f8",
+      "bytes": 4959
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-a142-execution-r4/launch.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/launch.py",
+      "sha256": "3f4bf5878f539322d525f1cd18ca5e654ccff4c14d6e4ec27792687b4cdd3079",
+      "bytes": 18323
+    }
+  ],
+  "publicArchiveFiles": 31,
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/ARCHIVE-ORIGINS.json",
+    "sha256": "6c75bf3b6e1238e1d5b2b8f81254cc59132f75f61e34a40bcf24da9523e058fa",
+    "bytes": 13071
+  },
+  "acceptedItems": 8,
+  "pendingItems": 6,
+  "actualBusinessCalls": 32,
+  "stageActualCalls": 1,
+  "wholeOrdinalAccepted": false,
+  "futureSourceCandidatesExcluded": true,
+  "privateStreamsCredentialsAndOriginalRawLeafExcluded": true
+}

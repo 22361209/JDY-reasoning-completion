@@ -1,0 +1,104 @@
+{
+  "task": "A142",
+  "runId": "9f5d4d73785529b0e1842650cf21e66a",
+  "files": [
+    {
+      "originalPin": {
+        "path": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/scripts/a142-sales-return-regression.mjs",
+        "sha256": "5972381383bec3293623495e7e9bb9f486478e24bc6fc367e9cfe4cda19a0947",
+        "bytes": 145153
+      },
+      "copyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/scripts/a142-sales-return-regression.mjs",
+        "sha256": "5972381383bec3293623495e7e9bb9f486478e24bc6fc367e9cfe4cda19a0947",
+        "bytes": 145153
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/scripts/helpers/a142-financial-restore.mjs",
+        "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+        "bytes": 7419
+      },
+      "copyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/scripts/helpers/a142-financial-restore.mjs",
+        "sha256": "069fd35270da442fa47c4ca7edb3e8334d87a81dcddd51f56604464829a6ddb9",
+        "bytes": 7419
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/scripts/helpers/a142-session-close.mjs",
+        "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+        "bytes": 3229
+      },
+      "copyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/scripts/helpers/a142-session-close.mjs",
+        "sha256": "a9a9a701f58bde5ad71684c5c1176659e5826dccd6d9bca3b48538559c8a23d9",
+        "bytes": 3229
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/scripts/helpers/a142-admin-session-reuse.mjs",
+        "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+        "bytes": 3057
+      },
+      "copyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/scripts/helpers/a142-admin-session-reuse.mjs",
+        "sha256": "b40def32fcfa5c2fc749fa0a1cc190f55232094888c5273ca91826e52ba97aec",
+        "bytes": 3057
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+        "bytes": 39107
+      },
+      "copyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+        "bytes": 39107
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/scripts/helpers/a142-owned-fixture-binding.mjs",
+        "sha256": "e9cac8a63860200d443ec3be09f66002f848ac9825bccb41fbdb750b2fa67a7b",
+        "bytes": 3363
+      },
+      "copyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/scripts/helpers/a142-owned-fixture-binding.mjs",
+        "sha256": "e9cac8a63860200d443ec3be09f66002f848ac9825bccb41fbdb750b2fa67a7b",
+        "bytes": 3363
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/screenshots/a142-sales-return-1366x768-9f5d4d73785529b0e1842650cf21e66a.png",
+        "sha256": "18d8d89a2fd12aeea848f6592eb148407162f6474a48c32bf70783fd71f941f3",
+        "bytes": 103736
+      },
+      "copyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/screenshots/a142-sales-return-1366x768-9f5d4d73785529b0e1842650cf21e66a.png",
+        "sha256": "18d8d89a2fd12aeea848f6592eb148407162f6474a48c32bf70783fd71f941f3",
+        "bytes": 103736
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/a142-9f5d4d73785529b0e1842650cf21e66a/project/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/screenshots/a142-sales-return-list-1920x1080-9f5d4d73785529b0e1842650cf21e66a.png",
+        "sha256": "0b467e4dc6ab9d21edb30a0280d78ce0dd18b6e3f47c3d65fff432fc589499d9",
+        "bytes": 109357
+      },
+      "copyPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/public-artifacts/verification/a142-sales-return/9f5d4d73785529b0e1842650cf21e66a/screenshots/a142-sales-return-list-1920x1080-9f5d4d73785529b0e1842650cf21e66a.png",
+        "sha256": "0b467e4dc6ab9d21edb30a0280d78ce0dd18b6e3f47c3d65fff432fc589499d9",
+        "bytes": 109357
+      }
+    }
+  ],
+  "originalRawLeafOrPrivateStreamsCopied": false,
+  "wholeOrdinalAccepted": false
+}

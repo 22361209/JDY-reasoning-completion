@@ -1,0 +1,87 @@
+{
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "9f5d4d73785529b0e1842650cf21e66a",
+  "status": "FAILED_CLEANUP_PHASES_AND_FINITE_RECEIPT_VALIDATION_RETAINED",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "oldUnknownCleared": false,
+  "a224AcceptedItems": 8,
+  "a224PendingItems": 6,
+  "totalActualBusinessInvocations": 32,
+  "stageActualInvocations": 1,
+  "actualSeconds": 546.711835,
+  "passedCoverageGroups": 20,
+  "totalCoverageGroups": 20,
+  "successfulAssertionRecords": 403,
+  "screenshotCount": 2,
+  "normalUiLogins": 11,
+  "seedUiLogins": 1,
+  "businessUiLogins": 10,
+  "normalUiVoids": 1,
+  "humanLogins": 0,
+  "actorsRemaining": 5,
+  "cleanupPhaseErrors": 4,
+  "outerFiniteValidationFailure": "FAILED receipt cleanupPhaseErrors4 exceeded PASS-only maximum0; outer kept resultPin/finiteResult null. Original result remains separately pinned and no PASS inferred.",
+  "producerErrorIsNotProvenFirstCause": true,
+  "leafBodyWholePass": false,
+  "nativeCounts": {
+    "containers": 29,
+    "volumes": 29,
+    "networks": 15
+  },
+  "retainedNativeIdentities": {
+    "containers": [
+      "15b2331cf3879d1cdbc2d48005c1d1e7b86b8c8ae87e6f315bae69239367c442 a142-9f5d4d73785529b0e1842650cf21e66a-pg running",
+      "1a084bb4e9a8d587834d9913edd4671809cba4e2435b4c7343e8f96c0c10716f a142-9f5d4d73785529b0e1842650cf21e66a-redis running",
+      "685e382f220b7495570573a157c5076b3fa3e22349ccef5c0d7e022adf09ae8c a142-9f5d4d73785529b0e1842650cf21e66a-a142 running"
+    ],
+    "volumes": [
+      "a142-9f5d4d73785529b0e1842650cf21e66a-pg",
+      "a142-9f5d4d73785529b0e1842650cf21e66a-redis"
+    ],
+    "networks": [
+      "327cfbc0fcede880f57c16f650a820381c17ab78d780506dc3d1abac6303d54b a142-9f5d4d73785529b0e1842650cf21e66a-network"
+    ]
+  },
+  "retainedPrivateInputs": 5,
+  "ownerBytes": 735051,
+  "ownerWithinOriginal1MiB": true,
+  "ownerWithinProjection": true,
+  "original6343Preserved": true,
+  "frozen1510PreservedViaThreeFileMap": true,
+  "processGroupAndDescriptorsClosed": true,
+  "nativeTestBrowserProcesses": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-RESULT.json",
+    "sha256": "8259287540c4a7e92c18809624462b3743194c6700d1f594265b1f92be67e789",
+    "bytes": 4242
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-OUTER-RESULT.json",
+    "sha256": "2e45221d4f9b5402c7d1e04697fddae650ed384b14ec4c2ad6ba296895b768c6",
+    "bytes": 2160
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/ACTUAL-REVIEW.json",
+    "sha256": "fd7cbf6b8e2c6c09ad30342555f60d288b29f2aaa784dcaec105575cd8ffc4dc",
+    "bytes": 11222
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/POSTFLIGHT.json",
+    "sha256": "5a870473095463ee422fec6af38686213bdc732c9b672450d5c0b54f69d61757",
+    "bytes": 9861
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/SOURCE-FREEZE.json",
+    "sha256": "f2ca8d0f5d880e2bfd03fb18fc5244f29cd7dcbf0d7bdfdaf65d219af8fca317",
+    "bytes": 432568
+  },
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "next": "A136 old49/new39 typed-receiver minimum and fresh P5/W4 admission; A142 fixed finite leaf-only cleanup diagnosis independently, no original20 blind rerun."
+}

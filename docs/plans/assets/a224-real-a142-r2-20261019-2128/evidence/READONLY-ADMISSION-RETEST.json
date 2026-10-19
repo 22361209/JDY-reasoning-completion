@@ -1,0 +1,32 @@
+{
+  "task": "A142",
+  "runId": "9f5d4d73785529b0e1842650cf21e66a",
+  "kind": "READONLY_COMPLETE_ADMISSION",
+  "actualRuns": 0,
+  "nativeOperations": 0,
+  "privateContentsRead": false,
+  "credentialInitializations": 0,
+  "approvalClaims": 0,
+  "sourcePin": {
+    "path": "/private/tmp/a224-a142-r2-admission-retest.py",
+    "sha256": "9d092049e478c73ebd165c1a06355f33d6a0484e1e496eb2c8e5f59a2390693a",
+    "bytes": 1548
+  },
+  "launchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r4/launch.py",
+    "sha256": "3f4bf5878f539322d525f1cd18ca5e654ccff4c14d6e4ec27792687b4cdd3079",
+    "bytes": 18323
+  },
+  "admissionPassed": true,
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/SOURCE-FREEZE.json",
+    "sha256": "f2ca8d0f5d880e2bfd03fb18fc5244f29cd7dcbf0d7bdfdaf65d219af8fca317",
+    "bytes": 432568
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/EXECUTION-SPEC.json",
+    "sha256": "32d8fbf0e4a1be05e54a4b016aa2ef13d5400f6910a9c4e298a517b65769df88",
+    "bytes": 1338
+  },
+  "elapsedSeconds": 0.5755157500971109
+}

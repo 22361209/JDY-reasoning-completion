@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "task": "A142",
+  "ordinal": 121,
+  "runId": "9f5d4d73785529b0e1842650cf21e66a",
+  "reviewedAt": "2026-10-19T14:03:49.854635+00:00",
+  "status": "FAILED_STAGE_ARCHIVE_INTEGRITY_ACCEPTED",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "acceptanceScope": "Exact failed-stage archival integrity only; the zero finding counters refer only to this checkpoint review.",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "actualRunApproved": false,
+  "currentUnknown": true,
+  "oldUnknownCleared": false,
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/CHECKPOINT-FILES.json",
+    "sha256": "4289abc91a76d01ce9c4a525033430a94a07961de937c14412d2d93a2df13657",
+    "bytes": 46294
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/ARCHIVE-ORIGINS.json",
+    "sha256": "e4768b9354db48d836526a6860c338cf2f4fa0d199ee27d73d1dc814e79e3e45",
+    "bytes": 15931
+  },
+  "baseCommit": "a90d79b2f1d99b3a17c9c103a647ff2b58c9bf99",
+  "baseCommitConfirmedFromPublicGitHead": true,
+  "verification": {
+    "checkpointFiles": 114,
+    "uniquePaths": 114,
+    "allPathsCanonicalAndInsideRepository": true,
+    "fileHashAndByteMismatches": 0,
+    "archiveOriginCopies": 37,
+    "allSourcePinsAndCopiedBytesMatched": true,
+    "originPinBoundByCheckpointManifest": true,
+    "sourceFreeze": {
+      "pin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/SOURCE-FREEZE.json",
+        "sha256": "f2ca8d0f5d880e2bfd03fb18fc5244f29cd7dcbf0d7bdfdaf65d219af8fca317",
+        "bytes": 432568
+      },
+      "total": 1510,
+      "currentPublicFilesRehashed": 1507,
+      "preservedMutableInputsRehashed": 3,
+      "mismatches": 0,
+      "preservationPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+        "sha256": "0d2806e2e0c8472aa5205f2468a9918e5d3e6a8353df668673560b0590139c29",
+        "bytes": 1948
+      },
+      "original6343ProtectionEvidence": "Public POSTFLIGHT.json confirms 6343 source files, original HEAD/status, and preexisting resources preserved; this review does not claim a second runtime postflight."
+    },
+    "publicArtifacts": {
+      "preservationPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/PUBLIC-ARTIFACTS-PRESERVATION.json",
+        "sha256": "4aff158f86b69ac786622c2e4bcd1315e62a24ecb1031335e3332ba3e107f009",
+        "bytes": 5242
+      },
+      "fixedOriginalAndCopyPairsVerified": 8,
+      "byteMismatches": 0,
+      "pngs": [
+        {
+          "dimensions": [
+            1366,
+            768
+          ],
+          "sha256": "18d8d89a2fd12aeea848f6592eb148407162f6474a48c32bf70783fd71f941f3"
+        },
+        {
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "0b467e4dc6ab9d21edb30a0280d78ce0dd18b6e3f47c3d65fff432fc589499d9"
+        }
+      ],
+      "pngDimensionsAndHeadersVerified": true,
+      "originalRawLeafReadOrCopiedByThisReview": false
+    },
+    "metadataCorrection": {
+      "priorCheckpointPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/checkpoint-metadata-before-review/output-CHECKPOINT-FILES.json",
+        "sha256": "1d315a27d46ecebe42546f5957d190473f24b31bb58b7f50f384630161e163f8",
+        "bytes": 43524
+      },
+      "priorOriginsPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/checkpoint-metadata-before-review/output-ARCHIVE-ORIGINS.json",
+        "sha256": "6c75bf3b6e1238e1d5b2b8f81254cc59132f75f61e34a40bcf24da9523e058fa",
+        "bytes": 13071
+      },
+      "priorFiles": 108,
+      "currentFiles": 114,
+      "removedFiles": 0,
+      "addedPreservedMetadataCopies": 6,
+      "changedExistingManifestFiles": [
+        "docs/12-当前批次验收清单.md",
+        "docs/plans/a224-real-a142-r2-20261019-2128/CURRENT-14-STATUS.json",
+        "docs/plans/assets/a224-real-a142-r2-20261019-2128/CURRENT-14-STATUS.json"
+      ],
+      "ledgerThreeCopiesByteIdentical": true,
+      "ledgerDiffOnly": "Current ordinal121 login count 6->11; prior attempt03115cdf5788333cfa9e327bfa9fcafc receives the old6 and old VOID-guard flag; current stale flag removed.",
+      "docDiffOnly": "Task title changed to failed checkpoint and initial preparation paragraph explicitly labeled pre-run history; remaining bytes retained.",
+      "sixPreCorrectionMetadataFilesRetainedExact": true
+    },
+    "excluded": "No future A136, A105, A119 UI minimum or A220 source candidate appears in the exact114 files; original raw leaf, private streams, credentials and private journals are excluded. Executed finance-v5/Wr4 and their finance-v4/Wr3 source dependencies are included.",
+    "productSourceChanges": 0
+  },
+  "failedFacts": {
+    "a224AcceptedItems": 8,
+    "a224PendingItems": 6,
+    "actualBusinessCalls": 32,
+    "stageActualCalls": 1,
+    "actualSeconds": 546.711835,
+    "reportedCoverageGroups": 20,
+    "totalCoverageGroups": 20,
+    "successfulAssertionRecords": 403,
+    "publicPngs": 2,
+    "normalUiLogins": 11,
+    "seedUiLogins": 1,
+    "businessUiLogins": 10,
+    "normalUiVoids": 1,
+    "cleanupPhaseErrors": 4,
+    "leafOk": false,
+    "finiteUnknown": true,
+    "finiteClosed": false,
+    "outerResultPin": null,
+    "outerFiniteResult": null,
+    "outerChildClosed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "nativeTestBrowserProcesses": 0,
+    "retained": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1,
+      "actors": 5,
+      "privateInputs": 5,
+      "globalInventory": {
+        "containers": 29,
+        "volumes": 29,
+        "networks": 15
+      }
+    },
+    "ports": {
+      "18542": "retained listening",
+      "15542": "closed",
+      "54542": "retained listening",
+      "63542": "retained listening"
+    },
+    "ownerBytes": 735051,
+    "ownerProjectedUpperBound": 735090,
+    "originalOwnerLimit": 1048576,
+    "nullFieldsPreserved": "nativeClosed, native counts, source/screenshot artifact counts and other nullable failed-path observations remain unknown; no null was reinterpreted as zero or success."
+  },
+  "knownBusinessAndToolIssues": {
+    "originalActualReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/ACTUAL-REVIEW.json",
+      "sha256": "fd7cbf6b8e2c6c09ad30342555f60d288b29f2aaa784dcaec105575cd8ffc4dc",
+      "bytes": 11222
+    },
+    "originalActualReviewOpenP1": 0,
+    "originalActualReviewOpenP2": 1,
+    "unchanged": true,
+    "openP2": "Wr4 FAILED finite-result count validation applies PASS cleanupPhaseErrors maximum0 to observed4, leaving outer resultPin/finiteResult null. This known uncorrected tool defect remains open.",
+    "businessFailure": "Four original cleanup phase errors, incomplete identity/session closure, tenant/replay restoration and businessRestored=false prevent whole/business/restoration/cleanup acceptance despite the reported20 coverage groups,403 assertions and2 screenshots.",
+    "firstCause": "A142_FINANCE_PRODUCER_RETAIN is a later verifyRetained failure code, not proven historical first cleanup cause.",
+    "historicalClassifications": "Both first classification(openP2=1) and interim reclassification(openP2=0) are exact preserved archive copies; current ACTUAL-REVIEW remains original fd7cbf6b... with openP2=1.",
+    "collectorFirstRefusalPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/COLLECTOR-FIRST-REFUSAL.json",
+      "sha256": "a8af0e07cacf650ca731d0d228b9d23cd3f0b5b0addb2b3a2ba841e424b6930d",
+      "bytes": 802
+    },
+    "collectorFirstRefusal": "The initial collector refused before mutation because it incorrectly required failed-record actual-review P2=0; source before its correction remains exact. Archival acceptance does not alter runtime PASS criteria."
+  },
+  "reviewedEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/ROOT-FAILURE.json",
+      "sha256": "5f08de1ff7b730a9c8008a553a86e6df2074710132b7fc66370327d3475f5cd6",
+      "bytes": 3619
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/ACTUAL-REVIEW.json",
+      "sha256": "fd7cbf6b8e2c6c09ad30342555f60d288b29f2aaa784dcaec105575cd8ffc4dc",
+      "bytes": 11222
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-RESULT.json",
+      "sha256": "8259287540c4a7e92c18809624462b3743194c6700d1f594265b1f92be67e789",
+      "bytes": 4242
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A142-OUTER-RESULT.json",
+      "sha256": "2e45221d4f9b5402c7d1e04697fddae650ed384b14ec4c2ad6ba296895b768c6",
+      "bytes": 2160
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/POSTFLIGHT.json",
+      "sha256": "5a870473095463ee422fec6af38686213bdc732c9b672450d5c0b54f69d61757",
+      "bytes": 9861
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/CURRENT-14-STATUS.json",
+      "sha256": "5508c443d9381bf2cdea1f49f59cc161450d633425171fbd186dce2d8593b2b7",
+      "bytes": 52339
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/RESULT.md",
+      "sha256": "bc9f303881623f44b7bd9e6bbaf097f56bc525cb93ac8c1116776841d116343e",
+      "bytes": 1670
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/STATUS.json",
+      "sha256": "72327d19a1ca487ca96a898eae0596b2333eb312ec693f08dadd1af2f89772f4",
+      "bytes": 483
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "95b42282823d442456df578d6234afeb4b21cbf419f58f8ba913c7e845bf3dd1",
+      "bytes": 156709
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "413464394b96d24027be3fc378979de39bf14f8838313f6d98fa3807cfa990ca",
+      "bytes": 11076
+    }
+  ],
+  "rationale": [
+    "All exact checkpoint and origin pins passed independent public-file rehash/copy comparison. All1510 original frozen public inputs are accounted for by1507 unchanged current files and3 exact preserved mutable inputs.",
+    "The current ledger independently sums to32 actual calls and8 accepted/6 pending; latestAttempt binds this failed outer result. Current and historical attempt facts are now separated, with all pre-correction metadata preserved.",
+    "The fixed8 public artifact copies and two exact PNG dimensions establish artifact preservation only. The original finite.publicArtifacts array remains empty and no whole PASS is inferred.",
+    "All whole, complete restoration, cleanup, reuse and old-UNKNOWN-clearing acceptance remains false. The source/native/auth/1MiB/business restoration standards are retained.",
+    "This review permits one local failed-stage checkpoint commit/bundle/bare-tree preservation check only. It supplies no actual retry, cleanup, reuse, credential, database, browser, approval or READY authorization."
+  ],
+  "reviewActivity": {
+    "publicFileReadsAndHashingOnly": true,
+    "tests": 0,
+    "nativeCommands": 0,
+    "databaseOperations": 0,
+    "browserActions": 0,
+    "privateContentsRead": 0,
+    "gitCommandsOrMutations": 0,
+    "sourceChanges": 0,
+    "onlyNewOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/CHECKPOINT-REVIEW.json"
+  }
+}
