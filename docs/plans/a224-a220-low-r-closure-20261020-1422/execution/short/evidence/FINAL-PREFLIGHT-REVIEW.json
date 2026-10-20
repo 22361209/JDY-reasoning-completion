@@ -1,0 +1,174 @@
+{
+  "schema": "A220_LOW_R_SHORT_FINAL_INDEPENDENT_PREFLIGHT_REVIEW_V1",
+  "task": "A220",
+  "ordinal": 172,
+  "mode": "short",
+  "runId": "8ce2544ee8d219a5429f9d92bef389ba",
+  "reviewedAt": "2026-10-20T06:43:45.572232+00:00",
+  "status": "ACCEPTED_SINGLE_SHORT_ADMISSION",
+  "accepted": true,
+  "sourceAccepted": true,
+  "independentReview": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/EXECUTION-SPEC.json",
+    "sha256": "d76fc5ec306979aebb137ffc93866779f540a0e6adc5e0d77b0d48884734e807",
+    "bytes": 1721
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/SOURCE-FREEZE.json",
+    "sha256": "e5aa7af8085a7fc2afb4d9abc226ea0c671fa404a70bbf4cec5360faffbc106b",
+    "bytes": 1397514
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence/codex-ui-low-r-20261020-1422-short/A220-PROPOSAL.json",
+    "sha256": "5a18d154cb9c85f9d63042e7ec357364f87707de6ccef1e7ef808f326cf3fdd5",
+    "bytes": 2021795
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-APPROVAL.json",
+    "sha256": "dc661bd9fb6028a00069fbac6e3cf6bd357d823c47f5ea14f6c9f576f21ddfac",
+    "bytes": 1711
+  },
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/simple-entry.mjs",
+    "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+    "bytes": 6755
+  },
+  "ownerForecastPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "eb12a3b4efa38ee84fca375ac74e46a2d6ae7d51decc1b938f50230e7c74f993",
+    "bytes": 2309800
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/NATIVE-BASELINE.json",
+    "sha256": "74bd0fb58c74822a5e6b164e72ea91245f224b2a5c5a9afa5db0ace6eb8bf4df",
+    "bytes": 12993
+  },
+  "preparationBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/evidence/PREPARATION-BASELINE.json",
+    "sha256": "1f8a4c05601b389a34408845f48e8518acf6199d3062708c06fe39a422e66fba",
+    "bytes": 13030
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "2355e32c19941187d6309ff27ae7eee5b1d71bc75113235ce0f07045826ebd8a",
+    "bytes": 18471
+  },
+  "rootExecutionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "9b8a8fa783238588474428ab4c2f646c6dbfb9598ad68f5747013a9efc2f273f",
+    "bytes": 6583
+  },
+  "formalSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/SOURCE-REVIEW.json",
+    "sha256": "2355e32c19941187d6309ff27ae7eee5b1d71bc75113235ce0f07045826ebd8a",
+    "bytes": 18471
+  },
+  "formalRootExecutionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "9b8a8fa783238588474428ab4c2f646c6dbfb9598ad68f5747013a9efc2f273f",
+    "bytes": 6583
+  },
+  "finitePureExecutionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/FINITE-PURE-EXECUTION.json",
+    "sha256": "406f6f43de50b752c853bd1c84710cfe72a359feddc865107686a1c7703eef78",
+    "bytes": 976
+  },
+  "nativePhasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/NATIVE-PHASE-PLAN.json",
+    "sha256": "f6eedf67c87453f05c15cd8f3993047e9580f3d0375f6f19a7c8db665f5e5fab",
+    "bytes": 3124
+  },
+  "nativeTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/TASK.json",
+    "sha256": "12b2be2db2ab14dc52d7fd9d10613f2cee494713e640032867df11b863b9ca99",
+    "bytes": 5342
+  },
+  "nativeAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "742c28d1657875d461f35b582b40e6375a54b5878a7aaf6ff3a65aadaccc7218",
+    "bytes": 1703
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-low-r.json",
+    "sha256": "9f02ba698628e0f02dae2c2509c9e6456398ee4eb2ec8093dacbc6c331c46d6b",
+    "bytes": 3949
+  },
+  "proposalCompactSha256": "8609c1ff4eadb170621c9d7de1d2d980491e63704d7125d767a0f0e209ee3c6f",
+  "verified": {
+    "all3484FrozenPublicFilesActualHashByteCountAndRealpathExact": true,
+    "all3458ProposalInputsBindCurrentFreeze": true,
+    "proposalApprovalModeRunBudgetClaimAndNodeJsonCompactDigestExact": true,
+    "explicitNativeNormalUiAuthorityDoesNotReuseSourceOnlyAuthority": true,
+    "formalAndExecutionSourceRootReviewsCopiedByteExact": true,
+    "newJavaSourceAndClassFromCandidateControlAndInitializerSourcePinBound": true,
+    "singleFinitePureExit0All19Vectors7PinnedSourcesAllMemoryAndNoStderr": true,
+    "prepared3709Rows3696Unique13Duplicates233Copies23FieldsAll8ActorsComplete": true,
+    "original3458RowsPrefixAndPreparedPublishedArrayDigestsExactOrderDuplicatesPreserved": true,
+    "allEightForecastBoundsWithinUnchangedOriginal1048576DualLimit": true,
+    "nativeBaselineExactlyMatchesPreparationAndPriorAcceptedA105Post52C49V25N": true,
+    "original6343HeadAndStatusPreserved": true,
+    "fixed55120_64120_19320_16320PortsClosedAndCft0": true,
+    "ownedOutputAndEvidence0700AndAllAttemptStreamsResultsClaimRunPathsFresh": true,
+    "onlyShortAuthorizedNoFullPreapproval": true,
+    "oldA220UnknownAndAllOtherRetainedScenesPreserved": true
+  },
+  "scope": {
+    "actualAttempts": 1,
+    "automaticRetries": 0,
+    "createdActors": 3,
+    "normalUiLogins": 3,
+    "customRoles": 1,
+    "normalUiVoidSubmissions": 0,
+    "allEightPlannedActorHashSlots": 8,
+    "lowRProofRequired": [
+      "registered",
+      "sessionVerified",
+      "readMatrixComplete",
+      "normalLogoutComplete"
+    ],
+    "originalAdminShortBusinessPreserved": true,
+    "requiredClosure": "normal logout, original full business restore/raw CAS, owned identity/role/schema closure, exact native and four private input cleanup",
+    "newProductBuilds": 0,
+    "projectFullRuns": 0,
+    "original28ActualApproved": false,
+    "oldRecoveryOrReuseApproved": false
+  },
+  "ownerForecast": {
+    "proposalInputs": 3458,
+    "completePreparedPins": 3709,
+    "uniquePaths": 3696,
+    "duplicateModuleRows": 13,
+    "targetCopies": 233,
+    "metadataFields": 23,
+    "actorsForecast": 8,
+    "utf8UpperBound": 776308,
+    "javaUtf16UpperBound": 762460,
+    "originalLimit": 1048576,
+    "unknownPrivateDigestsAre64AsciiLengthPlaceholdersNotCredentials": true,
+    "actualOwnerOrActiveSessionClaimed": false
+  },
+  "actualAcceptanceNotYetObserved": true,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "acceptedItemsBeforeThisAttempt": 11,
+  "conditions": [
+    "Root alone must produce fresh direct-user CODEX_READY after rechecking the accepted baseline, source bindings, serial browser/native exclusivity and once paths; original120second age rule applies. READY was not required to exist for this review.",
+    "After natural closure independently review low-R four checkpoints, complete restoration/identity and exact cleanup before considering a separately admitted original28 run. A short success is only driver usability.",
+    "Finite Java observations must remain fixed enums/counts/bools/null and preserve primary versus restoration/cleanup errors. Any missing or unknown closure is retained, never converted to PASS.",
+    "Old failed owners, consumed claims, incomplete recovery evidence and UNKNOWN outcomes stay unchanged. No retained-scene mutation or reuse is authorized."
+  ],
+  "reviewerOperations": {
+    "publicSourceEvidenceReadHashAndFuturePathAbsenceMetadataOnly": true,
+    "candidateImportsExecutionsTestsOrForecasts": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsReadOrStat": 0,
+    "sourceOrOldEvidenceModified": false
+  },
+  "stopWriting": true
+}

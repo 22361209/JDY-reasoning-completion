@@ -1,0 +1,114 @@
+{
+  "task": "A220",
+  "runId": "78047989044528c844abe7cb1580d566",
+  "mode": "full",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "driverUsable": false,
+  "publicationOpenProven": false,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "firstFailure": {
+    "stage": "FENCE_OPEN",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "firstFailurePersisted": true,
+  "fenceFailure": {
+    "kind": "DOCUMENT_FENCE_FAILURE",
+    "phase": "COMMAND",
+    "action": "OPEN",
+    "actorLabel": "a220_roles_r",
+    "closed": true,
+    "timedOut": false,
+    "code": 1,
+    "signal": null,
+    "stdoutUtf8Bytes": 135,
+    "stderrUtf8Bytes": 27,
+    "stderrControlFailureToken": true,
+    "statusParsed": false,
+    "status": null,
+    "bodyFinished": null,
+    "controlFailure": {
+      "kind": "A220_FENCE_CONTROL_FAILURE",
+      "phase": "OWNER_READ",
+      "httpStatus": 403,
+      "bodyBytes": null,
+      "bodyFinished": false,
+      "refusal": "OWNER_IO"
+    }
+  },
+  "fenceFailurePersisted": true,
+  "fenceFailurePersistFailed": false,
+  "lowRFence": null,
+  "restorationErrors": [
+    {
+      "stage": "cleanup/release-locks",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/drain",
+      "code": "A220_SIMPLE_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/logout",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/identities",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "ERR_ASSERTION"
+    }
+  ],
+  "retainData": true,
+  "counts": {
+    "createdActors": 3,
+    "actorsRemaining": 3,
+    "normalUiLogins": 2,
+    "normalUiVoidSubmissions": 0,
+    "matrix": 0,
+    "assertionRecords": 2,
+    "screenshots": 1
+  },
+  "restoration": {
+    "clientsClosed": false,
+    "unknownWrite": true,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": false,
+    "sourcePinsUnchanged": null,
+    "fixtureCleanupCount": 1,
+    "fixtureCleanupOk": false
+  },
+  "cleanup": {
+    "nativeClosed": null,
+    "privateInputsRemoved": false,
+    "nativeContainers": null,
+    "nativeVolumes": null,
+    "nativeNetworkRemoved": false
+  },
+  "formalWrites": 0
+}

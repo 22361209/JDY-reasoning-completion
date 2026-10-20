@@ -1,0 +1,18 @@
+{
+  "task": "A220",
+  "mode": "short",
+  "runId": "8ce2544ee8d219a5429f9d92bef389ba",
+  "status": "CODEX_READY",
+  "operator": "codex",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "userProvided": false,
+  "authorizationReference": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "742c28d1657875d461f35b582b40e6375a54b5878a7aaf6ff3a65aadaccc7218",
+    "bytes": 1703
+  },
+  "observedAt": "2026-10-20T06:44:35.063317+00:00",
+  "humanReadinessClaim": false,
+  "normalUiOnly": true,
+  "baselineReverified": true
+}

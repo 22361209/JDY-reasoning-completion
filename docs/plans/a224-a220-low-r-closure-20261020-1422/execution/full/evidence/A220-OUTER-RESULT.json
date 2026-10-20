@@ -1,0 +1,194 @@
+{
+  "task": "A220",
+  "runId": "78047989044528c844abe7cb1580d566",
+  "mode": "full",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "driverUsable": false,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792479404919049000,
+    "endedNs": 1792479571275408000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-RESULT.json",
+    "sha256": "a0ce2e9771d752aba0b5da22ecb5319516f7dbd6eacaa45f966c72e395e8f14f",
+    "bytes": 2518
+  },
+  "finiteResult": {
+    "task": "A220",
+    "runId": "78047989044528c844abe7cb1580d566",
+    "mode": "full",
+    "status": "FAILED_RETAIN",
+    "ok": false,
+    "driverUsable": false,
+    "publicationOpenProven": false,
+    "original28Accepted": false,
+    "wholeOrdinalAccepted": false,
+    "firstFailure": {
+      "stage": "FENCE_OPEN",
+      "code": "DOCUMENT_FENCE_UNKNOWN"
+    },
+    "firstFailurePersisted": true,
+    "fenceFailure": {
+      "kind": "DOCUMENT_FENCE_FAILURE",
+      "phase": "COMMAND",
+      "action": "OPEN",
+      "actorLabel": "a220_roles_r",
+      "closed": true,
+      "timedOut": false,
+      "code": 1,
+      "signal": null,
+      "stdoutUtf8Bytes": 135,
+      "stderrUtf8Bytes": 27,
+      "stderrControlFailureToken": true,
+      "statusParsed": false,
+      "status": null,
+      "bodyFinished": null,
+      "controlFailure": {
+        "kind": "A220_FENCE_CONTROL_FAILURE",
+        "phase": "OWNER_READ",
+        "httpStatus": 403,
+        "bodyBytes": null,
+        "bodyFinished": false,
+        "refusal": "OWNER_IO"
+      }
+    },
+    "fenceFailurePersisted": true,
+    "fenceFailurePersistFailed": false,
+    "lowRFence": null,
+    "restorationErrors": [
+      {
+        "stage": "cleanup/release-locks",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup/drain",
+        "code": "A220_SIMPLE_UNKNOWN"
+      }
+    ],
+    "cleanupErrors": [
+      {
+        "stage": "cleanup",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup",
+        "code": "A220_SIMPLE_UNKNOWN"
+      },
+      {
+        "stage": "cleanup",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup/logout",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup/identities",
+        "code": "A220_SIMPLE_UNKNOWN"
+      },
+      {
+        "stage": "cleanup",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup",
+        "code": "A220_SIMPLE_UNKNOWN"
+      },
+      {
+        "stage": "NATIVE_CLEANUP",
+        "code": "ERR_ASSERTION"
+      }
+    ],
+    "retainData": true,
+    "counts": {
+      "createdActors": 3,
+      "actorsRemaining": 3,
+      "normalUiLogins": 2,
+      "normalUiVoidSubmissions": 0,
+      "matrix": 0,
+      "assertionRecords": 2,
+      "screenshots": 1
+    },
+    "restoration": {
+      "clientsClosed": false,
+      "unknownWrite": true,
+      "recoveryFailed": false,
+      "ownedRolesRemoved": false,
+      "sourcePinsUnchanged": null,
+      "fixtureCleanupCount": 1,
+      "fixtureCleanupOk": false
+    },
+    "cleanup": {
+      "nativeClosed": null,
+      "privateInputsRemoved": false,
+      "nativeContainers": null,
+      "nativeVolumes": null,
+      "nativeNetworkRemoved": false
+    },
+    "formalWrites": 0
+  },
+  "firstFailure": {
+    "stage": "FENCE_OPEN",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "restorationErrors": [
+    {
+      "stage": "cleanup/release-locks",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/drain",
+      "code": "A220_SIMPLE_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/logout",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/identities",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "ERR_ASSERTION"
+    }
+  ],
+  "collectionErrors": [],
+  "projectFullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

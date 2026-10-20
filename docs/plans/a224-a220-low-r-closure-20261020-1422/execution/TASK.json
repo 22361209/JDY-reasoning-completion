@@ -1,0 +1,134 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "ordinal": 172,
+  "startedAt": "2026-10-20T06:22:05.328011+00:00",
+  "phaseOneReviewAt": "2026-10-20T07:22:05.328011+00:00",
+  "timeStrategy": "About60minutes evaluate finite diagnostics and shortest genuine low-R closure. No progress after two attempts becomes independent diagnosis. Running tests finish safely. No automatic large refactor.",
+  "baseCommit": "9f706bb8c8f36c9dfa189ab6e089975a667cf3f8",
+  "priorDeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/DELIVERY-RECEIPT.json",
+    "sha256": "6cbdc54a3bf027a600aab67ca0d67d60faa707ca488731bfef9e366edc033dcc",
+    "bytes": 2890
+  },
+  "priorLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CURRENT-14-STATUS.json",
+    "sha256": "4008a4259791f77e7b47258fd87524aa6645b410a99de6233807f82e0f7703bb",
+    "bytes": 120517
+  },
+  "goalTokenBudget": "unbounded",
+  "goalTokenAuthorization": "user_authorized_20261003_unbounded_tokens_agents",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "goal": "Keep original A220 4domain7role28 checks. Fix only finite first-failure observation in reused Java control/JS boundary; validate shortest original low-R business + normal logout + complete restore + identity + precise cleanup, then original28 once only if independently accepted short.",
+  "currentPhase": "PROPOSED_NATIVE_AFTER_SOURCE_PURE_AND_SEPARATE_ADMISSION",
+  "budgets": {
+    "candidateJavaToolCompiles": 1,
+    "productBuilds": 0,
+    "finiteAffectedPureGate": 1,
+    "nativeOrDatabaseOrBrowserUntilSeparateAdmission": 0,
+    "privateContentReads": 0,
+    "projectFull": 0
+  },
+  "nativeLaterProposal": {
+    "short": {
+      "actors": 3,
+      "normalUiLogins": 3,
+      "customRoles": 1,
+      "voids": 0
+    },
+    "original": {
+      "actors": 8,
+      "normalUiLogins": 26,
+      "customRoles": 6,
+      "voids": 3,
+      "checks": 28
+    },
+    "all8FrozenActorHashSlotsRetained": true,
+    "fullCompleteOwnerAnd1MiBDualLimitUnchanged": true,
+    "distinctFreePortsRequired": true,
+    "oldConsumedClaimsNeverReset": true
+  },
+  "assertionsPreserved": [
+    "Original role/tenant/read/write/stock/financial/numbering invariants and28 businesschecks",
+    "Normal UI auth/password/logout and exact session-role-tenant-permissions",
+    "35secondHTTP5secondconnect40secondcommand/65536body/1MiBowner limits unchanged",
+    "Java success output/code0 unchanged; failure original fixed token/nonzeroexit unchanged; finite phase,status,count only added",
+    "Original original-business full recovery/raw CAS/complete ownership/native/private cleanup",
+    "First failure locked before cleanup; restore/cleanup errors separate; unknown cannot pass"
+  ],
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "workingRepository": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "allowedSourceDirectory": "tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "ownership": {
+    "root": "task, public scope, root execution helpers, actual serial native operations, docs/ledger/archive",
+    "a119_startup_review": "isolated r3 runtime and Java diagnostic source only",
+    "a136_a142_readiness": "one isolated source-bound finite pure test file only; no runtime sources",
+    "a126_a220_readiness": "independent source/pure/admission/result review only"
+  },
+  "baseline": {
+    "accepted": 11,
+    "pending": 3,
+    "originalBusinessInvocations": 42,
+    "pilotShortBusinessInvocations": 6,
+    "allBusinessInvocations": 48,
+    "nativeCounts": {
+      "containers": 52,
+      "volumes": 49,
+      "networks": 25
+    }
+  },
+  "oldA220Unknown": {
+    "runId": "a7cf94df8abea91577dc371aba0186e7",
+    "firstPhase": "domain-sales low-R OPEN",
+    "oldRootCauseNotProven": true,
+    "retained": true,
+    "recoveryOrReuseApproved": false
+  },
+  "explicitlyNotDoing": [
+    "new generic framework",
+    "product fixes",
+    "old driver/evidence overwrite",
+    "authentication bypass",
+    "session export",
+    "delete assertions",
+    "loosen limits",
+    "erase old unknown",
+    "unverified other item replacement",
+    "project full",
+    "push",
+    "merge",
+    "deploy",
+    "A153 formal before prerequisites",
+    "A225"
+  ],
+  "inheritedDocumentaryFailures": 2236,
+  "sourceTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/TASK.json",
+    "sha256": "746ec138e96f94b9206cb2c1378eb6cb7a94598b6f91fefe2cd5145aa7dfadf4",
+    "bytes": 4401
+  },
+  "nativeBudget": {
+    "short": {
+      "actors": 3,
+      "normalUiLogins": 3,
+      "customRoles": 1,
+      "voids": 0
+    },
+    "original": {
+      "actors": 8,
+      "normalUiLogins": 26,
+      "customRoles": 6,
+      "voids": 3,
+      "checks": 28
+    },
+    "all8FrozenActorHashSlotsRetained": true,
+    "fullCompleteOwnerAnd1MiBDualLimitUnchanged": true,
+    "distinctFreePortsRequired": true,
+    "oldConsumedClaimsNeverReset": true
+  },
+  "newProductBuilds": 0,
+  "actualRunApproved": false,
+  "predecessorRequirement": "short first; original28 only after bound independent short review all recovery/identity/cleanup true. No repeat old publication-only diagnostic."
+}

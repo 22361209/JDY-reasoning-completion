@@ -1,0 +1,46 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "authority": "EXISTING_DIRECT_USER_CONTINUATION_AND_NORMAL_UI_PASSWORD_OPERATION",
+  "sourceTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/TASK.json",
+    "sha256": "746ec138e96f94b9206cb2c1378eb6cb7a94598b6f91fefe2cd5145aa7dfadf4",
+    "bytes": 4401
+  },
+  "userDirectives": [
+    "登陆或者输入密码由你来操作",
+    "我准备睡了，你继续跑",
+    "保留原业务、权限、数据一致性、恢复和清理要求",
+    "先跑一条最短的真实业务→注销→恢复→身份核对→精确清理流程",
+    "短流程通过只说明驱动可用，随后跑原有的全部验收检查",
+    "试点结束后自行判断值得推广，接下来A224未完成任务按这个方式做"
+  ],
+  "authorizedScope": {
+    "isolatedProvisioningAndPrivateCredentialInitialization": true,
+    "normalUiPasswordOperator": "codex",
+    "short": {
+      "actualAttempts": 1,
+      "actorsCreated": 3,
+      "normalUiLogins": 3,
+      "customRoles": 1,
+      "voidConfirmations": 0
+    },
+    "original": {
+      "actualAttempts": 1,
+      "onlyAfterIndependentShortAcceptance": true,
+      "actorsCreated": 8,
+      "normalUiLogins": 26,
+      "customRoles": 6,
+      "voidConfirmations": 3,
+      "checks": 28
+    },
+    "allEightActorCredentialSlotsPreserved": true,
+    "fullRestorationIdentityAndExactNativePrivateCleanupRequired": true,
+    "originalWorkingTreeReadOnly": true
+  },
+  "noApiPasswordLogin": true,
+  "noTokenExportOrAuthBypass": true,
+  "humanReadinessClaim": false,
+  "noHistoricalRecoveryOrReuseApproval": true,
+  "projectFullRuns": 0,
+  "pushMergeDeploy": 0
+}

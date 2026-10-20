@@ -1,0 +1,96 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-low-r.json",
+    "sha256": "9f02ba698628e0f02dae2c2509c9e6456398ee4eb2ec8093dacbc6c331c46d6b",
+    "bytes": 3949
+  },
+  "helpers": [
+    {
+      "name": "baseline",
+      "basePin": {
+        "path": "/private/tmp/a224-a220-simple-baseline.py",
+        "sha256": "1499747355b0665b46f11e992a9a72994e7ef8a77e6a52db4f2aee0393b193a4",
+        "bytes": 2083
+      },
+      "candidatePin": {
+        "path": "/private/tmp/a224-a220-low-r-baseline.py",
+        "sha256": "88d740529cce21ce1aca77a908430ba17aa84a1880532d5bc36e080a7b734309",
+        "bytes": 2082
+      },
+      "processSupervisionAndPassFailurePartitionsChanged": false
+    },
+    {
+      "name": "prepare",
+      "basePin": {
+        "path": "/private/tmp/a224-a220-simple-prepare.py",
+        "sha256": "64d035294bc7483140eb81c1b91c34925b78247c5cffb9876db8d06ccbdaf618",
+        "bytes": 4592
+      },
+      "candidatePin": {
+        "path": "/private/tmp/a224-a220-low-r-prepare.py",
+        "sha256": "e25d234d3be8304ad1ed8218b57e2ff6b538442045967f9a399666d4ce19d772",
+        "bytes": 4543
+      },
+      "processSupervisionAndPassFailurePartitionsChanged": false
+    },
+    {
+      "name": "protection",
+      "basePin": {
+        "path": "/private/tmp/a224-a220-simple-protection.py",
+        "sha256": "b1baee69998ccdf9f1824b3141a935324ff29a4e1e838b204c319a8e9411df38",
+        "bytes": 5718
+      },
+      "candidatePin": {
+        "path": "/private/tmp/a224-a220-low-r-protection.py",
+        "sha256": "7f0d426fef02821f997e593bb1157ee0c8adb452da4bd6c4158768f6e4151dfe",
+        "bytes": 5688
+      },
+      "processSupervisionAndPassFailurePartitionsChanged": false
+    },
+    {
+      "name": "launch",
+      "basePin": {
+        "path": "/private/tmp/a224-a220-simple-launch.py",
+        "sha256": "fe2f0e2fade9516f99992bc47d7a8660c64f3412606d9cb9c7da7305831f145c",
+        "bytes": 9157
+      },
+      "candidatePin": {
+        "path": "/private/tmp/a224-a220-low-r-launch.py",
+        "sha256": "d2a419da2263ea0d2282967d7083a44eee0ef9b04e9766ad1c7f73dcc5b570e8",
+        "bytes": 9150
+      },
+      "processSupervisionAndPassFailurePartitionsChanged": false
+    }
+  ],
+  "runtimePackage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "deltasOnly": [
+    "New exact context/package/path bindings",
+    "New exact4porttuple",
+    "Short is first native phase, old publication not rerun; full depends on new short accepted recovery/cleanup",
+    "Only public source files initialized; no helper executed",
+    "READY destination now Path as required by readonly protector writer; no attempted READY failure in this stage"
+  ],
+  "unchanged": [
+    "original6343 protector",
+    "exact inventory baseline proof",
+    "ports/browser/no consumed claim before run",
+    "proposal source freeze/owner originallimit checks",
+    "normal UI direct-user authorization ready proof",
+    "process identity/kill/FD closure",
+    "finite result pin before parsing, failure accepted as record only",
+    "whole PASS original conjunction"
+  ],
+  "sourceAndReadinessOnly": true,
+  "nativeCalls": 0,
+  "privateReads": 0,
+  "actualRuns": 0,
+  "sourcePreReviewCorrection": {
+    "oldDeliveryPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/ROOT-HELPER-DELIVERY-R1.json",
+      "sha256": "1f52619426b46458ca52e48b01b859661dd39dafffc111c213e7579ab4007022",
+      "bytes": 3154
+    },
+    "noHelpersExecutedBeforeCorrection": true
+  }
+}

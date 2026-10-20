@@ -1,0 +1,7 @@
+{
+  "exitCode": 0,
+  "stdout": "{\"status\": \"READONLY_PREPARATION_READY\", \"counts\": {\"containers\": 52, \"volumes\": 49, \"networks\": 25}, \"originalFilesVerified\": 6343, \"allFixedPortsFree\": true, \"actualRuns\": 0}\n",
+  "stderr": "",
+  "nativeMutations": 0,
+  "privateReads": 0
+}

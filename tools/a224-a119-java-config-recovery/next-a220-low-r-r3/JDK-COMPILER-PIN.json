@@ -1,0 +1,10 @@
+{
+  "compilerPin": {
+    "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f",
+    "bytes": 69504
+  },
+  "discovery": "sibling of publicly accepted JDK21/bin/java; resolved canonical path",
+  "compilerInvoked": false,
+  "productBuilds": 0
+}

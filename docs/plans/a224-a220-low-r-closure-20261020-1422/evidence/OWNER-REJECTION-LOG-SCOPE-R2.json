@@ -1,0 +1,39 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "status": "PROPOSED_CORRECTED_SINGLE_LOG_READ_WITH_UNCHANGED_LIMIT",
+  "at": "2026-10-20T07:14:07.917158+00:00",
+  "readerPin": {
+    "path": "/private/tmp/a224-a220-owner-rejection-reader.py",
+    "sha256": "8d0a430c6b9c66012946b7870b1aba7c04d47d8facada1d10e93505f7a7993dc",
+    "bytes": 4931
+  },
+  "onlyContainer": "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52",
+  "reason": "Reused product guard already logs metadata validation failure; classify only fixed rejection strings for the failed full run time window, to avoid another business rerun or Java compile.",
+  "scopeExtension": "One bounded in-memory operational log window read after prior source-only/private0 and completed single native attempt. Never read raw private files or expose logs.",
+  "bounds": {
+    "attempts": 1,
+    "maxBytesCombined": 1048576,
+    "tailLines": 300,
+    "seconds": 10,
+    "newJavaCompiles": 0,
+    "businessRequests": 0,
+    "nativeMutations": 0,
+    "newEnvironments": 0,
+    "fullRetries": 0
+  },
+  "authority": "Existing user request to diagnose actual prerequisites/failures autonomously; read-only own isolated test runtime metadata, no messages/auth/session bypass or production access.",
+  "independentPrivacyReviewRequiredBeforeReaderExecution": true,
+  "oldFailedEvidenceImmutable": true,
+  "priorScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/OWNER-REJECTION-LOG-SCOPE.json",
+    "sha256": "6e59ba668e64af893adaea5441e0ef60ab642b3672cb93e91e7c322bd3af2396",
+    "bytes": 1353
+  },
+  "preexecRefusalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/OWNER-REJECTION-PREEXEC-REFUSAL.json",
+    "sha256": "c1dab3e56f9df592ab99ecf2b6adce71fd322d7d3f46caa3a3f053ea6dbbde50",
+    "bytes": 996
+  },
+  "durableSingleAttemptPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/OWNER-REJECTION-LOG-ATTEMPT.json",
+  "preReadRemainingCapEnforced": true
+}

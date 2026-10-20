@@ -1,0 +1,227 @@
+--- a/candidate/scripts/a220-document-role-regression.mjs
++++ b/candidate/scripts/a220-document-role-regression.mjs
+@@ -381,4 +381,4 @@
+ }
+-async function createRoles(fixture) {
+-  for (const key of Object.keys(roles)) {
++async function createRoles(fixture, keys = Object.keys(roles)) {
++  for (const key of keys) {
+     const role = { key, code: `A220_${token.toUpperCase()}_${key}`, name: `A220 ${token} ${key}`, confirmed: false, removed: false }; ownedRoles.push(role);
+@@ -919,2 +919,16 @@
+    await capture(fixture,'short-sales-admin',actor,actions);await positiveUI(fixture,config,actor,'ADMIN',doc);
++   result.lowRFence={registered:false,sessionVerified:false,readMatrixComplete:false,normalLogoutComplete:false};
++   await createRoles(fixture,['R']);
++   const role=ownedRoles.find(item=>item.key==='R'),permissionCodes=['read'].map(action=>`${config.group}.${action}`);
++   await setRole(fixture,role,permissionCodes);await closeContext(fixture,fixture.admin);
++   const lowActor=createIsolatedRoleSessionFixture(apiBase,{label:'a220_roles_r',roleCode:role.code,expectedRole:role.name,
++     accountSetCodes:[fixture.account.code],defaultAccountSetCode:fixture.account.code,autoManageRequestFence:true,allowForcedRedisRelease:true});
++   fixture.roleActors||={};fixture.roleActors.R=lowActor;actors.push(lowActor);fixture.actors.push(lowActor.userId);
++   await fixture.controller.registerActor(lowActor);result.lowRFence.registered=true;
++   await openActorSession(lowActor);const session=await api(lowActor,'/api/system/session');
++   assert.deepEqual([...session.data.user.permissionCodes].sort(),[...permissionCodes].sort());
++   assert.equal(session.data.tenant.id,fixture.account.id);assert.equal(session.data.user.roleCode,role.code);result.lowRFence.sessionVerified=true;
++   await browserSetup(lowActor);await readMatrix(fixture,config,lowActor,['read'],doc);result.lowRFence.readMatrixComplete=true;
++   await closeContext(fixture,lowActor);result.lowRFence.normalLogoutComplete=true;
++   assert(Object.values(result.lowRFence).every(value=>value===true));
+    await assertProtected('short-business-complete');result.shortBusinessComplete=true;
+--- a/forecast/complete-owner.mjs
++++ b/forecast/complete-owner.mjs
+@@ -17,6 +17,6 @@
+ const sourcePins={
+- 'document-proposal.mjs':'f05e15d4fd3daf8008483d3eb6b36e251b5489fe40428dccaeb924a5988e9d85',
++ 'document-proposal.mjs':'881cf66380825f2afee03b98b7d74f2b11a605f19ff0471e8e509c1ee6441fe3',
+  'initialize-document-run.mjs':'833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1',
+  'prepare-document-inputs.mjs':'1b196f792c0a51a73239fdb55feda9c37b0ee471cc9ad47bab4b7e1242ce0349',
+- 'document-native-driver.mjs':'308118a97b48aaaf0d1806dce04dbf719df267ab204583c1052ad457382642b0',
++ 'document-native-driver.mjs':'c0b51ddaaf39cf8cd7f29bd35925b758fae3cbfa2e931a5ed38e5d180be914c1',
+  'document-owner-publication.mjs':'7d51517b66df8737c8ad1d473df6e5c1949532725cf065c39628f31ae2071f9e'};
+@@ -49,4 +49,4 @@
+  assert.equal(proposal.runDir,'/private/tmp/a220-'+proposal.runId);assert.equal(proposal.sourceRoot,proposal.runDir+'/project');assert.equal(proposal.privateRoot,proposal.runDir+'/private');assert.equal(proposal.claimDirectory,proposal.runDir+'-approval');assert.equal(proposal.formalProject,PRODUCT);
+- assert.deepEqual(proposal.ports,{backend:18920,frontend:15920,pg:54920,redis:63920});
+- assert.equal(proposal.actors.length,8);assert(['publication','short','full'].includes(proposal.executionMode));assert.equal(proposal.budget.normalUiLogins,proposal.executionMode==='full'?26:proposal.executionMode==='short'?2:0);assert.equal(proposal.budget.normalUiVoidConfirmations,proposal.executionMode==='full'?3:0);assert.equal(proposal.budget.adjustmentRequests,0);
++ assert.deepEqual(proposal.ports,{backend:19320,frontend:16320,pg:55120,redis:64120});
++ assert.equal(proposal.actors.length,8);assert(['publication','short','full'].includes(proposal.executionMode));assert.equal(proposal.budget.normalUiLogins,proposal.executionMode==='full'?26:proposal.executionMode==='short'?3:0);assert.equal(proposal.budget.normalUiVoidConfirmations,proposal.executionMode==='full'?3:0);assert.equal(proposal.budget.adjustmentRequests,0);
+  assert(await absent(proposal.runDir)&&await absent(proposal.claimDirectory));assert(!outputFile.startsWith(proposal.runDir+'/')&&!outputFile.startsWith(proposal.claimDirectory+'/'));
+--- a/scripts/build-document-proposals.mjs
++++ b/scripts/build-document-proposals.mjs
+@@ -9,3 +9,3 @@
+ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),workspace=path.resolve(args[1]),formal=path.resolve(args[3]),prior=workspace+'/a224-runtime-bindings-completion-20261014-01/return_roles_archive';
+-assert(path.isAbsolute(args[1])&&path.isAbsolute(args[3])&&root===formal+'/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2','DOCUMENT_ISOLATED_BUILDER_ROOT_REQUIRED');
++assert(path.isAbsolute(args[1])&&path.isAbsolute(args[3])&&root===formal+'/tools/a224-a119-java-config-recovery/next-a220-low-r-r3','DOCUMENT_ISOLATED_BUILDER_ROOT_REQUIRED');
+ // A fresh revision is required: never replace a frozen proposal or receipt.
+@@ -22,3 +22,3 @@
+ async function ownTree(dir){for(const e of await fs.readdir(dir,{withFileTypes:true})){assert(!e.isSymbolicLink());const f=path.join(dir,e.name);if(e.isDirectory())await ownTree(f);else await add(f);}}
+-await add(root+'/simple-entry.mjs');await add(root+'/forecast/complete-owner.mjs');await ownTree(root+'/scripts');await ownTree(root+'/candidate');await ownTree(prior+'/control');await add(prior+'/assemble.py');await add(acceptedPath);await add(basisPath);await add(output+'/BROWSER-PINS.json');await add(variantPath);for(const p of variant.buildInputPins){const now=await pin(p.path);assert.equal(now.sha256,p.sha256,'DOCUMENT_FRONTEND_BUILD_INPUT_DRIFT');sourcePins.set(now.path,now);}
++await add(root+'/simple-entry.mjs');await add(root+'/forecast/complete-owner.mjs');await ownTree(root+'/scripts');await ownTree(root+'/candidate');await ownTree(prior+'/control');await ownTree(root+'/control');await add(prior+'/assemble.py');await add(acceptedPath);await add(basisPath);await add(output+'/BROWSER-PINS.json');await add(variantPath);for(const p of variant.buildInputPins){const now=await pin(p.path);assert.equal(now.sha256,p.sha256,'DOCUMENT_FRONTEND_BUILD_INPUT_DRIFT');sourcePins.set(now.path,now);}
+ for(const p of [...accepted.artifactPins,...browser.files,...productionFiles,...migrationFiles]){const now=await pin(p.path);assert.equal(now.sha256,p.sha256);sourcePins.set(now.path,now);}
+@@ -26,3 +26,3 @@
+ const sourceFiles=new Set(['AGENTS.md','CLAUDE.md','docs/09-交接清单.md','docs/12-当前批次验收清单.md','config/effective-feature-scope.json','config/feature-delivery-status.json','config/regression-manifest.json','scripts/a142-sales-return-regression.mjs','scripts/a220-document-role-regression.mjs']);const a220=await fs.readFile(root+'/candidate/scripts/a220-document-role-regression.mjs','utf8');for(const match of a220.match(/const sourcePaths = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g))if(match[1]!=='scripts/helpers/a220-admin-context-reuse.mjs')sourceFiles.add(match[1]);for(const f of sourceFiles)await add(path.join(formal,f));
+-for(const task of ['A220']){const proposalPath=output+'/'+task+'-PROPOSAL.json',inputs={executionMode:args[9],reportingRoot:args[11],proposalPath,formalProject:formal,acceptedManifest:await pin(acceptedPath),buildApplicability:await pin(basisPath),acceptedJar,jdk21,frontendDist,frontendFiles,frontendVariant:{manifest:await pin(variantPath),fileCount:variant.fileCount,newArtifact:true,resourceClosureReviewRequired:variant.resourceClosureReviewRequired,viteOutputMetaPin:variant.viteOutputMetaPin},productionFiles,migrationFiles,controlSource:await pin(prior+'/control/FenceControl.java'),controlClass:await pin(prior+'/control/FenceControl.class'),browser,images:accepted.images,docker:{socket:'unix:///Users/linzhenyue/.docker/run/docker.sock',daemonId:accepted.daemonObservation},toolPath:'/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin',inputPins:[...sourcePins.values()]};const proposal=defineDocumentProposal(task,inputs);await fs.writeFile(proposalPath,JSON.stringify(proposal,null,2)+'\n');
++for(const task of ['A220']){const proposalPath=output+'/'+task+'-PROPOSAL.json',inputs={executionMode:args[9],reportingRoot:args[11],proposalPath,formalProject:formal,acceptedManifest:await pin(acceptedPath),buildApplicability:await pin(basisPath),acceptedJar,jdk21,frontendDist,frontendFiles,frontendVariant:{manifest:await pin(variantPath),fileCount:variant.fileCount,newArtifact:true,resourceClosureReviewRequired:variant.resourceClosureReviewRequired,viteOutputMetaPin:variant.viteOutputMetaPin},productionFiles,migrationFiles,controlSource:await pin(root+'/control/FenceControl.java'),controlClass:await pin(root+'/control/FenceControl.class'),browser,images:accepted.images,docker:{socket:'unix:///Users/linzhenyue/.docker/run/docker.sock',daemonId:accepted.daemonObservation},toolPath:'/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin',inputPins:[...sourcePins.values()]};const proposal=defineDocumentProposal(task,inputs);await fs.writeFile(proposalPath,JSON.stringify(proposal,null,2)+'\n');
+  const approval={status:'NOT_APPROVED',approved:false,approvalId:null,scope:proposal.approvalScope,proposalSha256:documentSha(proposal),runId:proposal.runId,budget:proposal.budget,claimDirectory:proposal.claimDirectory,oneRun:false,initialProvisioning:false,privateCredentialInitialization:false,stockAdjustmentCapabilityForFence:false,operator:'codex',normalUiPasswordLoginApproved:false,normalUiSensitivePasswordApproved:false,automaticPasswordApiLogin:false,humanReadinessClaim:false,formalWrites:false,fullRuns:false};await fs.writeFile(output+'/'+task+'-APPROVAL-TEMPLATE-NOT-AUTHORIZED.json',JSON.stringify(approval,null,2)+'\n');await fs.writeFile(output+'/'+task+'-READY-TEMPLATE.json',JSON.stringify({status:'NOT_READY',userProvided:false,operator:'codex',source:'DIRECT_USER_AUTHORIZATION',runId:proposal.runId,observedAt:null},null,2)+'\n');}
+--- a/scripts/document-native-driver.mjs
++++ b/scripts/document-native-driver.mjs
+@@ -9,3 +9,3 @@
+ import {createRuntime,concreteNativeIO,createBackendContainerPhases,privateAtomicJournal,verifyInputPins,nativePreflight,validatePlan} from './local-runtime.mjs';
+-import {createDocumentOwnedActors,validateActorPlan} from './document-owned-actors.mjs';
++import {createDocumentOwnedActors,validateActorPlan,ACTOR_LABELS} from './document-owned-actors.mjs';
+ import {createDocumentManualSessions} from './document-manual-sessions.mjs';
+@@ -15,2 +15,27 @@
+ export function safeSimpleFailure(error,stage){const raw=error?.code??error?.message;return {stage:SIMPLE_STAGES.has(stage)?stage:'LEAF',code:SIMPLE_CODES.has(raw)?raw:'A220_SIMPLE_UNKNOWN'};}
++// Fixed observations only. Unknown values remain null or a closed enum; no raw envelope is exported.
++export function projectFenceControlFailure(value){
++ try{
++  if(!value||typeof value!=='object'||Array.isArray(value))return null;
++  const descriptors=Object.getOwnPropertyDescriptors(value),keys=Reflect.ownKeys(descriptors);
++  if(keys.some(k=>typeof k!=='string')||keys.sort().join(',')!=='bodyBytes,bodyFinished,httpStatus,kind,phase,refusal'||keys.some(k=>!('value'in descriptors[k])))return null;
++  const row=Object.fromEntries(keys.map(k=>[k,descriptors[k].value]));
++  if(row.kind!=='A220_FENCE_CONTROL_FAILURE'||!['INPUT','HTTP_SEND','OWNER_READ','HEADER_PERSIST','BODY_READ','BODY_LIMIT'].includes(row.phase)||!['ARGUMENTS','INPUT_SHAPE','INPUT_IO','OWNER_SHAPE','BODY_LIMIT','HTTP_CONNECT_TIMEOUT','HTTP_CONNECT','HTTP_TIMEOUT','HTTP_IO','HEADER_EXISTS','OWNER_IO','HEADER_IO','BODY_IO','UNCLASSIFIED'].includes(row.refusal))return null;
++  if(row.httpStatus!==null&&(!Number.isInteger(row.httpStatus)||row.httpStatus<100||row.httpStatus>599))return null;
++  if(row.bodyBytes!==null&&(!Number.isSafeInteger(row.bodyBytes)||row.bodyBytes<0||row.bodyBytes>65537))return null;
++  if(row.bodyFinished!==null&&typeof row.bodyFinished!=='boolean')return null;
++  if(row.httpStatus===null&&(row.bodyBytes!==null||row.bodyFinished!==null))return null;
++  if(row.bodyFinished===true&&(row.bodyBytes===null||row.bodyBytes>65536))return null;
++  return {kind:row.kind,phase:row.phase,httpStatus:row.httpStatus,bodyBytes:row.bodyBytes,bodyFinished:row.bodyFinished,refusal:row.refusal};
++ }catch{return null;}
++}
++export function projectDocumentFenceFailure(row){
++ if(!row||typeof row!=='object'||Array.isArray(row))return null;
++ const boolean=x=>typeof x==='boolean'?x:null,integer=x=>Number.isSafeInteger(x)?x:null,count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
++ const statusParsed=row.statusParsed===true&&Number.isInteger(row.status)&&row.status>=100&&row.status<=599;
++ return {kind:'DOCUMENT_FENCE_FAILURE',phase:['COMMAND','ENVELOPE','BODY','STATE','JOURNAL'].includes(row.phase)?row.phase:'UNCLASSIFIED',action:['OPEN','CLOSE_AND_DRAIN'].includes(row.action)?row.action:'UNCLASSIFIED',actorLabel:ACTOR_LABELS.A220.includes(row.actorLabel)?row.actorLabel:'UNCLASSIFIED',
++  closed:boolean(row.closed),timedOut:boolean(row.timedOut),code:integer(row.code),signal:row.signal===null?null:['SIGTERM','SIGKILL','SIGINT','SIGHUP'].includes(row.signal)?row.signal:typeof row.signal==='string'?'OTHER':null,
++  stdoutUtf8Bytes:count(row.stdoutUtf8Bytes),stderrUtf8Bytes:count(row.stderrUtf8Bytes),stderrControlFailureToken:boolean(row.stderrControlFailureToken),statusParsed,status:statusParsed?row.status:null,bodyFinished:statusParsed?boolean(row.bodyFinished):null,controlFailure:projectFenceControlFailure(row.controlFailure)};
++}
++
+ const hash=x=>createHash('sha256').update(x).digest('hex');
+@@ -28,6 +53,6 @@
+ export function documentPlanDigest(plan){const excluded=new Set(['approvalFile','approvalSha256','scopeDigest','privateInitialEnv','privateFenceCapability','privateOwnerCapability','initializationReceipt']);return hash(JSON.stringify(canonical(Object.fromEntries(Object.entries(plan).filter(([k])=>!excluded.has(k))))));}
+-export function validateDocumentPlan(p){validatePlan(p);assert(['A142','A220'].includes(p.task));assert.equal(p.admission.source,p.task);assert.equal(p.admission.userCount,p.task==='A142'?5:8);assert.equal(p.admission.approvedUserLimit,p.admission.userCount);assert.equal(p.admission.backendCount,1);assert.equal(p.admission.tenantCount,p.executionMode==='publication'?0:1);assert.equal(p.admission.customRoleCount,p.task==='A142'?1:p.executionMode==='full'?6:0);assert.equal(p.admission.peakBrowserContexts,p.task==='A142'?6:4);assert.equal(p.admission.stockAdjustmentApi,true);assert.equal(p.admission.adjustmentRequests,p.task==='A220'?0:'original-A142-only');assert.equal(p.sourceRoot,p.runDir+'/project');assert.notEqual(p.sourceRoot,p.formalProject);assert.match(p.runId,/^[a-f0-9]{32}$/);validateActorPlan(p.task,p.actors);assert(p.leafPath.startsWith(p.sourceRoot+'/scripts/'));assert(p.frontend.distDirectory.startsWith(p.sourceRoot+'/'));assert(p.leafPins.some(x=>x.path===p.leafPath));assert(p.journalDirectory.startsWith(p.runDir+'/'));assert(p.privateHashFile&&p.privateHashSha256);for(const file of ['document-native-driver.mjs','document-owned-actors.mjs','document-manual-sessions.mjs','document-normal-ui-operator.mjs','document-owner-publication.mjs','local-runtime.mjs'])assert(p.inputPins.some(pin=>pin.path===fileURLToPath(new URL(file,import.meta.url))),'DOCUMENT_EXECUTING_MODULE_PIN_REQUIRED');return true;}
++export function validateDocumentPlan(p){validatePlan(p);assert(['A142','A220'].includes(p.task));assert.equal(p.admission.source,p.task);assert.equal(p.admission.userCount,p.task==='A142'?5:8);assert.equal(p.admission.approvedUserLimit,p.admission.userCount);assert.equal(p.admission.backendCount,1);assert.equal(p.admission.tenantCount,p.executionMode==='publication'?0:1);assert.equal(p.admission.customRoleCount,p.task==='A142'?1:p.executionMode==='full'?6:p.executionMode==='short'?1:0);assert.equal(p.admission.peakBrowserContexts,p.task==='A142'?6:4);assert.equal(p.admission.stockAdjustmentApi,true);assert.equal(p.admission.adjustmentRequests,p.task==='A220'?0:'original-A142-only');assert.equal(p.sourceRoot,p.runDir+'/project');assert.notEqual(p.sourceRoot,p.formalProject);assert.match(p.runId,/^[a-f0-9]{32}$/);validateActorPlan(p.task,p.actors);assert(p.leafPath.startsWith(p.sourceRoot+'/scripts/'));assert(p.frontend.distDirectory.startsWith(p.sourceRoot+'/'));assert(p.leafPins.some(x=>x.path===p.leafPath));assert(p.journalDirectory.startsWith(p.runDir+'/'));assert(p.privateHashFile&&p.privateHashSha256);for(const file of ['document-native-driver.mjs','document-owned-actors.mjs','document-manual-sessions.mjs','document-normal-ui-operator.mjs','document-owner-publication.mjs','local-runtime.mjs'])assert(p.inputPins.some(pin=>pin.path===fileURLToPath(new URL(file,import.meta.url))),'DOCUMENT_EXECUTING_MODULE_PIN_REQUIRED');return true;}
+ export function assertDocumentCleanup({task,result,unknown,actorsRemaining}){assert(!unknown,'DOCUMENT_RETAIN_UNKNOWN_NATIVE_WRITE');assert.equal(actorsRemaining,0,'DOCUMENT_ACTORS_NOT_CLOSED');if(task==='A142'){assert.equal(result?.cleanup?.businessRestored,true);assert.equal(result.cleanup.identitiesClosed,true);assert.equal(result.ownedAccountSet?.ok,true);}else{assert.equal(result?.clientsClosed,true);assert.equal(result.unknownWrite,false);assert.equal(result.recoveryFailed,false);assert.equal(result.ownedRolesRemoved,true);assert.equal(result.cleanup.length,1);assert(result.cleanup.every(x=>x.ok));}return true;}
+ export function createDocumentNativeDriver(plan,{chromium,mockExec,fsIO=fs,signal}={}){
+- let firstFailure=null,firstFailurePersisted=false;const failureEvents=[];let checkpoint='NATIVE';
++ let firstFailure=null,firstFailurePersisted=false,fenceFailure=null,fenceFailurePersisted=false,fenceFailurePersistFailed=false;const failureEvents=[];let checkpoint='NATIVE';
+  function recordFailure(error,stage=checkpoint){const row=safeSimpleFailure(error,stage);failureEvents.push(row);if(!firstFailure){firstFailure=row;let fd,dir;try{fd=syncfs.openSync(plan.reportingRoot+'/evidence/A220-FIRST-FAILURE.json',syncfs.constants.O_CREAT|syncfs.constants.O_EXCL|syncfs.constants.O_WRONLY|syncfs.constants.O_NOFOLLOW,0o600);syncfs.writeFileSync(fd,JSON.stringify({task:'A220',runId:plan.runId,mode:plan.executionMode,firstFailure})+'\n');syncfs.fsyncSync(fd);syncfs.closeSync(fd);fd=null;dir=syncfs.openSync(plan.reportingRoot+'/evidence',syncfs.constants.O_RDONLY|syncfs.constants.O_DIRECTORY|syncfs.constants.O_NOFOLLOW);syncfs.fsyncSync(dir);firstFailurePersisted=true;}catch{}finally{if(fd!==null&&fd!==undefined)try{syncfs.closeSync(fd);}catch{}if(dir!==undefined)try{syncfs.closeSync(dir);}catch{}}}return firstFailure;}
+@@ -49,3 +74,15 @@
+  const publication=serializeCompactOwnerPublication(o);const temporary=root+`/owner-${ownerRevision}.pending`;const fd=await fsIO.open(temporary,'wx',0o600);try{await fd.writeFile(publication);await fd.sync();}finally{await fd.close();}await fsIO.rename(temporary,root+'/owner.json');const dir=await fsIO.open(root,'r');try{await dir.sync();}finally{await dir.close();}}
+- async function fence(actor,action){await scope();assert(actors.get(actor.username)===actor);assert(['OPEN','CLOSE_AND_DRAIN'].includes(action));await writeOwner(actor);checkpoint=action==='OPEN'?'FENCE_OPEN':'FENCE_CLOSE';const backend=phases.evidence().current;const payload=plan.privateFenceCapability+'\n'+JSON.stringify({action,userId:actor.userId,username:actor.username,generation:actor.requestFenceGeneration})+'\n';const r=await io.command('docker',['--host',plan.docker.socket,'exec','-i',backend.id,'java','-cp','/app/control','FenceControl'],{stdin:payload,env:{PATH:plan.toolPath},timeout:40000});if(!r.closed||r.timedOut||r.code!==0){unknown=true;throw Error('DOCUMENT_FENCE_UNKNOWN');}const e=JSON.parse(r.out);assert.equal(e.status,200);assert.equal(e.bodyFinished,true);const b=JSON.parse(Buffer.from(e.bodyBase64,'base64'));assert.equal(b.state,action==='OPEN'?'OPEN':'CLOSED');assert.equal(b.activeCount,0);journal({kind:'DOCUMENT_SERVER_FENCE',username:actor.username,userId:actor.userId,generation:actor.requestFenceGeneration,action,response:b});return b;}
++ async function fence(actor,action){await scope();assert(actors.get(actor.username)===actor);assert(['OPEN','CLOSE_AND_DRAIN'].includes(action));await writeOwner(actor);checkpoint=action==='OPEN'?'FENCE_OPEN':'FENCE_CLOSE';const backend=phases.evidence().current;const payload=plan.privateFenceCapability+'\n'+JSON.stringify({action,userId:actor.userId,username:actor.username,generation:actor.requestFenceGeneration})+'\n';let r,phase='COMMAND';
++  try{r=await io.command('docker',['--host',plan.docker.socket,'exec','-i',backend.id,'java','-cp','/app/control','FenceControl'],{stdin:payload,env:{PATH:plan.toolPath},timeout:40000});if(!r.closed||r.timedOut||r.code!==0){unknown=true;throw Error('DOCUMENT_FENCE_UNKNOWN');}
++   phase='ENVELOPE';const e=JSON.parse(r.out);assert.equal(e.status,200);assert.equal(e.bodyFinished,true);
++   phase='BODY';const b=JSON.parse(Buffer.from(e.bodyBase64,'base64'));
++   phase='STATE';assert.equal(b.state,action==='OPEN'?'OPEN':'CLOSED');assert.equal(b.activeCount,0);
++   phase='JOURNAL';journal({kind:'DOCUMENT_SERVER_FENCE',username:actor.username,userId:actor.userId,generation:actor.requestFenceGeneration,action,response:b});return b;
++  }catch(error){recordFailure(error,checkpoint);
++   try{if(!fenceFailure){let envelope=null,controlFailure=null;try{if(typeof r?.out==='string'&&Buffer.byteLength(r.out,'utf8')<=131072){const value=JSON.parse(r.out);controlFailure=projectFenceControlFailure(value);if(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')==='bodyBase64,bodyFinished,status'&&typeof value.bodyBase64==='string'&&typeof value.bodyFinished==='boolean'&&Number.isInteger(value.status)&&value.status>=100&&value.status<=599)envelope=value;}}catch{}
++    fenceFailure=projectDocumentFenceFailure({phase,action,actorLabel:actor.label,closed:r?.closed,timedOut:r?.timedOut,code:r?.code,signal:r?.signal,stdoutUtf8Bytes:typeof r?.out==='string'?Buffer.byteLength(r.out,'utf8'):null,stderrUtf8Bytes:typeof r?.err==='string'?Buffer.byteLength(r.err,'utf8'):null,stderrControlFailureToken:typeof r?.err==='string'?r.err.trim()==='A112_NATIVE_CONTROL_FAILED':null,statusParsed:envelope!==null,status:envelope?.status,bodyFinished:envelope?.bodyFinished,controlFailure});
++    try{await io.persist(fenceFailure);fenceFailurePersisted=true;}catch{fenceFailurePersistFailed=true;}
++   }}catch{}throw error;
++  }
++ }
+  async function frontend(){await verifyInputPins(plan.frontend.pins,fsIO);const files=new Map(plan.frontend.pins.map(p=>[path.relative(plan.frontend.distDirectory,p.path),p]));const port=Number(new URL(plan.frontendOrigin).port);assert(await io.fixedPortEmpty(port));const track=(set,object)=>{if(object.closed===true)return object;set.add(object);object.once('close',()=>set.delete(object));if(frontendClosing)object.destroy();return object;};const handle=async(req,res)=>{track(responses,res);try{assert(!frontendClosing);const u=validateDocumentProxyRequest(req,plan.frontendOrigin);assert(!(plan.task==='A220'&&u.pathname==='/api/inventory/adjustments'),'A220_INVENTORY_ADJUSTMENT_FORBIDDEN');if(u.pathname.startsWith('/api/')){const up=http.request(new URL(u.pathname+u.search,plan.apiOrigin),{method:req.method,headers:{...Object.fromEntries(Object.entries(req.headers).filter(([key])=>!['host','connection','proxy-connection','proxy-authorization','forwarded','x-forwarded-host','x-forwarded-for','x-forwarded-proto','transfer-encoding','upgrade'].includes(key.toLowerCase()))),host:new URL(plan.apiOrigin).host}},r=>{track(responses,r);if(frontendClosing){r.destroy();return;}res.writeHead(r.statusCode,r.headers);r.pipe(res);});track(upstreams,up);up.on('socket',socket=>track(sockets,socket));up.once('error',()=>{if(!res.destroyed){if(!res.headersSent)res.writeHead(502);res.end();}});req.pipe(up);return;}assert.equal(req.method,'GET');const relative=decodeURIComponent(u.pathname).replace(/^\/+/, '');assert(!relative.split('/').includes('..'));const pin=files.get(relative)||files.get('index.html');assert(pin);const bytes=await fsIO.readFile(pin.path);assert.equal(hash(bytes),pin.sha256);assert(!frontendClosing);const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'}[path.extname(pin.path)]??'application/octet-stream';res.writeHead(200,{'content-type':type});res.end(bytes);}catch{if(!res.destroyed){if(!res.headersSent)res.writeHead(400);res.end();}}};server=http.createServer((req,res)=>{const job=handle(req,res);handlers.add(job);job.finally(()=>handlers.delete(job)).catch(()=>{});});server.on('connection',s=>track(sockets,s));await new Promise((yes,no)=>{server.once('error',no);server.listen({host:'127.0.0.1',port,exclusive:true},yes);});}
+@@ -64,6 +101,6 @@
+   }
+-  checkpoint='LEAF';const value=await leaf();if(value.ok){if(plan.executionMode==='full')assert.equal(actorOwner.created.size,plan.admission.userCount,'DOCUMENT_ORIGINAL_ACTOR_COUNT');else assert.equal(actorOwner.created.size,2,'DOCUMENT_ORIGINAL_ACTOR_COUNT');}return value;
++  checkpoint='LEAF';const value=await leaf();if(value.ok){if(plan.executionMode==='full')assert.equal(actorOwner.created.size,plan.admission.userCount,'DOCUMENT_ORIGINAL_ACTOR_COUNT');else assert.equal(actorOwner.created.size,3,'DOCUMENT_ORIGINAL_ACTOR_COUNT');}return value;
+  }catch(error){recordFailure(error);throw error;}finally{for(const k of Object.keys(privateHashes))privateHashes[k]='';}}
+  async function cleanup(){cleanupMode=true;frontendClosing=true;let clientFailure;try{if(manual)assert.equal((await manual.closeAll()).resourcesRemaining,0);}catch(error){clientFailure=error;}await drainDocumentProxy({server,sockets,upstreams,responses,handlers});if(clientFailure)throw clientFailure;if(plan.executionMode==='publication'&&(actorOwner?.created.size??0)>0){assert.equal(result?.publicationOpen,true,'DOCUMENT_PUBLICATION_PREFIX_INCOMPLETE');assert.equal(actors.size,0,'DOCUMENT_ACTORS_NOT_CLOSED');}if(bodyEntered)assertDocumentCleanup({task:plan.task,result,unknown,actorsRemaining:actors.size});assert(!unknown&&!runtime?.state.unknown&&!runtime?.state.pending.length);if(phases?.evidence().current)await phases.stopExactBackendContainer();if(runtime){io.closeAndDrainClients=async()=>{assert.equal(upstreams.size,0);assert.equal(sockets.size,0);assert.equal(responses.size,0);return true;};await runtime.drainClients();await runtime.cleanup();}closed=true;return {closed:true,formalWrites:0};}
+- return {run,cleanup,recordFailure,admitOnly:admit,linkOnly:()=>leaf({evaluate:false}),evidence:()=>({firstFailure,firstFailurePersisted,failureEvents,task:plan.task,admitted,started,bodyEntered,closed,unknown,frontendClosing,frontendListening:server?.listening===true,proxyClients:sockets.size+upstreams.size+responses.size+handlers.size,actualAcceptance:plan.executionMode==='full'&&result?.ok===true,actorsRemaining:actors.size,createdActors:actorOwner?.created.size??0,manual:manual?.coverage(),native:runtime?.state.cleanupReceipt,result:result?{ok:result.ok,matrix:result.matrix?.length,cleanup:result.cleanup}:null})};
++ return {run,cleanup,recordFailure,admitOnly:admit,linkOnly:()=>leaf({evaluate:false}),evidence:()=>({firstFailure,firstFailurePersisted,failureEvents,fenceFailure,fenceFailurePersisted,fenceFailurePersistFailed,task:plan.task,admitted,started,bodyEntered,closed,unknown,frontendClosing,frontendListening:server?.listening===true,proxyClients:sockets.size+upstreams.size+responses.size+handlers.size,actualAcceptance:plan.executionMode==='full'&&result?.ok===true,actorsRemaining:actors.size,createdActors:actorOwner?.created.size??0,manual:manual?.coverage(),native:runtime?.state.cleanupReceipt,result:result?{ok:result.ok,matrix:result.matrix?.length,cleanup:result.cleanup}:null})};
+ }
+--- a/scripts/document-normal-ui-operator.mjs
++++ b/scripts/document-normal-ui-operator.mjs
+@@ -33,3 +33,3 @@
+   async login({page,actor,accountSetCode}) {
+-   assert(loginCount<(plan.executionMode==='full'?26:plan.executionMode==='short'?2:0),'DOCUMENT_UI_LOGIN_BUDGET');loginCount++;
++   assert(loginCount<(plan.executionMode==='full'?26:plan.executionMode==='short'?3:0),'DOCUMENT_UI_LOGIN_BUDGET');loginCount++;
+    const checkPublic=async()=>{const user=page.getByTestId('login-username'),account=page.getByTestId('login-account-set'),remember=page.getByTestId('login-remember');assert.equal(await user.inputValue(),actor.username);assert.equal(await account.inputValue(),accountSetCode);assert.equal(await remember.isChecked(),false);};
+--- a/scripts/document-proposal.mjs
++++ b/scripts/document-proposal.mjs
+@@ -5,3 +5,3 @@
+ export const documentSha=value=>createHash('sha256').update(typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)).digest('hex');
+-export const DOCUMENT_PORTS={A142:{backend:18442,frontend:15442,pg:54442,redis:63442},A220:{backend:18920,frontend:15920,pg:54920,redis:63920}};
++export const DOCUMENT_PORTS={A142:{backend:18442,frontend:15442,pg:54442,redis:63442},A220:{backend:19320,frontend:16320,pg:55120,redis:64120}};
+ export function defineDocumentProposal(task,inputs){
+@@ -10,3 +10,3 @@
+  const actors=ACTOR_LABELS[task].map(label=>{const digest=documentSha(runId+':'+label),roleKey=label.split('_').at(-1).toLowerCase();return {label,username:`r_${task.toLowerCase()}_${runId}_${roleKey}_${digest.slice(0,12)}`,userId:`${digest.slice(0,8)}-${digest.slice(8,12)}-4${digest.slice(13,16)}-a${digest.slice(17,20)}-${digest.slice(20,32)}`,hashKey:label,...(label.endsWith('_create')||label.endsWith('_admin')||label.endsWith('_replayAdmin')?{roleCode:'ADMIN'}:label.endsWith('_warehouse')?{roleCode:'WAREHOUSE'}:{})};});
+- const budget={...(task==='A220'?{normalUiLogins:inputs.executionMode==='full'?26:inputs.executionMode==='short'?2:0,normalUiVoidConfirmations:inputs.executionMode==='full'?3:0,humanLogins:0}:{}),users:actors.length,createdUsers:task==='A220'&&inputs.executionMode!=='full'?(inputs.executionMode==='short'?2:1):actors.length,seedUsers:3,peakTotalUsers:actors.length+3,roleLinks:actors.length,customRoles:task==='A142'?1:inputs.executionMode==='full'?6:0,ownedTenants:task==='A220'&&inputs.executionMode==='publication'?0:1,pgContainers:1,redisContainers:1,backendContainers:1,backendPeak:1,volumes:2,networks:1,frontendProxy:1,peakBrowsers:1,maxBrowserStarts:task==='A142'?2:1,peakBrowserContexts:task==='A142'?6:4,stockAdjustmentApiEnabled:true,adjustmentRequests:task==='A220'?0:'original-A142-only',fullRuns:0,automaticRetries:0,imagePulls:0,formalWrites:0};
++ const budget={...(task==='A220'?{normalUiLogins:inputs.executionMode==='full'?26:inputs.executionMode==='short'?3:0,normalUiVoidConfirmations:inputs.executionMode==='full'?3:0,humanLogins:0}:{}),users:actors.length,createdUsers:task==='A220'&&inputs.executionMode!=='full'?(inputs.executionMode==='short'?3:1):actors.length,seedUsers:3,peakTotalUsers:actors.length+3,roleLinks:actors.length,customRoles:task==='A142'?1:inputs.executionMode==='full'?6:inputs.executionMode==='short'?1:0,ownedTenants:task==='A220'&&inputs.executionMode==='publication'?0:1,pgContainers:1,redisContainers:1,backendContainers:1,backendPeak:1,volumes:2,networks:1,frontendProxy:1,peakBrowsers:1,maxBrowserStarts:task==='A142'?2:1,peakBrowserContexts:task==='A142'?6:4,stockAdjustmentApiEnabled:true,adjustmentRequests:task==='A220'?0:'original-A142-only',fullRuns:0,automaticRetries:0,imagePulls:0,formalWrites:0};
+  return {schema:'A224_DOCUMENT_FUTURE_PROPOSAL_V1',task,executionMode:inputs.executionMode,reportingRoot:inputs.reportingRoot,runId,owner,runDir,sourceRoot:runDir+'/project',formalProject:inputs.formalProject,ports,actors,budget,approvedDriver:false,admission:{approved:false,source:task,futureApprovalId:null},approvalScope:'A224_'+task+'_ORIGINAL_TARGETED_SINGLE_FUTURE_RUN',claimDirectory:runDir+'-approval',privateRoot:runDir+'/private',inputs,actualRuns:0,migrationPolicy:'Accepted sanitized-clone migrations only in a new empty owned database; no formal migration-equivalence claim',fenceCapabilityDependency:{source:'RegressionSharedAdminLoginGuard.java:269-274',requiresStockAdjustmentApi:true,allowedAccountSetCodes:['BLD-TEST'],A220AdjustmentRequests:0},operator:'codex',authentication:'Original normal UI login and positive VOID password forms; each actor retains its own native context; no API login, cookie export or human-ready claim'};
+--- a/simple-entry.mjs
++++ b/simple-entry.mjs
+@@ -7,3 +7,3 @@
+ import {runApprovedDocument} from './scripts/run-approved-document.mjs';
+-import {safeSimpleFailure} from './scripts/document-native-driver.mjs';
++import {safeSimpleFailure,projectDocumentFenceFailure} from './scripts/document-native-driver.mjs';
+ const count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+@@ -15,3 +15,3 @@
+  const login=count(e?.manual?.operator?.normalUiLoginSubmissions),voids=count(e?.manual?.operator?.normalUiVoidSubmissions);
+- const modes={publication:{actors:1,login:0,voids:0},short:{actors:2,login:2,voids:0},full:{actors:8,login:26,voids:3}},expected=modes[mode];assert(expected);
++ const modes={publication:{actors:1,login:0,voids:0},short:{actors:3,login:3,voids:0},full:{actors:8,login:26,voids:3}},expected=modes[mode];assert(expected);
+  const keys=o?.matrix?.map(x=>x.domain+'/'+x.role).sort()??[];
+@@ -22,3 +22,3 @@
+  const publicationOpenProven=mode==='publication'&&common&&o?.publicationOpen===true&&keys.length===0;
+- return {task:'A220',runId:proposal.runId,mode,status:original28Accepted||driverUsable||publicationOpenProven?'SCOPED_PASS':'FAILED_RETAIN',ok:original28Accepted||driverUsable||publicationOpenProven,driverUsable,publicationOpenProven,original28Accepted,wholeOrdinalAccepted:false,firstFailure,firstFailurePersisted:e?.firstFailurePersisted??false,restorationErrors,cleanupErrors,retainData:!(original28Accepted||driverUsable||publicationOpenProven),counts:{createdActors:count(e?.createdActors),actorsRemaining:count(e?.actorsRemaining),normalUiLogins:login,normalUiVoidSubmissions:voids,matrix:count(o?.matrix?.length),assertionRecords:count(o?.assertions?.length),screenshots:count(o?.screenshots?.length)},restoration:{clientsClosed:o?.clientsClosed??null,unknownWrite:o?.unknownWrite??null,recoveryFailed:o?.recoveryFailed??null,ownedRolesRemoved:o?.ownedRolesRemoved??null,sourcePinsUnchanged:o?.sourcePinsUnchanged??null,fixtureCleanupCount:count(o?.cleanup?.length),fixtureCleanupOk:o?.cleanup?.every(x=>x.ok===true)??null},cleanup:{nativeClosed:result?.cleanup?.closed??null,privateInputsRemoved:result?.privateInputsRemoved??false,nativeContainers:count(e?.native?.containers?.length),nativeVolumes:count(e?.native?.volumes?.length),nativeNetworkRemoved:typeof e?.native?.network==='string'},formalWrites:0};
++ return {task:'A220',runId:proposal.runId,mode,status:original28Accepted||driverUsable||publicationOpenProven?'SCOPED_PASS':'FAILED_RETAIN',ok:original28Accepted||driverUsable||publicationOpenProven,driverUsable,publicationOpenProven,original28Accepted,wholeOrdinalAccepted:false,firstFailure,firstFailurePersisted:e?.firstFailurePersisted??false,fenceFailure:projectDocumentFenceFailure(e?.fenceFailure),fenceFailurePersisted:e?.fenceFailurePersisted===true,fenceFailurePersistFailed:e?.fenceFailurePersistFailed===true,lowRFence:o?.lowRFence?Object.fromEntries(['registered','sessionVerified','readMatrixComplete','normalLogoutComplete'].map(k=>[k,typeof o.lowRFence[k]==='boolean'?o.lowRFence[k]:null])):null,restorationErrors,cleanupErrors,retainData:!(original28Accepted||driverUsable||publicationOpenProven),counts:{createdActors:count(e?.createdActors),actorsRemaining:count(e?.actorsRemaining),normalUiLogins:login,normalUiVoidSubmissions:voids,matrix:count(o?.matrix?.length),assertionRecords:count(o?.assertions?.length),screenshots:count(o?.screenshots?.length)},restoration:{clientsClosed:o?.clientsClosed??null,unknownWrite:o?.unknownWrite??null,recoveryFailed:o?.recoveryFailed??null,ownedRolesRemoved:o?.ownedRolesRemoved??null,sourcePinsUnchanged:o?.sourcePinsUnchanged??null,fixtureCleanupCount:count(o?.cleanup?.length),fixtureCleanupOk:o?.cleanup?.every(x=>x.ok===true)??null},cleanup:{nativeClosed:result?.cleanup?.closed??null,privateInputsRemoved:result?.privateInputsRemoved??false,nativeContainers:count(e?.native?.containers?.length),nativeVolumes:count(e?.native?.volumes?.length),nativeNetworkRemoved:typeof e?.native?.network==='string'},formalWrites:0};
+ }
+@@ -31,3 +31,3 @@
+  try{finite=projectA220Simple(proposal,await runApprovedDocument({proposal,approval,ready,approvalFile:argv[2],onFailure}));}
+- catch(error){if(!entryFirst)await onFailure(error,'INITIALIZATION');finite={task:'A220',runId:proposal.runId,mode:proposal.executionMode,status:'FAILED_RETAIN',ok:false,driverUsable:false,publicationOpenProven:false,original28Accepted:false,wholeOrdinalAccepted:false,firstFailure:entryFirst,firstFailurePersisted:entryFirstPersisted,restorationErrors:[],restorationOutcome:'UNKNOWN',cleanupErrors:entryCleanupErrors,retainData:true,formalWrites:0};}
++ catch(error){if(!entryFirst)await onFailure(error,'INITIALIZATION');finite={task:'A220',runId:proposal.runId,mode:proposal.executionMode,status:'FAILED_RETAIN',ok:false,driverUsable:false,publicationOpenProven:false,original28Accepted:false,wholeOrdinalAccepted:false,firstFailure:entryFirst,firstFailurePersisted:entryFirstPersisted,fenceFailure:null,fenceFailurePersisted:false,fenceFailurePersistFailed:false,lowRFence:null,restorationErrors:[],restorationOutcome:'UNKNOWN',cleanupErrors:entryCleanupErrors,retainData:true,formalWrites:0};}
+  await put(proposal.reportingRoot+'/evidence/A220-RESULT.json',finite);
+--- donor-archive/control/FenceControl.java
++++ b/control/FenceControl.java
+@@ -16,8 +16,25 @@
+   }
++  private static String refusal(Exception error,String phase,String guardRefusal) {
++    if(guardRefusal!=null)return guardRefusal;
++    if(error instanceof HttpConnectTimeoutException)return "HTTP_CONNECT_TIMEOUT";
++    if(error instanceof HttpTimeoutException)return "HTTP_TIMEOUT";
++    if("HTTP_SEND".equals(phase)&&error instanceof java.net.ConnectException)return "HTTP_CONNECT";
++    if("HEADER_PERSIST".equals(phase)&&error instanceof FileAlreadyExistsException)return "HEADER_EXISTS";
++    if(error instanceof IOException) {
++      if("INPUT".equals(phase))return "INPUT_IO";
++      if("HTTP_SEND".equals(phase))return "HTTP_IO";
++      if("OWNER_READ".equals(phase))return "OWNER_IO";
++      if("HEADER_PERSIST".equals(phase))return "HEADER_IO";
++      if("BODY_READ".equals(phase))return "BODY_IO";
++    }
++    return "UNCLASSIFIED";
++  }
+   public static void main(String[] args){
++    String phase="INPUT",guardRefusal=null;Integer httpStatus=null,bodyBytes=null;Boolean bodyFinished=null;
+     try{
+-      if(args.length!=0)throw new IOException("CONTROL_ARGS_REFUSED");
++      if(args.length!=0){guardRefusal="ARGUMENTS";throw new IOException("CONTROL_ARGS_REFUSED");}
+       var r=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8));
+       String capability=line(r,32),body=line(r,8192);
+-      if(!capability.matches("[a-f0-9]{32}")||!body.startsWith("{")||!body.endsWith("}")||r.read()!=-1)throw new IOException("CONTROL_INPUT_REFUSED");
++      if(!capability.matches("[a-f0-9]{32}")||!body.startsWith("{")||!body.endsWith("}")||r.read()!=-1){guardRefusal="INPUT_SHAPE";throw new IOException("CONTROL_INPUT_REFUSED");}
++      phase="HTTP_SEND";
+       var request=HttpRequest.newBuilder(TARGET).timeout(Duration.ofSeconds(35)).header("Content-Type","application/json")
+@@ -26,2 +43,3 @@
+         .send(request,HttpResponse.BodyHandlers.ofInputStream());
++      httpStatus=response.statusCode();bodyFinished=false;phase="OWNER_READ";
+       // Status survives a later body failure. This is inside the same owned tmp mount.
+@@ -29,3 +47,4 @@
+       var revision=java.util.regex.Pattern.compile("\"ownerRevision\"\\s*:\\s*([0-9]+)").matcher(owner);
+-      if(owner.length()>1048576||!revision.find())throw new IOException("CONTROL_OWNER_REFUSED");
++      if(owner.length()>1048576||!revision.find()){guardRefusal="OWNER_SHAPE";throw new IOException("CONTROL_OWNER_REFUSED");}
++      phase="HEADER_PERSIST";
+       Path receipt=Path.of("/run/a112/control-header-"+revision.group(1)+".json");
+@@ -35,6 +54,12 @@
+       try(var channel=FileChannel.open(receipt.getParent(),StandardOpenOption.READ)){channel.force(true);}
++      phase="BODY_READ";
+       byte[] bytes;try(var stream=response.body()){bytes=stream.readNBytes(65537);}
+-      if(bytes.length>65536)throw new IOException("CONTROL_BODY_REFUSED");
++      bodyBytes=bytes.length;phase="BODY_LIMIT";
++      if(bytes.length>65536){guardRefusal="BODY_LIMIT";throw new IOException("CONTROL_BODY_REFUSED");}
++      bodyFinished=true;
+       System.out.println("{\"status\":"+response.statusCode()+",\"bodyBase64\":\""+Base64.getEncoder().encodeToString(bytes)+"\",\"bodyFinished\":true}");
+-    }catch(Exception ignored){System.err.println("A112_NATIVE_CONTROL_FAILED");System.exit(1);}
++    }catch(Exception ignored){
++      try{System.out.println("{\"kind\":\"A220_FENCE_CONTROL_FAILURE\",\"phase\":\""+phase+"\",\"httpStatus\":"+httpStatus+",\"bodyBytes\":"+bodyBytes+",\"bodyFinished\":"+bodyFinished+",\"refusal\":\""+refusal(ignored,phase,guardRefusal)+"\"}");}catch(Exception diagnosticIgnored){}
++      System.err.println("A112_NATIVE_CONTROL_FAILED");System.exit(1);
++    }
+   }

@@ -1,0 +1,19 @@
+{
+  "mode": "short",
+  "kind": "FORECAST",
+  "at": "2026-10-20T06:38:14.172447+00:00",
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/forecast/complete-owner.mjs",
+    "--proposal",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence/codex-ui-low-r-20261020-1422-short/A220-PROPOSAL.json",
+    "--output",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.23956579202786088,
+  "stdout": "{\"task\":\"A220_COMPLETE_OWNER_FORECAST\",\"status\":\"PUBLIC_FORECAST_WITHIN_ORIGINAL_LIMIT\",\"proposalInputs\":3458,\"preparedPinsCount\":3709,\"utf8BytesUpperBound\":776308,\"javaUtf16CodeUnitsUpperBound\":762460,\"actualRunApproved\":false}\n",
+  "stderr": "",
+  "actualRuns": 0,
+  "credentialsGenerated": 0
+}

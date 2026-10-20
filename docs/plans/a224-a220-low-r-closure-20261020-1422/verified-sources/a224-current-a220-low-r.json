@@ -1,0 +1,50 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution",
+  "stageRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-low-r-closure-20261020-1422",
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "basePackage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2",
+  "baseCommit": "9f706bb8c8f36c9dfa189ab6e089975a667cf3f8",
+  "priorStage": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308",
+  "priorPostflight": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/POSTFLIGHT.json",
+  "expectedNativeCounts": {
+    "containers": 52,
+    "volumes": 49,
+    "networks": 25
+  },
+  "ports": {
+    "pg": 55120,
+    "redis": 64120,
+    "backend": 19320,
+    "frontend": 16320
+  },
+  "phaseOneReviewAt": "2026-10-20T07:22:05.328011+00:00",
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "742c28d1657875d461f35b582b40e6375a54b5878a7aaf6ff3a65aadaccc7218",
+    "bytes": 1703
+  },
+  "modes": {
+    "short": {
+      "proposalDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence/codex-ui-low-r-20261020-1422-short",
+      "proposalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence/codex-ui-low-r-20261020-1422-short/A220-PROPOSAL.json",
+      "runId": "8ce2544ee8d219a5429f9d92bef389ba",
+      "reportingRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-APPROVAL.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-READY.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/EXECUTION-SPEC.json"
+    },
+    "full": {
+      "proposalDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence/codex-ui-low-r-20261020-1422-full",
+      "proposalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence/codex-ui-low-r-20261020-1422-full/A220-PROPOSAL.json",
+      "runId": "78047989044528c844abe7cb1580d566",
+      "reportingRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-APPROVAL.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-READY.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/EXECUTION-SPEC.json"
+    }
+  }
+}

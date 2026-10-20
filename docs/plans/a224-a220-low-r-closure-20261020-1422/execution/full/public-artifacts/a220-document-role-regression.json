@@ -1,0 +1,217 @@
+{
+  "ok": false,
+  "run": "A220-78047989044528c8",
+  "token": "78047989044528c8",
+  "startedAt": "2026-10-20T06:57:00.245Z",
+  "assertions": [
+    "salesOrder/GET: anonymous401 zero-write",
+    "salesOrder/POST: anonymous401 zero-write"
+  ],
+  "screenshots": [
+    "verification/a220/roles/78047989044528c8/matrix-salesOrder-RA.png"
+  ],
+  "artifacts": [
+    {
+      "path": "verification/a220/roles/78047989044528c8/matrix-salesOrder-RA.png",
+      "sha256": "f1f5566f717489c01edf62dfa2596dca7ff69929ec0e8ef68af19d2eb99e7748",
+      "dom": "verification/a220/roles/78047989044528c8/matrix-salesOrder-RA.txt",
+      "domSha256": "8f973a5e73b17e4b9e583bcab209dc72314f25f7bfb9ae9574cd4c9f5f26e4a3",
+      "width": 1366,
+      "height": 768,
+      "actorId": "1f12482e-d106-47ea-a31f-e098b4714252",
+      "role": "ADMIN",
+      "permissionSet": [
+        "read",
+        "audit"
+      ],
+      "accountSetId": "16f828f5-2ef9-47e9-a5a4-9ae0a21d6319",
+      "snapshotSha256": "138f5d61f0436522f05a8f846e79fce818ccfd4ebe5c829c76859bae0cb0c564"
+    }
+  ],
+  "matrix": [],
+  "failures": [],
+  "cleanup": [
+    {
+      "errors": [
+        "release-locks",
+        "logout",
+        "drain",
+        "identities",
+        "fixture-preserved"
+      ],
+      "ok": false,
+      "controller": {
+        "label": "a220_main",
+        "plan": {
+          "code": "A220-A220_MAIN-A7AA7FFCDDB28061",
+          "schemaName": "tenant_a220_a220_main_a7aa7ffcddb28061",
+          "name": "A220 a220_main a7aa7ffcddb28061",
+          "environment": "A220 owned A220-78047989044528c8",
+          "accountingPeriod": "2026-10",
+          "businessPeriod": "2026-10"
+        },
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": false,
+        "requestsDrained": false,
+        "identitiesClosed": false,
+        "removed": false,
+        "lastRecoveryPath": "verification/a220-owned/a220_main-a7aa7ffcddb28061-009-identities.json",
+        "accountId": "16f828f5-2ef9-47e9-a5a4-9ae0a21d6319",
+        "schemaOid": "19465",
+        "lifecycleTransitions": 2,
+        "registeredActors": 3,
+        "drainedActors": 0,
+        "closedActors": 0,
+        "numberedDocuments": 0
+      }
+    }
+  ],
+  "limits": [
+    "Four real document representatives and 28 exact-role groups; the 13-group/180-route coverage belongs to separate backend/Vue gates.",
+    "Internal Vue tabs have no invented URL route; direct entry means the actual App handler and real existing API URLs in this browser context.",
+    "Known A220-OUT-01 is a failure if the real form CSV button produces no download. No synthetic anchor, copied Blob or mocked HTTP can satisfy it.",
+    "Unknown writes or failed full-row ownership/CAS/fence checks retain recovery evidence and fixture; no original role, permission catalog or original tenant writes.",
+    "Original-state assertions cover table-row digests, roles and catalog, not PostgreSQL sequence counters. Four owned masters use explicit tenant-local system_no values; no sequence is rewound."
+  ],
+  "recovery": {
+    "privateDirectory": "/private/tmp/a220-78047989044528c844abe7cb1580d566/project/verification/a220/private/78047989044528c8",
+    "lastStage": {
+      "path": "/private/tmp/a220-78047989044528c844abe7cb1580d566/project/verification/a220/private/78047989044528c8/0076-final-diagnostics.json",
+      "sha256": "f3f7cb4d9c20944f2f843d613e41ef266015e2f6d6d2d07d292c7a3ebcf2ed6f"
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "scripts/a220-document-role-regression.mjs",
+      "sha256": "ce3bd53ce60c1904bbfad036b5a2850e956fc69fa9d41a286be8deff6ad96d8d"
+    },
+    {
+      "path": "scripts/helpers/a220-admin-context-reuse.mjs",
+      "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "916441a269fa6d132cb6e5b1fbbed8bd1ac3825550e61451985c26e3b8c5b026"
+    },
+    {
+      "path": "frontend/src/app/documentPermissions.ts",
+      "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+    },
+    {
+      "path": "frontend/src/app/App.vue",
+      "sha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6"
+    },
+    {
+      "path": "frontend/src/components/StandardDocument.vue",
+      "sha256": "d8db06d52eed95b5acbdfaccbdfd00902a2f11a998f7f11ac7c9251717102b23"
+    },
+    {
+      "path": "frontend/src/components/DocumentForm.vue",
+      "sha256": "800a24913bf147482dceaca8ef94d28d94060eaab6cf3f7769183667ce457b8e"
+    },
+    {
+      "path": "frontend/src/components/DataListPage.vue",
+      "sha256": "4ca9db36bc9fe3049b062c74301668d48d20ad906deee3ebf9a8082961b5af82"
+    },
+    {
+      "path": "frontend/src/modules/documents/useDocumentModule.ts",
+      "sha256": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2"
+    },
+    {
+      "path": "frontend/src/modules/shell/useShellSession.ts",
+      "sha256": "291297ec0e3aa40cf7fecc260dfb1e677ff9647fd39fecdf81051823620660f0"
+    },
+    {
+      "path": "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+      "sha256": "c62ba39ca041979daaf37d9d8cc9d53075bd1e8390f6d3b487faf44492133a4f"
+    },
+    {
+      "path": "frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+      "sha256": "88ca8719ce3926f021e4d111fcd597d5aa45bfac318eee37e62e19478aeaa769"
+    },
+    {
+      "path": "frontend/src/services/documentApi.ts",
+      "sha256": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b"
+    },
+    {
+      "path": "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+      "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "sha256": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3"
+    },
+    {
+      "path": "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+      "sha256": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4"
+    },
+    {
+      "path": "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+      "sha256": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java",
+      "sha256": "55f090b30284501daa1bb26063d52450371de2653d1f827e5a0f983c3f3089c8"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java",
+      "sha256": "5a10d502fdd0473861afc831c8c2434d9c81daf6d614d43f809eaf467132cdff"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/RolePermissionController.java",
+      "sha256": "5dbe826b2b2f7cab009f3f4d88326c9de44dbad6ebf77632d413a0905f7b471c"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/PermissionGuardInterceptor.java",
+      "sha256": "d5250653612d0cc08a2a776301b20b6bbcff07544ace7b2cc480b383450c2faa"
+    }
+  ],
+  "protectedChecks": [
+    "owned-roles-only"
+  ],
+  "failurePages": [],
+  "adminReuse": {
+    "status": "HANDOFF_REQUIRED",
+    "code": "A220_ADMIN_REUSE_OR_STAGE_CLEANUP_UNPROVEN",
+    "automaticRelogin": false
+  },
+  "manualCoverage": {
+    "notExecuted": [],
+    "apiPasswordSubmissions": 0,
+    "humanLoginCount": 0,
+    "normalUiLoginCount": 2,
+    "operator": {
+      "operator": "codex",
+      "normalUiLoginSubmissions": 2,
+      "normalUiVoidSubmissions": 0,
+      "humanLoginCount": 0,
+      "apiPasswordSubmissions": 0,
+      "failed": false
+    },
+    "contextsStarted": 4,
+    "peakContexts": 2,
+    "contextLimit": 4,
+    "browserStarts": 1,
+    "maxBrowserStarts": 1,
+    "peakBrowsers": 1
+  },
+  "unknownWrite": true,
+  "recoveryFailed": false,
+  "clientsClosed": false,
+  "ownedRolesRemoved": false,
+  "endedAt": "2026-10-20T06:59:30.828Z",
+  "elapsedSeconds": 150.583,
+  "failure": {
+    "phase": "domain-sales",
+    "code": "A220_CONTROLLED_OPERATION_FAILED"
+  }
+}

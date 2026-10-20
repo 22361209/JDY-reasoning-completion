@@ -1,0 +1,255 @@
+{
+  "task": "A220",
+  "scope": "Original 4 domains × 7 roles; short is only a sales ADMIN audit seam, never a completed original role group",
+  "originalLeafPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-compact-fresh/candidate/scripts/a220-document-role-regression.mjs",
+    "sha256": "a2b382a3c16ddaf5b0c90be9f120f265affc5ad8266080d06ecb62fac78c2eea",
+    "bytes": 91337
+  },
+  "candidateLeafPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-v1/candidate/scripts/a220-document-role-regression.mjs",
+    "sha256": "e3fb9acd2e76451aa7bb64ba630ab5740f5dee90d890f16d83a7b05bc55759c4",
+    "bytes": 92276
+  },
+  "businessAndRecoveryFunctionPrefixByteExactExceptFailureCallback": true,
+  "fullOriginalPredicateRetained": true,
+  "original28": [
+    {
+      "key": "sales/R",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "sales/RC",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "sales/RA",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "sales/RV",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "sales/RD",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "sales/EMPTY",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "sales/ADMIN",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "purchase/R",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "purchase/RC",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "purchase/RA",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "purchase/RV",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "purchase/RD",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "purchase/EMPTY",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "purchase/ADMIN",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "inventory/R",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "inventory/RC",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "inventory/RA",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "inventory/RV",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "inventory/RD",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "inventory/EMPTY",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "inventory/ADMIN",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "production/R",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "production/RC",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "production/RA",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "production/RV",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "production/RD",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "production/EMPTY",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    },
+    {
+      "key": "production/ADMIN",
+      "producer": "exerciseDomain",
+      "fullMode": "Original function invocation and all original button/denial/positive/status/output/cleanup assertions retained",
+      "publicationMode": "NOT_EXECUTED",
+      "shortMode": "NOT_EXECUTED"
+    }
+  ],
+  "shortCallSequence": [
+    "original source/input guards",
+    "original protected public table snapshots",
+    "original creator UI login",
+    "original create owned tenant + owned ADMIN",
+    "original seed masters",
+    "original ADMIN UI login",
+    "makeDraft(sales, ADMIN, short-admin)",
+    "openDocument",
+    "buttons(DRAFT, read/create/audit/reverse/delete)",
+    "blockedHandlers",
+    "capture one genuine screenshot",
+    "positiveUI(sales, ADMIN): original real audit path",
+    "assertProtected",
+    "original releaseLocks while sessions valid",
+    "original normal logout two actors + anonymous/session verification",
+    "original browser/context close + drain",
+    "original full-row business CAS/exact owned business delete",
+    "original five-table identity/role/schema cleanup predicates as applicable",
+    "original producer verifyRetained",
+    "original exact native/private-input cleanup"
+  ],
+  "shortLimits": {
+    "normalUiLogins": 2,
+    "positiveVoidSubmissions": 0,
+    "createdActors": 2,
+    "customRoles": 0,
+    "ownedTenants": 1,
+    "originalRoleGroupsCompleted": 0,
+    "driverUsableOnly": true
+  },
+  "publicationCallSequence": [
+    "original actor factory creator create",
+    "complete canonical owner publication",
+    "original OPEN fence active=0",
+    "original CLOSE fence active=0",
+    "original exact creator identity cleanup",
+    "require zero remaining actors",
+    "original native/private cleanup"
+  ],
+  "actual": 0
+}

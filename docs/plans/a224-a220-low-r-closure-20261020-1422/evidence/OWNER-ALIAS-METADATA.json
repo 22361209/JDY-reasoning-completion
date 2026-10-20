@@ -1,0 +1,143 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "diagnostic": "CURRENT_OWNED_TMP_ALIAS_METADATA_ONLY",
+  "at": "2026-10-20T07:18:46.889992+00:00",
+  "containerId": "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52",
+  "argv": [
+    "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+    "--host",
+    "unix:///Users/linzhenyue/.docker/run/docker.sock",
+    "exec",
+    "--user",
+    "501",
+    "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52",
+    "/usr/bin/stat",
+    "--printf=%n|%F|%u|%g|%a|%d|%i|%s\n",
+    "/run/a112",
+    "/tmp",
+    "/run/a112/jdy-erp-regression-suite.lock",
+    "/tmp/jdy-erp-regression-suite.lock",
+    "/run/a112/jdy-erp-regression-suite.lock/owner.json",
+    "/tmp/jdy-erp-regression-suite.lock/owner.json"
+  ],
+  "exitCode": 0,
+  "guestMetadata": {
+    "/run/a112": {
+      "exists": true,
+      "type": "directory",
+      "uid": 501,
+      "gid": 0,
+      "mode": "700",
+      "dev": 48,
+      "ino": 2230,
+      "bytes": 256
+    },
+    "/tmp": {
+      "exists": true,
+      "type": "directory",
+      "uid": 501,
+      "gid": 0,
+      "mode": "700",
+      "dev": 48,
+      "ino": 2230,
+      "bytes": 256
+    },
+    "/run/a112/jdy-erp-regression-suite.lock": {
+      "exists": true,
+      "type": "directory",
+      "uid": 501,
+      "gid": 0,
+      "mode": "700",
+      "dev": 48,
+      "ino": 2238,
+      "bytes": 128
+    },
+    "/tmp/jdy-erp-regression-suite.lock": {
+      "exists": true,
+      "type": "directory",
+      "uid": 501,
+      "gid": 0,
+      "mode": "700",
+      "dev": 48,
+      "ino": 2238,
+      "bytes": 128
+    },
+    "/run/a112/jdy-erp-regression-suite.lock/owner.json": {
+      "exists": true,
+      "type": "regular file",
+      "uid": 501,
+      "gid": 0,
+      "mode": "600",
+      "dev": 48,
+      "ino": 2249,
+      "bytes": 776255
+    },
+    "/tmp/jdy-erp-regression-suite.lock/owner.json": {
+      "exists": true,
+      "type": "regular file",
+      "uid": 501,
+      "gid": 0,
+      "mode": "600",
+      "dev": 48,
+      "ino": 2249,
+      "bytes": 776255
+    }
+  },
+  "fixedStatErrors": {},
+  "hostMetadata": {
+    "/private/tmp/a220-78047989044528c844abe7cb1580d566/backend-tmp": {
+      "exists": true,
+      "uid": 501,
+      "gid": 0,
+      "mode": "0o700",
+      "dev": 16777230,
+      "ino": 155203678,
+      "bytes": 256,
+      "symlink": false
+    },
+    "/private/tmp/a220-78047989044528c844abe7cb1580d566/backend-tmp/jdy-erp-regression-suite.lock": {
+      "exists": true,
+      "uid": 501,
+      "gid": 0,
+      "mode": "0o700",
+      "dev": 16777230,
+      "ino": 155204118,
+      "bytes": 128,
+      "symlink": false
+    },
+    "/private/tmp/a220-78047989044528c844abe7cb1580d566/backend-tmp/jdy-erp-regression-suite.lock/owner.json": {
+      "exists": true,
+      "uid": 501,
+      "gid": 0,
+      "mode": "0o600",
+      "dev": 16777230,
+      "ino": 155204861,
+      "bytes": 776255,
+      "symlink": false
+    }
+  },
+  "aliasPairs": [
+    {
+      "left": "/run/a112",
+      "right": "/tmp",
+      "bothObserved": true,
+      "guestMetadataEqual": true
+    },
+    {
+      "left": "/run/a112/jdy-erp-regression-suite.lock",
+      "right": "/tmp/jdy-erp-regression-suite.lock",
+      "bothObserved": true,
+      "guestMetadataEqual": true
+    },
+    {
+      "left": "/run/a112/jdy-erp-regression-suite.lock/owner.json",
+      "right": "/tmp/jdy-erp-regression-suite.lock/owner.json",
+      "bothObserved": true,
+      "guestMetadataEqual": true
+    }
+  ],
+  "fileContentsOrLogsOrEnvironmentRead": false,
+  "businessRequestsOrMutations": 0,
+  "currentObservationNotHistoricalProof": true,
+  "oldUnknownCleared": false
+}

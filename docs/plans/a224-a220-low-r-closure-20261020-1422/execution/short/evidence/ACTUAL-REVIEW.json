@@ -1,0 +1,229 @@
+{
+  "schema": "A220_LOW_R_SHORT_ACTUAL_INDEPENDENT_REVIEW_V1",
+  "task": "A220",
+  "ordinal": 172,
+  "mode": "short",
+  "runId": "8ce2544ee8d219a5429f9d92bef389ba",
+  "status": "SHORT_LOW_R_BUSINESS_RESTORATION_AND_EXACT_CLEANUP_ACCEPTED",
+  "reviewedAt": "2026-10-20T06:52:51.846191+00:00",
+  "independentReview": true,
+  "recordAccepted": true,
+  "accuratelyRecorded": true,
+  "processClosureAccepted": true,
+  "driverUsableAccepted": true,
+  "normalLogoutClosureAccepted": true,
+  "businessAccepted": true,
+  "businessAcceptanceScope": "Only this independently admitted original ADMIN short business plus the original low-R registration/session/read matrix/logout branch.",
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "nextPhaseApproved": true,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "actualRunApproved": false,
+  "nextBusinessRunApproved": false,
+  "reuseApproved": false,
+  "oldUnknownCleared": false,
+  "oldA220CauseProven": false,
+  "openP1": 0,
+  "openP2": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-RESULT.json",
+    "sha256": "28fa7c34c16a859c932675dfd25c39a91356209ac90d89d1ae585916b230c2d8",
+    "bytes": 1225
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-OUTER-RESULT.json",
+    "sha256": "504cc9d1ef0cf78b8a721299d2b7bc31a283bb503af91823378263fbec07eaa3",
+    "bytes": 2344
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/RESULT-COLLECTION.json",
+    "sha256": "2b5101b18eed9a40af903495e52829a03473e83a3bc528e1378e6e8392adcfdb",
+    "bytes": 718
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/POSTFLIGHT.json",
+    "sha256": "7d0dd2aa157cac8aa1fd24f85f789720fcf9a3bebbc37e759e8b17d53d1404b6",
+    "bytes": 14084
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/NATIVE-BASELINE.json",
+    "sha256": "74bd0fb58c74822a5e6b164e72ea91245f224b2a5c5a9afa5db0ace6eb8bf4df",
+    "bytes": 12993
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/EXECUTION-SPEC.json",
+    "sha256": "d76fc5ec306979aebb137ffc93866779f540a0e6adc5e0d77b0d48884734e807",
+    "bytes": 1721
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/SOURCE-FREEZE.json",
+    "sha256": "e5aa7af8085a7fc2afb4d9abc226ea0c671fa404a70bbf4cec5360faffbc106b",
+    "bytes": 1397514
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "0695163e9e8d09844cf61356f2cf9544ccbd633eac9b4ba34a6d387d9461e7d1",
+    "bytes": 8703
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-APPROVAL.json",
+    "sha256": "dc661bd9fb6028a00069fbac6e3cf6bd357d823c47f5ea14f6c9f576f21ddfac",
+    "bytes": 1711
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-READY.json",
+    "sha256": "082bbd5558a2e9bb23141c9a7afeb6750a761c17b8d83088c8f8056151cc5add",
+    "bytes": 621
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/SOURCE-REVIEW.json",
+    "sha256": "2355e32c19941187d6309ff27ae7eee5b1d71bc75113235ce0f07045826ebd8a",
+    "bytes": 18471
+  },
+  "rootExecutionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "9b8a8fa783238588474428ab4c2f646c6dbfb9598ad68f5747013a9efc2f273f",
+    "bytes": 6583
+  },
+  "ownerForecastPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "eb12a3b4efa38ee84fca375ac74e46a2d6ae7d51decc1b938f50230e7c74f993",
+    "bytes": 2309800
+  },
+  "nativePhasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/NATIVE-PHASE-PLAN.json",
+    "sha256": "f6eedf67c87453f05c15cd8f3993047e9580f3d0375f6f19a7c8db665f5e5fab",
+    "bytes": 3124
+  },
+  "publicArtifactPins": [
+    {
+      "path": "/private/tmp/a220-8ce2544ee8d219a5429f9d92bef389ba/project/verification/a220-document-role-regression.json",
+      "sha256": "acc7b8c1bd0fea5396c4fb8fd9c7bc91d7e73e6845d9ffb69269a34bd1f0d3c3",
+      "bytes": 11942
+    },
+    {
+      "path": "/private/tmp/a220-8ce2544ee8d219a5429f9d92bef389ba/project/verification/a220/roles/8ce2544ee8d219a5/short-sales-admin.png",
+      "sha256": "61e22a0381e7240e6b6dc75a300419281f1341f81c495aeddfeb5c605178c870",
+      "bytes": 98836
+    }
+  ],
+  "observed": {
+    "actualShortExecutions": 1,
+    "elapsedSeconds": 183.816233,
+    "closedExitCode": 0,
+    "childProcessGroupAndOutputDescriptorsClosed": true,
+    "readyAgeAtOuterStartSeconds": 0.54066,
+    "collectionErrors": [],
+    "firstFailure": null,
+    "fenceFailure": null,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "createdActors": 3,
+    "actorsRemaining": 0,
+    "normalUiLogins": 3,
+    "normalUiVoidSubmissions": 0,
+    "customRolesSourceBound": 1,
+    "matrixChecks": 0,
+    "lowRFence": {
+      "registered": true,
+      "sessionVerified": true,
+      "readMatrixComplete": true,
+      "normalLogoutComplete": true
+    },
+    "originalAssertionStringRecords": 2,
+    "publicScreenshots": 1,
+    "clientsClosed": true,
+    "unknownWrite": false,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": true,
+    "sourcePinsUnchanged": true,
+    "fixtureCleanupCount": 1,
+    "fixtureCleanupOk": true,
+    "cleanupStages": {
+      "loggedOut": true,
+      "drained": true,
+      "businessRemoved": true,
+      "identitiesClosed": true,
+      "schemaRemoved": true
+    },
+    "controller": {
+      "ownershipVerified": true,
+      "clientsClosed": true,
+      "requestsDrained": true,
+      "identitiesClosed": true,
+      "removed": true,
+      "ownershipRecheckPassed": true,
+      "otherAccountsUnchanged": true,
+      "sharedAdminUnchanged": true,
+      "registeredActors": 3,
+      "drainedActors": 3,
+      "closedActors": 3
+    },
+    "nativeClosed": true,
+    "privateCredentialConfigurationFilesRemoved": 4,
+    "postflightFrozenFilesVerified": 3484,
+    "originalFilesPreserved": 6343,
+    "nativeCounts": {
+      "containers": 52,
+      "volumes": 49,
+      "networks": 25
+    },
+    "newRetainedNative": {
+      "containers": 0,
+      "volumes": 0,
+      "networks": 0
+    },
+    "allFourPortsClosed": true,
+    "nativeTestBrowserProcesses": 0,
+    "ownerMetadataOnly": {
+      "bytes": 776262,
+      "withinForecast": true,
+      "withinOriginal1048576Limit": true,
+      "contentRead": false
+    },
+    "png": {
+      "width": 1366,
+      "height": 768,
+      "signatureAndArtifactHashExact": true,
+      "pixelsViewedByThisReviewer": false
+    }
+  },
+  "verified": {
+    "resultHashCapturedAndMatchesOuterAndCollection": true,
+    "outerFiniteExactlyEqualsOriginalFiniteResult": true,
+    "specApprovalFinalModeRunScopeAndFreshReadyBindingsExact": true,
+    "all22RuntimePinsCurrentExactAndBoundSourceContractsUnchanged": true,
+    "shortOnlyFourLowRCheckpointsAllTrueBeforeShortCompletion": true,
+    "normalUiExactPermissionRoleTenantSessionAndNormalLogout200SourceBound": true,
+    "originalReadMatrixAndBeforeAfterBusinessSnapshotAssertionsCompleted": true,
+    "sanitizedPublicLeafHasShortSuccessNoFailuresAndOneCompleteCleanup": true,
+    "originalCompleteRowCasBusinessDeleteRoleCasIdentityAndSchemaCleanupSourceBound": true,
+    "allThreeActorOwnershipDrainAndIdentityClosureProven": true,
+    "postflightInventoryExactlyBaselineAndOldResourcesPreserved": true,
+    "postflight3484FrozenAndOriginal6343Preserved": true,
+    "allFourCredentialConfigurationInputsAbsentAndFourPortsClosedCft0": true,
+    "sourceDeclaredPublicLeafAndPngPinsStableNoInventedArtifactPath": true,
+    "assertionRecordsAreStringsAfterAssertNotAssumedAOkObjects": true,
+    "historicalUnknownNotClearedOrReused": true
+  },
+  "acceptanceLimits": [
+    "nextPhaseApproved only allows root to prepare a separately frozen and independently admitted original28 phase; it authorizes no full business execution by itself.",
+    "Short matrix0 is expected. This branch does not reproduce the full six-role/RA prelude or all28 permission checks and cannot count as ordinal172 acceptance.",
+    "Java failure catch was not exercised by this successful real short. code0 and no fenceFailure do not prove the old DOCUMENT_FENCE_UNKNOWN cause or that it was fixed.",
+    "resourceCleanupAccepted covers this run native resources and four credential/configuration inputs. Audit owner metadata, snapshots, journals and consumed claim may remain as declared; no old-scene cleanup or recovery is approved.",
+    "Public assertion messages were internally source-matched; no private journals, snapshots, rows, SQL, stderr, credentials or tokens were read. PNG bytes/header/hash were checked without claiming a visual review."
+  ],
+  "reviewerOperations": {
+    "publicSourceEvidenceAndExactSanitizedLeafPngOnly": true,
+    "candidateImportsOrExecution": 0,
+    "testsOrRepeatedPureRuns": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsReadOrStat": 0,
+    "sharedSourceOrOldEvidenceChanged": false,
+    "onlyNewActualReviewWritten": true
+  },
+  "stopWriting": true
+}

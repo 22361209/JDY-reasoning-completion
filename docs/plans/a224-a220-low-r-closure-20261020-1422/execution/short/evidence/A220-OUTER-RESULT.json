@@ -1,0 +1,86 @@
+{
+  "task": "A220",
+  "runId": "8ce2544ee8d219a5429f9d92bef389ba",
+  "mode": "short",
+  "status": "SHORT_DRIVER_USABLE",
+  "ok": true,
+  "driverUsable": true,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792478675603977000,
+    "endedNs": 1792478859420210000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-RESULT.json",
+    "sha256": "28fa7c34c16a859c932675dfd25c39a91356209ac90d89d1ae585916b230c2d8",
+    "bytes": 1225
+  },
+  "finiteResult": {
+    "task": "A220",
+    "runId": "8ce2544ee8d219a5429f9d92bef389ba",
+    "mode": "short",
+    "status": "SCOPED_PASS",
+    "ok": true,
+    "driverUsable": true,
+    "publicationOpenProven": false,
+    "original28Accepted": false,
+    "wholeOrdinalAccepted": false,
+    "firstFailure": null,
+    "firstFailurePersisted": false,
+    "fenceFailure": null,
+    "fenceFailurePersisted": false,
+    "fenceFailurePersistFailed": false,
+    "lowRFence": {
+      "registered": true,
+      "sessionVerified": true,
+      "readMatrixComplete": true,
+      "normalLogoutComplete": true
+    },
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "retainData": false,
+    "counts": {
+      "createdActors": 3,
+      "actorsRemaining": 0,
+      "normalUiLogins": 3,
+      "normalUiVoidSubmissions": 0,
+      "matrix": 0,
+      "assertionRecords": 2,
+      "screenshots": 1
+    },
+    "restoration": {
+      "clientsClosed": true,
+      "unknownWrite": false,
+      "recoveryFailed": false,
+      "ownedRolesRemoved": true,
+      "sourcePinsUnchanged": true,
+      "fixtureCleanupCount": 1,
+      "fixtureCleanupOk": true
+    },
+    "cleanup": {
+      "nativeClosed": true,
+      "privateInputsRemoved": true,
+      "nativeContainers": 2,
+      "nativeVolumes": 2,
+      "nativeNetworkRemoved": true
+    },
+    "formalWrites": 0
+  },
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "collectionErrors": [],
+  "projectFullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

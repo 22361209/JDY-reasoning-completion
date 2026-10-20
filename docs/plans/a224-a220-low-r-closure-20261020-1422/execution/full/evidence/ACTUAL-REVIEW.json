@@ -1,0 +1,177 @@
+{
+  "schema": "A220_LOW_R_FULL_FAILED_ACTUAL_REVIEW_V1",
+  "task": "A220",
+  "ordinal": 172,
+  "mode": "full",
+  "runId": "78047989044528c844abe7cb1580d566",
+  "reviewedAt": "2026-10-20T07:04:54.286337+00:00",
+  "status": "FAILED_RETAIN_ACCURATE_RECORD_ACCEPTED",
+  "independentReview": true,
+  "recordAccepted": true,
+  "processClosureAccepted": true,
+  "businessAccepted": false,
+  "driverUsableAccepted": false,
+  "normalLogoutClosureAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "nextPhaseApproved": false,
+  "actualRunApproved": false,
+  "reuseApproved": false,
+  "oldUnknownCleared": false,
+  "openP1": 0,
+  "openP2": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-RESULT.json",
+    "sha256": "a0ce2e9771d752aba0b5da22ecb5319516f7dbd6eacaa45f966c72e395e8f14f",
+    "bytes": 2518
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-OUTER-RESULT.json",
+    "sha256": "a0d099b4aad7d4b2eccbeb6a79fbc8c97517d98f8d8251bb2d3caaa7c15984fb",
+    "bytes": 4585
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/RESULT-COLLECTION.json",
+    "sha256": "bee9802836f5b120f37c21fbf8565dcb498f82a84f2f16dda3d3209c4dab665b",
+    "bytes": 717
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/POSTFLIGHT.json",
+    "sha256": "f8d6292f6242c0f12f6d2717fc4a549cbc2f453e157816b905df6922a165182b",
+    "bytes": 15810
+  },
+  "firstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-FIRST-FAILURE.json",
+    "sha256": "5f04f6db05ab4845b3cc28395078bab0f8558bceeb886a11c073e6ee0bf0ff1d",
+    "bytes": 143
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "675aa796896fb937ca6a83b966c17a04930030e3db9b3ec7e81d884108e47578",
+    "bytes": 4890
+  },
+  "firstFailure": {
+    "stage": "FENCE_OPEN",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "restorationErrors": [
+    {
+      "stage": "cleanup/release-locks",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/drain",
+      "code": "A220_SIMPLE_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/logout",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/identities",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "ERR_ASSERTION"
+    }
+  ],
+  "fenceFailure": {
+    "kind": "DOCUMENT_FENCE_FAILURE",
+    "phase": "COMMAND",
+    "action": "OPEN",
+    "actorLabel": "a220_roles_r",
+    "closed": true,
+    "timedOut": false,
+    "code": 1,
+    "signal": null,
+    "stdoutUtf8Bytes": 135,
+    "stderrUtf8Bytes": 27,
+    "stderrControlFailureToken": true,
+    "statusParsed": false,
+    "status": null,
+    "bodyFinished": null,
+    "controlFailure": {
+      "kind": "A220_FENCE_CONTROL_FAILURE",
+      "phase": "OWNER_READ",
+      "httpStatus": 403,
+      "bodyBytes": null,
+      "bodyFinished": false,
+      "refusal": "OWNER_IO"
+    }
+  },
+  "observed": {
+    "naturalExitCode": 1,
+    "elapsedSeconds": 166.356359,
+    "noTimeoutOrCancellation": true,
+    "childProcessGroupAndOutputDescriptorsClosed": true,
+    "collectionErrors": [],
+    "firstFailureAndDiagnosticPersisted": true,
+    "diagnosticPersistSecondaryFailure": false,
+    "createdActors": 3,
+    "actorsRemaining": 3,
+    "normalUiLogins": 2,
+    "voidSubmissions": 0,
+    "matrix": 0,
+    "assertionRecords": 2,
+    "screenshots": 1,
+    "clientsClosed": false,
+    "unknownWrite": true,
+    "fixtureCleanupOk": false,
+    "ownedRolesRemoved": false,
+    "nativeClosed": null,
+    "retainedNative": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1
+    },
+    "privateInputsRetained": 4,
+    "currentCounts": {
+      "containers": 55,
+      "volumes": 51,
+      "networks": 26
+    },
+    "old52C49V25NExactPreserved": true,
+    "pgRedisBackendPortsStillListen": true,
+    "frontendPortClosed": true,
+    "cft0": true,
+    "original6343AndFrozen3488Preserved": true
+  },
+  "interpretation": [
+    "recordAccepted concerns accurate closed failure reception only; all business/restoration/cleanup/whole acceptance remains false. The complete error arrays remain separate and match the pinned finite result and outer.",
+    "The new observation proves HTTP403 headers were received and Java then failed with OWNER_READ/OWNER_IO. bodyFinished=false is header-only observation and bodyBytes=null is unknown, not zero. No response body or exception text was exposed.",
+    "OWNER_IO is a broad fixed IOException class; it does not identify a missing path, permission error, complete product cause or the historical failure cause. New finite observability is progress, not a proved fix.",
+    "Three actors and3C2V1N plus four inputs remain retained with unknownWrite=true. Process/browser/frontend closure does not prove logout, business restore or native cleanup. No retry, new environment, recovery or cleanup is authorized."
+  ],
+  "knownRuntimeIssue": "FENCE_OPEN/DOCUMENT_FENCE_UNKNOWN remains unresolved; sourcePinsUnchanged and nativeClosed null are preserved, never replaced with success or zero.",
+  "reviewerOperations": {
+    "publicFiniteSourceBindingsAndPostflightOnly": true,
+    "privateReadsOrStatsNativeDatabaseBrowserTestsOrCandidateExecution": 0,
+    "oldEvidenceOrSourcesChanged": false
+  },
+  "stopWriting": true
+}

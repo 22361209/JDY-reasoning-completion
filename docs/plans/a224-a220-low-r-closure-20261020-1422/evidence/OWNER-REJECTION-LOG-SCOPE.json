@@ -1,0 +1,27 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "status": "PROPOSED_SINGLE_READ_ONLY_FINITE_GUARD_LOG_DIAGNOSTIC",
+  "at": "2026-10-20T07:11:57.631959+00:00",
+  "readerPin": {
+    "path": "/private/tmp/a224-a220-owner-rejection-reader.py",
+    "sha256": "882601d7379138e92cd1288496cab87cfffe2e3ff6415dc9a9926a380600fd10",
+    "bytes": 4401
+  },
+  "onlyContainer": "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52",
+  "reason": "Reused product guard already logs metadata validation failure; classify only fixed rejection strings for the failed full run time window, to avoid another business rerun or Java compile.",
+  "scopeExtension": "One bounded in-memory operational log window read after prior source-only/private0 and completed single native attempt. Never read raw private files or expose logs.",
+  "bounds": {
+    "attempts": 1,
+    "maxBytesCombined": 1048576,
+    "tailLines": 300,
+    "seconds": 10,
+    "newJavaCompiles": 0,
+    "businessRequests": 0,
+    "nativeMutations": 0,
+    "newEnvironments": 0,
+    "fullRetries": 0
+  },
+  "authority": "Existing user request to diagnose actual prerequisites/failures autonomously; read-only own isolated test runtime metadata, no messages/auth/session bypass or production access.",
+  "independentPrivacyReviewRequiredBeforeReaderExecution": true,
+  "oldFailedEvidenceImmutable": true
+}

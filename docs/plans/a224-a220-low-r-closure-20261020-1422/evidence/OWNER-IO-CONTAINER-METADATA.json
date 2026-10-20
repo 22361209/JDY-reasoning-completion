@@ -1,0 +1,71 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "diagnostic": "READ_ONLY_OWNED_CONTAINER_IDENTITY_AND_MOUNTS",
+  "at": "2026-10-20T07:07:29.109388+00:00",
+  "approvedFullRunId": "78047989044528c844abe7cb1580d566",
+  "containerId": "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52",
+  "containerName": "/a220-78047989044528c844abe7cb1580d566-a220",
+  "configuredUser": "501",
+  "state": "running",
+  "mounts": [
+    {
+      "Type": "bind",
+      "Source": "/private/tmp/a220-78047989044528c844abe7cb1580d566/app.jar",
+      "Destination": "/app/app.jar",
+      "RW": false,
+      "Mode": "",
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/private/tmp/a220-78047989044528c844abe7cb1580d566/main/backend.properties",
+      "Destination": "/app/backend.properties",
+      "RW": false,
+      "Mode": "",
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/private/tmp/a220-78047989044528c844abe7cb1580d566/control",
+      "Destination": "/app/control",
+      "RW": false,
+      "Mode": "",
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/private/tmp/a220-78047989044528c844abe7cb1580d566/backend-tmp",
+      "Destination": "/run/a112",
+      "RW": true,
+      "Mode": "",
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/private/tmp/a220-78047989044528c844abe7cb1580d566/backend-tmp",
+      "Destination": "/tmp",
+      "RW": true,
+      "Mode": "",
+      "Propagation": "rprivate"
+    }
+  ],
+  "argv": [
+    "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+    "--host",
+    "unix:///Users/linzhenyue/.docker/run/docker.sock",
+    "container",
+    "inspect",
+    "--format",
+    "{{json .Id}}\n{{json .Name}}\n{{json .Config.User}}\n{{json .State.Status}}\n{{json .Mounts}}",
+    "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52"
+  ],
+  "exitCode": 0,
+  "containerExec": 0,
+  "environmentOrCommandLineOrLogsRead": false,
+  "privateContentRead": false,
+  "databaseCalls": 0,
+  "browserCalls": 0,
+  "mutations": 0,
+  "businessRetry": 0,
+  "firstFailureUnchanged": true
+}

@@ -1,0 +1,80 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "status": "NATIVE_PHASE_REQUEST_PENDING_INDEPENDENT_ADMISSION",
+  "at": "2026-10-20T06:39:05.414652+00:00",
+  "sourceTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/TASK.json",
+    "sha256": "746ec138e96f94b9206cb2c1378eb6cb7a94598b6f91fefe2cd5145aa7dfadf4",
+    "bytes": 4401
+  },
+  "nativeTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/TASK.json",
+    "sha256": "12b2be2db2ab14dc52d7fd9d10613f2cee494713e640032867df11b863b9ca99",
+    "bytes": 5342
+  },
+  "nativeAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "742c28d1657875d461f35b582b40e6375a54b5878a7aaf6ff3a65aadaccc7218",
+    "bytes": 1703
+  },
+  "sourceDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/DELIVERY.json",
+    "sha256": "2ac237bd27750765581b6fda35eda2c383b310d1d9d14ebb8958e88f6bed2bf6",
+    "bytes": 14814
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/SOURCE-REVIEW.json",
+    "sha256": "2355e32c19941187d6309ff27ae7eee5b1d71bc75113235ce0f07045826ebd8a",
+    "bytes": 18471
+  },
+  "pureExecutionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/FINITE-PURE-EXECUTION.json",
+    "sha256": "406f6f43de50b752c853bd1c84710cfe72a359feddc865107686a1c7703eef78",
+    "bytes": 976
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-low-r.json",
+    "sha256": "9f02ba698628e0f02dae2c2509c9e6456398ee4eb2ec8093dacbc6c331c46d6b",
+    "bytes": 3949
+  },
+  "modes": {
+    "short": {
+      "businessInvocations": 1,
+      "actors": 3,
+      "normalUiLogins": 3,
+      "customRoles": 1,
+      "voids": 0,
+      "runId": "8ce2544ee8d219a5429f9d92bef389ba"
+    },
+    "full": {
+      "businessInvocations": 1,
+      "onlyAfterIndependentShortWholeRestorationIdentityAndCleanupAcceptance": true,
+      "originalChecks": 28,
+      "actors": 8,
+      "normalUiLogins": 26,
+      "customRoles": 6,
+      "voids": 3,
+      "runId": "78047989044528c844abe7cb1580d566"
+    }
+  },
+  "newPublicationOnlyDiagnostic": 0,
+  "completePreparedOwnerPins": 3709,
+  "ownerUtf8UpperBoundShort": 776308,
+  "ownerJavaUtf16UpperBoundShort": 762460,
+  "originalDualOwnerLimit": 1048576,
+  "sqlMaxBytes": 8388608,
+  "oldUnknownPreserved": true,
+  "original6343ReadOnly": true,
+  "oldNativeInventory": {
+    "containers": 52,
+    "volumes": 49,
+    "networks": 25
+  },
+  "resourceConflictPolicy": "Only root actual execution, serial shared permissions/database/browser writes; new exact ports rechecked before claim/start. No active previous native test.",
+  "newProductBuilds": 0,
+  "projectFullRuns": 0,
+  "pushMergeDeploy": 0,
+  "A153Formal": false,
+  "A225Started": false,
+  "actualRunApproved": false
+}

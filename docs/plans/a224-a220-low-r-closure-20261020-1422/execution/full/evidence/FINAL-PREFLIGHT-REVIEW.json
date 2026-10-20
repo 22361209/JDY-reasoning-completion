@@ -1,0 +1,102 @@
+{
+  "schema": "A220_LOW_R_FULL_FINAL_PREFLIGHT_REVIEW_V1",
+  "task": "A220",
+  "ordinal": 172,
+  "mode": "full",
+  "runId": "78047989044528c844abe7cb1580d566",
+  "reviewedAt": "2026-10-20T06:56:00.675711+00:00",
+  "status": "ACCEPTED_SINGLE_ORIGINAL28_ADMISSION",
+  "accepted": true,
+  "sourceAccepted": true,
+  "independentReview": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/EXECUTION-SPEC.json",
+    "sha256": "f6562cb9d72f6fa9a89de94f981f93c16aa6cc36db8b56e9675e513ae6684887",
+    "bytes": 1714
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/SOURCE-FREEZE.json",
+    "sha256": "32a553f60f9a043173c8b42eb86220d8a9e2ebbcd0ad128475b9472606898048",
+    "bytes": 1399181
+  },
+  "ownerForecastPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "386f24904cd7ce5b6bc98a0286cc58df6d09e2cc4295da4a653c511c408d4c84",
+    "bytes": 2309793
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/NATIVE-BASELINE.json",
+    "sha256": "56f120dd9f2b9c0096047d20dff948dd7a545693165b1d6ebe762cf50d9d7b27",
+    "bytes": 12992
+  },
+  "shortActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/ACTUAL-REVIEW.json",
+    "sha256": "fecb28c4d53e206ea15adadb788af9d6efb047ee71ca91ab61a5900f75fd05ea",
+    "bytes": 10058
+  },
+  "shortPostflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/POSTFLIGHT.json",
+    "sha256": "7d0dd2aa157cac8aa1fd24f85f789720fcf9a3bebbc37e759e8b17d53d1404b6",
+    "bytes": 14084
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/SOURCE-REVIEW.json",
+    "sha256": "2355e32c19941187d6309ff27ae7eee5b1d71bc75113235ce0f07045826ebd8a",
+    "bytes": 18471
+  },
+  "rootExecutionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "9b8a8fa783238588474428ab4c2f646c6dbfb9598ad68f5747013a9efc2f273f",
+    "bytes": 6583
+  },
+  "verified": {
+    "all3488PublicFreezeHashesBytesRealpathsExact": true,
+    "all3458ProposalInputsIncludedAndExact": true,
+    "proposalApprovalSpecContextModeRunBudgetAndNativeAuthorityExact": true,
+    "compactProposalSha256": "ad6f80156a63091659a6c323c6cace19e1ce1368442fcfad92696aaec08568a5",
+    "freezeDelta": "3480 common rows exact;4 phase paths replaced;4 accepted short receipts added",
+    "unchangedSourcePureAndNewJavaClassBindingsMatchPriorReviews": true,
+    "shortRequiredAcceptanceFlagsAndPostExactCleanAllTrue": true,
+    "baseline52C49V25NExactlyShortPostAndAllPreviousResourcesPreserved": true,
+    "original6343Freeze3488FourPortsClosedCft0": true,
+    "ownedDirectories0700AndNewRunClaimStreamsAttemptResultPathsAbsent": true
+  },
+  "singleRunScope": {
+    "originalBusinessChecks": 28,
+    "plannedAndCreatedActors": 8,
+    "normalUiLogins": 26,
+    "customRoles": 6,
+    "normalUiVoidSubmissions": 3,
+    "stockAdjustmentRequests": 0,
+    "automaticRetries": 0,
+    "maximumSeconds": 1900,
+    "projectFullRuns": 0,
+    "newProductBuilds": 0
+  },
+  "completeOwner": {
+    "preparedPins": 3709,
+    "uniquePaths": 3696,
+    "duplicateModuleRows": 13,
+    "metadataFields": 23,
+    "allEightActorsWithinLimits": true,
+    "utf8UpperBound": 776306,
+    "javaUtf16UpperBound": 762458,
+    "originalDualLimit": 1048576
+  },
+  "acceptanceLimits": [
+    "Approves only this fresh original28 invocation after root fresh CODEX_READY under unchanged120second freshness, serial exclusivity and source/native recheck. No additional attempt is authorized.",
+    "All original permission/business/authentication, raw CAS/restoration, ownership and exact native/four-private-input cleanup predicates remain required; actual acceptance follows independent closed result and postflight review.",
+    "Short is driver proof only. Its success does not prove the historical DOCUMENT_FENCE_UNKNOWN cause or clear any old UNKNOWN, retained allocation or consumed claim. No old recovery/reuse/cleanup approval."
+  ],
+  "wholeOrdinalAccepted": false,
+  "actualAcceptanceNotYetObserved": true,
+  "reviewerOperations": {
+    "publicHashMetadataOnly": true,
+    "candidateImportsExecutionTestsNativeDatabaseBrowserPrivateContentReads": 0,
+    "oldEvidenceOrSourcesChanged": false
+  },
+  "stopWriting": true
+}

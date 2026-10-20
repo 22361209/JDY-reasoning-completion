@@ -1,0 +1,47 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "files": [
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "aedd8889eebfe1c426945f8df36779ff98e95b8884506601a12062f38e2affd8",
+        "bytes": 165633
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/frozen-public-inputs/docs/09-交接清单.md.txt",
+        "sha256": "aedd8889eebfe1c426945f8df36779ff98e95b8884506601a12062f38e2affd8",
+        "bytes": 165633
+      }
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "61ed17e43a77e4652f57d6f2fc25b432006e62d919e6214b10c11e4ce15455c0",
+        "bytes": 37866
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md.txt",
+        "sha256": "61ed17e43a77e4652f57d6f2fc25b432006e62d919e6214b10c11e4ce15455c0",
+        "bytes": 37866
+      }
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/CURRENT-14-STATUS.json",
+        "sha256": "4008a4259791f77e7b47258fd87524aa6645b410a99de6233807f82e0f7703bb",
+        "bytes": 120517
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "4008a4259791f77e7b47258fd87524aa6645b410a99de6233807f82e0f7703bb",
+        "bytes": 120517
+      }
+    }
+  ],
+  "sourceFreezeCounts": {
+    "short": 3484,
+    "full": 3488
+  },
+  "onlyTheseThreeMutablePublicInputsUpdated": true,
+  "originalMarkdownBytesRetainedAsMdTxt": true
+}

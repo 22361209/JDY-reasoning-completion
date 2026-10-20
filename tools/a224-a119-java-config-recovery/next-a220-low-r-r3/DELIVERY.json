@@ -1,0 +1,308 @@
+{
+  "schema": "A220_LOW_R_CLOSURE_SOURCE_DELIVERY_V1",
+  "task": "A220",
+  "status": "SOURCE_ONLY_STOPPED_PENDING_FOCUSED_PURE_AND_INDEPENDENT_ADMISSION",
+  "sourceRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "baseRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2",
+  "reviewedTwoFragmentOverlay": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-fence-outcome-candidate",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/TASK.json",
+    "sha256": "746ec138e96f94b9206cb2c1378eb6cb7a94598b6f91fefe2cd5145aa7dfadf4",
+    "bytes": 4401
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-low-r.json",
+    "sha256": "9f02ba698628e0f02dae2c2509c9e6456398ee4eb2ec8093dacbc6c331c46d6b",
+    "bytes": 3949
+  },
+  "baseSourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/SOURCE-PINS.json",
+    "sha256": "c9dbc3dc432e5df45f27c9c1ebe591b3a6cca8b9a9a3e199076161fcfcde221f",
+    "bytes": 15364
+  },
+  "overlayDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-fence-outcome-candidate/DELIVERY.json",
+    "sha256": "5f46fcc2f19aa8f2a22a27c70a36a129a4b4ff33b91bedc176517f942c51297e",
+    "bytes": 4442
+  },
+  "overlayReviewPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-fence-outcome-candidate/SOURCE-REVIEW.json",
+    "sha256": "4a4494b15b96ba2ea4ff9d2684df0e5612584bbd414cc61bc3fdbe7479f87b36",
+    "bytes": 6078
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/SOURCE-PINS.json",
+    "sha256": "dde303ba161b0f7a401346c3e0312e14380c2b7c925656e76add43e3cd85b993",
+    "bytes": 17267
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/SOURCE-DELTA.json",
+    "sha256": "d0ee21ab96c2a60b5d4d17e55e76ad56f96d030de8234f0ddb9011ec3acb4a3a",
+    "bytes": 4625
+  },
+  "sourcePatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/SOURCE-DELTA.patch",
+    "sha256": "2cc0b24bc31c5eec7c7c5725ffc16f9ceec6ea69308d403b918f40c7c951fb04",
+    "bytes": 41681
+  },
+  "syntaxFirstPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/SYNTAX-FIRST.json",
+    "sha256": "51e3b5e504d7821c08d53fcd1a8b0cf51d14747c7362de89e73db68fdc0b84a7",
+    "bytes": 3073
+  },
+  "compilerPreInvocationPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/JDK-COMPILER-PIN.json",
+    "sha256": "6500e4113e76a930c14db04264ca7058f29f6b8b71db50f4649d4109a5c22650",
+    "bytes": 364
+  },
+  "compileFirstPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/CONTROL-COMPILE-FIRST.json",
+    "sha256": "d8425852a575206c3588581657fc737d9c15f9791605fc3ce7f775e5487032f1",
+    "bytes": 1569
+  },
+  "runtime": {
+    "inherited": 20,
+    "same": 13,
+    "changed": 7,
+    "newControlFiles": 2,
+    "total": 22,
+    "scriptsModules": 13,
+    "testFileExcludedFromRuntimeManifest": true,
+    "oldMetadataNotCopiedAsNew": true
+  },
+  "changedRuntimePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "ce3bd53ce60c1904bbfad036b5a2850e956fc69fa9d41a286be8deff6ad96d8d",
+      "bytes": 93745
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/forecast/complete-owner.mjs",
+      "sha256": "ab37e8146b700d09e8dfdeb2f956f060bbcfae6a355e8307dfe3a1091f030cbe",
+      "bytes": 13375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/build-document-proposals.mjs",
+      "sha256": "ec36104191466678ce3dc98d2f0ed65c53d783f99c4507ece816667cc8638e1d",
+      "bytes": 8520
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/document-native-driver.mjs",
+      "sha256": "c0b51ddaaf39cf8cd7f29bd35925b758fae3cbfa2e931a5ed38e5d180be914c1",
+      "bytes": 36429
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/document-normal-ui-operator.mjs",
+      "sha256": "343ef26a0499e58aa90754385179400528d6582575a63ceacf7ac2410cee3db2",
+      "bytes": 6589
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/document-proposal.mjs",
+      "sha256": "881cf66380825f2afee03b98b7d74f2b11a605f19ff0471e8e509c1ee6441fe3",
+      "bytes": 9925
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/simple-entry.mjs",
+      "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+      "bytes": 6755
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/control/FenceControl.java",
+      "sha256": "ed2dd76ad0b2041aaaa7a2a1e7862f17edc92750232b5789a06a36958551fef8",
+      "bytes": 4609
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/control/FenceControl.class",
+      "sha256": "adaae8433436d30cd8258b4354258221d17a4462908da143317f73c629af3530",
+      "bytes": 8708
+    }
+  ],
+  "inverses": {
+    "newDriverAndEntryDeltaReverseExactToReviewedOverlay": true,
+    "otherFiveChangedRuntimeReverseExactToP2": true,
+    "javaDiagnosticAndPhaseAssignmentsReverseExactToPinnedArchivedSource": true,
+    "originalP2Runtime20RehashedUnchanged": true,
+    "originalArchivedControlUntouched": true
+  },
+  "javaDiagnosticContract": {
+    "source": "control/FenceControl.java",
+    "class": "control/FenceControl.class",
+    "failureStream": "stdout",
+    "exactKeys": [
+      "kind",
+      "phase",
+      "httpStatus",
+      "bodyBytes",
+      "bodyFinished",
+      "refusal"
+    ],
+    "kind": "A220_FENCE_CONTROL_FAILURE",
+    "phases": [
+      "INPUT",
+      "HTTP_SEND",
+      "OWNER_READ",
+      "HEADER_PERSIST",
+      "BODY_READ",
+      "BODY_LIMIT"
+    ],
+    "refusals": [
+      "ARGUMENTS",
+      "INPUT_SHAPE",
+      "INPUT_IO",
+      "OWNER_SHAPE",
+      "BODY_LIMIT",
+      "HTTP_CONNECT_TIMEOUT",
+      "HTTP_CONNECT",
+      "HTTP_TIMEOUT",
+      "HTTP_IO",
+      "HEADER_EXISTS",
+      "OWNER_IO",
+      "HEADER_IO",
+      "BODY_IO",
+      "UNCLASSIFIED"
+    ],
+    "httpStatus": "null until HttpClient.send returns; integer100..599 thereafter",
+    "bodyBytes": "null until original readNBytes returns;0..65537 count then; no exception invented as zero",
+    "bodyFinished": "null before headers;false after headers before complete body;true only after body<=65536 read. Header receipt false means headers observed, not a proof that body failed.",
+    "classification": "Explicit closed guard labels plus instanceof HttpConnectTimeoutException/HttpTimeoutException/ConnectException/FileAlreadyExistsException/IOException only. No getMessage/typeString/logging of raw exceptions.",
+    "normalSuccessOutputByteExact": true,
+    "originalFailureStderr": "A112_NATIVE_CONTROL_FAILED",
+    "originalFailureExit": 1,
+    "normalSuccessExit": 0,
+    "guardLimitsUnchanged": {
+      "capabilityHexLength": 32,
+      "stdinBodyCharacters": 8192,
+      "connectSeconds": 5,
+      "requestSeconds": 35,
+      "commandSeconds": 40,
+      "ownerCharacters": 1048576,
+      "bodyBytes": 65536
+    },
+    "headerReceipt0600FsyncAndPathUnchanged": true,
+    "productCodeBuilds": 0,
+    "toolCompiles": 1,
+    "controlMainExecuted": false,
+    "classRuntimeExceptionsNotYetTested": true
+  },
+  "jsDiagnosticContract": {
+    "strictProjectorExport": "projectFenceControlFailure",
+    "strictSixKeysNoUnknownAccessorOrSymbol": true,
+    "nestedField": "fenceFailure.controlFailure",
+    "malformedFailureEnvelope": "null, never a raw echo or a permissive success",
+    "responseEnvelopeParseObservationUtf8Cap": 131072,
+    "unknownEnumOrTypeIsNotCoerced": true,
+    "originalCommandUnknownAssignmentAndExactErrorRethrowUnchanged": true,
+    "firstFailureBeforeDiagnosticPersist": true,
+    "secondaryDiagnosticPersistence": "fenceFailurePersistFailed boolean, fenceFailurePersisted=false; original first error unchanged",
+    "beforeCommandPrecheck": "scope/writeOwner remain outside fence catch; no invented command receipt",
+    "countsMeaning": "Existing stdout/stderr counters are UTF8 reencoding lengths of decoded strings, not asserted raw wire bytes."
+  },
+  "shortContract": {
+    "createdActors": 3,
+    "normalUiLogins": 3,
+    "customRoles": 1,
+    "voids": 0,
+    "allEightPlannedActorAndCredentialSlotsRetained": true,
+    "originalCreatorAndAdminAuditUiRetained": true,
+    "newSequence": [
+      "Only original R role created by existing createRoles loop with fixed[R] subset",
+      "Original setRole sales.read/exact role postimage",
+      "Original R actor label and role/account options; added to global/fixture actor registries",
+      "registerActor -> original real OPEN and state assertion",
+      "Normal UI login -> exact tenant/role/permission set",
+      "Original readMatrix with actions[read] on existing short-owned sales document; before/after snapshot equal",
+      "Original closeContext -> normal logout200; no re-login",
+      "Original finally drain/CLOSE_AND_DRAIN/business restore/identity CAS/role/schema/native/private cleanup"
+    ],
+    "proofPath": "outcome.lowRFence -> finite lowRFence",
+    "proofKeys": [
+      "registered",
+      "sessionVerified",
+      "readMatrixComplete",
+      "normalLogoutComplete"
+    ],
+    "checkpointGate": "All four booleans asserted true before original shortBusinessComplete=true; original four entry PASS expressions byte exact.",
+    "doesNotProveWhole28": true,
+    "doesNotReproduceFullSixRoleAndRaPrelude": true
+  },
+  "fullContractUnchanged": {
+    "actors": 8,
+    "normalUiLogins": 26,
+    "customRoles": 6,
+    "voids": 3,
+    "businessChecks": 28,
+    "fullExerciseDomainByteExact": true,
+    "fullRoleDefaultSixKeysSame": true,
+    "originalFixtureCleanupAndFinallyByteExact": true,
+    "allFourEntryPassConjunctionLinesByteExact": true
+  },
+  "binding": {
+    "sourcePlanningPorts": {
+      "pg": 55120,
+      "redis": 64120,
+      "backend": 19320,
+      "frontend": 16320
+    },
+    "futureActualPortsRequireFreshRootProof": true,
+    "noPortObservationByAuthor": true,
+    "operatorAndManualOriginsFromPlanNoOldPortLiteral": true,
+    "builderExactRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+    "builderControlBindings": "ownTree(root/control); inputs.controlSource/Class=root/control. Prior archived control+assemble pins retained.",
+    "forecastFiveHardProducerPinsRefreshed": true,
+    "owner23FieldsAllPinsAndNPlus251AlgorithmUnchanged": true,
+    "ownerDual1MiBLimitsUnchanged": true,
+    "publicBuilderParentCreatedEmpty": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence"
+  },
+  "futureBuilderArgvTemplate": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/build-document-proposals.mjs",
+    "--evidence-root",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task",
+    "--project-root",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+    "--output-dir",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence/codex-ui-ROOT_FRESH_REVISION",
+    "--frontend-variant-sha",
+    "ROOT_PINNED_EXISTING_VARIANT_SHA256",
+    "--execution-mode",
+    "short",
+    "--reporting-root",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/short"
+  ],
+  "testsNeededBySeparateAuthor": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/tests/fence-finite-failure.mjs",
+    "runByThisAuthor": false,
+    "oneAffectedPureGateOnly": true,
+    "sourceSeam": "Actual lexical fence/recordFailure and actual projectors/entry, same VM, explicit memory io.command/io.persist/journal and precheck stubs; do not use mockExec alone because nativeAdapter.command otherwise spawns.",
+    "cases": [
+      "command closed nonzero/timeout/unknown/throw/null observation",
+      "HTTP non200/envelope invalid/body invalid/wrong state/activeCount",
+      "first error identity and latch before persist; persistence secondary and first row retained",
+      "strict Java failure schema/enums/status/count/null/boundary/secret rejection",
+      "precheck outside command no invented receipt; observation131072 boundary",
+      "short budget3/3/1 and four checkpoint gate; full8/26/6/3+28 and four PASS expressions unchanged"
+    ]
+  },
+  "authorOperations": {
+    "toolJavacInvocations": 1,
+    "productBuilds": 0,
+    "changedJsSyntaxChecks": 7,
+    "syntaxAttemptsPerChangedSource": 1,
+    "sourceOrCandidateImports": 0,
+    "pureOrOldSuiteRuns": 0,
+    "nativeOrDBBrowserOperations": 0,
+    "privateReadsOrStats": 0,
+    "credentialsGenerated": 0,
+    "proposalsApprovalReadyClaimsCreated": 0,
+    "rootHelpersSharedDocsConfigChanged": false
+  },
+  "historicalLimits": {
+    "oldA220UnknownCleared": false,
+    "oldSceneReuseApproved": false,
+    "oldSourcesOrEvidenceChanged": false,
+    "wholeOrdinalAccepted": false,
+    "runtimeReady": false,
+    "actualRunApproved": false
+  },
+  "stop": "Runtime source/java/class and all current metadata stopped. Separate test author may finish only its one file; root independently reviews/pins before any pure execution or actual admission."
+}

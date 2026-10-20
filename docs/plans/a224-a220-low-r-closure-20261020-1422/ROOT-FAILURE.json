@@ -1,0 +1,361 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "ordinal": 172,
+  "status": "FAILED_ORIGINAL28_AFTER_ACCEPTED_LOW_R_SHORT",
+  "at": "2026-10-20T07:24:57.049414+00:00",
+  "baseCommit": "9f706bb8c8f36c9dfa189ab6e089975a667cf3f8",
+  "recordAccepted": true,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "driverUsableAcceptedForShortOnly": true,
+  "shortNormalLogoutClosureAccepted": true,
+  "shortFullBusinessRestorationAccepted": true,
+  "shortResourceCleanupAccepted": true,
+  "phaseReceipts": [
+    {
+      "mode": "short",
+      "runId": "8ce2544ee8d219a5429f9d92bef389ba",
+      "durationSeconds": 183.816233,
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-RESULT.json",
+        "sha256": "28fa7c34c16a859c932675dfd25c39a91356209ac90d89d1ae585916b230c2d8",
+        "bytes": 1225
+      },
+      "outerPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/A220-OUTER-RESULT.json",
+        "sha256": "504cc9d1ef0cf78b8a721299d2b7bc31a283bb503af91823378263fbec07eaa3",
+        "bytes": 2344
+      },
+      "actualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "fecb28c4d53e206ea15adadb788af9d6efb047ee71ca91ab61a5900f75fd05ea",
+        "bytes": 10058
+      },
+      "postflightPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/POSTFLIGHT.json",
+        "sha256": "7d0dd2aa157cac8aa1fd24f85f789720fcf9a3bebbc37e759e8b17d53d1404b6",
+        "bytes": 14084
+      },
+      "collectionPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/evidence/RESULT-COLLECTION.json",
+        "sha256": "2b5101b18eed9a40af903495e52829a03473e83a3bc528e1378e6e8392adcfdb",
+        "bytes": 718
+      },
+      "specPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/EXECUTION-SPEC.json",
+        "sha256": "d76fc5ec306979aebb137ffc93866779f540a0e6adc5e0d77b0d48884734e807",
+        "bytes": 1721
+      },
+      "sourceFreezePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short/SOURCE-FREEZE.json",
+        "sha256": "e5aa7af8085a7fc2afb4d9abc226ea0c671fa404a70bbf4cec5360faffbc106b",
+        "bytes": 1397514
+      },
+      "counts": {
+        "createdActors": 3,
+        "actorsRemaining": 0,
+        "normalUiLogins": 3,
+        "normalUiVoidSubmissions": 0,
+        "matrix": 0,
+        "assertionRecords": 2,
+        "screenshots": 1
+      },
+      "firstFailure": null,
+      "restorationErrors": [],
+      "cleanupErrors": [],
+      "nativeCounts": {
+        "containers": 52,
+        "volumes": 49,
+        "networks": 25
+      },
+      "newRetainedResources": {
+        "containers": [],
+        "volumes": [],
+        "networks": []
+      },
+      "retainedPrivateInputs": 0
+    },
+    {
+      "mode": "full",
+      "runId": "78047989044528c844abe7cb1580d566",
+      "durationSeconds": 166.356359,
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-RESULT.json",
+        "sha256": "a0ce2e9771d752aba0b5da22ecb5319516f7dbd6eacaa45f966c72e395e8f14f",
+        "bytes": 2518
+      },
+      "outerPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-OUTER-RESULT.json",
+        "sha256": "a0d099b4aad7d4b2eccbeb6a79fbc8c97517d98f8d8251bb2d3caaa7c15984fb",
+        "bytes": 4585
+      },
+      "actualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/ACTUAL-REVIEW.json",
+        "sha256": "fec4bb1e1db32adb53da8cfe42af484424bb1d3b7ba4e370d1fbe05f4427f81f",
+        "bytes": 6262
+      },
+      "postflightPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/POSTFLIGHT.json",
+        "sha256": "f8d6292f6242c0f12f6d2717fc4a549cbc2f453e157816b905df6922a165182b",
+        "bytes": 15810
+      },
+      "collectionPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/RESULT-COLLECTION.json",
+        "sha256": "bee9802836f5b120f37c21fbf8565dcb498f82a84f2f16dda3d3209c4dab665b",
+        "bytes": 717
+      },
+      "specPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/EXECUTION-SPEC.json",
+        "sha256": "f6562cb9d72f6fa9a89de94f981f93c16aa6cc36db8b56e9675e513ae6684887",
+        "bytes": 1714
+      },
+      "sourceFreezePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/SOURCE-FREEZE.json",
+        "sha256": "32a553f60f9a043173c8b42eb86220d8a9e2ebbcd0ad128475b9472606898048",
+        "bytes": 1399181
+      },
+      "counts": {
+        "createdActors": 3,
+        "actorsRemaining": 3,
+        "normalUiLogins": 2,
+        "normalUiVoidSubmissions": 0,
+        "matrix": 0,
+        "assertionRecords": 2,
+        "screenshots": 1
+      },
+      "firstFailure": {
+        "stage": "FENCE_OPEN",
+        "code": "DOCUMENT_FENCE_UNKNOWN"
+      },
+      "restorationErrors": [
+        {
+          "stage": "cleanup/release-locks",
+          "code": "ERR_ASSERTION"
+        },
+        {
+          "stage": "cleanup/drain",
+          "code": "A220_SIMPLE_UNKNOWN"
+        }
+      ],
+      "cleanupErrors": [
+        {
+          "stage": "cleanup",
+          "code": "ERR_ASSERTION"
+        },
+        {
+          "stage": "cleanup",
+          "code": "A220_SIMPLE_UNKNOWN"
+        },
+        {
+          "stage": "cleanup",
+          "code": "ERR_ASSERTION"
+        },
+        {
+          "stage": "cleanup/logout",
+          "code": "ERR_ASSERTION"
+        },
+        {
+          "stage": "cleanup/identities",
+          "code": "A220_SIMPLE_UNKNOWN"
+        },
+        {
+          "stage": "cleanup",
+          "code": "ERR_ASSERTION"
+        },
+        {
+          "stage": "cleanup",
+          "code": "A220_SIMPLE_UNKNOWN"
+        },
+        {
+          "stage": "NATIVE_CLEANUP",
+          "code": "ERR_ASSERTION"
+        }
+      ],
+      "nativeCounts": {
+        "containers": 55,
+        "volumes": 51,
+        "networks": 26
+      },
+      "newRetainedResources": {
+        "containers": [
+          "b6e4d108c67939e319ff40a53bfbee7ffe4e7dab74e4c45cdba0751c7f91259f a220-78047989044528c844abe7cb1580d566-redis running",
+          "e50681a8c8068bca4fc22224025e76432c506bf34863bea951ca75486846adda a220-78047989044528c844abe7cb1580d566-pg running",
+          "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52 a220-78047989044528c844abe7cb1580d566-a220 running"
+        ],
+        "volumes": [
+          "a220-78047989044528c844abe7cb1580d566-pg",
+          "a220-78047989044528c844abe7cb1580d566-redis"
+        ],
+        "networks": [
+          "3069ead1122ae38828a69aa50f4b09e631bc8bd0590b0376f5f92799cfbbba30 a220-78047989044528c844abe7cb1580d566-network"
+        ]
+      },
+      "retainedPrivateInputs": 4
+    }
+  ],
+  "stageOriginalBusinessInvocations": 1,
+  "stageShortBusinessInvocations": 1,
+  "stageActualBusinessInvocations": 2,
+  "stageNativeSeconds": 350.172592,
+  "stageNewPublicationDiagnostics": 0,
+  "a224AcceptedItems": 11,
+  "a224PendingItems": 3,
+  "totalOriginalBusinessInvocations": 43,
+  "pilotShortBusinessInvocations": 7,
+  "totalActualBusinessInvocationsIncludingPilots": 50,
+  "firstFailure": {
+    "stage": "FENCE_OPEN",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "fenceFailure": {
+    "kind": "DOCUMENT_FENCE_FAILURE",
+    "phase": "COMMAND",
+    "action": "OPEN",
+    "actorLabel": "a220_roles_r",
+    "closed": true,
+    "timedOut": false,
+    "code": 1,
+    "signal": null,
+    "stdoutUtf8Bytes": 135,
+    "stderrUtf8Bytes": 27,
+    "stderrControlFailureToken": true,
+    "statusParsed": false,
+    "status": null,
+    "bodyFinished": null,
+    "controlFailure": {
+      "kind": "A220_FENCE_CONTROL_FAILURE",
+      "phase": "OWNER_READ",
+      "httpStatus": 403,
+      "bodyBytes": null,
+      "bodyFinished": false,
+      "refusal": "OWNER_IO"
+    }
+  },
+  "restorationErrors": [
+    {
+      "stage": "cleanup/release-locks",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/drain",
+      "code": "A220_SIMPLE_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/logout",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/identities",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "ERR_ASSERTION"
+    }
+  ],
+  "failedRunControllerHTTPStatus": 403,
+  "failedRunJavaPhase": "OWNER_READ",
+  "failedRunIOCategory": "OWNER_IO",
+  "httpResponseBodyKnown": false,
+  "uniqueRootCauseProven": false,
+  "historicalUnknownsCleared": false,
+  "actualNativeCounts": {
+    "containers": 55,
+    "volumes": 51,
+    "networks": 26
+  },
+  "preexisting52C49V25NPreserved": true,
+  "newRetainedResources": {
+    "containers": [
+      "b6e4d108c67939e319ff40a53bfbee7ffe4e7dab74e4c45cdba0751c7f91259f a220-78047989044528c844abe7cb1580d566-redis running",
+      "e50681a8c8068bca4fc22224025e76432c506bf34863bea951ca75486846adda a220-78047989044528c844abe7cb1580d566-pg running",
+      "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52 a220-78047989044528c844abe7cb1580d566-a220 running"
+    ],
+    "volumes": [
+      "a220-78047989044528c844abe7cb1580d566-pg",
+      "a220-78047989044528c844abe7cb1580d566-redis"
+    ],
+    "networks": [
+      "3069ead1122ae38828a69aa50f4b09e631bc8bd0590b0376f5f92799cfbbba30 a220-78047989044528c844abe7cb1580d566-network"
+    ]
+  },
+  "newRetainedPrivateInputs": 4,
+  "newRetainedActors": 3,
+  "failedRunPrivateOrNativeCleanupApproved": false,
+  "original6343Preserved": true,
+  "sourceDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/DELIVERY.json",
+    "sha256": "2ac237bd27750765581b6fda35eda2c383b310d1d9d14ebb8958e88f6bed2bf6",
+    "bytes": 14814
+  },
+  "diagnosticReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/DIAGNOSTIC-REVIEW.json",
+    "sha256": "5574facf67f6ebf1e1084d92715308cf73ce30a5456160ed195a9bdf8ad4fd46",
+    "bytes": 2951
+  },
+  "logProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/OWNER-REJECTION-LOG-PROJECTION.json",
+    "sha256": "556d78182cb7a7858c42299baeec4b84d6176fbb92a18567063dc780dcf324f4",
+    "bytes": 1143
+  },
+  "containerMetadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/OWNER-IO-CONTAINER-METADATA.json",
+    "sha256": "19aa1ee83eaf02eff7dcd593a4ca2a354b9ff541aa23b8e04e765ca73cb63e92",
+    "bytes": 2136
+  },
+  "aliasMetadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/OWNER-ALIAS-METADATA.json",
+    "sha256": "eafce43125aa4d4f048e639a6164fb9032af45c80f02ca08ec0ea525cf383417",
+    "bytes": 3622
+  },
+  "frozenPublicInputsPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "a9d940f4d1fa9a1e69b4dcaa501498ad62bb5ed0a64be8731e57ba611a15d30c",
+    "bytes": 1998
+  },
+  "fixedLogCategoryCounts": {
+    "OWNED_PATH_IO_UNCLASSIFIED": 1
+  },
+  "logWindowReads": 1,
+  "preexecReaderRefusals": 1,
+  "preexecRefusalWasBusinessOrNativeAttempt": false,
+  "rawPrivateLogsCredentialsSqlRowsExported": false,
+  "readOnlyMetadataContainerExec": 1,
+  "toolJavaCompiles": 1,
+  "newProductBuilds": 0,
+  "projectFullRuns": 0,
+  "pushMergeDeploy": 0,
+  "goalTokensIndependentlyMetered": false,
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "documentationGovernanceRerun": false,
+  "knownInheritedDocumentaryFailures": 2236,
+  "allGatesGreenClaimed": false,
+  "next": "Save this failed stage once. Advance A119 UI. A220 future finite prefix retains original full six-role/anonymous/prestate/RA/park sequence to firstR OPEN with fixedIO subtype or momentary alias proof; do not run28 as diagnostic. No current restore/reuse/full retry."
+}

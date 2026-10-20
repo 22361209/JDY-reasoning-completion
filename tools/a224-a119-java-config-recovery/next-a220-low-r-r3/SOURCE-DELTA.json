@@ -1,0 +1,92 @@
+{
+  "task": "A220",
+  "base": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2",
+  "overlay": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-fence-outcome-candidate",
+  "candidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "runtime22": {
+    "base20Same": 13,
+    "base20Changed": 7,
+    "newControlSourceAndClass": 2
+  },
+  "scriptsModuleCount": 13,
+  "sourceDeltaPatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/SOURCE-DELTA.patch",
+    "sha256": "2cc0b24bc31c5eec7c7c5725ffc16f9ceec6ea69308d403b918f40c7c951fb04",
+    "bytes": 41681
+  },
+  "explicitInverseChecks": [
+    {
+      "relative": "scripts/document-native-driver.mjs",
+      "inverseTo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-fence-outcome-candidate/scripts/document-native-driver.mjs",
+      "replacementCount": 10,
+      "exact": true
+    },
+    {
+      "relative": "simple-entry.mjs",
+      "inverseTo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-fence-outcome-candidate/simple-entry.mjs",
+      "replacementCount": 3,
+      "exact": true
+    },
+    {
+      "relative": "scripts/document-proposal.mjs",
+      "inverseTo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-proposal.mjs",
+      "replacementCount": 4,
+      "exact": true
+    },
+    {
+      "relative": "scripts/document-normal-ui-operator.mjs",
+      "inverseTo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-normal-ui-operator.mjs",
+      "replacementCount": 1,
+      "exact": true
+    },
+    {
+      "relative": "scripts/build-document-proposals.mjs",
+      "inverseTo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs",
+      "replacementCount": 3,
+      "exact": true
+    },
+    {
+      "relative": "forecast/complete-owner.mjs",
+      "inverseTo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/forecast/complete-owner.mjs",
+      "replacementCount": 4,
+      "exact": true
+    },
+    {
+      "relative": "candidate/scripts/a220-document-role-regression.mjs",
+      "inverseTo": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/a220-document-role-regression.mjs",
+      "replacementCount": 2,
+      "exact": true
+    }
+  ],
+  "javaAllOriginalSourceInverseExact": true,
+  "javaNormalSuccessOutputLineByteExact": true,
+  "protectedPassPredicates": {
+    "common": {
+      "byteExact": true,
+      "sha256": "fbea98e494f137a56b83cecfa17b5272324219f97739ef4349de369902c55bc7"
+    },
+    "original28Accepted": {
+      "byteExact": true,
+      "sha256": "8f16ee7fb6f3673f1a66a65dadfc2b8420e6019e76d8807a05e61db82956e691"
+    },
+    "driverUsable": {
+      "byteExact": true,
+      "sha256": "ae5bb6526396d02debed64b96229d122d1b0226d9c0a91be03268aaf9782b334"
+    },
+    "publicationOpenProven": {
+      "byteExact": true,
+      "sha256": "d5f1c9ab9833c8671984dec8abf0240f5dd8df30c0e5a21f3587c18940c1cdc3"
+    }
+  },
+  "fullExerciseDomainByteExact": true,
+  "fullExerciseDomainSha256": "119554bb46187ea72c0dee8242d3b2e9c78065e77860f5c32e5e6785863b3832",
+  "originalCleanupFixtureByteExact": true,
+  "originalFinallyRecoveryIdentityAndPersistenceByteExact": true,
+  "fullRoleCreationDefaultUnchanged": "createRoles(fixture) still iterates Object.keys(roles); only short passes fixed [R].",
+  "full28MappingAssertionsByteExact": true,
+  "allOtherBaseFilesActualExact": true,
+  "builderNewControlBinding": "root/control included in inputPins, inputs.controlSource/Class bind this candidate. Original prior/control and assemble pins are retained.",
+  "forecastFiveHardProducerPinsRefreshed": true,
+  "ownerCompleteNPlus251CopyAndDuplicatesAlgorithmUnchanged": true,
+  "newConditionalStep": "Short only: original creator+ADMIN branch then original owned R role/actor/register OPEN/normalUI exactsession/readMatrix/normal close. Four fixed checkpoint booleans asserted before old shortBusinessComplete."
+}

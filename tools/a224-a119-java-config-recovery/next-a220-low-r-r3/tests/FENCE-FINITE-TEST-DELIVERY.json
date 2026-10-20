@@ -1,0 +1,137 @@
+{
+  "task": "A220",
+  "stage": "low-R-fence-finite-failure-source",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "sourceStopped": true,
+  "actualRunApproved": false,
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/tests/fence-finite-failure.mjs",
+    "sha256": "024cd597ddd0af51d1c12ad9a8054bdfa66e4be0758fdd5db2960f2b773211e7",
+    "bytes": 15670
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/tests/FENCE-FINITE-TEST-SOURCE-PINS.json",
+    "sha256": "7828e9f07b1518ef114b4689ff891001d9af89fa79dfe5a5e5a5e957d83e9560",
+    "bytes": 2422
+  },
+  "sourceCount": 7,
+  "syntaxOnly": {
+    "command": "node --check /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/tests/fence-finite-failure.mjs",
+    "attempts": 1,
+    "exitCode": 0,
+    "stdoutBytes": 0,
+    "stderrBytes": 0,
+    "toolChunk": "09bbd6"
+  },
+  "pureExecution": {
+    "attempts": 0,
+    "result": null,
+    "firstFailure": null,
+    "independentSandboxReviewRequired": true,
+    "rootOnlyFirstExecution": true
+  },
+  "isolation": {
+    "candidateModulesImported": 0,
+    "constructorsCalled": 0,
+    "runAdmitProvisionCalled": 0,
+    "nativeCommands": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0,
+    "realFilesystemReadSet": "exact 7 public pins; hashes and bytes enforced before extraction",
+    "vmCommand": "explicit in-memory io.command stub; no mockExec isolation assumption",
+    "vmFilesystem": "in-memory syncfs Map and descriptors; only synthetic exact first-failure path and evidence directory",
+    "vmJournalAndPersist": "in-memory callbacks with injected errors",
+    "vmRuntimeGlobals": "no process, fetch, timers, child_process, require, imports or native adapter",
+    "executedLexicalSlices": [
+      "closed finite projectors",
+      "original recordFailure with observational wrapper",
+      "original fence function",
+      "original entry finite projector",
+      "original fixed ACTOR_LABELS literal"
+    ]
+  },
+  "coveragePlanned": {
+    "command": [
+      "code3",
+      "timeout",
+      "rejected promise with same original error identity",
+      "missing fields remain null"
+    ],
+    "strictController": {
+      "keys": 6,
+      "phases": 6,
+      "refusals": 14,
+      "statusRange": [
+        100,
+        599
+      ],
+      "bodyBytesRange": [
+        0,
+        65537
+      ],
+      "bodyFinishedConsistency": true,
+      "rejectExtraMissingAccessorAndUnknown": true
+    },
+    "fenceStages": [
+      "COMMAND",
+      "ENVELOPE",
+      "BODY",
+      "STATE",
+      "JOURNAL"
+    ],
+    "responses": [
+      "HTTP409",
+      "bad envelope JSON",
+      "bodyFinished false",
+      "bad body JSON",
+      "state mismatch",
+      "activeCount nonzero"
+    ],
+    "secondaryAndFirst": [
+      "journal original error and diagnostic persist error remain separate",
+      "first row durable before diagnostic persist",
+      "first latch unchanged",
+      "diagnostic persist failure bool retained",
+      "scope/owner prechecks never forge command receipt"
+    ],
+    "observation": [
+      "131072 accepted for finite parsing",
+      "131073 finite parser refuses; byte counter retained"
+    ],
+    "success": [
+      "original state and activeCount assertions",
+      "no failure receipt on success"
+    ],
+    "staticOriginalContract": [
+      "four PASS expression lines byte-equal P2",
+      "original full 28 branch byte-equal P2",
+      "original roles literal byte-equal P2",
+      "8 frozen actor labels",
+      "short 3 actors/3 normal UI logins/1 R role/0 VOID",
+      "short four lowRFence booleans asserted before completion",
+      "owner 1048576 / HTTP 65536 / 35s+5s Java limits / 40s command unchanged"
+    ]
+  },
+  "privacy": {
+    "publicOutput": "fixed enum/bool/count/null only; RAW synthetic secret absent from public finite/first receipt/diagnostic persist row",
+    "rawErrorsPrinted": false,
+    "failureOutput": "fixed code and source phase only",
+    "realPrivateSQLRowsCredentialsRead": false
+  },
+  "notClaimed": [
+    "Java main or HTTP transport exercised",
+    "actual command/process closure exercised",
+    "whole business acceptance",
+    "any historical UNKNOWN cleared",
+    "original 28 executed",
+    "pure gate passed"
+  ],
+  "oldSuitesRun": 0,
+  "changesOwned": [
+    "tests/fence-finite-failure.mjs",
+    "tests/FENCE-FINITE-TEST-SOURCE-PINS.json",
+    "tests/FENCE-FINITE-TEST-DELIVERY.json"
+  ]
+}

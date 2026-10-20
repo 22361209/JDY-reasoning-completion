@@ -1,0 +1,38 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "diagnostic": "FINITE_OWNED_GUARD_REJECTION_CLASSIFICATION",
+  "runId": "78047989044528c844abe7cb1580d566",
+  "containerId": "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52",
+  "argv": [
+    "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+    "--host",
+    "unix:///Users/linzhenyue/.docker/run/docker.sock",
+    "logs",
+    "--timestamps",
+    "--tail",
+    "300",
+    "--since",
+    "2026-10-20T06:56:44.919049+00:00",
+    "--until",
+    "2026-10-20T06:59:31.275408+00:00",
+    "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52"
+  ],
+  "closed": true,
+  "exitCode": 0,
+  "collectionFailure": null,
+  "decodeValid": true,
+  "capturedBytes": 49237,
+  "maximumBytes": 1048576,
+  "maximumSeconds": 10,
+  "tailLinesLimit": 300,
+  "fixedRejectionCategories": {
+    "OWNED_PATH_IO_UNCLASSIFIED": 1
+  },
+  "rawLogsSavedOrExported": false,
+  "ownerOrCapabilityOrCredentialsOrSqlRowsExported": false,
+  "privateFilesRead": 0,
+  "oneOwnedOperationalLogWindowRead": 1,
+  "businessRequestsOrMutations": 0,
+  "absenceDoesNotDisproveFailure": true,
+  "oldUnknownCleared": false
+}

@@ -1,0 +1,13 @@
+{
+  "task": "A224_A220_LOW_R_CLOSURE",
+  "scope": "Source-only finite diagnostics, one tool compile, one strictly isolated affected pure gate. Genuine short/full require separately declared scope and independent admission under existing explicit normal UI/password authority.",
+  "userDirectives": [
+    "A136完成后停止无限修补外围包装器，选择尚未完成主要受测试驱动阻塞的一项简化执行路径",
+    "短流程通过不代表整项；随后跑原有全部验收",
+    "保留原业务、权限、数据一致性、恢复和清理要求",
+    "登陆或者输入密码由你来操作",
+    "试点结束后自行判断值得推广，A224未完成任务按该方式做"
+  ],
+  "noHumanReadinessFabricated": true,
+  "noAuthBypassOrSessionExport": true
+}

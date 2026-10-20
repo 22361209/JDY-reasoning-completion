@@ -1,0 +1,27 @@
+{
+  "mode": "short",
+  "kind": "BUILDER",
+  "at": "2026-10-20T06:38:13.931981+00:00",
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/build-document-proposals.mjs",
+    "--evidence-root",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task",
+    "--project-root",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+    "--output-dir",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/evidence/codex-ui-low-r-20261020-1422-short",
+    "--frontend-variant-sha",
+    "d2a1d26d9f628cfc96c96a7a66ecf60a63bb497bf606c34a80fb2a6b482cee6f",
+    "--execution-mode",
+    "short",
+    "--reporting-root",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/short"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 1.4015514999628067,
+  "stdout": "{\"status\":\"PROPOSALS_FROZEN_NOT_APPROVED\",\"tasks\":[\"A220\"],\"productionFiles\":447,\"sanitizedMigrations\":128,\"frontendAssets\":206,\"inputPinCount\":3458,\"actualRuns\":0,\"credentialsGenerated\":0}\n",
+  "stderr": "",
+  "actualRuns": 0,
+  "credentialsGenerated": 0
+}

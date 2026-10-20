@@ -1,0 +1,39 @@
+{
+  "task": "A220",
+  "status": "FIRST_AND_ONLY_TOOL_COMPILE_PASS",
+  "argv": [
+    "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "--release",
+    "21",
+    "-proc:none",
+    "-encoding",
+    "UTF-8",
+    "-d",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/control",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/control/FenceControl.java"
+  ],
+  "compilerPin": {
+    "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f",
+    "bytes": 69504
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/control/FenceControl.java",
+    "sha256": "ed2dd76ad0b2041aaaa7a2a1e7862f17edc92750232b5789a06a36958551fef8",
+    "bytes": 4609
+  },
+  "classPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/control/FenceControl.class",
+    "sha256": "adaae8433436d30cd8258b4354258221d17a4462908da143317f73c629af3530",
+    "bytes": 8708
+  },
+  "exitCode": 0,
+  "elapsedSeconds": 0.396504292,
+  "stdoutBytes": 0,
+  "stderrBytes": 0,
+  "attempts": 1,
+  "compiledProduct": false,
+  "javaProductCodeOrControlMainExecuted": false,
+  "nativeDBBrowserPrivateOperations": 0,
+  "toolChunk": "c7703c"
+}

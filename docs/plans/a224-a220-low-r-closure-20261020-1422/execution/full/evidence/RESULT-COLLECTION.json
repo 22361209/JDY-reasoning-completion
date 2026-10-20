@@ -1,0 +1,24 @@
+{
+  "task": "A220",
+  "runId": "78047989044528c844abe7cb1580d566",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-RESULT.json",
+    "sha256": "a0ce2e9771d752aba0b5da22ecb5319516f7dbd6eacaa45f966c72e395e8f14f",
+    "bytes": 2518
+  },
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792479404919049000,
+    "endedNs": 1792479571275408000
+  },
+  "collectionErrors": [],
+  "firstFailureNotReplaced": true
+}

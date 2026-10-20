@@ -1,0 +1,96 @@
+{
+  "task": "A220",
+  "status": "FIRST_SYNTAX_ONLY_PASS",
+  "checks": [
+    {
+      "relative": "scripts/document-native-driver.mjs",
+      "argv": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/document-native-driver.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "relative": "simple-entry.mjs",
+      "argv": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/simple-entry.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "relative": "scripts/document-proposal.mjs",
+      "argv": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/document-proposal.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "relative": "scripts/document-normal-ui-operator.mjs",
+      "argv": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/document-normal-ui-operator.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "relative": "forecast/complete-owner.mjs",
+      "argv": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/forecast/complete-owner.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "relative": "scripts/build-document-proposals.mjs",
+      "argv": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/scripts/build-document-proposals.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "relative": "candidate/scripts/a220-document-role-regression.mjs",
+      "argv": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/candidate/scripts/a220-document-role-regression.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    }
+  ],
+  "moduleImports": 0,
+  "pureTests": 0,
+  "native": 0,
+  "DB": 0,
+  "browser": 0,
+  "privateReads": 0
+}
