@@ -1,0 +1,1552 @@
+{
+  "task": "A224_A220_ATOMIC_VISIBILITY_MINIMUM",
+  "status": "UNKNOWN",
+  "elapsedSeconds": 15.283758125035092,
+  "firstObservedDifference": null,
+  "cleanupErrors": [
+    {
+      "phase": "EXACT_CONTAINER",
+      "code": "CLEANUP_UNPROVEN"
+    },
+    {
+      "phase": "EXACT_SYNTHETIC_HOST_FILES",
+      "code": "CLEANUP_UNPROVEN"
+    },
+    {
+      "phase": "POSTFLIGHT",
+      "code": "POSTFLIGHT_UNPROVEN"
+    }
+  ],
+  "counts": {
+    "READ_OK": 101
+  },
+  "observations": [
+    {
+      "revision": 0,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 1,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 2,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 3,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 4,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 5,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 6,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 7,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 8,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 9,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 10,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 11,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 12,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 13,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 14,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 15,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 16,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 17,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 18,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 19,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 20,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 21,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 22,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 23,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 24,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 25,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 26,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 27,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 28,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 29,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 30,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 31,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 32,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 33,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 34,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 35,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 36,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 37,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 38,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 39,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 40,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 41,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 42,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 43,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 44,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 45,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 46,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 47,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 48,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 49,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 50,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 51,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 52,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 53,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 54,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 55,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 56,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 57,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 58,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 59,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 60,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 61,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 62,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 63,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 64,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 65,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 66,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 67,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 68,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 69,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 70,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 71,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 72,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 73,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 74,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 75,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 76,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 77,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 78,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 79,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 80,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 81,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 82,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 83,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 84,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 85,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 86,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 87,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 88,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 89,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 90,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 91,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 92,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 93,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 94,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 95,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 96,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 97,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 98,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 99,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    },
+    {
+      "revision": 100,
+      "hostPublicationCompletedBeforeGuestStart": true,
+      "hostFileStableAcrossGuestRead": true,
+      "guest": {
+        "kind": "A220_OWNER_READ_DIAGNOSTIC",
+        "stage": "COMPLETE",
+        "outcome": "READ_OK",
+        "bytes": 778025,
+        "charCount": 778025,
+        "readAttempted": true,
+        "stable": true,
+        "metadataValid": true
+      }
+    }
+  ],
+  "baselineSuccessful": true,
+  "diagnosticContainerClosed": false,
+  "diagnosticContainerRemoved": false,
+  "syntheticHostFilesRemoved": false,
+  "postflightVerified": false,
+  "sameHistoricalErpCauseProven": false,
+  "contentFreshnessProven": false,
+  "guardSchemaOrCasProven": false,
+  "ERPBusinessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "rawPrivateReadsOrExports": false,
+  "businessRetryApproved": false
+}

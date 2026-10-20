@@ -1,0 +1,140 @@
+{
+  "task": "A224_A220_ATOMIC_VISIBILITY_MINIMUM",
+  "baseCommit": "e80416d11309201806bf44016c70fd8171dbdc3e",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/CURRENT-14-STATUS.json",
+      "sha256": "1bbb4958010f1cb9a7b808a2c0fafbf4d363d23a33ac7998d82fc8e1ca741721",
+      "bytes": 147420,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/CURRENT-14-STATUS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/README.md",
+      "sha256": "7c7f91dcf50d1ea12e0260ca8cbf3f6372f54c91facbf5bf50538592b6415b04",
+      "bytes": 2268,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/README.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/ROOT-RESULT.json",
+      "sha256": "866a93adc044d489da035520d61e046d355b28aa761bd216ba0c1794f51d100e",
+      "bytes": 3415,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/ROOT-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/TASK.json",
+      "sha256": "129072eb6a5b9195b5f787bee3966a180601d46416ac2a40e07fccb6cd6394cb",
+      "bytes": 4070,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/TASK.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/ACTUAL-REVIEW.json",
+      "sha256": "ae6fdb9a256ea8580c50b805ab33fc99942c45be319e426834b64d526e4daac8",
+      "bytes": 5579,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/ATTEMPT.json",
+      "sha256": "2e068b4068bb4a8f88675f3a219dd9ebe8c30aeb56021fee18ef8774b8243d95",
+      "bytes": 680,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/BASELINE.json",
+      "sha256": "0086959045916ade1a5bfad5ae4b330c2814f238397da42139bc6861d2e2b472",
+      "bytes": 20583,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/BASELINE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-POSTFLIGHT.json",
+      "sha256": "14b564178e484b5473c5582885b7168718a3af8c576aff4be96cc8dba3f31bc9",
+      "bytes": 15526,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-POSTFLIGHT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-RESULT.json",
+      "sha256": "744922a5be565df00ceb0c5a6b30c7ed266c310d52045d63b68b4180d9e5be17",
+      "bytes": 1497,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-SOURCE-REVIEW.json",
+      "sha256": "1c7181430efeed915f851cd3fcd177de29d92b70955055549aa6ad3165184112",
+      "bytes": 4291,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-SOURCE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/CREATED.json",
+      "sha256": "9eb725b20d3c40d64a9f101a3699562804bba4eb3d570e8f608c1bf3f69c6ece",
+      "bytes": 292,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/CREATED.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/POST_SAMPLE_DIAGNOSTIC_CONTAINER.json",
+      "sha256": "c1269af8b6f48cc8b5a51c6425b8a9a14541f8e6af27001c5e8e7f2b003d3cd0",
+      "bytes": 2102,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/POST_SAMPLE_DIAGNOSTIC_CONTAINER.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/PROCESS-CLOSURE.json",
+      "sha256": "a08bb4b52911b25e1e6c168e154724bfe12976aa65d5ffc3460049e20bc1f62f",
+      "bytes": 282,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/PROCESS-CLOSURE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/RESULT.json",
+      "sha256": "237658fa9316fcaef0d2434be101cfa558a3e9fd60e6fed7c65429071c46e83d",
+      "bytes": 41797,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/SOURCE-REVIEW.json",
+      "sha256": "2103b728e806b469a9060ef05c3580c7de62c00939f5958b1e362bd6622dee7f",
+      "bytes": 3900,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/evidence/SOURCE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/roothelpers/a224-a220-low-r-launch.py",
+      "sha256": "d2a419da2263ea0d2282967d7083a44eee0ef9b04e9766ad1c7f73dcc5b570e8",
+      "bytes": 9150,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/roothelpers/a224-a220-low-r-launch.py",
+      "snapshotSourcePath": "/private/tmp/a224-a220-low-r-launch.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/roothelpers/a224-a220-owner-read-control.py",
+      "sha256": "5c153196abdd0992ad6df6e85117a2f0e45d1250d53fff9cfc3f922781e266cb",
+      "bytes": 9172,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/roothelpers/a224-a220-owner-read-control.py",
+      "snapshotSourcePath": "/private/tmp/a224-a220-owner-read-control.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/roothelpers/a224-atomic-visibility-cleanup.py",
+      "sha256": "113d34dcf1db4a4a927e5287cb2c9c2d9863b9474757bf8bda26b4a30fd0cf26",
+      "bytes": 4300,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/roothelpers/a224-atomic-visibility-cleanup.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-atomic-visibility-20261020-2115/roothelpers/a224-atomic-visibility-launch.py",
+      "sha256": "9138a266e16eec07b4237006a19400b04964714919557e311135112389ee26c0",
+      "bytes": 2037,
+      "relative": "docs/plans/a224-a220-atomic-visibility-20261020-2115/roothelpers/a224-atomic-visibility-launch.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-atomic-visibility-r5/atomic-visibility.py",
+      "sha256": "6e214cecb9c0ff930c73eaa404f06f5b49504ac551669d9235e2f7d4e8e50324",
+      "bytes": 12184,
+      "relative": "tools/a224-a119-java-config-recovery/next-a220-atomic-visibility-r5/atomic-visibility.py"
+    }
+  ],
+  "count": 20,
+  "rootResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/ROOT-RESULT.json",
+    "sha256": "866a93adc044d489da035520d61e046d355b28aa761bd216ba0c1794f51d100e",
+    "bytes": 3415
+  },
+  "ledgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/CURRENT-14-STATUS.json",
+    "sha256": "1bbb4958010f1cb9a7b808a2c0fafbf4d363d23a33ac7998d82fc8e1ca741721",
+    "bytes": 147420
+  },
+  "rawPrivateArtifactsIncluded": false
+}

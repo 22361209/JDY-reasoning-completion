@@ -1,0 +1,81 @@
+{
+  "task": "A224_A220_ATOMIC_VISIBILITY_MINIMUM",
+  "reviewedAt": "2026-10-20T13:22:45.121560+00:00",
+  "sourceAccepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-atomic-visibility-r5/atomic-visibility.py",
+    "sha256": "6e214cecb9c0ff930c73eaa404f06f5b49504ac551669d9235e2f7d4e8e50324",
+    "bytes": 12184
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/TASK.json",
+    "sha256": "129072eb6a5b9195b5f787bee3966a180601d46416ac2a40e07fccb6cd6394cb",
+    "bytes": 4070
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/BASELINE.json",
+    "sha256": "0086959045916ade1a5bfad5ae4b330c2814f238397da42139bc6861d2e2b472",
+    "bytes": 20583
+  },
+  "launchPin": {
+    "path": "/private/tmp/a224-atomic-visibility-launch.py",
+    "sha256": "9138a266e16eec07b4237006a19400b04964714919557e311135112389ee26c0",
+    "bytes": 2037
+  },
+  "operationMaximumSeconds": 180,
+  "scopeLimit": {
+    "attempts": 1,
+    "newReadonlyNetworkNoneContainers": 1,
+    "guestUid": 501,
+    "baselineReads": 1,
+    "maximumPostBaselineAtomicPublications": 100,
+    "maximumGuestReads": 101,
+    "sampleDeadlineSeconds": 90,
+    "publicAsciiDummyBytes": 778025,
+    "realOwnerReads": 0,
+    "privateReadsOrExports": 0,
+    "ERPCalls": 0,
+    "HTTPCalls": 0,
+    "DBCalls": 0,
+    "browserStarts": 0,
+    "javaCompiles": 0,
+    "unitTestRuns": 0,
+    "oldUnknownSceneMutations": 0,
+    "businessRetryApproved": false,
+    "wholeOrdinalAccepted": false
+  },
+  "evidence": {
+    "all16BaselinePublicPinsIndependentlyRehashed": true,
+    "original6343ProtectionReceiptVerified": true,
+    "baselineInventoryCounts": {
+      "containers": 65,
+      "volumes": 59,
+      "networks": 30
+    },
+    "sameImageUidAndThreeReadOnlyMountsChecked": true,
+    "synchronousHostFsyncRenameDirectoryFsyncBeforeGuestRead": true,
+    "hostOwnerMetadataComparedAcrossGuestRead": true,
+    "existingClassFixedPathUtf8ReadAndStrictFiniteDtoChecked": true,
+    "firstDifferenceAndCleanupErrorsRemainSeparate": true,
+    "newContainerIdentityCheckedBeforeStopAndAgainBeforeRemove": true,
+    "hostDeletionRestrictedToSelfCreatedExactObjects": true,
+    "postflightRequiresOriginalInventoryAndPinsUnchanged": true,
+    "outerUsesPinnedExistingRunProcess": true,
+    "outerCancellationHandlersPreserveStopAndFdClosure": true,
+    "reviewDidNotExecuteCandidateImportNativeTestOrReadPrivate": true
+  },
+  "resolvedPreexecutionFindings": [
+    "Added a pinned launcher using the existing process-group/FD supervisor with maximumSeconds=180; sleep180 alone was insufficient to bound the Python operation.",
+    "Launcher now installs the existing SIGINT/SIGTERM/SIGHUP cancellation pattern around run_process and restores previous handlers; the Popen assignment window restores these handlers."
+  ],
+  "limitations": [
+    "Only this fresh synthetic directory and exactly identified diagnostic container are authorized. No existing or UNKNOWN resource is adopted, modified, or cleaned.",
+    "READ_OK proves neither content freshness nor owner JSON/schema/CAS correctness. The fixed dummy is public ASCII, and its contents are never exported.",
+    "A synthetic NO_SUCH_FILE observation does not by itself prove the historical ERP cause. A bounded no-repro does not exclude that cause or authorize ERP/full retry.",
+    "A positive observation does not imply cleanup acceptance: container/host deletion, process closure and exact inventory postflight require independent actual-result verification.",
+    "On deadline/cancellation or uncertain identity, retain the new diagnostic scene as UNKNOWN rather than widening cleanup."
+  ]
+}

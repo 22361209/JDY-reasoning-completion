@@ -1,0 +1,36 @@
+{
+  "task": "A220_SYNTHETIC_DIAGNOSTIC_EXACT_CLEANUP",
+  "at": "2026-10-20T13:31:17.425739+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/a224-atomic-visibility-cleanup.py",
+    "sha256": "113d34dcf1db4a4a927e5287cb2c9c2d9863b9474757bf8bda26b4a30fd0cf26",
+    "bytes": 4300
+  },
+  "priorResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/RESULT.json",
+    "sha256": "237658fa9316fcaef0d2434be101cfa558a3e9fd60e6fed7c65429071c46e83d",
+    "bytes": 41797
+  },
+  "freshMetadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/POST_SAMPLE_DIAGNOSTIC_CONTAINER.json",
+    "sha256": "c1269af8b6f48cc8b5a51c6425b8a9a14541f8e6af27001c5e8e7f2b003d3cd0",
+    "bytes": 2102
+  },
+  "priorUnknownResultRewritten": false,
+  "sampleRepeated": false,
+  "ERPBusinessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "containerRemoved": true,
+  "publicSyntheticFilesRemoved": true,
+  "oldUnknownScenesChanged": false,
+  "cleanupErrors": [],
+  "status": "EXACT_SYNTHETIC_CLEANUP_PROVEN",
+  "inventoryExactlyBaseline": true,
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-POSTFLIGHT.json",
+    "sha256": "14b564178e484b5473c5582885b7168718a3af8c576aff4be96cc8dba3f31bc9",
+    "bytes": 15526
+  },
+  "publicTemplateShaVerified": true,
+  "privateOwnerOrCredentialReads": 0
+}

@@ -1,0 +1,116 @@
+{
+  "task": "A224_A220_ATOMIC_VISIBILITY_MINIMUM",
+  "reviewedAt": "2026-10-20T13:33:10.541603+00:00",
+  "recordAccepted": true,
+  "diagnosticObservationAccepted": true,
+  "diagnosticCleanupAccepted": true,
+  "wholeOrdinalAccepted": false,
+  "businessRetryApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewScope": "Public record integrity and completion of the one bounded synthetic filesystem sample and its separately approved exact cleanup only.",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/TASK.json",
+    "sha256": "129072eb6a5b9195b5f787bee3966a180601d46416ac2a40e07fccb6cd6394cb",
+    "bytes": 4070
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/SOURCE-REVIEW.json",
+    "sha256": "2103b728e806b469a9060ef05c3580c7de62c00939f5958b1e362bd6622dee7f",
+    "bytes": 3900
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/BASELINE.json",
+    "sha256": "0086959045916ade1a5bfad5ae4b330c2814f238397da42139bc6861d2e2b472",
+    "bytes": 20583
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/RESULT.json",
+    "sha256": "237658fa9316fcaef0d2434be101cfa558a3e9fd60e6fed7c65429071c46e83d",
+    "bytes": 41797
+  },
+  "processClosurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/PROCESS-CLOSURE.json",
+    "sha256": "a08bb4b52911b25e1e6c168e154724bfe12976aa65d5ffc3460049e20bc1f62f",
+    "bytes": 282
+  },
+  "cleanupSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-SOURCE-REVIEW.json",
+    "sha256": "1c7181430efeed915f851cd3fcd177de29d92b70955055549aa6ad3165184112",
+    "bytes": 4291
+  },
+  "cleanupSourcePin": {
+    "path": "/private/tmp/a224-atomic-visibility-cleanup.py",
+    "sha256": "113d34dcf1db4a4a927e5287cb2c9c2d9863b9474757bf8bda26b4a30fd0cf26",
+    "bytes": 4300
+  },
+  "freshContainerMetadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/POST_SAMPLE_DIAGNOSTIC_CONTAINER.json",
+    "sha256": "c1269af8b6f48cc8b5a51c6425b8a9a14541f8e6af27001c5e8e7f2b003d3cd0",
+    "bytes": 2102
+  },
+  "cleanupResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-RESULT.json",
+    "sha256": "744922a5be565df00ceb0c5a6b30c7ed266c310d52045d63b68b4180d9e5be17",
+    "bytes": 1497
+  },
+  "cleanupPostflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-POSTFLIGHT.json",
+    "sha256": "14b564178e484b5473c5582885b7168718a3af8c576aff4be96cc8dba3f31bc9",
+    "bytes": 15526
+  },
+  "observedFacts": {
+    "originalFiniteResultStatus": "UNKNOWN",
+    "originalCleanupErrorCount": 3,
+    "originalFirstObservedDifference": null,
+    "sampleExecutions": 1,
+    "initialSetupAtomicRenames": 1,
+    "postBaselineAtomicPublications": 100,
+    "totalAtomicRenames": 101,
+    "guestReads": 101,
+    "readOkCount": 101,
+    "allRevisionsExactly0Through100": true,
+    "allHostPublicationsCompleteBeforeGuestRead": true,
+    "allHostFilesStableAcrossGuestRead": true,
+    "allGuestReadOkCompleteAndStable": true,
+    "sampleChildElapsedSeconds": 16.616474,
+    "sampleInternalElapsedSeconds": 15.283758125035092,
+    "sampleChildExitCode": 0,
+    "sampleChildGroupAndFdClosed": true,
+    "subsequentExactCleanupExecutions": 1,
+    "subsequentCleanupErrorCount": 0,
+    "diagnosticContainerRemoved": true,
+    "publicDummyDirectoryRemoved": true,
+    "cleanupInventoryExactlyBaseline": true,
+    "inventoryCounts": {
+      "containers": 65,
+      "volumes": 59,
+      "networks": 30
+    },
+    "original6343Preserved": true,
+    "all16PublicPinsCurrentlyMatch": true,
+    "oldUnknownScenesUnchanged": true,
+    "originalUnknownResultUnmodified": true,
+    "sampleRepeated": false,
+    "realPrivateOwnerOrCredentialReads": 0,
+    "ERPBusinessRuns": 0
+  },
+  "classification": [
+    "The original finite RESULT remains UNKNOWN because its own three cleanup/postflight proofs failed. Its null firstObservedDifference and 101 READ_OK observations remain intact.",
+    "This sample observed no guest read failure in baseline initialization plus 100 subsequent synchronized publish/read iterations. Initial publish0 is counted explicitly: 101 total renames and 101 guest reads.",
+    "The independent stopped-container snapshot and separately approved exact cleanup establish later container/public-dummy removal and inventory/original-source closure. They do not retroactively explain the original cleanup exception or rewrite its UNKNOWN.",
+    "The bounded non-ERP scope is now complete. Stop this filesystem method here; do not repeat the sample or authorize a business/full run on its basis."
+  ],
+  "limitations": {
+    "historicalFilesystemCauseExcluded": false,
+    "sameHistoricalErpCauseProven": false,
+    "contentFreshnessProven": false,
+    "ownerJsonSchemaProven": false,
+    "casContractProven": false,
+    "oldUnknownCleanupApproved": false,
+    "newBusinessRunApproved": false,
+    "projectOrOriginal28Pass": false,
+    "reviewerExecutedNativeDatabaseBrowserOrTests": false,
+    "reviewerReadDummyOrPrivateContents": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "task": "A224_A220_ATOMIC_VISIBILITY_MINIMUM",
+  "at": "2026-10-20T13:23:02.255951+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-atomic-visibility-r5/atomic-visibility.py",
+    "sha256": "6e214cecb9c0ff930c73eaa404f06f5b49504ac551669d9235e2f7d4e8e50324",
+    "bytes": 12184
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/SOURCE-REVIEW.json",
+    "sha256": "2103b728e806b469a9060ef05c3580c7de62c00939f5958b1e362bd6622dee7f",
+    "bytes": 3900
+  },
+  "attempts": 1,
+  "ERPBusinessRuns": 0
+}

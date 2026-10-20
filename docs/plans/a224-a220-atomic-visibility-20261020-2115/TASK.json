@@ -1,0 +1,83 @@
+{
+  "task": "A224_A220_ATOMIC_VISIBILITY_MINIMUM",
+  "ordinal": 172,
+  "startedAt": "2026-10-20T13:13:15.434300+00:00",
+  "baseCommit": "e80416d11309201806bf44016c70fd8171dbdc3e",
+  "timeStrategy": "About30minutes for one bounded isolated filesystem reproduction. Stop on first new diagnostic outcome or100 completed publish/read iterations;90seconds loop,180seconds operation. If no useful evidence, report and stop; no automatic extension.",
+  "goalTokenBudget": "unbounded",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "maxTargetedBusinessRuns": 0,
+  "ownership": {
+    "root": "Only source/execution/public receipts/checkpoint writer",
+    "reviewer": "Readonly independent source/admission/actual review; unique review files only"
+  },
+  "question": "Can host write+file fsync+atomic rename+directory fsync followed by paused-writer guest Files.readString produce NO_SUCH_FILE with an unchanged parent and fixed dual bind mounts?",
+  "exclusions": "A bounded no-repro only excludes occurrence in that synthetic sample; it does not prove general coherence or authorize ERP/full retry. A synthetic positive identifies filesystem behavior, not automatically the entire historical ERP cause.",
+  "sample": {
+    "runId": "93b61fb1c00848e7b11a38b893dffb37",
+    "syntheticRoot": "/private/tmp/a224-a220-visibility-93b61fb1c00848e7b11a38b893dffb37",
+    "image": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+    "uid": 501,
+    "payloadBytes": 778025,
+    "payload": "Public ASCII A only, not a real owner record or credential",
+    "classReuse": "Existing committed OwnerReadDiagnostic, original Files.readString primitive and strict boundary/stability guards",
+    "maxAtomicPublications": 100,
+    "maxGuestReadProcesses": 101,
+    "dualAliasObservationOnlyOnFirstDifference": 1,
+    "contentFreshnessOrGuardSchemaProof": false
+  },
+  "budgets": {
+    "newReadonlyNetworkNoneContainers": 1,
+    "newVolumes": 0,
+    "newNetworks": 0,
+    "newCredentials": 0,
+    "newRolesOrTenants": 0,
+    "javaCompiles": 0,
+    "unitTestRuns": 0,
+    "productBuilds": 0,
+    "ERPCalls": 0,
+    "HTTPCalls": 0,
+    "DBCalls": 0,
+    "browserStarts": 0,
+    "realOwnerReads": 0,
+    "privateReadsOrExports": 0,
+    "projectFull": 0,
+    "automaticRetries": 0
+  },
+  "sourceDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-atomic-visibility-r5",
+  "evidenceDirectory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115",
+  "priorDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/DELIVERY-RECEIPT.json",
+    "sha256": "b81f1d3906343e9dad7b59c31339a7f7bcc2375217854e9fa63df26c01339f86",
+    "bytes": 8463
+  },
+  "priorLedger": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/CURRENT-14-STATUS.json",
+    "sha256": "7e788564736a088bac772847fbebab0fa2129d3a0a90c4201563019051f10d93",
+    "bytes": 146239
+  },
+  "priorFullFailure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-RESULT.json",
+    "sha256": "0355438b1c4a8f608112a758949e04acaca4f3c2b6075522def7f85a7b584b59",
+    "bytes": 2626
+  },
+  "safety": "Fresh inventory and source pins before run; only fresh synthetic folder and exactly labelled new container may mutate. All old/current UNKNOWN scenes and original project unchanged; no direct container deletion without full owned identity and post-stop proof. Host cleanup exact self-created file/directory CAS, no recursive sweep.",
+  "notDoing": [
+    "new general framework",
+    "ERP environment",
+    "auth or permission changes",
+    "old/current UNKNOWN adoption or cleanup",
+    "A119 experiments",
+    "A153 formal",
+    "A225",
+    "A226",
+    "full28",
+    "project full",
+    "push",
+    "merge",
+    "deploy"
+  ]
+}

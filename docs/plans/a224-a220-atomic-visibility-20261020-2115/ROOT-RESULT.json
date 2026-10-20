@@ -1,0 +1,81 @@
+{
+  "task": "A224_A220_ATOMIC_VISIBILITY_MINIMUM",
+  "at": "2026-10-20T13:34:18.911636+00:00",
+  "status": "BOUNDED_NO_REPRO_SAMPLE_RECORDED_CLEANUP_SEPARATELY_PROVEN",
+  "recordAccepted": true,
+  "wholeOrdinalAccepted": false,
+  "newA224ItemsAccepted": 0,
+  "A224Accepted": 11,
+  "A224Pending": 3,
+  "sampleReadResult": "101 READ_OK; no observed difference in this one bounded sample",
+  "originalResultStatus": "UNKNOWN",
+  "originalResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/RESULT.json",
+    "sha256": "237658fa9316fcaef0d2434be101cfa558a3e9fd60e6fed7c65429071c46e83d",
+    "bytes": 41797
+  },
+  "initialCleanupErrorsRetained": [
+    {
+      "phase": "EXACT_CONTAINER",
+      "code": "CLEANUP_UNPROVEN"
+    },
+    {
+      "phase": "EXACT_SYNTHETIC_HOST_FILES",
+      "code": "CLEANUP_UNPROVEN"
+    },
+    {
+      "phase": "POSTFLIGHT",
+      "code": "POSTFLIGHT_UNPROVEN"
+    }
+  ],
+  "originalFirstObservedDifference": null,
+  "subsequentCleanupPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/CLEANUP-RESULT.json",
+    "sha256": "744922a5be565df00ceb0c5a6b30c7ed266c310d52045d63b68b4180d9e5be17",
+    "bytes": 1497
+  },
+  "subsequentCleanupAccepted": true,
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/ACTUAL-REVIEW.json",
+    "sha256": "ae6fdb9a256ea8580c50b805ab33fc99942c45be319e426834b64d526e4daac8",
+    "bytes": 5579
+  },
+  "processClosurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/PROCESS-CLOSURE.json",
+    "sha256": "a08bb4b52911b25e1e6c168e154724bfe12976aa65d5ffc3460049e20bc1f62f",
+    "bytes": 282
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-atomic-visibility-r5/atomic-visibility.py",
+    "sha256": "6e214cecb9c0ff930c73eaa404f06f5b49504ac551669d9235e2f7d4e8e50324",
+    "bytes": 12184
+  },
+  "initialPublicationRenames": 1,
+  "postBaselinePublicationRenames": 100,
+  "totalRenames": 101,
+  "guestReadProcesses": 101,
+  "sampleElapsedSeconds": 15.283758125035092,
+  "processElapsedSeconds": 16.616474,
+  "ERPBusinessRuns": 0,
+  "newCredentialsRolesTenantsVolumesNetworks": 0,
+  "syntheticContainersCreated": 1,
+  "syntheticContainersRemaining": 0,
+  "syntheticHostDirectoriesRemaining": 0,
+  "realOwnerReads": 0,
+  "privateReadsOrExports": 0,
+  "productBuilds": 0,
+  "javaCompiles": 0,
+  "unitTestRuns": 0,
+  "projectFullRuns": 0,
+  "sameHistoricalErpCauseProven": false,
+  "globalAtomicRenameCoherenceProven": false,
+  "contentFreshnessProven": false,
+  "guardSchemaOrCasProven": false,
+  "businessRetryApproved": false,
+  "oldUnknownScenesChanged": false,
+  "A153FormalStarted": false,
+  "A225Started": false,
+  "A226Started": false,
+  "remainingEvidenceGap": "A220 needs failure-adjacent publication/host and both guest path observations. Current visibility and this negative synthetic sample cannot reconstruct that instant. A119 still lacks original request terminal proof. A153 remains last.",
+  "methodDisposition": "Stop this filesystem method; no more synthetic iterations, business reruns, generalized wrapper work, or standard relaxation under this scope."
+}

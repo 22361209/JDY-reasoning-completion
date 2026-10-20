@@ -1,0 +1,67 @@
+{
+  "task": "A224_A220_ATOMIC_VISIBILITY_MINIMUM",
+  "reviewedAt": "2026-10-20T13:38:12.026634+00:00",
+  "checkpointAccepted": true,
+  "wholeOrdinalAccepted": false,
+  "openP1": 0,
+  "openP2": 0,
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/CHECKPOINT-FILES.json",
+    "sha256": "a287c0fa4b9bf923ae4b221f50d28a38cc9675e36c54e8ddc93bb82148b5fd47",
+    "bytes": 8413
+  },
+  "saveScriptPin": {
+    "path": "/private/tmp/a224-atomic-visibility-save.py",
+    "sha256": "3c9d0beb49bf41231ee85b8efb7afd0ddf917ec8447d3e16c139d8376d1d41db",
+    "bytes": 5436
+  },
+  "scopeLimit": "Integrity and local preservation of this completed synthetic diagnostic only. No new sample, ERP/full retry, private read, old UNKNOWN cleanup, push/merge/deploy or new acceptance is authorized.",
+  "verified": {
+    "manifestFiles": 20,
+    "uniquePaths": 20,
+    "all20PinsRehashed": true,
+    "publicArchiveCopies": 19,
+    "all19CopiesMatchExactOrigins": true,
+    "sourceRange": "One new P5 sample source plus this task public documents/evidence and four required roothelper snapshots only.",
+    "other13LedgerItemsByteEquivalentAsJsonObjects": true,
+    "ordinal172OnlyAddsSyntheticDiagnosticField": true,
+    "all11AcceptedItemsUnchanged": true,
+    "acceptedItems": 11,
+    "pendingItems": 3,
+    "originalTargetedInvocations": 44,
+    "pilotShortInvocations": 10,
+    "qualifiedPrefixInvocations": 1,
+    "totalBusinessInvocations": 55,
+    "a153StandardFiveAndCustomSixUnchanged": true,
+    "originalResultUnknownAndThreeCleanupErrorsPreserved": true,
+    "separate101ReadOkObservationAndLaterExactCleanupAccuratelyDescribed": true,
+    "initialRenameCountExplicit": 1,
+    "postBaselineRenameCountExplicit": 100,
+    "noHistoricalFilesystemExclusionOrFreshnessSchemaCasClaim": true,
+    "stopFilesystemMethodAndNoBusinessRetryExplicit": true,
+    "noRawPrivateStreamsOwnerLogsCredentialsOrUnrelatedCandidatesSelected": true
+  },
+  "saveSourceReview": {
+    "baseCommit": "e80416d11309201806bf44016c70fd8171dbdc3e",
+    "requiresBaseHeadAndCleanTrackedIndex": true,
+    "requiresExactReviewManifestAndSaveSourcePins": true,
+    "stagesExactManifestPlusThreeMetadataFiles": true,
+    "expectedStagedFiles": 23,
+    "checksExactIndexSetBeforeCommit": true,
+    "runsDiffCheckBeforeOneLocalCommit": true,
+    "incrementalBundleRange": "HEAD ^e80416d11309201806bf44016c70fd8171dbdc3e",
+    "verifiesExistingBaseBundlePinAndUsesFreshBareClonePlusIncrementalFetchTreeProof": true,
+    "preservesUnrelatedUntrackedFiles": true,
+    "noFullBundleOrProductBackupRestoreClaim": true,
+    "separatesTaskWallSecondsFromActualSaveElapsedSeconds": true,
+    "push": false,
+    "merge": false,
+    "deploy": false
+  },
+  "immutableWhitespaceExceptions": [],
+  "limitations": [
+    "This review does not claim that git diffcheck, commit, bundle verification, or bare-tree restore has already executed; the save receipt must record their actual results.",
+    "Original RESULT remains UNKNOWN. Only bounded sample non-reproduction and separately proven synthetic cleanup are accepted; A220 whole/business acceptance remains false.",
+    "No native tools, gates, git mutation, database, browser, raw private files or new sampling were executed by this reviewer."
+  ]
+}

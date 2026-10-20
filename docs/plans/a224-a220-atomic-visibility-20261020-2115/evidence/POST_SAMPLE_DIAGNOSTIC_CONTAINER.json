@@ -1,0 +1,61 @@
+{
+  "readOnly": true,
+  "fields": [
+    "613ff851f75fdb67dade6e50a4ea76bfbdca8a2439c1418b3fbf51cede0846f9",
+    "/a224-a220-visibility-93b61fb1c00848e7b11a38b893dffb37",
+    "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+    "501",
+    {
+      "a224.diagnostic": "a224-a220-visibility-93b61fb1c00848e7b11a38b893dffb37",
+      "org.opencontainers.image.created": "2026-09-27T10:29:55.694692+00:00",
+      "org.opencontainers.image.description": "The Ubuntu container image maintained by Canonical\n\nUbuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.\nIt is the world's most popular operating system across public clouds and OpenStack clouds.\nIt is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.\nFast, secure and simple, Ubuntu powers millions of PCs worldwide.\n",
+      "org.opencontainers.image.title": "ubuntu",
+      "org.opencontainers.image.version": "26.04"
+    },
+    [
+      {
+        "Destination": "/run/a112",
+        "Mode": "",
+        "Propagation": "rprivate",
+        "RW": false,
+        "Source": "/private/tmp/a224-a220-visibility-93b61fb1c00848e7b11a38b893dffb37",
+        "Type": "bind"
+      },
+      {
+        "Destination": "/diagnostic",
+        "Mode": "",
+        "Propagation": "rprivate",
+        "RW": false,
+        "Source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes",
+        "Type": "bind"
+      },
+      {
+        "Destination": "/tmp",
+        "Mode": "",
+        "Propagation": "rprivate",
+        "RW": false,
+        "Source": "/private/tmp/a224-a220-visibility-93b61fb1c00848e7b11a38b893dffb37",
+        "Type": "bind"
+      }
+    ],
+    true,
+    "none",
+    2000000000,
+    1073741824,
+    256,
+    [
+      "ALL"
+    ],
+    [
+      "no-new-privileges"
+    ],
+    [
+      "/bin/sleep",
+      "180"
+    ],
+    "exited",
+    "2026-10-20T13:23:02.398038838Z",
+    0
+  ],
+  "contentOrEnvRead": false
+}

@@ -1,0 +1,70 @@
+{
+  "task": "A220_SYNTHETIC_DIAGNOSTIC_EXACT_CLEANUP",
+  "reviewedAt": "2026-10-20T13:30:45.156826+00:00",
+  "cleanupRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "sourcePin": {
+    "path": "/private/tmp/a224-atomic-visibility-cleanup.py",
+    "sha256": "113d34dcf1db4a4a927e5287cb2c9c2d9863b9474757bf8bda26b4a30fd0cf26",
+    "bytes": 4300
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/TASK.json",
+    "sha256": "129072eb6a5b9195b5f787bee3966a180601d46416ac2a40e07fccb6cd6394cb",
+    "bytes": 4070
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/BASELINE.json",
+    "sha256": "0086959045916ade1a5bfad5ae4b330c2814f238397da42139bc6861d2e2b472",
+    "bytes": 20583
+  },
+  "priorResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/RESULT.json",
+    "sha256": "237658fa9316fcaef0d2434be101cfa558a3e9fd60e6fed7c65429071c46e83d",
+    "bytes": 41797
+  },
+  "processClosurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/PROCESS-CLOSURE.json",
+    "sha256": "a08bb4b52911b25e1e6c168e154724bfe12976aa65d5ffc3460049e20bc1f62f",
+    "bytes": 282
+  },
+  "createdPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/CREATED.json",
+    "sha256": "9eb725b20d3c40d64a9f101a3699562804bba4eb3d570e8f608c1bf3f69c6ece",
+    "bytes": 292
+  },
+  "freshMetadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-atomic-visibility-20261020-2115/evidence/POST_SAMPLE_DIAGNOSTIC_CONTAINER.json",
+    "sha256": "c1269af8b6f48cc8b5a51c6425b8a9a14541f8e6af27001c5e8e7f2b003d3cd0",
+    "bytes": 2102
+  },
+  "scopeLimit": {
+    "cleanupAttempts": 1,
+    "containerId": "613ff851f75fdb67dade6e50a4ea76bfbdca8a2439c1418b3fbf51cede0846f9",
+    "syntheticRoot": "/private/tmp/a224-a220-visibility-93b61fb1c00848e7b11a38b893dffb37",
+    "publicTemplateReadMaximumBytes": 778026,
+    "publicTemplateExpectedBytes": 778025,
+    "realOwnerReads": 0,
+    "ERPCalls": 0,
+    "DBCalls": 0,
+    "browserStarts": 0,
+    "sampleReruns": 0,
+    "oldUnknownSceneCleanupApproved": false,
+    "businessRetryApproved": false,
+    "wholeOrdinalAccepted": false
+  },
+  "rationale": [
+    "Entry requires this exact approved review/source pin. Imported sample source is hard pinned and is not executed as main.",
+    "The sole CID is cross-bound to CREATED and fresh metadata. Existing inspect validates all 17 fixed identity/scope fields, exited state, image/UID501/labels, networknone and three read-only mounts, with matching StartedAt and unchanged 16 public pins before removal.",
+    "Removal names only this stopped CID, then verifies its absence. No retained ERP resource or broad delete is reachable.",
+    "Host removal is restricted to the fixed new synthetic directory tree and exact members. The one 0600 UID501 single-link public file is nofollow-opened, FD inode-bound, read at most payload+1, verified against the known ASCII-A template, and metadata-CAS checked excluding atime. Directory device/inode, UID/mode and exact membership checks precede four fixed unlink/rmdir operations.",
+    "The original RESULT remains untouched. Its 101 READ_OK and null first difference are distinct from its three cleanup failures; cleanup cannot turn these into guest read failures or establish historical ERP causation.",
+    "Successful cleanup requires exact baseline inventory 65/59/30 and original6343 protection. Any cleanup/identity error produces a separate UNKNOWN_RETAIN receipt."
+  ],
+  "limitations": [
+    "Approval covers one exact synthetic cleanup only; no repeated filesystem sample, ERP/full run, old UNKNOWN adoption or cleanup is authorized.",
+    "No synthetic READ_OK proves content freshness, schema/CAS correctness, or the old owner403/IO cause. Original UNKNOWN is historical and must remain.",
+    "This is source/public-receipt review only. The reviewer did not execute/import the candidate, run native tools, read the public dummy, or access private owner/log/credential contents."
+  ]
+}
