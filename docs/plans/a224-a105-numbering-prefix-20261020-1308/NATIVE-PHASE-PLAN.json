@@ -1,0 +1,70 @@
+{
+  "task": "A105",
+  "phase": "EXACT_PREFIX_CORRECTION_AND_MINIMUM_NOTICE_OUT_RESTORE",
+  "at": "2026-10-20T05:24:28.413958+00:00",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/TASK.json",
+    "sha256": "40bd98d649e4d8ab9e81f8275175d08e7515f2e2c257553bde03f275cee3a07d",
+    "bytes": 3701
+  },
+  "actualMatrixPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-PROJECTION.json",
+    "sha256": "c4805fdbb573fd269152d4766e24225f1638f7a1494cffe3a0970e976235fd66",
+    "bytes": 3401
+  },
+  "matrixReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+    "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+    "bytes": 5772
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-numbering-execution.json",
+    "sha256": "6ee1e0af499ab284686308b5a7112e3b796af9c5e9145ae84d59a6bfd4ba7b1a",
+    "bytes": 3843
+  },
+  "sourceCorrectionApproved": true,
+  "onlyGuardChange": "new salesOut expected prefix XSCK→XSCKD; keep strict equality, no OR",
+  "minimalCase": "First original baseline observation proves salesOut sequence absent, original UI+order actions, original factory notice draft→audit→out draft, normal logout→original once105table restoration→identity→precise native/private cleanup. Short only, original13 unchanged.",
+  "newActualAdmissionRequired": true,
+  "actualRunApproved": false,
+  "minimumBudgets": {
+    "shortRuns": 1,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 0,
+    "normalLogouts": 1,
+    "originalScreenshot": 1,
+    "originalInventorySeed": 1,
+    "extraNormalBusinessRequests": 3,
+    "newNotice": 1,
+    "newDraftOut": 1
+  },
+  "fullBudgets": {
+    "original13Runs": 1,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 3,
+    "normalLogouts": 1,
+    "requiresIndependentAcceptedShortRestoreAndCleanup": true
+  },
+  "reuseDecision": {
+    "priorAttemptClaimAndSqlConsumed": true,
+    "priorFullFailedAndUnknownPreserved": true,
+    "crossProcessResumePathAvailable": false,
+    "reason": "Original entry always provisions fresh actor/fixture and owner only admits one SQL attempt. Adopting failed owner would need changed restoration standard/framework, so preserve exact failed scene and admit one fresh short logical owner; original whole only after short is clean.",
+    "buildsReused": true,
+    "newProductBuilds": 0
+  },
+  "unmodifiedLimits": {
+    "nativeOwner": 1048576,
+    "SQL": 8388608,
+    "SQLStatementMs": 45000,
+    "nativeCommandMs": 10000
+  },
+  "timeoutAsymmetryRecordedNotCurrentCause": true,
+  "projectFullRuns": 0,
+  "push": 0,
+  "merge": 0,
+  "deploy": 0,
+  "A153Formal": false,
+  "A225Started": false,
+  "wholeOrdinalAccepted": false
+}

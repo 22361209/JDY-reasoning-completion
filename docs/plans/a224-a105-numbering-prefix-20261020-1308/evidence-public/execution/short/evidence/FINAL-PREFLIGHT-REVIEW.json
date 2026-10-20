@@ -1,0 +1,238 @@
+{
+  "status": "ACCEPTED",
+  "task": "A105",
+  "ordinal": 93,
+  "mode": "short",
+  "runId": "2503963d488645eda3f8dab985132bbb",
+  "reviewedAt": "2026-10-20T05:37:05.824436+00:00",
+  "independentReview": true,
+  "accepted": true,
+  "sourceAccepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "planSha256": "1f966b68522d14e0d1a72430c3452a49f6e6d1b3ac96da1e744b31657aca5bd8",
+  "manifestSha256": "a8ddbffa3523694ed463931990873440121ab3a2e26e77921b9e59cb0f947921",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/EXECUTION-SPEC.json",
+    "sha256": "5538dfd2cba16d0584ee6fc649613e6881d9862a9945fe0b4307d71dd2818feb",
+    "bytes": 1708
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/SOURCE-FREEZE.json",
+    "sha256": "393190dd9d9013408ab6fa7e13af42c9c42c844965a4254303af58ea9ee57ac6",
+    "bytes": 582353
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/SOURCE-FREEZE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/SOURCE-FREEZE.json",
+    "sha256": "393190dd9d9013408ab6fa7e13af42c9c42c844965a4254303af58ea9ee57ac6",
+    "bytes": 582353
+  },
+  "sourceFreezeSha256": "393190dd9d9013408ab6fa7e13af42c9c42c844965a4254303af58ea9ee57ac6",
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/TASK.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/TASK.json",
+      "sha256": "40bd98d649e4d8ab9e81f8275175d08e7515f2e2c257553bde03f275cee3a07d",
+      "bytes": 3701
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+      "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+      "bytes": 2925
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/SOURCE-FREEZE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/SOURCE-FREEZE.json",
+      "sha256": "4734cd457b801ff6963ba71418a5b8c6985fa1acb360ede139cdc1fd3f4730b2",
+      "bytes": 14453
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "c70153072046238077caf3771d3b41dad4807e425fcabf2ee42ab09ab7f615ad",
+      "bytes": 2527
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/SOURCE-CORRECTION-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/SOURCE-CORRECTION-REVIEW.json",
+      "sha256": "362e60a3e4eea1f7d7868bbb55cd009c6579e33f3b71faf9e69fd07a079e54c7",
+      "bytes": 8972
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-EXECUTION-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-EXECUTION-REVIEW.json",
+      "sha256": "3eb01130d5b5baf740b88d7e555c0c312784b5b7fe6437ba20e5de7522ef6d30",
+      "bytes": 6007
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-PROJECTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-PROJECTION.json",
+      "sha256": "c4805fdbb573fd269152d4766e24225f1638f7a1494cffe3a0970e976235fd66",
+      "bytes": 3401
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+      "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+      "bytes": 5772
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+      "bytes": 526890
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/NATIVE-BASELINE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/NATIVE-BASELINE.json",
+      "sha256": "2d8f54c26e42d87e4beaab5a2902e8ccdb018eea554764b8b244e41f57d85cac",
+      "bytes": 13124
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/FILE-ONLY-BUILDER.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/FILE-ONLY-BUILDER.json",
+      "sha256": "2309455bf0db81f8594fa27c1420fbca0366b7ef71eb1cb2751378cb589129d7",
+      "bytes": 1434
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json",
+      "sha256": "ae79cdd28dacae37822ce3556473783a1ad1dcde9044d638c054a5e722bb8730",
+      "bytes": 9036
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION.json",
+      "sha256": "8083090b727f56938e47b6da9c478e27c2551d5befb520a4a4c4a8c92e9ff730",
+      "bytes": 1170
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/ADMISSION-SCOPE-REFUSAL-R1.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/ADMISSION-SCOPE-REFUSAL-R1.json",
+      "sha256": "e1b5e4619f18d435f3a84c11bd354b1f5226a4b6960a93d311999a62598462ac",
+      "bytes": 6161
+    }
+  ],
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/SOURCE-CORRECTION-REVIEW.json",
+    "sha256": "362e60a3e4eea1f7d7868bbb55cd009c6579e33f3b71faf9e69fd07a079e54c7",
+    "bytes": 8972
+  },
+  "rootHelperReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "3eb01130d5b5baf740b88d7e555c0c312784b5b7fe6437ba20e5de7522ef6d30",
+    "bytes": 6007
+  },
+  "nativeAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "c70153072046238077caf3771d3b41dad4807e425fcabf2ee42ab09ab7f615ad",
+    "bytes": 2527
+  },
+  "firstRefusalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/ADMISSION-SCOPE-REFUSAL-R1.json",
+    "sha256": "e1b5e4619f18d435f3a84c11bd354b1f5226a4b6960a93d311999a62598462ac",
+    "bytes": 6161
+  },
+  "preservationMapPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json",
+    "sha256": "ae79cdd28dacae37822ce3556473783a1ad1dcde9044d638c054a5e722bb8730",
+    "bytes": 9036
+  },
+  "correctionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION.json",
+    "sha256": "8083090b727f56938e47b6da9c478e27c2551d5befb520a4a4c4a8c92e9ff730",
+    "bytes": 1170
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/NATIVE-BASELINE.json",
+    "sha256": "2d8f54c26e42d87e4beaab5a2902e8ccdb018eea554764b8b244e41f57d85cac",
+    "bytes": 13124
+  },
+  "ownerProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+    "bytes": 526890
+  },
+  "verified": {
+    "frozenModeFilesActuallyRehashed": 1293,
+    "formalSourceFreezeFilesActuallyRehashed": 54,
+    "sourceAndHelperReviewsBoundExact": true,
+    "all13OldPublicCandidatesPreservedExact": true,
+    "declaredRegeneratedPublicArtifacts": 12,
+    "oldRejectedModeFreezeCommonRowsUnchanged": 1290,
+    "onlyModeFreezeChangedPins": [
+      "nativeAuthorization",
+      "plan",
+      "approval"
+    ],
+    "firstRefusalRemainsFalseAndImmutable": true,
+    "priorP2NativeAuthorizationScopeMismatchResolved": true,
+    "noP5HelperContextPhaseOrRunChangeForAuthCorrection": true,
+    "compactPlanShaVerifiedWithFixedNodeJsonStringify": true,
+    "manifest23Project21StaticProduct17Runtime833Frontend375": true,
+    "completeOwnerArrayReconstructedExact": true,
+    "preparedOwnerPins": 1255,
+    "uniqueOwnerPaths": 1255,
+    "ownerMetadataFields": 23,
+    "utf8Upper": 483808,
+    "javaUtf16Upper": 483808,
+    "originalDualOwnerLimit": 1048576,
+    "allNewScopeAuthPlanApprovalModeBudgetBindingsExact": true,
+    "baselineExactPriorFailedPost52C49V25N": true,
+    "original6343AndFrozen1293Protected": true,
+    "fourPortsClosed": [
+      55505,
+      64505,
+      19105,
+      16105
+    ],
+    "CftProcesses": 0,
+    "futureClaimStreamsResultAndRunPathsAbsent": true,
+    "ownedOutputEvidenceCanonical0700": true
+  },
+  "approvedScope": {
+    "singleNewShortLogicalOwnerOnly": true,
+    "normalUiLogins": 1,
+    "normalLogouts": 1,
+    "sensitivePasswordSubmissions": 0,
+    "screenshots": 1,
+    "originalStockSeedRequests": 1,
+    "additionalNormalBusinessRequests": 3,
+    "additionalOriginalFactories": [
+      "notice-draft",
+      "notice-audit",
+      "out-draft"
+    ],
+    "requiredInitialSalesOutSequenceRows": 0,
+    "requiredProjectedNoticeCreated": true,
+    "requiredProjectedOutDraftCreated": true,
+    "strictNewSalesOutPrefix": "XSCKD",
+    "original105RawRowMetadataNumberStockIdentityFullCasOnceSqlAttemptCommitReceiptAndPostverifyRequired": true,
+    "originalCompleteNativeAndFourPrivateInputCleanupRequired": true,
+    "newFixtureIdentityAndNormalAnonymousLogoutRequired": true,
+    "full13Approved": false,
+    "wholeOrdinalAcceptedBeforeActual": false,
+    "projectFullRegressions": 0,
+    "automaticRetry": 0,
+    "oldOwnerResumeClaimResetOrRecoveryApproved": false,
+    "oldFailedOrUnknownChanged": false,
+    "maximumSeconds": 1900,
+    "readyRequirement": "Root must freshly verify actual source/native conditions and write exact short CODEX_OPERATOR_READY; age0..120s at launch. No preexisting READY required for this review.",
+    "knownUnchangedBudgetAsymmetry": "Native command10s and server statement45s remain original; no success or timeout behavior is inferred before actual."
+  },
+  "reviewerOperations": {
+    "publicSourceReviewReceiptsCurrentBindingsAndHashesOnly": true,
+    "builderOrForecastExecuted": 0,
+    "candidateImports": 0,
+    "tests": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "existingArtifactsOrSourcesChanged": false,
+    "newFinalReviewOnly": true
+  }
+}

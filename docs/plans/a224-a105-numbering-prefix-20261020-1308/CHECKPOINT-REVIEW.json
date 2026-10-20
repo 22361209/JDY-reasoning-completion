@@ -1,0 +1,122 @@
+{
+  "schema": "A105_NUMBERING_PREFIX_CHECKPOINT_INDEPENDENT_REVIEW_V1",
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "ordinal": 93,
+  "reviewedAt": "2026-10-20T06:17:51.360056+00:00",
+  "accepted": true,
+  "archiveAccepted": true,
+  "recordAccepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CHECKPOINT-FILES.json",
+    "sha256": "92645adb169c0e44d85f704dfca51bd8ca63e89037c9322120c885d98a999538",
+    "bytes": 54472
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/ARCHIVE-ORIGINS.json",
+    "sha256": "9129d6a59f6932ad89a409293afacce56371faa9bf34c9f48d06be234da0cac1",
+    "bytes": 70982
+  },
+  "rootAcceptancePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/ROOT-ACCEPTANCE.json",
+    "sha256": "09040ba4a4c50a6b71f0e0f442d15d6aad982a26cfd3a65bea635c85342bab5a",
+    "bytes": 10488
+  },
+  "currentLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CURRENT-14-STATUS.json",
+    "sha256": "4008a4259791f77e7b47258fd87524aa6645b410a99de6233807f82e0f7703bb",
+    "bytes": 120517
+  },
+  "fullActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/ACTUAL-REVIEW.json",
+    "sha256": "66a13342540ec2000b9734d891fd3b78b2ec2d61c8f4e731b09200903e3b3056",
+    "bytes": 16639
+  },
+  "shortActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/ACTUAL-REVIEW.json",
+    "sha256": "f301242b29d7e07df4b0ccfa0fc1e0217807c04febbc237a177ba09a62720c6e",
+    "bytes": 12487
+  },
+  "frozenPublicInputPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "ddeb3b10f2fbe3dca03cd33ad3225577d00f6078f77bf719a1bd751345002a1c",
+    "bytes": 2268
+  },
+  "preclaimRefusalPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json",
+    "sha256": "ae79cdd28dacae37822ce3556473783a1ad1dcde9044d638c054a5e722bb8730",
+    "bytes": 9036
+  },
+  "verified": {
+    "all122ManifestPathsUniqueInsideRepositoryAndActualHashesBytesExact": true,
+    "archiveOrigins91SourceAndArchivePinsIndependentlyMatch": true,
+    "archiveOriginsAlreadyIncludedInManifest": true,
+    "twoPublicPngSourceArchivePinsExact": true,
+    "manifestContains91OriginArchives28CandidateSourceFiles2CurrentDocs1OriginsMetadata": true,
+    "explicitPublicOnlyArchiveNoPrivateStreamsJournalsCredentialsOrRows": true,
+    "unrelatedCandidatesAndProductCanonicalConfigsExcluded": true,
+    "full1297Freeze1294CurrentExactAnd3ExactPreservedMutableInputs": true,
+    "formal54Freeze53CurrentExactAnd1ExactPreservedLedger": true,
+    "prior13PreclaimPublicArtifactsPreservedByteExact": true,
+    "docsFrontmatterExactAndEntireOldBodyPreservedWithSummaryAfterFrontmatter": true,
+    "onlyOrdinal93LedgerObjectChangedOther13ExactlyEqual": true,
+    "rootAndBothIndependentActualReviewsAndOuterResultCollectionPostflightBindingsMatch": true,
+    "shortWholeFalseAndOriginal13FullWholeTrueDistinguished": true,
+    "full13MappingAndOriginal105RawCasOnceCommitPostverifyAcceptedByBoundActualReview": true,
+    "bothOuterExit0ChildGroupAndOutputDescriptorsClosed": true,
+    "bothPostflights52C49V25NExactlyBaselineAllPortsClosedCft0AndFourPrivateInputsAbsent": true,
+    "original6343AndOldNativeScenesPreserved": true,
+    "oldFailedUnknownAndP3KnownRetainedScenesNotClearedOrReused": true,
+    "gitIndexEmptyBeforeSaveAndTrackedDiffOnlyTwoOwnedDocs": true,
+    "all122FilesScanned119Utf8TextsNoTrailingWhitespace": true
+  },
+  "acceptance": {
+    "wholeOrdinalAccepted": true,
+    "businessAccepted": true,
+    "fullBusinessRestorationAccepted": true,
+    "resourceCleanupAccepted": true,
+    "cleanupScope": "Only the two newly owned P5 short/full environments and their eight credential/configuration inputs; old retained scenes remain unchanged.",
+    "stageShortBusinessInvocations": 1,
+    "stageOriginalBusinessInvocations": 1,
+    "stageActualBodySeconds": 975.393688,
+    "a224AcceptedItems": 11,
+    "a224PendingItems": 3,
+    "totalOriginalBusinessInvocations": 42,
+    "totalPilotShortBusinessInvocations": 6,
+    "totalActualBusinessInvocationsIncludingPilots": 48,
+    "offlineProjectionRunsInThisStage": 1,
+    "preclaimRefusalsCountedAsBusinessRuns": false,
+    "historicalUnknownCleared": false,
+    "oldSceneRecoveryOrReuseApproved": false
+  },
+  "budgetAndSaveBoundary": {
+    "projectFullRuns": 0,
+    "newProductBuilds": 0,
+    "reviewerTestsOrCandidateImportsOrExecutions": 0,
+    "reviewerNativeDatabaseBrowserOrPrivateReadsOrStats": 0,
+    "goalTokensIndependentlyMetered": false,
+    "taskMaxCommits": 10,
+    "approvedSave": "One exact local checkpoint commit, one bundle and bare-tree restoration verification; no push, merge or deploy.",
+    "manifestFiles": 122,
+    "additionalSaveMetadataOnly": [
+      "CHECKPOINT-FILES.json",
+      "CHECKPOINT-REVIEW.json"
+    ],
+    "plannedExactStageFiles": 124
+  },
+  "knownInheritedGovernanceFailure2236": true,
+  "knownInheritedDocumentaryFailureCount": 2236,
+  "documentationGovernanceRerun": false,
+  "overallGatesAllGreen": false,
+  "whitespacePreservationExceptions": [],
+  "limits": [
+    "This is archive acceptance for the exact completed A105 scope; no new business, full regression, source changes, retained-scene recovery or cleanup is authorized.",
+    "Historical failed records, consumed claims and unknown COMMIT/ROLLBACK outcomes remain unchanged. New P5 successful restoration does not retroactively resolve them.",
+    "Inherited documentary governance failure2236 remains recorded; this review neither reruns that gate nor claims all stage gates passed.",
+    "Public leaf and PNG files were hashed only as explicitly archived public evidence; business acceptance relies on the bound independent actual reviews, not archive counting alone."
+  ],
+  "onlyNewCheckpointReviewWritten": true,
+  "stopWriting": true
+}

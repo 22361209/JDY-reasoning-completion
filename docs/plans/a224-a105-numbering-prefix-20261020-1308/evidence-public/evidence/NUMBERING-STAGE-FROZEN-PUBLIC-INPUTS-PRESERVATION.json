@@ -1,0 +1,49 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "files": [
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "93df5a87881fbe55877e6417685f833eff748cd604263b288072d12537712856",
+        "bytes": 165324
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/numbering-stage-frozen-public-inputs/docs/09-交接清单.md.txt",
+        "sha256": "93df5a87881fbe55877e6417685f833eff748cd604263b288072d12537712856",
+        "bytes": 165324
+      }
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "2464896508bbaf95f384e85c2975ca26c189845c1d10a731dbd4b5256a72f100",
+        "bytes": 37557
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/numbering-stage-frozen-public-inputs/docs/12-当前批次验收清单.md.txt",
+        "sha256": "2464896508bbaf95f384e85c2975ca26c189845c1d10a731dbd4b5256a72f100",
+        "bytes": 37557
+      }
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CURRENT-14-STATUS.json",
+        "sha256": "8b436e0dc840e6f15b3cd80aedf400d1bcfc65232adca2c11ecf811bbe8cda32",
+        "bytes": 108987
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/numbering-stage-frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "8b436e0dc840e6f15b3cd80aedf400d1bcfc65232adca2c11ecf811bbe8cda32",
+        "bytes": 108987
+      }
+    }
+  ],
+  "exactMutableFiles": 3,
+  "originalSourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/SOURCE-FREEZE.json",
+    "sha256": "5c26300944570b2a19f6802ddfa4b48aa13bf939931cbc11b00fafb2d40d2f11",
+    "bytes": 584096
+  },
+  "otherFrozenInputsUnchanged": true,
+  "privateContentsCopied": false
+}

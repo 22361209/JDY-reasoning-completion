@@ -1,0 +1,184 @@
+{
+  "task": "A105",
+  "status": "SOURCE_ONLY_STOPPED_PENDING_INDEPENDENT_REVIEW_AND_ACTUAL_ADMISSION",
+  "candidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5",
+  "donor": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-numbering-execution.json",
+    "sha256": "6ee1e0af499ab284686308b5a7112e3b796af9c5e9145ae84d59a6bfd4ba7b1a",
+    "bytes": 3843
+  },
+  "phasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+    "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+    "bytes": 2925
+  },
+  "actualNumberingClassificationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+    "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+    "bytes": 5772
+  },
+  "classificationAccepted": true,
+  "onlyOriginalNumberingGuardPrefixDifferenceProven": true,
+  "sourcePinsFilePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/SOURCE-PINS.json",
+    "sha256": "5c68b99884fc2df54acd806d1a0b9c42b57e1a45e069ef1e61f9bafdaf9537f4",
+    "bytes": 18735
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/SOURCE-DELTA.json",
+    "sha256": "4937375816beb882dde7b5f4ef5c1cda076723323773993ace29d2d28559b4d3",
+    "bytes": 4987
+  },
+  "sourceDeltaPatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/SOURCE-DELTA.patch",
+    "sha256": "e5663304eec358f69aa10dee4d8ae4b04c2cd1b8549d7e7affbfe21e4e675ec9",
+    "bytes": 11101
+  },
+  "runtimeFiles": 24,
+  "runtimeUnchanged": 20,
+  "runtimeChanged": 4,
+  "changedRuntimePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "ed35792315f161c0c247b94c81705107e2475b6e8862a261a922d266371d5c84",
+      "bytes": 36367
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "06755f110f2090eeeb2248a3f3eda85c1d008f05a7dbf49978cc8e073f4fcf1b",
+      "bytes": 34542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-initializer.mjs",
+      "sha256": "7017ba135ad030e57a90856b3c7ba534032615edf161995186d885364f5b727e",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-mode.mjs",
+      "sha256": "a17773d342f45ee38311cdb484b4708dfc17819f6b716d74e26f80b8ea5d4013",
+      "bytes": 18625
+    }
+  ],
+  "allFourInverseExact": true,
+  "donor24PinsStillExact": true,
+  "original13ArrayByteExact": true,
+  "allBusinessFactoriesAndOtherPreRunFunctionsByteExact": true,
+  "originalRecoveryCleanupByteExact": true,
+  "newNativePlanGenerated": false,
+  "shortNumberingContract": {
+    "initialSalesOutSequenceRows": "count from first existing owner observer snapshot, exact accountSetId+salesOut; no rows returned",
+    "shortRequiredBaselineCount": 0,
+    "noticeCreated": "true only after original notice draft and notice audit factory completes",
+    "outDraftCreated": "true only after original out draft factory completes; out not audited",
+    "extraNormalRequests": 3,
+    "quantity": 1,
+    "stage": "LIFECYCLE_API",
+    "fullMode": null,
+    "shortWholeAccepted": false
+  },
+  "newBindings": {
+    "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution",
+    "shortRunId": "2503963d488645eda3f8dab985132bbb",
+    "originalRunId": "d69f108c71fd4b87baae1bbf3a22550f",
+    "ports": {
+      "pg": 55505,
+      "redis": 64505,
+      "backend": 19105,
+      "frontend": 16105
+    },
+    "normalUiHelperStrictPortsUnchanged": {
+      "frontend": 16105,
+      "backend": 19105
+    }
+  },
+  "unchangedStandards": [
+    "All full business functions and original13 labels/order",
+    "Original105table raw-row/metadata/numeric-text/stock/number/lock/FK CAS",
+    "Original single SQL COMMIT receipt and postverify before clean",
+    "Original normalUI login, sensitive3 full forms, logout, anonymous session proof",
+    "Original first-failure latch, restorationErrors,cleanupErrors, PASS conjunction",
+    "Native owner1MiB, SQL8MiB, command10s/server45s, wall/deadline unchanged",
+    "Full source/JAR/frontend/runtime/FenceControl/EXTERNAL reused without product build",
+    "Historical FAILED/UNKNOWN resources and source snapshots unchanged"
+  ],
+  "reusedExternalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/EXTERNAL-INPUTS.json",
+    "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+    "bytes": 543398
+  },
+  "reusedControlPins": {
+    "stage/control/FenceControl.java": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/control/FenceControl.java",
+      "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+      "bytes": 3023
+    },
+    "stage/control/classes/FenceControl.class": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111
+    }
+  },
+  "syntaxOnly": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/helpers/a105-owned-restore.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/a105-bill-lifecycle-regression.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-mode.mjs",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-mode.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-initializer.mjs",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-initializer.mjs"
+      ],
+      "attempts": 1,
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    }
+  ],
+  "candidateImports": 0,
+  "pureOrOldTests": 0,
+  "native": 0,
+  "DB": 0,
+  "browser": 0,
+  "privateReadOrStat": 0,
+  "credentials": 0,
+  "proposalOrApprovalOrReadyGenerated": 0,
+  "actualRunApproved": false,
+  "runtimeApproved": false,
+  "wholeOrdinalAccepted": false,
+  "stop": "All candidate source/metadata now frozen. Root independent review and separate exact short admission required; no actual author operation."
+}

@@ -1,0 +1,147 @@
+{
+  "schema": "A105_NUMBERING_SOURCE_CORRECTION_INDEPENDENT_REVIEW_V1",
+  "task": "A105",
+  "at": "2026-10-20T05:30:16.335881+00:00",
+  "sourceAccepted": true,
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "runtimeApproved": false,
+  "wholeOrdinalAccepted": false,
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5",
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/DELIVERY.json",
+    "sha256": "0d4bdc298b729ffc7ac05c7dee3108b947a2d1733d53ce49dcac642f8cf51e95",
+    "bytes": 8924
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/SOURCE-PINS.json",
+    "sha256": "5c68b99884fc2df54acd806d1a0b9c42b57e1a45e069ef1e61f9bafdaf9537f4",
+    "bytes": 18735
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/SOURCE-DELTA.json",
+    "sha256": "4937375816beb882dde7b5f4ef5c1cda076723323773993ace29d2d28559b4d3",
+    "bytes": 4987
+  },
+  "sourceDeltaPatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/SOURCE-DELTA.patch",
+    "sha256": "e5663304eec358f69aa10dee4d8ae4b04c2cd1b8549d7e7affbfe21e4e675ec9",
+    "bytes": 11101
+  },
+  "phasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+    "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+    "bytes": 2925
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-numbering-execution.json",
+    "sha256": "6ee1e0af499ab284686308b5a7112e3b796af9c5e9145ae84d59a6bfd4ba7b1a",
+    "bytes": 3843
+  },
+  "matrixProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-PROJECTION.json",
+    "sha256": "c4805fdbb573fd269152d4766e24225f1638f7a1494cffe3a0970e976235fd66",
+    "bytes": 3401
+  },
+  "matrixActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+    "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+    "bytes": 5772
+  },
+  "producerContractProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/CONTRACT-SOURCE-PROOF.json",
+    "sha256": "4da66d41b9179a0d294cd58c7a6b772a86c5344dfe12fe3c5d649b90cb1ebd55",
+    "bytes": 2604
+  },
+  "runtimeSourceChecks": {
+    "files": 24,
+    "unchanged": 20,
+    "changed": 4,
+    "allCandidateAndDonorPinsMatchBytes": true,
+    "fourIndependentInverseReconstructionsByteExactP4": true,
+    "allBusinessFactoriesAndAllPreRunFunctionsByteExact": true,
+    "original13LabelsAndOrderByteExact": true,
+    "leafFinallyAndFullRecoveryCleanupByteExact": true,
+    "newWrapperLayers": 0
+  },
+  "changedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "ed35792315f161c0c247b94c81705107e2475b6e8862a261a922d266371d5c84",
+      "bytes": 36367
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "06755f110f2090eeeb2248a3f3eda85c1d008f05a7dbf49978cc8e073f4fcf1b",
+      "bytes": 34542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-initializer.mjs",
+      "sha256": "7017ba135ad030e57a90856b3c7ba534032615edf161995186d885364f5b727e",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-mode.mjs",
+      "sha256": "a17773d342f45ee38311cdb484b4708dfc17819f6b716d74e26f80b8ea5d4013",
+      "bytes": 18625
+    }
+  ],
+  "findings": [
+    {
+      "scope": "Strict expected out prefix",
+      "accepted": true,
+      "source": "stage/project/scripts/helpers/a105-owned-restore.mjs:179",
+      "detail": "Only out new-row expected literal XSCK becomes XSCKD, matching fixed producer source/JAR proof and independently accepted frozen matrix. Strict equality remains; no OR, removed predicate, width/enabled/version/last_number/allocation relaxation. All other renderer bytes are exact after reversing this literal."
+    },
+    {
+      "scope": "First existing snapshot finite count",
+      "accepted": true,
+      "source": "stage/project/scripts/helpers/a105-owned-restore.mjs:273; leaf:460-467",
+      "detail": "One existing owner.observeCanonical result is bound locally and passed unchanged to original private baseline persistence. Return only count filtered by snapshot.accountSetId and salesOut. Short requires exactly0 under existing fixed A105_NUMBER_SCOPE before UI login/seed/drafts. No added observer SQL, owner API change, rebaseline, second freeze or raw row export."
+    },
+    {
+      "scope": "Shortest legitimate notice/out source graph",
+      "accepted": true,
+      "source": "leaf:483-490; original factories:226-260",
+      "detail": "Only short, after original UI aggregate fully returns and before final logout, calls original notice draft+audit qty1 using already audited UI order qty3, then original out draft from that notice qty1. noticeCreated is assigned only after notice audit succeeds; outDraftCreated only after draft succeeds. DTO/customer/product/warehouse/source notice+line bindings are unchanged. No out audit, extra AR or sensitive password submission."
+    },
+    {
+      "scope": "Original request receipt and recovery chain",
+      "accepted": true,
+      "source": "unchanged leaf requireApi/api and a105-owner.mjs:59-80; recovery cleanup:293-308",
+      "detail": "All3 added API requests flow through original beforeRequest/afterRequest, same exact snapshot chain, unique creation receipts and document/line/notice reservation registry. Added work is outside UI_LOCKS_AND_CANCEL boundary, preventing the prior nested aggregate pattern. Full105 raw-row/metadata/numericText/stock/number/FK/lock CAS, normal logout/session false, fence, once COMMIT and postverify remain unchanged."
+    },
+    {
+      "scope": "Finite projection",
+      "accepted": true,
+      "source": "stage/scripts/a105-mode.mjs:20",
+      "detail": "Only initialSalesOutSequenceRows/noticeCreated/outDraftCreated are added through existing finite pick. Full exposes null; unknown short counts remain null. No raw IDs, row values, private hashes or error text. Original firstFailure/restorationErrors/cleanupErrors and success gates remain exact."
+    },
+    {
+      "scope": "Bindings and budgets",
+      "accepted": true,
+      "detail": "Modes match frozen public context output execution/short or execution/original and distinct literal runs. PG55505/Redis64505; original strict UI backend19105/frontend16105 and byte-exact helper remain aligned. Short stays1UI/0VOID/1logout/1PNG/1stock seed, plus3 normal requests and notice/out each1; full1UI/3sensitive/1logout and original13 remain unchanged. Entry, builder, operator/native/identity/cleanup modules among20 unchanged sources are byte exact."
+    }
+  ],
+  "evidenceLimits": [
+    "Matrix proves only the modeled numbering-prefix mismatch; it does not prove the other restore guards, current database postimage, rollback or COMMIT. Historical UNKNOWN and retained resources are unchanged.",
+    "This is independent source readiness, not approval to run either mode. Root must still prepare exact public plan/pins/complete owner payload and obtain fresh admission.",
+    "Short actual acceptance must verify the three projected fields are exactly0/true/true, the3 extra completed+consumed requests are source-bound, and original restore/identity/exact native/private cleanup passes. Short never admits original13 whole.",
+    "Existing command10s/server statement45s/SQL8MiB/owner1MiB remain unchanged; no timeout conclusion or change is introduced.",
+    "Author4 syntax-only passes were read as receipts; this reviewer did not repeat them or any old vector/suite."
+  ],
+  "operations": {
+    "candidateImportsOrExecution": 0,
+    "nodeChecksRepeated": 0,
+    "tests": 0,
+    "privateContentReads": 0,
+    "privateMetadataOrStat": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "sourceChanges": 0
+  },
+  "stopWriting": true
+}

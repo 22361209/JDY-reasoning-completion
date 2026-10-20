@@ -1,0 +1,136 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "status": "FROZEN_NUMBERING_PREFIX_ONLY_MISMATCH_CLASSIFICATION_ACCEPTED",
+  "reviewedAt": "2026-10-20T05:23:13.687782+00:00",
+  "independentReview": true,
+  "recordAccepted": true,
+  "classificationAccepted": true,
+  "onlyNumberingGuardFailureIsNewSalesOutPrefixVerified": true,
+  "openP1": 0,
+  "openP2": 0,
+  "runtimeApproved": false,
+  "actualRunApproved": false,
+  "projectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-PROJECTION.json",
+    "sha256": "c4805fdbb573fd269152d4766e24225f1638f7a1494cffe3a0970e976235fd66",
+    "bytes": 3401
+  },
+  "executionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-EXECUTION.json",
+    "sha256": "dd905ffcdf02b5d37c444b0b9feec46c0a8e8ad16095e2bfc89542f3733945d5",
+    "bytes": 1498
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ATTEMPT.json",
+    "sha256": "597ff5f9ca0d6474059578b862f2883c49ffbacda602cb5f7caa27d333cc0365",
+    "bytes": 495
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-REVIEW.json",
+    "sha256": "17664775d20221487ad8188dade5dc8bc94067e576481a93800dd162305d2a7e",
+    "bytes": 5994
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-numbering-prefix-reader.py",
+    "sha256": "062fa9757db1c2b62d06ee2a5a8cde6622b2d02da336323d94fd3ce713102477",
+    "bytes": 21549
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-SCOPE.json",
+    "sha256": "d7e1e698bef45df3f8cb883b16c4b57679738dec0f988dd043bac0fe5557fd20",
+    "bytes": 6710
+  },
+  "contractSourceProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/CONTRACT-SOURCE-PROOF.json",
+    "sha256": "4da66d41b9179a0d294cd58c7a6b772a86c5344dfe12fe3c5d649b90cb1ebd55",
+    "bytes": 2604
+  },
+  "jarPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+    "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "bytes": 72390195
+  },
+  "observed": {
+    "actualExecutions": 1,
+    "closedExitCode": 0,
+    "elapsedSeconds": 0.9731634580530226,
+    "stdoutBytes": 2929,
+    "stderrBytes": 0,
+    "fixedSinglePrivateFileBytes": 69297061,
+    "privateDescriptorsClosed": true,
+    "directoryAndFileMetadataStable": true,
+    "sourceFreezeVerified": 1303,
+    "preservedFrozenPublicInputs": 3,
+    "currentFrozenPublicInputs": 1300,
+    "completedIntents": 51,
+    "registryDocumentsAndMatchedCreationReceipts": 13,
+    "kindDocumentCounts": {
+      "order": 9,
+      "notice": 2,
+      "out": 2
+    },
+    "allThreeKindsBaselineAbsentCurrentOne": true,
+    "allAllocationReceiptsExact": true,
+    "allNonPrefixNumberingSubconditionsKnownAndNonfailing": true,
+    "naturalGuardWouldRaiseOnlyOut": true,
+    "outOriginalToolPrefixMismatchAndProductPrefixMatch": true,
+    "SQL": 0,
+    "nativeWrites": 0,
+    "browser": 0,
+    "rawPrivateExported": false
+  },
+  "interpreterObservation": {
+    "actualInterpreterPin": {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+      "bytes": 17204528
+    },
+    "actualPinRehashedExact": true,
+    "reviewExamplePath": "/usr/bin/python3",
+    "exampleArgvExecutedExactly": false,
+    "scopeHasInterpreterPathRestriction": false,
+    "requiredIsolatedNoBytecodeNoSiteFlags": true,
+    "flagEvidence": "The fixed reader checks all three interpreter flags before its approved main path and successful projection. Root separately attests -I -B -S.",
+    "original1303ContainsActualInterpreterPath": false,
+    "meaning": "Record the actual fixed uv Python3.11.15 invocation; do not claim the example executable path was used."
+  },
+  "sourceCorrectionEligibility": {
+    "exactPrefixSourceCorrectionEligible": true,
+    "correctionForNextIndependentSourceReviewOnly": true,
+    "documentType": "salesOut",
+    "oldOriginalToolNewRowPrefix": "XSCK",
+    "productDefaultPrefix": "XSCKD",
+    "permittedMeaning": "Align only the original helper new-salesOut prefix literal with the fixed producer contract; preserve every other predicate and submit exact source delta for independent review.",
+    "guardEditedByThisReview": false,
+    "guardAlreadyApprovedForExecution": false
+  },
+  "limits": {
+    "onlyFrozenModeledNumberingGuardDifferenceProven": true,
+    "other36RestoreGuardsVerified": false,
+    "historicalFailedRecordChanged": false,
+    "wholeOrdinalAccepted": false,
+    "businessAccepted": false,
+    "fullBusinessRestorationAccepted": false,
+    "resourceCleanupAccepted": false,
+    "restoreApproved": false,
+    "databaseResumeApproved": false,
+    "newFullRetryApproved": false,
+    "reuseApproved": false,
+    "currentDatabasePostimageProven": false,
+    "restorationCommitOutcome": "UNKNOWN",
+    "rollbackProven": false,
+    "oldUnknownCleared": false
+  },
+  "reviewerOperations": {
+    "publicScopeReviewExecutionProjectionSourceJarProofAndPinsOnly": true,
+    "privateContentReadOrStat": 0,
+    "readerExecutedOrImported": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "tests": 0,
+    "sourceOrOldArtifactsChanged": false,
+    "newReviewFileOnly": true
+  }
+}

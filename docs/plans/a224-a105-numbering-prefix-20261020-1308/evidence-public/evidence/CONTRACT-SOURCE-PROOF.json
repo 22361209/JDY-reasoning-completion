@@ -1,0 +1,64 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "status": "PUBLIC_SOURCE_AND_FIXED_JAR_DEFAULTS_PROVEN",
+  "externalManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/EXTERNAL-INPUTS.json",
+    "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+    "bytes": 543398
+  },
+  "jarPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/target/jdy-erp-0.0.1-SNAPSHOT.jar",
+    "sha256": "daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1",
+    "bytes": 72390195
+  },
+  "singleClassEntry": "BOOT-INF/classes/com/jdy/erp/shared/application/NumberingService.class",
+  "singleClassBytes": 23698,
+  "singleClassSha256": "041ec3fe4cdcb682bc6829a1691fcc0aa52dc6f2792b6238757ad6df56e32a53",
+  "classMajorVersion": 65,
+  "boundedSingleClassRead": true,
+  "singleClassRuleConstructorVerified": true,
+  "matchingConstructorSites": 3,
+  "instructionBoundariesDecoded": true,
+  "defaultPrefixMap": {
+    "salesOrder": "XSDD",
+    "deliveryNotice": "FHTZD",
+    "salesOut": "XSCKD"
+  },
+  "literalXSCKPresent": false,
+  "producerSourcePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+    "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+    "bytes": 18855
+  },
+  "toolHelperPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/project/scripts/helpers/a105-owned-restore.mjs",
+    "sha256": "a2ee425f676fda7fb44e774b5efe4a4809ab568d31490ef02c9ae2901a5c04a9",
+    "bytes": 34317
+  },
+  "producerSourceLines": {
+    "defaultMap": [
+      23,
+      25,
+      26
+    ],
+    "transactionalAllocation": [
+      73,
+      96
+    ],
+    "initialRuleInsert": [
+      266,
+      274
+    ]
+  },
+  "initialVersionBeforeAllocation": 0,
+  "allocationIncrementsVersion": true,
+  "firstSuccessfulAllocationVersionWhenNoBaselineRule": 1,
+  "productCodeExecuted": false,
+  "DB": 0,
+  "native": 0,
+  "privateReadsOrStats": 0,
+  "authoringFirstProofConstructionRefused": true,
+  "firstProofConstructionReason": "Bytewise opcode scan was replaced by exact instruction-boundary decoding; first attempt created no proof file.",
+  "firstAuthoringToolChunk": "0064bf",
+  "meaning": "Public producer defaults and source transaction logic only; no frozen-plan predicate or database outcome claim."
+}

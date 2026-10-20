@@ -1,0 +1,182 @@
+{
+  "task": "A105",
+  "at": "2026-10-20T05:33:56.529552+00:00",
+  "reason": "INDEPENDENT_ADMISSION_P2_NATIVE_PLAN_BOUND_OFFLINE_ONLY_AUTHORIZATION",
+  "fileOnlyArtifacts": true,
+  "nativeRuns": 0,
+  "claimsConsumed": 0,
+  "privateContentsRead": false,
+  "P5SourcesModified": false,
+  "files": [
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+        "bytes": 551
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+        "bytes": 551
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/evidence/PREPARATION-BASELINE.json",
+        "sha256": "c347525f01aa82c02fcde7192b422bc4ea6b421b56e99437adf86c98fc022eb7",
+        "bytes": 13103
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/evidence/PREPARATION-BASELINE.json",
+        "sha256": "c347525f01aa82c02fcde7192b422bc4ea6b421b56e99437adf86c98fc022eb7",
+        "bytes": 13103
+      },
+      "regenerate": false
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/SOURCE-FREEZE.json",
+        "sha256": "dcea5dd9a258362848a0a382ac7906e73ff5ecea177a6eb45c0a77196352c802",
+        "bytes": 582352
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/SOURCE-FREEZE.json",
+        "sha256": "dcea5dd9a258362848a0a382ac7906e73ff5ecea177a6eb45c0a77196352c802",
+        "bytes": 582352
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/EXECUTION-SPEC.json",
+        "sha256": "e3aa1602d91aa7deefe1f87493c3d8cf49ada9adf00bb7ab116be0ec256347b3",
+        "bytes": 1708
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/EXECUTION-SPEC.json",
+        "sha256": "e3aa1602d91aa7deefe1f87493c3d8cf49ada9adf00bb7ab116be0ec256347b3",
+        "bytes": 1708
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "066ee8f008a3368f48cdfdf04ef59c17cc41f9de67f46d5a425f1f939684451c",
+        "bytes": 13124
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "066ee8f008a3368f48cdfdf04ef59c17cc41f9de67f46d5a425f1f939684451c",
+        "bytes": 13124
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-PLAN.json",
+        "sha256": "0693b8b42223e269ba833c7c56ef0829d8dcb8f7d2c30077e317a0991ff47c04",
+        "bytes": 387842
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/A105-PLAN.json",
+        "sha256": "0693b8b42223e269ba833c7c56ef0829d8dcb8f7d2c30077e317a0991ff47c04",
+        "bytes": 387842
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "0c41b8a391ebebf1b54f242bd5cb0e31c3cf8677585407512d7f2d18ed7066d6",
+        "bytes": 822
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "0c41b8a391ebebf1b54f242bd5cb0e31c3cf8677585407512d7f2d18ed7066d6",
+        "bytes": 822
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-MANIFEST.json",
+        "sha256": "a8ddbffa3523694ed463931990873440121ab3a2e26e77921b9e59cb0f947921",
+        "bytes": 24508
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/A105-MANIFEST.json",
+        "sha256": "a8ddbffa3523694ed463931990873440121ab3a2e26e77921b9e59cb0f947921",
+        "bytes": 24508
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-APPROVAL.json",
+        "sha256": "2589e2067ad1fef5a2fcda886eb1458e72a5c12c49823154eb37db9ca8d97b4d",
+        "bytes": 1799
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/A105-APPROVAL.json",
+        "sha256": "2589e2067ad1fef5a2fcda886eb1458e72a5c12c49823154eb37db9ca8d97b4d",
+        "bytes": 1799
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+        "bytes": 526890
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+        "bytes": 526890
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-PLAN.json",
+        "sha256": "f020f08bcada621d6688fed88223da7a7ac581a01dfd5227a6a293697c9ca0c5",
+        "bytes": 387903
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/original/evidence/A105-PLAN.json",
+        "sha256": "f020f08bcada621d6688fed88223da7a7ac581a01dfd5227a6a293697c9ca0c5",
+        "bytes": 387903
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "6b031a4d380423e828cf6885b73e284e140e5fdad2b7d35d97b6c39623a7abbc",
+        "bytes": 821
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/original/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "6b031a4d380423e828cf6885b73e284e140e5fdad2b7d35d97b6c39623a7abbc",
+        "bytes": 821
+      },
+      "regenerate": true
+    },
+    {
+      "activeOldPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-MANIFEST.json",
+        "sha256": "19e12805b095229f258d021273ffff1aecf801d0856bcafaf548b82656084e06",
+        "bytes": 24507
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/original/evidence/A105-MANIFEST.json",
+        "sha256": "19e12805b095229f258d021273ffff1aecf801d0856bcafaf548b82656084e06",
+        "bytes": 24507
+      },
+      "regenerate": true
+    }
+  ],
+  "scope": "Only these exact CAS protected public candidates are regenerated; old byte evidence remains readable at preserved pins. Original offline F2 authorization and proof remain unchanged."
+}

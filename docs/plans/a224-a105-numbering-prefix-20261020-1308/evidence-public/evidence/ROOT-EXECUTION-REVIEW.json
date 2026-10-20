@@ -1,0 +1,150 @@
+{
+  "task": "A105",
+  "status": "ROOT_HELPER_MECHANICAL_SCOPE_MIGRATION_SOURCE_ACCEPTED",
+  "reviewedAt": "2026-10-20T05:26:22.297676+00:00",
+  "independentReview": true,
+  "sourceAccepted": true,
+  "accepted": true,
+  "sourceOnly": true,
+  "actualRunApproved": false,
+  "actualDiagnosticApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "deliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-HELPER-DELIVERY.json",
+    "sha256": "04f329e59293cb080628f11c4fd467994a703e23d63a1fcdf2074cda096e8409",
+    "bytes": 10310
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-numbering-execution.json",
+    "sha256": "6ee1e0af499ab284686308b5a7112e3b796af9c5e9145ae84d59a6bfd4ba7b1a",
+    "bytes": 3843
+  },
+  "phasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+    "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+    "bytes": 2925
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/a224-a105-numbering-baseline.py",
+      "sha256": "e4169c22db22362ba25183f35a11b519bf423417b882d2655e9c4fd830e219ce",
+      "bytes": 2381
+    },
+    {
+      "path": "/private/tmp/a224-a105-numbering-prepare.py",
+      "sha256": "94507a6bf0f9ccb0da3ce57af3e71da7ebdb55ff1bd2d9496e1e58ba7fc8bf7e",
+      "bytes": 7140
+    },
+    {
+      "path": "/private/tmp/a224-a105-numbering-protection.py",
+      "sha256": "b58b7e5d27a0efc67f5318935db3811e7a51accf2d9f8fc044295651d5740e10",
+      "bytes": 6913
+    },
+    {
+      "path": "/private/tmp/a224-a105-numbering-launch.py",
+      "sha256": "1702ff41d2094591326185c4f7a5b952f2267bdb54f0a9acdee2be3b5461cff1",
+      "bytes": 8701
+    }
+  ],
+  "baseSourcePins": [
+    {
+      "path": "/private/tmp/a224-a105-contract-r4-baseline.py",
+      "sha256": "cbfbadb94895ad20af9e95fea516089306c5d98eca8c74e8dd3222fb31b58bfb",
+      "bytes": 2383
+    },
+    {
+      "path": "/private/tmp/a224-a105-contract-r4-prepare.py",
+      "sha256": "e9da4ae5e7027f9de6358da79feb415d1333fde770305428dd25f992bcf6e900",
+      "bytes": 7563
+    },
+    {
+      "path": "/private/tmp/a224-a105-contract-r4-protection.py",
+      "sha256": "cb1202beb749193c5f178fada966ae980073e50fb1d355612d7a3a82d7e7efda",
+      "bytes": 6915
+    },
+    {
+      "path": "/private/tmp/a224-a105-contract-r4-launch.py",
+      "sha256": "2070166b85284fe49c9ec68cd9aee507749266b568c4ec62fe816d189f15e0b4",
+      "bytes": 8705
+    }
+  ],
+  "actualMatrixPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-PROJECTION.json",
+    "sha256": "c4805fdbb573fd269152d4766e24225f1638f7a1494cffe3a0970e976235fd66",
+    "bytes": 3401
+  },
+  "matrixActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+    "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+    "bytes": 5772
+  },
+  "inheritedRootReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-ROOT-EXECUTION-REVIEW.json",
+    "sha256": "033482729dd4890285670249fe53c24120c23f4d0e069ccba01c573f761c94c6",
+    "bytes": 5876
+  },
+  "verified": {
+    "allEightBeforeAfterHelperPinsExact": true,
+    "allDeliveryDiffsMatchActualBytes": true,
+    "baselineAndProtectionInverseOnlyContextPath": true,
+    "launchInverseOnlyPackageAndFixedOutputRoot": true,
+    "prepareOnlyContextAndPublicFreezeInputSelectionChanged": true,
+    "allFunctionBodiesSameAfterFixedOutputPathNormalization": true,
+    "runProcessAndMainByteExact": true,
+    "resultPinCapturedBeforeValidationOrPassDecision": true,
+    "originalFiniteFailureReceiverAndPassConjunctionUnchanged": true,
+    "unknownRemainsRetain": true,
+    "singleAttemptFreshPathsPrivateStreamsAndReady120sUnchanged": true,
+    "signalChildGroupFdTermKillAndDescriptorClosureUnchanged": true,
+    "ownerRecipeBlockByteExact": true,
+    "original23OwnerFieldsAndEveryManifestRuntimeCopyConfigRowPreserved": true,
+    "originalDual1MiBChecksUnchanged": true,
+    "sourceFreezeFourKeyAndParentThreeKeySchemasUnchanged": true,
+    "shortRequiredFiveReviewFlagsAndTwoPostFlagsBeforeFullUnchanged": true,
+    "priorFailedClosedOuterNotMisrepresentedAsBusinessPass": true,
+    "priorPostInventoryExact52C49V25N": true,
+    "rootOriginal6343ProtectionUnchanged": true,
+    "newPortsBoundToContext": {
+      "pg": 55505,
+      "redis": 64505,
+      "backend": 19105,
+      "frontend": 16105
+    },
+    "newPackageAndPhaseProofBindingsConsistent": true,
+    "noClaimResetOrRetainedOwnerAdoption": true
+  },
+  "preservedContracts": {
+    "normalUiOnly": true,
+    "apiPasswordLoginApproved": false,
+    "oneModeActualPerIndependentAdmission": true,
+    "oldFailedResultsAndUnknownPreserved": true,
+    "oldRetainedCleanupOrReuseApproved": false,
+    "original13Recovery105RawCasIdentityAndCleanupUnchangedByHelpers": true,
+    "projectFullRuns": 0,
+    "newProductBuilds": 0,
+    "sqlLimitBytes": 8388608,
+    "ownerDualLimit": 1048576,
+    "originalSql45sAndCommand10sAsymmetryUnchangedAndAlreadyRecorded": true
+  },
+  "pending": {
+    "P5CandidateSourceAndMinimumCaseIndependentReview": true,
+    "generatedModeManifestPlanApprovalCompleteOwnerAndFullSourceFreezeActualBinding": true,
+    "freshNativeReadOnlyBaselineAndModeFinalAdmission": true,
+    "freshRootReadyBeforeSingleActual": true,
+    "fullRequiresNewShortActualAcceptedRestoreAndCleanup": true,
+    "noActualApprovedByThisReview": true
+  },
+  "reviewerOperations": {
+    "onlyPublicSourcesContextPhaseAndReceiptPins": true,
+    "candidateImports": 0,
+    "tests": 0,
+    "helperExecution": 0,
+    "builderForecastOrNative": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadOrStat": 0,
+    "oldSourceOrEvidenceChanged": false,
+    "newReviewFileOnly": true
+  }
+}

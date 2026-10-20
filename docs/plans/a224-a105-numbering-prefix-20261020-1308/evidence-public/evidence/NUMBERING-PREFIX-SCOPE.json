@@ -1,0 +1,146 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-numbering-prefix-reader.py",
+    "sha256": "062fa9757db1c2b62d06ee2a5a8cde6622b2d02da336323d94fd3ce713102477",
+    "bytes": 21549
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-numbering-prefix.json",
+    "sha256": "77072e43e9ac5767792bb0908c1523b0458f5d4cf07d3fdaa7c857ebd2c30c15",
+    "bytes": 2156
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/TASK.json",
+    "sha256": "40bd98d649e4d8ab9e81f8275175d08e7515f2e2c257553bde03f275cee3a07d",
+    "bytes": 3701
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+    "bytes": 551
+  },
+  "targetMetadata": {
+    "path": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/private/000299-plan-frozen.json",
+    "dev": 16777230,
+    "ino": 155145874,
+    "bytes": 69297061,
+    "mtimeNs": 1792471621225076249,
+    "ctimeNs": 1792471621225076249,
+    "mode": 384,
+    "uid": 501,
+    "nlink": 1
+  },
+  "exactPrivateBytes": 69297061,
+  "hardPrivateBytes": 134217728,
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-RESULT.json",
+      "sha256": "0118dd748e478e9708a0217f4e7171ba025b36280ee67fbc0e6c4b0f79277ff7",
+      "bytes": 5150
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "c2c93d61eee2c8e5aee14400411f791fb991811e13e63175bc45ae58ff1bddb4",
+      "bytes": 3628
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+      "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+      "bytes": 7779
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/POSTFLIGHT.json",
+      "sha256": "246e84f6fd0c0a66bfb1638dc6ed3832fe20e232822321e9a7f58127d166c865",
+      "bytes": 15188
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-PROJECTION.json",
+      "sha256": "298a7e17a381bbd3c513891d7ec2038930643f6c462cf1ea5a8c03f9c303c0bf",
+      "bytes": 1268
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ACTUAL-REVIEW.json",
+      "sha256": "aeca7efbb026258a731828667e89de18629642ae57f543c11cbbfd7f1f41f311",
+      "bytes": 4166
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-EXECUTION.json",
+      "sha256": "6a41951031d63745f2dfe3a463289c726552ce8177444a8f89e5e80f0cb18f60",
+      "bytes": 1701
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/scripts/a105-initializer.mjs",
+      "sha256": "0fd89cd2f570535924b06140e1f2c8cc769d21f0d2779fb476b4a20b0f6e7afe",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "a2ee425f676fda7fb44e774b5efe4a4809ab568d31490ef02c9ae2901a5c04a9",
+      "bytes": 34317
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/EXTERNAL-INPUTS.json",
+      "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+      "bytes": 543398
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+      "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+      "bytes": 18855
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V105__numbering_rule_reliability.sql",
+      "sha256": "c38985f32760888d379e69ec71bee71c2a08cfdce302ed6be570b40b48c244a2",
+      "bytes": 12187
+    }
+  ],
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json",
+    "sha256": "c0403b7a5e2b7c8107f33c22fca3b287aff45b557d59dbf3347cfd3c96cd05c6",
+    "bytes": 586805
+  },
+  "publicPreservationMapPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/CONTRACT-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "05b025fba469b7a2fce30f976592cbea482e3a2c4cfc2a4afec89f083899bd18",
+    "bytes": 2052
+  },
+  "contractSourceProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/CONTRACT-SOURCE-PROOF.json",
+    "sha256": "4da66d41b9179a0d294cd58c7a6b772a86c5344dfe12fe3c5d649b90cb1ebd55",
+    "bytes": 2604
+  },
+  "directoryMetadata": [
+    {
+      "path": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867",
+      "dev": 16777230,
+      "ino": 155139846,
+      "bytes": 256,
+      "mtimeNs": 1792470876385319085,
+      "ctimeNs": 1792470876385319085,
+      "mode": 448,
+      "uid": 501,
+      "nlink": 8
+    },
+    {
+      "path": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/private",
+      "dev": 16777230,
+      "ino": 155139860,
+      "bytes": 9824,
+      "mtimeNs": 1792471624258331786,
+      "ctimeNs": 1792471624258331786,
+      "mode": 448,
+      "uid": 501,
+      "nlink": 307
+    }
+  ]
+}

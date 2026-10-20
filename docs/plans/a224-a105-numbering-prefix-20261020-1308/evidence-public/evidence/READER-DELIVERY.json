@@ -1,0 +1,236 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "status": "SOURCE_ONLY_STOPPED_NOT_AUTHORIZED_TO_EXECUTE",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-numbering-prefix-reader.py",
+    "sha256": "062fa9757db1c2b62d06ee2a5a8cde6622b2d02da336323d94fd3ce713102477",
+    "bytes": 21549
+  },
+  "contractSourceProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/CONTRACT-SOURCE-PROOF.json",
+    "sha256": "4da66d41b9179a0d294cd58c7a6b772a86c5344dfe12fe3c5d649b90cb1ebd55",
+    "bytes": 2604
+  },
+  "donorReaderPin": {
+    "path": "/private/tmp/a224-a105-r2-logguard.py",
+    "sha256": "71986c1488db2010e91839a56ecadc390e45fbad5ebeb0f5d7cc4161daba0ecb",
+    "bytes": 11376
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-numbering-prefix.json",
+    "sha256": "77072e43e9ac5767792bb0908c1523b0458f5d4cf07d3fdaa7c857ebd2c30c15",
+    "bytes": 2156
+  },
+  "AST": "PASS",
+  "scopeTemplateNotActualApproval": {
+    "task": "A105_NUMBERING_PREFIX_CONTRACT",
+    "runId": "6578f93929b54dbb8884d9b6dd047867",
+    "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence",
+    "sourcePin": {
+      "path": "/private/tmp/a224-a105-numbering-prefix-reader.py",
+      "sha256": "062fa9757db1c2b62d06ee2a5a8cde6622b2d02da336323d94fd3ce713102477",
+      "bytes": 21549
+    },
+    "contextPin": {
+      "path": "/private/tmp/a224-current-a105-numbering-prefix.json",
+      "sha256": "77072e43e9ac5767792bb0908c1523b0458f5d4cf07d3fdaa7c857ebd2c30c15",
+      "bytes": 2156
+    },
+    "taskPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/TASK.json",
+      "sha256": "40bd98d649e4d8ab9e81f8275175d08e7515f2e2c257553bde03f275cee3a07d",
+      "bytes": 3701
+    },
+    "authorizationPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+      "bytes": 551
+    },
+    "targetMetadata": {
+      "path": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/private/000299-plan-frozen.json",
+      "dev": 16777230,
+      "ino": 155145874,
+      "bytes": 69297061,
+      "mtimeNs": 1792471621225076249,
+      "ctimeNs": 1792471621225076249,
+      "mode": 384,
+      "uid": 501,
+      "nlink": 1
+    },
+    "exactPrivateBytes": 69297061,
+    "hardPrivateBytes": 134217728,
+    "inputPins": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-RESULT.json",
+        "sha256": "0118dd748e478e9708a0217f4e7171ba025b36280ee67fbc0e6c4b0f79277ff7",
+        "bytes": 5150
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "c2c93d61eee2c8e5aee14400411f791fb991811e13e63175bc45ae58ff1bddb4",
+        "bytes": 3628
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+        "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+        "bytes": 7779
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/POSTFLIGHT.json",
+        "sha256": "246e84f6fd0c0a66bfb1638dc6ed3832fe20e232822321e9a7f58127d166c865",
+        "bytes": 15188
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-PROJECTION.json",
+        "sha256": "298a7e17a381bbd3c513891d7ec2038930643f6c462cf1ea5a8c03f9c303c0bf",
+        "bytes": 1268
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ACTUAL-REVIEW.json",
+        "sha256": "aeca7efbb026258a731828667e89de18629642ae57f543c11cbbfd7f1f41f311",
+        "bytes": 4166
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-EXECUTION.json",
+        "sha256": "6a41951031d63745f2dfe3a463289c726552ce8177444a8f89e5e80f0cb18f60",
+        "bytes": 1701
+      }
+    ],
+    "sourcePins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/scripts/a105-initializer.mjs",
+        "sha256": "0fd89cd2f570535924b06140e1f2c8cc769d21f0d2779fb476b4a20b0f6e7afe",
+        "bytes": 22489
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/scripts/a105-owner.mjs",
+        "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+        "bytes": 45019
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "a2ee425f676fda7fb44e774b5efe4a4809ab568d31490ef02c9ae2901a5c04a9",
+        "bytes": 34317
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/EXTERNAL-INPUTS.json",
+        "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+        "bytes": 543398
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+        "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+        "bytes": 18855
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a223-mac-drill-20261009/project/backend/src/main/resources/db/migration/V105__numbering_rule_reliability.sql",
+        "sha256": "c38985f32760888d379e69ec71bee71c2a08cfdce302ed6be570b40b48c244a2",
+        "bytes": 12187
+      }
+    ],
+    "sourceFreezePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json",
+      "sha256": "c0403b7a5e2b7c8107f33c22fca3b287aff45b557d59dbf3347cfd3c96cd05c6",
+      "bytes": 586805
+    },
+    "publicPreservationMapPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/CONTRACT-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+      "sha256": "05b025fba469b7a2fce30f976592cbea482e3a2c4cfc2a4afec89f083899bd18",
+      "bytes": 2052
+    },
+    "contractSourceProofPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/CONTRACT-SOURCE-PROOF.json",
+      "sha256": "4da66d41b9179a0d294cd58c7a6b772a86c5344dfe12fe3c5d649b90cb1ebd55",
+      "bytes": 2604
+    },
+    "directoryMetadata": "ROOT ONLY: replace this string with metadata-only lstat list, exact ordered run root then its private directory. Fields path/dev/ino/bytes/mtimeNs/ctimeNs/mode/uid/nlink; mode0700 uid501; author has not stat these directories."
+  },
+  "requiredReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-REVIEW.json",
+    "fields": {
+      "actualDiagnosticApproved": true,
+      "openP1": 0,
+      "openP2": 0,
+      "sourcePin": "exact reader 3-key pin",
+      "scopePin": "exact root-written NUMBERING-PREFIX-SCOPE.json 3-key pin"
+    }
+  },
+  "futureRootOnlyArgv": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "-S",
+    "/private/tmp/a224-a105-numbering-prefix-reader.py"
+  ],
+  "executionOutputs": [
+    "NUMBERING-PREFIX-ATTEMPT.json",
+    "NUMBERING-PREFIX-PROJECTION.json"
+  ],
+  "readerRefusal": "All exceptions print one fixed finite REFUSED envelope and exit1. No raw exception/message/stack. Refusal makes no private-read-stage claim and must not be described as zero private reads merely because no result exists. ATTEMPT O_EXCL is never reset; no automatic retry.",
+  "privateReadScope": {
+    "files": 1,
+    "path": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/private/000299-plan-frozen.json",
+    "exactBytes": 69297061,
+    "hardBytes": 134217728,
+    "physicalRead": "os.open(O_NOFOLLOW) + os.read capped by exact remaining bytes; no buffered readahead or EOF overread",
+    "directoryScope": "Only run root + private directory FD identity, names-only roster; lstat/stat of fixed selected file. No body of a105-initial-hash.json or any other file.",
+    "internalDecoding": "Full selected frozen-plan JSON and its string snapshots are decoded internally; they contain private rows/IDs/hashes. None are exported. No credential file/body access.",
+    "metadataCAS": "Exact C2 target metadata + root-provided 2 directory metadata, before/after fstat/openat/stat, roster stability, canonical paths,0600/uid501/nlink1 file,0700 dirs, original closed-outer mtime/ctime window; all descriptors individually closed."
+  },
+  "publicClosure": {
+    "originalFreezeFiles": 1303,
+    "exactPreservedMutableFiles": 3,
+    "currentOtherFiles": 1300,
+    "mapping": "Only the F1 CONTRACT-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json exact ordered docs09/docs12/F1 ledger paths and fixed saved paths. Original sha/bytes equal saved sha/bytes. No substitution using earlier maps.",
+    "preconditions": "Fixed full outer/finite/actual/post + closed psql guard projection/execution/actual classification; cross-bind original sourcefreeze/result/outer/post and psql actual->projection/execution/full actual."
+  },
+  "finitePredicateContract": {
+    "kinds": [
+      "order",
+      "notice",
+      "out"
+    ],
+    "originalGuardSource": "a105-owned-restore.mjs L179–188",
+    "rowCounts": "Exact account/type baseline and frozen expected rows 0or1; multiple rows REFUSED. Expected frozen snapshot is not a fresh/live database observation.",
+    "receiptBindings": "All registry intents COMPLETE/bodyFinished/status/run; unique creation receipt mapping, document/line IDs, method/path/body/data, after-header creator/context; deleted receipt method/path/status/before shape; LOGIN actor/account publicIdentity. Only bool/count exported.",
+    "originalNaturalGuard": "SQL nullable last/version inequality; observed absence; existing other-jsonb-fields IS DISTINCT FROM; new original-tool-prefix,width6,enabled distinct checks. SQL TRUE/FALSE/UNKNOWN preserved; missing keys/unsupported types refused.",
+    "allocationReceipt": "Each original registry-order i+1 receipt compares with observed prefix and width, COALESCE(old.last,0), exact PostgreSQL LPAD truncation/padding semantics. No zfill shortcut. Bigint overflow or unmodelled type refuses.",
+    "productPrefixMap": {
+      "salesOrder": "XSDD",
+      "deliveryNotice": "FHTZD",
+      "salesOut": "XSCKD"
+    },
+    "originalToolPrefixMap": {
+      "salesOrder": "XSDD",
+      "deliveryNotice": "FHTZD",
+      "salesOut": "XSCK"
+    },
+    "onlyNumberingGuardFailureIsNewSalesOutPrefix": "True requires all modeled non-prefix conditions known and false as failure predicates, all receipt allocations exact, only out natural guard raises, out baseline absent/current1 and product-prefix exact. This proves only the modeled numbering guard difference; not the other36 guards or SQL outcome.",
+    "zeroNonPrefixNumberingFailures": "False if any modeled non-prefix failure is TRUE or UNKNOWN; cannot turn unknown into pass."
+  },
+  "unchangedLimitsAndHistory": {
+    "nativeOwner1MiBUnchanged": true,
+    "nativeSql8MiBUnchanged": true,
+    "priorFailureAndUnknownUnchanged": true,
+    "otherRestoreGuardsVerified": false,
+    "COMMIT": "UNKNOWN",
+    "rollback": "UNKNOWN",
+    "reuseApproved": false,
+    "wholeOrdinalAccepted": false,
+    "sourceGuardModified": false
+  },
+  "authoringEvidence": {
+    "ASTOnly": true,
+    "readerExecutedOrImported": false,
+    "privateReadOrStat": 0,
+    "DB": 0,
+    "native": 0,
+    "browser": 0,
+    "tests": 0,
+    "publicProofConstructionFirstRefusalPreservedInProof": true,
+    "firstToolChunk": "0064bf",
+    "successfulBoundaryDecoderToolChunk": "6d812e",
+    "noProductCodeExecuted": true
+  },
+  "stop": "Only root may author scope and obtain independent review before single approved execution. Author stopped; no existing P4/F1/source/guard/history changed."
+}

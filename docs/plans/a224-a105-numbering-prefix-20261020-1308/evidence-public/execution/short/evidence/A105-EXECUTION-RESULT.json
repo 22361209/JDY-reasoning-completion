@@ -1,0 +1,142 @@
+{
+  "contractVersion": 1,
+  "task": "A105",
+  "mode": "short",
+  "runId": "2503963d488645eda3f8dab985132bbb",
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "status": "A105_PASS",
+  "beganAt": "2026-10-20T05:37:38.350Z",
+  "endedAt": "2026-10-20T05:41:06.948Z",
+  "bodyFailure": null,
+  "cleanupFailure": null,
+  "retainData": false,
+  "outerClosedExitRequired": true,
+  "actualAcceptance": false,
+  "wholeOrdinalAccepted": false,
+  "formalWrites": 0,
+  "ok": true,
+  "driverUsable": true,
+  "original13Accepted": false,
+  "body": {
+    "ok": true,
+    "failure": null,
+    "firstFailure": null,
+    "assertions": [
+      "前端普通按钮和作废危险区二次确认可见"
+    ],
+    "assertionCount": 1,
+    "businessRestore": {
+      "ok": true,
+      "originalRowsProtected": true,
+      "numberingPreserved": true,
+      "commitAttempts": 1
+    },
+    "shortNumbering": {
+      "initialSalesOutSequenceRows": 0,
+      "noticeCreated": true,
+      "outDraftCreated": true
+    },
+    "cleanup": {
+      "clientsClosed": true,
+      "pendingRequests": null,
+      "errorCount": 0
+    },
+    "screenshots": 1,
+    "restorationErrors": [],
+    "cleanupErrors": []
+  },
+  "evidence": {
+    "started": true,
+    "admitted": true,
+    "closed": true,
+    "bodyEntered": true,
+    "firstFailure": null,
+    "requests": {
+      "unknown": false,
+      "sealed": true,
+      "admissionSealed": true,
+      "active": 0,
+      "queued": 0,
+      "completing": 0,
+      "unresolved": 0,
+      "completed": 11,
+      "consumed": 11
+    },
+    "restoration": {
+      "unknown": false,
+      "commitAttempted": true,
+      "commitSucceeded": true,
+      "postVerified": true
+    },
+    "pgCredentialProof": {
+      "positiveCount": 1,
+      "negativeCount": 1,
+      "wrongPasswordRejected": true
+    },
+    "operator": {
+      "humanLoginCount": 0,
+      "agentLoginAttempts": 1,
+      "sensitiveVoidAttempts": 0,
+      "agentLoginSubmissions": 1,
+      "sensitiveVoidSubmissions": 0,
+      "failed": false
+    },
+    "native": {
+      "unknown": false,
+      "pending": 0,
+      "cleanupComplete": true
+    },
+    "fixture": {
+      "verified": true,
+      "unknown": false
+    },
+    "precloseProof": {
+      "durable": true,
+      "pin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-PRECLOSE-PROOF.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-PRECLOSE-PROOF.json",
+        "sha256": "4296dc46f38b46020ebe614b4d61be158fbd7d03ac9e60f23932169e7d6f78ec"
+      },
+      "files": [
+        {
+          "path": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/a105-bill-lifecycle-regression.json",
+          "realpath": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/a105-bill-lifecycle-regression.json",
+          "sha256": "dce034683ce9bdee060a0875e2daf0e63b9076dc43f0f80e11fc37bf80454b18",
+          "bytes": 3537
+        },
+        {
+          "path": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/playwright/a105-lifecycle-danger-dialog-20261020053821.png",
+          "realpath": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/playwright/a105-lifecycle-danger-dialog-20261020053821.png",
+          "sha256": "cf299da2207b4fb1e99d486cbf01fc6c7323a34ee998693255602cc6886766a3",
+          "bytes": 113581,
+          "width": 1366,
+          "height": 768
+        }
+      ]
+    },
+    "normalLogoutCount": 1
+  },
+  "cleanup": {
+    "closed": true,
+    "retainData": false,
+    "completed": [
+      "clients",
+      "gate",
+      "backend",
+      "frontend",
+      "substrate"
+    ],
+    "failures": []
+  },
+  "privateCleanup": {
+    "closed": true,
+    "filesRemoved": 4,
+    "credentialDirectoryRemoved": true,
+    "configurationDirectoryRemoved": true,
+    "privateSnapshotsRetained": true,
+    "journalsRetained": true,
+    "claimRetained": true
+  }
+}

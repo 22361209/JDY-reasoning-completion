@@ -1,0 +1,23 @@
+{
+  "task": "A105",
+  "mode": "short",
+  "runId": "2503963d488645eda3f8dab985132bbb",
+  "at": "2026-10-20T05:41:52.054356+00:00",
+  "reviewer": "root",
+  "screenshotPin": {
+    "path": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/playwright/a105-lifecycle-danger-dialog-20261020053821.png",
+    "sha256": "cf299da2207b4fb1e99d486cbf01fc6c7323a34ee998693255602cc6886766a3",
+    "bytes": 113581
+  },
+  "dimensions": [
+    1366,
+    768
+  ],
+  "actualPixelsViewed": true,
+  "dangerConfirmationVisible": true,
+  "draftSalesOrderVisible": true,
+  "verificationAccountInputVisible": true,
+  "passwordFieldMaskedInEvidence": true,
+  "businessOrPasswordAcceptanceInferredFromPixels": false,
+  "wholeOrdinalAccepted": false
+}

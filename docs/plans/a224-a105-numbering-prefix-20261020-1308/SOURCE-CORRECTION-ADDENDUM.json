@@ -1,0 +1,23 @@
+{
+  "task": "A105",
+  "classification": "TEST_RESTORE_CONTRACT_DEFAULT_PREFIX",
+  "phasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+    "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+    "bytes": 2925
+  },
+  "proofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-PROJECTION.json",
+    "sha256": "c4805fdbb573fd269152d4766e24225f1638f7a1494cffe3a0970e976235fd66",
+    "bytes": 3401
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+    "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+    "bytes": 5772
+  },
+  "productChange": false,
+  "newGeneralFramework": false,
+  "sourceOnly": true,
+  "actualApproved": false
+}

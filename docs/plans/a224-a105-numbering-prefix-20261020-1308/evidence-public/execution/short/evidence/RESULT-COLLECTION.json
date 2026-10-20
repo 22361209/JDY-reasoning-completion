@@ -1,0 +1,24 @@
+{
+  "task": "A105",
+  "runId": "2503963d488645eda3f8dab985132bbb",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "cd3abf851060024fb6b991689a3ecc5dc28c7ff20fd2021db4d3c49f7b88bcca",
+    "bytes": 4097
+  },
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792474657730120000,
+    "endedNs": 1792474867315368000
+  },
+  "collectionErrors": [],
+  "firstFailureNotReplaced": true
+}

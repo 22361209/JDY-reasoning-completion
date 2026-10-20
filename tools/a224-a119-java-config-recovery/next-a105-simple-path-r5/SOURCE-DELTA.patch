@@ -1,0 +1,96 @@
+--- a/stage/project/scripts/a105-bill-lifecycle-regression.mjs
++++ b/stage/project/scripts/a105-bill-lifecycle-regression.mjs
+@@ -442,7 +442,7 @@
+ manualSessions = createManualApiSessions({ manual, baseUrl: apiBase });
+ const target = regressionTarget();
+ assert(["short", "full"].includes(target.executionMode), "A105_MODE_ARGUMENTS");
+-const result = { batch, ok: false, actualAcceptance: false, failure: null, firstFailure: null, restorationErrors: [], cleanupErrors: [], cleanup: null };
++const result = { batch, ok: false, actualAcceptance: false, failure: null, firstFailure: null, restorationErrors: [], cleanupErrors: [], cleanup: null, shortNumbering: target.executionMode === "short" ? { initialSalesOutSequenceRows: null, noticeCreated: false, outDraftCreated: false } : null };
+ let stage = "RECOVERY_INITIALIZE";
+ const capture = async (error, at, bucket = null) => {
+   const row = target.safeFailure(error, at);
+@@ -457,7 +457,14 @@
+ try {
+   await mkdir(screenshotDir, { recursive: true });
+   await mkdir(path.dirname(resultPath), { recursive: true });
+-  if (owner) { a105ProductCode = owner.productCode; a105Recovery = createA105OwnedRecovery(owner); await a105Recovery.initialize(); }
++  if (owner) {
++    a105ProductCode = owner.productCode; a105Recovery = createA105OwnedRecovery(owner);
++    const initial = await a105Recovery.initialize();
++    if (target.executionMode === "short") {
++      result.shortNumbering.initialSalesOutSequenceRows = initial.initialSalesOutSequenceRows;
++      if (initial.initialSalesOutSequenceRows !== 0) throw Object.assign(new Error("A105_NUMBER_SCOPE"), { code: "A105_NUMBER_SCOPE" });
++    }
++  }
+   stage = "CODE_CONTRACTS";
+   const codeContracts = await verifyLifecycleCodeContracts();
+   assertOwnedBusinessRecoveryReady();
+@@ -474,6 +481,13 @@
+   });
+   stage = "UI_LOCKS_AND_CANCEL";
+   const ui = await a105Recovery.recordPublicBoundary({ kind: "UI_LOCKS_AND_CANCEL" }, () => verifyUi(uiFixtures));
++  if (target.executionMode === "short") {
++    stage = "LIFECYCLE_API";
++    const noticeNo = await createDeliveryNoticeFromOrder(uiFixtures.uiNo, "SHORT_NUMBER", 1);
++    result.shortNumbering.noticeCreated = true;
++    await createSalesOutDraftFromNotice(noticeNo, "SHORT_NUMBER", 1);
++    result.shortNumbering.outDraftCreated = true;
++  }
+   stage = "BATCH_AUDIT_UI";
+   const batchAuditUi = target.executionMode === "full" ? await verifyBatchAuditUi() : null;
+   stage = "BATCH_DELETE_UI";
+--- a/stage/project/scripts/helpers/a105-owned-restore.mjs
++++ b/stage/project/scripts/helpers/a105-owned-restore.mjs
+@@ -176,7 +176,7 @@
+       END LOOP;`).join('\n')}
+       ${Object.entries(A105_DOCUMENTS).map(([kind]) => {
+         const type={order:'salesOrder',notice:'deliveryNotice',out:'salesOut'}[kind];
+-        const docs=registry.documents.filter(d=>d.kind===kind), prefix={order:'XSDD',notice:'FHTZD',out:'XSCK'}[kind];
++        const docs=registry.documents.filter(d=>d.kind===kind), prefix={order:'XSDD',notice:'FHTZD',out:'XSCKD'}[kind];
+         return `IF ${docs.length}>0 THEN
+           SELECT to_jsonb(r) INTO observed FROM public.document_number_sequence r WHERE r.account_set_id=${lit(context.accountSetId)}::uuid AND r.document_type=${lit(type)};
+           SELECT v INTO old_seq FROM jsonb_array_elements(${jsonRaw(baseline.document_number_sequence)}) v WHERE v->>'account_set_id'=${lit(context.accountSetId)} AND v->>'document_type'=${lit(type)};
+@@ -270,7 +270,7 @@
+   let initialized = false, unknown = false, pending = 0, commitAttempted = false;
+   const intents = [];
+   return {
+-    async initialize() { await owner.assertOwnedScope(); await owner.persistPrivate('baseline', await owner.observeCanonical()); initialized = true; },
++    async initialize() { await owner.assertOwnedScope(); const snapshot = await owner.observeCanonical(); await owner.persistPrivate('baseline', snapshot); initialized = true; return { initialSalesOutSequenceRows: JSON.parse(snapshot.tables.document_number_sequence).filter(row => row.account_set_id === snapshot.accountSetId && row.document_type === 'salesOut').length }; },
+     assertReady() { check(initialized && !unknown && !commitAttempted, 'A105_OWNED_BUSINESS_RECOVERY_REQUIRED'); },
+     async beforeRequest(intent) {
+       this.assertReady(); const item = { index: intents.length, intent, before: await owner.observeCanonical(), state: 'INTENT' };
+--- a/stage/scripts/a105-initializer.mjs
++++ b/stage/scripts/a105-initializer.mjs
+@@ -17,7 +17,7 @@
+ export function defineA105Proposal({manifestSha256,externalInputsSha256,operatorAuthorization,inputPins}){
+  for(const h of [manifestSha256,externalInputsSha256])assert.match(h,/^[a-f0-9]{64}$/);
+  assert(operatorAuthorization?.path===A105_PACKAGE_OUTPUT+'/CONTINUATION-AUTHORIZATION.json');assert(Array.isArray(inputPins)&&inputPins.length);
+- return {version:1,task:'A105',executionMode:A105_MODE,runId:A105_RUN,owner:A105_OWNER,runDir:A105_ROOT,sourceRoot:A105_ROOT+'/project',privateRoot:A105_ROOT+'-credentials',claimDirectory:A105_ROOT+'-approval',ports:{pg:55405,redis:64405,backend:19105,frontend:16105},readiness:{...assemblyReadinessPolicy},operator:'codex',manifestPath:A105_OUTPUT+'/evidence/A105-MANIFEST.json',manifestSha256,externalInputsPath:packageRoot+'/EXTERNAL-INPUTS.json',externalInputsSha256,operatorAuthorization,inputPins,budget:{...a105Budget},manualOriginalClauses:A105_MODE==='full'?['wrong-void-api-401','downstream-void-api-409']:[],approvedDriver:false,admission:{source:'A105',approved:false},mode:'PUBLIC_PROPOSAL_ONLY',maximumWallMs:1800000};
++ return {version:1,task:'A105',executionMode:A105_MODE,runId:A105_RUN,owner:A105_OWNER,runDir:A105_ROOT,sourceRoot:A105_ROOT+'/project',privateRoot:A105_ROOT+'-credentials',claimDirectory:A105_ROOT+'-approval',ports:{pg:55505,redis:64505,backend:19105,frontend:16105},readiness:{...assemblyReadinessPolicy},operator:'codex',manifestPath:A105_OUTPUT+'/evidence/A105-MANIFEST.json',manifestSha256,externalInputsPath:packageRoot+'/EXTERNAL-INPUTS.json',externalInputsSha256,operatorAuthorization,inputPins,budget:{...a105Budget},manualOriginalClauses:A105_MODE==='full'?['wrong-void-api-401','downstream-void-api-409']:[],approvedDriver:false,admission:{source:'A105',approved:false},mode:'PUBLIC_PROPOSAL_ONLY',maximumWallMs:1800000};
+ }
+ export function admitA105Proposal(proposal,approval,ready){
+  assert.deepEqual(proposal,defineA105Proposal(proposal),'A105_PROPOSAL_CHANGED');
+--- a/stage/scripts/a105-mode.mjs
++++ b/stage/scripts/a105-mode.mjs
+@@ -1,10 +1,10 @@
+ import * as fs from 'node:fs/promises';
+ import {constants} from 'node:fs';
+ import assert from 'node:assert/strict';
+-export const A105_PACKAGE_OUTPUT="/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4";
++export const A105_PACKAGE_OUTPUT="/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution";
+ export const A105_MODE=process.argv[2]==='--mode'&&process.argv.length===4&&['short','full'].includes(process.argv[3])?process.argv[3]:null;
+ assert(A105_MODE,'A105_MODE_ARGUMENTS');
+-export const A105_RUN=A105_MODE==='short'?'629ded9df20847f7bd2247b0b1bcd299':'6578f93929b54dbb8884d9b6dd047867';
++export const A105_RUN=A105_MODE==='short'?'2503963d488645eda3f8dab985132bbb':'d69f108c71fd4b87baae1bbf3a22550f';
+ export const A105_OUTPUT=A105_PACKAGE_OUTPUT+(A105_MODE==='short'?'/short':'/original');
+ export const A105_SENSITIVE_COUNT=A105_MODE==='short'?0:3;
+ export const A105_FAILURE_STAGES=Object.freeze(['INITIALIZATION','RECOVERY_INITIALIZE','CODE_CONTRACTS','NORMAL_UI_LOGIN','SEED_STOCK','LIFECYCLE_API','UI_FIXTURES','UI_LOCKS_AND_CANCEL','BATCH_AUDIT_UI','BATCH_DELETE_UI','COVERAGE','CLIENT_CLOSURE','BUSINESS_RESTORE','RESULT_PERSIST','PRECLOSE','NATIVE_CLEANUP','ENTRY','UNCLASSIFIED']);
+@@ -17,7 +17,7 @@
+  const errors=xs=>Array.isArray(xs)?xs.map(row).filter(Boolean):[];
+  const firstFailure=row(base.firstFailure??body?.firstFailure??evidence?.firstFailure);
+  return {...base,task:'A105',mode:A105_MODE,runId:A105_RUN,firstFailure,restorationErrors:errors(base.restorationErrors??body?.restorationErrors),cleanupErrors:errors(base.cleanupErrors??body?.cleanupErrors),
+-  body:body?{ok:bool(body.ok),failure:row(body.firstFailure)?.code??null,firstFailure:row(body.firstFailure),assertions:Array.isArray(body.assertions)?body.assertions:[],assertionCount:count(body.assertions?.length),businessRestore:pick(body.businessRestore,['ok','originalRowsProtected','numberingPreserved','commitAttempts']),cleanup:{clientsClosed:bool(body.cleanup?.clientsClosed),pendingRequests:count(body.cleanup?.pendingRequests),errorCount:count(body.cleanup?.errors?.length)},screenshots:count(body.ui?.screenshots?.length),restorationErrors:errors(body.restorationErrors),cleanupErrors:errors(body.cleanupErrors)}:null,
++  body:body?{ok:bool(body.ok),failure:row(body.firstFailure)?.code??null,firstFailure:row(body.firstFailure),assertions:Array.isArray(body.assertions)?body.assertions:[],assertionCount:count(body.assertions?.length),businessRestore:pick(body.businessRestore,['ok','originalRowsProtected','numberingPreserved','commitAttempts']),shortNumbering:body.shortNumbering?pick(body.shortNumbering,['initialSalesOutSequenceRows','noticeCreated','outDraftCreated']):null,cleanup:{clientsClosed:bool(body.cleanup?.clientsClosed),pendingRequests:count(body.cleanup?.pendingRequests),errorCount:count(body.cleanup?.errors?.length)},screenshots:count(body.ui?.screenshots?.length),restorationErrors:errors(body.restorationErrors),cleanupErrors:errors(body.cleanupErrors)}:null,
+   evidence:evidence?{...pick(evidence,['started','admitted','closed','bodyEntered']),firstFailure:row(evidence.firstFailure),requests:pick(evidence.requests,['unknown','sealed','admissionSealed','active','queued','completing','unresolved','completed','consumed']),restoration:pick(evidence.restoration,['unknown','commitAttempted','commitSucceeded','postVerified']),pgCredentialProof:pick(evidence.pgCredentialProof,['positiveCount','negativeCount','wrongPasswordRejected']),operator:pick(evidence.operator,['humanLoginCount','agentLoginAttempts','sensitiveVoidAttempts','agentLoginSubmissions','sensitiveVoidSubmissions','failed']),native:pick(evidence.native,['unknown','pending','cleanupComplete']),fixture:pick(evidence.fixture,['verified','unknown']),precloseProof:evidence.precloseProof?{durable:bool(evidence.precloseProof.durable),pin:evidence.precloseProof.pin,files:evidence.precloseProof.files}:null,normalLogoutCount:count(evidence.publicReceipts?.filter(x=>['API_LOGOUT','UI_LOGOUT'].includes(x.kind)&&x.status===200&&x.bodyFinished===true&&x.authenticated===false).length)}:null,
+   cleanup:(cleanup??=evidence?.cleanupReport)?{closed:bool(cleanup.closed),retainData:bool(cleanup.retainData),completed:cleanup.completed??[],failures:cleanup.failures??[]}:null,
+   privateCleanup:privateCleanup?pick(privateCleanup,['closed','filesRemoved','credentialDirectoryRemoved','configurationDirectoryRemoved','privateSnapshotsRetained','journalsRetained','claimRetained']):null};

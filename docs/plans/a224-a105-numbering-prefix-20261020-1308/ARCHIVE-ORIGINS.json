@@ -1,0 +1,1192 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "files": [
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/TASK.json",
+        "sha256": "40bd98d649e4d8ab9e81f8275175d08e7515f2e2c257553bde03f275cee3a07d",
+        "bytes": 3701
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/TASK.json",
+        "sha256": "40bd98d649e4d8ab9e81f8275175d08e7515f2e2c257553bde03f275cee3a07d",
+        "bytes": 3701
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/TASK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+        "bytes": 551
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+        "bytes": 551
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+        "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+        "bytes": 2925
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+        "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+        "bytes": 2925
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/SOURCE-CORRECTION-ADDENDUM.json",
+        "sha256": "cdc1474ac6d49347b326d04ee6650f464a0fd32c20366d709ed52eac363d3732",
+        "bytes": 984
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/SOURCE-CORRECTION-ADDENDUM.json",
+        "sha256": "cdc1474ac6d49347b326d04ee6650f464a0fd32c20366d709ed52eac363d3732",
+        "bytes": 984
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/SOURCE-CORRECTION-ADDENDUM.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/SOURCE-FREEZE.json",
+        "sha256": "4734cd457b801ff6963ba71418a5b8c6985fa1acb360ede139cdc1fd3f4730b2",
+        "bytes": 14453
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/SOURCE-FREEZE.json",
+        "sha256": "4734cd457b801ff6963ba71418a5b8c6985fa1acb360ede139cdc1fd3f4730b2",
+        "bytes": 14453
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CURRENT-14-STATUS.json",
+        "sha256": "4008a4259791f77e7b47258fd87524aa6645b410a99de6233807f82e0f7703bb",
+        "bytes": 120517
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/CURRENT-14-STATUS.json",
+        "sha256": "4008a4259791f77e7b47258fd87524aa6645b410a99de6233807f82e0f7703bb",
+        "bytes": 120517
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/ROOT-ACCEPTANCE.json",
+        "sha256": "09040ba4a4c50a6b71f0e0f442d15d6aad982a26cfd3a65bea635c85342bab5a",
+        "bytes": 10488
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/ROOT-ACCEPTANCE.json",
+        "sha256": "09040ba4a4c50a6b71f0e0f442d15d6aad982a26cfd3a65bea635c85342bab5a",
+        "bytes": 10488
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/ROOT-ACCEPTANCE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/RESULT.md",
+        "sha256": "f4f8bf55e16032ec17df90ae4a09a42c71df03679d691b9ac247738ac9146080",
+        "bytes": 2076
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/RESULT.md",
+        "sha256": "f4f8bf55e16032ec17df90ae4a09a42c71df03679d691b9ac247738ac9146080",
+        "bytes": 2076
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/RESULT.md"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/CONTRACT-SOURCE-PROOF.json",
+        "sha256": "4da66d41b9179a0d294cd58c7a6b772a86c5344dfe12fe3c5d649b90cb1ebd55",
+        "bytes": 2604
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/CONTRACT-SOURCE-PROOF.json",
+        "sha256": "4da66d41b9179a0d294cd58c7a6b772a86c5344dfe12fe3c5d649b90cb1ebd55",
+        "bytes": 2604
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/CONTRACT-SOURCE-PROOF.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json",
+        "sha256": "ae79cdd28dacae37822ce3556473783a1ad1dcde9044d638c054a5e722bb8730",
+        "bytes": 9036
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json",
+        "sha256": "ae79cdd28dacae37822ce3556473783a1ad1dcde9044d638c054a5e722bb8730",
+        "bytes": 9036
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION.json",
+        "sha256": "8083090b727f56938e47b6da9c478e27c2551d5befb520a4a4c4a8c92e9ff730",
+        "bytes": 1170
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NATIVE-AUTHORIZATION-CORRECTION.json",
+        "sha256": "8083090b727f56938e47b6da9c478e27c2551d5befb520a4a4c4a8c92e9ff730",
+        "bytes": 1170
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NATIVE-AUTHORIZATION-CORRECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+        "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+        "bytes": 5772
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+        "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+        "bytes": 5772
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ATTEMPT.json",
+        "sha256": "597ff5f9ca0d6474059578b862f2883c49ffbacda602cb5f7caa27d333cc0365",
+        "bytes": 495
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-ATTEMPT.json",
+        "sha256": "597ff5f9ca0d6474059578b862f2883c49ffbacda602cb5f7caa27d333cc0365",
+        "bytes": 495
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-EXECUTION.json",
+        "sha256": "dd905ffcdf02b5d37c444b0b9feec46c0a8e8ad16095e2bfc89542f3733945d5",
+        "bytes": 1498
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-EXECUTION.json",
+        "sha256": "dd905ffcdf02b5d37c444b0b9feec46c0a8e8ad16095e2bfc89542f3733945d5",
+        "bytes": 1498
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-EXECUTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-PROJECTION.json",
+        "sha256": "c4805fdbb573fd269152d4766e24225f1638f7a1494cffe3a0970e976235fd66",
+        "bytes": 3401
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-PROJECTION.json",
+        "sha256": "c4805fdbb573fd269152d4766e24225f1638f7a1494cffe3a0970e976235fd66",
+        "bytes": 3401
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-PROJECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-REVIEW.json",
+        "sha256": "17664775d20221487ad8188dade5dc8bc94067e576481a93800dd162305d2a7e",
+        "bytes": 5994
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-REVIEW.json",
+        "sha256": "17664775d20221487ad8188dade5dc8bc94067e576481a93800dd162305d2a7e",
+        "bytes": 5994
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-SCOPE.json",
+        "sha256": "d7e1e698bef45df3f8cb883b16c4b57679738dec0f988dd043bac0fe5557fd20",
+        "bytes": 6710
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-SCOPE.json",
+        "sha256": "d7e1e698bef45df3f8cb883b16c4b57679738dec0f988dd043bac0fe5557fd20",
+        "bytes": 6710
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-PREFIX-SCOPE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+        "sha256": "ddeb3b10f2fbe3dca03cd33ad3225577d00f6078f77bf719a1bd751345002a1c",
+        "bytes": 2268
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+        "sha256": "ddeb3b10f2fbe3dca03cd33ad3225577d00f6078f77bf719a1bd751345002a1c",
+        "bytes": 2268
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/NUMBERING-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/PREPARATION-BASELINE.json",
+        "sha256": "16a244d61128af45319dcc7bb0e00a5fb091500c679643566982a50915383234",
+        "bytes": 13047
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/PREPARATION-BASELINE.json",
+        "sha256": "16a244d61128af45319dcc7bb0e00a5fb091500c679643566982a50915383234",
+        "bytes": 13047
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/READER-DELIVERY.json",
+        "sha256": "d21da56b9522e8c9ea88e7eb84f3e5ee75870170cb43f9cb2ef7e9712b76ab3f",
+        "bytes": 12832
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/READER-DELIVERY.json",
+        "sha256": "d21da56b9522e8c9ea88e7eb84f3e5ee75870170cb43f9cb2ef7e9712b76ab3f",
+        "bytes": 12832
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/READER-DELIVERY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/REMAINING-RESTORE-STATIC-AUDIT.json",
+        "sha256": "0831f811b259d1bda32c871cbcff3cc7e501f030ba5bfb3fe01dfa59a44fac0b",
+        "bytes": 2947
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/REMAINING-RESTORE-STATIC-AUDIT.json",
+        "sha256": "0831f811b259d1bda32c871cbcff3cc7e501f030ba5bfb3fe01dfa59a44fac0b",
+        "bytes": 2947
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/REMAINING-RESTORE-STATIC-AUDIT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-EXECUTION-REVIEW.json",
+        "sha256": "3eb01130d5b5baf740b88d7e555c0c312784b5b7fe6437ba20e5de7522ef6d30",
+        "bytes": 6007
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/ROOT-EXECUTION-REVIEW.json",
+        "sha256": "3eb01130d5b5baf740b88d7e555c0c312784b5b7fe6437ba20e5de7522ef6d30",
+        "bytes": 6007
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/ROOT-EXECUTION-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-HELPER-DELIVERY.json",
+        "sha256": "04f329e59293cb080628f11c4fd467994a703e23d63a1fcdf2074cda096e8409",
+        "bytes": 10310
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/ROOT-HELPER-DELIVERY.json",
+        "sha256": "04f329e59293cb080628f11c4fd467994a703e23d63a1fcdf2074cda096e8409",
+        "bytes": 10310
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/ROOT-HELPER-DELIVERY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/SOURCE-CORRECTION-REVIEW.json",
+        "sha256": "362e60a3e4eea1f7d7868bbb55cd009c6579e33f3b71faf9e69fd07a079e54c7",
+        "bytes": 8972
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/SOURCE-CORRECTION-REVIEW.json",
+        "sha256": "362e60a3e4eea1f7d7868bbb55cd009c6579e33f3b71faf9e69fd07a079e54c7",
+        "bytes": 8972
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/SOURCE-CORRECTION-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/TARGET-METADATA-PRECHECK.json",
+        "sha256": "6983d2e70e0eed57652fcef18a0e5c8870b0c0e4357fff35269bad722ae6c74e",
+        "bytes": 509
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/TARGET-METADATA-PRECHECK.json",
+        "sha256": "6983d2e70e0eed57652fcef18a0e5c8870b0c0e4357fff35269bad722ae6c74e",
+        "bytes": 509
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/TARGET-METADATA-PRECHECK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/numbering-stage-frozen-public-inputs/docs/09-交接清单.md.txt",
+        "sha256": "93df5a87881fbe55877e6417685f833eff748cd604263b288072d12537712856",
+        "bytes": 165324
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/numbering-stage-frozen-public-inputs/docs/09-交接清单.md.txt",
+        "sha256": "93df5a87881fbe55877e6417685f833eff748cd604263b288072d12537712856",
+        "bytes": 165324
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/numbering-stage-frozen-public-inputs/docs/09-交接清单.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/numbering-stage-frozen-public-inputs/docs/12-当前批次验收清单.md.txt",
+        "sha256": "2464896508bbaf95f384e85c2975ca26c189845c1d10a731dbd4b5256a72f100",
+        "bytes": 37557
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/numbering-stage-frozen-public-inputs/docs/12-当前批次验收清单.md.txt",
+        "sha256": "2464896508bbaf95f384e85c2975ca26c189845c1d10a731dbd4b5256a72f100",
+        "bytes": 37557
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/numbering-stage-frozen-public-inputs/docs/12-当前批次验收清单.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/numbering-stage-frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "8b436e0dc840e6f15b3cd80aedf400d1bcfc65232adca2c11ecf811bbe8cda32",
+        "bytes": 108987
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/numbering-stage-frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "8b436e0dc840e6f15b3cd80aedf400d1bcfc65232adca2c11ecf811bbe8cda32",
+        "bytes": 108987
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/numbering-stage-frozen-public-inputs/external/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+        "bytes": 551
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+        "bytes": 551
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/evidence/PREPARATION-BASELINE.json",
+        "sha256": "c347525f01aa82c02fcde7192b422bc4ea6b421b56e99437adf86c98fc022eb7",
+        "bytes": 13103
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/evidence/PREPARATION-BASELINE.json",
+        "sha256": "c347525f01aa82c02fcde7192b422bc4ea6b421b56e99437adf86c98fc022eb7",
+        "bytes": 13103
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/original/evidence/A105-MANIFEST.json",
+        "sha256": "19e12805b095229f258d021273ffff1aecf801d0856bcafaf548b82656084e06",
+        "bytes": 24507
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/original/evidence/A105-MANIFEST.json",
+        "sha256": "19e12805b095229f258d021273ffff1aecf801d0856bcafaf548b82656084e06",
+        "bytes": 24507
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/original/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/original/evidence/A105-PLAN.json",
+        "sha256": "f020f08bcada621d6688fed88223da7a7ac581a01dfd5227a6a293697c9ca0c5",
+        "bytes": 387903
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/original/evidence/A105-PLAN.json",
+        "sha256": "f020f08bcada621d6688fed88223da7a7ac581a01dfd5227a6a293697c9ca0c5",
+        "bytes": 387903
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/original/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/original/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "6b031a4d380423e828cf6885b73e284e140e5fdad2b7d35d97b6c39623a7abbc",
+        "bytes": 821
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/original/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "6b031a4d380423e828cf6885b73e284e140e5fdad2b7d35d97b6c39623a7abbc",
+        "bytes": 821
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/original/evidence/FILE-ONLY-BUILDER.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/EXECUTION-SPEC.json",
+        "sha256": "e3aa1602d91aa7deefe1f87493c3d8cf49ada9adf00bb7ab116be0ec256347b3",
+        "bytes": 1708
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/EXECUTION-SPEC.json",
+        "sha256": "e3aa1602d91aa7deefe1f87493c3d8cf49ada9adf00bb7ab116be0ec256347b3",
+        "bytes": 1708
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/SOURCE-FREEZE.json",
+        "sha256": "dcea5dd9a258362848a0a382ac7906e73ff5ecea177a6eb45c0a77196352c802",
+        "bytes": 582352
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/SOURCE-FREEZE.json",
+        "sha256": "dcea5dd9a258362848a0a382ac7906e73ff5ecea177a6eb45c0a77196352c802",
+        "bytes": 582352
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/A105-APPROVAL.json",
+        "sha256": "2589e2067ad1fef5a2fcda886eb1458e72a5c12c49823154eb37db9ca8d97b4d",
+        "bytes": 1799
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/A105-APPROVAL.json",
+        "sha256": "2589e2067ad1fef5a2fcda886eb1458e72a5c12c49823154eb37db9ca8d97b4d",
+        "bytes": 1799
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/A105-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/A105-MANIFEST.json",
+        "sha256": "a8ddbffa3523694ed463931990873440121ab3a2e26e77921b9e59cb0f947921",
+        "bytes": 24508
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/A105-MANIFEST.json",
+        "sha256": "a8ddbffa3523694ed463931990873440121ab3a2e26e77921b9e59cb0f947921",
+        "bytes": 24508
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/A105-PLAN.json",
+        "sha256": "0693b8b42223e269ba833c7c56ef0829d8dcb8f7d2c30077e317a0991ff47c04",
+        "bytes": 387842
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/A105-PLAN.json",
+        "sha256": "0693b8b42223e269ba833c7c56ef0829d8dcb8f7d2c30077e317a0991ff47c04",
+        "bytes": 387842
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "0c41b8a391ebebf1b54f242bd5cb0e31c3cf8677585407512d7f2d18ed7066d6",
+        "bytes": 822
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "0c41b8a391ebebf1b54f242bd5cb0e31c3cf8677585407512d7f2d18ed7066d6",
+        "bytes": 822
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/FILE-ONLY-BUILDER.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "066ee8f008a3368f48cdfdf04ef59c17cc41f9de67f46d5a425f1f939684451c",
+        "bytes": 13124
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "066ee8f008a3368f48cdfdf04ef59c17cc41f9de67f46d5a425f1f939684451c",
+        "bytes": 13124
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/refused-native-admission-r1/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+        "bytes": 526890
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+        "bytes": 526890
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/evidence/refused-native-admission-r1/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "c70153072046238077caf3771d3b41dad4807e425fcabf2ee42ab09ab7f615ad",
+        "bytes": 2527
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "c70153072046238077caf3771d3b41dad4807e425fcabf2ee42ab09ab7f615ad",
+        "bytes": 2527
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/evidence/PREPARATION-BASELINE.json",
+        "sha256": "c347525f01aa82c02fcde7192b422bc4ea6b421b56e99437adf86c98fc022eb7",
+        "bytes": 13103
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/evidence/PREPARATION-BASELINE.json",
+        "sha256": "c347525f01aa82c02fcde7192b422bc4ea6b421b56e99437adf86c98fc022eb7",
+        "bytes": 13103
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/SOURCE-FREEZE.json",
+        "sha256": "393190dd9d9013408ab6fa7e13af42c9c42c844965a4254303af58ea9ee57ac6",
+        "bytes": 582353
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/SOURCE-FREEZE.json",
+        "sha256": "393190dd9d9013408ab6fa7e13af42c9c42c844965a4254303af58ea9ee57ac6",
+        "bytes": 582353
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/EXECUTION-SPEC.json",
+        "sha256": "5538dfd2cba16d0584ee6fc649613e6881d9862a9945fe0b4307d71dd2818feb",
+        "bytes": 1708
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/EXECUTION-SPEC.json",
+        "sha256": "5538dfd2cba16d0584ee6fc649613e6881d9862a9945fe0b4307d71dd2818feb",
+        "bytes": 1708
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-PLAN.json",
+        "sha256": "df59cd4371ebccd7681b9cdf50e118097c300cc7321fff27678e411f34c9ad02",
+        "bytes": 387844
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-PLAN.json",
+        "sha256": "df59cd4371ebccd7681b9cdf50e118097c300cc7321fff27678e411f34c9ad02",
+        "bytes": 387844
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-MANIFEST.json",
+        "sha256": "a8ddbffa3523694ed463931990873440121ab3a2e26e77921b9e59cb0f947921",
+        "bytes": 24508
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-MANIFEST.json",
+        "sha256": "a8ddbffa3523694ed463931990873440121ab3a2e26e77921b9e59cb0f947921",
+        "bytes": 24508
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-APPROVAL.json",
+        "sha256": "051470be2bdc785e20e98d0122f0645e9b58a29c3db2389cc5047ff25c0ecb19",
+        "bytes": 1800
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-APPROVAL.json",
+        "sha256": "051470be2bdc785e20e98d0122f0645e9b58a29c3db2389cc5047ff25c0ecb19",
+        "bytes": 1800
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-READY.json",
+        "sha256": "fd7ae20d5ca4f201380038dde640cb648af7492c82b3552ee7a2081a7859e97e",
+        "bytes": 1001
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-READY.json",
+        "sha256": "fd7ae20d5ca4f201380038dde640cb648af7492c82b3552ee7a2081a7859e97e",
+        "bytes": 1001
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "b7c6bdb1bd7541a4af8617e74ddad519c6181913c1f21a198e12846cb0f8af09",
+        "bytes": 437
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "b7c6bdb1bd7541a4af8617e74ddad519c6181913c1f21a198e12846cb0f8af09",
+        "bytes": 437
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-OUTER-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "cd3abf851060024fb6b991689a3ecc5dc28c7ff20fd2021db4d3c49f7b88bcca",
+        "bytes": 4097
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "cd3abf851060024fb6b991689a3ecc5dc28c7ff20fd2021db4d3c49f7b88bcca",
+        "bytes": 4097
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-EXECUTION-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "40bacd4692c7d2d044f4ed9cb77885310ca8e21e209d4becd8f158be5af42e2a",
+        "bytes": 5373
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "40bacd4692c7d2d044f4ed9cb77885310ca8e21e209d4becd8f158be5af42e2a",
+        "bytes": 5373
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-PRECLOSE-PROOF.json",
+        "sha256": "4296dc46f38b46020ebe614b4d61be158fbd7d03ac9e60f23932169e7d6f78ec",
+        "bytes": 1117
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-PRECLOSE-PROOF.json",
+        "sha256": "4296dc46f38b46020ebe614b4d61be158fbd7d03ac9e60f23932169e7d6f78ec",
+        "bytes": 1117
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/A105-PRECLOSE-PROOF.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+        "bytes": 526890
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+        "bytes": 526890
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "c425a7412c7dd827865f831b71a2792c546fadc94d3fc1fc90f0ff7135e935d2",
+        "bytes": 12727
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "c425a7412c7dd827865f831b71a2792c546fadc94d3fc1fc90f0ff7135e935d2",
+        "bytes": 12727
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "2d8f54c26e42d87e4beaab5a2902e8ccdb018eea554764b8b244e41f57d85cac",
+        "bytes": 13124
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "2d8f54c26e42d87e4beaab5a2902e8ccdb018eea554764b8b244e41f57d85cac",
+        "bytes": 13124
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/RESULT-COLLECTION.json",
+        "sha256": "44e7e64eabaac9f45422b22945486efaa40daea3002a2f53f4b36f0344631c6c",
+        "bytes": 731
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/RESULT-COLLECTION.json",
+        "sha256": "44e7e64eabaac9f45422b22945486efaa40daea3002a2f53f4b36f0344631c6c",
+        "bytes": 731
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/POSTFLIGHT.json",
+        "sha256": "3561a2102a7e88c08fce34da9935191d3b6c91430b33603f401de3e8711bc417",
+        "bytes": 14160
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/POSTFLIGHT.json",
+        "sha256": "3561a2102a7e88c08fce34da9935191d3b6c91430b33603f401de3e8711bc417",
+        "bytes": 14160
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "f301242b29d7e07df4b0ccfa0fc1e0217807c04febbc237a177ba09a62720c6e",
+        "bytes": 12487
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "f301242b29d7e07df4b0ccfa0fc1e0217807c04febbc237a177ba09a62720c6e",
+        "bytes": 12487
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "2309455bf0db81f8594fa27c1420fbca0366b7ef71eb1cb2751378cb589129d7",
+        "bytes": 1434
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "2309455bf0db81f8594fa27c1420fbca0366b7ef71eb1cb2751378cb589129d7",
+        "bytes": 1434
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/FILE-ONLY-BUILDER.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/VISUAL-REVIEW.json",
+        "sha256": "82c24bbadcd34dcdfe4bdeaf3f385ade0de4eef9e1033ef706796f108da212c7",
+        "bytes": 750
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/VISUAL-REVIEW.json",
+        "sha256": "82c24bbadcd34dcdfe4bdeaf3f385ade0de4eef9e1033ef706796f108da212c7",
+        "bytes": 750
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/VISUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/ADMISSION-SCOPE-REFUSAL-R1.json",
+        "sha256": "e1b5e4619f18d435f3a84c11bd354b1f5226a4b6960a93d311999a62598462ac",
+        "bytes": 6161
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/ADMISSION-SCOPE-REFUSAL-R1.json",
+        "sha256": "e1b5e4619f18d435f3a84c11bd354b1f5226a4b6960a93d311999a62598462ac",
+        "bytes": 6161
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/short/evidence/ADMISSION-SCOPE-REFUSAL-R1.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/a105-bill-lifecycle-regression.json",
+        "sha256": "dce034683ce9bdee060a0875e2daf0e63b9076dc43f0f80e11fc37bf80454b18",
+        "bytes": 3537
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/short/verified-native-public/a105-bill-lifecycle-regression.json",
+        "sha256": "dce034683ce9bdee060a0875e2daf0e63b9076dc43f0f80e11fc37bf80454b18",
+        "bytes": 3537
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/short/verified-native-public/a105-bill-lifecycle-regression.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/playwright/a105-lifecycle-danger-dialog-20261020053821.png",
+        "sha256": "cf299da2207b4fb1e99d486cbf01fc6c7323a34ee998693255602cc6886766a3",
+        "bytes": 113581
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/short/verified-native-public/a105-lifecycle-danger-dialog-20261020053821.png",
+        "sha256": "cf299da2207b4fb1e99d486cbf01fc6c7323a34ee998693255602cc6886766a3",
+        "bytes": 113581
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/short/verified-native-public/a105-lifecycle-danger-dialog-20261020053821.png"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/SOURCE-FREEZE.json",
+        "sha256": "5c26300944570b2a19f6802ddfa4b48aa13bf939931cbc11b00fafb2d40d2f11",
+        "bytes": 584096
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/SOURCE-FREEZE.json",
+        "sha256": "5c26300944570b2a19f6802ddfa4b48aa13bf939931cbc11b00fafb2d40d2f11",
+        "bytes": 584096
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/EXECUTION-SPEC.json",
+        "sha256": "6e5e1bd97e8f817a594a6d2b290cccf6f2c0dd3a620c83ab8270d0a97d4c8558",
+        "bytes": 1725
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/EXECUTION-SPEC.json",
+        "sha256": "6e5e1bd97e8f817a594a6d2b290cccf6f2c0dd3a620c83ab8270d0a97d4c8558",
+        "bytes": 1725
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-PLAN.json",
+        "sha256": "fcc858b628386861d662acd869a58883687130482131caa0bada5865bfcf6c2e",
+        "bytes": 387905
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-PLAN.json",
+        "sha256": "fcc858b628386861d662acd869a58883687130482131caa0bada5865bfcf6c2e",
+        "bytes": 387905
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-MANIFEST.json",
+        "sha256": "19e12805b095229f258d021273ffff1aecf801d0856bcafaf548b82656084e06",
+        "bytes": 24507
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-MANIFEST.json",
+        "sha256": "19e12805b095229f258d021273ffff1aecf801d0856bcafaf548b82656084e06",
+        "bytes": 24507
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-APPROVAL.json",
+        "sha256": "a3370831771d543d78a62728f4fceb6c9ddd1437b984e6c5d85b38c7f9aa87fa",
+        "bytes": 1858
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-APPROVAL.json",
+        "sha256": "a3370831771d543d78a62728f4fceb6c9ddd1437b984e6c5d85b38c7f9aa87fa",
+        "bytes": 1858
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-READY.json",
+        "sha256": "dea1e2aaca8606789c8139da23b62cdc76b840a113bc83ac554a9396537d4dd1",
+        "bytes": 1000
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-READY.json",
+        "sha256": "dea1e2aaca8606789c8139da23b62cdc76b840a113bc83ac554a9396537d4dd1",
+        "bytes": 1000
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "ccc2bcd08585bc3220865920cc4a5635c2a27d14ecac9b3275428646f11d738c",
+        "bytes": 439
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "ccc2bcd08585bc3220865920cc4a5635c2a27d14ecac9b3275428646f11d738c",
+        "bytes": 439
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-OUTER-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "c55329b2577a43ab7324ec7b100d1c621aa2c4a557d8368a0de09b3870957078",
+        "bytes": 4745
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "c55329b2577a43ab7324ec7b100d1c621aa2c4a557d8368a0de09b3870957078",
+        "bytes": 4745
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-EXECUTION-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-OUTER-RESULT.json",
+        "sha256": "b21d7046f7f9f338e96fd858e8103d71324abbb08926f98dcab3f4e3c7efb0f1",
+        "bytes": 6045
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-OUTER-RESULT.json",
+        "sha256": "b21d7046f7f9f338e96fd858e8103d71324abbb08926f98dcab3f4e3c7efb0f1",
+        "bytes": 6045
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-PRECLOSE-PROOF.json",
+        "sha256": "a39cfbb1a021f408999c022b2e7f9c8d82bfebf95c02d46146bef199a538c11d",
+        "bytes": 1117
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-PRECLOSE-PROOF.json",
+        "sha256": "a39cfbb1a021f408999c022b2e7f9c8d82bfebf95c02d46146bef199a538c11d",
+        "bytes": 1117
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/A105-PRECLOSE-PROOF.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "ff5c15e0f86311a819f3ec21e7c213b8bbbf4907b7746fa0492cae93c35d6094",
+        "bytes": 526892
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "ff5c15e0f86311a819f3ec21e7c213b8bbbf4907b7746fa0492cae93c35d6094",
+        "bytes": 526892
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "13b7c4caa1dc730262c43b53628feb9014e19cbf11f7eb8a03ed3b8adf545935",
+        "bytes": 11646
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "13b7c4caa1dc730262c43b53628feb9014e19cbf11f7eb8a03ed3b8adf545935",
+        "bytes": 11646
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/NATIVE-BASELINE.json",
+        "sha256": "539f22d7fbc68fd02087ed6753eb1973a4f4b6f606566ec658c6e2e3c4dc9093",
+        "bytes": 13123
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/NATIVE-BASELINE.json",
+        "sha256": "539f22d7fbc68fd02087ed6753eb1973a4f4b6f606566ec658c6e2e3c4dc9093",
+        "bytes": 13123
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/RESULT-COLLECTION.json",
+        "sha256": "d2998a310cad8e3217d17a0bbda1e8be22e908eab82d68fe47d4c8c228bfba93",
+        "bytes": 734
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/RESULT-COLLECTION.json",
+        "sha256": "d2998a310cad8e3217d17a0bbda1e8be22e908eab82d68fe47d4c8c228bfba93",
+        "bytes": 734
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/POSTFLIGHT.json",
+        "sha256": "faf8588d77169bc58944ce71afbecbe97fbd54f31d73d2b09ecc7850b96a8fad",
+        "bytes": 14159
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/POSTFLIGHT.json",
+        "sha256": "faf8588d77169bc58944ce71afbecbe97fbd54f31d73d2b09ecc7850b96a8fad",
+        "bytes": 14159
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/ACTUAL-REVIEW.json",
+        "sha256": "66a13342540ec2000b9734d891fd3b78b2ec2d61c8f4e731b09200903e3b3056",
+        "bytes": 16639
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/ACTUAL-REVIEW.json",
+        "sha256": "66a13342540ec2000b9734d891fd3b78b2ec2d61c8f4e731b09200903e3b3056",
+        "bytes": 16639
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "87c9bf3194e9185b658c7e6a28befb25f157a4bca9c71553a929aa11d71ba6d1",
+        "bytes": 1433
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "87c9bf3194e9185b658c7e6a28befb25f157a4bca9c71553a929aa11d71ba6d1",
+        "bytes": 1433
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/FILE-ONLY-BUILDER.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/VISUAL-REVIEW.json",
+        "sha256": "fd55a35def4b8ccc6a1f431eb1a7d73401a698775e348bf195f2fcdfe521c904",
+        "bytes": 749
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/VISUAL-REVIEW.json",
+        "sha256": "fd55a35def4b8ccc6a1f431eb1a7d73401a698775e348bf195f2fcdfe521c904",
+        "bytes": 749
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/execution/original/evidence/VISUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-d69f108c71fd4b87baae1bbf3a22550f/project/verification/a105-bill-lifecycle-regression.json",
+        "sha256": "f2474c2f66df6d1b021e339232c747967d94635879c79ad26089801f7321138b",
+        "bytes": 6098
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/original/verified-native-public/a105-bill-lifecycle-regression.json",
+        "sha256": "f2474c2f66df6d1b021e339232c747967d94635879c79ad26089801f7321138b",
+        "bytes": 6098
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/original/verified-native-public/a105-bill-lifecycle-regression.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-d69f108c71fd4b87baae1bbf3a22550f/project/verification/playwright/a105-lifecycle-danger-dialog-20261020054942.png",
+        "sha256": "be7376e8ffaafcd7691c2cde1e02dcce16642d2a8e75328be002085b1dd225df",
+        "bytes": 113457
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/original/verified-native-public/a105-lifecycle-danger-dialog-20261020054942.png",
+        "sha256": "be7376e8ffaafcd7691c2cde1e02dcce16642d2a8e75328be002085b1dd225df",
+        "bytes": 113457
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/evidence-public/original/verified-native-public/a105-lifecycle-danger-dialog-20261020054942.png"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-numbering-baseline.py",
+        "sha256": "e4169c22db22362ba25183f35a11b519bf423417b882d2655e9c4fd830e219ce",
+        "bytes": 2381
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-baseline.py",
+        "sha256": "e4169c22db22362ba25183f35a11b519bf423417b882d2655e9c4fd830e219ce",
+        "bytes": 2381
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-baseline.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-numbering-prepare.py",
+        "sha256": "94507a6bf0f9ccb0da3ce57af3e71da7ebdb55ff1bd2d9496e1e58ba7fc8bf7e",
+        "bytes": 7140
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-prepare.py",
+        "sha256": "94507a6bf0f9ccb0da3ce57af3e71da7ebdb55ff1bd2d9496e1e58ba7fc8bf7e",
+        "bytes": 7140
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-prepare.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-numbering-protection.py",
+        "sha256": "b58b7e5d27a0efc67f5318935db3811e7a51accf2d9f8fc044295651d5740e10",
+        "bytes": 6913
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-protection.py",
+        "sha256": "b58b7e5d27a0efc67f5318935db3811e7a51accf2d9f8fc044295651d5740e10",
+        "bytes": 6913
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-protection.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-numbering-launch.py",
+        "sha256": "1702ff41d2094591326185c4f7a5b952f2267bdb54f0a9acdee2be3b5461cff1",
+        "bytes": 8701
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-launch.py",
+        "sha256": "1702ff41d2094591326185c4f7a5b952f2267bdb54f0a9acdee2be3b5461cff1",
+        "bytes": 8701
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-launch.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-numbering-prefix-reader.py",
+        "sha256": "062fa9757db1c2b62d06ee2a5a8cde6622b2d02da336323d94fd3ce713102477",
+        "bytes": 21549
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-prefix-reader.py",
+        "sha256": "062fa9757db1c2b62d06ee2a5a8cde6622b2d02da336323d94fd3ce713102477",
+        "bytes": 21549
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-a105-numbering-prefix-reader.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-current-a105-numbering-prefix.json",
+        "sha256": "77072e43e9ac5767792bb0908c1523b0458f5d4cf07d3fdaa7c857ebd2c30c15",
+        "bytes": 2156
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-current-a105-numbering-prefix.json",
+        "sha256": "77072e43e9ac5767792bb0908c1523b0458f5d4cf07d3fdaa7c857ebd2c30c15",
+        "bytes": 2156
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-current-a105-numbering-prefix.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-current-a105-numbering-execution.json",
+        "sha256": "6ee1e0af499ab284686308b5a7112e3b796af9c5e9145ae84d59a6bfd4ba7b1a",
+        "bytes": 3843
+      },
+      "archivePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-current-a105-numbering-execution.json",
+        "sha256": "6ee1e0af499ab284686308b5a7112e3b796af9c5e9145ae84d59a6bfd4ba7b1a",
+        "bytes": 3843
+      },
+      "archiveRelative": "docs/plans/a224-a105-numbering-prefix-20261020-1308/verified-root-sources/a224-current-a105-numbering-execution.json"
+    }
+  ],
+  "publicOnly": true,
+  "privateStreamsJournalsCredentialsSqlRowsCopied": false,
+  "publicPngCount": 2,
+  "originalTaskExistingByteEqualityVerified": true
+}

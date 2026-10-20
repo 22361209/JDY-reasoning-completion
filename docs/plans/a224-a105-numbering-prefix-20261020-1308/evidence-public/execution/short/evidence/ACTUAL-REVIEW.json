@@ -1,0 +1,279 @@
+{
+  "schema": "A105_MINIMUM_NOTICE_OUT_ACTUAL_REVIEW_V1",
+  "task": "A105",
+  "ordinal": 93,
+  "mode": "short",
+  "runId": "2503963d488645eda3f8dab985132bbb",
+  "status": "SHORT_NOTICE_OUT_RESTORE_AND_EXACT_CLEANUP_ACCEPTED",
+  "reviewedAt": "2026-10-20T05:45:13.634490+00:00",
+  "independentReview": true,
+  "recordAccepted": true,
+  "accuratelyRecorded": true,
+  "processClosureAccepted": true,
+  "driverUsableAccepted": true,
+  "normalLogoutClosureAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "nextPhaseApproved": true,
+  "wholeOrdinalAccepted": false,
+  "original13Accepted": false,
+  "businessAccepted": false,
+  "partialScenarioBusinessAccepted": true,
+  "actualRunApproved": false,
+  "nextBusinessRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/EXECUTION-SPEC.json",
+    "sha256": "5538dfd2cba16d0584ee6fc649613e6881d9862a9945fe0b4307d71dd2818feb",
+    "bytes": 1708
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/SOURCE-FREEZE.json",
+    "sha256": "393190dd9d9013408ab6fa7e13af42c9c42c844965a4254303af58ea9ee57ac6",
+    "bytes": 582353
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/SOURCE-CORRECTION-REVIEW.json",
+    "sha256": "362e60a3e4eea1f7d7868bbb55cd009c6579e33f3b71faf9e69fd07a079e54c7",
+    "bytes": 8972
+  },
+  "rootHelperReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "3eb01130d5b5baf740b88d7e555c0c312784b5b7fe6437ba20e5de7522ef6d30",
+    "bytes": 6007
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "c425a7412c7dd827865f831b71a2792c546fadc94d3fc1fc90f0ff7135e935d2",
+    "bytes": 12727
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-APPROVAL.json",
+    "sha256": "051470be2bdc785e20e98d0122f0645e9b58a29c3db2389cc5047ff25c0ecb19",
+    "bytes": 1800
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-READY.json",
+    "sha256": "fd7ae20d5ca4f201380038dde640cb648af7492c82b3552ee7a2081a7859e97e",
+    "bytes": 1001
+  },
+  "nativeAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "c70153072046238077caf3771d3b41dad4807e425fcabf2ee42ab09ab7f615ad",
+    "bytes": 2527
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "cd3abf851060024fb6b991689a3ecc5dc28c7ff20fd2021db4d3c49f7b88bcca",
+    "bytes": 4097
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-OUTER-RESULT.json",
+    "sha256": "40bacd4692c7d2d044f4ed9cb77885310ca8e21e209d4becd8f158be5af42e2a",
+    "bytes": 5373
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/RESULT-COLLECTION.json",
+    "sha256": "44e7e64eabaac9f45422b22945486efaa40daea3002a2f53f4b36f0344631c6c",
+    "bytes": 731
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/POSTFLIGHT.json",
+    "sha256": "3561a2102a7e88c08fce34da9935191d3b6c91430b33603f401de3e8711bc417",
+    "bytes": 14160
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/NATIVE-BASELINE.json",
+    "sha256": "2d8f54c26e42d87e4beaab5a2902e8ccdb018eea554764b8b244e41f57d85cac",
+    "bytes": 13124
+  },
+  "precloseProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-PRECLOSE-PROOF.json",
+    "sha256": "4296dc46f38b46020ebe614b4d61be158fbd7d03ac9e60f23932169e7d6f78ec",
+    "bytes": 1117
+  },
+  "ownerProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+    "bytes": 526890
+  },
+  "visualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/VISUAL-REVIEW.json",
+    "sha256": "82c24bbadcd34dcdfe4bdeaf3f385ade0de4eef9e1033ef706796f108da212c7",
+    "bytes": 750
+  },
+  "publicArtifactPins": [
+    {
+      "path": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/a105-bill-lifecycle-regression.json",
+      "sha256": "dce034683ce9bdee060a0875e2daf0e63b9076dc43f0f80e11fc37bf80454b18",
+      "bytes": 3537
+    },
+    {
+      "path": "/private/tmp/a224-a105-2503963d488645eda3f8dab985132bbb/project/verification/playwright/a105-lifecycle-danger-dialog-20261020053821.png",
+      "sha256": "cf299da2207b4fb1e99d486cbf01fc6c7323a34ee998693255602cc6886766a3",
+      "bytes": 113581
+    }
+  ],
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "observed": {
+    "actualExecutions": 1,
+    "closedExitCode": 0,
+    "elapsedSeconds": 209.585248,
+    "childAndGroupAndOutputDescriptorsClosed": true,
+    "collectionErrors": [],
+    "firstFailureNotReplaced": true,
+    "readyAgeAtOuterStartSeconds": 5.099214,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 0,
+    "normalLogouts": 1,
+    "humanLoginCount": 0,
+    "operatorFailed": false,
+    "originalUiAssertionRecords": 1,
+    "screenshots": 1,
+    "shortNumbering": {
+      "initialSalesOutSequenceRows": 0,
+      "noticeCreated": true,
+      "outDraftCreated": true
+    },
+    "extraNormalRequests": 3,
+    "ownedGraphMeaning": "Original short2orders plus1audited notice and1out draft qty1 through original factories/registered requests. No out audit or sensitive submission.",
+    "requests": {
+      "unknown": false,
+      "sealed": true,
+      "admissionSealed": true,
+      "active": 0,
+      "queued": 0,
+      "completing": 0,
+      "unresolved": 0,
+      "completed": 11,
+      "consumed": 11
+    },
+    "originalBodyCleanupPendingRequests": null,
+    "businessRestore": {
+      "ok": true,
+      "originalRowsProtected": true,
+      "numberingPreserved": true,
+      "commitAttempts": 1
+    },
+    "restoration": {
+      "unknown": false,
+      "commitAttempted": true,
+      "commitSucceeded": true,
+      "postVerified": true
+    },
+    "pgCredentialProof": {
+      "positiveCount": 1,
+      "negativeCount": 1,
+      "wrongPasswordRejected": true
+    },
+    "fixture": {
+      "verified": true,
+      "unknown": false
+    },
+    "native": {
+      "unknown": false,
+      "pending": 0,
+      "cleanupComplete": true
+    },
+    "nativeCleanupCompleted": [
+      "clients",
+      "gate",
+      "backend",
+      "frontend",
+      "substrate"
+    ],
+    "privateCredentialConfigurationFilesRemoved": 4,
+    "credentialAndConfigurationDirectoriesRemoved": true,
+    "privateSnapshotsJournalsAndConsumedClaimRetained": true,
+    "sourceFreezeFilesCurrentExact": 1293,
+    "originalSourceProtectionFiles": 6343,
+    "currentNativeCounts": {
+      "containers": 52,
+      "volumes": 49,
+      "networks": 25
+    },
+    "inventoryExactlyBaseline": true,
+    "preexistingResourcesPreserved": true,
+    "newRetainedNative": {
+      "containers": 0,
+      "volumes": 0,
+      "networks": 0
+    },
+    "portsClosed": [
+      55505,
+      64505,
+      19105,
+      16105
+    ],
+    "nativeTestBrowserProcesses": 0,
+    "ownerMetadataBytes": 483768,
+    "ownerProjectionUpper": 483808,
+    "originalOwnerLimit": 1048576
+  },
+  "verified": {
+    "specProposalApprovalEntrySourceFreezeReviewBindingsExact": true,
+    "sourceAndRootHelperAcceptedOpenZero": true,
+    "all1293FrozenPublicFilesIndependentlyRehashedCurrentExact": true,
+    "readyAuthSourceCodexNormalUiAndNoHumanClaim": true,
+    "readyAtLaunchWithin120Seconds": true,
+    "outerFiniteEqualsPublicResultAndCollectionPinExact": true,
+    "allTopBodyEvidenceFirstFailuresAndRestorationCleanupEmpty": true,
+    "shortFiniteNumberingFieldsExactlyZeroTrueTrue": true,
+    "all11RequestsCompleteConsumedQuietSealedAndNotUnknown": true,
+    "original105TableRawMetadataNumberStockIdentityOnceCommitReceiptAndPostverifySourceBound": true,
+    "positiveAndWrongPasswordPgProof": true,
+    "durablePrecloseProofHashAndBothFilePinsExact": true,
+    "originalPublicLeafInternallyCheckedOnlyFiniteFieldsNoRawTextExport": true,
+    "pngSignatureAnd1366x768DimensionsExact": true,
+    "independentActualPixelsViewed": true,
+    "rootVisualAttestationBoundToSamePng": true,
+    "dangerConfirmationAndDraftSalesOrderAndAccountInputVisible": true,
+    "passwordFieldMaskedInEvidence": true,
+    "noPasswordOrBusinessAcceptanceInferredFromPixels": true,
+    "postBaselineExactAnd6343OriginalHeadStatusUnchanged": true,
+    "allFourPrivateMetadataEntriesAbsent": true,
+    "oldUnknownNotCleared": true
+  },
+  "preflightHistory": {
+    "firstScopeRefusalPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/ADMISSION-SCOPE-REFUSAL-R1.json",
+      "sha256": "e1b5e4619f18d435f3a84c11bd354b1f5226a4b6960a93d311999a62598462ac",
+      "bytes": 6161
+    },
+    "correctionPreservationMapPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json",
+      "sha256": "ae79cdd28dacae37822ce3556473783a1ad1dcde9044d638c054a5e722bb8730",
+      "bytes": 9036
+    },
+    "finalCorrectionReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "c425a7412c7dd827865f831b71a2792c546fadc94d3fc1fc90f0ff7135e935d2",
+      "bytes": 12727
+    },
+    "firstRefusalPreservedNotMiscountedAsBusinessRun": true
+  },
+  "acceptanceLimits": [
+    "Five true flags accept only this short owner driver/restoration/resource closure and establish the existing prerequisite for preparing a separately admitted original13 run.",
+    "Short is not whole/original13 acceptance; current original13/source/runtime/full proposal still needs its own exact freeze, fresh native/readiness and independent final admission.",
+    "Old consumed claims, failed/UNKNOWN owners, before-images and retained resources are preserved; this review approves no adoption/reset/resume or old cleanup.",
+    "body.cleanup.pendingRequests is null because the old finite projection does not expose it; it is not converted to0. Independent request evidence proves active/queued/completing/unresolved0 and11completed=consumed.",
+    "Original journals/snapshots/consumed claim remain retained as declared; resourceCleanupAccepted refers to the newly owned native resources and4 credential/configuration files required by this scope.",
+    "Producer preclose evidence pin originally supplies path/realpath/hash without bytes; those exact supplied fields match the file. This review separately records an actual three-key pin including bytes without changing the producer receipt.",
+    "Original10s command/45s server timeout and all original105 restoration/identity/cleanup guards remain unchanged."
+  ],
+  "reviewerOperations": {
+    "publicSourcesScopesReviewsResultsPinsAndOnePublicPngOnly": true,
+    "candidateImportsOrExecution": 0,
+    "testsOrRepeatedSyntaxOrReaderRuns": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentReadOrStat": 0,
+    "sourceOldArtifactsDocsLedgerChanged": false,
+    "onlyNewActualReviewWritten": true
+  },
+  "stopWriting": true
+}

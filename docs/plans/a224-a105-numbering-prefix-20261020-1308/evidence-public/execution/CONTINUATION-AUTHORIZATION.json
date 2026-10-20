@@ -1,0 +1,53 @@
+{
+  "task": "A105",
+  "operator": "codex",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "userProvided": false,
+  "authorizationQuote": "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+  "taskAuthorization": "Existing direct user A224 continuation and Codex-operated normal UI/password authorization. Following proven fixed-producer XSCKD and exact frozen numbering predicates, allow this bounded fresh A105 short notice draft/audit/out draft then normal logout, original once-only105table restore/postverify/identity and precise native+4private cleanup. Original13 may run once only after independently accepted short restoration and cleanup. Preserve every old FAILED/UNKNOWN run and consumed claim; no old-run recovery/adoption or standard changes. Reuse fixed JAR/frontend/runtime builds.",
+  "normalUiOnly": true,
+  "passwordSubmissionByTool": true,
+  "automaticApiPasswordLogin": false,
+  "humanReadinessClaim": false,
+  "isolatedInitialProvisioningAllowed": true,
+  "ownedFixtureAndRecoveryAllowed": true,
+  "formalProductionWrites": false,
+  "modes": {
+    "short": {
+      "maxRuns": 1,
+      "createdActors": 1,
+      "normalUiLogins": 1,
+      "sensitiveSubmissions": 0,
+      "meaning": "Driver closure only"
+    },
+    "full": {
+      "maxRuns": 1,
+      "originalGroupsRequired": 13,
+      "createdActors": 1,
+      "normalUiLogins": 1,
+      "sensitiveSubmissions": 3,
+      "requiresShortRestorationAndCleanupAccepted": true
+    }
+  },
+  "projectFullRegressions": 0,
+  "pushMergeDeploy": 0,
+  "oldUnknownCleared": false,
+  "newResourceIdentityAndRecoveryGuardsRequired": true,
+  "phasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+    "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+    "bytes": 2925
+  },
+  "priorNativeAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "ced7299afcf4510570e9506ff3226b2e6e55f20bfb61f3860101b3631bc6fbae",
+    "bytes": 1677
+  },
+  "proofReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-ACTUAL-REVIEW.json",
+    "sha256": "2ec4b99747da4045618f873d2816e81d5775937f53088ea77b471cd136219fd8",
+    "bytes": 5772
+  },
+  "shortAdditionalNormalRequests": 3,
+  "initialSalesOutSequenceRowsRequired": 0
+}

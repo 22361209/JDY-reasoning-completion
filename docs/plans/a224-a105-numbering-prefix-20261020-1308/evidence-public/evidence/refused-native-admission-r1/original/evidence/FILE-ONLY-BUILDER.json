@@ -1,0 +1,27 @@
+{
+  "task": "A105",
+  "mode": "full",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/native-build-plan.mjs",
+    "sha256": "9f03caf4de16a0f8bb48307503f6afa5a4a8b05c56df9a2a62f4a0ece191feaa",
+    "bytes": 5842
+  },
+  "closed": true,
+  "exitCode": 0,
+  "stdoutBytes": 244,
+  "stderrBytes": 0,
+  "elapsedSeconds": 1.1682714170310646,
+  "actualRuns": 0,
+  "credentialsGenerated": 0,
+  "claimsConsumed": 0,
+  "finiteOutput": {
+    "runId": "d69f108c71fd4b87baae1bbf3a22550f",
+    "planSha256": "e6276a77337a33e5cbdca887106e299c2a17a751db394791e3c270c889ff2514",
+    "sourceFiles": 23,
+    "projectCopies": 21,
+    "staticProductCount": 17,
+    "actualRuns": 0,
+    "claimsConsumed": 0,
+    "credentialsGenerated": 0
+  }
+}

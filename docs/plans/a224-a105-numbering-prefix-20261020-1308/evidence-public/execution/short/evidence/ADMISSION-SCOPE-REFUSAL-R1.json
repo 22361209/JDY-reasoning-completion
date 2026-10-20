@@ -1,0 +1,130 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "mode": "short",
+  "runId": "2503963d488645eda3f8dab985132bbb",
+  "status": "PRECLAIM_NATIVE_ADMISSION_REFUSED_SCOPE_MISMATCH",
+  "recordedAt": "2026-10-20T05:33:30.790318+00:00",
+  "independentReview": true,
+  "recordAccepted": true,
+  "actualRunApproved": false,
+  "actualDiagnosticApproved": false,
+  "openP1": 0,
+  "openP2": 1,
+  "firstCause": {
+    "stage": "PUBLIC_ADMISSION",
+    "code": "A105_NATIVE_AUTH_SCOPE_MISMATCH",
+    "classification": "ROOT_FILE_ONLY_PREPARATION_SCOPE_BINDING_ERROR",
+    "productOrBusinessFailure": false,
+    "detail": "The current native short proposal and approval bind an authorization whose explicit scope is only one-file offline projection and declares SQL/nativeWrites/browser zero. The native scope permits new fixture, normal UI, recovery and cleanup; the bound document does not grant that phase. No FINAL approval is issued.",
+    "authorizationScope": "Current one-file offline finite projection only; all actual normal UI/password/initial fixture/recovery phases require separate exact review within existing user authorization.",
+    "boundAuthorizationTask": "A105_NUMBERING_PREFIX_CONTRACT",
+    "boundAuthorizationDeclaredCounts": {
+      "SQL": 0,
+      "nativeWrites": 0,
+      "browser": 0
+    },
+    "notARequestForNewHumanAuthorization": true
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/EXECUTION-SPEC.json",
+    "sha256": "e3aa1602d91aa7deefe1f87493c3d8cf49ada9adf00bb7ab116be0ec256347b3",
+    "bytes": 1708
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/SOURCE-FREEZE.json",
+    "sha256": "dcea5dd9a258362848a0a382ac7906e73ff5ecea177a6eb45c0a77196352c802",
+    "bytes": 582352
+  },
+  "planPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-PLAN.json",
+    "sha256": "0693b8b42223e269ba833c7c56ef0829d8dcb8f7d2c30077e317a0991ff47c04",
+    "bytes": 387842
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-APPROVAL.json",
+    "sha256": "2589e2067ad1fef5a2fcda886eb1458e72a5c12c49823154eb37db9ca8d97b4d",
+    "bytes": 1799
+  },
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/A105-MANIFEST.json",
+    "sha256": "a8ddbffa3523694ed463931990873440121ab3a2e26e77921b9e59cb0f947921",
+    "bytes": 24508
+  },
+  "boundAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+    "bytes": 551
+  },
+  "ownerProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "e31bd0509d18f94ca3488b72ab0ef9457b22228ef38050a6cd683efb66e095f9",
+    "bytes": 526890
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/NATIVE-BASELINE.json",
+    "sha256": "066ee8f008a3368f48cdfdf04ef59c17cc41f9de67f46d5a425f1f939684451c",
+    "bytes": 13124
+  },
+  "fileOnlyBuilderPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/FILE-ONLY-BUILDER.json",
+    "sha256": "0c41b8a391ebebf1b54f242bd5cb0e31c3cf8677585407512d7f2d18ed7066d6",
+    "bytes": 822
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/SOURCE-CORRECTION-REVIEW.json",
+    "sha256": "362e60a3e4eea1f7d7868bbb55cd009c6579e33f3b71faf9e69fd07a079e54c7",
+    "bytes": 8972
+  },
+  "rootHelperReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "3eb01130d5b5baf740b88d7e555c0c312784b5b7fe6437ba20e5de7522ef6d30",
+    "bytes": 6007
+  },
+  "phasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/NATIVE-PHASE-PLAN.json",
+    "sha256": "e420873581ecc7b46c6547506fdea3b8b2c4d47e84496cac5d96c3a2b3eaa688",
+    "bytes": 2925
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-numbering-execution.json",
+    "sha256": "6ee1e0af499ab284686308b5a7112e3b796af9c5e9145ae84d59a6bfd4ba7b1a",
+    "bytes": 3843
+  },
+  "alreadyChecked": {
+    "completePreparedOwnerArrayReconstructedExact": true,
+    "completeOwnerUniquePins": 1255,
+    "ownerFields": 23,
+    "utf8AndJavaUtf16Upper": 483808,
+    "originalLimit": 1048576,
+    "manifestSources": 23,
+    "projectCopies": 21,
+    "runtimeFiles": 833,
+    "frontendFiles": 375,
+    "futureRunPrivateRootAndClaimAbsentWhenInspected": true,
+    "formalPublicFreezeFileCount": 54,
+    "full1293RehashCompleted": false
+  },
+  "stateLimits": {
+    "FINALPathNotWritten": true,
+    "nativeRuns": 0,
+    "claimsConsumed": 0,
+    "credentialsInitialized": 0,
+    "P5OrOldContextsOrFrozenSourcesChangedByReviewer": false,
+    "oldRetainedSceneAndUnknownUnchanged": true,
+    "wholeOrdinalAccepted": false,
+    "restorationOrReuseApproved": false,
+    "noAutomaticRetry": true
+  },
+  "requiredResolution": "Root preserves all affected current file-only artifacts exact and maps them, then binds correct native-phase authorization from existing human scope and regenerates only dependent public artifacts. New current pins need separate FINAL; this refusal remains false and immutable.",
+  "reviewerOperations": {
+    "publicFileReadsOnly": true,
+    "privateReadsOrStats": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "tests": 0,
+    "candidateImportOrExecution": 0,
+    "newRefusalFileOnly": true
+  }
+}

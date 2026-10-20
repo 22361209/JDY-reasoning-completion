@@ -1,0 +1,15 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-SCOPE.json",
+    "sha256": "d7e1e698bef45df3f8cb883b16c4b57679738dec0f988dd043bac0fe5557fd20",
+    "bytes": 6710
+  },
+  "attempts": 1,
+  "privateFiles": 1,
+  "exactPrivateBytes": 69297061,
+  "hardPrivateBytes": 134217728,
+  "SQL": 0,
+  "nativeWrites": 0
+}

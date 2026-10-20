@@ -1,0 +1,18 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "observedAtBeforeScopeCreation": true,
+  "targetMetadata": {
+    "path": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/private/000299-plan-frozen.json",
+    "dev": 16777230,
+    "ino": 155145874,
+    "bytes": 69297061,
+    "mtimeNs": 1792471621225076249,
+    "ctimeNs": 1792471621225076249,
+    "mode": 384,
+    "uid": 501,
+    "nlink": 1
+  },
+  "contentsRead": false,
+  "onlyFileMetadataObserved": true,
+  "targetIsUniqueSixDigitPlanFrozen": true
+}

@@ -1,0 +1,60 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "ordinal": 93,
+  "startedAt": "2026-10-20T05:08:50.226169+00:00",
+  "phaseOneReviewAt": "2026-10-20T06:08:50.226169+00:00",
+  "baseCommit": "4e33588d6e39a5c01f301d3d3a339ee654fad4c0",
+  "goal": "Prove or reject whether only the original numbering guard fails because new salesOut uses tool prefix XSCK while actual fixed producer uses XSCKD. Then correct only demonstrated test contract mismatch, validate minimum genuine out/restore closure, and original whole13 under separate exact admission. Preserve all business/security/105table restoration and precise cleanup standards.",
+  "timeStrategy": {
+    "wallClockLimit": null,
+    "phaseOneMinutesApprox": 60,
+    "twoNoProgressAttempts": "Independent diagnosis; do not indefinitely block other ready A224 items."
+  },
+  "goalTokenBudget": null,
+  "goalTokenAuthorization": "User explicitly removed count/range limits; no independently metered Goal token claim.",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": null,
+  "maxFullGateRuns": 0,
+  "currentPhase": "OFFLINE_EXACT_FROZEN_NUMBERING_PREDICATES_ONLY",
+  "currentPhaseBudgets": {
+    "privateFiles": 1,
+    "exactPrivateBytes": 69297061,
+    "hardPrivateBytes": 134217728,
+    "SQL": 0,
+    "nativeWrites": 0,
+    "browser": 0,
+    "credentialsFiles": 0,
+    "businessRuns": 0,
+    "automaticRetries": 0
+  },
+  "privateScopeMeaning": "One previously generated owner frozen-plan JSON contains private row snapshots and hashes internally; only fixed predicate/count output permitted. No credential file access and no raw values, IDs, bill numbers, SQL, messages, session tokens or hashes exported. Exact size is declared before reader creation; original native owner1MiB and SQL8MiB limits remain unchanged.",
+  "laterActualAdmissionRequired": true,
+  "originalProjectReadOnly": true,
+  "priorDeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/DELIVERY-RECEIPT.json",
+    "sha256": "7ffefa967ed85ba7cb82bf67737384badd7f68818e8cca328440b4fdb48c1ac2",
+    "bytes": 4862
+  },
+  "sourceChangeGate": "No guard correction before fixed producer proof plus actual frozen numbering predicate matrix accepted. Only if prefix is demonstrated mismatch, exact XSCK→XSCKD (not OR, not relaxed checks).",
+  "restorationOnceBoundary": "Prior failed run consumed its one SQL attempt. Never reset claim/owner or call a second attempt the first. No automatic retained-run recovery or multi-stage PASS; original FAILED and COMMIT UNKNOWN stay unchanged. State inspection precedes isolation/rebuild choice; all new actual modes need fresh exact admission and preserve source/identity/restore guards.",
+  "assertionsPreserved": [
+    "Original13 and normalUI/3password/logout coverage",
+    "Original105table raw rows/metadata/numericText/stock/numbering/locks/foreign-reference CAS",
+    "One restoration SQL attempt per logical run and explicit COMMIT/postverify",
+    "First failure separate from restoration/cleanup",
+    "Short closure is driver proof only; whole requires original full13 restoration and cleanup accepted"
+  ],
+  "scopeLimits": [
+    "No new general framework or generic proxy optimization",
+    "No whole business re-run before minimum failing predicate and genuine out/restore closure",
+    "No original dirty checkout changes, reset/clean/merge, projectfull, push, deploy, A153 formal or A225",
+    "No live DB reads or recovery writes during current offline phase"
+  ],
+  "ownership": {
+    "docsConfigNative": "root",
+    "candidate": "explicit isolated author only; default agents read-only"
+  },
+  "priorWholeAccepted": 10,
+  "pending": 4
+}

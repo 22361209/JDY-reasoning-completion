@@ -1,0 +1,25 @@
+{
+  "task": "A105",
+  "at": "2026-10-20T05:33:56.532899+00:00",
+  "classification": "TEST_ADMISSION_PUBLIC_AUTHORIZATION_BINDING",
+  "preservationMapPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NATIVE-AUTHORIZATION-CORRECTION-PRESERVATION.json",
+    "sha256": "ae79cdd28dacae37822ce3556473783a1ad1dcde9044d638c054a5e722bb8730",
+    "bytes": 9036
+  },
+  "newNativeAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "c70153072046238077caf3771d3b41dad4807e425fcabf2ee42ab09ab7f615ad",
+    "bytes": 2527
+  },
+  "oldOfflineAuthorizationStillExact": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+    "bytes": 551
+  },
+  "regeneratedCandidateArtifactsRequired": 12,
+  "P5SourceAndScopeStandardsUnchanged": true,
+  "nativeRuns": 0,
+  "newResourceAllocations": 0,
+  "actualRunApproved": false
+}

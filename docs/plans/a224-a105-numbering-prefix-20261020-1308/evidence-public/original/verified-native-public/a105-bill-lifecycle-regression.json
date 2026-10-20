@@ -1,0 +1,213 @@
+{
+  "batch": "20261020054942",
+  "ok": true,
+  "actualAcceptance": false,
+  "failure": null,
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "cleanup": {
+    "clientsClosed": true,
+    "directClosed": true,
+    "runtimeClosed": true,
+    "errors": []
+  },
+  "shortNumbering": null,
+  "generatedAt": "2026-10-20T06:01:19.759Z",
+  "assertions": [
+    "销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用",
+    "冻结/解冻支持表头与行级并阻断执行",
+    "下推可选行跳过已冻结行",
+    "作废需要账号密码且草稿作废成功",
+    "已有下游影响禁止作废",
+    "前端普通按钮和作废危险区二次确认可见",
+    "批量审核接入真实 auditDocument 提交",
+    "发货通知单列表返回 closeStatus/frozenStatus",
+    "下推按钮不再依赖 outStatus/inStatus 展示文案",
+    "后端作废入口强校验 voidAllowed",
+    "新反审核逻辑不再转入 REVERSED",
+    "销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus",
+    "删除按钮弹出不可逆确认并接入真实 deleteDocument 提交"
+  ],
+  "codeContracts": {
+    "batchAuditSubmits": true,
+    "pushdownUsesRemainingQty": true,
+    "deliveryNoticeListLifecycleStatus": true,
+    "backendVoidAllowedEnforced": true,
+    "reverseReturnsDraft": true,
+    "aggregateSourceLineQuantityGuard": true,
+    "salesOrderLineCloseHidden": true,
+    "legacySalesOrderPushdownUsesAvailableNoticeQty": true
+  },
+  "lifecycle": {
+    "closeNo": "XSDD000001",
+    "freezeNo": "XSDD000002",
+    "lineBlockNo": "XSDD000003",
+    "voidNo": "XSDD000004",
+    "downstreamNo": "XSDD000005",
+    "wrongPasswordStatus": 401,
+    "blockedVoidStatus": 409,
+    "frozenAuditStatus": 409
+  },
+  "ui": {
+    "uiNo": "XSDD000006",
+    "dangerDraftNo": "XSDD000007",
+    "screenshots": [
+      "verification/playwright/a105-lifecycle-danger-dialog-20261020054942.png"
+    ]
+  },
+  "batchAuditUi": {
+    "draftNo": "XSDD000008",
+    "message": "已审核 1 张单据。"
+  },
+  "batchDeleteUi": {
+    "draftNo": "XSDD000009",
+    "message": "已删除 1 张草稿单据。"
+  },
+  "coverage": {
+    "notExecuted": [],
+    "observations": [
+      {
+        "kind": "BROWSER_STARTED",
+        "headless": false
+      },
+      {
+        "kind": "CONTEXT_STARTED",
+        "contextTrack": "context-1",
+        "contextKind": "API"
+      },
+      {
+        "kind": "AGENT_UI_SUBMISSION",
+        "operator": "codex",
+        "lane": "ADMIN_UI",
+        "method": "normal-ui-password",
+        "submitted": true,
+        "attempt": 1,
+        "authenticationVerified": false
+      },
+      {
+        "kind": "AGENT_UI_LOGIN",
+        "operator": "codex",
+        "authenticationMethod": "normal-ui-password",
+        "receiptId": "codex-login-1",
+        "contextTrack": "context-1",
+        "contextKind": "API",
+        "loginKind": "initial-login",
+        "status": 200,
+        "bodyFinished": true,
+        "sessionIdentity": {
+          "username": "r_a105_d69f108c71fd4b87baae1bbf3a22550f",
+          "roleCode": "ADMIN",
+          "accountSetId": "00000000-0000-0000-0000-000000000001",
+          "accountSetCode": "BLD-TEST"
+        },
+        "actorUserId": "5ee1072a-a931-46b0-ac72-eb173522d5bb",
+        "actorUserIdSource": "OWNER_SQL_PIN",
+        "userIdVerifiedBySession": false
+      },
+      {
+        "kind": "AGENT_UI_SUBMISSION",
+        "operator": "codex",
+        "lane": "VOID_401",
+        "method": "normal-ui-password",
+        "submitted": true,
+        "attempt": 1,
+        "authenticationVerified": false
+      },
+      {
+        "kind": "AGENT_ORIGINAL_REQUEST",
+        "operator": "codex",
+        "assertionId": "wrong-void-api-401",
+        "contextTrack": "context-1",
+        "path": "/api/document-lifecycle/salesOrder/XSDD000004/void",
+        "method": "POST",
+        "status": 401,
+        "bodyFinished": true,
+        "executed": true
+      },
+      {
+        "kind": "AGENT_UI_SUBMISSION",
+        "operator": "codex",
+        "lane": "VOID_200",
+        "method": "normal-ui-password",
+        "submitted": true,
+        "attempt": 1,
+        "authenticationVerified": false
+      },
+      {
+        "kind": "AGENT_UI_SUBMISSION",
+        "operator": "codex",
+        "lane": "VOID_409",
+        "method": "normal-ui-password",
+        "submitted": true,
+        "attempt": 1,
+        "authenticationVerified": false
+      },
+      {
+        "kind": "AGENT_ORIGINAL_REQUEST",
+        "operator": "codex",
+        "assertionId": "downstream-void-api-409",
+        "contextTrack": "context-1",
+        "path": "/api/document-lifecycle/salesOrder/XSDD000005/void",
+        "method": "POST",
+        "status": 409,
+        "bodyFinished": true,
+        "executed": true
+      },
+      {
+        "kind": "API_LOGOUT",
+        "operator": "codex",
+        "contextTrack": "context-1",
+        "status": 200,
+        "bodyFinished": true,
+        "sessionStatus": 200,
+        "authenticated": false
+      },
+      {
+        "kind": "CONTEXT_CLOSED",
+        "contextTrack": "context-1",
+        "contextKind": "API"
+      },
+      {
+        "kind": "BROWSER_CLEANUP",
+        "resourcesRemaining": 0,
+        "errors": [],
+        "contextsStarted": 1,
+        "peakContexts": 1,
+        "manualLoginCount": 0,
+        "agentLoginCount": 1,
+        "agentLoginAttempts": 1,
+        "passwordAutomation": 1
+      }
+    ],
+    "operator": {
+      "operator": "codex",
+      "humanLoginCount": 0,
+      "agentLoginAttempts": 1,
+      "sensitiveVoidAttempts": 3,
+      "attemptedLanes": [
+        "ADMIN_UI",
+        "VOID_401",
+        "VOID_200",
+        "VOID_409"
+      ],
+      "agentLoginSubmissions": 1,
+      "sensitiveVoidSubmissions": 3,
+      "lanes": [
+        "ADMIN_UI",
+        "VOID_401",
+        "VOID_200",
+        "VOID_409"
+      ],
+      "failed": false
+    },
+    "originalScriptPass": false,
+    "fullPass": false
+  },
+  "businessRestore": {
+    "ok": true,
+    "originalRowsProtected": true,
+    "numberingPreserved": true,
+    "commitAttempts": 1
+  }
+}

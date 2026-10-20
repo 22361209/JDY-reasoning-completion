@@ -1,0 +1,89 @@
+{
+  "task": "A105",
+  "candidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5",
+  "donor": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4",
+  "runtimeFiles": 24,
+  "same": 20,
+  "changed": 4,
+  "changes": [
+    {
+      "relative": "stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "beforePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "30dafd9eac6ce2c46238bcbe20d8fc86f902dc130cec369a9ae4183298e2212b",
+        "bytes": 35579
+      },
+      "afterPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "ed35792315f161c0c247b94c81705107e2475b6e8862a261a922d266371d5c84",
+        "bytes": 36367
+      },
+      "inverseExact": true,
+      "whitelistedReplacementCount": 3
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "beforePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "a2ee425f676fda7fb44e774b5efe4a4809ab568d31490ef02c9ae2901a5c04a9",
+        "bytes": 34317
+      },
+      "afterPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "06755f110f2090eeeb2248a3f3eda85c1d008f05a7dbf49978cc8e073f4fcf1b",
+        "bytes": 34542
+      },
+      "inverseExact": true,
+      "whitelistedReplacementCount": 2
+    },
+    {
+      "relative": "stage/scripts/a105-initializer.mjs",
+      "beforePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/scripts/a105-initializer.mjs",
+        "sha256": "0fd89cd2f570535924b06140e1f2c8cc769d21f0d2779fb476b4a20b0f6e7afe",
+        "bytes": 22489
+      },
+      "afterPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-initializer.mjs",
+        "sha256": "7017ba135ad030e57a90856b3c7ba534032615edf161995186d885364f5b727e",
+        "bytes": 22489
+      },
+      "inverseExact": true,
+      "whitelistedReplacementCount": 1
+    },
+    {
+      "relative": "stage/scripts/a105-mode.mjs",
+      "beforePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/scripts/a105-mode.mjs",
+        "sha256": "8061b4f5d4d639c33fb5eacd54287b405d38dce1bee004058b6d2ae5f790d22b",
+        "bytes": 18497
+      },
+      "afterPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-mode.mjs",
+        "sha256": "a17773d342f45ee38311cdb484b4708dfc17819f6b716d74e26f80b8ea5d4013",
+        "bytes": 18625
+      },
+      "inverseExact": true,
+      "whitelistedReplacementCount": 3
+    }
+  ],
+  "allOtherRuntimeByteExact": true,
+  "allFourInverseExactToP4": true,
+  "businessFunctionsBeforeRunPreparedByteExact": true,
+  "businessFunctionsPrefixPin": {
+    "sha256": "27604b62fe004132cf47f29a603a50beb361a62216ae096d25461540edc4c9d5",
+    "bytes": 30250
+  },
+  "original13ArrayByteExact": true,
+  "original13ArraySha256": "3fb37c5244abbf6047061bad643a36d4519923f8cba59e2c388673cdcf32dda9",
+  "originalRecoveryCleanupFunctionByteExact": true,
+  "sourcePatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/SOURCE-DELTA.patch",
+    "sha256": "e5663304eec358f69aa10dee4d8ae4b04c2cd1b8549d7e7affbfe21e4e675ec9",
+    "bytes": 11101
+  },
+  "onlyBuildGuardLiteralChanged": "salesOut new-row prefix XSCK→XSCKD strict equality; no OR/no removed condition",
+  "initialObservation": "Same first owner.observeCanonical() result stored locally and persisted unchanged; count derives only from this snapshot accountSetId+salesOut; no additional observation or SQL",
+  "shortOnlyBranch": "Count must exactly equal0 under existing A105_NUMBER_SCOPE failure code. After original UI_LOCKS_AND_CANCEL returns, original factory creates notice draft+audit, then original out draft qty1, no out audit. All3 additional requests pass existing requireApi/registry.",
+  "projection": "Only three body.shortNumbering fields added to existing pick; no new error/stage schema or PASS relaxation"
+}

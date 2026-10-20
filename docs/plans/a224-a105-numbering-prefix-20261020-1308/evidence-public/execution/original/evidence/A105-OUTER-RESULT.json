@@ -1,0 +1,184 @@
+{
+  "task": "A105",
+  "runId": "d69f108c71fd4b87baae1bbf3a22550f",
+  "mode": "full",
+  "status": "ORIGINAL_BUSINESS_ACCEPTED",
+  "ok": true,
+  "driverUsable": true,
+  "wholeOrdinalAccepted": true,
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792475339687831000,
+    "endedNs": 1792476105496271000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "c55329b2577a43ab7324ec7b100d1c621aa2c4a557d8368a0de09b3870957078",
+    "bytes": 4745
+  },
+  "finiteResult": {
+    "contractVersion": 1,
+    "task": "A105",
+    "mode": "full",
+    "runId": "d69f108c71fd4b87baae1bbf3a22550f",
+    "firstFailure": null,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "status": "A105_PASS",
+    "beganAt": "2026-10-20T05:49:00.319Z",
+    "endedAt": "2026-10-20T06:01:45.080Z",
+    "bodyFailure": null,
+    "cleanupFailure": null,
+    "retainData": false,
+    "outerClosedExitRequired": true,
+    "actualAcceptance": false,
+    "wholeOrdinalAccepted": false,
+    "formalWrites": 0,
+    "ok": true,
+    "driverUsable": false,
+    "original13Accepted": true,
+    "body": {
+      "ok": true,
+      "failure": null,
+      "firstFailure": null,
+      "assertions": [
+        "销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用",
+        "冻结/解冻支持表头与行级并阻断执行",
+        "下推可选行跳过已冻结行",
+        "作废需要账号密码且草稿作废成功",
+        "已有下游影响禁止作废",
+        "前端普通按钮和作废危险区二次确认可见",
+        "批量审核接入真实 auditDocument 提交",
+        "发货通知单列表返回 closeStatus/frozenStatus",
+        "下推按钮不再依赖 outStatus/inStatus 展示文案",
+        "后端作废入口强校验 voidAllowed",
+        "新反审核逻辑不再转入 REVERSED",
+        "销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus",
+        "删除按钮弹出不可逆确认并接入真实 deleteDocument 提交"
+      ],
+      "assertionCount": 13,
+      "businessRestore": {
+        "ok": true,
+        "originalRowsProtected": true,
+        "numberingPreserved": true,
+        "commitAttempts": 1
+      },
+      "shortNumbering": null,
+      "cleanup": {
+        "clientsClosed": true,
+        "pendingRequests": null,
+        "errorCount": 0
+      },
+      "screenshots": 1,
+      "restorationErrors": [],
+      "cleanupErrors": []
+    },
+    "evidence": {
+      "started": true,
+      "admitted": true,
+      "closed": true,
+      "bodyEntered": true,
+      "firstFailure": null,
+      "requests": {
+        "unknown": false,
+        "sealed": true,
+        "admissionSealed": true,
+        "active": 0,
+        "queued": 0,
+        "completing": 0,
+        "unresolved": 0,
+        "completed": 51,
+        "consumed": 51
+      },
+      "restoration": {
+        "unknown": false,
+        "commitAttempted": true,
+        "commitSucceeded": true,
+        "postVerified": true
+      },
+      "pgCredentialProof": {
+        "positiveCount": 1,
+        "negativeCount": 1,
+        "wrongPasswordRejected": true
+      },
+      "operator": {
+        "humanLoginCount": 0,
+        "agentLoginAttempts": 1,
+        "sensitiveVoidAttempts": 3,
+        "agentLoginSubmissions": 1,
+        "sensitiveVoidSubmissions": 3,
+        "failed": false
+      },
+      "native": {
+        "unknown": false,
+        "pending": 0,
+        "cleanupComplete": true
+      },
+      "fixture": {
+        "verified": true,
+        "unknown": false
+      },
+      "precloseProof": {
+        "durable": true,
+        "pin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-PRECLOSE-PROOF.json",
+          "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-PRECLOSE-PROOF.json",
+          "sha256": "a39cfbb1a021f408999c022b2e7f9c8d82bfebf95c02d46146bef199a538c11d"
+        },
+        "files": [
+          {
+            "path": "/private/tmp/a224-a105-d69f108c71fd4b87baae1bbf3a22550f/project/verification/a105-bill-lifecycle-regression.json",
+            "realpath": "/private/tmp/a224-a105-d69f108c71fd4b87baae1bbf3a22550f/project/verification/a105-bill-lifecycle-regression.json",
+            "sha256": "f2474c2f66df6d1b021e339232c747967d94635879c79ad26089801f7321138b",
+            "bytes": 6098
+          },
+          {
+            "path": "/private/tmp/a224-a105-d69f108c71fd4b87baae1bbf3a22550f/project/verification/playwright/a105-lifecycle-danger-dialog-20261020054942.png",
+            "realpath": "/private/tmp/a224-a105-d69f108c71fd4b87baae1bbf3a22550f/project/verification/playwright/a105-lifecycle-danger-dialog-20261020054942.png",
+            "sha256": "be7376e8ffaafcd7691c2cde1e02dcce16642d2a8e75328be002085b1dd225df",
+            "bytes": 113457,
+            "width": 1366,
+            "height": 768
+          }
+        ]
+      },
+      "normalLogoutCount": 1
+    },
+    "cleanup": {
+      "closed": true,
+      "retainData": false,
+      "completed": [
+        "clients",
+        "gate",
+        "backend",
+        "frontend",
+        "substrate"
+      ],
+      "failures": []
+    },
+    "privateCleanup": {
+      "closed": true,
+      "filesRemoved": 4,
+      "credentialDirectoryRemoved": true,
+      "configurationDirectoryRemoved": true,
+      "privateSnapshotsRetained": true,
+      "journalsRetained": true,
+      "claimRetained": true
+    }
+  },
+  "collectionErrors": [],
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

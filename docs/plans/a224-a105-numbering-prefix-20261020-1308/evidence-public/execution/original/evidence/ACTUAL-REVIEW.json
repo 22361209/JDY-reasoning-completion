@@ -1,0 +1,360 @@
+{
+  "schema": "A105_ORIGINAL13_ACTUAL_INDEPENDENT_REVIEW_V1",
+  "task": "A105",
+  "ordinal": 93,
+  "mode": "full",
+  "runId": "d69f108c71fd4b87baae1bbf3a22550f",
+  "status": "ORIGINAL13_BUSINESS_RESTORATION_AND_EXACT_CLEANUP_ACCEPTED",
+  "reviewedAt": "2026-10-20T06:06:37.521983+00:00",
+  "independentReview": true,
+  "recordAccepted": true,
+  "accuratelyRecorded": true,
+  "businessAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "resourceCleanupAccepted": true,
+  "cleanupAccepted": true,
+  "wholeOrdinalAccepted": true,
+  "original13Accepted": true,
+  "driverUsableAccepted": true,
+  "normalLogoutClosureAccepted": true,
+  "processClosureAccepted": true,
+  "nextPhaseApproved": true,
+  "actualRunApproved": false,
+  "nextBusinessRunApproved": false,
+  "reuseApproved": false,
+  "oldUnknownCleared": false,
+  "openP1": 0,
+  "openP2": 0,
+  "wholeOrdinalRecommendation": "ACCEPT ordinal93 for this exact independently admitted original13 owner only; root may reconcile the ledger and archive.",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "c55329b2577a43ab7324ec7b100d1c621aa2c4a557d8368a0de09b3870957078",
+    "bytes": 4745
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-OUTER-RESULT.json",
+    "sha256": "b21d7046f7f9f338e96fd858e8103d71324abbb08926f98dcab3f4e3c7efb0f1",
+    "bytes": 6045
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/RESULT-COLLECTION.json",
+    "sha256": "d2998a310cad8e3217d17a0bbda1e8be22e908eab82d68fe47d4c8c228bfba93",
+    "bytes": 734
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/POSTFLIGHT.json",
+    "sha256": "faf8588d77169bc58944ce71afbecbe97fbd54f31d73d2b09ecc7850b96a8fad",
+    "bytes": 14159
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/NATIVE-BASELINE.json",
+    "sha256": "539f22d7fbc68fd02087ed6753eb1973a4f4b6f606566ec658c6e2e3c4dc9093",
+    "bytes": 13123
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/EXECUTION-SPEC.json",
+    "sha256": "6e5e1bd97e8f817a594a6d2b290cccf6f2c0dd3a620c83ab8270d0a97d4c8558",
+    "bytes": 1725
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/SOURCE-FREEZE.json",
+    "sha256": "5c26300944570b2a19f6802ddfa4b48aa13bf939931cbc11b00fafb2d40d2f11",
+    "bytes": 584096
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "13b7c4caa1dc730262c43b53628feb9014e19cbf11f7eb8a03ed3b8adf545935",
+    "bytes": 11646
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-APPROVAL.json",
+    "sha256": "a3370831771d543d78a62728f4fceb6c9ddd1437b984e6c5d85b38c7f9aa87fa",
+    "bytes": 1858
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-READY.json",
+    "sha256": "dea1e2aaca8606789c8139da23b62cdc76b840a113bc83ac554a9396537d4dd1",
+    "bytes": 1000
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/SOURCE-CORRECTION-REVIEW.json",
+    "sha256": "362e60a3e4eea1f7d7868bbb55cd009c6579e33f3b71faf9e69fd07a079e54c7",
+    "bytes": 8972
+  },
+  "rootHelperReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "3eb01130d5b5baf740b88d7e555c0c312784b5b7fe6437ba20e5de7522ef6d30",
+    "bytes": 6007
+  },
+  "shortActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/short/evidence/ACTUAL-REVIEW.json",
+    "sha256": "f301242b29d7e07df4b0ccfa0fc1e0217807c04febbc237a177ba09a62720c6e",
+    "bytes": 12487
+  },
+  "nativeAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "c70153072046238077caf3771d3b41dad4807e425fcabf2ee42ab09ab7f615ad",
+    "bytes": 2527
+  },
+  "ownerProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "ff5c15e0f86311a819f3ec21e7c213b8bbbf4907b7746fa0492cae93c35d6094",
+    "bytes": 526892
+  },
+  "precloseProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-PRECLOSE-PROOF.json",
+    "sha256": "a39cfbb1a021f408999c022b2e7f9c8d82bfebf95c02d46146bef199a538c11d",
+    "bytes": 1117
+  },
+  "visualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/VISUAL-REVIEW.json",
+    "sha256": "fd55a35def4b8ccc6a1f431eb1a7d73401a698775e348bf195f2fcdfe521c904",
+    "bytes": 749
+  },
+  "publicArtifactPins": [
+    {
+      "path": "/private/tmp/a224-a105-d69f108c71fd4b87baae1bbf3a22550f/project/verification/a105-bill-lifecycle-regression.json",
+      "sha256": "f2474c2f66df6d1b021e339232c747967d94635879c79ad26089801f7321138b",
+      "bytes": 6098
+    },
+    {
+      "path": "/private/tmp/a224-a105-d69f108c71fd4b87baae1bbf3a22550f/project/verification/playwright/a105-lifecycle-danger-dialog-20261020054942.png",
+      "sha256": "be7376e8ffaafcd7691c2cde1e02dcce16642d2a8e75328be002085b1dd225df",
+      "bytes": 113457
+    }
+  ],
+  "sourceBoundLeafPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+    "sha256": "ed35792315f161c0c247b94c81705107e2475b6e8862a261a922d266371d5c84",
+    "bytes": 36367
+  },
+  "sourceBoundRestorePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/project/scripts/helpers/a105-owned-restore.mjs",
+    "sha256": "06755f110f2090eeeb2248a3f3eda85c1d008f05a7dbf49978cc8e073f4fcf1b",
+    "bytes": 34542
+  },
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "observed": {
+    "actualFullExecutions": 1,
+    "closedExitCode": 0,
+    "elapsedSeconds": 765.80844,
+    "childGroupAndOutputDescriptorsClosed": true,
+    "collectionErrors": [],
+    "readyAgeAtOuterStartSeconds": 5.259707,
+    "originalAssertionLabels": 13,
+    "codeContractReturnsAllTrue": 8,
+    "distinctOwnedOrderNumbersReturned": 9,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 3,
+    "normalLogouts": 1,
+    "humanLoginCount": 0,
+    "operatorFailed": false,
+    "operatorLanes": [
+      "ADMIN_UI",
+      "VOID_401",
+      "VOID_200",
+      "VOID_409"
+    ],
+    "wrongPasswordStatus": 401,
+    "downstreamBlockedVoidStatus": 409,
+    "frozenSourceAuditStatus": 409,
+    "positiveVoidHttp200AndPersistedVoid": "SOURCE_BOUND_COMPLETED_ASSERTIONS",
+    "coverageNotExecuted": [],
+    "coverageObservations": 12,
+    "screenshots": 1,
+    "shortNumbering": null,
+    "requests": {
+      "unknown": false,
+      "sealed": true,
+      "admissionSealed": true,
+      "active": 0,
+      "queued": 0,
+      "completing": 0,
+      "unresolved": 0,
+      "completed": 51,
+      "consumed": 51
+    },
+    "originalBodyCleanupPendingRequests": null,
+    "businessRestore": {
+      "ok": true,
+      "originalRowsProtected": true,
+      "numberingPreserved": true,
+      "commitAttempts": 1
+    },
+    "restoration": {
+      "unknown": false,
+      "commitAttempted": true,
+      "commitSucceeded": true,
+      "postVerified": true
+    },
+    "pgCredentialProof": {
+      "positiveCount": 1,
+      "negativeCount": 1,
+      "wrongPasswordRejected": true
+    },
+    "fixture": {
+      "verified": true,
+      "unknown": false
+    },
+    "native": {
+      "unknown": false,
+      "pending": 0,
+      "cleanupComplete": true
+    },
+    "nativeCleanupCompleted": [
+      "clients",
+      "gate",
+      "backend",
+      "frontend",
+      "substrate"
+    ],
+    "privateCredentialConfigurationFilesRemoved": 4,
+    "credentialAndConfigurationDirectoriesRemoved": true,
+    "privateSnapshotsJournalsConsumedClaimRetained": true,
+    "sourceFreezeFilesCurrentExact": 1297,
+    "originalProtectionSourceFiles": 6343,
+    "nativeCounts": {
+      "containers": 52,
+      "volumes": 49,
+      "networks": 25
+    },
+    "newRetainedNative": {
+      "containers": 0,
+      "volumes": 0,
+      "networks": 0
+    },
+    "portsClosed": [
+      55505,
+      64505,
+      19105,
+      16105
+    ],
+    "nativeTestBrowserProcesses": 0
+  },
+  "original13CheckMapping": [
+    {
+      "index": 1,
+      "source": "leaf:263-278",
+      "proof": "Awaited lifecycle checks: line-close HTTP400, lines OPEN, header CLOSED/MANUAL then OPEN/cleared mode; original source-bound assertions completed."
+    },
+    {
+      "index": 2,
+      "source": "leaf:280-296",
+      "proof": "Awaited line/header freeze and unfreeze assertions; returned frozenAuditStatus409 verifies execution blocked at original source guard."
+    },
+    {
+      "index": 3,
+      "source": "leaf:298-302",
+      "proof": "Original selectable-lines assertion requires exactly surviving line2 after line1freeze; completed function return is present."
+    },
+    {
+      "index": 4,
+      "source": "leaf:304-320",
+      "proof": "Original normal trusted UI password forms: returned wrongPasswordStatus401/bodyfinished; frozen successful path asserts VOID HTTP200/bodyfinished/response VOID and GET persisted VOID; VOID_200 submission lane observed."
+    },
+    {
+      "index": 5,
+      "source": "leaf:322-325",
+      "proof": "Real order-notice-out audit downstream factory awaited; returned blockedVoidStatus409 and completed negative original request."
+    },
+    {
+      "index": 6,
+      "source": "leaf:330-370",
+      "proof": "Original verifyUi returned with distinct owned audited/draft orders; enabled buttons and danger confirmation/password visibility/cancel assertions completed; one exact real masked PNG verified and viewed."
+    },
+    {
+      "index": 7,
+      "source": "leaf:374-399",
+      "proof": "Original batch audit request observer armed before confirmation, awaited actual POST; source requires message includes success1 and GET status AUDITED; returned batchAuditUi is present and includes predicate holds."
+    },
+    {
+      "index": 8,
+      "source": "leaf:verifyLifecycleCodeContracts",
+      "proof": "Original source contract deliveryNoticeListLifecycleStatus=true; its backend return fields assertions completed. This original check is source-level, not claimed as a separate runtime list case."
+    },
+    {
+      "index": 9,
+      "source": "leaf:verifyLifecycleCodeContracts",
+      "proof": "Original source-contract pushdownUsesRemainingQty=true and legacy pushdown availability checks completed; no extra runtime assertion invented."
+    },
+    {
+      "index": 10,
+      "source": "leaf:verifyLifecycleCodeContracts;314-325",
+      "proof": "Original backendVoidAllowedEnforced=true source check plus actual original wrong-password/downstream status checks; all original assertions retained."
+    },
+    {
+      "index": 11,
+      "source": "leaf:verifyLifecycleCodeContracts",
+      "proof": "Original reverseReturnsDraft=true source check completed; no separate reverse API execution is inferred."
+    },
+    {
+      "index": 12,
+      "source": "leaf:verifyLifecycleCodeContracts",
+      "proof": "Original salesOrderLineCloseHidden=true and legacySalesOrderPushdownUsesAvailableNoticeQty=true source assertions completed."
+    },
+    {
+      "index": 13,
+      "source": "leaf:403-435",
+      "proof": "Original irreversible/count1 confirmation assertions, observed DELETE, success message includes and following GET404 assertions completed; returned batchDeleteUi present."
+    }
+  ],
+  "verified": {
+    "specPlanApprovalFinalReadyModeRunBudgetAndAuthorizationExact": true,
+    "sourceAndHelperReviewAndShortPredecessorPinsExact": true,
+    "all1297FrozenPublicFilesIndependentlyRehashedCurrentExact": true,
+    "fullOriginal13FrozenFunctionOrderAndOriginalAssertionStringsRetained": true,
+    "notOnlyLabelCountAllOriginalReturnedChecksAndCoverageInternallyVerified": true,
+    "rawPublicLeafHashMatchedBeforeInternalFiniteInspection": true,
+    "all8CodeContractsTrue": true,
+    "originalBatchMessagesIncludesPredicatesHold": true,
+    "sensitiveNegativeRequests401409ExecutedAndBodyFinished": true,
+    "sameOriginalTrustedFormProviderPositiveVoid200AndPersistedVoidAssertionsCompleted": true,
+    "normalLoginAndLogout200BodySessionFalseAndBrowserCleanupProven": true,
+    "51RequestsCompleteConsumedQuietSealedAndNotUnknown": true,
+    "original105RawRowMetadataNumericTextStockNumberFkLockCasOnceCommitAndFullPostverifySourceBound": true,
+    "pgPositive1WrongPassword1Rejected": true,
+    "firstFailuresAndBodyRestorationCleanupErrorsEmpty": true,
+    "nativeAndFourPrivateCleanupComplete": true,
+    "inventoryExactlyBaselineAndAllPreexistingResourcesPreserved": true,
+    "original6343HeadStatusPreservedAndOriginalWrittenFalse": true,
+    "durablePrecloseAndBothPublicFilePinsMatch": true,
+    "pngSignatureAnd1366x768DimensionsExact": true,
+    "independentActualPixelsViewed": true,
+    "rootVisualAttestationSamePng": true,
+    "dangerConfirmationAndDraftVisibleAndPasswordMasked": true,
+    "noAcceptanceInferredFromPixelsAlone": true
+  },
+  "schemaInterpretation": {
+    "rawResultWholeOrdinalAccepted": false,
+    "outerWholeOrdinalAccepted": true,
+    "rawOriginal13Accepted": true,
+    "rawDriverUsable": false,
+    "legacyCoverageOriginalScriptPass": false,
+    "legacyCoverageFullPass": false,
+    "meaning": "Raw root-reserved whole flag and conservative manual-coverage placeholders remain unchanged. Native full original13 success plus exact returned checks, operator and restoration/cleanup evidence support this independent scoped whole acceptance; outer acceptance is now independently corroborated."
+  },
+  "acceptanceLimits": [
+    "Accepts this exact ordinal93 original13 scope, following the independently accepted short; no additional business execution budget remains in this package.",
+    "Historical failed/UNKNOWN owners, P3 known retained allocation, before-images, private evidence and consumed claims remain preserved and uncleared; no adoption/resume/reset or cleanup of old scenes is approved.",
+    "resourceCleanupAccepted is exact newly owned native resources plus4 credential/configuration inputs as required; original private audit snapshots/journals/claim remain retained.",
+    "body.cleanup.pendingRequests remains null. Actual request ledger supplies active/queued/completing/unresolved0 and51completed=consumed; null is not silently treated as0.",
+    "Positive VOID200/persisted VOID and intermediate close/freeze/select/delete/audit details are supported by completed immutable original source assertions and returned business/coverage evidence; private request journals or raw DB rows were not read.",
+    "Preclose producer pin supplies path/realpath/hash without bytes; supplied fields were checked exactly and review records a separate derived three-key file pin.",
+    "No product source/build, owner1MiB/SQL8MiB/10s/45s limit, original105 restore/CAS, permission or password standard was relaxed."
+  ],
+  "reviewerOperations": {
+    "publicScopesSourcesReviewsResultsAndOnePublicPngOnly": true,
+    "candidateImportsOrExecution": 0,
+    "testsOrSyntaxOrReaderReruns": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentReadOrStat": 0,
+    "rawLeafTextRowsIdsMessagesOrSecretsExported": false,
+    "sourceDocsLedgerOldArtifactsChanged": false,
+    "onlyNewActualReviewWritten": true
+  },
+  "stopWriting": true
+}

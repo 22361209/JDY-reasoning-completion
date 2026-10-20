@@ -1,0 +1,139 @@
+{
+  "task": "A105_NUMBERING_PREFIX_CONTRACT",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "status": "SINGLE_FROZEN_SNAPSHOT_NUMBERING_MATRIX_APPROVED",
+  "reviewedAt": "2026-10-20T05:20:47.677891+00:00",
+  "independentReview": true,
+  "accepted": true,
+  "sourceAccepted": true,
+  "actualDiagnosticApproved": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-numbering-prefix-reader.py",
+    "sha256": "062fa9757db1c2b62d06ee2a5a8cde6622b2d02da336323d94fd3ce713102477",
+    "bytes": 21549
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/NUMBERING-PREFIX-SCOPE.json",
+    "sha256": "d7e1e698bef45df3f8cb883b16c4b57679738dec0f988dd043bac0fe5557fd20",
+    "bytes": 6710
+  },
+  "deliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/READER-DELIVERY.json",
+    "sha256": "d21da56b9522e8c9ea88e7eb84f3e5ee75870170cb43f9cb2ef7e9712b76ab3f",
+    "bytes": 12832
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-numbering-prefix.json",
+    "sha256": "77072e43e9ac5767792bb0908c1523b0458f5d4cf07d3fdaa7c857ebd2c30c15",
+    "bytes": 2156
+  },
+  "contractSourceProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/evidence/CONTRACT-SOURCE-PROOF.json",
+    "sha256": "4da66d41b9179a0d294cd58c7a6b772a86c5344dfe12fe3c5d649b90cb1ebd55",
+    "bytes": 2604
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json",
+    "sha256": "c0403b7a5e2b7c8107f33c22fca3b287aff45b557d59dbf3347cfd3c96cd05c6",
+    "bytes": 586805
+  },
+  "publicPreservationMapPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/CONTRACT-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "05b025fba469b7a2fce30f976592cbea482e3a2c4cfc2a4afec89f083899bd18",
+    "bytes": 2052
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/TASK.json",
+    "sha256": "40bd98d649e4d8ab9e81f8275175d08e7515f2e2c257553bde03f275cee3a07d",
+    "bytes": 3701
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "3322ad4f405baa6ba4b7a98273b95aa63e959148e8b55cad3c70dbe431f7e9d0",
+    "bytes": 551
+  },
+  "verified": {
+    "sevenFixedPublicEvidenceAndSixSourcePinsActualExact": true,
+    "currentClosedFullFailedActualAndPsqlGuardClassificationBound": true,
+    "frozenFilesVerified": 1303,
+    "preservedMutablePublicFilesExact": 3,
+    "allOtherCurrentFilesExact": 1300,
+    "preservationMappingRestrictedToOriginalThreeFixedPaths": true,
+    "actualAcceptedJarAndSingleClassSizeShaExact": true,
+    "pinnedNumberingServiceSourceDefaultsMatchPublicProof": true,
+    "productSourceAndExistingPublicBytecodeProofBound": true,
+    "productCodeExecutedByReviewer": false,
+    "sqlNullableInequalityAndOrPreserveUnknown": true,
+    "sqlJsonbStableFieldComparisonUsesSemanticNumericEquality": true,
+    "inactiveDocumentKindsFollowOriginalConditionalSkip": true,
+    "sqlLpadTruncationPaddingAndNullPropagationModeled": true,
+    "bigintOverflowUnsupportedTypesOrDuplicateSequenceRowsRefused": true,
+    "onlyPrefixConclusionRequiresAllNonPrefixPredicatesKnownAndNonfailing": true,
+    "originalRegistryOrderAllocationReceiptsChecked": true,
+    "completedReceiptRunMethodBodyDataHeaderAndLoginContextBound": true,
+    "oneFixedPrivateFileAfterReviewAndOnceAttemptOnly": true,
+    "runRootAndPrivateDirectoryFdAnchors": true,
+    "canonicalNoFollowUidModeNlinkBeforeAfterCasAndClosedWindowRequired": true,
+    "readExactlyDeclaredBytesWithoutBufferedReadaheadOrEofOverread": true,
+    "allFileAndDirectoryDescriptorsIndividuallyClosedBeforeOutput": true,
+    "outputFixedKindEnumsBooleansNullsAndCountsOnly": true
+  },
+  "approvedReadScope": {
+    "exactPrivateFiles": 1,
+    "exactPrivateBytes": 69297061,
+    "hardPrivateBytes": 134217728,
+    "scopeIsNewExplicitOfflineSingleFileBudget": true,
+    "originalNativeSql8MiBLimitUnchanged": true,
+    "originalNativeOwner1MiBDualLimitUnchanged": true,
+    "directoryRosterNamesOnly": true,
+    "otherFileBodiesNotRead": true,
+    "initialHashAndCredentialBodyNeverOpened": true,
+    "noPrivateHashesRowsIdentifiersNumbersStringsSqlOrMessagesExported": true,
+    "onceOnlyAttemptAndProjectionOExcl": true,
+    "automaticRetry": false,
+    "fixedRootOnlyInvocation": [
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "-S",
+      "/private/tmp/a224-a105-numbering-prefix-reader.py"
+    ],
+    "subprocesses": 0,
+    "SQL": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "restorationOrCleanup": 0
+  },
+  "interpretationLimits": {
+    "snapshotIsFrozenExpectedNotCurrentDatabase": true,
+    "actualMatrixStillUnobserved": true,
+    "onlyNumberingGuardFailureIsNewSalesOutPrefixNotAssumedBeforeActual": true,
+    "other36RestoreGuardsVerified": false,
+    "historicalFullResultChanged": false,
+    "commitOutcome": "UNKNOWN",
+    "rollbackOutcome": "UNKNOWN",
+    "currentDatabasePostimageProven": false,
+    "restoreApproved": false,
+    "reuseApproved": false,
+    "wholeOrdinalAccepted": false,
+    "sourceGuardEditApproved": false,
+    "businessRetryOrNewEnvironmentApproved": false,
+    "refusalMustNotBeDescribedAsNoPrivateReadWithoutEvidence": true
+  },
+  "reviewerOperations": {
+    "onlyPublicSourceScopeProofPinsAndJarClassReads": true,
+    "privateDirectoryOrFileStat": 0,
+    "privateContentReads": 0,
+    "candidateImportOrExecution": 0,
+    "tests": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "oldArtifactsOrSourcesChanged": false,
+    "newReviewFileOnly": true
+  }
+}
