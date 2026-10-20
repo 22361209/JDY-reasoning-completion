@@ -1,0 +1,33 @@
+{
+  "task": "A119_READONLY_CURRENT_BROWSER_DEBUG_CAPABILITY",
+  "at": "2026-10-20T16:09:37.604754+00:00",
+  "steps": {
+    "lldb": {
+      "binaryAvailable": true,
+      "code": 0
+    },
+    "symbols": {
+      "code": 0,
+      "stdoutBytes": 117030,
+      "stderrBytes": 0,
+      "valid": true,
+      "requiredRelevantNamedSymbols": [],
+      "matches": 0
+    },
+    "signature": {
+      "code": 0,
+      "entitlementsParsed": false,
+      "getTaskAllow": null
+    }
+  },
+  "errors": [],
+  "nativeTestRuns": 0,
+  "debuggerAttached": false,
+  "processMemoryRead": false,
+  "signatureOrSecuritySettingsChanged": false,
+  "binaryChanged": false,
+  "scope": "Staticbrowserpackageinspection only;notOSattachauthorizationproof",
+  "debugSymbolBundlesFoundInBrowserPackage": 0,
+  "namedSourceBreakpointReady": false,
+  "noAttachAuthorizationInferred": true
+}

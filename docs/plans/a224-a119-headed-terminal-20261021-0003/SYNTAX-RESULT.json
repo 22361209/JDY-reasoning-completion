@@ -1,0 +1,11 @@
+{
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-headed-trace-r9/terminal-wire-trace.mjs",
+    "sha256": "2cfc3608e44151d01147b95af5f7b23751c87dceeb4dd5ca532e417efb19a996",
+    "bytes": 28475
+  },
+  "syntaxPassed": true,
+  "stdoutBytes": 0,
+  "stderrBytes": 0,
+  "nativeRuns": 0
+}

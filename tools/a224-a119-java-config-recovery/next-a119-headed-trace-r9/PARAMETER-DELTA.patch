@@ -1,0 +1,11 @@
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/terminal-wire-trace.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-headed-trace-r9/terminal-wire-trace.mjs
+@@ -135,7 +135,7 @@
+   }catch(e){unknown('SERVER_REQUEST',kind(e));res.destroy();}});
+   server.on('connection',socket=>{socketAccepted++;if(socketAccepted>32){unknown('SERVER_CONNECTION','SCOPE');socket.destroy();return;}sockets.add(socket);const done=deferred();socketClosures.push(done.promise);socket.once('close',()=>{sockets.delete(socket);socketClosed++;done.resolve();});socket.on('error',()=>{});});server.on('error',()=>{if(observerFrozen)cleanupErrors.push({stage:'SERVER_CLOSE',type:'IO'});else unknown('SERVER_START','IO');});
+   await bounded(new Promise((resolve,reject)=>{server.once('error',reject);server.listen({host:'127.0.0.1',port:19440,exclusive:true},resolve);}),'SERVER_START');
+-  browserLaunch=chromium.launch({executablePath:dependencies[4].path,headless:true,timeout:Math.max(1,deadline-Date.now()),args:['--disable-background-networking','--disable-component-update','--no-proxy-server']}).then(value=>{browser=value;browser.once('disconnected',()=>{browserDisconnected=true;if(!observerFrozen)unknown('BROWSER','DETACHED');});return value;});await bounded(browserLaunch,'BROWSER_LAUNCH');
++  browserLaunch=chromium.launch({executablePath:dependencies[4].path,headless:false,timeout:Math.max(1,deadline-Date.now()),args:['--disable-background-networking','--disable-component-update','--no-proxy-server']}).then(value=>{browser=value;browser.once('disconnected',()=>{browserDisconnected=true;if(!observerFrozen)unknown('BROWSER','DETACHED');});return value;});await bounded(browserLaunch,'BROWSER_LAUNCH');
+   traceSession=await bounded(browser.newBrowserCDPSession(),'TRACE_SESSION');traceDone=deferred();
+   traceSession.on('Tracing.tracingComplete',e=>{traceStream=e.stream;traceLoss=e.dataLossOccurred;traceDone.resolve();});
+   traceSession.on('Tracing.bufferUsage',e=>{if(typeof e.percentFull==='number'&&e.percentFull>=0.99){traceBufferExceeded=true;unknown('TRACE_BUFFER','BYTE_CAP');}});

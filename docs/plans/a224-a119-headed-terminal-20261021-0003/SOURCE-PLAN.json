@@ -1,0 +1,27 @@
+{
+  "oldPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/terminal-wire-trace.mjs",
+    "sha256": "0a483c6b3c2b11acfafe83333e857287bc588630885d199d90e65115b0f29d2a",
+    "bytes": 28474
+  },
+  "candidatePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-headed-trace-r9/terminal-wire-trace.mjs",
+    "sha256": "2cfc3608e44151d01147b95af5f7b23751c87dceeb4dd5ca532e417efb19a996",
+    "bytes": 28475
+  },
+  "deltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-headed-trace-r9/PARAMETER-DELTA.patch",
+    "sha256": "e0d1b46787aeeed23f03ff58723291bcde9d800780b3a3f943e70a961cee683a",
+    "bytes": 2229
+  },
+  "realDriverPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/manual-browser-runtime.mjs",
+    "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+    "bytes": 18779
+  },
+  "realDriverHeadedLaunchLine": 94,
+  "onlyOneLiteralChanged": true,
+  "sameNativePWBrowserPins": true,
+  "sameObservationsAndBounds": true,
+  "nativeRuns": 0
+}

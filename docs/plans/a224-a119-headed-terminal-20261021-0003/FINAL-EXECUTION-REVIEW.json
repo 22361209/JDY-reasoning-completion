@@ -1,0 +1,27 @@
+{
+  "reviewer": "/root/a136_a142_readiness",
+  "at": "2026-10-20T16:05:30.929427+00:00",
+  "sourceAccepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/EXECUTION-AUTHORIZATION.json",
+    "sha256": "77a89da448e20841754ec5c57b9d9387b587b6a9450c1bfa8433c40f26b36738",
+    "bytes": 1896
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/SOURCE-FREEZE.json",
+    "sha256": "bfd5f17a8cdb38e6d8f5e80c4fbd18aae09fcf8118cb8ce577e75d98409018b6",
+    "bytes": 173388
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/BASELINE.json",
+    "sha256": "1e4a1d2ed2a318862183183f0ec8fe268c8be32139022871a539498da6e0bbcd",
+    "bytes": 16161
+  },
+  "onlyOneLiteralParameterChange": true,
+  "maximumAttempts": 1,
+  "ERPBusinessRuns": 0,
+  "wholeOrdinalAccepted": false
+}

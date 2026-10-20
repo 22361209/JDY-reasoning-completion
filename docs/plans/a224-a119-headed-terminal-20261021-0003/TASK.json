@@ -1,0 +1,51 @@
+{
+  "task": "A119_HEADED_PARAMETER_ALIGNMENT_MINIMUM_DIAGNOSIS",
+  "startedAt": "2026-10-20T16:02:47.515094+00:00",
+  "baseCommit": "97722fe3b07997be5349d5ac0bf7c259e19a80c6",
+  "timeStrategy": "about15minutes readiness;one15second terminalwindow,25seconddiag+5close/40outer;no repeat if sameoutcome/no newcode",
+  "goalTokenBudget": "unbounded",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "maximumSyntheticRuns": 1,
+  "maximumERPBusinessRuns": 0,
+  "activeAfterPriorCheckpointSaved": true,
+  "actualDriverRequestedHeadless": false,
+  "previousFixtureHeadless": true,
+  "semanticChange": "one literal headless:true\u2192false only; no new wrapper, observer, timeout, lifecycle action or assertion change",
+  "question": "Is headless mode necessary for the same strictly bound original request to show missingraw/PW terminal while internalfailureoccurs?",
+  "decisiveResults": {
+    "rawExplicitTerminalSeen": "The missing-terminal phenotype does not reproduce under alignedheadedfixture in this one window; inspect passive trace integration before anyERPproposal",
+    "rawNoneInternalFailure": "Headless mode is not necessary for missing protocolterminal;do not repeatERP or thisprobe",
+    "bindingLossOrObserverError": "UNKNOWN;do not countterminal orwholepass"
+  },
+  "oldTenantLeakBusinessChecksStillRequired": true,
+  "resources": {
+    "browser": 1,
+    "context": 1,
+    "page": 1,
+    "cdpBrowserSession": 1,
+    "loopbackServerPort": 19440,
+    "credentials": 0,
+    "DB": 0,
+    "DockerChanges": 0
+  },
+  "requires": "source review,fresh CFT0/inventory/19440free,original6343/sourcefreeze/exactadmission",
+  "notDoing": [
+    "ERP rerun",
+    "newframework",
+    "productchange",
+    "forcedabort",
+    "authchange",
+    "standardchange",
+    "unknowncleanup",
+    "A153formal",
+    "A225",
+    "A226",
+    "projectfull",
+    "push",
+    "merge",
+    "deploy"
+  ]
+}

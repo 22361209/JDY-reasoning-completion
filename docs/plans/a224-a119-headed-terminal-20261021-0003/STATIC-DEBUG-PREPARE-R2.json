@@ -1,0 +1,9 @@
+{
+  "status": "PREPARATION_FAILED_BEFORE_SIGNATURE_INSPECTION",
+  "topLevelRendererCandidates": 0,
+  "nestedCanonicalRendererCandidates": 1,
+  "priorSymbolCommandResultNotQualified": true,
+  "firstFailure": "Framework-layoutlookupassumedhelpersattopLevel",
+  "newNativeTestRuns": 0,
+  "resolution": "Use observed canonicalnestedrendererpath; retain each staticstepresult before latersteps"
+}

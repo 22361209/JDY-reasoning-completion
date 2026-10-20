@@ -1,0 +1,49 @@
+{
+  "task": "A119_HEADED_PARAMETER_ALIGNMENT_MINIMUM_DIAGNOSIS",
+  "at": "2026-10-20T16:03:37.816780+00:00",
+  "source": "DIRECT_USER_MINIMUM_DIAGNOSIS_CONTINUATION",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/TASK.json",
+    "sha256": "0f333d4d27efb9ee32d5ea29f5470d0572ab81e1f19419c49144d1dc5bcd0ae6",
+    "bytes": 1947
+  },
+  "sourcePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/SOURCE-PLAN.json",
+    "sha256": "abca0b61a3137ce2b4099d3f8075c4c34f9a5ffac93c428fa31d4dc479a7483d",
+    "bytes": 1328
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/SOURCE-FREEZE.json",
+    "sha256": "bfd5f17a8cdb38e6d8f5e80c4fbd18aae09fcf8118cb8ce577e75d98409018b6",
+    "bytes": 173388
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/BASELINE.json",
+    "sha256": "1e4a1d2ed2a318862183183f0ec8fe268c8be32139022871a539498da6e0bbcd",
+    "bytes": 16161
+  },
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-headed-trace-r9/terminal-wire-trace.mjs"
+  ],
+  "maximumAttempts": 1,
+  "diagnosticSeconds": 25,
+  "terminalWindowSeconds": 15,
+  "cleanupSeconds": 5,
+  "outerSeconds": 40,
+  "protocolAndTraceByteCapEach": 2097152,
+  "headless": false,
+  "browserStarts": 1,
+  "contexts": 1,
+  "pages": 1,
+  "browserCdpSessions": 1,
+  "serverPort": 19440,
+  "ERPBusinessRuns": 0,
+  "DB": 0,
+  "credentials": 0,
+  "nativeDockerMutations": 0,
+  "automaticRetries": 0,
+  "wholeOrdinalAccepted": false,
+  "rawTraceExport": false,
+  "equivalentObserveBoundsAndOriginalAssertionsUnchanged": true
+}

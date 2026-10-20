@@ -1,0 +1,56 @@
+{
+  "task": "A119_HEADED_PARAMETER_ALIGNMENT_MINIMUM_DIAGNOSIS",
+  "completedAt": "2026-10-20T16:11:14.713437+00:00",
+  "baseCommit": "97722fe3b07997be5349d5ac0bf7c259e19a80c6",
+  "accepted": 12,
+  "pending": [
+    105,
+    136
+  ],
+  "newWholeAcceptances": 0,
+  "ERPBusinessRuns": 0,
+  "syntheticRuns": 1,
+  "elapsedSeconds": 17.849586,
+  "sourceChange": "exactly one headless:true\u2192false literal in isolated fixture;all oldobservations/assertions/bounds/cleanup preserved",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/RESULT.json",
+    "sha256": "af05b8f30cfcaa985bf6ebd37b07822d3be56b52bc145f20d5ff505442771a83",
+    "bytes": 3332
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/ACTUAL-REVIEW.json",
+    "sha256": "0c6f57a67c070c17a995097a2b1483167f21b3864de00723dcca9e535d5b65e3",
+    "bytes": 1577
+  },
+  "currentLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/CURRENT-14-STATUS.json",
+    "sha256": "694137002759c3f64ffab8096cc7307e14b3a9c58362055c45a9642038e3bd1f",
+    "bytes": 177633
+  },
+  "newEvidence": "Headedfixture still internalDidFailtrue/rawPageContextNONE. Headlessmode notnecessary forphenotype. No proof of-3 or actualERP rootcause.",
+  "staticDebugCapabilityPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/STATIC-DEBUG-CAPABILITY.json",
+    "sha256": "07b743ee4ebbd3fff9b4a9334a3114ba74eb7aeaa88638897310a214c9954633",
+    "bytes": 852
+  },
+  "staticInspectionLimit": "lldb exists; currentbrowserpackage contains0dSYM and0relevantnm method symbols. Signatureentitlementsnotparsed;actualattachauthorizationunknown. Noattach/injection/resign/securitychanges. Two preparatorypathassertions preserved;not native/businessfails.",
+  "A220AcceptanceUnchanged": true,
+  "A153QualifiedReceipts": 12,
+  "A153FormalStarted": false,
+  "oldUnknownsPreserved": true,
+  "resourceClosureAccepted": true,
+  "originalFilesUnchanged": 6343,
+  "inventoryCounts": {
+    "containers": 65,
+    "volumes": 59,
+    "networks": 30
+  },
+  "maxCommits": 10,
+  "commitsBeforeSave": 0,
+  "goalTokenBudget": "unbounded",
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "projectFullRuns": 0,
+  "phaseArchive": "Lightweightlocalcommit only;reuse priorF7 archivecheckpoint. No repeatbundle/baretree orbusinessrestoredrill for oneparametercheck.",
+  "next": "Broaderbrowserinternaldiagnosismethod/scope decision required;do not improvise acceptance or replay unchanged failed paths."
+}

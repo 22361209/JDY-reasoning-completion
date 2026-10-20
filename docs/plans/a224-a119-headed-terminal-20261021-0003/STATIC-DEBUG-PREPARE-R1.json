@@ -1,0 +1,8 @@
+{
+  "phase": "STATIC_FRAMEWORK_PATH_CANONICALIZATION",
+  "status": "PREPARATION_ASSERTION_BEFORE_SYMBOL_OR_SIGNATURE_COMMAND",
+  "observedAliases": 2,
+  "uniqueCanonicalBinary": 1,
+  "newBrowserOrDebuggerStarts": 0,
+  "resolution": "Deduplicate canonicalframeworkpath;do not changebinary"
+}

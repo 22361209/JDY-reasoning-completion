@@ -1,0 +1,39 @@
+{
+  "reviewer": "/root/a136_a142_readiness",
+  "at": "2026-10-20T16:11:14.707779+00:00",
+  "recordAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/RESULT.json",
+    "sha256": "af05b8f30cfcaa985bf6ebd37b07822d3be56b52bc145f20d5ff505442771a83",
+    "bytes": 3332
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/OUTER-RESULT.json",
+    "sha256": "e2f30ba225795ddf92ed56e24db37fb3d9bb2a4bc6ed3c30bcd394724af6c02b",
+    "bytes": 1070
+  },
+  "processClosurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/PROCESS-CLOSURE.json",
+    "sha256": "bb48e73feed840378d8f3f04f3c5e6031a85ab94aa9152b71360570096f9b8d3",
+    "bytes": 282
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/POSTFLIGHT.json",
+    "sha256": "20eb551090e85efa4540f97496947aceb1abd0099326e0a8c723689c3fc54913",
+    "bytes": 15713
+  },
+  "elapsedSeconds": 17.849586,
+  "strictSameRequestBindingAccepted": true,
+  "rawAndPageAndContextTerminal": "NONE",
+  "browserInternalDidFail": true,
+  "headlessModeNecessaryForSyntheticPhenotype": false,
+  "actualERPRootCauseProven": false,
+  "actualERPHeadlessOverrideProven": false,
+  "explicitErrAbortedProven": false,
+  "wholeOrdinalAccepted": false,
+  "additionalNativeApproved": false,
+  "ERPBusinessRuns": 0,
+  "closureAccepted": true
+}
