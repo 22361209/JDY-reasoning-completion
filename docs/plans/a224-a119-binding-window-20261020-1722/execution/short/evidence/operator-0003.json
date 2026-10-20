@@ -1,0 +1,18 @@
+{
+  "kind": "A119_LOGIN_DOM",
+  "runId": "cd643e2c94f64464a9e85f3bfcf931f7",
+  "caseLabel": "normal",
+  "phase": "BEFORE_PASSWORD_FILL",
+  "status": "ready",
+  "code": null,
+  "diagnostic": {
+    "reason": "READY",
+    "detail": "none",
+    "unique": true,
+    "oneForm": true,
+    "ownedVisibleEnabled": true,
+    "types": true,
+    "exactOption": true,
+    "bound": true
+  }
+}

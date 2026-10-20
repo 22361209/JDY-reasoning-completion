@@ -1,0 +1,29 @@
+{
+  "task": "A119_BINDING_WINDOW_TARGETED_PURE",
+  "startedAt": "2026-10-20T09:37:23.785350+00:00",
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-SOURCE-REVIEW.json",
+    "sha256": "6b0d32c061870fd720c5ce8132e5550aad02eb281a08c0f1b170f8b898b00fa5",
+    "bytes": 6035
+  },
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/binding-window-targeted.mjs",
+    "sha256": "2a77ec03f2963922a70e38e7b0dcc6526d96cda0bc8f8d858d8835f9f0e5f58c",
+    "bytes": 13856
+  },
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--experimental-vm-modules",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/binding-window-targeted.mjs"
+  ],
+  "attempts": 1,
+  "maximumSeconds": 30,
+  "automaticRetry": false,
+  "nativeOperations": 0,
+  "privateReads": 0
+}

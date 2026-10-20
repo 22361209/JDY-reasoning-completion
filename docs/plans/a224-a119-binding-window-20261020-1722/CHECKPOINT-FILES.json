@@ -1,0 +1,839 @@
+{
+  "task": "A119_UI",
+  "status": "FAILED_SHORT_AND_BOUNDED_PROTOCOL_PUBLIC_ARCHIVE_FOR_REVIEW",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "e60ed6d3290933cc3ba9b7f7f82dd93508a13206956dbba4c48dd44470c4e9ae",
+      "bytes": 167029,
+      "relative": "docs/09-交接清单.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "7f26211d40bd823e7d1ca4abdb77cd5b7a7b537b0e9352fd127e85d551420c00",
+      "bytes": 39262,
+      "relative": "docs/12-当前批次验收清单.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "0d1f090de75d1b13314b8cb80c61ee93c024e71c5f1189f059310f5ec4583de1",
+      "bytes": 600,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/CURRENT-14-STATUS.json",
+      "sha256": "baefb76cc1b5a846ed83e2fab7b4fa864803c28280706d77034301c2edbaddcb",
+      "bytes": 136103,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/CURRENT-14-STATUS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/NATIVE-SHORT-AUTHORIZATION.json",
+      "sha256": "0a376a9b24f2311eaa381da592cb6ac51faac97524f107ecba23995b2317defe",
+      "bytes": 3318,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/NATIVE-SHORT-AUTHORIZATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/RESULT.md",
+      "sha256": "c6d0a8ea72a7d3b5d7711f1e266c5022ad4e94c3ff1e7eb2c5889564cff08031",
+      "bytes": 2957,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/RESULT.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/ROOT-FAILURE.json",
+      "sha256": "c8ce35194847588d0d37c26feadf8e6d1ae64c105f10e17998f85d88257149b1",
+      "bytes": 6330,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/ROOT-FAILURE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/TASK.json",
+      "sha256": "560a023ee2958936ed7c50f612af2f162ade523b77adf394a69a977b8e648cb0",
+      "bytes": 8280,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/TASK.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/TERMINAL-PROTOCOL-DIAGNOSTIC-ADDENDUM.json",
+      "sha256": "08f69c4df6fa2318159da850154f7b0e13745b41f2138bc6b1a8c07c69f39ba6",
+      "bytes": 3825,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/TERMINAL-PROTOCOL-DIAGNOSTIC-ADDENDUM.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/evidence/OWNED-DIRECTORY-MODE-CORRECTION.json",
+      "sha256": "4cf45c3fa58045d302c50b880293d7f3266b831d0a7937925cb5d638c48da09e",
+      "bytes": 1847,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/evidence/OWNED-DIRECTORY-MODE-CORRECTION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/evidence/ROOT-CONTROLLER-ADAPTATION.json",
+      "sha256": "87b663c7230601fb0261f7deb8d46d997cc26eced7e7614192f1885b5b948eb3",
+      "bytes": 1560,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/evidence/ROOT-CONTROLLER-ADAPTATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/evidence/ROOT-CONTROLLER-REVIEW.json",
+      "sha256": "f636529642886fce003e2c02c55777fac2ebba79d22423277d584363462e933a",
+      "bytes": 4325,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/evidence/ROOT-CONTROLLER-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/CURRENT-DOCUMENTS-PRESERVATION.json",
+      "sha256": "c19fb76d6c8a7153cce927e72f62e9be8cbcbc1b8aefab190dce287bf189e3ee",
+      "bytes": 965,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/CURRENT-DOCUMENTS-PRESERVATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/09-交接清单.md.txt",
+      "sha256": "d7099936b73454b77217a9b9ebd2f310a57a3455eaa4b93f9c09f28546145f68",
+      "bytes": 166655,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/09-交接清单.md.txt"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/12-当前批次验收清单.md.txt",
+      "sha256": "e90d1fa83e6f53ec5247316097677cd99c62e25648f6d1a676ddc7bea7211d4f",
+      "bytes": 38888,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/12-当前批次验收清单.md.txt"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PREPARATION-BASELINE.json",
+      "sha256": "ebcdf94b8a7bc815f60da4783ebb19d6fc00a54a7fc0179f5014190e6513a3e7",
+      "bytes": 15270,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-GATE-ATTEMPT.json",
+      "sha256": "fc042ca509d80dd88cd427cddc626db19a5d22fbfe50544e89d0df94535bc8ac",
+      "bytes": 1221,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-GATE-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-GATE-RESULT.json",
+      "sha256": "fe869228c84a5b5308b5c5ed62654b1cf54da137b821c10e35bbb36c485887f8",
+      "bytes": 2443,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-GATE-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-GATE-REVIEW.json",
+      "sha256": "55e2374e99ed1339dc943b506cd13770c4b797df99539aaea4f666d849abc512",
+      "bytes": 3311,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-GATE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-SOURCE-REVIEW.json",
+      "sha256": "6b0d32c061870fd720c5ce8132e5550aad02eb281a08c0f1b170f8b898b00fa5",
+      "bytes": 6035,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-SOURCE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/RUNTIME-SOURCE-REVIEW.json",
+      "sha256": "2e677ae1ded1612cf9570ebffc90ece1c134281963cbd9c20cb95b282f360188",
+      "bytes": 4980,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/evidence/RUNTIME-SOURCE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/EXECUTION-SPEC.json",
+      "sha256": "30e0768f7a7bccf2ebacb0717646728a33b72c686042c5518e8c4e741d12d2ff",
+      "bytes": 1696,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/EXECUTION-SPEC.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/SOURCE-FREEZE.json",
+      "sha256": "203e6207a1a6f248db8ee1d691c16885cea82804626cfe17521597e89cb63474",
+      "bytes": 574183,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/SOURCE-FREEZE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/ACTUAL-REVIEW.json",
+      "sha256": "4d2dbda23d5c9b294f1b44fb8ca8883a061dfb897ad496b2aefb8818a32269a7",
+      "bytes": 5152,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/ACTUAL-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/APPROVAL.json",
+      "sha256": "a23b64c641c40e4eb1cbe49cc693dd98c8dfe07646ee940da4f68466ea7d2d9c",
+      "bytes": 2468,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/APPROVAL.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "f60abef4e7ae118f50c653f81409b973ecde00b79937b1a7ec1efe97f649e02d",
+      "bytes": 4608,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/NATIVE-BASELINE.json",
+      "sha256": "7a4dddd8bc0f52230abf3e6ec2cddf53c0233be36ff8c068c1bb0b572e5f85ff",
+      "bytes": 14732,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/NATIVE-BASELINE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/OUTER-ATTEMPT.json",
+      "sha256": "2c07a125c66dd140fb344222a92ecb3cbf36d27da7ccbd96ec69fce80dd7b3ef",
+      "bytes": 438,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/OUTER-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/OUTER-RESULT.json",
+      "sha256": "2375cc69b9eba7cf46cdb30ea8adc89055fe41b1835234fbce9791b85ffadd00",
+      "bytes": 1776,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/OUTER-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/OWNER-PAYLOAD-FORECAST.json",
+      "sha256": "092d1799b0f03c85b30e0210e09bc03b80ac8781420f5c32c0e0b6f7b71c1d7c",
+      "bytes": 1234,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/OWNER-PAYLOAD-FORECAST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/POSTFLIGHT.json",
+      "sha256": "1c7395016b65f52b4884bfee2612a8257ba4031cdc01ed48cc145b1d26cc31bb",
+      "bytes": 16759,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/POSTFLIGHT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/PROCESS-CLOSURE.json",
+      "sha256": "3040854019a444d39279d5a30460c472769a106e9b20ffadfabed9f2e0c47fad",
+      "bytes": 447,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/PROCESS-CLOSURE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/PROPOSAL.json",
+      "sha256": "4e9c2b099e6709612ab278b4adec8aa20f3f7a9937b4a145ec82f14e03502cd7",
+      "bytes": 2474,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/PROPOSAL.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/READY.json",
+      "sha256": "00ecd55919cf7a14ad5aad06fef565be67cc3f40e4d1fad353dd9a4606f334b3",
+      "bytes": 344,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/admission/READY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/business-result.json",
+      "sha256": "24593e2f5f6c7f35a0f7d58a98cdd081f752849754157f87d70e2e1eecb1e86b",
+      "bytes": 2266,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/business-result.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/closeout.json",
+      "sha256": "59b7f631baf4ac7a6990c9e819247efb9d0956aa9f6a058fcae7478a86ccd0b4",
+      "bytes": 490,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/closeout.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/first-failure.json",
+      "sha256": "ea8678851aa9e32793f9511a5cedfed1b003c77c97d3d689dff945262d33f212",
+      "bytes": 66,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/first-failure.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/machine-preflight.json",
+      "sha256": "347d826ac978e790ff1749f05eca93a43939a30d75c5c0aded55e85656f713c4",
+      "bytes": 423,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/machine-preflight.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0001.json",
+      "sha256": "95bfdd3416ec70c7906e7da686b7bc736d646e6908f9a2cb84da63f6bc336dd3",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0001.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0002.json",
+      "sha256": "d05e96238f65f83e4768f2d78ee0cf39c09290f399806fcb01933d6cd2e75bfa",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0002.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0003.json",
+      "sha256": "eee14d99ac6590ef145c7ec698f27fdf80b88ed35d91d70328d0229b1bfe3d1a",
+      "bytes": 379,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0003.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0004.json",
+      "sha256": "8b79eaf5719da532757541950f82aa240ca60cf19ddc73d5213e0a9401ba845b",
+      "bytes": 378,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0004.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0005.json",
+      "sha256": "b2c0533496eaca725a7973597798234067654b627aa4e5ad1029362fc228db82",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0005.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0006.json",
+      "sha256": "617e5c0032608c2fa6be9460dbe0fd2b00f87e2aa2525d08c686d06ec50c2a21",
+      "bytes": 540,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0006.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0007.json",
+      "sha256": "b51887d331c27365cd3ca4044458ab82516dec851bfb219f6435d14bd5e5fba9",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0007.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0008.json",
+      "sha256": "8eddafb9e0608291cb708a73db75795f4d2b4adbc2a0d60e270180ce65658a60",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0008.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0009.json",
+      "sha256": "f49f7047574205e85841fd76af153d87a53c16c955e4f383b45f005b3a14ad08",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0009.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0010.json",
+      "sha256": "18d9f86f825b28a07967ef1b42fb2faa8b62c15881e8d7b0a8113970b05727e8",
+      "bytes": 198,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0010.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0011.json",
+      "sha256": "ab95b390e2b8dbd49162f16781fbe7990c6de24739d9ad07ce303784fa66c85a",
+      "bytes": 198,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0011.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0012.json",
+      "sha256": "2cdba4d4c541adc71c33bc35ace9f98b057107f5f27d7fdd51129d09c89f99e8",
+      "bytes": 197,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0012.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0013.json",
+      "sha256": "b0fa4e258bbdc522d80f044a962a96d5e64db6dafc67677b9bbfe6df234ea715",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0013.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0014.json",
+      "sha256": "3f882da217a3a44aa232cecf758da80ee3f1bdc55f4cc1148d03af69973b1950",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0014.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0015.json",
+      "sha256": "4fe8e5617d11f47285214705f274764d63d85adb196ff0d73794228a5b8b575c",
+      "bytes": 544,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0015.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0016.json",
+      "sha256": "b099afff1faafeb38a31ff4c112a03dd59f09e418ddc68a4f9d39c1a37a35eb9",
+      "bytes": 550,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0016.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0017.json",
+      "sha256": "af98fb12f735ed10c4d548479d4355ebad6fe4330a0910777dbdbfe03d432704",
+      "bytes": 548,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0017.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0018.json",
+      "sha256": "ddbc4f71970c7fc50b3e29961058e6617807606b61dcec614e0e0258da83d86e",
+      "bytes": 546,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0018.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0019.json",
+      "sha256": "c425c70e8c555e488d7a3ec9388c64041e68e87cd4707f262e9660b4cf509419",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0019.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0020.json",
+      "sha256": "c4c9d954d493c847554cb430fc44110c5ada32a25d8811ed2f88dee8d7d9f8db",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0020.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0021.json",
+      "sha256": "e79944bfc88d9c1e6061f01d5396cf28242d85a2162fe242b42471c1be641570",
+      "bytes": 553,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0021.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0022.json",
+      "sha256": "e391b10396215d2ab9e546b30ec6123e776e7f103a287788fa71e401a51a7238",
+      "bytes": 549,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0022.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0023.json",
+      "sha256": "2c58a85c9790c5f902065b592bb684711f631b8c554d453a325592090f9418c3",
+      "bytes": 555,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0023.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0024.json",
+      "sha256": "63fd9ffd342ab8c42ac98ad5dab8a010687693a3337a312c618d7dee31e39eea",
+      "bytes": 554,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0024.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0025.json",
+      "sha256": "84dbfc2c1303c5418f0b17965f8869146af85b9d20af2b4e304061423f124ea9",
+      "bytes": 561,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0025.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0026.json",
+      "sha256": "59d5f285b7a7b17eef10fcc37db30a64865781e9600a71ea3c1d80d042ae76df",
+      "bytes": 567,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0026.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0027.json",
+      "sha256": "8ffd8fc121eaca4651883aa12b3a12b9158611c688f37ce3b45ad5cf5fb31799",
+      "bytes": 568,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0027.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0028.json",
+      "sha256": "5c01ff8a45e3a21d1cb747bd9fff578762b98fe4108c2305e9f44b727ba5b184",
+      "bytes": 344,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0028.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0029.json",
+      "sha256": "362a5b79ffe00d24db05ff7c0ef48bd1ff4a3fe8886d5d2622bdd2269f4d57de",
+      "bytes": 158,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0029.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0030.json",
+      "sha256": "362a5b79ffe00d24db05ff7c0ef48bd1ff4a3fe8886d5d2622bdd2269f4d57de",
+      "bytes": 158,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0030.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0031.json",
+      "sha256": "99c9ef2042f28e4c37c08d301a7bf5d797b3a6a491b8db26351cefa05074c54b",
+      "bytes": 165,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0031.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0032.json",
+      "sha256": "ef24f87a74ff3ca0b17d096a0e0a04120f4194245fdefe0ed30ad79c57eac0bf",
+      "bytes": 182,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/operator-0032.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/result.json",
+      "sha256": "153ce00f656dbfde6e038e75a19da586e5231271776e23c7b3921795afad6c9b",
+      "bytes": 4818,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/execution/short/evidence/result.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/ACTUAL-REVIEW.json",
+      "sha256": "0482af7ebf7e3effd2d0d5af6f4c6241ebd18d99331689a2735092c4affbf1ce",
+      "bytes": 3633,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/ACTUAL-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/ATTEMPT.json",
+      "sha256": "65f86958d261792e13f7bcf2cd6e165570d67e1b31ac4f31ca714d5e7a22659c",
+      "bytes": 1258,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/BASELINE.json",
+      "sha256": "926ce9e6261fb43c7dbbae26e6e6e2373b311a7542168a530ec43d74dae931c4",
+      "bytes": 15193,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/BASELINE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/EXECUTION-AUTHORIZATION.json",
+      "sha256": "c047ba21081d74c153f001d42b13283285c601cfda07f956579cb60aada5de1f",
+      "bytes": 1697,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/EXECUTION-AUTHORIZATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/OUTER-RESULT.json",
+      "sha256": "dd587212d3413553bf42d187d340ccbda1a94519bc968378b64d2440b7b1b85b",
+      "bytes": 4704,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/OUTER-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/POSTFLIGHT.json",
+      "sha256": "a8d4071fb7a9b9557d02ee1fef93b218d78c55ca2981861a38264c59b3c701e7",
+      "bytes": 15136,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/POSTFLIGHT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/PROCESS-CLOSURE.json",
+      "sha256": "0e52b0d7f60ca242accadbafce9df0268129b035d9482c3b8e89401b9a93d177",
+      "bytes": 429,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/PROCESS-CLOSURE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-DELIVERY-R2.json",
+      "sha256": "b584255c7d0112d3fb950fa427051c24effebb9fa5b424eb5bcfbb0d538d6981",
+      "bytes": 8261,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-DELIVERY-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-DELIVERY.json",
+      "sha256": "c60aa20187ab0eb065cf49e219a922ccac43d82a3b3a933e41d61eb2b512e908",
+      "bytes": 4745,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-PINS-R2.json",
+      "sha256": "b1ecc6271b956fe25d93e990e934de03113dc2e20ee1c76970db6ec51f94b484",
+      "bytes": 4757,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-PINS-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-PINS.json",
+      "sha256": "2c39c44a25b50d89378b9cd25d96adc34520ce1a0fc6b95f47a9830e432b4417",
+      "bytes": 2402,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-REVIEW.json",
+      "sha256": "7cc75da0e1ad75c1f5729dbb92e65529f6ef925f955b8d48cbf4290ad62c77aa",
+      "bytes": 4778,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/SOURCE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/SYNTAX-FIRST.json",
+      "sha256": "65e26dc0d2f0c897c149a93d0833939446022d37856a4d3504ff6b98d1259992",
+      "bytes": 574,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/SYNTAX-FIRST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SOURCE-DELIVERY.json",
+      "sha256": "c60aa20187ab0eb065cf49e219a922ccac43d82a3b3a933e41d61eb2b512e908",
+      "bytes": 4745,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SOURCE-DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SOURCE-PINS.json",
+      "sha256": "2c39c44a25b50d89378b9cd25d96adc34520ce1a0fc6b95f47a9830e432b4417",
+      "bytes": 2402,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SOURCE-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SYNTAX-FIRST.json",
+      "sha256": "65e26dc0d2f0c897c149a93d0833939446022d37856a4d3504ff6b98d1259992",
+      "bytes": 574,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SYNTAX-FIRST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/terminal-protocol.mjs",
+      "sha256": "51da6366e906f1fd924ff64f3c46cf985a51e557cca342c78885563e1b6eddac",
+      "bytes": 15434,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/terminal-protocol.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs",
+      "sha256": "3065c4ed017702e8a94b8a6c1db900c26d57af345c4753aa9643a6ebdaa8480c",
+      "bytes": 15462,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/roothelpers/a224-a119-binding-control.py",
+      "sha256": "9a792fc25c9b8011948f1e48988015a9255134a80ace825001616a480904385c",
+      "bytes": 16778,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/roothelpers/a224-a119-binding-control.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/roothelpers/a224-a119-binding-stage-archive.py",
+      "sha256": "fcc76c969e4915bf02286aa2a650061c00931feea4e57d1a099a3e9efc87d9ed",
+      "bytes": 14756,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/roothelpers/a224-a119-binding-stage-archive.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/roothelpers/a224-current-a119-binding-execution.json",
+      "sha256": "37eea81173e20393ecf6939000d509f040bcfc7ce87116b2768b3bd6659fecd6",
+      "bytes": 3103,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/roothelpers/a224-current-a119-binding-execution.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-binding-window-20261020-1722/roothelpers/a224-current-a119-binding.json",
+      "sha256": "e8683d2874d00d8b7501a3315690c89264d2f18a8602108ac762a8ad2e5e9075",
+      "bytes": 587,
+      "relative": "docs/plans/a224-a119-binding-window-20261020-1722/roothelpers/a224-current-a119-binding.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/EXTERNAL-INPUTS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/ORIGINAL-CHECKPOINT-MAPPING.json",
+      "sha256": "8993eca6a8bcab8a6e8b0785f03eba0a57598e6ffa55b1d5bc5d306a0e4637c4",
+      "bytes": 1986,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/ORIGINAL-CHECKPOINT-MAPPING.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-CANONICAL-CORRECTION.json",
+      "sha256": "ecd48a554fc1ad0cb93e0b0cca44387d65cf0559f9c58031273d5fcf047782af",
+      "bytes": 1859,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-CANONICAL-CORRECTION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-COMPATIBILITY-INDEX.json",
+      "sha256": "f2656a31bcbb94d08055466a440fb512e2be6d18df7e0e64798d4b47958b5a3a",
+      "bytes": 2374,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-COMPATIBILITY-INDEX.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-DELIVERY-R2.json",
+      "sha256": "91be1328a33d568ff63fa50acba12bc6b663ed5835e17a60e8bed13431cd9785",
+      "bytes": 6601,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-DELIVERY-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-DELIVERY.json",
+      "sha256": "976c501bdf91756d5e929c4d87cec3ebe80c1a946d46fad642f70de860a2c82e",
+      "bytes": 5713,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-PINS-R2.json",
+      "sha256": "3e25a0218d9ab1e51ea5ea968525e93b7356686c666f2a173e9d8d60053d3ebd",
+      "bytes": 11940,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-PINS-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-PINS.json",
+      "sha256": "3e25a0218d9ab1e51ea5ea968525e93b7356686c666f2a173e9d8d60053d3ebd",
+      "bytes": 11940,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA-R2.json",
+      "sha256": "87faabac9a06fea97a894595e9afd61020ac3a3ba30a4212fccc9f48dc289688",
+      "bytes": 12727,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA-R2.patch",
+      "sha256": "695d1f9b61a16f1d7b0863ccd28b8576f6c8b7890a36ed3e908f5f38ae5af3bd",
+      "bytes": 18720,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA-R2.patch"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA.json",
+      "sha256": "8710e086210e31a4f6d0f363e72d63a5dd9ef490fd97451edea75cc6d96d0c52",
+      "bytes": 12100,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA.patch",
+      "sha256": "04fb1f3cd6ce9e5a8257c1f60a6aea82a3fb15b9494f8090a9763258914e7b38",
+      "bytes": 18712,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA.patch"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-PINS-R2.json",
+      "sha256": "be4f840291aa4b8f20cf56c563d2d9b3308e97a6e8af4f12f5995e431986de13",
+      "bytes": 25405,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-PINS-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-PINS.json",
+      "sha256": "6ef9abafb7e3cf7ad0c369fa686138592d9ca74d0c7002d887f1576ada51e46e",
+      "bytes": 25388,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SYNTAX-FIRST.json",
+      "sha256": "27adaac68fe17c583ec2253bd7a748c62cf73964bf7b99f139ce9140ef2e56b9",
+      "bytes": 2957,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SYNTAX-FIRST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/runtime-r1-preservation/RUNTIME-PINS.json",
+      "sha256": "4b8eea92cca635da797099527892dd2abeefb70214074e1266403e4d2fd2d5cb",
+      "bytes": 11940,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/runtime-r1-preservation/RUNTIME-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/runtime-r1-preservation/a119-late-response-gate.mjs",
+      "sha256": "d5dac72792c9bbd1287c6dd5293c1f9ebd7fa3725aea8081ab8633e4c1a02749",
+      "bytes": 12142,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/runtime-r1-preservation/a119-late-response-gate.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/control/classes/FenceControl.class"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "3b8ba364c1ddbd851add08e61784ebda69d8523a28b0854be7be5ed99007efa9",
+      "bytes": 33264,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/a119-account-set-switch-ui-regression.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read-transport.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "b5abfa32a23f812bf02bbc4f0e09cc9755834764fcf87e029ae66ddaa67b1f4d",
+      "bytes": 9554,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "bytes": 7145,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/manual-api-sessions.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-native-owner.mjs",
+      "sha256": "2ee01fff58ca2a3876c84f79298824c33381d64fa0cf81d068e693e130793dcc",
+      "bytes": 26489,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-native-owner.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-owned-old-order.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-private-redis-proof.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-proxy-owner.mjs",
+      "sha256": "48a10309378d216588561afc7fc04310c3eaf81c5ffbe4905c051e167788cd75",
+      "bytes": 2153,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-proxy-owner.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-public-receipt.mjs",
+      "sha256": "75cd09474add613c5b8f22ee85f05cc0fa226a06ab8c4c082777811e47e4cd77",
+      "bytes": 3908,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-public-receipt.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a136-native-http.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/assembled-entry.mjs",
+      "sha256": "1b9e5f50ec99c2203e4319328dd4e92fff4760685664ac607caadc5af434b207",
+      "bytes": 17296,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/assembled-entry.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/assembly-substrate-ready.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/future-initializer.mjs",
+      "sha256": "848d68fc5cff5d80dcb2fbc31fbc526129513593328bb31b8284ad4d9d35bf5c",
+      "bytes": 22019,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/future-initializer.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "9f4c97f1ef0d36fbbf5a4b0258a406ba48b41d1a29ed6e428e9794087be865f9",
+      "bytes": 12150,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/a119-late-response-gate.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "d61ec50029c84de2c6430e148c3f2402259f6faf0cc80e461f3b5c75dcb29b49",
+      "bytes": 16465,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/agent-ui-login.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/login-dom-contract.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/manual-browser-runtime.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "d0c38ce9bbb810b31bc6818e35ea95daf6fbe452eb657b78e7878a00ba3d027f",
+      "bytes": 5534,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/owned-frontend.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/owned-sale-product.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/local-runtime.mjs",
+      "sha256": "13015d8270c37b43b485d7fbf4373b72b5e3ccc0d3be4e89644646ab4fc25e9b",
+      "bytes": 45075,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/local-runtime.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/owned-account-grant.mjs",
+      "sha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+      "bytes": 6179,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/owned-account-grant.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/TARGETED-DELIVERY.json",
+      "sha256": "9f22bd7e4191df24ebe11c690d39b8a4910d998926be43c946f44516ef410622",
+      "bytes": 5168,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/TARGETED-DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/TARGETED-SOURCE-PINS.json",
+      "sha256": "9302759c92a88a300ad8e44aee1b235b9187b21414c5bdba06e856d71a75f61f",
+      "bytes": 2322,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/TARGETED-SOURCE-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/TARGETED-SYNTAX-FIRST.json",
+      "sha256": "89f6c11441e3d6b9a0e77629c96f37e9d9e057ffe6f13cce222f0fd02bf34d08",
+      "bytes": 643,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/TARGETED-SYNTAX-FIRST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/binding-window-targeted.mjs",
+      "sha256": "2a77ec03f2963922a70e38e7b0dcc6526d96cda0bc8f8d858d8835f9f0e5f58c",
+      "bytes": 13856,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/binding-window-targeted.mjs"
+    }
+  ],
+  "sourceRuntime24UnchangedFromActual": true,
+  "privateArtifactsCopied": 0,
+  "wholeOrdinalAccepted": false,
+  "failedRunDatabaseRestoreAccepted": true,
+  "nativeResourceCleanupAccepted": false
+}

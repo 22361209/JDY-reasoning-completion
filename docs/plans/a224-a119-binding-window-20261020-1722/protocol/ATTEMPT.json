@@ -1,0 +1,32 @@
+{
+  "task": "A119_TERMINAL_PROTOCOL_DIAGNOSIS",
+  "at": "2026-10-20T10:06:15.909102+00:00",
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SOURCE-REVIEW.json",
+    "sha256": "7cc75da0e1ad75c1f5729dbb92e65529f6ef925f955b8d48cbf4290ad62c77aa",
+    "bytes": 4778
+  },
+  "entryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs",
+    "sha256": "3065c4ed017702e8a94b8a6c1db900c26d57af345c4753aa9643a6ebdaa8480c",
+    "bytes": 15462
+  },
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "authorityPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/EXECUTION-AUTHORIZATION.json",
+    "sha256": "c047ba21081d74c153f001d42b13283285c601cfda07f956579cb60aada5de1f",
+    "bytes": 1697
+  },
+  "attempts": 1,
+  "outerMaximumSeconds": 30,
+  "waitSeconds": 26,
+  "terminationMaximumSeconds": 4,
+  "freshBaselineVerified": true,
+  "ERPBusinessInvocations": 0,
+  "DB": 0,
+  "automaticRetry": false
+}

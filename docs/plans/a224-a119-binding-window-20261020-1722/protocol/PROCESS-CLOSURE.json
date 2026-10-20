@@ -1,0 +1,17 @@
+{
+  "task": "A119_TERMINAL_PROTOCOL_DIAGNOSIS",
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792490775910156000,
+    "endedNs": 1792490783320019000,
+    "elapsedSeconds": 7.4098568328190595,
+    "stdoutBytes": 2098,
+    "stderrBytes": 0
+  },
+  "resultParsingNotStarted": true
+}

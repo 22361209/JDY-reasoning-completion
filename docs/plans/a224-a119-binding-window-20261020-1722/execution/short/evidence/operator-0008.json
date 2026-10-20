@@ -1,0 +1,9 @@
+{
+  "kind": "A119_HTTP",
+  "runId": "cd643e2c94f64464a9e85f3bfcf931f7",
+  "caseLabel": "normal",
+  "operation": "CREATE_MASTER_DATA",
+  "phase": "COMPLETE",
+  "status": 201,
+  "bodyFinished": true
+}

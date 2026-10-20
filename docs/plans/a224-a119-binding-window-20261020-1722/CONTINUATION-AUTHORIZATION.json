@@ -1,0 +1,14 @@
+{
+  "task": "A224_A119_BOUND_REQUEST_WINDOW",
+  "status": "SOURCE_ONLY_EXISTING_USER_AUTHORITY",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/TASK.json",
+    "sha256": "560a023ee2958936ed7c50f612af2f162ade523b77adf394a69a977b8e648cb0",
+    "bytes": 8280
+  },
+  "normalUiPasswordApprovedByUser": true,
+  "nativeApproved": false,
+  "automaticApiLogin": false,
+  "allOriginalRequirementsPreserved": true,
+  "nextRequired": "Exact source+small pure review, fresh native/original/owner/auth and separate one-time short admission."
+}

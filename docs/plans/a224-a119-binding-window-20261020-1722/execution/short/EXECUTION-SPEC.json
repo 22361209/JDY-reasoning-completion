@@ -1,0 +1,30 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "runId": "cd643e2c94f64464a9e85f3bfcf931f7",
+  "status": "AUTHORIZED_SINGLE_ATTEMPT",
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/PROPOSAL.json",
+    "sha256": "4e9c2b099e6709612ab278b4adec8aa20f3f7a9937b4a145ec82f14e03502cd7",
+    "bytes": 2474
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/APPROVAL.json",
+    "sha256": "a23b64c641c40e4eb1cbe49cc693dd98c8dfe07646ee940da4f68466ea7d2d9c",
+    "bytes": 2468
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/SOURCE-FREEZE.json",
+    "sha256": "203e6207a1a6f248db8ee1d691c16885cea82804626cfe17521597e89cb63474",
+    "bytes": 574183
+  },
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/assembled-entry.mjs",
+    "sha256": "1b9e5f50ec99c2203e4319328dd4e92fff4760685664ac607caadc5af434b207",
+    "bytes": 17296
+  },
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short",
+  "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/READY.json",
+  "preflightReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json",
+  "maximumSeconds": 1800
+}

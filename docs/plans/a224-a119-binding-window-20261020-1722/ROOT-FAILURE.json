@@ -1,0 +1,150 @@
+{
+  "task": "A224_A119_BOUND_REQUEST_WINDOW",
+  "ordinal": 105,
+  "status": "FAILED_SHORT_ORIGINAL_TERMINAL_UNOBSERVED_DATABASE_RESTORED",
+  "runId": "cd643e2c94f64464a9e85f3bfcf931f7",
+  "baseCommit": "953e395c2f5b0dbd8724e0a628d0fbe37474dd21",
+  "sourceDeliveryR2": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-DELIVERY-R2.json",
+    "sha256": "91be1328a33d568ff63fa50acba12bc6b663ed5835e17a60e8bed13431cd9785",
+    "bytes": 6601
+  },
+  "canonicalCorrection": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-CANONICAL-CORRECTION.json",
+    "sha256": "ecd48a554fc1ad0cb93e0b0cca44387d65cf0559f9c58031273d5fcf047782af",
+    "bytes": 1859
+  },
+  "sourceReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/evidence/RUNTIME-SOURCE-REVIEW.json",
+    "sha256": "2e677ae1ded1612cf9570ebffc90ece1c134281963cbd9c20cb95b282f360188",
+    "bytes": 4980
+  },
+  "smallGateReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/evidence/PURE-GATE-REVIEW.json",
+    "sha256": "55e2374e99ed1339dc943b506cd13770c4b797df99539aaea4f666d849abc512",
+    "bytes": 3311
+  },
+  "outerResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/OUTER-RESULT.json",
+    "sha256": "2375cc69b9eba7cf46cdb30ea8adc89055fe41b1835234fbce9791b85ffadd00",
+    "bytes": 1776
+  },
+  "actualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/ACTUAL-REVIEW.json",
+    "sha256": "4d2dbda23d5c9b294f1b44fb8ca8883a061dfb897ad496b2aefb8818a32269a7",
+    "bytes": 5152
+  },
+  "postflight": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/POSTFLIGHT.json",
+    "sha256": "1c7395016b65f52b4884bfee2612a8257ba4031cdc01ed48cc145b1d26cc31bb",
+    "bytes": 16759
+  },
+  "nativeElapsedSeconds": 99.341815,
+  "firstFailure": {
+    "stage": "LATE_RELEASE",
+    "code": "A119_LATE_READ_TIMEOUT"
+  },
+  "failureReportsComplete": true,
+  "reportErrors": [],
+  "entryCleanupErrors": [],
+  "observed": {
+    "normalUiLogin": 1,
+    "normalLogout200AndUnauthenticatedSession": true,
+    "fixtureHTTPCompleted": 5,
+    "ordinaryOwnedUpstreamValidated": true,
+    "bindingFrozenOnePair": true,
+    "mainFrameNavigated": true,
+    "responseReleaseSettledMs": 340,
+    "deadlineMs": 15001,
+    "originalRequestTerminal": "NONE",
+    "snapshotPsqlCalls": 4,
+    "originalPublicPNGs": 0,
+    "requiredPublicPNGs": 2
+  },
+  "failedNormalRunDatabaseRestoreAccepted": true,
+  "failedNormalRunIdentityAndBusinessCleanupAccepted": true,
+  "sharedOutcomeKnownClean": true,
+  "businessAccepted": false,
+  "driverUsable": false,
+  "wholeOrdinalAccepted": false,
+  "nativeResourceCleanupAccepted": false,
+  "privateCredentialCleanupAccepted": false,
+  "resourceCleanupAccepted": false,
+  "fullOriginalSuiteExecuted": false,
+  "fullOriginalRestoreAccepted": false,
+  "nextPhaseApproved": false,
+  "protocolDiagnostic": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/OUTER-RESULT.json",
+      "sha256": "dd587212d3413553bf42d187d340ccbda1a94519bc968378b64d2440b7b1b85b",
+      "bytes": 4704
+    },
+    "review": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/ACTUAL-REVIEW.json",
+      "sha256": "0482af7ebf7e3effd2d0d5af6f4c6241ebd18d99331689a2735092c4affbf1ce",
+      "bytes": 3633
+    },
+    "postflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/POSTFLIGHT.json",
+      "sha256": "a8d4071fb7a9b9557d02ee1fef93b218d78c55ca2981861a38264c59b3c701e7",
+      "bytes": 15136
+    },
+    "elapsedSeconds": 7.4098568328190595,
+    "recordComplete": true,
+    "browserLaunches": 1,
+    "contexts": 2,
+    "peakContexts": 1,
+    "bothArmsPageAndContextTerminal": "NONE",
+    "bothArmsNaturalClientClose": true,
+    "socketAcceptedAndClosed": 5,
+    "allNativeClosed": true,
+    "ERPBusinessInvocations": 0,
+    "DB": 0,
+    "actualR6TerminalProven": false,
+    "productFirstCauseProven": false,
+    "limits": "Each observation is3s in synthetic contexts with identical dual subscription. No support for merely switching toContext or route-only cause; no inference of actualR6params.page or browserterminal, no thirdcase/CDP/ERP retry."
+  },
+  "retained": {
+    "newContainers": 2,
+    "newVolumes": 2,
+    "newNetworks": 1,
+    "privateCredentialAndConfigurationFiles": 2,
+    "businessIdentitiesRemaining": 0,
+    "sharedStateUnknown": false,
+    "reason": "native teardown is gated by body.ok even after database and identity recovery; no deletion/reuse approved in this stage",
+    "oldScenesAndUnknownsPreserved": true
+  },
+  "protected": {
+    "originalFiles": 6343,
+    "frozenPublicInputs": 1274,
+    "allPrior60Containers55Volumes28NetworksPreserved": true,
+    "nativeTestBrowserProcessesAfterBothRuns": 0
+  },
+  "owner": {
+    "completePins": 1241,
+    "fields": 23,
+    "upperBytes": 485804,
+    "actualBytes": 485778,
+    "originalLimit": 1048576,
+    "limitUnchanged": true,
+    "contentsRead": false
+  },
+  "versions": {
+    "runtimeFiles": 24,
+    "sameR5": 19,
+    "logicModules": 2,
+    "wiringModules": 3,
+    "originalBusinessSecuritySQLCASRestoreCleanupExact": true,
+    "newProductBuilds": 0,
+    "newJavaCompiles": 0,
+    "projectFullRuns": 0
+  },
+  "a224AcceptedItems": 11,
+  "a224PendingItems": 3,
+  "boundedNextStep": "Stop A119 business reruns. Prioritize A220 finite full-prefix OWNER_IO subtype diagnosis. A119 needs a bounded independent feasibility review for an equivalent original-request terminal proof, not further wrapper patching or a waived assertion. Known restored R6 scene requires separate precise owned cleanup admission before reuse/deletion.",
+  "a153FormalStarted": false,
+  "a225Started": false,
+  "push": false,
+  "merge": false,
+  "deploy": false
+}

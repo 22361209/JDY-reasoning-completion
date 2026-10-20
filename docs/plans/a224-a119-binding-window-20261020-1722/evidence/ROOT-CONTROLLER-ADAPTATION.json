@@ -1,0 +1,50 @@
+{
+  "task": "A119_UI",
+  "at": "2026-10-20T09:23:38.944052+00:00",
+  "status": "SOURCE_ONLY_FIXED_CONTROLLER_ADAPTATION",
+  "oldPin": {
+    "path": "/private/tmp/a224-a119-observe-control.py",
+    "sha256": "55222504b57379d62d8c061a6649e6554051bb1a4761c508f6a50c881b2d1b1d",
+    "bytes": 16714
+  },
+  "newPin": {
+    "path": "/private/tmp/a224-a119-binding-control.py",
+    "sha256": "9a792fc25c9b8011948f1e48988015a9255134a80ace825001616a480904385c",
+    "bytes": 16778
+  },
+  "changes": [
+    {
+      "old": "Fixed A119 observe-first stage control",
+      "new": "Fixed A119 binding-window stage control",
+      "count": 1
+    },
+    {
+      "allConfigPathOccurrences": 2
+    },
+    {
+      "old": "gate=read(F/'evidence/PURE-AB-REVIEW.json')",
+      "new": "gate=read(O/'evidence/PURE-GATE-REVIEW.json')",
+      "count": 1
+    },
+    {
+      "old": "['recordAccepted','orderingDefectProven','minimumRuntimeCorrectionApproved']",
+      "new": "['recordAccepted','smallGateAccepted']",
+      "count": 1
+    },
+    {
+      "old": "'approvalId':'a119-observe-'+mode+'-'",
+      "new": "'approvalId':'a119-binding-'+mode+'-'",
+      "count": 1
+    },
+    {
+      "old": "['RUNTIME-SOURCE-REVIEW.json','PREPARATION-BASELINE.json']",
+      "new": "['RUNTIME-SOURCE-REVIEW.json','PREPARATION-BASELINE.json','PURE-SOURCE-REVIEW.json','PURE-GATE-ATTEMPT.json','PURE-GATE-RESULT.json','PURE-GATE-REVIEW.json']",
+      "count": 1
+    }
+  ],
+  "oldUnchanged": true,
+  "syntaxAstParsed": true,
+  "nativeOperations": 0,
+  "privateReads": 0,
+  "actualRunApproved": false
+}

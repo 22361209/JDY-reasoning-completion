@@ -1,0 +1,60 @@
+{
+  "task": "A119_UI",
+  "sourceOnly": true,
+  "mapping": [
+    {
+      "originalCheck": "One specified original GET; real upstream complete200 + exactly owned old bill",
+      "candidate": "Exact ordinary Browser/proxy1:1 same canonical URL + complete UTF8 JSON owned bill; freezeBinding after ready",
+      "unchangedAcceptance": true
+    },
+    {
+      "originalCheck": "Single original captured Request terminal FINISHED or switched ERR_ABORTED before cleanup",
+      "candidate": "enrollmentSealed only removes context request enrollment; original Page terminal/redirect listeners remain until releaseAfterSwitch succeeds or close",
+      "unchangedAcceptance": true
+    },
+    {
+      "originalCheck": "Post-switch API+DOM target empty/no old bill and session remains target",
+      "candidate": "Original leaf byte-exact; release is not consumption proof",
+      "unchangedAcceptance": true
+    },
+    {
+      "originalCheck": "Dirty-page cancel/confirm, normal UI/logout, SQL identity/CAS/grants/FK/namespace, exact cleanup",
+      "candidate": "Original leaf/native/SQL/closeRuntime byte-exact",
+      "unchangedAcceptance": true
+    },
+    {
+      "originalCheck": "Original normal then fault whole conjunction",
+      "candidate": "Full original dispatch/PASS unchanged; short normal only is not whole",
+      "unchangedAcceptance": true
+    }
+  ],
+  "counts": {
+    "short": {
+      "cases": [
+        "normal"
+      ],
+      "actors": 1,
+      "normalUI": 1,
+      "normalLogout": 1,
+      "snapshots": 2,
+      "psql": 4,
+      "PNGs": 2,
+      "wholeAccepted": false
+    },
+    "full": {
+      "cases": [
+        "normal",
+        "fault"
+      ],
+      "actors": 2,
+      "normalUI": 2,
+      "normalLogout": 2,
+      "snapshots": 4,
+      "psql": 8,
+      "PNGs": 2,
+      "conditionalAfterCleanShort": true
+    }
+  },
+  "actualSecondCandidateAttributionProven": false,
+  "newBindingCountScope": "Only original enrollment before freeze, never total Context requests"
+}

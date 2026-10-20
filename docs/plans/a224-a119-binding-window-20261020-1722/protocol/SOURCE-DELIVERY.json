@@ -1,0 +1,92 @@
+{
+  "task": "A119_SYNTHETIC_TERMINAL_PROTOCOL",
+  "createdAt": "2026-10-20T09:59:56.496342+00:00",
+  "sourceStopped": true,
+  "sourceOnly": true,
+  "nativeExecutionApproved": false,
+  "runtimeP6Edited": false,
+  "sourcePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs",
+    "sha256": "51da6366e906f1fd924ff64f3c46cf985a51e557cca342c78885563e1b6eddac",
+    "bytes": 15434
+  },
+  "sourcePinsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SOURCE-PINS.json",
+    "sha256": "2c39c44a25b50d89378b9cd25d96adc34520ce1a0fc6b95f47a9830e432b4417",
+    "bytes": 2402
+  },
+  "syntaxPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SYNTAX-FIRST.json",
+    "sha256": "65e26dc0d2f0c897c149a93d0833939446022d37856a4d3504ff6b98d1259992",
+    "bytes": 574
+  },
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs"
+  ],
+  "nativeBudgets": {
+    "browserLaunches": 1,
+    "serialContexts": 2,
+    "peakContextsPages": 1,
+    "loopbackServerPort": 19439,
+    "diagnosticSeconds": 20,
+    "cleanupSeconds": 5,
+    "rootOuterSeconds": 30,
+    "newDocker": 0,
+    "ERP": 0,
+    "DB": 0,
+    "login": 0,
+    "credentials": 0,
+    "nonce": 0,
+    "CDP": 0,
+    "routeFetchOrFulfill": 0
+  },
+  "controls": {
+    "identicalPageContextSubscriptions": true,
+    "samePinnedBrowserAndContextOptions": true,
+    "A": "No Page route",
+    "B": "Function predicate same origin/noquery/exact2 account paths; callback only unchanged route.continue; heldGET does not match",
+    "SDKLimitation": "Function predicate may enable Chromium Fetch interception for all requests. Context subscriptions also affect SDK dispatch. Result only compares this synthetic dual-subscription scenario, not R6 params.page or product first cause."
+  },
+  "sequence": [
+    "Arm subscriptions before initial navigation/capture",
+    "Ordinary page-native fetch fixed /held with credentials omit and caught fetch rejection",
+    "Server accepts exactly one syntheticheldGET, prepares200body butholds response",
+    "Page+Context exact same Browser Request object and bothcapturecounts1",
+    "Same Page fullreload domcontentloaded, sameframe/context/page object",
+    "Server release requested; response finish/clientclose tracked independently",
+    "Both original Request terminal callbacks observed only for original object; FINISHED/ERR_ABORTED/OTHER/NONE with fixed ordered events",
+    "Closecontext before next; no overlap",
+    "Finally closebrowser/server/everyaccepted socket within total5s; errors separate from latched primary"
+  ],
+  "output": "One fixed JSON stdout envelope, bool/count/enum/order only; partial arm retained on error. No dynamic URL/header/body/error/name/stack/hash/identifier. Browser release never means frontend consumption or original Request terminal.",
+  "closureBoundaries": [
+    "Browser.close + disconnected/context close/socketclose/serverclose are in-process API evidence.",
+    "Processgroup/stdio and post nativeCFT0 require root existing supervisor/postflight; output explicitly states ROOT_OUTER_REQUIRED/ROOT_POSTFLIGHT_REQUIRED.",
+    "No originalfailedscene reuse or cleanup; no originalshort/full replay."
+  ],
+  "sourceIO": [
+    "Literal public5dependency hashes+exactEXTERNAL verified before dynamicPW import",
+    "Dynamic import only pinnedPlaywrightentry; uses fixedpinnedChrome",
+    "Fixed loopback HTTPserver, controlled HTML with no external resources; browser default background protections plus explicit disablebackground/componentupdate/no-proxy-server",
+    "No ERP runtime, privatelog/owner/config/DB/source imports; no storedstate/cookies/credential input"
+  ],
+  "expectedInterpretation": {
+    "bothTerminal": "No differential reproduction; no product result",
+    "neitherTerminal": "Unknown originalterminal behavior, do not lower acceptance",
+    "onlyContext": "SDK dispatch/subscription difference only; cannot infer R6 Page initializer field or product cause",
+    "routeDifferential": "Synthetic protocol observation, not causal proof of current product failure"
+  },
+  "validation": {
+    "firstSyntaxExit": 0,
+    "scriptImports": 0,
+    "actualDiagnosticRuns": 0,
+    "native": 0,
+    "browser": 0,
+    "network": 0,
+    "DB": 0,
+    "privateReadOrStat": 0,
+    "runtimeWrites": 0
+  },
+  "nextRequired": "Root independent source/scope/pins/fresh19439free/baseline/serialnative admission then maximumone real diagnostic. Not authorized by this delivery."
+}

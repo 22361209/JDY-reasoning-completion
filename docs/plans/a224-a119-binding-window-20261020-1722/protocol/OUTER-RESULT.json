@@ -1,0 +1,172 @@
+{
+  "task": "A119_TERMINAL_PROTOCOL_DIAGNOSIS",
+  "at": "2026-10-20T10:06:23.320577+00:00",
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792490775910156000,
+    "endedNs": 1792490783320019000,
+    "elapsedSeconds": 7.4098568328190595,
+    "stdoutBytes": 2098,
+    "stderrBytes": 0
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SOURCE-REVIEW.json",
+    "sha256": "7cc75da0e1ad75c1f5729dbb92e65529f6ef925f955b8d48cbf4290ad62c77aa",
+    "bytes": 4778
+  },
+  "entryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs",
+    "sha256": "3065c4ed017702e8a94b8a6c1db900c26d57af345c4753aa9643a6ebdaa8480c",
+    "bytes": 15462
+  },
+  "publicResult": {
+    "kind": "A119_SYNTHETIC_TERMINAL_PROTOCOL",
+    "recordComplete": true,
+    "firstFailure": null,
+    "arms": [
+      {
+        "arm": "A_NO_ROUTE",
+        "routeInstalled": false,
+        "routeCallbacks": 0,
+        "heldRouteMatches": 0,
+        "capturedSameObject": true,
+        "pageCaptureCount": 1,
+        "contextCaptureCount": 1,
+        "serverHeldCount": 1,
+        "serverReceived": true,
+        "prepared200": true,
+        "samePageReload": true,
+        "releaseRequested": true,
+        "serverResponseFinished": false,
+        "clientNaturallyClosed": true,
+        "pageTerminal": "NONE",
+        "contextTerminal": "NONE",
+        "pageTerminalCount": 0,
+        "contextTerminalCount": 0,
+        "redirectObserved": false,
+        "contextClosed": true,
+        "events": [
+          {
+            "seq": 1,
+            "event": "SERVER_HELD"
+          },
+          {
+            "seq": 2,
+            "event": "CONTEXT_CAPTURE"
+          },
+          {
+            "seq": 3,
+            "event": "PAGE_CAPTURE"
+          },
+          {
+            "seq": 4,
+            "event": "RELOAD_STARTED"
+          },
+          {
+            "seq": 5,
+            "event": "SERVER_CLIENT_CLOSE"
+          },
+          {
+            "seq": 6,
+            "event": "MAIN_FRAME_NAVIGATED"
+          },
+          {
+            "seq": 7,
+            "event": "RELOAD_FINISHED"
+          },
+          {
+            "seq": 8,
+            "event": "RELEASE_REQUESTED"
+          }
+        ]
+      },
+      {
+        "arm": "B_NATIVE_SHAPE_ROUTE",
+        "routeInstalled": true,
+        "routeCallbacks": 0,
+        "heldRouteMatches": 0,
+        "capturedSameObject": true,
+        "pageCaptureCount": 1,
+        "contextCaptureCount": 1,
+        "serverHeldCount": 1,
+        "serverReceived": true,
+        "prepared200": true,
+        "samePageReload": true,
+        "releaseRequested": true,
+        "serverResponseFinished": false,
+        "clientNaturallyClosed": true,
+        "pageTerminal": "NONE",
+        "contextTerminal": "NONE",
+        "pageTerminalCount": 0,
+        "contextTerminalCount": 0,
+        "redirectObserved": false,
+        "contextClosed": true,
+        "events": [
+          {
+            "seq": 1,
+            "event": "CONTEXT_CAPTURE"
+          },
+          {
+            "seq": 2,
+            "event": "PAGE_CAPTURE"
+          },
+          {
+            "seq": 3,
+            "event": "SERVER_HELD"
+          },
+          {
+            "seq": 4,
+            "event": "RELOAD_STARTED"
+          },
+          {
+            "seq": 5,
+            "event": "SERVER_CLIENT_CLOSE"
+          },
+          {
+            "seq": 6,
+            "event": "MAIN_FRAME_NAVIGATED"
+          },
+          {
+            "seq": 7,
+            "event": "RELOAD_FINISHED"
+          },
+          {
+            "seq": 8,
+            "event": "RELEASE_REQUESTED"
+          }
+        ]
+      }
+    ],
+    "partialArm": null,
+    "closure": {
+      "contextsCreated": 2,
+      "contextsClosed": 2,
+      "peakContexts": 1,
+      "browserDisconnected": true,
+      "browserClosed": true,
+      "serverClosed": true,
+      "socketAccepted": 5,
+      "socketClosed": 5,
+      "socketsRemaining": 0,
+      "cleanupErrors": []
+    },
+    "PageAndContextSubscriptionsIdentical": true,
+    "ERPBusinessAccepted": false,
+    "productFirstCauseProven": false,
+    "originalR6ParamsPageInferred": false,
+    "processGroupAndStdioProof": "ROOT_OUTER_REQUIRED",
+    "nativeCFT0Proof": "ROOT_POSTFLIGHT_REQUIRED"
+  },
+  "parseError": null,
+  "ERPBusinessInvocations": 0,
+  "DB": 0,
+  "wholeOrdinalAccepted": false,
+  "actualR6TerminalProven": false,
+  "automaticRetry": false,
+  "privateCredentialContentsRead": false
+}

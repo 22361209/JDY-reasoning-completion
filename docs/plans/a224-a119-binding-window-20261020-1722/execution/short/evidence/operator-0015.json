@@ -1,0 +1,22 @@
+{
+  "kind": "A119_LATE_READ",
+  "runId": "cd643e2c94f64464a9e85f3bfcf931f7",
+  "caseLabel": "normal",
+  "diagnostic": {
+    "kind": "A119_LATE_READ",
+    "seq": 1,
+    "phase": "CAPTURED",
+    "elapsedMs": 45,
+    "captured": true,
+    "upstreamValidated": false,
+    "switchMarked": false,
+    "releaseRequested": false,
+    "responseReleaseStarted": false,
+    "responseReleaseSettled": false,
+    "handlerDrained": false,
+    "mainFrameNavigated": false,
+    "deadlineReached": false,
+    "terminal": "NONE",
+    "deadlinePhase": null
+  }
+}

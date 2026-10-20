@@ -1,0 +1,58 @@
+{
+  "task": "A224_A119_BOUND_REQUEST_WINDOW",
+  "status": "FINITE_INDEPENDENT_PROTOCOL_DIAGNOSIS_ONLY",
+  "at": "2026-10-20T09:54:03.994749+00:00",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/TASK.json",
+    "sha256": "560a023ee2958936ed7c50f612af2f162ade523b77adf394a69a977b8e648cb0",
+    "bytes": 8280
+  },
+  "failedActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/ACTUAL-REVIEW.json",
+    "sha256": "4d2dbda23d5c9b294f1b44fb8ca8883a061dfb897ad496b2aefb8818a32269a7",
+    "bytes": 5152
+  },
+  "reason": "R6 server release settled340ms but sameRequest terminalNONE until15001ms; originalDB restoration/identity/client/logout now proven. Do not create another ERP environment to guess event behavior.",
+  "scope": "One independent file pinned Node/Playwright1.62.1/real pinned Chromium. One fixed loopback synthetic HTTPserver at19439, no ERP endpoint/auth/DB/credential/cookie/storage. Real held GET prepared200 then samePage fullreload then release. Synthetic body is explicitly not product evidence.",
+  "budgets": {
+    "preparationEvaluationMinutes": 10,
+    "maximumDiagnosticInvocations": 1,
+    "browserLaunches": 1,
+    "sequentialContexts": 2,
+    "peakContextsPages": 1,
+    "HTTPServers": 1,
+    "nativeDeadlineSeconds": 20,
+    "outerDeadlineSeconds": 30,
+    "cleanupBoundSeconds": 5,
+    "newDockerResources": 0,
+    "ERPBusinessInvocations": 0,
+    "SQL": 0,
+    "loginPasswordSubmissions": 0,
+    "newProductBuilds": 0,
+    "JavaCompiles": 0,
+    "runtimeSourceEdits": 0,
+    "frozenInputEdits": 0,
+    "automaticRetry": 0
+  },
+  "comparison": {
+    "A": "No Page route.",
+    "B": "Same-page route function predicate same shape as native-owned attach, exact only two synthetic account POST paths, heldGET does not match. All continuation is unchanged URL/header; no route.fetch/fulfill/nonce/CDP.",
+    "equalControls": "Same pinned browser/context opts, same dual Page+Context listeners before initialcapture, exact same original Request reference and server proof, ordered fullreload/release, same end bound. Only route installation varies."
+  },
+  "requiredOutput": "Fixed bool/count/enum only: capturedsameobject, serverreceived/samePagereload/released/clientnaturallyclosed, Page+Context originalterminal FINISHED/ERR_ABORTED/OTHER/NONE and eventordering, closure errors separately. No rawURL/header/body/token/id/error/stack. Primarydiagnostic stage/type fixed enums preserved before cleanup errors.",
+  "requiredClosure": "Close each context before next, close browser, close server and every accepted socket; prove processgroup and stdio descriptors closed; independently nativeCFT0 afterward. No unknown-file cleanup.",
+  "limits": [
+    "Page/Context subscriptions themselves may alterSDK serverdispatch: keep identical in2cases and do not generalize to R6 Page-only observability.",
+    "Bothnormal means no reproduction; neither means UNKNOWN; only Context proves no product/business acceptance.",
+    "Do not infer actual second candidate document or change original terminal standard.",
+    "Do not rerun originalshort or full, reuse/clean oldfailed scenes, rewrite R6 frozen runtime or patch morewrappers."
+  ],
+  "ownership": {
+    "a119_startup_review": "sole standaloneprotocolsource author, sourceonlyuntilreview",
+    "a136_a142_readiness": "readonly SDK+dependency/causal audit",
+    "a126_a220_readiness": "independent source/admission/result review",
+    "root": "addendum/baseline/serial one diagnostic/public result then stage save"
+  },
+  "nativeExecutionApproved": false,
+  "nextRequired": "Exact source pins/finiteIO/portfree/baseline/contextCFT0 plus independent source and one-run execution admission."
+}

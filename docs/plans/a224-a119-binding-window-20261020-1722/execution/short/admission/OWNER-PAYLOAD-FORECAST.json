@@ -1,0 +1,30 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "runId": "cd643e2c94f64464a9e85f3bfcf931f7",
+  "status": "PUBLIC_COMPLETE_OWNER_UPPER_BOUND",
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/PROPOSAL.json",
+    "sha256": "4e9c2b099e6709612ab278b4adec8aa20f3f7a9937b4a145ec82f14e03502cd7",
+    "bytes": 2474
+  },
+  "manifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-PINS.json",
+    "sha256": "3e25a0218d9ab1e51ea5ea968525e93b7356686c666f2a173e9d8d60053d3ebd",
+    "bytes": 11940
+  },
+  "externalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/EXTERNAL-INPUTS.json",
+    "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+    "bytes": 550436
+  },
+  "ownerFields": 23,
+  "executionBaselinePins": 1241,
+  "copiedPins": 383,
+  "utf8BytesUpperBound": 485804,
+  "javaUtf16UpperBound": 485804,
+  "limitUnchanged": 1048576,
+  "withinOriginalLimits": true,
+  "privateContentsRead": false,
+  "nativeOperations": 0
+}

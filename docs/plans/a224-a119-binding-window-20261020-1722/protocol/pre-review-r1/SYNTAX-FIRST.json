@@ -1,0 +1,18 @@
+{
+  "sourcePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs",
+    "sha256": "51da6366e906f1fd924ff64f3c46cf985a51e557cca342c78885563e1b6eddac",
+    "bytes": 15434
+  },
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "exitCode": 0,
+  "elapsedSeconds": 0.043031,
+  "stdout": "",
+  "stderr": "",
+  "importsExecuted": false,
+  "nativeExecution": false
+}

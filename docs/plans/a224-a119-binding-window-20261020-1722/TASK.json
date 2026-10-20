@@ -1,0 +1,164 @@
+{
+  "task": "A224_A119_BOUND_REQUEST_WINDOW",
+  "ordinal": 105,
+  "startedAt": "2026-10-20T09:21:36.776962+00:00",
+  "phase": "MINIMUM_EQUIVALENT_BINDING_LIFECYCLE_SOURCE",
+  "timeStrategy": "About60min to evaluate and attempt complete original normal short. Only two existing runtime modules have logic changes; no extra observation-only scene. If no substantive progress or another unknown stop main reruns for finite independent diagnosis. Wall time policy otherwise unbounded; hourly business-result reporting.",
+  "goalTokenBudget": "unbounded",
+  "maxCommits": 10,
+  "plannedCommits": 1,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxProjectFullGateRuns": 0,
+  "oneFormalTaskActive": true,
+  "baseCommit": "953e395c2f5b0dbd8724e0a628d0fbe37474dd21",
+  "priorDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/DELIVERY-RECEIPT.json",
+    "sha256": "cebd51f3c65539beaa9e1c1c105d05eb1f756dfd7b03884da5793bc62aa8059a",
+    "bytes": 3985
+  },
+  "priorLedger": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/CURRENT-14-STATUS.json",
+    "sha256": "74e8709a3959c9da0bf5a16e2b6b93614213e69b0af55d690b11574d94aa930a",
+    "bytes": 132143
+  },
+  "priorFailure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/ROOT-FAILURE.json",
+    "sha256": "f819fc6696567a28889cd615017270b504fede490ae80eb037f9d31f7ab12063",
+    "bytes": 5881
+  },
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6",
+  "immutableRuntimeDonor": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5",
+  "baseline": {
+    "acceptedItems": 11,
+    "pendingItems": 3,
+    "originalBusinessInvocations": 43,
+    "pilotShortBusinessInvocations": 9,
+    "totalBusinessInvocations": 52,
+    "nativeCounts": {
+      "containers": 60,
+      "volumes": 55,
+      "networks": 28
+    },
+    "originalProtectedFiles": 6343,
+    "oldUnknownsRetained": true
+  },
+  "sourceFacts": {
+    "actualFirstFailure": "LATE_RELEASE/A119_LATE_READ_SINGLE_REQUEST; four reports now complete and later errors separate. Normal logout observed, snapshot2/4, client/receiptUNKNOWN, restoration/cleanup not accepted.",
+    "originalContract": "real-A119 Page.route times1 follows one captured original Request and real route.fetch upstream200+exactownedbill then targetempty/sameRequest terminal; handoff also times1. Neither original imposes all-Context matching candidates exactly1 until reload/release.",
+    "currentAdditionalAssumption": "ordinary helper Context request count before method/origin/Page/frame checks and proxy handles all matching requests until release impose a longer conservative ambiguity window. Actual second candidate attribution remains unknown; this saved failure stays failed.",
+    "whyNotOldTransport": "Original route.fetch uses real APIResponse but APIRequestContext+fulfill or nonce rewrite differs from already proven current passive ordinary transport; do not revert transport or claim fake-body product success."
+  },
+  "allowedRuntimeDelta": {
+    "logicModules": [
+      "stage/project/scripts/helpers/a119-late-read.mjs",
+      "stage/scripts/helpers/a119-late-response-gate.mjs"
+    ],
+    "binding": "Exact first Browser/proxy unique canonical URL/method/Page/frame/no-redirect association plus actual complete200UTF8JSON+one exactownedbill required before freezeBinding. Before freezing duplicate/unknown/mismatch still refuse; never reset a failed count. After freeze no new old binding, normal future requests use existing canonical/auth ordinary proxy. Do not assert what second candidate belongs to.",
+    "terminal": "Separate enrollment/binding sealed from existing captureSealed. Do not stop Page requestfinished/requestfailed or original Request terminal/redirect/deadline/response release/stream+buffer proof early.",
+    "counterNames": "Explicit browserBindingCount/proxyBindingCount (or clearly equivalent bound-request names), strict1/1. Do not mislabel them as total Context candidates or pretend omitted requests were counted.",
+    "freezeProof": "New fixed public boolean/count proof only; no URL/header/body/trace/credentials exported. freeze requires bound,accepted,matched,readyObserved,upstreamComplete,notrelease/notfailed/closed.",
+    "wiringOnly": [
+      "stage/scripts/assembled-entry.mjs output root",
+      "stage/scripts/future-initializer.mjs ports",
+      "stage/scripts/helpers/agent-ui-login.mjs fixed ports"
+    ],
+    "ports": {
+      "pg": 55139,
+      "redis": 64139,
+      "backend": 19339,
+      "frontend": 16339
+    },
+    "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution",
+    "runtimeFilesExpected": 24,
+    "runtimeSourceNonLogicModulesExactR5ExceptThreeWiring": true,
+    "noNewRuntimeModule": true
+  },
+  "smallVerification": {
+    "maximumGateInvocations": 1,
+    "pureOnly": true,
+    "reuseExistingGateVectorsWhenSuitable": true,
+    "mustCover": [
+      "before-ready/mismatch/duplicate freezing refuses and failure remains latched",
+      "genuine in-memory fake upstream completeowned200 permits only one freeze and retains exact1/1 binding",
+      "after binding freeze later candidate no longer enrolled but original Request terminal still required and observed",
+      "release/body clear/streams close/original redirect/terminal policy preserved; no premature terminal proof"
+    ],
+    "literalScopeAndFreeGlobalsIndependentlyReviewedBeforeExecution": true,
+    "maximumSeconds": 30,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "private": 0,
+    "wholeAcceptance": false
+  },
+  "actualGates": {
+    "shortMaximumAttempts": 1,
+    "short": {
+      "cases": [
+        "normal"
+      ],
+      "fixtureActors": 1,
+      "normalUiLogin": 1,
+      "normalLogout": 1,
+      "independentSnapshots": 2,
+      "snapshotPsqlCalls": 4,
+      "originalPNGs": 2,
+      "wholeAccepted": false
+    },
+    "fullMaximumAttempts": 1,
+    "fullConditionalOnly": {
+      "cases": [
+        "normal",
+        "fault"
+      ],
+      "fixtureActors": 2,
+      "normalUiLogin": 2,
+      "normalLogout": 2,
+      "independentSnapshots": 4,
+      "snapshotPsqlCalls": 8,
+      "originalPNGs": 2,
+      "requiresCompleteShortRestoreIdentityPreciseCleanIndependentAcceptance": true
+    },
+    "separateExactAdmissionRequiredPerMode": true,
+    "automaticRetries": 0,
+    "newProductBuilds": 0,
+    "newJavaCompiles": 0,
+    "maxProjectFullRuns": 0,
+    "stageBundleAndBareProofOnlyAtSave": true
+  },
+  "preserveAll": [
+    "original dirty-page cancel/confirm and session assertions",
+    "actual UI/normal password/auth, no token export",
+    "same original Request FINISHED or genuine switch ERR_ABORTED",
+    "original complete owned old response and target API+DOM zero/no-oldbill/session stays target",
+    "all original SQL,CAS,FK,namespace,shared-admin,grant,identity snapshot and exact cleanup predicates",
+    "full normal+fault source success conjunction",
+    "observed-first bounded correction exact",
+    "firstFailure latched and cleanup/report errors separate",
+    "original1MiB owner limits and complete manifest duplicates/bytes",
+    "old failed scenes/evidence/drivers read-only"
+  ],
+  "ownership": {
+    "root": "task/baseline/native serial/public results/docs ledger/stage save",
+    "a119_startup_review": "sole candidate source author then stop; no native/private",
+    "a136_a142_readiness": "read-only original semantic and small pure free-global audit",
+    "a126_a220_readiness": "independent source/gate/admission/result/archive review"
+  },
+  "notDoing": [
+    "general test framework",
+    "new wrapper architecture",
+    "extra observation-only business scene",
+    "relax canonical/auth/owned-body/original terminal/restoration/cleanup",
+    "pretend second request belongs to new document",
+    "frozenR5 edits or old scene reuse/cleanup",
+    "A220 rerun",
+    "A153 formal",
+    "A225",
+    "product expansion",
+    "project full",
+    "push",
+    "merge",
+    "deploy"
+  ]
+}

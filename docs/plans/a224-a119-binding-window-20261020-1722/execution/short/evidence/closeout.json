@@ -1,0 +1,21 @@
+{
+  "clientsClosed": true,
+  "backendClosed": true,
+  "proxyClosed": true,
+  "nativeCleanupAttempted": false,
+  "nativeCleanupCompleted": false,
+  "nativeCleanupReceiptPublished": false,
+  "cleanup": null,
+  "errors": [],
+  "sharedOutcome": {
+    "sqlUnknown": false,
+    "sqlPending": false,
+    "httpUnknown": false,
+    "httpPending": 0,
+    "clientUnknown": false,
+    "receiptUnknown": false,
+    "retainRequired": false
+  },
+  "retentionRequired": true,
+  "retentionRecorded": true
+}

@@ -1,0 +1,21 @@
+{
+  "task": "A119_UI",
+  "previousLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/CURRENT-14-STATUS.json",
+    "sha256": "74e8709a3959c9da0bf5a16e2b6b93614213e69b0af55d690b11574d94aa930a",
+    "bytes": 132143
+  },
+  "historicalDocumentsPreserved": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/09-交接清单.md.txt",
+      "sha256": "d7099936b73454b77217a9b9ebd2f310a57a3455eaa4b93f9c09f28546145f68",
+      "bytes": 166655
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/12-当前批次验收清单.md.txt",
+      "sha256": "e90d1fa83e6f53ec5247316097677cd99c62e25648f6d1a676ddc7bea7211d4f",
+      "bytes": 38888
+    }
+  ],
+  "appendCurrentNoticeOnly": true
+}

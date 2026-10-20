@@ -1,0 +1,99 @@
+{
+  "sourcePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs",
+    "sha256": "3065c4ed017702e8a94b8a6c1db900c26d57af345c4753aa9643a6ebdaa8480c",
+    "bytes": 15462
+  },
+  "dependencyPins": [
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/package.json",
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af",
+      "bytes": 1416
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+      "bytes": 3425603
+    },
+    {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    }
+  ],
+  "externalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/EXTERNAL-INPUTS.json",
+    "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+    "bytes": 550436
+  },
+  "addendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/TERMINAL-PROTOCOL-DIAGNOSTIC-ADDENDUM.json",
+    "sha256": "08f69c4df6fa2318159da850154f7b0e13745b41f2138bc6b1a8c07c69f39ba6",
+    "bytes": 3825
+  },
+  "nativeOwnerRouteSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/a119-native-owner.mjs",
+    "sha256": "2ee01fff58ca2a3876c84f79298824c33381d64fa0cf81d068e693e130793dcc",
+    "bytes": 26489
+  },
+  "preReviewR1Preservation": [
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs",
+        "sha256": "51da6366e906f1fd924ff64f3c46cf985a51e557cca342c78885563e1b6eddac",
+        "bytes": 15434
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/terminal-protocol.mjs",
+        "sha256": "51da6366e906f1fd924ff64f3c46cf985a51e557cca342c78885563e1b6eddac",
+        "bytes": 15434
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SOURCE-DELIVERY.json",
+        "sha256": "c60aa20187ab0eb065cf49e219a922ccac43d82a3b3a933e41d61eb2b512e908",
+        "bytes": 4745
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SOURCE-DELIVERY.json",
+        "sha256": "c60aa20187ab0eb065cf49e219a922ccac43d82a3b3a933e41d61eb2b512e908",
+        "bytes": 4745
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SOURCE-PINS.json",
+        "sha256": "2c39c44a25b50d89378b9cd25d96adc34520ce1a0fc6b95f47a9830e432b4417",
+        "bytes": 2402
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SOURCE-PINS.json",
+        "sha256": "2c39c44a25b50d89378b9cd25d96adc34520ce1a0fc6b95f47a9830e432b4417",
+        "bytes": 2402
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SYNTAX-FIRST.json",
+        "sha256": "65e26dc0d2f0c897c149a93d0833939446022d37856a4d3504ff6b98d1259992",
+        "bytes": 574
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/pre-review-r1/SYNTAX-FIRST.json",
+        "sha256": "65e26dc0d2f0c897c149a93d0833939446022d37856a4d3504ff6b98d1259992",
+        "bytes": 574
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "at": "2026-10-20T09:32:04.178837+00:00",
+  "status": "EXISTING_USER_AUTHORITY_SCOPED_ONE_SHORT",
+  "nativeApproved": true,
+  "normalUiPasswordApproved": true,
+  "normalSensitiveUiSubmissionApproved": true,
+  "automaticApiLogin": false,
+  "humanReadyClaim": false,
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "references": [
+    "用户要求登录或者输入密码由你操作。",
+    "用户要求A136完成后选择未完成驱动阻塞条目做简化路径试点并在有效后用于A224剩余项。",
+    "用户要求原业务、权限、数据一致性、恢复、身份与精确清理不删；一条真实闭环通过后才能跑原全部检查。"
+  ],
+  "scope": {
+    "ordinal": 105,
+    "isolatedPackage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6",
+    "acceptedLedger": 11,
+    "pendingLedger": 3,
+    "runId": "cd643e2c94f64464a9e85f3bfcf931f7",
+    "cases": [
+      "normal"
+    ],
+    "fixtureActors": 1,
+    "normalUiLogins": 1,
+    "normalLogouts": 1,
+    "independentSnapshots": 2,
+    "snapshotPsqlCalls": 4,
+    "originalScreenshots": 2,
+    "shortIsNotWholeAcceptance": true,
+    "maximumActualAttempts": 1,
+    "perModeNewResources": {
+      "pgContainers": 1,
+      "redisContainers": 1,
+      "backendContainers": 1,
+      "volumes": 2,
+      "networks": 1,
+      "frontendProxy": 1,
+      "peakNativeBrowser": 1
+    },
+    "ports": {
+      "pg": 55139,
+      "redis": 64139,
+      "backend": 19339,
+      "frontend": 16339
+    },
+    "oldScenesReadOnly": true,
+    "normalFixtureRequests": {
+      "ownedProductCreate": 1,
+      "ownedProductAudit": 1,
+      "ownedSalesOrderDraft": 1
+    },
+    "originalRequirementsPreserved": true,
+    "boundRequestUniquenessStrictOnePair": true,
+    "unprovenSecondCandidateAttributionNotAssumed": true,
+    "automaticRetries": 0,
+    "projectFullRuns": 0,
+    "originalFullRuns": 0,
+    "productBuilds": 0,
+    "formalWrites": false,
+    "push": false,
+    "merge": false,
+    "deploy": false,
+    "unrelatedResourceCleanup": false
+  },
+  "technicalAdmission": "Not readiness proof. Exact source/current canonical+R2 history mapping, targeted pure proof, complete owner bounds, fresh original6343/native60C55V28N/free ports, and separate single-spec independent approval required. Do not reuse or clean any old UNKNOWN scene; original full separately gated by clean accepted short.",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/TASK.json",
+    "sha256": "560a023ee2958936ed7c50f612af2f162ade523b77adf394a69a977b8e648cb0",
+    "bytes": 8280
+  },
+  "runtimeDeliveryR2Pin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-DELIVERY-R2.json",
+    "sha256": "91be1328a33d568ff63fa50acba12bc6b663ed5835e17a60e8bed13431cd9785",
+    "bytes": 6601
+  },
+  "canonicalCorrectionPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-CANONICAL-CORRECTION.json",
+    "sha256": "ecd48a554fc1ad0cb93e0b0cca44387d65cf0559f9c58031273d5fcf047782af",
+    "bytes": 1859
+  }
+}

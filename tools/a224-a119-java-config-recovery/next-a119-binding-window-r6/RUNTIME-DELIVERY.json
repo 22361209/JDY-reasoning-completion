@@ -1,0 +1,111 @@
+{
+  "task": "A119_BINDING_WINDOW_R6",
+  "createdAt": "2026-10-20T09:27:38.781783+00:00",
+  "status": "RUNTIME_SOURCE_STOPPED_FOR_REVIEW",
+  "runtimeStopWriting": true,
+  "sourceOnly": true,
+  "sourceCandidateReady": true,
+  "actualRunApproved": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/TASK.json",
+    "sha256": "560a023ee2958936ed7c50f612af2f162ade523b77adf394a69a977b8e648cb0",
+    "bytes": 8280
+  },
+  "runtimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-PINS.json",
+    "sha256": "4b8eea92cca635da797099527892dd2abeefb70214074e1266403e4d2fd2d5cb",
+    "bytes": 11940
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-PINS.json",
+    "sha256": "6ef9abafb7e3cf7ad0c369fa686138592d9ca74d0c7002d887f1576ada51e46e",
+    "bytes": 25388
+  },
+  "deltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA.json",
+    "sha256": "8710e086210e31a4f6d0f363e72d63a5dd9ef490fd97451edea75cc6d96d0c52",
+    "bytes": 12100
+  },
+  "patchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA.patch",
+    "sha256": "04fb1f3cd6ce9e5a8257c1f60a6aea82a3fb15b9494f8090a9763258914e7b38",
+    "bytes": 18712
+  },
+  "externalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/EXTERNAL-INPUTS.json",
+    "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+    "bytes": 550436
+  },
+  "syntaxPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SYNTAX-FIRST.json",
+    "sha256": "27adaac68fe17c583ec2253bd7a748c62cf73964bf7b99f139ce9140ef2e56b9",
+    "bytes": 2957
+  },
+  "checkpointMappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/ORIGINAL-CHECKPOINT-MAPPING.json",
+    "sha256": "8993eca6a8bcab8a6e8b0785f03eba0a57598e6ffa55b1d5bc5d306a0e4637c4",
+    "bytes": 1986
+  },
+  "donorDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-DELIVERY.json",
+    "sha256": "2fb1b71b3e248ea2661995e0cad133aa864591ca9d2ee7362bd09b7508d22abb",
+    "bytes": 6374
+  },
+  "summary": {
+    "runtimeFiles": 24,
+    "same": 19,
+    "changed": 5,
+    "logic": 2,
+    "wiring": 3,
+    "allInverseExact": true,
+    "ABAcceptedBSpanExact": true,
+    "externalCopiedExact": true,
+    "allRelativeImportsInsideOneCandidate": true
+  },
+  "interface": {
+    "proposalFunction": "defineAssemblyProposal({task:\"A119_UI\",runId,mode:\"short\"|\"full\",assemblyManifestSha256,externalInputsSha256})",
+    "proposalModule": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/future-initializer.mjs",
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/assembled-entry.mjs",
+      "--execute-approved-once",
+      "<proposal.json>",
+      "<approval.json>"
+    ],
+    "outputs": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/<mode>/evidence/{first-failure,business-result,closeout,result}.json",
+    "rootPreparation": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/<mode>/admission; do not precreate evidence",
+    "ports": {
+      "pg": 55139,
+      "redis": 64139,
+      "backend": 19339,
+      "frontend": 16339
+    },
+    "modeAuthority": "Exact public proposal + approval mode/budget/scopeDigest, never environment toggle"
+  },
+  "guardFacts": [
+    "Before freeze duplicate/mismatch/unknown latches; count not reset",
+    "Freeze requires bound+accepted+matched+readyObserved+upstreamComplete+notrelease/notfailed/notclosed and exact1/1",
+    "Future ordinary matching requests use unchanged scoped proxy after freeze; private control query remains gate-refused",
+    "Original Request terminal/redirect/deadline/release/body/stream and exact restoration remain required",
+    "New A119_GATE_FREEZE_ORDER is gate-owned fixed code; unchanged leaf safe-code fallback remains closed"
+  ],
+  "pureRunner": "Separate source-only file follows; runtime now stopped, pure not yet run",
+  "verification": {
+    "affectedSyntax": 5,
+    "firstSyntaxPass": 5,
+    "pure": 0,
+    "runtimeImports": 0,
+    "native": 0,
+    "privateReadOrStat": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "JavaCompile": 0,
+    "productBuild": 0,
+    "proposalClaimCredentials": 0
+  },
+  "limit": "Runtime source readiness only. Saved R5 SINGLE failure/unknown unchanged; no actual candidate approval, no attribution of second candidate. Root independent review, one targeted pure gate and fresh exact technical admission required."
+}

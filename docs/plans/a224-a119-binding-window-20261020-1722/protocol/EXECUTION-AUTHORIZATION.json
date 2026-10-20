@@ -1,0 +1,39 @@
+{
+  "task": "A119_TERMINAL_PROTOCOL_DIAGNOSIS",
+  "at": "2026-10-20T09:59:09.558654+00:00",
+  "status": "EXISTING_USER_AUTHORITY_ONE_REVERSIBLE_PROTOCOL_DIAGNOSIS",
+  "source": "DIRECT_USER_A224_SIMPLIFIED_DRIVER_AND_FINITE_DIAGNOSIS_AUTHORIZATION",
+  "diagnosticScopeAuthorized": true,
+  "nativeBrowserLaunches": 1,
+  "loopbackServers": 1,
+  "loopbackPort": 19439,
+  "serialContexts": 2,
+  "peakContextsPages": 1,
+  "maximumDiagnosticSeconds": 20,
+  "cleanupSeconds": 5,
+  "outerMaximumSeconds": 30,
+  "ERPBusinessInvocations": 0,
+  "DB": 0,
+  "loginPasswordSubmissions": 0,
+  "credentialsCookieTokenStorageAccess": 0,
+  "newDockerResources": 0,
+  "runtimeOrFrozenEdits": 0,
+  "oldSceneReuseCleanup": false,
+  "automaticRetries": 0,
+  "originalShortFullApproved": false,
+  "projectFullRuns": 0,
+  "push": false,
+  "merge": false,
+  "deploy": false,
+  "scopeAddendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/TERMINAL-PROTOCOL-DIAGNOSTIC-ADDENDUM.json",
+    "sha256": "08f69c4df6fa2318159da850154f7b0e13745b41f2138bc6b1a8c07c69f39ba6",
+    "bytes": 3825
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/BASELINE.json",
+    "sha256": "926ce9e6261fb43c7dbbae26e6e6e2373b311a7542168a530ec43d74dae931c4",
+    "bytes": 15193
+  },
+  "technicalAdmission": "Exact standalone source/pins/public dependencies/closed finiteIO/source review, then fresh original/freeze/inventory/CFT0/portfree check before O_EXCL one attempt. Diagnosis only; synthetic body cannot count as product acceptance. Fixed primary failure and separate cleanup errors required."
+}

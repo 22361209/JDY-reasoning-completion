@@ -1,0 +1,58 @@
+{
+  "task": "A119_UI",
+  "at": "2026-10-20T09:42:12.402785+00:00",
+  "status": "OWNED_DECLARED_DIRECTORY_MODES_CORRECTED",
+  "directories": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution",
+      "uid": 501,
+      "beforeMode": 493,
+      "afterMode": 448,
+      "sameDirectoryIdentity": true,
+      "contentRead": false
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/evidence",
+      "uid": 501,
+      "beforeMode": 493,
+      "afterMode": 448,
+      "sameDirectoryIdentity": true,
+      "contentRead": false
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short",
+      "uid": 501,
+      "beforeMode": 493,
+      "afterMode": 448,
+      "sameDirectoryIdentity": true,
+      "contentRead": false
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission",
+      "uid": 501,
+      "beforeMode": 493,
+      "afterMode": 448,
+      "sameDirectoryIdentity": true,
+      "contentRead": false
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/full",
+      "uid": 501,
+      "beforeMode": 493,
+      "afterMode": 448,
+      "sameDirectoryIdentity": true,
+      "contentRead": false
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/full/admission",
+      "uid": 501,
+      "beforeMode": 493,
+      "afterMode": 448,
+      "sameDirectoryIdentity": true,
+      "contentRead": false
+    }
+  ],
+  "nativeRuns": 0,
+  "frozenFileContentsChanged": false,
+  "privateContentsRead": false
+}
