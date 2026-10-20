@@ -1,0 +1,21 @@
+{
+  "task": "A119_UI",
+  "previousLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/CURRENT-14-STATUS.json",
+    "sha256": "91a46e0e03b4c8b91f8ae2feeda146bf5743c0928c2aac7104e01cf56e61038d",
+    "bytes": 126998
+  },
+  "historicalDocumentsPreserved": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/09-交接清单.md.txt",
+      "sha256": "0fa01e22c1da15925c94547f1d81b53b1b22cfe6bf4252b62a7b5495ae7d28e0",
+      "bytes": 165892
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/12-当前批次验收清单.md.txt",
+      "sha256": "58ef0cc6bc9e803446245c16ec36b3d8e826ddbe41de7dd210586810dde924f1",
+      "bytes": 38125
+    }
+  ],
+  "appendCurrentNoticeOnly": true
+}

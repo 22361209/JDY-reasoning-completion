@@ -1,0 +1,171 @@
+{
+  "task": "A119_UI",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "sourceStopped": true,
+  "actualRunApproved": false,
+  "candidatePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup-resume.mjs",
+    "sha256": "937f9ee1f7c0931741c775ad7c904526b8d0d43282f4bf56f8b4fede24a7710d",
+    "bytes": 3993
+  },
+  "preserved": {
+    "originalTestPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup.mjs",
+      "sha256": "e3b4b63fdffca4ca3907d22d55679a03adca756ef14e3b92c550af7cb648da68",
+      "bytes": 19410
+    },
+    "originalDeliveryPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-DELIVERY.json",
+      "sha256": "d2cc6e0b960f8e45c1330dfbddf38dc24004d43523c8b36270766d6d7927330a",
+      "bytes": 4727
+    },
+    "originalSourcePinsPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-SOURCE-PINS.json",
+      "sha256": "61f6d2f288f83a1fab460eba0779cf99b340a37be965bae780e53ce996889cf6",
+      "bytes": 4944
+    },
+    "firstGatePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE.json",
+      "sha256": "6e167096abaaa7b035dda32dcca183691740b656e9b9a30a9cde09421b8aeb47",
+      "bytes": 1170
+    },
+    "firstAttemptPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE-ATTEMPT.json",
+      "sha256": "e1c23f163e12d24141e61cca0f223e420b33d5d1bf08d63a37df15619d6e0c25",
+      "bytes": 1059
+    }
+  },
+  "sourceDiagnosis": {
+    "certainEarlierFixtureFailure": "MISSING_MANUAL_IN_VM_GLOBALS",
+    "sourceStatement": "const manualSessions = createManualApiSessions({ manual, baseUrl: apiBase });",
+    "occursBefore": "runCase try block and injected DOM click",
+    "staticFacts": [
+      "original VM context omits manual",
+      "original runCase resolves manual before invoking already-fake createManualApiSessions",
+      "thus the expected throughPrimary is not reached",
+      "target mismatch is a separate later fixture issue, not this first DOM-injection failure"
+    ],
+    "rawExceptionReadOrExported": false
+  },
+  "fixtureOnlyCorrections": [
+    {
+      "change": "inject manual:{} into the existing leafHarness VM",
+      "effect": "passes the original pure argument reference to the existing in-memory createManualApiSessions stub"
+    },
+    {
+      "change": "save accountPlan in the fake fixture returned by openCaseFixture; fake target session uses accountPlan.code",
+      "effect": "direct verifySwitchUi vectors retain their synthetic target fallback; actual runCase vector gets its actual plan.code"
+    }
+  ],
+  "runtimeSourcesChanged": 0,
+  "originalAssertionsOrExpectedResultsChanged": 0,
+  "sourceMethod": "pins and reads the original test, reuses its exact source-bound declarations/harness/assertion blocks; only the two fixture corrections are applied virtually, with exact-once replacements",
+  "vectorMapping": [
+    {
+      "original": 1,
+      "phase": "STATIC_PRESERVED_CONTRACT",
+      "prior": "PASS",
+      "reexecute": false
+    },
+    {
+      "original": 2,
+      "phase": "DOM_PRIMARY_AND_LATE_CLOSE",
+      "prior": "PASS",
+      "reexecute": false
+    },
+    {
+      "original": 3,
+      "phase": "CLOSE_ONLY_PRIMARY",
+      "prior": "PASS",
+      "reexecute": false
+    },
+    {
+      "original": 4,
+      "phase": "RUN_CASE_PRESERVES_SECONDARY",
+      "prior": "FAIL_HARNESS_MISSING_MANUAL",
+      "futureSelection": "--case4"
+    },
+    {
+      "original": 5,
+      "phase": "NONENUM_SIX_PAIRS",
+      "prior": "NOT_EXECUTED",
+      "futureSelection": "--remaining"
+    },
+    {
+      "original": 6,
+      "phase": "ENTRY_PRIMARY_BEFORE_CLOSE",
+      "prior": "NOT_EXECUTED",
+      "futureSelection": "--remaining"
+    },
+    {
+      "original": 7,
+      "phase": "NATIVE_EMIT_SECONDARY",
+      "prior": "NOT_EXECUTED",
+      "futureSelection": "--remaining"
+    },
+    {
+      "original": 8,
+      "phase": "STRICT_LATE_READ_DTO",
+      "prior": "NOT_EXECUTED",
+      "futureSelection": "--remaining"
+    },
+    {
+      "original": 9,
+      "phase": "MODE_STATIC_AND_PURE_LABELS",
+      "prior": "NOT_EXECUTED",
+      "futureSelection": "--remaining"
+    }
+  ],
+  "executionArrangement": {
+    "rootOnly": true,
+    "independentSandboxReviewRequired": true,
+    "firstCommand": "node --experimental-vm-modules /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup-resume.mjs --case4",
+    "firstExpectedOriginalIds": [
+      4
+    ],
+    "thenOnlyAfterCase4Accepted": "node --experimental-vm-modules /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup-resume.mjs --remaining",
+    "remainingExpectedOriginalIds": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "failureStopsNoAutomaticRetry": true,
+    "originalPassedVectorsReexecuted": 0,
+    "pureAttemptsByAuthor": 0
+  },
+  "syntaxOnly": {
+    "attempts": 1,
+    "command": "node --check /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup-resume.mjs",
+    "exitCode": 0,
+    "stdoutBytes": 0,
+    "stderrBytes": 0,
+    "toolChunk": "4c5c72"
+  },
+  "sandbox": {
+    "realReads": "original fixed public test plus its same 14 pinned public source readset",
+    "candidateImports": 0,
+    "runtimeConstructors": 0,
+    "actualCommands": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0,
+    "vmGlobals": "pure builtins and explicit in-memory old stubs; no process/fetch/timers/child_process/require",
+    "stdout": "fixed PASS/FAIL phase and vector counters only",
+    "businessAcceptance": false
+  },
+  "notClaimed": [
+    "corrected case4 passed",
+    "remaining five passed",
+    "whole A119 accepted",
+    "any native run approved",
+    "original gate failure erased"
+  ],
+  "changesOwned": [
+    "tests/first-and-late-cleanup-resume.mjs",
+    "tests/FIRST-AND-LATE-CLEANUP-RESUME-DELIVERY.json"
+  ]
+}

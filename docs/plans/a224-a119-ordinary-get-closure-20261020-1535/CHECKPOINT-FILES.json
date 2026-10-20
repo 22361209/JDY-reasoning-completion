@@ -1,0 +1,712 @@
+{
+  "task": "A119_UI",
+  "status": "PUBLIC_FAILED_STAGE_FOR_INDEPENDENT_ARCHIVE_REVIEW",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "5149a8b5712177b6ef39c0817aff09c26c9a1a52cc1b5ce8c718c41ee169ca50",
+      "bytes": 166251,
+      "relative": "docs/09-交接清单.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "92ecf4a30d55c64939063c9e5f5fbb705155d8f14c12d10a40b6642d8bc7d82e",
+      "bytes": 38484,
+      "relative": "docs/12-当前批次验收清单.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "a491fe0ca2cf29b956f9641f367297801aba1c0a97dc4c947719071228f80bc1",
+      "bytes": 728,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/CURRENT-14-STATUS.json",
+      "sha256": "99a7f1b20c890c4129c33e32d2597d47e5d3f27b79b7edc46a3e6d932eddc260",
+      "bytes": 129666,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/CURRENT-14-STATUS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/FIXTURE-DEPENDENCY-ADDENDUM.json",
+      "sha256": "3a38dc6212f4d28e80155889f320c75cf1903fc9d969d340cce6e0f73a438c7d",
+      "bytes": 1735,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/FIXTURE-DEPENDENCY-ADDENDUM.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/NATIVE-CONTINUATION-AUTHORIZATION.json",
+      "sha256": "b7722a02b9b17fc0d79fc2333e188c308179a87f8f153d20b65d14e6a0540d1c",
+      "bytes": 3356,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/NATIVE-CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/PURE-ENTRY-FIXTURE-ADDENDUM.json",
+      "sha256": "99ebee573b485dec954559c987d10dfbc46da0800b87fdf3e9f599dfd1aa1ee8",
+      "bytes": 2091,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/PURE-ENTRY-FIXTURE-ADDENDUM.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/PURE-FIXTURE-REPAIR-ADDENDUM.json",
+      "sha256": "eed85358c6acc90ae27ca80e8ff5f1f7140349ebe199f16be7e4c7e105a44118",
+      "bytes": 2096,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/PURE-FIXTURE-REPAIR-ADDENDUM.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/RESULT.md",
+      "sha256": "f9f7ed836b1b4c990df7d8f361f4556a0824e11c8bf753b227dc93b6ffe443e8",
+      "bytes": 2416,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/RESULT.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/ROOT-FAILURE.json",
+      "sha256": "39f1b6ead711ffb45c0f278d97770f5263496b672fe928a050afb98582e980bf",
+      "bytes": 4736,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/ROOT-FAILURE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/SOURCE-FACT-ADDENDUM.json",
+      "sha256": "23760682da1bc018af1c60d40d30ba5d242247ab2677c9e8e1f8687e24aca77f",
+      "bytes": 1720,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/SOURCE-FACT-ADDENDUM.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/TASK.json",
+      "sha256": "c585d05f63666ace8bc8e2f88c7b85af5dcad1d5b7e996167937e6a55a9fae00",
+      "bytes": 6508,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/TASK.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/CURRENT-DOCUMENTS-PRESERVATION.json",
+      "sha256": "5f91d10932d231c699baf3f724253ccdfef5531f4dbf362f4ad9f24a54c4b87b",
+      "bytes": 970,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/CURRENT-DOCUMENTS-PRESERVATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/DIAGNOSTIC-REVIEW.json",
+      "sha256": "ca70d6a62d5dc0f542da2606df66054fc35dc165c874b80b8ff64c521987b73e",
+      "bytes": 4088,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/DIAGNOSTIC-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/09-交接清单.md.txt",
+      "sha256": "0fa01e22c1da15925c94547f1d81b53b1b22cfe6bf4252b62a7b5495ae7d28e0",
+      "bytes": 165892,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/09-交接清单.md.txt"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/12-当前批次验收清单.md.txt",
+      "sha256": "58ef0cc6bc9e803446245c16ec36b3d8e826ddbe41de7dd210586810dde924f1",
+      "bytes": 38125,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/12-当前批次验收清单.md.txt"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PREPARATION-BASELINE.json",
+      "sha256": "c224934a231666ae16f376709bd7296fb223957449e97d823b216180db8bb0ea",
+      "bytes": 13630,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE-ATTEMPT.json",
+      "sha256": "e1c23f163e12d24141e61cca0f223e420b33d5d1bf08d63a37df15619d6e0c25",
+      "bytes": 1059,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE-QUALIFICATION.json",
+      "sha256": "674786ca72d8e0d8fc5f248a2bd64b02f4138906c6fb74b94a76e7d160dde445",
+      "bytes": 2714,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE-QUALIFICATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE.json",
+      "sha256": "6e167096abaaa7b035dda32dcca183691740b656e9b9a30a9cde09421b8aeb47",
+      "bytes": 1170,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL-ATTEMPT.json",
+      "sha256": "6df01ffb535930d29c28facfebf4819e10031eeb929fecd91b743e5b074b641a",
+      "bytes": 1057,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL.json",
+      "sha256": "d266ec4d4cac94c183b1db7c38236fdac239024dccabb4d1e607e87fa38db184",
+      "bytes": 1312,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL6-ATTEMPT.json",
+      "sha256": "cb4499c7cd3738c024dade18ed3a819db6a4541b68a3259255db32d3abeae802",
+      "bytes": 1066,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL6-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL6.json",
+      "sha256": "58366554e4c109a5f8a64db7c601ea4a498702ce4e0b43517b3981e735fbd2cd",
+      "bytes": 1319,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL6.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING-ATTEMPT.json",
+      "sha256": "4a6b847c625b0a9015f4e75ecad482e040d3e1e359f0a52bb2788fa5bbef7094",
+      "bytes": 1089,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING.json",
+      "sha256": "f3af45440f3b2b2035766c19375125f0414defae2e38e851eb0ee4910c596d9e",
+      "bytes": 1273,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING7-9-ATTEMPT.json",
+      "sha256": "05360b08ef82192ab0182920e09fac7d30e4e2d239d5053fa8361c5897a39bba",
+      "bytes": 1084,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING7-9-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING7-9.json",
+      "sha256": "cab31b6274687824f459dfc0e18ec03dd5385a1a376da4b6a1e95f558f731741",
+      "bytes": 1346,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING7-9.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-RESUME-R2-REVIEW.json",
+      "sha256": "10c30420f8b214fecb7d94d140eacf97cf60b7ef29a93446a245ae6a8d67e3c3",
+      "bytes": 4195,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-RESUME-R2-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-RESUME-REVIEW.json",
+      "sha256": "2fe9ecd54829ba6afa1421598db048902c1306339f970a60d5c02839d74a0e4b",
+      "bytes": 3913,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-RESUME-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/ROOT-CONTROL-SYNTAX-FINAL.json",
+      "sha256": "4906253663ce382f88368622d4bb395f716713e65abb3f340721bda68c181acc",
+      "bytes": 579,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/ROOT-CONTROL-SYNTAX-FINAL.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/ROOT-CONTROL-SYNTAX.json",
+      "sha256": "02d1aba46bad226bb191b306ed26a3ba14d97ed463c0b404b64afc730f42d901",
+      "bytes": 305,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/ROOT-CONTROL-SYNTAX.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/SOURCE-REVIEW.json",
+      "sha256": "7de3be8a29c4d1f1c9af4495ee7cb708273a57aaad152602170feebb380f3ee8",
+      "bytes": 5462,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/SOURCE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-ATTEMPT.json",
+      "sha256": "bad014e49c1fcf388cd09de531037b0548c8333225fe67681c8d939d7ed13f53",
+      "bytes": 631,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-RESULT.json",
+      "sha256": "6e2c941f962b4edcc4c8877b4f8517cc410732b97159a41fb75b0a620e821712",
+      "bytes": 1725,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-REVIEW-R2.json",
+      "sha256": "5d780d9b156f17939f5cb17ecb5b26cdc7b342af0c009255baf6b4e2c062f570",
+      "bytes": 2571,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-REVIEW-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-SCOPE-R2.json",
+      "sha256": "b00bb2627e2ace9d0f45f51509daa334c18c1ec8a940e326cefa7ca04ce939d2",
+      "bytes": 1827,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-SCOPE-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-SCOPE.json",
+      "sha256": "dcd3164816d1e5645a9e9bfb1f41ffcb1237496211200dbf6077d6e28794647f",
+      "bytes": 1328,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-SCOPE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/EXECUTION-SPEC.json",
+      "sha256": "42554d234fb2bd8ed512f966b848f49c4ce3d4bbdaa55f31ed6ad1d97c9e3f3e",
+      "bytes": 1734,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/EXECUTION-SPEC.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/SOURCE-FREEZE.json",
+      "sha256": "0d501fefb05c3db0aa4bd7f0523ccfd7bd5e91752d48cc2b4124335e085aeec6",
+      "bytes": 576405,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/SOURCE-FREEZE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/ACTUAL-REVIEW.json",
+      "sha256": "3079b1f32336153e00cce55af3459f0b3cbe73da755550a57cee3d89967b0e21",
+      "bytes": 6601,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/ACTUAL-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/APPROVAL.json",
+      "sha256": "e456e965e27dca9d29574131d1477477226f5fb94ac9c08713abfad21c906613",
+      "bytes": 2482,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/APPROVAL.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "9afb79a8f65d7fbc3adc6b5f7344130c7e8a72e13a81be09cf59a3986e0566f1",
+      "bytes": 4365,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/NATIVE-BASELINE.json",
+      "sha256": "6c383224c55f51e0471704c6eda647891c0f96702d2dd2c1c0106019fc401022",
+      "bytes": 13572,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/NATIVE-BASELINE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OUTER-ATTEMPT.json",
+      "sha256": "2f4964d7572cb81787caf45e1e0ea92d890a5d89e549a65a81d1278d758827c6",
+      "bytes": 444,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OUTER-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OUTER-RESULT.json",
+      "sha256": "01e2a7e758098532519d84e7e8d78f20392ddfda81374da18febfe9311cfc9ed",
+      "bytes": 719,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OUTER-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OWNER-PAYLOAD-FORECAST.json",
+      "sha256": "a4ba8b5638334683eef83b78b0a91386dbd078a7070d8319e29bfb6622030595",
+      "bytes": 1244,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OWNER-PAYLOAD-FORECAST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/POSTFLIGHT.json",
+      "sha256": "86f73745cb98ccfd33ca5548e704983369e3ebc1f5f3bd6eb2e3fbfb05f7c447",
+      "bytes": 15872,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/POSTFLIGHT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/PROCESS-CLOSURE.json",
+      "sha256": "f75ec53aabb5ddfea7ae4d41ac69e9679d23a580ba9ee01e0f907f1458bd1a1b",
+      "bytes": 447,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/PROCESS-CLOSURE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/PROPOSAL.json",
+      "sha256": "cd70bcfa12b4721a5bf866314c530dd12922fc93722c0ef913765b9f7cd558be",
+      "bytes": 2474,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/PROPOSAL.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/READY.json",
+      "sha256": "5e92ad15c287eb0962dcce02b7b86fd1902753b48bc9d2e558373089a5c541ad",
+      "bytes": 344,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/READY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/machine-preflight.json",
+      "sha256": "98383fabc8a4be339850a52dc9c854bdbde8803a174b8b68bbdeaeeec6377ed5",
+      "bytes": 423,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/machine-preflight.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0001.json",
+      "sha256": "1a9d41ad6181cd3349b70d20ebc77bf073edf9dc70e31e20241d774d2ed4157d",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0001.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0002.json",
+      "sha256": "8239237fb86bab68c292f976c16ccc5ab0f68b3cf0b9b224177201b013e7e47f",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0002.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0003.json",
+      "sha256": "e133359d32e53b3f30290503860f557b5d2723cf00175fdded292edfd68c4be7",
+      "bytes": 379,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0003.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0004.json",
+      "sha256": "960e40a96dde34f20e31c6d08d7f54ef1a59f1005291f5b558a2ecc825233d63",
+      "bytes": 378,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0004.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0005.json",
+      "sha256": "119bcc795adc9534e838419158f6e15a5bffcd407318a28ce259389a9b202b6a",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0005.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0006.json",
+      "sha256": "579f693bad25a3822086de724989542065699a8faa23d949a37d17f6fb5d00d7",
+      "bytes": 540,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0006.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0007.json",
+      "sha256": "64fd02edab5d43662efd3f594ea55a980d0643086e4d58af0654c67c2ae11a6c",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0007.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0008.json",
+      "sha256": "480cdc9d02bd386486ede02416a3460e8681fcdac1dabf37266275f55cf6f595",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0008.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0009.json",
+      "sha256": "2c5cf950127aa80e68c61a9d61f0620c18431afcf4cfa21f7d3908f08e8c9d7a",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0009.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0010.json",
+      "sha256": "793282e6af2a9fb52b63dab751f9ff1b40107ef390fdebef209df6403639147c",
+      "bytes": 198,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0010.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0011.json",
+      "sha256": "aeac24908550bb0678229f03a5f49f31b81c83f598853bfecd9a9a395ce66e72",
+      "bytes": 198,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0011.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0012.json",
+      "sha256": "487fde68548951818cb8ef1b5d8c3469f84eb248f8ad803f35b03e92da699904",
+      "bytes": 197,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0012.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0013.json",
+      "sha256": "20868b66ff951ec95f23a15d671b117b21283edcedffbb93ec9e0f0252190099",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0013.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0014.json",
+      "sha256": "a41511f2acc3cc1f941076adef11882290a9e918280e0a314cffbb6b513f7261",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0014.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0015.json",
+      "sha256": "e77270dd48061c82ff8972af33650cb7187d6d0f93f28f9bd560e2ff52680fe8",
+      "bytes": 544,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0015.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0016.json",
+      "sha256": "0406cd32aaf84be8f8f571de92a56c828891bc5acc053711fb2432b22a5455b1",
+      "bytes": 550,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0016.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0017.json",
+      "sha256": "dfee4adf7640bac4714170bd876a94d57c7e18037f10c8869e35a6d58098dc03",
+      "bytes": 548,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0017.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0018.json",
+      "sha256": "c3cb5bd8e4443ef8419cd865965b814439e966ffc7fc1b830ebcd22209844710",
+      "bytes": 547,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0018.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0019.json",
+      "sha256": "58e9d8ee4b967d1c7262cc7f1829da0ea1c6c126ceb90a1720b7e227e0861f89",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0019.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0020.json",
+      "sha256": "58bd0fdf9c29fa58d79e210f59b3c9e0142a19321a32c21a069d12c4ce6c7e48",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0020.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0021.json",
+      "sha256": "235fbef3eab7fca9ee59d65c98c73b1868ebdd6461b66afb89a76bfc76d82523",
+      "bytes": 553,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/execution/short/evidence/operator-0021.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-a119-ordinary-control.py",
+      "sha256": "ad4d26ceb75420ad55954ec732778a7ec66c7c648448240b047105357dfd3a35",
+      "bytes": 16674,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-a119-ordinary-control.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-a119-ordinary-stage-archive.py",
+      "sha256": "7d749becc21ca1bd10f2542dcf22d0cda83cf3ab4893d6f48386a08253b0ec92",
+      "bytes": 11450,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-a119-ordinary-stage-archive.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-a119-stderr-finite-reader-r2.py",
+      "sha256": "ecb0a8d95dcf3291c6974627ad03731ac4f1cf0113d7df8fcbc451445eeb78d3",
+      "bytes": 6009,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-a119-stderr-finite-reader-r2.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-a119-stderr-finite-reader.py",
+      "sha256": "35bc25dac19f29223d7097a3a027243dadc7cb4b31c60510439c0739da6cad40",
+      "bytes": 5885,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-a119-stderr-finite-reader.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-current-a119-ordinary.json",
+      "sha256": "63ac996233c395e6313cc346c52402d68247d52f474fdf617b9794de8cc61039",
+      "bytes": 3743,
+      "relative": "docs/plans/a224-a119-ordinary-get-closure-20261020-1535/roothelpers/a224-current-a119-ordinary.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/DELIVERY.json",
+      "sha256": "b1bf3e221be6b0b0a8c7260cb660f68c2b3353d1c7277ed8290d5ae1d8b77377",
+      "bytes": 8373,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/EXTERNAL-INPUTS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/RUNTIME-PINS.json",
+      "sha256": "fd3e9995372c5abb59b504d1f654e6920347ee2d0e1694d823144a9ae2d0e0be",
+      "bytes": 12036,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/RUNTIME-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-DELTA.json",
+      "sha256": "31ff0e1ba2b52f7b4a0decaf43fecca5f8a79a477b425b6785413109c14006f6",
+      "bytes": 21430,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-DELTA.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-DELTA.patch",
+      "sha256": "553123eb122839988f77688794e26810c712ec3f88045f02f6b85e191175f8ce",
+      "bytes": 67945,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-DELTA.patch"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-PINS.json",
+      "sha256": "1585e5be823e9ec2b87a1e1d03b78bc147af5d91b04aec978d32b62d9dd9d98d",
+      "bytes": 25388,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SYNTAX-AFFECTED.json",
+      "sha256": "706ae765e79f8356ff6de7f57a147d59a7a4b000001be4ad61c1a671891a0db4",
+      "bytes": 1386,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SYNTAX-AFFECTED.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SYNTAX-FIRST.json",
+      "sha256": "f3a2f85da2b1d9ae9e2b5d50f991980b74ba935fc93ab9db63fc8fbe8ca6c5e4",
+      "bytes": 3968,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SYNTAX-FIRST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/control/classes/FenceControl.class"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "3b8ba364c1ddbd851add08e61784ebda69d8523a28b0854be7be5ed99007efa9",
+      "bytes": 33264,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/a119-account-set-switch-ui-regression.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/a119-late-read-transport.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "6ff8da10e0f850ddbf500a2bca637013b5c4790439e99f9b34751cabfdc1c32b",
+      "bytes": 9125,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/a119-late-read.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "bytes": 7145,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/helpers/manual-api-sessions.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-native-owner.mjs",
+      "sha256": "2ee01fff58ca2a3876c84f79298824c33381d64fa0cf81d068e693e130793dcc",
+      "bytes": 26489,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-native-owner.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-owned-old-order.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-private-redis-proof.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-proxy-owner.mjs",
+      "sha256": "48a10309378d216588561afc7fc04310c3eaf81c5ffbe4905c051e167788cd75",
+      "bytes": 2153,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-proxy-owner.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-public-receipt.mjs",
+      "sha256": "75cd09474add613c5b8f22ee85f05cc0fa226a06ab8c4c082777811e47e4cd77",
+      "bytes": 3908,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-public-receipt.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a136-native-http.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/assembled-entry.mjs",
+      "sha256": "071f733c2d21b34ccccbf83edef775ea36fe0d7f15fbec4ca96777ae8da89160",
+      "bytes": 17302,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/assembled-entry.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/assembly-substrate-ready.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/future-initializer.mjs",
+      "sha256": "d55be5469a8fcb0f003203246f7337b64adcdcedf890a2187df2a2704327f60e",
+      "bytes": 22019,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/future-initializer.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "8d6f2e42ba32bc7677de80f2f0d57dbd6e54b40eaf6a89652cd659f764490ea6",
+      "bytes": 11667,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/a119-late-response-gate.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "c48d3728444246c70e7f02b0ea6bbeaf1951d4b34cd29823fc915bf70928abfa",
+      "bytes": 16465,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/agent-ui-login.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/login-dom-contract.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/manual-browser-runtime.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "d0c38ce9bbb810b31bc6818e35ea95daf6fbe452eb657b78e7878a00ba3d027f",
+      "bytes": 5534,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/owned-frontend.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/owned-sale-product.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/local-runtime.mjs",
+      "sha256": "13015d8270c37b43b485d7fbf4373b72b5e3ccc0d3be4e89644646ab4fc25e9b",
+      "bytes": 45075,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/local-runtime.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/owned-account-grant.mjs",
+      "sha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+      "bytes": 6179,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/owned-account-grant.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-DELIVERY.json",
+      "sha256": "d2cc6e0b960f8e45c1330dfbddf38dc24004d43523c8b36270766d6d7927330a",
+      "bytes": 4727,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-RESUME-DELIVERY.json",
+      "sha256": "d646d68b5f13b0dde4a9e9f00adabb6ef758bffd58af5d6ddad6d550acf82e66",
+      "bytes": 6644,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-RESUME-DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-RESUME-R2-DELIVERY.json",
+      "sha256": "1f29fa9f5e349dd0163f8f47826e6e3cb28b1949d508852a8f6152cd323e97c5",
+      "bytes": 8770,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-RESUME-R2-DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-SOURCE-PINS.json",
+      "sha256": "61f6d2f288f83a1fab460eba0779cf99b340a37be965bae780e53ce996889cf6",
+      "bytes": 4944,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-SOURCE-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup-resume-r2.mjs",
+      "sha256": "8b946b5063abd12dd352f5c176502b968b24e58fc2699ebea755e38da63a085e",
+      "bytes": 3317,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup-resume-r2.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup-resume.mjs",
+      "sha256": "937f9ee1f7c0931741c775ad7c904526b8d0d43282f4bf56f8b4fede24a7710d",
+      "bytes": 3993,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup-resume.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup.mjs",
+      "sha256": "e3b4b63fdffca4ca3907d22d55679a03adca756ef14e3b92c550af7cb648da68",
+      "bytes": 19410,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup.mjs"
+    }
+  ],
+  "privateArtifactsCopied": 0,
+  "sourceRuntime24UnchangedFromActual": true,
+  "wholeOrdinalAccepted": false,
+  "actualReviewKnownReportingP2Preserved": true
+}

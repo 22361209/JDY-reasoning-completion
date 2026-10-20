@@ -1,0 +1,69 @@
+{
+  "task": "A119_UI",
+  "accepted": true,
+  "status": "ALL_NINE_SOURCE_BOUND_VECTORS_COVERED_WITH_HARNESS_FAILURES_PRESERVED",
+  "initialGatePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE.json",
+    "sha256": "6e167096abaaa7b035dda32dcca183691740b656e9b9a30a9cde09421b8aeb47",
+    "bytes": 1170
+  },
+  "initialPassedOriginalVectorIds": [
+    1,
+    2,
+    3
+  ],
+  "minimal4Pin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL.json",
+    "sha256": "d266ec4d4cac94c183b1db7c38236fdac239024dccabb4d1e607e87fa38db184",
+    "bytes": 1312
+  },
+  "remainingOriginal5PassAnd6FailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING.json",
+    "sha256": "f3af45440f3b2b2035766c19375125f0414defae2e38e851eb0ee4910c596d9e",
+    "bytes": 1273
+  },
+  "minimal6Pin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL6.json",
+    "sha256": "58366554e4c109a5f8a64db7c601ea4a498702ce4e0b43517b3981e735fbd2cd",
+    "bytes": 1319
+  },
+  "remaining7to9Pin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING7-9.json",
+    "sha256": "cab31b6274687824f459dfc0e18ec03dd5385a1a376da4b6a1e95f558f731741",
+    "bytes": 1346
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "7de3be8a29c4d1f1c9af4495ee7cb708273a57aaad152602170feebb380f3ee8",
+    "bytes": 5462
+  },
+  "resumeReviewPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-RESUME-REVIEW.json",
+      "sha256": "2fe9ecd54829ba6afa1421598db048902c1306339f970a60d5c02839d74a0e4b",
+      "bytes": 3913
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-RESUME-R2-REVIEW.json",
+      "sha256": "10c30420f8b214fecb7d94d140eacf97cf60b7ef29a93446a245ae6a8d67e3c3",
+      "bytes": 4195
+    }
+  ],
+  "coveredOriginalVectorIds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "totalCoveredVectors": 9,
+  "previouslyPassedVectorsReexecuted": 0,
+  "runtimeSourceChanges": 0,
+  "native": 0,
+  "businessAcceptance": false,
+  "originalWholeAccepted": false
+}

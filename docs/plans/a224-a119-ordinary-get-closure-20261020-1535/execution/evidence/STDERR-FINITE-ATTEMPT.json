@@ -1,0 +1,17 @@
+{
+  "task": "A119_UI",
+  "runId": "1221112fdf0048ba9c80ab05baaccf81",
+  "status": "CONSUMED_NO_AUTOMATIC_RETRY",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-SCOPE-R2.json",
+    "sha256": "b00bb2627e2ace9d0f45f51509daa334c18c1ec8a940e326cefa7ca04ce939d2",
+    "bytes": 1827
+  },
+  "readerPin": {
+    "path": "/private/tmp/a224-a119-stderr-finite-reader-r2.py",
+    "sha256": "ecb0a8d95dcf3291c6974627ad03731ac4f1cf0113d7df8fcbc451445eeb78d3",
+    "bytes": 6009
+  },
+  "maximumReads": 1,
+  "privateRawExported": false
+}

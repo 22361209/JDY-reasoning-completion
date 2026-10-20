@@ -1,0 +1,56 @@
+{
+  "task": "A119_UI",
+  "ordinal": 105,
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution",
+  "taskRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535",
+  "baseCommit": "0e646da6c48f870bc7923d633ffd180dd86d2402",
+  "ports": {
+    "pg": 55119,
+    "redis": 64119,
+    "backend": 19319,
+    "frontend": 16319
+  },
+  "expectedNativeCounts": {
+    "containers": 55,
+    "volumes": 51,
+    "networks": 26
+  },
+  "authorizationSourcePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "a491fe0ca2cf29b956f9641f367297801aba1c0a97dc4c947719071228f80bc1",
+    "bytes": 728
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/TASK.json",
+    "sha256": "c585d05f63666ace8bc8e2f88c7b85af5dcad1d5b7e996167937e6a55a9fae00",
+    "bytes": 6508
+  },
+  "addendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/SOURCE-FACT-ADDENDUM.json",
+    "sha256": "23760682da1bc018af1c60d40d30ba5d242247ab2677c9e8e1f8687e24aca77f",
+    "bytes": 1720
+  },
+  "modes": {
+    "short": {
+      "runId": "1221112fdf0048ba9c80ab05baaccf81",
+      "root": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short",
+      "admission": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission",
+      "proposalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/PROPOSAL.json",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/APPROVAL.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/EXECUTION-SPEC.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OWNER-PAYLOAD-FORECAST.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/READY.json"
+    },
+    "full": {
+      "runId": "524fb95524e44f8eb558c1238db4fbc1",
+      "root": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/full",
+      "admission": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/full/admission",
+      "proposalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/full/admission/PROPOSAL.json",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/full/admission/APPROVAL.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/full/EXECUTION-SPEC.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/full/admission/OWNER-PAYLOAD-FORECAST.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/full/admission/READY.json"
+    }
+  }
+}

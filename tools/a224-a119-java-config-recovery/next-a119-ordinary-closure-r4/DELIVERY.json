@@ -1,0 +1,161 @@
+{
+  "task": "A119_ORDINARY_CLOSURE_R4",
+  "createdAt": "2026-10-20T07:55:11.790885+00:00",
+  "status": "SOURCE_ONLY_READY_FOR_INDEPENDENT_REVIEW",
+  "sourceCandidateReady": true,
+  "actualRunApproved": false,
+  "shortBusinessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "rootCauseProven": false,
+  "stopWriting": true,
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4",
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-PINS.json",
+    "sha256": "1585e5be823e9ec2b87a1e1d03b78bc147af5d91b04aec978d32b62d9dd9d98d",
+    "bytes": 25388
+  },
+  "runtimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/RUNTIME-PINS.json",
+    "sha256": "fd3e9995372c5abb59b504d1f654e6920347ee2d0e1694d823144a9ae2d0e0be",
+    "bytes": 12036
+  },
+  "externalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/EXTERNAL-INPUTS.json",
+    "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+    "bytes": 550436
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-DELTA.json",
+    "sha256": "31ff0e1ba2b52f7b4a0decaf43fecca5f8a79a477b425b6785413109c14006f6",
+    "bytes": 21430
+  },
+  "patchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SOURCE-DELTA.patch",
+    "sha256": "553123eb122839988f77688794e26810c712ec3f88045f02f6b85e191175f8ce",
+    "bytes": 67945
+  },
+  "syntaxFirstPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SYNTAX-FIRST.json",
+    "sha256": "f3a2f85da2b1d9ae9e2b5d50f991980b74ba935fc93ab9db63fc8fbe8ca6c5e4",
+    "bytes": 3968
+  },
+  "syntaxAffectedPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/SYNTAX-AFFECTED.json",
+    "sha256": "706ae765e79f8356ff6de7f57a147d59a7a4b000001be4ad61c1a671891a0db4",
+    "bytes": 1386
+  },
+  "counts": {
+    "runtimeFiles": 24,
+    "sameFromExplicitDonors": 17,
+    "newChangedFromExplicitDonors": 7,
+    "ordinaryOverlay6Exact": true,
+    "authorizedFreshSaleFixture2Exact": true,
+    "relativeImportEdges": 33,
+    "sourceOnlyScopesCreated": 0
+  },
+  "interface": {
+    "proposalFunction": "defineAssemblyProposal({task:\"A119_UI\",runId,mode:\"short\"|\"full\",assemblyManifestSha256,externalInputsSha256})",
+    "proposalModule": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/future-initializer.mjs",
+    "approval": "Existing exact admission fields plus mode, full exact proposal budget, scopeDigest=sha256(JSON.stringify(proposal)); no environment toggle",
+    "argv": [
+      "<pinned node>",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/assembled-entry.mjs",
+      "--execute-approved-once",
+      "<proposal.json>",
+      "<approval.json>"
+    ],
+    "outputs": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/<mode>/evidence/{first-failure,business-result,closeout,result}.json",
+    "rootPreparationDirectory": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/<mode>/admission",
+    "entryCreatesEvidenceOnce": true,
+    "rootMustNotPrecreateEvidence": true,
+    "proposedPorts": {
+      "pg": 55119,
+      "redis": 64119,
+      "backend": 19319,
+      "frontend": 16319
+    },
+    "portsProvenFreeByThisAuthor": false,
+    "externalPolicy": "Existing realA119 EXTERNAL bytes exact; no browser/JAR build/version change; root rechecks all public pins before admission"
+  },
+  "modes": {
+    "short": {
+      "cases": [
+        "normal"
+      ],
+      "actors": 1,
+      "normalUiLogins": 1,
+      "normalLogouts": 1,
+      "independentSnapshots": 2,
+      "snapshotPsqlCalls": 4,
+      "originalPNGs": 2,
+      "wholeAccepted": false
+    },
+    "full": {
+      "cases": [
+        "normal",
+        "fault"
+      ],
+      "actors": 2,
+      "normalUiLogins": 2,
+      "normalLogouts": 2,
+      "independentSnapshots": 4,
+      "snapshotPsqlCalls": 8,
+      "originalPNGs": 2,
+      "faultPNGs": 0,
+      "sourceFact": "Fault throws controlled expectedFault after create and never calls verifySwitchUi; original copyScreenshots only normal two",
+      "wholeRequiresSeparateShortRestorationAndCleanupAcceptance": true
+    }
+  },
+  "failureInterface": {
+    "leaf": "case.firstFailure and result.firstFailure fixed stage/code; cleanup.lateErrors six fixed pair projection; original primary Error kept through helper close",
+    "entry": "firstFailure attempted durable before closeA119Runtime; reportErrors records persistence/DTO issues; entryCleanupErrors keeps six fixed pairs from caught proxy/helper errors; FAILED may retain nonzero errors; no PASS allowance changed",
+    "nativeOwner": "failure emit catches secondary receipt error, marks receiptUnknown, then throws exact original Error",
+    "receipt": "Strict existing A119_LATE_READ public projector and the same local diagnostics module",
+    "sameInstanceProof": "native-owner static imports runPreparedA119 and register* from this stage/project; leaf imports begin* relative to same exact files; sourceRoot copies never dynamically imported"
+  },
+  "publicDataBoundary": {
+    "businessResult": "Existing public business evidence DTO: owned identifiers/bill proof, user-visible dialog assertions, safe codes, screenshots and relative recovery paths; the before/full rows remain only in private recovery files, never embedded",
+    "result": "Existing execution+closeout/operator public DTO plus fixed first/report/secondary rows; no raw recovery snapshot, credentials, SQL, headers/cookies, token, exception message/stack or HTTP response body",
+    "existingOwnedRowDigest": "Existing owned old-order receipt digest preserved as original business-proof field; no new private content or credential/hash was read by preparation"
+  },
+  "preservedStaticProofs": {
+    "allLeafAndNativeOwnerTemplateLiteralsExact": true,
+    "fullLeafPassConjunctionExact": true,
+    "closeA119RuntimeEntireFunctionExact": true,
+    "originalSnapshotHelperExact": true,
+    "ownedGrantValidatorExact": true,
+    "sixOrdinaryModulesExact": true,
+    "freshSaleModule2Exact": true,
+    "byteDecoderBlockExact": true,
+    "reset17FunctionExactExceptName": true,
+    "oldRendererLFWasAlreadyCorrect": true,
+    "allRequiredPlanBudgetReadsBound": [
+      "a119OwnedOldSalesOrders=1",
+      "a119OwnedSaleProducts=1",
+      "a119OwnedSaleProductAudits=1"
+    ],
+    "normalHttpCoverage": "CREATE_MASTER_DATA/AUDIT_MASTER_DATA/CREATE_OLD_ORDER/CREATE_ACCOUNT_SET/SWITCH_ACCOUNT_SET each1; full fault CREATE_ACCOUNT_SET1"
+  },
+  "checks": {
+    "initialChangedSourceSyntax": 7,
+    "initialSyntaxPass": 7,
+    "authorizedDependencySyncAffectedSyntax": 2,
+    "affectedSyntaxPass": 2,
+    "oldSuiteOrPureRuns": 0,
+    "moduleImports": 0,
+    "native": 0,
+    "browser": 0,
+    "DB": 0,
+    "privateReadOrStat": 0,
+    "proposalOrApprovalOrClaimOrCredentials": 0,
+    "JavaCompile": 0,
+    "productBuild": 0
+  },
+  "remainingBeforeActual": [
+    "Independent source and isolated affected test review",
+    "Root public pin/complete owner upper bound/mode proposal binding and exact fresh inventory/ports/previous closure proof",
+    "Separate one-time short approval; full only after independently accepted short complete restoration identity cleanup",
+    "Ordinary association remains a controlled one-page/single-pending matching window, not cryptographic proof among indistinguishable concurrent same-URL clients; ambiguity/duplicates refuse",
+    "Prior dummy arms and every historical UNKNOWN remain unchanged"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "task": "A119_UI",
+  "status": "AST_PARSE_ACCEPTED_AFTER_TWO_PUBLIC_METADATA_FIXES",
+  "at": "2026-10-20T07:50:20.485169+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a119-ordinary-control.py",
+    "sha256": "ae1c4b4f31081ad668d04782843229f9c39e18182a4d97536088766be114d199",
+    "bytes": 15845
+  },
+  "corrections": [
+    "Explicit frontend pin projection retains and validates relative metadata",
+    "Record process closure before public artifact pin collection; preserve collection errors separately"
+  ],
+  "execution": 0,
+  "native": 0,
+  "pureGateRuns": 0
+}

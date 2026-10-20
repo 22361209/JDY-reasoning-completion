@@ -1,0 +1,19 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "runId": "1221112fdf0048ba9c80ab05baaccf81",
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792484054533689000,
+    "endedNs": 1792484118783797000
+  },
+  "resultParsingNotStarted": true
+}

@@ -1,0 +1,33 @@
+{
+  "task": "A119_UI",
+  "runId": "1221112fdf0048ba9c80ab05baaccf81",
+  "status": "PROPOSED_FINITE_PRIVATE_STDERR_CLASSIFICATION_NOT_APPROVED",
+  "at": "2026-10-20T08:20:00.129624+00:00",
+  "streamPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/.private-a220-stderr",
+  "streamSignature": [
+    16777230,
+    155248682,
+    33152,
+    501,
+    1,
+    1800,
+    1792484118197553444,
+    1792484121090926620
+  ],
+  "maximumBytes": 8192,
+  "maximumReads": 1,
+  "outerResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OUTER-RESULT.json",
+    "sha256": "01e2a7e758098532519d84e7e8d78f20392ddfda81374da18febfe9311cfc9ed",
+    "bytes": 719
+  },
+  "readerPin": {
+    "path": "/private/tmp/a224-a119-stderr-finite-reader.py",
+    "sha256": "35bc25dac19f29223d7097a3a027243dadc7cb4b31c60510439c0739da6cad40",
+    "bytes": 5885
+  },
+  "allowedOutput": "Closed error-class enum, exact fixed known source/native error codes, fixed staged source relative filenames+line/column, unhandled marker booleans and counts only. No raw lines/messages/stack/HTTP/SQL/cookie/token/capability.",
+  "noCommandsOrNetworkOrDB": true,
+  "rawExported": false,
+  "noAutomaticRetry": true
+}

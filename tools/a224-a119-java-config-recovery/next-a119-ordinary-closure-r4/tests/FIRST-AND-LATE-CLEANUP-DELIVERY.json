@@ -1,0 +1,95 @@
+{
+  "task": "A119_UI",
+  "stage": "ordinary-closure-r4-affected-test-source",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "sourceStopped": true,
+  "actualRunApproved": false,
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup.mjs",
+    "sha256": "e3b4b63fdffca4ca3907d22d55679a03adca756ef14e3b92c550af7cb648da68",
+    "bytes": 19410
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/FIRST-AND-LATE-CLEANUP-SOURCE-PINS.json",
+    "sha256": "61f6d2f288f83a1fab460eba0779cf99b340a37be965bae780e53ce996889cf6",
+    "bytes": 4944
+  },
+  "sourceCount": 14,
+  "syntaxOnly": {
+    "attempts": 1,
+    "command": "node --check /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup.mjs",
+    "exitCode": 0,
+    "stdoutBytes": 0,
+    "stderrBytes": 0,
+    "toolChunk": "3a0a46"
+  },
+  "pureGate": {
+    "attempts": 0,
+    "result": null,
+    "firstFailure": null,
+    "independentSandboxReviewRequired": true,
+    "rootOnlyFirstExecution": true,
+    "proposedCommand": "node --experimental-vm-modules /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/tests/first-and-late-cleanup.mjs"
+  },
+  "sourceSeams": [
+    "original custom assertion and closed failure-code set",
+    "actual collectLateErrors/latchFirst/firstRow",
+    "actual verifySwitchUi and runCase functions",
+    "actual entry first-latch locals and catch/finally tail only",
+    "actual native fixture cleanup catch only",
+    "actual strict diagnostic and outer public receipt projectors",
+    "actual mode case-label selector"
+  ],
+  "plannedVectors": [
+    "static original restore function/snapshot helper/closeA119Runtime equality and full PASS conditions",
+    "DOM primary plus late-close secondary: exact original Error identity and fixed first stage",
+    "close-only failure: original Error and LATE_CLOSE first with secondary row",
+    "runCase does not erase already-collected secondary rows",
+    "all six fixed non-enumerable cleanup pairs, no getters or arbitrary codes",
+    "entry primary receipt precedes closeRuntime, proxy secondary separately retained",
+    "native cleanup emit failure cannot replace original primary; unknown sticky",
+    "strict closed A119_LATE_READ DTO rejects raw/sensitive/extra/bad case/getters and malformed diagnostic",
+    "short normal-only labels/UI1/logout1/2snap4psql versus full normal+fault/UI2/logout2/4snap8psql; original normal2/fault0 PNG contract"
+  ],
+  "isolation": {
+    "candidateModuleImports": 0,
+    "realNativeConstructors": 0,
+    "realCommands": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0,
+    "realFilesystemReadSet": "14 fixed public source pins only, byte/hash checked before extraction",
+    "runtimeSetupCopiedOrCalled": false,
+    "mockExecAssumedToIsolateCommand": false,
+    "vmGlobals": "no process, import, require, child_process, fetch, timers or native adapter",
+    "pageAndLate": "in-memory API fakes used only for failure collection; not ordinary GET acceptance",
+    "filesystemAndSQL": "writeFile capture and SQL/business helpers are explicit in-memory callbacks",
+    "nativeEntry": "only fixed first-latch/catch/finally tail executed with in-memory writePublic/closeRuntime/emit",
+    "emittedOutput": "fixed status/phase/code/counters only; no raw exception messages or stacks"
+  },
+  "staticContracts": [
+    "same relative transport/diagnostic module instances and WeakMap source",
+    "ordinary GET unchanged URL, browser/proxy one-to-one exact binding precedes real upstream call",
+    "real upstream200 and owned bill source guards retained",
+    "same Request FINISHED or switch ERR_ABORTED predicate retained",
+    "1MiB body / 16KiB headers / 15s / 5s limits unchanged",
+    "normal logout and original cleanup/CAS gates retained",
+    "short proof cannot claim whole ordinal; full mandatory fault cleanup stays"
+  ],
+  "notClaimed": [
+    "pure test passed",
+    "actual ordinary GET/browser or business acceptance",
+    "original normal/fault business cases executed",
+    "native/DB/credential setup exercised",
+    "runtime entry setup or full native close executed",
+    "historical UNKNOWN cleared"
+  ],
+  "oldSuitesRun": 0,
+  "changesOwned": [
+    "tests/first-and-late-cleanup.mjs",
+    "tests/FIRST-AND-LATE-CLEANUP-SOURCE-PINS.json",
+    "tests/FIRST-AND-LATE-CLEANUP-DELIVERY.json"
+  ]
+}

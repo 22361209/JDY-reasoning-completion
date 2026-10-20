@@ -1,0 +1,12 @@
+{
+  "task": "A119_UI",
+  "status": "AST_PARSE_ACCEPTED_SOURCE_ONLY",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a119-ordinary-control.py",
+    "sha256": "41df0e8fb4f078a3b55446787fe8c1a6e161f06ec7b8a510048306794ac3fd1c",
+    "bytes": 15531
+  },
+  "execution": 0,
+  "native": 0,
+  "pureGateRuns": 0
+}

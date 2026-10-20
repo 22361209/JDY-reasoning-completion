@@ -1,0 +1,13 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "runId": "1221112fdf0048ba9c80ab05baaccf81",
+  "status": "CODEX_READY",
+  "observedAt": "2026-10-20T08:14:14.033850+00:00",
+  "operator": "codex",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "userProvided": false,
+  "humanReadinessClaim": false,
+  "normalUiOnly": true,
+  "baselineReverified": true
+}

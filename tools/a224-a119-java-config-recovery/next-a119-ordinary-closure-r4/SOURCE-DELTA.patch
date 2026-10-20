@@ -1,0 +1,498 @@
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/project/scripts/a119-account-set-switch-ui-regression.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/a119-account-set-switch-ui-regression.mjs
+@@ -7,6 +7,7 @@
+ export async function runPreparedA119(owner) {
+   if (!owner || owner.task !== "A119_UI" || typeof owner.assertScope !== "function") throw new Error("A119_NATIVE_OWNER_REQUIRED");
+   await owner.assertScope();
++  assertMode(owner.mode,owner.caseLabels);
+   const { manual } = owner;
+   const regressionTarget = () => owner.target;
+   const rootDir = owner.evidenceRoot;
+@@ -20,7 +21,9 @@
+ const container = regressionTarget().postgres.containerName;
+ const database = regressionTarget().postgres.database;
+ const databaseUser = regressionTarget().postgres.user;
+-const result = { runId, ok: false, startedAt: new Date().toISOString(), snapshotPsqlCalls: 0, cases: [] };
++const mode=owner.mode;
++function assertMode(value,labels){if(!['short','full'].includes(value)||JSON.stringify(labels)!==JSON.stringify(value==='short'?['normal']:['normal','fault']))throw Error('A119_MODE_REQUIRED');}
++const result = { runId, mode, firstFailure:null, ok: false, startedAt: new Date().toISOString(), snapshotPsqlCalls: 0, cases: [] };
+ function assert(value, message) { if (!value) throw new Error(message); }
+ function literal(value) { return "'" + String(value).replaceAll("'", "''") + "'"; }
+ function identifier(value) {
+@@ -32,10 +35,20 @@
+ }
+ function json(statement) { return JSON.parse(sql(statement)); }
+ function same(left, right) { return JSON.stringify(left) === JSON.stringify(right); }
++const publicFailureCodes=new Set(['A119_ABSENCE_ID', 'A119_ABSENCE_KIND', 'A119_ABSENCE_UNKNOWN', 'A119_ACTIVE_CASE_REQUIRED', 'A119_ACTOR_CHANGED', 'A119_ACTOR_LINK_CAS', 'A119_CASE_ACTOR_NAMESPACE', 'A119_CASE_CLOSURE_REQUIRED', 'A119_CASE_SINGLE_USE', 'A119_CLIENT', 'A119_CLIENT_CLOSE_UNKNOWN', 'A119_CONTEXT_TRACK', 'A119_CONTROLLED_OPERATION_FAILED', 'A119_ENTRY_OPERATION_FAILED', 'A119_EXTRA_GRANTS', 'A119_FENCE_REQUIRED', 'A119_FIRST_FIXTURE_CLEANUP_REFUSED', 'A119_FIXED_PORT_BUSY', 'A119_FIXTURE_CLEANUP', 'A119_FOREIGN_OR_LIVE_ACTOR_DEPENDENCY', 'A119_GATE_BIND_ONCE', 'A119_GATE_BODY_LIMIT', 'A119_GATE_BODY_TYPE', 'A119_GATE_CANCELLED', 'A119_GATE_CLIENT_CLOSED_EARLY', 'A119_GATE_CLOSED', 'A119_GATE_CLOSED_BEFORE_RELEASE', 'A119_GATE_DESTROY_UNKNOWN', 'A119_GATE_DRAIN_FAILED', 'A119_GATE_DRAIN_TIMEOUT', 'A119_GATE_DRAIN_UNKNOWN', 'A119_GATE_HANDLE_ONCE', 'A119_GATE_JSON', 'A119_GATE_OPEN_ONCE', 'A119_GATE_ORDINARY_ASSOCIATION', 'A119_GATE_ORIGIN', 'A119_GATE_OWNED_BILL', 'A119_GATE_OWNED_ROWS', 'A119_GATE_PROXY_MISMATCH', 'A119_GATE_RELEASE_ORDER', 'A119_GATE_RELEASE_UNKNOWN', 'A119_GATE_REQUEST_INVALID', 'A119_GATE_REQUEST_MISMATCH', 'A119_GATE_REQUEST_SCOPE', 'A119_GATE_REQUEST_URL', 'A119_GATE_RESPONSE_ERROR', 'A119_GATE_RESPONSE_STATE', 'A119_GATE_RESPONSE_TERMINAL', 'A119_GATE_SOCKET_UNKNOWN', 'A119_GATE_STREAM', 'A119_GATE_TIMEOUT', 'A119_GATE_TRANSPORT', 'A119_GATE_TRANSPORT_UNKNOWN', 'A119_GATE_UNEXPECTED_FINISH', 'A119_GATE_UPSTREAM_ABORTED', 'A119_GATE_UPSTREAM_ERROR', 'A119_GATE_UPSTREAM_INCOMPLETE', 'A119_GATE_UPSTREAM_STATUS', 'A119_HANDLE_FOREIGN', 'A119_HTTP', 'A119_HTTP_BUDGET', 'A119_HTTP_PENDING', 'A119_LATE_DIAGNOSTIC_DRAIN_FAILED', 'A119_LATE_DIAGNOSTIC_UNPROVEN', 'A119_LATE_HANDLER_NOT_DRAINED', 'A119_LATE_READ', 'A119_LATE_READ_CLOSED', 'A119_LATE_READ_INCOMPLETE', 'A119_LATE_READ_NOT_CAPTURED', 'A119_LATE_READ_NOT_FROM_OWNED_CREATE', 'A119_LATE_READ_NO_OUTCOME', 'A119_LATE_READ_ORDINARY_ASSOCIATION', 'A119_LATE_READ_PAGE_SCOPE', 'A119_LATE_READ_PROXY_RELEASE_INVALID', 'A119_LATE_READ_REDIRECT', 'A119_LATE_READ_REQUEST_SCOPE', 'A119_LATE_READ_REQUEST_TYPE', 'A119_LATE_READ_SINGLE_REQUEST', 'A119_LATE_READ_SWITCH_ORDER_INVALID', 'A119_LATE_READ_TERMINAL_DUPLICATE', 'A119_LATE_READ_TERMINAL_INVALID', 'A119_LATE_READ_TIMEOUT', 'A119_LATE_READ_UPSTREAM_INVALID', 'A119_LATE_READ_URL_CHANGED', 'A119_LATE_TRANSPORT_CLOSE_FAILED', 'A119_LATE_TRANSPORT_UNPROVEN', 'A119_LOGIN_DOM', 'A119_LOGIN_OWNER_PROOF', 'A119_LOGOUT_CONTEXT_CLOSED_REQUIRED', 'A119_MANDATORY_LATE_READ_AND_FAULT_CLEANUP_INCOMPLETE', 'A119_METHOD_GETTER', 'A119_MODE_REQUIRED', 'A119_NATIVE_OWNER_REQUIRED', 'A119_NEW_RUN_PATH_EXISTS', 'A119_NODE_EXECUTABLE_PIN', 'A119_NORMAL_LOGOUT_REQUIRED', 'A119_NORMAL_OLD_ORDER_ONLY', 'A119_OBSERVED_LOGIN_REQUIRED', 'A119_OLD_ORDER_CAS', 'A119_OLD_ORDER_CREATE_FAILED_OR_UNKNOWN', 'A119_OLD_ORDER_CREATE_ID', 'A119_OLD_ORDER_CREATE_INTENT', 'A119_OLD_ORDER_EXACT_SEED', 'A119_OLD_ORDER_FOREIGN_LOG', 'A119_OLD_ORDER_FRESH_BASELINE', 'A119_OLD_ORDER_FULL_ROW_CHANGED', 'A119_OLD_ORDER_HTTP_SOURCE', 'A119_OLD_ORDER_LIVE_OR_DOWNSTREAM', 'A119_OLD_ORDER_LOG_CHANGED', 'A119_OLD_ORDER_LOG_RESIDUE', 'A119_OLD_ORDER_PREVIOUS_LOG_CHANGED', 'A119_OLD_ORDER_READ_FAILED', 'A119_OLD_ORDER_RESIDUE', 'A119_OLD_ORDER_SALE_PRODUCT', 'A119_OLD_ORDER_SEED_CHANGED', 'A119_OLD_ORDER_SQL_SOURCE', 'A119_OLD_ORDER_UNKNOWN_RETAIN', 'A119_OPAQUE_OPERATION', 'A119_ORDER_BODY_UNKNOWN', 'A119_OUTCOME_RETAIN', 'A119_OWNED_GRANT_ACCOUNT', 'A119_OWNED_OLD_BILL_REQUIRED', 'A119_OWNED_OLD_ORDER', 'A119_OWNED_SALE_PRODUCT', 'A119_OWNER_NOT_CREATED', 'A119_PORT_REMAINS', 'A119_PRIVATE_RECEIPT_UNKNOWN', 'A119_PRODUCT_ACCOUNT', 'A119_PRODUCT_AUDIT_ACTIONS', 'A119_PRODUCT_AUDIT_AFTER_STATE', 'A119_PRODUCT_AUDIT_BEFORE_STATE', 'A119_PRODUCT_AUDIT_COUNT', 'A119_PRODUCT_AUDIT_EXISTS', 'A119_PRODUCT_AUDIT_FAILED_OR_UNKNOWN', 'A119_PRODUCT_AUDIT_OWNERSHIP', 'A119_PRODUCT_AUDIT_RESIDUE', 'A119_PRODUCT_AUDIT_RESPONSE', 'A119_PRODUCT_AUDIT_ROW_DRIFT', 'A119_PRODUCT_CAS', 'A119_PRODUCT_CLEANUP_DEPENDENCY_DRIFT', 'A119_PRODUCT_CLEANUP_LOG_DRIFT', 'A119_PRODUCT_CLEANUP_REFERENCE_DRIFT', 'A119_PRODUCT_CLEANUP_ROW_DRIFT', 'A119_PRODUCT_CLEANUP_SNAPSHOT_CATALOG_DRIFT', 'A119_PRODUCT_CODE_EXISTS', 'A119_PRODUCT_CREATE_AUDIT_DRIFT', 'A119_PRODUCT_CREATE_FAILED_OR_UNKNOWN', 'A119_PRODUCT_CREATE_ID', 'A119_PRODUCT_DEPENDENCY_DRIFT', 'A119_PRODUCT_EXACT_READ', 'A119_PRODUCT_EXACT_REFERENCE', 'A119_PRODUCT_FULL_ROW', 'A119_PRODUCT_LIVE_OR_ORDER', 'A119_PRODUCT_ORIGINAL_ROWS_CHANGED', 'A119_PRODUCT_OUTCOME_UNSAFE', 'A119_PRODUCT_OWNER', 'A119_PRODUCT_PREPARE_ONCE', 'A119_PRODUCT_READ_BINDING', 'A119_PRODUCT_READ_DRIFT', 'A119_PRODUCT_READ_SET', 'A119_PRODUCT_READ_UNKNOWN', 'A119_PRODUCT_REFERENCED', 'A119_PRODUCT_REFERENCES_UNKNOWN', 'A119_PRODUCT_REFERENCE_DRIFT', 'A119_PRODUCT_REFERENCE_ID', 'A119_PRODUCT_REFERENCE_IDENTIFIER', 'A119_PRODUCT_REFERENCE_NOT_READY', 'A119_PRODUCT_REFERENCE_RESIDUE', 'A119_PRODUCT_RESIDUE', 'A119_PRODUCT_ROW_SET', 'A119_PRODUCT_SESSION_BINDING', 'A119_PRODUCT_SESSION_UNKNOWN', 'A119_PRODUCT_SNAPSHOT_CATALOG_DRIFT', 'A119_PRODUCT_TENANT', 'A119_PRODUCT_TEXT_REFERENCED', 'A119_PRODUCT_TEXT_REFERENCE_CAS', 'A119_PRODUCT_UNKNOWN_RETAIN', 'A119_PROXY_CLOSE_FAILED', 'A119_PROXY_DRAIN_FAILED', 'A119_PUBLIC_RECEIPT_FAILED', 'A119_PUBLIC_RECEIPT_FIELDS', 'A119_PUBLIC_RECEIPT_UNKNOWN', 'A119_RESOURCE_REMAINS', 'A119_RUN_NAMESPACE', 'A119_SALE_PRODUCT_AUDIT_INTENT', 'A119_SALE_PRODUCT_CREATE_INTENT', 'A119_SALE_PRODUCT_CREATE_PROVEN', 'A119_SERVER_REDIS_SESSION_REMAINS', 'A119_SHARED_OUTCOME_REQUIRED', 'A119_SINGLE_CASE_HANDLE', 'A119_SINGLE_CASE_PAGE', 'A119_SQL_OUTCOME_UNKNOWN', 'A119_SUBSTRATE_RETAINED', 'A119_UI', 'A119_UI_EXECUTION_FAILED', 'A119_WAIT_UNKNOWN', 'A119_WRITE_SCOPE', 'AGENT_LOGIN_ACTOR', 'AGENT_LOGIN_ACTOR_BINDING', 'AGENT_LOGIN_ADMISSION', 'AGENT_LOGIN_ARGUMENTS', 'AGENT_LOGIN_ARGUMENT_CHANGED', 'AGENT_LOGIN_AUTHORIZATION', 'AGENT_LOGIN_CANCELLED', 'AGENT_LOGIN_CASES', 'AGENT_LOGIN_CASE_ACTOR', 'AGENT_LOGIN_CASE_CHANGED', 'AGENT_LOGIN_CASE_IDENTITY', 'AGENT_LOGIN_CASE_SINGLE_ATTEMPT', 'AGENT_LOGIN_CREDENTIAL_FORMAT', 'AGENT_LOGIN_DIRECTORY_CHANGED', 'AGENT_LOGIN_DIRECTORY_REALPATH', 'AGENT_LOGIN_DOM_BINDING', 'AGENT_LOGIN_DOM_DIAGNOSTIC', 'AGENT_LOGIN_FILE_CHANGED', 'AGENT_LOGIN_FILE_REALPATH', 'AGENT_LOGIN_FILE_SIZE_CHANGED', 'AGENT_LOGIN_HOOK_REQUIRED', 'AGENT_LOGIN_MODE', 'AGENT_LOGIN_OPERATION_FAILED', 'AGENT_LOGIN_ORIGIN', 'AGENT_LOGIN_OUTCOME_REQUIRED', 'AGENT_LOGIN_OWNER_REQUIRED', 'AGENT_LOGIN_PAGE_ORIGIN', 'AGENT_LOGIN_PAGE_REQUIRED', 'AGENT_LOGIN_PLAN_CHANGED', 'AGENT_LOGIN_PLATFORM_OR_TIMEOUT', 'AGENT_LOGIN_PRIVATE_DIRECTORY', 'AGENT_LOGIN_PRIVATE_FILE', 'AGENT_LOGIN_RECEIPT_FAILED', 'AGENT_LOGIN_RECEIPT_REQUIRED', 'AGENT_LOGIN_RETAIN_REQUIRED', 'AGENT_LOGIN_RUN_BINDING', 'AGENT_LOGIN_SCOPE', 'AGENT_LOGIN_SINGLE_ATTEMPT', 'AGENT_LOGIN_TIMEOUT', 'AGENT_LOGIN_WAIT_BINDING', 'ERR_ASSERTION', 'LOGIN_OPERATOR_REQUIRED', 'MANUAL_ACCOUNT_SET_ID_MISMATCH', 'MANUAL_ACCOUNT_SET_REQUIRED', 'MANUAL_ACTOR_NOT_UNIQUE', 'MANUAL_ALLOWANCE_SCOPE_REQUIRED', 'MANUAL_ASYNC_HOOK_REQUIRED', 'MANUAL_BROWSER_CLOSURE_UNPROVEN', 'MANUAL_CANCELLED', 'MANUAL_CLIENT_CLOSURE_UNPROVEN', 'MANUAL_CLIENT_OPERATION_FAILED', 'MANUAL_CLOSE_FAILED', 'MANUAL_COMPLETED_CREATE_RECEIPT_REQUIRED', 'MANUAL_CONTEXT_FOREIGN', 'MANUAL_ENDPOINT_NOT_ALLOWLISTED', 'MANUAL_ENDPOINT_REFUSED', 'MANUAL_FOUR_CONTEXT_LIMIT', 'MANUAL_HANDLE_FOREIGN', 'MANUAL_HOOK_SCOPE_REQUIRED', 'MANUAL_IDENTITY_MISMATCH', 'MANUAL_LOGIN', 'MANUAL_LOGIN_RESPONSE_INCOMPLETE', 'MANUAL_LOGIN_WAIT_LIMIT', 'MANUAL_LOGOUT_SESSION_ALIVE', 'MANUAL_LOGOUT_STATUS_REFUSED', 'MANUAL_OPAQUE_SESSION_REQUIRED', 'MANUAL_OPERATION_REFUSED', 'MANUAL_OPTIONS_GETTER_REFUSED', 'MANUAL_OWNED_CONTEXT_REQUIRED', 'MANUAL_OWNED_SESSION_REQUIRED', 'MANUAL_PUBLIC_IDENTITY_REQUIRED', 'MANUAL_PUBLIC_SESSION_REQUIRED', 'MANUAL_RESPONSE_DISPOSE_REQUIRED', 'MANUAL_RUNTIME_CLOSE_ERRORS', 'MANUAL_SENSITIVE_BODY_REFUSED', 'MANUAL_SENSITIVE_REQUEST_REFUSED', 'MANUAL_SESSION_CHANGED', 'MANUAL_SESSION_CLOSING', 'MANUAL_SESSION_SCOPE_MISMATCH', 'MANUAL_SESSION_STATUS', 'MANUAL_TENANT_SQL_PIN_REQUIRED', 'MANUAL_WAIT_HOOK_SCOPE_REQUIRED', 'OBSERVED_AUTHENTICATED_LOGIN_REQUIRED']);
+ function safeError(error) {
+-  return typeof error?.code === "string" && /^[A-Z][A-Z0-9_]{1,80}$/.test(error.code)
+-    ? error.code : "A119_CONTROLLED_OPERATION_FAILED";
+-}
++  let code;try{code=error&&Object.getOwnPropertyDescriptor(error,"code")?.value;}catch{}
++  return publicFailureCodes.has(code)?code:"A119_CONTROLLED_OPERATION_FAILED";
++}
++
++const lateCleanupPairs=Object.freeze({TRANSPORT_CLOSE:'A119_LATE_TRANSPORT_CLOSE_FAILED',BINDING_DRAIN:'A119_LATE_HANDLER_NOT_DRAINED',DIAGNOSTIC_DRAIN:'A119_LATE_DIAGNOSTIC_DRAIN_FAILED',PROXY_CLOSE:'A119_PROXY_CLOSE_FAILED',PROXY_DRAIN:'A119_PROXY_DRAIN_FAILED',GATE_DRAIN:'A119_GATE_DRAIN_FAILED'});
++function collectLateErrors(error,rows=[]){
++  const descriptor=error&&Object.getOwnPropertyDescriptor(error,'a119CleanupFailures');const values=descriptor&&Object.hasOwn(descriptor,'value')?descriptor.value:rows;
++  if(!Array.isArray(values)||values.length>6)return [{stage:'DIAGNOSTIC_DRAIN',code:'A119_LATE_DIAGNOSTIC_DRAIN_FAILED'}];
++  return values.map(row=>{const ds=row&&Object.getOwnPropertyDescriptors(row);if(!ds||Reflect.ownKeys(ds).length!==2||!Object.hasOwn(ds.stage??{},'value')||!Object.hasOwn(ds.code??{},'value')||lateCleanupPairs[ds.stage.value]!==ds.code.value)return {stage:'DIAGNOSTIC_DRAIN',code:'A119_LATE_DIAGNOSTIC_DRAIN_FAILED'};return {stage:ds.stage.value,code:ds.code.value};});
++}
++function firstRow(error,stage){return {stage,code:safeError(error)};}
++function latchFirst(evidence,error,stage){const row=firstRow(error,stage);evidence.firstFailure??=row;result.firstFailure??=row;}
+ 
+ async function browserFetch(page, pathname, options = {}) {
+   return page.evaluate(async ({ pathname, options }) => {
+@@ -142,7 +155,7 @@
+   const caseId = `${runId.slice(0,16)}_${label}`; // Native fence requires 32 hex; original schema grammar remains exactly 16.
+   const plan = { code: `A119-${caseId.toUpperCase().replaceAll('_', '-')}`, schemaName: `tenant_a119_${caseId}`,
+     name: `A119 隔离切换 ${caseId}`, environment: `A119 owned ${caseId}` };
+-  const evidence = { label, plan, ok: false, cleanup: {} };
++  const evidence = { label, plan, ok: false, firstFailure:null, cleanup: {} };
+   result.cases.push(evidence);
+   const baseline = sharedAdminDatabaseDigest();
+   const inventory = accountInventory();
+@@ -174,15 +187,15 @@
+     if (injectFault) throw expectedFault;
+     await page.reload({ waitUntil: "networkidle" });
+     await page.getByTestId("session-user-role").filter({ hasText: "系统管理员" }).waitFor({ state: "visible" });
+-    Object.assign(evidence, await verifySwitchUi(page, plan.code, caseId, evidence.oldOrder));
++    Object.assign(evidence, await verifySwitchUi(page, plan.code, caseId, evidence.oldOrder,evidence));
+   } catch (error) {
+     if (error === expectedFault) evidence.controlledAfterCreateFaultObserved = true;
+-    else { failure = error; evidence.error = safeError(error); }
++    else { failure = error; evidence.error = safeError(error); latchFirst(evidence,error,'CASE_BODY');evidence.cleanup.lateErrors=collectLateErrors(error,evidence.cleanup.lateErrors??[]); }
+   } finally {
+     // Identity access must be revoked even if browser close, drain or ownership
+     // proof fails. Destructive tenant cleanup still requires every proof.
+     const cleanupErrors = [];
+-    const failed = error => { cleanupErrors.push(safeError(error)); failure ||= error; };
++    const failed = error => { cleanupErrors.push(safeError(error)); latchFirst(evidence,error,'CASE_CLEANUP');failure ||= error; };
+     try {
+       const closure = await manualSessions.closeAll();
+       evidence.cleanup.manualClients = closure;
+@@ -240,7 +253,7 @@
+   assert(!injectFault || evidence.controlledAfterCreateFaultObserved, "A119 controlled fault not exercised");
+   evidence.ok = true;
+ }
+-async function verifySwitchUi(page, targetAccountSetCode, batch, oldOrder) {
++async function verifySwitchUi(page, targetAccountSetCode, batch, oldOrder,evidence) {
+   let beforeScreenshot, afterScreenshot;
+   await page.getByTestId("module-销售管理").hover();
+   await page.getByTestId("entry-sales-order-form").click();
+@@ -263,7 +276,7 @@
+ 
+   assert(oldOrder?.createdByThisRun===true&&oldOrder.accountSetCode==="BLD-TEST", "A119 owned old order required");
+   const late = await prepareA119LateRead(page,{expectedBillNumbers:[oldOrder.billNo]});
+-  let lateRead;
++  let lateRead,primary=null,stage='LATE_READY';
+   let acceptDialogMessage = "";
+   try {
+     await page.getByTestId("module-销售管理").hover();
+@@ -272,19 +285,19 @@
+     await late.ready();
+     await selectTargetFromUserMenu(page, targetAccountSetCode);
+     page.once("dialog", async dialog => { acceptDialogMessage = dialog.message(); await dialog.accept(); });
+-    late.markSwitchStarted();
++    stage='SWITCH_CONFIRM';late.markSwitchStarted();
+     await page.getByTestId("account-menu-switch-account-set").click();
+     await page.getByTestId("home-account-set-summary").filter({ hasText: targetAccountSetCode }).waitFor({ state: "visible" });
+     const switched = await browserFetch(page, "/api/system/session");
+     const switchedSession = JSON.parse(switched.text);
+     assert(switched.status === 200 && switchedSession.authenticated === true && switchedSession.tenant?.code === targetAccountSetCode, "A119 target session must be proven before releasing old GET");
+-    lateRead = await late.releaseAfterSwitch();
++    stage='LATE_RELEASE';lateRead = await late.releaseAfterSwitch();
+     await page.waitForLoadState("networkidle");
+     await page.getByTestId("tab-sales-order-form").waitFor({ state: "detached" });
+     assert(acceptDialogMessage.includes("未保存页签"), `accept dialog should mention dirty tabs, got: ${acceptDialogMessage}`);
+     afterScreenshot = `a119-account-set-switch-target-${batch}.png`;
+     await page.screenshot({ path: path.join(screenshotDir, afterScreenshot), fullPage: true });
+-    const [targetResponse] = await Promise.all([
++    stage='TARGET_EMPTY';const [targetResponse] = await Promise.all([
+       page.waitForResponse(response => {
+         const url = new URL(response.url());
+         return response.request().method() === "GET" && url.pathname === "/api/lists/sales-order-form-list" && url.searchParams.get("view") === "header";
+@@ -301,7 +314,12 @@
+     const targetSession = await browserFetch(page, "/api/system/session");
+     assert(targetSession.status === 200 && JSON.parse(targetSession.text).tenant?.code === targetAccountSetCode, "A119 target session regressed after old read");
+     lateRead.leakOracle = lateRead.status === "OBSERVED" ? "TARGET_EMPTY_AND_OLD_BILLS_ABSENT" : null;
+-  } finally { await late.close(); }
++  } catch(error){primary=error;latchFirst(evidence,error,stage);throw error;
++  } finally {
++    let closeError;try{await late.close();}catch(error){closeError=error;}
++    const lateErrors=collectLateErrors(closeError,late.cleanupFailures());if(lateErrors.length)evidence.cleanup.lateErrors=lateErrors;
++    if(closeError&&!primary){latchFirst(evidence,closeError,'LATE_CLOSE');throw closeError;}
++  }
+ 
+ 
+   return {
+@@ -318,8 +336,8 @@
+ await mkdir(screenshotDir, { recursive: true });
+ try {
+   await runCase("normal", false);
+-  await runCase("fault", true);
+-  assert(result.snapshotPsqlCalls === 8, "A119 four independent snapshots must use exactly eight psql calls");
++  if(mode==='full')await runCase("fault", true);
++  assert(result.snapshotPsqlCalls === (mode==='full'?8:4), "A119 four independent snapshots must use exactly eight psql calls");
+   manual.assertOriginalCoverage();
+   const normalCase = result.cases.find(entry => entry.label === "normal");
+   const faultCase = result.cases.find(entry => entry.label === "fault");
+@@ -328,16 +346,17 @@
+     && normalCase.lateRead.oldBillCount > 0
+     && normalCase.lateRead.leakOracle === "TARGET_EMPTY_AND_OLD_BILLS_ABSENT";
+   result.frontendConsumptionProven = false; // No frontend-consumption proof is inferred from transport completion.
++  if(mode==='full'){
+   result.ok = result.cases.length === 2 && result.cases.every(entry => entry.ok === true)
+     && faultCase?.controlledAfterCreateFaultObserved === true && result.lateReadComplete === true;
++  }else result.ok=result.cases.length===1&&normalCase?.ok===true&&result.lateReadComplete===true;
+   assert(result.ok, "A119_MANDATORY_LATE_READ_AND_FAULT_CLEANUP_INCOMPLETE");
+ } catch (error) {
+-  result.error = safeError(error);
++  result.error = safeError(error);result.firstFailure??=firstRow(error,'LEAF_COVERAGE');
+   process.exitCode = 1;
+ } finally {
+   result.finishedAt = new Date().toISOString();
+-  await writeFile(runResultPath, JSON.stringify(result, null, 2) + "\n");
+-  await writeFile(resultPath, JSON.stringify(result, null, 2) + "\n");
++  for(const file of [runResultPath,resultPath])try{await writeFile(file,JSON.stringify(result,null,2)+'\n');}catch(error){result.firstFailure??=firstRow(error,'LEAF_RESULT_PERSIST');result.persistenceErrors??=[];result.persistenceErrors.push({stage:'LEAF_RESULT_PERSIST',code:safeError(error)});result.ok=false;process.exitCode=1;}
+   console.log(JSON.stringify({ ok: result.ok, resultPath: path.relative(rootDir, runResultPath), snapshotPsqlCalls: result.snapshotPsqlCalls, cases: result.cases }, null, 2));
+ }
+ 
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-native-owner.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-native-owner.mjs
+@@ -14,6 +14,7 @@
+ import {createOwnedAgentLogin} from './helpers/agent-ui-login.mjs';
+ import {publicDomDiagnostic} from './helpers/login-dom-contract.mjs';
+ import {assertA119OutcomeClean} from './local-runtime.mjs';
++import {a119CaseLabels} from './future-initializer.mjs';
+ 
+ const fail=code=>{throw Object.assign(new Error(code),{code});};
+ const mark=(outcome,key)=>{outcome[key]=true;outcome.retainRequired=true;};
+@@ -50,8 +51,8 @@
+ 
+ export function createA119NativeOwner({plan,io,runtime,backend,chromium,signal,onPublicReceipt=async()=>{}}){
+  assert.equal(plan.task,'A119_UI');assert(/^[a-f0-9]{32}$/.test(plan.runId),'A119_RUN_NAMESPACE');
+- assert.deepEqual(Object.keys(plan.caseActors).sort(),['fault','normal']);assert.equal(new Set(Object.values(plan.caseActors).map(a=>a.userId)).size,2);
+- assert.deepEqual(plan.agentAuthorization,{operator:'codex',normalUiLogin:true,originalForms:true,task:'A119_UI',runId:plan.runId,maxLogins:2});assertA119OutcomeClean(plan);
++ const caseLabels=a119CaseLabels(plan.mode),expectedCases=caseLabels.length;assert.deepEqual(plan.caseLabels,caseLabels);assert.deepEqual(Object.keys(plan.caseActors).sort(),[...caseLabels].sort());assert.equal(new Set(Object.values(plan.caseActors).map(a=>a.userId)).size,expectedCases);
++ assert.deepEqual(plan.agentAuthorization,{operator:'codex',normalUiLogin:true,originalForms:true,task:'A119_UI',runId:plan.runId,maxLogins:expectedCases});assertA119OutcomeClean(plan);
+  const target={runId:plan.runId,apiOrigin:plan.scope.apiOrigin,frontendOrigin:plan.scope.frontendOrigin,postgres:{containerName:runtime.state.containers.find(c=>c.role==='pg').id,database:plan.pg.database,user:plan.pg.user}};
+  const cases=new Map(),handles=new WeakMap();let activeCase=null,caseCount=0,closingPromise,closedSummary;
+  const emit=async receipt=>{try{await bounded((async()=>{await io.persist(receipt);await onPublicReceipt(structuredClone(receipt));})(),5000);}catch{mark(plan.outcome,'receiptUnknown');fail('A119_PUBLIC_RECEIPT_UNKNOWN');}};
+@@ -87,10 +88,10 @@
+    assert(verb==='GET','A119_WRITE_SCOPE');return row.manualRuntime.opaqueOwnership(op,input);
+   },
+   async recordClientCloseOutcome(receipt){const row=requireActive();const valid=receipt&&receipt.clientsClosed===true&&receipt.directClosed===true&&receipt.runtimeClosed===true&&Array.isArray(receipt.errors)&&receipt.errors.length===0;const errors=Array.isArray(receipt?.errors)?Math.min(100,receipt.errors.length):1;row.clientClose={clientsClosed:valid,directClosed:receipt?.directClosed===true,runtimeClosed:receipt?.runtimeClosed===true,errorCount:errors};if(!valid){mark(plan.outcome,'clientUnknown');row.closeErrors=Math.max(1,row.closeErrors,errors);}await clientEvent(row,'CLOSE',valid,errors);},
+-  assertOriginalCoverage(){assert.equal(caseCount,2);assert.equal(activeCase,null);for(const row of cases.values()){assert(row.loginObserved&&row.normalLogout&&row.clientClose?.clientsClosed&&row.runtimeClosed&&row.closeErrors===0&&row.fenceClosed,'A119_CASE_CLOSURE_REQUIRED');}assertA119OutcomeClean(plan);for(const row of cases.values()){const h=row.http.publicOutcome();assert.equal(h.completed,row.label==='normal'?5:1);assert.equal(h.rejected,0);}}
++  assertOriginalCoverage(){assert.equal(caseCount,expectedCases);assert.equal(activeCase,null);for(const row of cases.values()){assert(row.loginObserved&&row.normalLogout&&row.clientClose?.clientsClosed&&row.runtimeClosed&&row.closeErrors===0&&row.fenceClosed,'A119_CASE_CLOSURE_REQUIRED');}assertA119OutcomeClean(plan);for(const row of cases.values()){const h=row.http.publicOutcome();assert.equal(h.completed,row.label==='normal'?5:1);assert.equal(h.rejected,0);}}
+  };
+  async function openCaseFixture({label,accountPlan}){
+-  assertA119OutcomeClean(plan);assert(['normal','fault'].includes(label)&&!cases.has(label)&&!activeCase&&!closingPromise,'A119_CASE_SINGLE_USE');assert.equal(label,caseCount===0?'normal':'fault');
++  assertA119OutcomeClean(plan);assert(caseLabels.includes(label)&&!cases.has(label)&&!activeCase&&!closingPromise,'A119_CASE_SINGLE_USE');assert.equal(label,caseLabels[caseCount]);
+   await assertScope();assertA119RedisOwnerAbsent({plan,io,runtime,username:'admin'});const actor=plan.caseActors[label];assert(actor&&actor.roleCode==='ADMIN'&&actor.accountSetCode==='BLD-TEST');assert(actor.username==='r_a119_'+label+'_'+plan.runId,'A119_CASE_ACTOR_NAMESPACE');
+   const row={label,actor,accountPlan,loginObserved:false,normalLogout:false,runtimeClosed:false,closeErrors:0,fenceClosed:false};activeCase=row;cases.set(label,row);caseCount++;actorProof(actor);
+   row.http=createA119HttpOutcome({plan,caseLabel:label,emit});let oldOrder;
+@@ -132,12 +133,12 @@
+           SELECT json_build_object('closed',NOT EXISTS(SELECT 1 FROM public.sys_user WHERE id=${id}),'actorId',${lit(actor.userId)});`));
+         assert.equal(receipt.closed,true);assert.equal(receipt.actorId,actor.userId);
+     cleanupPhase='COMPLETE';await emit({kind:'A119_FIXTURE_CLEANUP',runId:plan.runId,caseLabel:label,phase:cleanupPhase,status:'COMPLETE',grantRejected:false});activeCase=null;return receipt;
+-   })().catch(async error=>{mark(plan.outcome,'retainRequired');await emit({kind:'A119_FIXTURE_CLEANUP',runId:plan.runId,caseLabel:label,phase:cleanupPhase,status:'FAILED',grantRejected:projectOwnedAccountGrantFailure(error)!==null});throw error;});return cleanupPromise;}
++   })().catch(async error=>{mark(plan.outcome,'retainRequired');try{await emit({kind:'A119_FIXTURE_CLEANUP',runId:plan.runId,caseLabel:label,phase:cleanupPhase,status:'FAILED',grantRejected:projectOwnedAccountGrantFailure(error)!==null});}catch{mark(plan.outcome,'receiptUnknown');}throw error;});return cleanupPromise;}
+   };
+  }
+  const cleanOutcome=()=>!plan.outcome.sqlUnknown&&!plan.outcome.sqlPending&&!plan.outcome.httpUnknown&&!plan.outcome.httpPending&&!plan.outcome.clientUnknown&&!plan.outcome.receiptUnknown&&!plan.outcome.retainRequired;
+- const publicOutcome=()=>({...Object.fromEntries(['sqlUnknown','sqlPending','httpUnknown','httpPending','clientUnknown','receiptUnknown','retainRequired'].map(k=>[k,plan.outcome[k]])),cases:[...cases.values()].map(row=>({caseLabel:row.label,loginObserved:row.loginObserved,normalLogout:row.normalLogout,clientsClosed:row.clientClose?.clientsClosed===true&&row.runtimeClosed&&row.closeErrors===0,closeErrors:Math.min(100,row.closeErrors),http:row.http?.publicOutcome()??null})),clientsClosed:cases.size===2&&closedSummary?.resourcesRemaining===0&&closedSummary.errors.length===0&&cleanOutcome()});
++ const publicOutcome=()=>({...Object.fromEntries(['sqlUnknown','sqlPending','httpUnknown','httpPending','clientUnknown','receiptUnknown','retainRequired'].map(k=>[k,plan.outcome[k]])),cases:[...cases.values()].map(row=>({caseLabel:row.label,loginObserved:row.loginObserved,normalLogout:row.normalLogout,clientsClosed:row.clientClose?.clientsClosed===true&&row.runtimeClosed&&row.closeErrors===0,closeErrors:Math.min(100,row.closeErrors),http:row.http?.publicOutcome()??null})),clientsClosed:cases.size===expectedCases&&closedSummary?.resourcesRemaining===0&&closedSummary.errors.length===0&&cleanOutcome()});
+  const closeClients=()=>{if(closingPromise)return closingPromise;closingPromise=(async()=>{const errors=[];for(const row of cases.values()){try{const r=await closeCase(row);if(r.resourcesRemaining||r.errors.length||!row.clientClose?.clientsClosed)errors.push({code:'A119_CLIENT_CLOSE_UNKNOWN'});}catch{mark(plan.outcome,'clientUnknown');errors.push({code:'A119_CLIENT_CLOSE_UNKNOWN'});}}closedSummary={resourcesRemaining:[...cases.values()].filter(r=>!r.runtimeClosed).length,errors};return structuredClone(closedSummary);})();return closingPromise;};
+- const owner={task:'A119_UI',runId:plan.runId,target,evidenceRoot:plan.evidenceRoot,manual,assertScope,sqlSync,openCaseFixture,assertCaseActorReady};
+- return Object.freeze({owner,run:()=>runPreparedA119(owner),closeClients,drained:async()=>!!closedSummary&&cases.size===2&&closedSummary.resourcesRemaining===0&&closedSummary.errors.length===0&&cleanOutcome()&&[...cases.values()].every(r=>r.normalLogout&&r.clientClose?.clientsClosed&&r.runtimeClosed&&r.closeErrors===0),publicOutcome});
++ const owner={task:'A119_UI',mode:plan.mode,caseLabels,runId:plan.runId,target,evidenceRoot:plan.evidenceRoot,manual,assertScope,sqlSync,openCaseFixture,assertCaseActorReady};
++ return Object.freeze({owner,run:()=>runPreparedA119(owner),closeClients,drained:async()=>!!closedSummary&&cases.size===expectedCases&&closedSummary.resourcesRemaining===0&&closedSummary.errors.length===0&&cleanOutcome()&&[...cases.values()].every(r=>r.normalLogout&&r.clientClose?.clientsClosed&&r.runtimeClosed&&r.closeErrors===0),publicOutcome});
+ }
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-public-receipt.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/a119-public-receipt.mjs
+@@ -1,7 +1,9 @@
+ import assert from 'node:assert/strict';
++import {types} from 'node:util';
+ import {publicDomDiagnostic} from './helpers/login-dom-contract.mjs';
+ import {publicA119LateReadDiagnostic} from '../project/scripts/helpers/a119-late-read-diagnostics.mjs';
+ export function projectOperatorReceipt(row,runId){
++ assert(row&&typeof row==='object'&&!types.isProxy(row)&&Object.getPrototypeOf(row)===Object.prototype);const descriptors=Object.getOwnPropertyDescriptors(row);for(const k of Reflect.ownKeys(descriptors))assert(typeof k==='string'&&descriptors[k].enumerable&&Object.hasOwn(descriptors[k],'value'));row=Object.fromEntries(Object.entries(descriptors).map(([k,d])=>[k,d.value]));
+  assert(row&&row.runId===runId&&['normal','fault'].includes(row.caseLabel));
+  const common=['kind','runId','caseLabel'];let allowed;
+  if(row.kind==='A119_LATE_READ'){
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/assembled-entry.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/assembled-entry.mjs
+@@ -7,13 +7,21 @@
+ import {waitAssemblySubstrate} from './assembly-substrate-ready.mjs';
+ import {createRuntime,concreteNativeIO,privateAtomicJournal,verifyInputPins,createBackendContainerPhases,nativePreflight} from './local-runtime.mjs';
+ import {createA119NativeOwner} from './a119-native-owner.mjs';
+-import {publicDomDiagnostic} from './helpers/login-dom-contract.mjs';
+-import {admitAssemblyProposal,claimAssemblyOnce,initializeAssemblyPrivate,writeAssemblyNativeOwner,startAssemblyProxy,waitAssemblyHealth,provisionAssemblyActors,cleanupAssemblyPrivate} from './future-initializer.mjs';
++import {projectOperatorReceipt} from './a119-public-receipt.mjs';
++export {projectOperatorReceipt} from './a119-public-receipt.mjs';
++import {startA119AssemblyProxy} from './a119-proxy-owner.mjs';
++import {admitAssemblyProposal,claimAssemblyOnce,initializeAssemblyPrivate,writeAssemblyNativeOwner,waitAssemblyHealth,provisionAssemblyActors,cleanupAssemblyPrivate} from './future-initializer.mjs';
+ const packet=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+-const outputBase='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a119-ui-20261019-0308/actual';
++const outputBase='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution';
+ const hash=b=>createHash('sha256').update(b).digest('hex');
+ const publicErrorCodes=new Set(['ERR_ASSERTION','A119_ENTRY_OPERATION_FAILED','A119_PUBLIC_RECEIPT_FAILED','A119_UI_EXECUTION_FAILED','A119_PUBLIC_RECEIPT_UNKNOWN','A119_PRIVATE_RECEIPT_UNKNOWN','A119_CLIENT_CLOSE_UNKNOWN','A119_WAIT_UNKNOWN']);
+ const safeCode=e=>{let code;try{code=Object.getOwnPropertyDescriptor(e,'code')?.value;}catch{}return publicErrorCodes.has(code)?code:'A119_ENTRY_OPERATION_FAILED';};
++export function projectEntryCleanupFailures(error){
++ const descriptor=error&&Object.getOwnPropertyDescriptor(error,'a119CleanupFailures');if(!descriptor)return [];
++ assert(Object.hasOwn(descriptor,'value')&&Array.isArray(descriptor.value)&&descriptor.value.length<=6,'A119_ENTRY_OPERATION_FAILED');
++ const pairs={TRANSPORT_CLOSE:'A119_LATE_TRANSPORT_CLOSE_FAILED',BINDING_DRAIN:'A119_LATE_HANDLER_NOT_DRAINED',DIAGNOSTIC_DRAIN:'A119_LATE_DIAGNOSTIC_DRAIN_FAILED',PROXY_CLOSE:'A119_PROXY_CLOSE_FAILED',PROXY_DRAIN:'A119_PROXY_DRAIN_FAILED',GATE_DRAIN:'A119_GATE_DRAIN_FAILED'};
++ return descriptor.value.map(row=>{const ds=row&&Object.getOwnPropertyDescriptors(row);assert(ds&&Reflect.ownKeys(ds).length===2&&Object.hasOwn(ds.stage??{},'value')&&Object.hasOwn(ds.code??{},'value')&&pairs[ds.stage.value]===ds.code.value,'A119_ENTRY_OPERATION_FAILED');return {stage:ds.stage.value,code:ds.code.value};});
++}
+ export const newOutcome=()=>({sqlUnknown:false,sqlPending:false,httpUnknown:false,httpPending:0,clientUnknown:false,receiptUnknown:false,retainRequired:false});
+ export function bindA119Cancellation(plan,signal){const cancelled=()=>{plan.outcome.retainRequired=true;};signal?.addEventListener('abort',cancelled,{once:true});if(signal?.aborted)cancelled();return ()=>signal?.removeEventListener('abort',cancelled);}
+ export function retainRequired(o){return !o||o.sqlUnknown||o.sqlPending||o.httpUnknown||o.httpPending!==0||o.clientUnknown||o.receiptUnknown||o.retainRequired;}
+@@ -22,7 +30,7 @@
+ export async function verifyAssemblyInputs(plan){
+  assert.equal(plan.task,'A119_UI');const manifestBytes=await fs.readFile(packet+'/RUNTIME-PINS.json');assert.equal(hash(manifestBytes),plan.assemblyManifestSha256);const manifest=JSON.parse(manifestBytes);await verifyInputPins(manifest.files,fs);
+  assert.equal(plan.formalProject,'/Users/linzhenyue/Projects/JDY 推理补完');assert.equal(plan.sourceRoot,plan.runDir+'/project');assert.equal(plan.admission.source,'A119_UI');assert.equal(plan.admission.approved,true);
+- const raw=await fs.readFile(plan.approvalFile);assert.equal(hash(raw),plan.approvalSha256);const approval=JSON.parse(raw);assert.equal(approval.status,'APPROVED');assert.equal(approval.runId,plan.runId);assert.equal(approval.scopeDigest,plan.scopeDigest);assert.equal(approval.assemblyManifestSha256,plan.assemblyManifestSha256);assert.equal(approval.operator,'codex');assert.equal(approval.normalUiLogin,true);assert.equal(approval.originalForms,true);
++ const raw=await fs.readFile(plan.approvalFile);assert.equal(hash(raw),plan.approvalSha256);const approval=JSON.parse(raw);assert.equal(approval.status,'APPROVED');assert.equal(approval.runId,plan.runId);assert.equal(approval.scopeDigest,plan.scopeDigest);assert.equal(approval.assemblyManifestSha256,plan.assemblyManifestSha256);assert.equal(approval.mode,plan.mode);assert.equal(approval.operator,'codex');assert.equal(approval.normalUiLogin,true);assert.equal(approval.originalForms,true);
+  await verifyInputPins(plan.inputPins,fs);return {manifest,approval};
+ }
+ export async function machinePreflight(plan,external,manifest,{signal}={}){
+@@ -35,21 +43,6 @@
+  return {...native,kind:'CODEX_MACHINE_PREFLIGHT',operator:'codex',humanReadyClaim:false,observedAt:new Date().toISOString(),fixedPortsFree:Object.values(plan.ports),privateAllocationStarted:false};
+ }
+ // This public sink accepts only the native owner's fixed non-secret projection.
+-export function projectOperatorReceipt(row,runId){
+- assert(row&&row.runId===runId&&['normal','fault'].includes(row.caseLabel));
+- const common=['kind','runId','caseLabel'];let allowed;
+- if(row.kind==='A119_HTTP'){
+-  allowed=[...common,'operation','phase','status','bodyFinished'];assert(['CREATE_ACCOUNT_SET','SWITCH_ACCOUNT_SET','CREATE_OLD_ORDER'].includes(row.operation));assert(['ATTEMPT','COMPLETE','UNKNOWN'].includes(row.phase));assert(row.status===null||Number.isInteger(row.status)&&row.status>=100&&row.status<=599);assert.equal(typeof row.bodyFinished,'boolean');
+- }else if(row.kind==='A119_LOGIN_DOM'){
+-  allowed=[...common,'phase','status','code','diagnostic'];assert(typeof row.phase==='string'&&/^[A-Z_]{1,50}$/.test(row.phase));assert(['ready','refused'].includes(row.status));assert(row.code===null||typeof row.code==='string'&&/^AGENT_LOGIN_[A-Z_]{1,70}$/.test(row.code));if(row.diagnostic!==null)assert.deepEqual(publicDomDiagnostic(row.diagnostic),row.diagnostic);
+- }else{
+-  assert.equal(row.kind,'A119_CLIENT');allowed=[...common,'phase','success','errorCount','contextTrack','status','bodyFinished','username','roleCode','accountSetCode','accountSetId','actorUserId','actorUserIdSource','userIdVerifiedBySession','sessionStatus','authenticated','contextClosed','ownedHandleVerified'];assert(['LOGIN','NORMAL_LOGOUT','CLOSE','FENCE_CLOSED'].includes(row.phase));assert.equal(typeof row.success,'boolean');assert(Number.isInteger(row.errorCount)&&row.errorCount>=0&&row.errorCount<=100);
+-  if(row.phase==='LOGIN'){assert.equal(row.success,true);assert.equal(row.status,200);assert.equal(row.bodyFinished,true);assert.equal(row.username,'r_a119_'+row.caseLabel+'_'+runId);assert.equal(row.roleCode,'ADMIN');assert.equal(row.accountSetCode,'BLD-TEST');assert.equal(row.accountSetId,'00000000-0000-0000-0000-000000000001');assert.equal(row.actorUserIdSource,'OWNER_SQL_PIN');assert.equal(row.userIdVerifiedBySession,false);assert(/^[a-f0-9-]{36}$/.test(row.actorUserId));}
+-  if(row.phase==='NORMAL_LOGOUT'){assert.equal(row.success,true);assert.equal(row.status,200);assert.equal(row.sessionStatus,200);assert.equal(row.authenticated,false);assert.equal(row.bodyFinished,true);assert.equal(row.contextClosed,true);assert.equal(row.ownedHandleVerified,true);}
+-  if(row.phase==='LOGIN'||row.phase==='NORMAL_LOGOUT')assert(typeof row.contextTrack==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(row.contextTrack));
+- }
+- assert(Object.keys(row).every(k=>allowed.includes(k)),'A119_PUBLIC_RECEIPT_FIELDS');const safe=structuredClone(row);assert(Buffer.byteLength(JSON.stringify(safe))<4096);return safe;
+-}
+ export async function closeA119Runtime({plan,owner,backend,proxy,runtime,persist,body,writePublic}){
+  const o=plan.outcome;const errors=[];let clientsClosed=false,backendClosed=false,proxyClosed=false,nativeCleanupAttempted=false,nativeCleanupCompleted=false,nativeCleanupReceiptPublished=false,cleanup=null;
+  const note=(phase,e)=>{o.retainRequired=true;errors.push({phase,code:safeCode(e)});};
+@@ -71,22 +64,24 @@
+  // The actual owner is registered before createRuntime shallow-copies the plan.
+  plan.clientOwners=[{close:async()=>{assert(owner,'A119_OWNER_NOT_CREATED');return owner.closeClients();},drained:async()=>Boolean(owner&&await owner.drained())}];
+  const runtime=createRuntime(plan,io),backend=createBackendContainerPhases(plan,io);io.backendPhaseEvidence=async()=>backend.evidence();
+- let proxy,body=null,bodyError=null,closeout;
++ let proxy,body=null,bodyError=null,closeout,firstFailure=null;const reportErrors=[],entryCleanupErrors=[];
++ const saveFirst=async row=>{if(firstFailure)return;firstFailure=row;try{await writePublic('first-failure.json',firstFailure);}catch{plan.outcome.receiptUnknown=true;plan.outcome.retainRequired=true;reportErrors.push({phase:'first-failure-receipt',code:'A119_PUBLIC_RECEIPT_FAILED'});}};
+  try{
+   plan.driverIdentity=await io.captureHost({pid:process.pid},{port:plan.ports.frontend});
+   await nativePreflight(plan,io);for(const port of Object.values(plan.ports))assert(await io.fixedPortEmpty(port),'A119_FIXED_PORT_BUSY');
+   await runtime.provision();signal?.throwIfAborted();plan.network.id=runtime.state.network.id;
+   await waitAssemblySubstrate({plan,io,runtime,signal});
+-  proxy=await startAssemblyProxy(plan,io,signal);await writeAssemblyNativeOwner(plan,io);
++  proxy=await startA119AssemblyProxy(plan,io,signal);await writeAssemblyNativeOwner(plan,io);
+   await backend.startBackendContainerPhase('a119-ui');await waitAssemblyHealth(plan,backend,signal);
+   await provisionAssemblyActors(plan,io,runtime,backend,chromium,signal);
+   owner=createA119NativeOwner({plan,io,runtime,backend,chromium,signal,onPublicReceipt});
+   body=await owner.run();
++  if(body?.ok!==true)await saveFirst(body?.firstFailure??{stage:'LEAF_BODY',code:'A119_ENTRY_OPERATION_FAILED'});
+   // The unchanged leaf returns only owned business metadata and fixed safe errors.
+   await writePublic('business-result.json',body);
+- }catch(e){bodyError=safeCode(e);plan.outcome.retainRequired=true;}
++ }catch(e){bodyError=safeCode(e);plan.outcome.retainRequired=true;try{entryCleanupErrors.push(...projectEntryCleanupFailures(e));}catch{reportErrors.push({phase:'secondary-cleanup-receipt',code:'A119_ENTRY_OPERATION_FAILED'});}await saveFirst({stage:'NATIVE_BODY',code:bodyError});}
+  finally{closeout=await closeA119Runtime({plan,owner,backend,proxy,runtime,persist,body,writePublic});}
+- return {body,bodyError,closeout,operatorOutcome:owner?owner.publicOutcome():null};
++ return {body,bodyError,firstFailure,reportErrors,entryCleanupErrors,closeout,operatorOutcome:owner?owner.publicOutcome():null};
+ }
+ async function copyScreenshots(plan,body,publicDirectory){
+  const normal=body?.cases?.find(c=>c.label==='normal');assert(normal?.screenshots?.length===2);const records=[];
+@@ -103,7 +98,7 @@
+  for(const alias of external.runtimeAliases){const st=await fs.lstat(alias.path);assert(st.isSymbolicLink());assert.equal(await fs.readlink(alias.path),alias.target);assert.equal(await fs.realpath(alias.path),alias.realpath);}
+  assert.equal(process.execPath,external.tools.node,'A119_NODE_EXECUTABLE_PIN');
+  const preflight=await machinePreflight(plan,external,manifest,{signal});signal?.throwIfAborted();plan=admitAssemblyProposal(proposal,approval);await claimAssemblyOnce(plan,approval);
+- await fs.mkdir(outputBase,{recursive:true,mode:0o700});const publicDirectory=outputBase+'/a119-ui-'+plan.runId;await fs.mkdir(publicDirectory,{mode:0o700});
++ await fs.mkdir(outputBase,{recursive:true,mode:0o700});const modeDirectory=outputBase+'/'+plan.mode;await fs.mkdir(modeDirectory,{recursive:true,mode:0o700});const publicDirectory=modeDirectory+'/evidence';await fs.mkdir(publicDirectory,{mode:0o700});const publicStat=await fs.lstat(publicDirectory);assert(publicStat.isDirectory()&&!publicStat.isSymbolicLink()&&publicStat.uid===process.getuid()&&(publicStat.mode&0o777)===0o700&&await fs.realpath(publicDirectory)===publicDirectory);
+  const writePublic=(name,value)=>{assert(/^[a-z0-9-]+\.json$/.test(name));return writeOnce(publicDirectory+'/'+name,value);};await writePublic('machine-preflight.json',preflight);
+  const initialized=await initializeAssemblyPrivate(plan,external,manifest,{signal});plan=initialized.plan;plan.approvalFile=approvalFile;plan.approvalSha256=hash(rawApproval);plan.outcome=newOutcome();const unbindCancellation=bindA119Cancellation(plan,signal);let nativeEntered=false,sequence=0;
+  const onPublicReceipt=async row=>{try{const safe=projectOperatorReceipt(row,plan.runId);await writePublic('operator-'+String(++sequence).padStart(4,'0')+'.json',safe);}catch{plan.outcome.receiptUnknown=true;plan.outcome.retainRequired=true;throw Object.assign(new Error('A119_PUBLIC_RECEIPT_FAILED'),{code:'A119_PUBLIC_RECEIPT_FAILED'});}};
+@@ -113,7 +108,7 @@
+   if(execution.body?.ok===true&&execution.closeout.nativeCleanupCompleted&&execution.closeout.nativeCleanupReceiptPublished&&!retainRequired(plan.outcome)){
+    screenshots=await copyScreenshots(plan,execution.body,publicDirectory);signal?.throwIfAborted();await cleanupAssemblyPrivate(initialized.created);credentialsRemoved=true;
+   }
+-  const result={task:'A119_UI',ordinal:105,runId:plan.runId,operator:'codex',humanReadyClaim:false,executionMode:'CODEX_NORMAL_UI_AUTH',...execution,screenshots,cancelled:signal?.aborted===true,finalSharedOutcome:structuredClone(plan.outcome),privateCredentialFilesRemoved:credentialsRemoved,privateArtifactsRetained:true,allPrivateSecretsErased:false,sourceManifestSha256:proposal.assemblyManifestSha256,proposalScopeDigest:approval.scopeDigest,approvalSha256:hash(rawApproval),originalWholeAccepted:false,rootAcceptanceReceiptRequired:true};
++  const result={task:'A119_UI',ordinal:105,runId:plan.runId,mode:plan.mode,operator:'codex',humanReadyClaim:false,executionMode:'CODEX_NORMAL_UI_AUTH',...execution,screenshots,cancelled:signal?.aborted===true,finalSharedOutcome:structuredClone(plan.outcome),privateCredentialFilesRemoved:credentialsRemoved,privateArtifactsRetained:true,allPrivateSecretsErased:false,sourceManifestSha256:proposal.assemblyManifestSha256,proposalScopeDigest:approval.scopeDigest,approvalSha256:hash(rawApproval),originalWholeAccepted:false,rootAcceptanceReceiptRequired:true};
+   await writePublic('result.json',result);return {status:result.body?.ok===true&&credentialsRemoved&&!signal?.aborted&&!retainRequired(plan.outcome)?'ORIGINAL_UI_EXECUTED_ROOT_ACCEPTANCE_REQUIRED':'FAILED_OR_RETAINED',resultDirectory:publicDirectory,rootAcceptanceReceiptRequired:true};
+  }catch(e){if(!nativeEntered)try{await cleanupAssemblyPrivate(initialized.created);}catch{};try{await writePublic('failure.json',{status:'FAILED_OR_RETAINED',code:safeCode(e),runId:plan.runId,nativeEntered,cancelled:signal?.aborted===true,sharedOutcome:structuredClone(plan.outcome),originalWholeAccepted:false});}catch{};throw Object.assign(new Error('A119_UI_EXECUTION_FAILED'),{code:'A119_UI_EXECUTION_FAILED'});}finally{unbindCancellation();}
+ }
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/future-initializer.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/future-initializer.mjs
+@@ -10,26 +10,28 @@
+ const sha=b=>createHash('sha256').update(b).digest('hex');
+ const lit=s=>"'"+String(s).replaceAll("'","''")+"'";
+ const publicSet='00000000-0000-0000-0000-000000000001';
+-const fixed=Object.freeze({pg:54276,redis:63276,backend:18276,frontend:15276});
++const fixed=Object.freeze({pg:55119,redis:64119,backend:19319,frontend:16319});
++export const a119CaseLabels=mode=>{assert(['short','full'].includes(mode),'A119_MODE_REQUIRED');return mode==='short'?['normal']:['normal','fault'];};
+ const phase='a119-ui';
+-const agentAuthorization=runId=>({operator:'codex',normalUiLogin:true,originalForms:true,task:'A119_UI',runId,maxLogins:2});
+-export function defineAssemblyProposal({task,runId,assemblyManifestSha256,externalInputsSha256}){
+- assert.equal(task,'A119_UI');assert(/^[a-f0-9]{32}$/.test(runId));
++const agentAuthorization=(runId,mode)=>({operator:'codex',normalUiLogin:true,originalForms:true,task:'A119_UI',runId,maxLogins:a119CaseLabels(mode).length});
++export function defineAssemblyProposal({task,runId,mode,assemblyManifestSha256,externalInputsSha256}){
++ assert.equal(task,'A119_UI');assert(/^[a-f0-9]{32}$/.test(runId));const caseLabels=a119CaseLabels(mode),caseCount=caseLabels.length;
+  for(const x of [assemblyManifestSha256,externalInputsSha256])assert(/^[a-f0-9]{64}$/.test(x));
+  const runDir='/private/tmp/a224-a119_ui-'+runId;
+  return {
+-  version:1,status:'NOT_APPROVED',task,runId,runDir,sourceRoot:runDir+'/project',assemblyManifestSha256,externalInputsSha256,
++  version:1,status:'NOT_APPROVED',task,runId,mode,caseLabels,runDir,sourceRoot:runDir+'/project',assemblyManifestSha256,externalInputsSha256,
+   ports:{...fixed},readiness:{...assemblyReadinessPolicy},approvedDriver:false,
+   executionMode:'CODEX_NORMAL_UI_AUTH',operator:'codex',humanReadyClaim:false,
+   admission:{approved:false,source:task,futureApprovalId:null},originalClauses:false,manualOriginalClauses:[],
+   budget:{pgContainers:1,redisContainers:1,volumes:2,networks:1,frontendProxy:1,backendContainers:1,backendPeak:1,
+-   fixtureUsers:2,migrationSeedUsers:3,browserLaunches:2,browserPeak:1,browserContexts:2,contextPeak:1,
+-   agentSuccessfulLogins:2,humanSuccessfulLogins:0,humanAdditionalSensitiveSubmissions:0,
+-   a119OwnedOldSalesOrders:1,a119OwnedOldSalesOrderLines:1,a119OrderCleanup:'exact-full-row-CAS-after-client-and-fence-drain',
++   fixtureUsers:caseCount,migrationSeedUsers:3,browserLaunches:caseCount,browserPeak:1,browserContexts:caseCount,contextPeak:1,
++   agentSuccessfulLogins:caseCount,humanSuccessfulLogins:0,humanAdditionalSensitiveSubmissions:0,
++   agentNormalLogouts:caseCount,independentSnapshots:caseCount*2,snapshotPsqlCalls:caseCount*4,originalScreenshots:2,originalCases:caseLabels,
++   a119OwnedSaleProducts:1,a119OwnedSaleProductAudits:1,a119OwnedOldSalesOrders:1,a119OwnedOldSalesOrderLines:1,a119OrderCleanup:'exact-full-row-CAS-after-client-and-fence-drain',
+    a119NumberingSequenceRewind:false,initialCredentialGeneration:true,automaticPasswordLogin:true,passwordSubmissionByTool:true,
+    formalWrites:false,fullRegressionRuns:0,commits:0,automaticReruns:0,
+    temporaryRequestFenceCapability:{activeProfile:'local',inventoryTestAdjustmentEnabled:true,allowedAccountSetCodes:['BLD-TEST'],inventoryAdjustmentRequests:0}},
+-  claimDirectory:runDir+'-approval',mode:'PROPOSAL_ONLY_NOT_AUTHORIZED'
++  claimDirectory:runDir+'-approval',authorizationStatus:'PROPOSAL_ONLY_NOT_AUTHORIZED'
+  };
+ }
+ export function admitAssemblyProposal(proposal,approval){
+@@ -40,18 +42,18 @@
+  assert.deepEqual(approval.budget,proposal.budget);assert.equal(approval.oneRun,true);assert.equal(approval.initialProvisioning,true);
+  assert.equal(approval.automaticPasswordLogin,true);assert.equal(approval.passwordSubmissionByTool,true);assert.equal(approval.formalWrites,false);
+  assert.equal(approval.originalClauses,proposal.originalClauses);assert.deepEqual(approval.manualOriginalClauses,proposal.manualOriginalClauses);assert.equal(approval.claimDirectory,proposal.claimDirectory);
+- assert.equal(approval.executionMode,proposal.executionMode);assert.equal(approval.operator,'codex');assert.equal(approval.normalUiLogin,true);assert.equal(approval.originalForms,true);assert.equal(approval.humanReadyClaim,false);
++ assert.equal(approval.mode,proposal.mode);assert.equal(approval.executionMode,proposal.executionMode);assert.equal(approval.operator,'codex');assert.equal(approval.normalUiLogin,true);assert.equal(approval.originalForms,true);assert.equal(approval.humanReadyClaim,false);
+  return {...structuredClone(proposal),scopeDigest:approval.scopeDigest,approvedDriver:true,
+-  agentAuthorization:agentAuthorization(proposal.runId),
+-  admission:{source:proposal.task,approved:true,futureApprovalId:approval.approvalId,userCount:2,approvedUserLimit:2}};
++  agentAuthorization:agentAuthorization(proposal.runId,proposal.mode),
++  admission:{source:proposal.task,approved:true,futureApprovalId:approval.approvalId,userCount:proposal.caseLabels.length,approvedUserLimit:proposal.caseLabels.length}};
+ }
+ function assertAdmittedPlan(plan){
+  const proposal=defineAssemblyProposal(plan);
+  for(const [key,value]of Object.entries(proposal))if(!['admission','approvedDriver'].includes(key))assert.deepEqual(plan[key],value,'ASSEMBLY_ADMITTED_PLAN_MUTATION');
+  assert.equal(plan.scopeDigest,sha(JSON.stringify(proposal)));assert.equal(plan.approvedDriver,true);
+  assert.match(plan.admission?.futureApprovalId,/^[A-Za-z0-9_-]{1,100}$/);
+- assert.deepEqual(plan.admission,{source:'A119_UI',approved:true,futureApprovalId:plan.admission.futureApprovalId,userCount:2,approvedUserLimit:2});
+- assert.deepEqual(plan.agentAuthorization,agentAuthorization(plan.runId));
++ assert.deepEqual(plan.admission,{source:'A119_UI',approved:true,futureApprovalId:plan.admission.futureApprovalId,userCount:proposal.caseLabels.length,approvedUserLimit:proposal.caseLabels.length});
++ assert.deepEqual(plan.agentAuthorization,agentAuthorization(plan.runId,plan.mode));
+ }
+ async function assertAssemblyClaim(plan,fsIO){
+  const dir=await fsIO.lstat(plan.claimDirectory);assert(dir.isDirectory()&&!dir.isSymbolicLink()&&dir.uid===process.getuid()&&(dir.mode&0o777)===0o700&&await fsIO.realpath(plan.claimDirectory)===plan.claimDirectory,'ASSEMBLY_CLAIM_DIRECTORY');
+@@ -66,10 +68,11 @@
+ }
+ async function privateDir(p,fsIO=fs){await fsIO.mkdir(p,{mode:0o700});const s=await fsIO.lstat(p);assert(s.isDirectory()&&!s.isSymbolicLink()&&s.uid===process.getuid()&&(s.mode&0o777)===0o700&&await fsIO.realpath(p)===p);}
+ async function writePrivate(p,text,created,fsIO=fs){await fsIO.writeFile(p,text,{flag:'wx',mode:0o600});const s=await fsIO.lstat(p);assert(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1&&(s.mode&0o777)===0o600);created.push({path:p,dev:s.dev,ino:s.ino,sha256:sha(text)});}
++export function a119ResetProperties(plan){return {'redis-host':plan.redis.host,'redis-port':'6379','redis-key-prefix':`jdy:a224:{${plan.runId}-reset}`,'redis-connect-timeout':'200ms','redis-read-timeout':'200ms','global-window':'1m','global-max-attempts':'100','source-window':'10m','source-max-attempts':'10','account-cooldown':'15m','account-max-attempts':'1','max-pending':'50','pending-expiry':'72h','history-retention':'90d','cleanup-batch-size':'500','cleanup-fixed-delay-ms':'3600000','cleanup-initial-delay-ms':'3600000'};}
+ export function renderAssemblyProperties(plan,dbPassword){
+- assert(/^[A-Za-z0-9_-]{24,128}$/.test(dbPassword));const props={'spring.datasource.url':plan.pg.jdbcUrl,'spring.datasource.username':'jdy','spring.datasource.password':dbPassword,'spring.datasource.hikari.minimum-idle':0,'spring.datasource.hikari.maximum-pool-size':10,'spring.datasource.hikari.pool-name':'platform','spring.flyway.enabled':true,'spring.flyway.locations':'classpath:db/migration','spring.data.redis.host':plan.redis.host,'spring.data.redis.port':6379,'spring.data.redis.database':0,'spring.session.store-type':'redis','spring.session.redis.namespace':plan.target.redisNamespace,'server.servlet.session.timeout':'30m','server.port':8080,'server.address':'0.0.0.0','mybatis.configuration.map-underscore-to-camel-case':true,'jdy.dev-auth.enabled':false,'jdy.security.dev-open-api':false,'spring.profiles.active':'local','jdy.inventory.test-adjustment-api.enabled':true,'jdy.inventory.test-adjustment-api.allowed-account-set-codes':'BLD-TEST','jdy.security.password-reset.redis-host':plan.redis.host,'jdy.security.password-reset.redis-port':6379,'jdy.security.password-reset.redis-key-prefix':plan.target.passwordResetRedisPrefix,'jdy.security.password-reset.cleanup-fixed-delay-ms':3600000,'jdy.security.password-reset.cleanup-initial-delay-ms':3600000};return Object.entries(props).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+'='+v).join('\n')+'\n';
++ assert(/^[A-Za-z0-9_-]{24,128}$/.test(dbPassword));const props={'spring.datasource.url':plan.pg.jdbcUrl,'spring.datasource.username':'jdy','spring.datasource.password':dbPassword,'spring.datasource.hikari.minimum-idle':0,'spring.datasource.hikari.maximum-pool-size':10,'spring.datasource.hikari.pool-name':'platform','spring.flyway.enabled':true,'spring.flyway.locations':'classpath:db/migration','spring.data.redis.host':plan.redis.host,'spring.data.redis.port':6379,'spring.data.redis.database':0,'spring.session.store-type':'redis','spring.session.redis.namespace':plan.target.redisNamespace,'server.servlet.session.timeout':'30m','server.port':8080,'server.address':'0.0.0.0','mybatis.configuration.map-underscore-to-camel-case':true,'jdy.dev-auth.enabled':false,'jdy.security.dev-open-api':false,'spring.profiles.active':'local','jdy.inventory.test-adjustment-api.enabled':true,'jdy.inventory.test-adjustment-api.allowed-account-set-codes':'BLD-TEST','jdy.security.password-reset.redis-host':plan.redis.host,'jdy.security.password-reset.redis-port':6379,'jdy.security.password-reset.redis-key-prefix':plan.target.passwordResetRedisPrefix,'jdy.security.password-reset.cleanup-fixed-delay-ms':3600000,'jdy.security.password-reset.cleanup-initial-delay-ms':3600000};for(const[k,v]of Object.entries(a119ResetProperties(plan)))props['jdy.security.password-reset.'+k]=v;props['jdy.regression-test.enabled']=true;props['jdy.regression-test.allow-bld-test']=true;return Object.entries(props).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+'='+v).join('\n')+'\n';
+ }
+-const actorSpecs=[['normal','ADMIN'],['fault','ADMIN']];
++const actorSpecs=mode=>a119CaseLabels(mode).map(label=>[label,'ADMIN']);
+ // Metadata-only permanent records survive cancellation or partial copies. No
+ // passwords, configuration contents or private hash values enter these records.
+ export function createInitializationIO({plan,signal,fsIO=fs}){
+@@ -93,7 +96,7 @@
+  const controlSource=manifest.files.find(p=>p.path===root+'/stage/control/classes/FenceControl.class');assert(controlSource);const control=await copyPinned(controlSource,plan.runDir+'/control/FenceControl.class');
+  plan.inputPins.push(...external.runtimeFiles,...copied);plan.frontend={distDirectory:plan.target.frontendRoot,pins:frontend};plan.backend={jar:jar.path,jarSha256:jar.sha256,jdk21:external.jdk21,jreImage:external.images['eclipse-temurin:21-jre'],sourceIsolated:true,noFormalWrites:true,port:plan.ports.backend,hostUid:process.getuid(),tmpPath:plan.runDir+'/backend-tmp',controlPath:plan.runDir+'/control',controlDirectory:{path:plan.runDir+'/control',realpath:plan.runDir+'/control',files:[{relative:'FenceControl.class',sha256:control.sha256}]},phaseConfigs:{}};
+  const hashes={},actors={},logins=[];const encode=value=>{const salt=randomBytes(16),key=pbkdf2Sync(value,salt,600000,32,'sha256');try{return '{pbkdf2-sha256-v1}'+Buffer.concat([salt,key]).toString('hex');}finally{salt.fill(0);key.fill(0);}};
+- for(const [key,roleCode]of actorSpecs){signal?.throwIfAborted();const password=randomBytes(24).toString('base64url'),username='r_a119_'+key+'_'+plan.runId;actors[key]={userId:randomUUID(),username,displayName:'A224 '+key,roleCode,generation:0,accountSetId:publicSet,accountSetCode:'BLD-TEST'};hashes[key]=encode(password);logins.push({role:key,username,initialPassword:password});}
++ for(const [key,roleCode]of actorSpecs(plan.mode)){signal?.throwIfAborted();const password=randomBytes(24).toString('base64url'),username='r_a119_'+key+'_'+plan.runId;actors[key]={userId:randomUUID(),username,displayName:'A224 '+key,roleCode,generation:0,accountSetId:publicSet,accountSetCode:'BLD-TEST'};hashes[key]=encode(password);logins.push({role:key,username,initialPassword:password});}
+  const dbPassword=randomBytes(32).toString('base64url');plan.privateInitialEnv={POSTGRES_DB:'jdy_erp',POSTGRES_USER:'jdy',POSTGRES_PASSWORD:dbPassword};plan.initialActorHashes=hashes;plan.initialActors=actors;plan.loginCredentialFile=plan.runDir+'/private/login-credentials.json';
+  await writePrivate(plan.loginCredentialFile,JSON.stringify({accountSet:'BLD-TEST',actors:logins},null,2)+'\n',created,fs);
+  const properties=renderAssemblyProperties(plan,dbPassword);await privateDir(plan.runDir+'/'+phase,fs);const configPath=plan.runDir+'/'+phase+'/backend.properties';await writePrivate(configPath,properties,created,fs);const pin={path:configPath,realpath:configPath,sha256:sha(properties)};plan.inputPins.push(pin);plan.backend.phaseConfigs[phase]={port:plan.ports.backend,configPath,sha256:pin.sha256,expectedProperties:properties};
+@@ -117,9 +120,9 @@
+ }
+ export async function waitAssemblyHealth(plan,backend,signal){for(let i=0;i<90;i++){signal?.throwIfAborted();await backend.observeBackendContainer();try{const r=await fetch(plan.scope.apiOrigin+'/api/system/session',{redirect:'error',signal:AbortSignal.timeout(1000)});const d=await r.json();if(r.status===200&&d.authenticated===false)return;}catch{}await new Promise(r=>setTimeout(r,1000));}throw Error('ASSEMBLY_HEALTH_TIMEOUT');}
+ export async function provisionAssemblyActors(plan,io,runtime,backend,chromium,signal){signal?.throwIfAborted();
+- assertAdmittedPlan(plan);assert.deepEqual(Object.keys(plan.initialActors).sort(),['fault','normal']);
+- const statement=actorBootstrapSql(plan,['normal','fault']);
++ assertAdmittedPlan(plan);assert.deepEqual(Object.keys(plan.initialActors).sort(),a119CaseLabels(plan.mode).sort());
++ const statement=actorBootstrapSql(plan,a119CaseLabels(plan.mode));
+  io.registerFrozenStatement({owner:plan.task,statement,sha256:sha(statement),privateOwnerCapability:plan.privateOwnerCapability});
+- const made=JSON.parse(await runtime.pg.exec(statement));assert.equal(made.terminal,'COMMIT');assert.equal(made.actorCount,2);
++ const made=JSON.parse(await runtime.pg.exec(statement));assert.equal(made.terminal,'COMMIT');assert.equal(made.actorCount,a119CaseLabels(plan.mode).length);
+ }
+ export async function cleanupAssemblyPrivate(created,fsIO=fs){for(const pin of created){const s=await fsIO.lstat(pin.path);assert(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1&&(s.mode&0o777)===0o600&&s.dev===pin.dev&&s.ino===pin.ino);assert.equal(sha(await fsIO.readFile(pin.path)),pin.sha256);await fsIO.unlink(pin.path);}}
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/helpers/agent-ui-login.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/helpers/agent-ui-login.mjs
+@@ -2,7 +2,7 @@
+ import {constants} from 'node:fs';
+ import {inspectLoginDom, publicDomDiagnostic} from './login-dom-contract.mjs';
+ 
+-const ORIGIN = 'http://127.0.0.1:15276';
++const ORIGIN = 'http://127.0.0.1:16319';
+ const BASE_TENANT = '00000000-0000-0000-0000-000000000001';
+ const caseClaims = new Map();
+ const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+@@ -24,23 +24,24 @@
+   return Object.fromEntries(['userId','username','roleCode','generation','accountSetId','accountSetCode'].map(k => [k, actor[k]]));
+ };
+ function pinnedPlan(plan, caseLabel) {
++  check(['short','full'].includes(plan?.mode),'AGENT_LOGIN_MODE');const labels=plan.mode==='short'?['normal']:['normal','fault'];check(labels.includes(caseLabel),'AGENT_LOGIN_CASES');
+   check(plain(plan) && plan.task === 'A119_UI' && /^[a-f0-9]{32}$/.test(plan.runId)
+     && ['normal','fault'].includes(caseLabel), 'AGENT_LOGIN_SCOPE');
+   const a = plan.agentAuthorization;
+   check(keys(a, ['operator','normalUiLogin','originalForms','task','runId','maxLogins'])
+     && a.operator === 'codex' && a.normalUiLogin === true && a.originalForms === true
+-    && a.task === plan.task && a.runId === plan.runId && a.maxLogins === 2, 'AGENT_LOGIN_AUTHORIZATION');
++    && a.task === plan.task && a.runId === plan.runId && a.maxLogins === labels.length, 'AGENT_LOGIN_AUTHORIZATION');
+   check(plan.approvedDriver === true && plain(plan.admission) && plan.admission.approved === true, 'AGENT_LOGIN_ADMISSION');
+-  check(plain(plan.ports) && plan.ports.frontend === 15276 && plan.ports.backend === 18276
+-    && plan.ports.pg === 54276 && plan.ports.redis === 63276 && plain(plan.scope)
+-    && plan.scope.frontendOrigin === ORIGIN && plan.scope.apiOrigin === 'http://127.0.0.1:18276', 'AGENT_LOGIN_ORIGIN');
++  check(plain(plan.ports) && plan.ports.frontend === 16319 && plan.ports.backend === 19319
++    && plan.ports.pg === 55119 && plan.ports.redis === 64119 && plain(plan.scope)
++    && plan.scope.frontendOrigin === ORIGIN && plan.scope.apiOrigin === 'http://127.0.0.1:19319', 'AGENT_LOGIN_ORIGIN');
+   check(plan.runDir === `/private/tmp/a224-a119_ui-${plan.runId}` && plain(plan.pg)
+     && plan.pg.database === 'jdy_erp' && plan.pg.user === 'jdy'
+     && plan.loginCredentialFile === `${plan.runDir}/private/login-credentials.json`, 'AGENT_LOGIN_RUN_BINDING');
+-  check(keys(plan.caseActors, ['normal','fault']) && keys(plan.initialActors, ['normal','fault']), 'AGENT_LOGIN_CASES');
+-  const actors = Object.fromEntries(['normal','fault'].map(label => [label, actorView(plan.caseActors[label], label, plan.runId)]));
+-  check(actors.normal.userId !== actors.fault.userId
+-    && ['normal','fault'].every(label => JSON.stringify(actors[label]) === JSON.stringify(actorView(plan.initialActors[label], label, plan.runId))), 'AGENT_LOGIN_ACTOR_BINDING');
++  check(keys(plan.caseActors, labels) && keys(plan.initialActors, labels), 'AGENT_LOGIN_CASES');
++  const actors = Object.fromEntries(labels.map(label => [label, actorView(plan.caseActors[label], label, plan.runId)]));
++  check(new Set(labels.map(label=>actors[label].userId)).size === labels.length
++    && labels.every(label => JSON.stringify(actors[label]) === JSON.stringify(actorView(plan.initialActors[label], label, plan.runId))), 'AGENT_LOGIN_ACTOR_BINDING');
+   check(keys(plan.outcome, ['sqlUnknown','sqlPending','httpUnknown','httpPending','clientUnknown','receiptUnknown','retainRequired'])
+     && ['sqlUnknown','sqlPending','httpUnknown','clientUnknown','receiptUnknown','retainRequired'].every(k => typeof plan.outcome[k] === 'boolean')
+     && Number.isInteger(plan.outcome.httpPending) && plan.outcome.httpPending >= 0, 'AGENT_LOGIN_OUTCOME_REQUIRED');
+@@ -169,8 +170,8 @@
+           credentialText = buffer.toString('utf8', 0, read.bytesRead);
+           try { credentials = JSON.parse(credentialText); } catch { throw failure('AGENT_LOGIN_CREDENTIAL_FORMAT'); }
+           check(keys(credentials, ['accountSet','actors']) && credentials.accountSet === 'BLD-TEST'
+-            && Array.isArray(credentials.actors) && credentials.actors.length === 2, 'AGENT_LOGIN_CREDENTIAL_FORMAT');
+-          for (const [index, label] of ['normal','fault'].entries()) {
++            && Array.isArray(credentials.actors) && credentials.actors.length === (plan.mode==='short'?1:2), 'AGENT_LOGIN_CREDENTIAL_FORMAT');
++          for (const [index, label] of (plan.mode==='short'?['normal']:['normal','fault']).entries()) {
+             const item = credentials.actors[index];
+             check(keys(item, ['role','username','initialPassword']) && item.role === label
+               && item.username === `r_a119_${label}_${plan.runId}` && typeof item.initialPassword === 'string'
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/local-runtime.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/local-runtime.mjs
+@@ -25,9 +25,9 @@
+ // This adapter only defines native operations. Constructing/importing it starts nothing.
+ export function nativeAdapter(){return {
+  async command(executable,args,{stdin='',env={},cwd,timeout=10000}={}){return new Promise((resolve,reject)=>{
+- const child=spawn(executable,args,{cwd,env,stdio:['pipe','pipe','pipe'],detached:false});let out='',err='',timedOut=false;
+- const collect=(which,b)=>{if(Buffer.byteLength(out)+Buffer.byteLength(err)+b.length>1024*1024){timedOut=true;child.kill('SIGKILL');return;}if(which==='out')out+=b;else err+=b;};child.stdout.on('data',b=>collect('out',b));child.stderr.on('data',b=>collect('err',b));const timer=setTimeout(()=>{timedOut=true;child.kill('SIGKILL');},timeout);
+- child.on('error',reject);child.on('close',(code,signal)=>{clearTimeout(timer);resolve({code,signal,out,err,timedOut,closed:true});});child.stdin.end(stdin);
++ const child=spawn(executable,args,{cwd,env,stdio:['pipe','pipe','pipe'],detached:false});const chunks={out:[],err:[]};let bytes=0,timedOut=false;
++ const collect=(which,b)=>{if(bytes+b.length>1024*1024){timedOut=true;child.kill('SIGKILL');return;}bytes+=b.length;chunks[which].push(b);};child.stdout.on('data',b=>collect('out',b));child.stderr.on('data',b=>collect('err',b));const timer=setTimeout(()=>{timedOut=true;child.kill('SIGKILL');},timeout);
++ child.on('error',reject);child.on('close',(code,signal)=>{clearTimeout(timer);resolve({code,signal,out:Buffer.concat(chunks.out).toString('utf8'),err:Buffer.concat(chunks.err).toString('utf8'),timedOut,closed:true});});child.stdin.end(stdin);
+  });},
+  async launch(executable,args,options){const logFd=openSync(options.cwd+'/backend.log','wx',0o600);let child;try{child=spawn(executable,args,{...options,detached:true,stdio:['ignore',logFd,logFd]});}finally{closeSync(logFd);}child.a224Closed=false;child.once('close',()=>{child.a224Closed=true;});return new Promise((resolve,reject)=>{child.once('error',error=>{child.a224LaunchError=error.code??'SPAWN_ERROR';reject(error);});child.once('spawn',()=>{try{check(Number.isInteger(child.pid)&&child.pid>0&&!child.a224Closed,'SPAWN_IDENTITY_UNKNOWN');resolve(child);}catch(e){reject(e);}});});},
+  readFile, async prepare(dir,config){await mkdir(dir,{recursive:false,mode:0o700});await writeFile(`${dir}/backend.properties`,config,{mode:0o600,flag:'wx'});},

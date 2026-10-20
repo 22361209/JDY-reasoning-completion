@@ -1,0 +1,58 @@
+{
+  "task": "A119_UI",
+  "status": "SECOND_MISSING_HARNESS_GLOBAL_MINIMAL_RESUME_ONLY",
+  "at": "2026-10-20T08:07:47.368039+00:00",
+  "priorRepairAddendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/PURE-FIXTURE-REPAIR-ADDENDUM.json",
+    "sha256": "eed85358c6acc90ae27ca80e8ff5f1f7140349ebe199f16be7e4c7e105a44118",
+    "bytes": 2096
+  },
+  "minimal4EvidencePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-MINIMAL.json",
+    "sha256": "d266ec4d4cac94c183b1db7c38236fdac239024dccabb4d1e607e87fa38db184",
+    "bytes": 1312
+  },
+  "remainingEvidencePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-REMAINING.json",
+    "sha256": "f3af45440f3b2b2035766c19375125f0414defae2e38e851eb0ee4910c596d9e",
+    "bytes": 1273
+  },
+  "failureClassification": "TEST_HARNESS_FIXTURE",
+  "firstCause": "Pure entry VM omitted assert required by the actual projectEntryCleanupFailures lexical slice. Actual catch preserved the first error and separately marked that synthetic projection failure; expected secondary rows were therefore absent.",
+  "runtimeChanges": 0,
+  "originalAssertionsChanged": 0,
+  "oldTestsAndFailuresPreserved": true,
+  "originalVectorsAlreadyPassed": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "authorizedNextPureCommands": [
+    {
+      "phase": "MINIMAL_VECTOR6",
+      "originalVectorIndices": [
+        6
+      ],
+      "maximumInvocations": 1,
+      "condition": "Independent source delta review"
+    },
+    {
+      "phase": "REMAINING_VECTORS7_TO9",
+      "originalVectorIndices": [
+        7,
+        8,
+        9
+      ],
+      "maximumInvocations": 1,
+      "condition": "Minimal6 PASS and independent review"
+    }
+  ],
+  "remainingLexicalGlobalsStaticallyAudited": true,
+  "rerunPassedVectors": false,
+  "nativeBeforeAllNineCovered": 0,
+  "automaticRetries": 0,
+  "businessAcceptance": false,
+  "scopeUnchanged": true
+}

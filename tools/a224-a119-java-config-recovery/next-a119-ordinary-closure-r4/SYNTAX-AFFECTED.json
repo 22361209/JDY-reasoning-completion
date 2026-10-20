@@ -1,0 +1,35 @@
+{
+  "kind": "A119_AUTHORIZED_FIXTURE_DEPENDENCY_SYNC_SYNTAX",
+  "reason": "Only leaf source-bound fixed error enum and initializer two required budget scalars changed after initial seven checks; exact copied fixture modules not rerun.",
+  "checks": [
+    {
+      "relative": "stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+        "sha256": "3b8ba364c1ddbd851add08e61784ebda69d8523a28b0854be7be5ed99007efa9",
+        "bytes": 33264
+      },
+      "exitCode": 0,
+      "seconds": 0.045215,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4/stage/scripts/future-initializer.mjs",
+        "sha256": "d55be5469a8fcb0f003203246f7337b64adcdcedf890a2187df2a2704327f60e",
+        "bytes": 22019
+      },
+      "exitCode": 0,
+      "seconds": 0.032329,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    }
+  ],
+  "oldSuiteOrPure": 0,
+  "native": 0,
+  "private": 0
+}

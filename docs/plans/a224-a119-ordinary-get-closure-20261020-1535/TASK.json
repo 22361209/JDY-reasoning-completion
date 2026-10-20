@@ -1,0 +1,134 @@
+{
+  "task": "A224_A119_ORDINARY_GET_CLOSURE",
+  "ordinal": 105,
+  "startedAt": "2026-10-20T07:36:28.711334+00:00",
+  "phaseOneReviewAt": "2026-10-20T08:36:28.711334+00:00",
+  "timeStrategy": "About60min evaluate and try original normal-case real business/lateGET/switch/logout/full restore+identity+precise cleanup. Two no-progress attempts become finite independent diagnosis; no large wrapper refactor or repeated whole suite. Running tests finish safely.",
+  "baseCommit": "0e646da6c48f870bc7923d633ffd180dd86d2402",
+  "priorDeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/DELIVERY-RECEIPT.json",
+    "sha256": "2c4fda0b89681eb593c48e125732072a3b74a30d6be8bdb643fd128b142f44da",
+    "bytes": 4043
+  },
+  "priorLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/CURRENT-14-STATUS.json",
+    "sha256": "91a46e0e03b4c8b91f8ae2feeda146bf5743c0928c2aac7104e01cf56e61038d",
+    "bytes": 126998
+  },
+  "goalTokenBudget": "unbounded",
+  "goalTokenAuthorization": "user_authorized_20261003_unbounded_tokens_agents",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "currentPhase": "ISOLATED_SOURCE_AND_ONE_AFFECTED_PURE_GATE_ONLY",
+  "goal": "Integrate delivered ordinary-browser-GET observation and fixed first/secondary failure collection in one isolated existing A119 stage, then original normal case short; after accepted full recovery/identity/cleanup, original normal+fault2case whole. All original business/security/restore assertions preserved.",
+  "allowedSourceDirectory": "tools/a224-a119-java-config-recovery/next-a119-ordinary-closure-r4",
+  "baseline": {
+    "acceptedItems": 11,
+    "pendingItems": 3,
+    "originalBusinessInvocations": 43,
+    "pilotShortBusinessInvocations": 7,
+    "totalBusinessInvocations": 50,
+    "lastVerifiedNativeInventory": {
+      "containers": 55,
+      "volumes": 51,
+      "networks": 26
+    },
+    "oldUnknownScenesRetained": true
+  },
+  "sourceDonors": {
+    "originalBusinessStage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage",
+    "existingHandoff": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage",
+    "partialOrdinaryGet": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-get-candidate"
+  },
+  "sourceCandidateDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ordinary-get-candidate/DELIVERY.json",
+    "sha256": "d487db7a63080a4e41bdd98776062b1ab7459866dd5c7f978b99d4512d0456cf",
+    "bytes": 8043
+  },
+  "budgets": {
+    "targetedPureGate": 1,
+    "oldSuitesRerun": 0,
+    "newJavaToolCompiles": 0,
+    "newProductBuilds": 0,
+    "nativeDatabaseBrowserPrivateUntilSeparateAdmission": 0
+  },
+  "futureNativeModes": {
+    "short": {
+      "originalCases": [
+        "normal"
+      ],
+      "createdActors": 1,
+      "normalUiLogins": 1,
+      "normalLogouts": 1,
+      "independentSnapshots": 2,
+      "snapshotPsqlCalls": 4,
+      "originalScreenshots": 2,
+      "wholeOrdinalAccepted": false
+    },
+    "full": {
+      "originalCases": [
+        "normal",
+        "fault"
+      ],
+      "createdActors": 2,
+      "normalUiLogins": 2,
+      "normalLogouts": 2,
+      "independentSnapshots": 4,
+      "snapshotPsqlCalls": 8,
+      "originalScreenshots": 4,
+      "originalCaseAndBusinessAssertionsUnchanged": true
+    },
+    "oneAttemptEachOnlyAfterSeparateAdmission": true,
+    "fullRequiresIndependentShortAllRestorationIdentityAndCleanupAccepted": true,
+    "resourceCountsAndFreePortsDeclaredBeforeNativeAdmission": true
+  },
+  "sourceScope": [
+    "One isolated stage with correct module-instance identity for transport/diagnostic/native-owner/leaf/projector",
+    "verifySwitchUi preserves external primary; late.close fixed secondary rows separate",
+    "runCase firstFailure + cleanup.lateErrors, original finally assertions retained",
+    "assembled-entry first failure best-effort persistence before closeRuntime; FAILED captures errors, PASS original strict",
+    "native-owner failure emit best-effort then original error rethrow",
+    "Existing strict A119_LATE_READ public projector reused, no generic receiver",
+    "Mechanical mode/output/proposal/ports/startAssemblyProxy and exact short/full actor/UI/SQL/case budgets only"
+  ],
+  "assertionsPreserved": [
+    "Actual ordinary GET one owned Page/Context/mainFrame same URL/method/no redirect/unique pairing",
+    "Real upstream200/complete UTF8JSON/exactownedbill/1MiB body16KiBheader15s operation5s close",
+    "Same browser request terminal FINISHED or during-switch ERR_ABORTED before cleanup",
+    "Original dirty-tab cancel and confirmed genuine tenant switch to exact target session/emptylistDOM0/no oldbill/sessionnotreverted",
+    "Normal UI authentication and real logout, no API password login or session export",
+    "Original fault-after-create secondcase and its full restore still required for whole",
+    "All independent before/after snapshots, full tenant+namespace/grants/RAW CAS/FK RESTRICT/sharedadmin/other-account protections",
+    "No new unknown/polluted scene passes; first failure separate restoration and cleanup errors"
+  ],
+  "ownership": {
+    "root": "task, public scope/execution helpers/admission, serial actual writes, shared docs/ledger/archive",
+    "a119_startup_review": "sole isolated runtime source author",
+    "a136_a142_readiness": "sole small affected pure test source author, no runtime edits",
+    "a126_a220_readiness": "independent source/pure/admission/result/archive reviewer"
+  },
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "preserveOldDriversEvidenceAndClaims": true,
+  "explicitlyNotDoing": [
+    "general test framework",
+    "product changes",
+    "old archived sources overwrite",
+    "auth or proxy canonical guard bypass",
+    "token/cookie export",
+    "drop fault or assertions",
+    "loosen sizes/timeouts/identity or restore requirements",
+    "blind environment recreation",
+    "unverified global driver replacement",
+    "A220 whole rerun",
+    "old unknown recovery/reuse or cleanup",
+    "project full",
+    "push",
+    "merge",
+    "deploy",
+    "A153 formal beforeprerequisites",
+    "A225"
+  ],
+  "knownInheritedDocumentaryFailures": 2236
+}

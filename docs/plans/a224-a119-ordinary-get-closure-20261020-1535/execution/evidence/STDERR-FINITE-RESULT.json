@@ -1,0 +1,63 @@
+{
+  "task": "A119_UI",
+  "runId": "1221112fdf0048ba9c80ab05baaccf81",
+  "status": "WHITELISTED_NODE_FAILURE_CLASSIFICATION_ONLY",
+  "bytes": 1800,
+  "lines": 18,
+  "errorClasses": [
+    "Error"
+  ],
+  "fixedErrorCodes": [
+    "A119_GATE_HANDLE_ONCE"
+  ],
+  "stagedSourceLocations": [
+    {
+      "source": "stage/scripts/helpers/a119-late-response-gate.mjs",
+      "line": 6,
+      "column": 42
+    },
+    {
+      "source": "stage/scripts/helpers/a119-late-response-gate.mjs",
+      "line": 25,
+      "column": 40
+    },
+    {
+      "source": "stage/scripts/helpers/a119-late-response-gate.mjs",
+      "line": 26,
+      "column": 52
+    },
+    {
+      "source": "stage/scripts/helpers/a119-late-response-gate.mjs",
+      "line": 58,
+      "column": 63
+    },
+    {
+      "source": "stage/scripts/helpers/owned-frontend.mjs",
+      "line": 16,
+      "column": 195
+    },
+    {
+      "source": "stage/scripts/helpers/owned-frontend.mjs",
+      "line": 18,
+      "column": 102
+    }
+  ],
+  "unhandledPromiseMarkerObserved": false,
+  "unhandledErrorEventMarkerObserved": false,
+  "rawMessageExported": false,
+  "rawStackExported": false,
+  "rawLinesExported": 0,
+  "privatePayloadExported": false,
+  "uniqueRootCauseProven": false,
+  "businessAcceptance": false,
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-SCOPE-R2.json",
+    "sha256": "b00bb2627e2ace9d0f45f51509daa334c18c1ec8a940e326cefa7ca04ce939d2",
+    "bytes": 1827
+  },
+  "readerPin": {
+    "path": "/private/tmp/a224-a119-stderr-finite-reader-r2.py",
+    "sha256": "ecb0a8d95dcf3291c6974627ad03731ac4f1cf0113d7df8fcbc451445eeb78d3",
+    "bytes": 6009
+  }
+}

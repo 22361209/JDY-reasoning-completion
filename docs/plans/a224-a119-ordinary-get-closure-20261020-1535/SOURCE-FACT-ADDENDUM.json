@@ -1,0 +1,39 @@
+{
+  "task": "A119_UI",
+  "status": "SOURCE_FACT_CORRECTION_NOT_ACCEPTANCE_RELAXATION",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/TASK.json",
+    "sha256": "c585d05f63666ace8bc8e2f88c7b85af5dcad1d5b7e996167937e6a55a9fae00",
+    "bytes": 6508
+  },
+  "at": "2026-10-20T07:44:33.557380+00:00",
+  "correction": {
+    "futureNativeModes.full.originalScreenshots": {
+      "estimated": 4,
+      "originalSourceActual": 2,
+      "normal": 2,
+      "fault": 0,
+      "reason": "Original fault case throws immediately after account creation, before verifySwitchUi; original entry copies only normal two screenshots."
+    }
+  },
+  "evidence": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a119-ui/stage/scripts/assembled-entry.mjs",
+      "sha256": "6942c1cffbbbf549a7cf5b506b733a11fe244d13129767131ba596e9da2dc7c3",
+      "bytes": 17776
+    }
+  ],
+  "sourceRecipeReuse": [
+    "Existing verified byte-buffer command close decoding, exact function only",
+    "Existing verified complete reset/application configuration renderer, exact function only"
+  ],
+  "withdrawnInference": "Original JS newline escape already renders genuine LF; no newline defect or newline fix is claimed.",
+  "allOriginalBusinessSecurityRestoreCleanupAssertionsPreserved": true,
+  "oldSourcesAndEvidenceModified": false,
+  "nativeRuns": 0
+}

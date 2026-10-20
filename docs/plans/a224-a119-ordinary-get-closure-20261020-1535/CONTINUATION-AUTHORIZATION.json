@@ -1,0 +1,14 @@
+{
+  "task": "A224_A119_ORDINARY_GET_CLOSURE",
+  "scope": "Source integration and one affected isolated pure validation only until separately declared genuine short/full admission. Existing direct-user normal UI/password operation authority retained, no fabricated human readiness.",
+  "sourceTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/TASK.json",
+    "sha256": "c585d05f63666ace8bc8e2f88c7b85af5dcad1d5b7e996167937e6a55a9fae00",
+    "bytes": 6508
+  },
+  "operator": "codex",
+  "humanReadinessClaim": false,
+  "normalUiPasswordOperationDirectlyAuthorized": true,
+  "nativeCurrentApproved": false,
+  "noAuthenticationBypassOrSessionTokenExport": true
+}

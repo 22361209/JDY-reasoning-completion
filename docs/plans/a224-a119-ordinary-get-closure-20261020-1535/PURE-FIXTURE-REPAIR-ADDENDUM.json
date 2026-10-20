@@ -1,0 +1,54 @@
+{
+  "task": "A119_UI",
+  "status": "MINIMAL_PURE_FIXTURE_REPAIR_AND_RESUME_ONLY",
+  "at": "2026-10-20T08:01:00.576400+00:00",
+  "originalTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/TASK.json",
+    "sha256": "c585d05f63666ace8bc8e2f88c7b85af5dcad1d5b7e996167937e6a55a9fae00",
+    "bytes": 6508
+  },
+  "firstFailureEvidencePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/PURE-GATE.json",
+    "sha256": "6e167096abaaa7b035dda32dcca183691740b656e9b9a30a9cde09421b8aeb47",
+    "bytes": 1170
+  },
+  "failureClassification": "TEST_HARNESS_FIXTURE",
+  "firstCause": "Original runCase reads lexical manual before its try; the pure VM harness omitted that in-memory global and therefore raised ReferenceError before reaching the injected DOM primary.",
+  "secondaryFixtureCorrection": "Bind synthetic session target to runCase accountPlan.code; this is not claimed as the observed first cause.",
+  "sourceRuntimeChanges": 0,
+  "oldTestAndEvidencePreserved": true,
+  "authorizedNextPureCommands": [
+    {
+      "phase": "MINIMAL_VECTOR4",
+      "originalVectorIndices": [
+        4
+      ],
+      "maximumInvocations": 1,
+      "condition": "Independent resume source review accepted"
+    },
+    {
+      "phase": "REMAINING_VECTORS5_TO9",
+      "originalVectorIndices": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "maximumInvocations": 1,
+      "condition": "Minimal original vector4 passes and independent review accepted"
+    }
+  ],
+  "previouslyPassedOriginalVectors": [
+    1,
+    2,
+    3
+  ],
+  "rerunPassedVectors": false,
+  "nativeRunsBeforeAllNineCovered": 0,
+  "oldSuites": 0,
+  "productBuilds": 0,
+  "projectFullRuns": 0,
+  "automaticRetries": 0,
+  "authority": "Existing direct user instruction: small corrections use minimal failing reproduction then corresponding original checks; user removed count/range limits. This source-only repair does not alter business acceptance or original Task evidence."
+}

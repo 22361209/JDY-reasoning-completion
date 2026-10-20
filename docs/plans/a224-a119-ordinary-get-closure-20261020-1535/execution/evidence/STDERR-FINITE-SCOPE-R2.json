@@ -1,0 +1,43 @@
+{
+  "task": "A119_UI",
+  "runId": "1221112fdf0048ba9c80ab05baaccf81",
+  "status": "PROPOSED_FINITE_PRIVATE_STDERR_CLASSIFICATION_NOT_APPROVED",
+  "at": "2026-10-20T08:20:00.129624+00:00",
+  "streamPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/.private-a220-stderr",
+  "streamSignature": [
+    16777230,
+    155248682,
+    33152,
+    501,
+    1,
+    1800,
+    1792484118197553444,
+    1792484121090926620
+  ],
+  "maximumBytes": 8192,
+  "maximumReads": 1,
+  "outerResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/short/admission/OUTER-RESULT.json",
+    "sha256": "01e2a7e758098532519d84e7e8d78f20392ddfda81374da18febfe9311cfc9ed",
+    "bytes": 719
+  },
+  "readerPin": {
+    "path": "/private/tmp/a224-a119-stderr-finite-reader-r2.py",
+    "sha256": "ecb0a8d95dcf3291c6974627ad03731ac4f1cf0113d7df8fcbc451445eeb78d3",
+    "bytes": 6009
+  },
+  "allowedOutput": "Closed error-class/source-code enums, fixed stage source relative filenames and line/column, booleans and counts only; public source/scope pins only. No raw log digest, raw lines/messages/stack/payload.",
+  "noCommandsOrNetworkOrDB": true,
+  "rawExported": false,
+  "noAutomaticRetry": true,
+  "priorProposedScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ordinary-get-closure-20261020-1535/execution/evidence/STDERR-FINITE-SCOPE.json",
+    "sha256": "dcd3164816d1e5645a9e9bfb1f41ffcb1237496211200dbf6077d6e28794647f",
+    "bytes": 1328
+  },
+  "preExecutionReviewCorrections": [
+    "No raw-log content hash exported",
+    "Actual private FD metadata rebound to original scoped signature before/read/after",
+    "Closed adjacent-line Node unhandled marker recognition"
+  ]
+}
