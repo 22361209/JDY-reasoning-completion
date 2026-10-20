@@ -1,0 +1,96 @@
+{
+  "parentTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "addendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/PREFIX-SCOPE-ADDENDUM.json",
+    "sha256": "1e473821dedf1ecbc7e1d99b9212b57f1a50310fab22dde213b3c584cc3b40ad",
+    "bytes": 3940
+  },
+  "helpers": [
+    {
+      "kind": "baseline",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-low-r-baseline.py",
+        "sha256": "88d740529cce21ce1aca77a908430ba17aa84a1880532d5bc36e080a7b734309",
+        "bytes": 2082
+      },
+      "destinationPin": {
+        "path": "/private/tmp/a224-a220-prefix-baseline.py",
+        "sha256": "123adf157ca34ce5b1b385f80afce596bdb355a22c2321e1c8d1698e5a0eb7cd",
+        "bytes": 2083
+      },
+      "unchangedFunctions": [],
+      "changedFunctions": []
+    },
+    {
+      "kind": "prepare",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-low-r-prepare.py",
+        "sha256": "e25d234d3be8304ad1ed8218b57e2ff6b538442045967f9a399666d4ce19d772",
+        "bytes": 4543
+      },
+      "destinationPin": {
+        "path": "/private/tmp/a224-a220-prefix-prepare.py",
+        "sha256": "989fca114eaea6f9678686cf9eb088894c543974d51b35e89442f3bf38947eff",
+        "bytes": 4657
+      },
+      "unchangedFunctions": [
+        "read",
+        "pin",
+        "p4",
+        "put"
+      ],
+      "changedFunctions": []
+    },
+    {
+      "kind": "protection",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-low-r-protection.py",
+        "sha256": "7f0d426fef02821f997e593bb1157ee0c8adb452da4bd6c4158768f6e4151dfe",
+        "bytes": 5688
+      },
+      "destinationPin": {
+        "path": "/private/tmp/a224-a220-prefix-protection.py",
+        "sha256": "8618bc8658b433f8f64f4483bd653b7d465f6f020b78a19789b940088bb7d88d",
+        "bytes": 5689
+      },
+      "unchangedFunctions": [
+        "pin"
+      ],
+      "changedFunctions": []
+    },
+    {
+      "kind": "launch",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-low-r-launch.py",
+        "sha256": "d2a419da2263ea0d2282967d7083a44eee0ef9b04e9766ad1c7f73dcc5b570e8",
+        "bytes": 9150
+      },
+      "destinationPin": {
+        "path": "/private/tmp/a224-a220-prefix-launch.py",
+        "sha256": "98a7d0087ab101d5ca9800e90a4c71bd61787bdc557be3a206e705fce3e39c26",
+        "bytes": 9210
+      },
+      "unchangedFunctions": [
+        "require",
+        "pin",
+        "put",
+        "read",
+        "run_process"
+      ],
+      "changedFunctions": [
+        "check",
+        "main"
+      ],
+      "addedGuards": [
+        "prefixAccepted boolean; original28/whole/driver/publication flags exactlyfalse"
+      ]
+    }
+  ],
+  "actualRuns": 0,
+  "privateRawReads": 0,
+  "projectFull": 0
+}

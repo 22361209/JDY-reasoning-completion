@@ -1,0 +1,46 @@
+{
+  "task": "A119_ORIGINAL_PW_WIRE_DIAGNOSTIC",
+  "at": "2026-10-20T11:44:52.846899+00:00",
+  "source": "DIRECT_USER_TWO_BLOCKER_MINIMAL_DIAGNOSIS_AUTHORIZATION",
+  "scopeAddendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+    "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+    "bytes": 4275
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/SOURCE-FREEZE.json",
+    "sha256": "9b221fd2b219423528e1156471ccd2aea7fe7490d028f6426f9260d2d9b9e8f5",
+    "bytes": 169740
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/SOURCE-REVIEW.json",
+    "sha256": "ba6e600fd40dcd8f915ae5e057473de90d52148210e9fea0db0fe05b94c8c58f",
+    "bytes": 1548
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/BASELINE.json",
+    "sha256": "f0d80de7fa59277e4281a9278f5e2c0d185922cc1a4003884e6f57c06a74d1ec",
+    "bytes": 15477
+  },
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/terminal-wire.mjs"
+  ],
+  "browserStarts": 1,
+  "contexts": 1,
+  "pages": 1,
+  "serverPort": 19440,
+  "diagnosticSeconds": 20,
+  "terminalWindowSeconds": 3,
+  "cleanupSeconds": 5,
+  "outerSeconds": 30,
+  "protocolByteCap": 2097152,
+  "extraCdpSessions": 0,
+  "rawLogsExportedOrSaved": false,
+  "ERP": 0,
+  "DB": 0,
+  "credentials": 0,
+  "nativeDockerResources": 0,
+  "automaticRetries": 0,
+  "wholeOrdinalAccepted": false
+}

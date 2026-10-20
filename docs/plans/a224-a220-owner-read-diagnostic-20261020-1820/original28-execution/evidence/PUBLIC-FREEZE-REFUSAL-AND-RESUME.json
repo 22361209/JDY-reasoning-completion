@@ -1,0 +1,30 @@
+{
+  "firstFailure": {
+    "stage": "PUBLIC_SOURCE_FREEZE_INPUT_ENUMERATION",
+    "class": "FileNotFoundError",
+    "missingFixedPublicPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/TASK.json"
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a220-full-prepare.py",
+    "sha256": "a47721aa0183cf4f44039be92417afb71d4736c64d340fc05db15a1ba49065e7",
+    "bytes": 4709
+  },
+  "scopeMaterializedTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/TASK.json",
+    "sha256": "79481d7499eccd4bf46d92dfa3f9794f8209e2a8a6263f91062ccc9c890ddf0a",
+    "bytes": 2947
+  },
+  "existingUnconsumedApprovalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-APPROVAL.json",
+    "sha256": "601b9ece72c418f2cdc3d15459addb97e3799b630296b1af5b0b31599117c7a3",
+    "bytes": 1730
+  },
+  "resume": "Recompute identical public approval and assert equality, skip only duplicate O_EXCL approval write; execute original remaining file-only freeze/spec statements. No runtime source or native environment rebuilt.",
+  "onlyReplacedSourceLiteral": "put(M['approvalPath'],approval)",
+  "replacementLiteral": "assert read(M['approvalPath'])==approval, 'EXISTING_UNCONSUMED_APPROVAL_DRIFT'",
+  "resumedProgramSha256": "bb0b26b6b0a57b2f4fecc5bc465b7bab532f814eaef1e27d65d7f56e04c39295",
+  "sourceBytesOnDiskUnchanged": true,
+  "actualBusinessRuns": 0,
+  "nativeResources": 0,
+  "privateCredentialInitialization": 0
+}

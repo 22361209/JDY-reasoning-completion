@@ -1,0 +1,25 @@
+{
+  "task": "A220_CURRENT_OWNER_PATH_VISIBILITY",
+  "at": "2026-10-20T12:42:14.070834+00:00",
+  "failedRunId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "question": "Distinguish a currently missing host publication from a currently different/missing guest path; this cannot reconstruct historical file visibility at RA_OPEN.",
+  "hypotheses": [
+    "Host owner path remains absent",
+    "Host path exists but bound guest path differs or is absent",
+    "Both exist now; failure was transient or earlier and current metadata cannot explain it"
+  ],
+  "exclusions": "Current simultaneous host/guest presence excludes persistent absence only. Mount mismatch proves wrong current binding, not historical cause. Any absent path stops before content read; no recovery or business retry.",
+  "maximumDockerCalls": 3,
+  "maximumSecondsPerCommand": 10,
+  "hostPaths": 4,
+  "contentReads": 0,
+  "ownerSizePermissionChecks": 0,
+  "serverLogReads": 0,
+  "databaseCalls": 0,
+  "browserStarts": 0,
+  "mutations": 0,
+  "newResources": 0,
+  "automaticRetries": 0,
+  "stopOn": "Any process open/unknown, backend identity or mount mismatch, nonfixed output, nonzero unexpected exit, or post identity drift. All outcomes UNKNOWN for business.",
+  "oldUnknownScenesIncluded": false
+}

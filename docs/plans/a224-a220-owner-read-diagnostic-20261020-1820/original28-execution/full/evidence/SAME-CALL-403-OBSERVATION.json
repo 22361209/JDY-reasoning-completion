@@ -1,0 +1,66 @@
+{
+  "task": "A220_SAME_CALL_403_OBSERVATION",
+  "runId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "observedAt": "2026-10-20T12:39:32.291032+00:00",
+  "outerResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-OUTER-RESULT.json",
+    "sha256": "0ac58638c9422365762422ca3252873e8f6457ee06f4ee7077daf789282af4bb",
+    "bytes": 4714
+  },
+  "finiteResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-RESULT.json",
+    "sha256": "0355438b1c4a8f608112a758949e04acaca4f3c2b6075522def7f85a7b584b59",
+    "bytes": 2626
+  },
+  "primaryFirstFailure": {
+    "stage": "FENCE_OPEN",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "status": "SAME_CALL_OBSERVATION_BOUND",
+  "serverObservation": {
+    "kind": "A220_FIRST_403_OBSERVATION",
+    "status": 403,
+    "serverCategory": "SERVER_403_CONTROL_UNAVAILABLE",
+    "bodyByteCount": 129,
+    "bodyFinished": true,
+    "secondaryObservationError": "NONE",
+    "primaryClientPhase": "OWNER_READ",
+    "primaryClientRefusal": "OWNER_NO_SUCH_FILE",
+    "requestBodySha256": "36286f2ab020ffa242d29853ba54e59b05a7438bf1ddabf6e91dd18c4f491638"
+  },
+  "clientFenceObservation": {
+    "kind": "DOCUMENT_FENCE_FAILURE",
+    "phase": "COMMAND",
+    "action": "OPEN",
+    "actorLabel": "a220_roles_ra",
+    "closed": true,
+    "timedOut": false,
+    "code": 1,
+    "signal": null,
+    "stdoutUtf8Bytes": 145,
+    "stderrUtf8Bytes": 27,
+    "stderrControlFailureToken": true,
+    "statusParsed": false,
+    "status": null,
+    "bodyFinished": null,
+    "controlFailure": {
+      "kind": "A220_FENCE_CONTROL_FAILURE",
+      "phase": "OWNER_READ",
+      "httpStatus": 403,
+      "bodyBytes": null,
+      "bodyFinished": false,
+      "refusal": "OWNER_NO_SUCH_FILE"
+    },
+    "controlRequestDigest": "36286f2ab020ffa242d29853ba54e59b05a7438bf1ddabf6e91dd18c4f491638"
+  },
+  "sameRequestBound": true,
+  "failedRoleROpenBound": false,
+  "observationErrors": [],
+  "firstFailureUnchanged": true,
+  "ownerReads": 0,
+  "logReads": 0,
+  "rawPrivateContentExported": false,
+  "wholeOrdinalAccepted": false,
+  "observationSidecarSha256": "b543c84cc42e317ab3d36c5e2932f6be2f04d5fc26184aacc0c60c0f0cbca143",
+  "observationSidecarBytes": 341
+}

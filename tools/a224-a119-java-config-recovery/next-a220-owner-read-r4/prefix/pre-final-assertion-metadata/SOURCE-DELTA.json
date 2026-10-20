@@ -1,0 +1,471 @@
+{
+  "task": "A220_FULL_PRE_R_PREFIX_SOURCE",
+  "donorRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix",
+  "changes": [
+    {
+      "relative": "candidate/scripts/a220-document-role-regression.mjs",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 67812,
+          "donorEnd": 67812,
+          "candidateStart": 67812,
+          "candidateEnd": 68295,
+          "before": "",
+          "after": "  if (regressionTarget().executionMode === 'prefix') {\n          assert.equal(name, 'sales'); assert.equal(roleKey, 'R'); assert.equal(result.matrix.length, 0);\n          assert.equal(ownedRoles.length, 6); assert(ownedRoles.every(item => item.confirmed));\n          assert.equal(sessionHandles.has(actor), false);\n          result.prefix = { firstROpen: true, stoppedBeforeRLogin: true, roleCount: ownedRoles.length, domain: name, role: roleKey };\n          return;\n        }\n      "
+        },
+        {
+          "donorStart": 86462,
+          "donorEnd": 86462,
+          "candidateStart": 86945,
+          "candidateEnd": 86972,
+          "before": "",
+          "after": "['full','prefix'].includes("
+        },
+        {
+          "donorStart": 86494,
+          "donorEnd": 86503,
+          "candidateStart": 87004,
+          "candidateEnd": 87005,
+          "before": "==='full'",
+          "after": ")"
+        },
+        {
+          "donorStart": 86750,
+          "donorEnd": 86750,
+          "candidateStart": 87252,
+          "candidateEnd": 87620,
+          "before": "",
+          "after": "\n  if(regressionTarget().executionMode==='prefix'){\n   await createRoles(fixture); await closeContext(fixture, fixture.admin);\n   await exerciseDomain(fixture, 'sales', types.sales);\n   assert.equal(result.prefix?.firstROpen, true); assert.equal(result.prefix.stoppedBeforeRLogin, true);\n   assert.equal(result.matrix.length, 0); result.prefixComplete = true;\n  }else{"
+        },
+        {
+          "donorStart": 89324,
+          "donorEnd": 89324,
+          "candidateStart": 90194,
+          "candidateEnd": 90198,
+          "before": "",
+          "after": "\n  }"
+        },
+        {
+          "donorStart": 92329,
+          "donorEnd": 92329,
+          "candidateStart": 93203,
+          "candidateEnd": 93631,
+          "before": "",
+          "after": "prefix'){\n    result.ok = !failure && !result.failures.length && result.prefixComplete === true\n      && result.prefix?.firstROpen === true && result.prefix.stoppedBeforeRLogin === true\n      && result.matrix.length === 0 && result.businessComplete !== true && result.shortBusinessComplete !== true\n      && result.cleanup.length === 1 && result.cleanup.every(item => item.ok);\n  }else{\n  if(regressionTarget().executionMode==='"
+        },
+        {
+          "donorStart": 92653,
+          "donorEnd": 92653,
+          "candidateStart": 93955,
+          "candidateEnd": 93959,
+          "before": "",
+          "after": "\n  }"
+        }
+      ]
+    },
+    {
+      "relative": "control/FenceControl.java",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 745,
+          "donorEnd": 753,
+          "candidateStart": 745,
+          "candidateEnd": 745,
+          "before": "private ",
+          "after": ""
+        },
+        {
+          "donorStart": 1410,
+          "donorEnd": 1410,
+          "candidateStart": 1402,
+          "candidateEnd": 2018,
+          "before": "",
+          "after": " {\n        if(error instanceof NoSuchFileException)return \"OWNER_NO_SUCH_FILE\";\n        if(error instanceof AccessDeniedException)return \"OWNER_ACCESS_DENIED\";\n        if(error instanceof java.nio.charset.MalformedInputException)return \"OWNER_MALFORMED_UTF8\";\n        if(error instanceof java.nio.charset.UnmappableCharacterException)return \"OWNER_UNMAPPABLE_UTF8\";\n        if(error instanceof NotDirectoryException)return \"OWNER_NOT_DIRECTORY\";\n        if(error instanceof FileSystemLoopException)return \"OWNER_FILESYSTEM_LOOP\";\n        if(error instanceof FileSystemException)return \"OWNER_FILESYSTEM_IO\";\n        "
+        },
+        {
+          "donorStart": 1428,
+          "donorEnd": 1428,
+          "candidateStart": 2036,
+          "candidateEnd": 2044,
+          "before": "",
+          "after": "\n      }"
+        }
+      ]
+    },
+    {
+      "relative": "forecast/complete-owner.mjs",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 936,
+          "donorEnd": 936,
+          "candidateStart": 936,
+          "candidateEnd": 991,
+          "before": "",
+          "after": "1f446bed47eef95ecb7b14853d8eda1907e4d2b776716b32d87ed51"
+        },
+        {
+          "donorStart": 938,
+          "donorEnd": 941,
+          "candidateStart": 993,
+          "candidateEnd": 993,
+          "before": "1cf",
+          "after": ""
+        },
+        {
+          "donorStart": 942,
+          "donorEnd": 944,
+          "candidateStart": 994,
+          "candidateEnd": 997,
+          "before": "63",
+          "after": "9e7"
+        },
+        {
+          "donorStart": 946,
+          "donorEnd": 989,
+          "candidateStart": 999,
+          "candidateEnd": 999,
+          "before": "825f2afee03b98b7d74f2b11a605f19ff0471e8e509",
+          "after": ""
+        },
+        {
+          "donorStart": 990,
+          "donorEnd": 1000,
+          "candidateStart": 1000,
+          "candidateEnd": 1000,
+          "before": "1ee6441fe3",
+          "after": ""
+        },
+        {
+          "donorStart": 1232,
+          "donorEnd": 1233,
+          "candidateStart": 1232,
+          "candidateEnd": 1249,
+          "before": "c",
+          "after": "6e31664d01a66ed85"
+        },
+        {
+          "donorStart": 1235,
+          "donorEnd": 1235,
+          "candidateStart": 1251,
+          "candidateEnd": 1275,
+          "before": "",
+          "after": "d14f6232199c2915c4bd11b3"
+        },
+        {
+          "donorStart": 1237,
+          "donorEnd": 1237,
+          "candidateStart": 1277,
+          "candidateEnd": 1281,
+          "before": "",
+          "after": "3409"
+        },
+        {
+          "donorStart": 1238,
+          "donorEnd": 1241,
+          "candidateStart": 1282,
+          "candidateEnd": 1285,
+          "before": "daa",
+          "after": "675"
+        },
+        {
+          "donorStart": 1243,
+          "donorEnd": 1244,
+          "candidateStart": 1287,
+          "candidateEnd": 1288,
+          "before": "9",
+          "after": "4"
+        },
+        {
+          "donorStart": 1245,
+          "donorEnd": 1246,
+          "candidateStart": 1289,
+          "candidateEnd": 1289,
+          "before": "f",
+          "after": ""
+        },
+        {
+          "donorStart": 1247,
+          "donorEnd": 1248,
+          "candidateStart": 1290,
+          "candidateEnd": 1294,
+          "before": "c",
+          "after": "7d80"
+        },
+        {
+          "donorStart": 1250,
+          "donorEnd": 1296,
+          "candidateStart": 1296,
+          "candidateEnd": 1296,
+          "before": "f29bd35925b758fae3cbfa2e931a5ed38e5d180be914c1",
+          "after": ""
+        },
+        {
+          "donorStart": 4477,
+          "donorEnd": 4478,
+          "candidateStart": 4477,
+          "candidateEnd": 4478,
+          "before": "3",
+          "after": "4"
+        },
+        {
+          "donorStart": 4492,
+          "donorEnd": 4493,
+          "candidateStart": 4492,
+          "candidateEnd": 4493,
+          "before": "3",
+          "after": "4"
+        },
+        {
+          "donorStart": 4501,
+          "donorEnd": 4502,
+          "candidateStart": 4501,
+          "candidateEnd": 4502,
+          "before": "1",
+          "after": "2"
+        },
+        {
+          "donorStart": 4513,
+          "donorEnd": 4514,
+          "candidateStart": 4513,
+          "candidateEnd": 4514,
+          "before": "1",
+          "after": "2"
+        },
+        {
+          "donorStart": 4595,
+          "donorEnd": 4595,
+          "candidateStart": 4595,
+          "candidateEnd": 4604,
+          "before": "",
+          "after": "','prefix"
+        },
+        {
+          "donorStart": 4746,
+          "donorEnd": 4746,
+          "candidateStart": 4755,
+          "candidateEnd": 4791,
+          "before": "",
+          "after": "proposal.executionMode==='prefix'?2:"
+        },
+        {
+          "donorStart": 4892,
+          "donorEnd": 4892,
+          "candidateStart": 4937,
+          "candidateEnd": 5150,
+          "before": "",
+          "after": "\n if(proposal.executionMode==='prefix'){assert.equal(proposal.budget.createdUsers,3);assert.equal(proposal.budget.customRoles,6);assert.equal(proposal.budget.ownedTenants,1);assert.equal(proposal.budget.users,8);}"
+        }
+      ]
+    },
+    {
+      "relative": "prefix-entry.mjs",
+      "newFixedEntry": true,
+      "inverse": "remove only this new source file"
+    },
+    {
+      "relative": "scripts/build-document-proposals.mjs",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 512,
+          "donorEnd": 512,
+          "candidateStart": 512,
+          "candidateEnd": 521,
+          "before": "",
+          "after": "','prefix"
+        },
+        {
+          "donorStart": 1255,
+          "donorEnd": 1256,
+          "candidateStart": 1264,
+          "candidateEnd": 1264,
+          "before": "l",
+          "after": ""
+        },
+        {
+          "donorStart": 1258,
+          "donorEnd": 1259,
+          "candidateStart": 1266,
+          "candidateEnd": 1268,
+          "before": "-",
+          "after": "ne"
+        },
+        {
+          "donorStart": 1262,
+          "donorEnd": 1263,
+          "candidateStart": 1271,
+          "candidateEnd": 1284,
+          "before": "3",
+          "after": "ead-r4/prefix"
+        },
+        {
+          "donorStart": 4964,
+          "donorEnd": 4964,
+          "candidateStart": 4985,
+          "candidateEnd": 5021,
+          "before": "",
+          "after": "prefix-entry.mjs');await add(root+'/"
+        }
+      ]
+    },
+    {
+      "relative": "scripts/document-native-driver.mjs",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 5699,
+          "donorEnd": 5699,
+          "candidateStart": 5699,
+          "candidateEnd": 5857,
+          "before": "",
+          "after": "OWNER_NO_SUCH_FILE','OWNER_ACCESS_DENIED','OWNER_MALFORMED_UTF8','OWNER_UNMAPPABLE_UTF8','OWNER_NOT_DIRECTORY','OWNER_FILESYSTEM_LOOP','OWNER_FILESYSTEM_IO','"
+        },
+        {
+          "donorStart": 9612,
+          "donorEnd": 9612,
+          "candidateStart": 9770,
+          "candidateEnd": 9797,
+          "before": "",
+          "after": "['full','prefix'].includes("
+        },
+        {
+          "donorStart": 9627,
+          "donorEnd": 9636,
+          "candidateStart": 9812,
+          "candidateEnd": 9813,
+          "before": "==='full'",
+          "after": ")"
+        }
+      ]
+    },
+    {
+      "relative": "scripts/document-normal-ui-operator.mjs",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 3776,
+          "donorEnd": 3776,
+          "candidateStart": 3776,
+          "candidateEnd": 3808,
+          "before": "",
+          "after": "plan.executionMode==='prefix'?2:"
+        }
+      ]
+    },
+    {
+      "relative": "scripts/document-proposal.mjs",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 423,
+          "donorEnd": 424,
+          "candidateStart": 423,
+          "candidateEnd": 424,
+          "before": "3",
+          "after": "4"
+        },
+        {
+          "donorStart": 438,
+          "donorEnd": 439,
+          "candidateStart": 438,
+          "candidateEnd": 439,
+          "before": "3",
+          "after": "4"
+        },
+        {
+          "donorStart": 447,
+          "donorEnd": 448,
+          "candidateStart": 447,
+          "candidateEnd": 448,
+          "before": "1",
+          "after": "2"
+        },
+        {
+          "donorStart": 459,
+          "donorEnd": 460,
+          "candidateStart": 459,
+          "candidateEnd": 460,
+          "before": "1",
+          "after": "2"
+        },
+        {
+          "donorStart": 612,
+          "donorEnd": 612,
+          "candidateStart": 612,
+          "candidateEnd": 621,
+          "before": "",
+          "after": "','prefix"
+        },
+        {
+          "donorStart": 2194,
+          "donorEnd": 2194,
+          "candidateStart": 2203,
+          "candidateEnd": 2237,
+          "before": "",
+          "after": "inputs.executionMode==='prefix'?2:"
+        },
+        {
+          "donorStart": 2354,
+          "donorEnd": 2354,
+          "candidateStart": 2397,
+          "candidateEnd": 2425,
+          "before": "",
+          "after": "['short','prefix'].includes("
+        },
+        {
+          "donorStart": 2374,
+          "donorEnd": 2384,
+          "candidateStart": 2445,
+          "candidateEnd": 2446,
+          "before": "==='short'",
+          "after": ")"
+        },
+        {
+          "donorStart": 2499,
+          "donorEnd": 2499,
+          "candidateStart": 2561,
+          "candidateEnd": 2588,
+          "before": "",
+          "after": "['full','prefix'].includes("
+        },
+        {
+          "donorStart": 2519,
+          "donorEnd": 2528,
+          "candidateStart": 2608,
+          "candidateEnd": 2609,
+          "before": "==='full'",
+          "after": ")"
+        },
+        {
+          "donorStart": 3298,
+          "donorEnd": 3298,
+          "candidateStart": 3379,
+          "candidateEnd": 3474,
+          "before": "",
+          "after": ":task==='A220'&&inputs.executionMode==='prefix'?'A224_A220_FULL_PRE_R_PREFIX_SINGLE_FUTURE_RUN'"
+        }
+      ]
+    }
+  ],
+  "allChangedDonorInverseExact": true,
+  "newEntryOnlyAdditionalRuntimeSource": true,
+  "fullMainBranchExact": true,
+  "fullSuccessConjunctionExact": true,
+  "javaMainIncludingSuccessHttpBodyAndOneMiBExact": true,
+  "unchangedLeafBlocks": [
+    "async function cleanupFixture(",
+    "async function deleteOwnedRoles()",
+    "async function deleteOwnedBusiness(",
+    "async function releaseLocks(",
+    "async function productionPrerequisites(",
+    "async function createRoles(",
+    "async function matrixRA(",
+    "async function openActorSession("
+  ],
+  "oldPortsAndRootLiteralsAbsent": true,
+  "forecastFiveProducerHashesCurrent": true
+}

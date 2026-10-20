@@ -1,0 +1,173 @@
+{
+  "task": "A224_A220_OWNER_READ_FINITE_DIAGNOSTIC",
+  "createdAt": "2026-10-20T10:31:22.228886+00:00",
+  "status": "PROPOSED_SINGLE_READ_ONLY_DIAGNOSTIC",
+  "attempts": 1,
+  "businessRuns": 0,
+  "ownerReads": 1,
+  "newDatabaseVolumeNetwork": 0,
+  "browserStarts": 0,
+  "fenceHttp": 0,
+  "backendProductStart": 0,
+  "maximumSeconds": 20,
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/READONLY-BASELINE.json",
+    "sha256": "4c7d019b53609d08ffde9db9e6127fc7203235b7ebcc9911465e721921cd71b3",
+    "bytes": 18438
+  },
+  "pins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+      "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+      "bytes": 4528
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/SOURCE-PINS.json",
+      "sha256": "f7c62d97b6a8e8e9c8612885868badc591ccc2931edf610d0a60fa56058bcac2",
+      "bytes": 1997
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/SOURCE-DELIVERY.json",
+      "sha256": "6103d659043fb2426af3f7b39b8ec2fa2fbf4d40f5dc2f3765470ec988cd739a",
+      "bytes": 6002
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/tests/TEST-SOURCE-PINS.json",
+      "sha256": "77b0e58a5604f15c86e1f421145e56dfa1c595464b270914dfa73bc05c7266cb",
+      "bytes": 1212
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/tests/TEST-SOURCE-DELIVERY.json",
+      "sha256": "a4afea2819cd9184672044550dcc8d7d6f2467f7a42a24c7ec65fc682a13af7e",
+      "bytes": 6038
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/OwnerReadDiagnostic.java",
+      "sha256": "ec79f894ec3def2f3ad5aae6f571080ad60f39e375a55c079f22982d5e4a18d4",
+      "bytes": 8628
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/tests/OwnerReadDiagnosticTest.java",
+      "sha256": "4be0aaffc8ae164193a6e4413896383246b42208ba9f69569f0bfab957680778",
+      "bytes": 4725
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/SOURCE-REVIEW.json",
+      "sha256": "78b5c15692f0f1f71461742bea659d03381f190a4cc23da36685d8bb3f3ce07b",
+      "bytes": 5833
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/COMPILE-RESULT.json",
+      "sha256": "25cbf83c5bd54262df9d19537755a13717e7f2cccb90915288dbc96d0033f1cc",
+      "bytes": 3606
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/PURE-RESULT.json",
+      "sha256": "26d32de39163b95148e27769405d37a322a654419454d1785d2fc4c10542e49e",
+      "bytes": 482
+    },
+    {
+      "path": "/private/tmp/a224-a220-owner-read-control.py",
+      "sha256": "5c153196abdd0992ad6df6e85117a2f0e45d1250d53fff9cfc3f922781e266cb",
+      "bytes": 9172
+    },
+    {
+      "path": "/private/tmp/a224-a220-owner-read-execute.py",
+      "sha256": "ab7ec0128addf127c110624b509c92227c799c6748d57e9a70eb4a0306171729",
+      "bytes": 8925
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/A220-OUTER-RESULT.json",
+      "sha256": "a0d099b4aad7d4b2eccbeb6a79fbc8c97517d98f8d8251bb2d3caaa7c15984fb",
+      "bytes": 4585
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic$BoundaryFailure.class",
+      "sha256": "0c252f34908cdf98d62e6652c7f813a8e8fd83d534a08389549a3771ab0b2227",
+      "bytes": 375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic$Metadata.class",
+      "sha256": "0aa31a5384b29ff52cd7be13f0f0964be1bccdf001f7250069d6aff567d32db1",
+      "bytes": 2925
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic$Outcome.class",
+      "sha256": "19454dfb0ece7139687cf5c0bfc4e3f7560b9361682e964d43634ba6069c8cc6",
+      "bytes": 1733
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic$Stage.class",
+      "sha256": "c5c1fbdac3b91bb08ea9e4b9b2be0f9cb9813faab4ab2e6c760cc634ed47f485",
+      "bytes": 1279
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic.class",
+      "sha256": "831c88857f7559a7d68d536af9a46e87f6dd0967bd6ffc685ffd6dcdf34b8e08",
+      "bytes": 7734
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$1.class",
+      "sha256": "f8bfe4bf2dbd32b427b6694739b84fb8f3ebfa8cb8e500f76d6f8a5f2968d226",
+      "bytes": 542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$2.class",
+      "sha256": "46e31119a9a350db52ed94f6704029dbb6f9ef4f24d52e81bdcae1d44ed96d5c",
+      "bytes": 475
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$3.class",
+      "sha256": "24fe8d2337b002899ecf029c04dab75f5dd6afdfd7cf3c300f6e5b4914a71311",
+      "bytes": 483
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$4.class",
+      "sha256": "75561af8ea2508bcb0d513858f7d951b827ee2962747841499ee5da370d18252",
+      "bytes": 540
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$Stage.class",
+      "sha256": "adff56b387e98b87f4c3ab8838e2c4ab86de0cd5c6dfd7112d60a22c151cef84",
+      "bytes": 1823
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest.class",
+      "sha256": "5bf2a5cd3d7d2267debaeb20e6b490b4e1c448f2c59a0694b830da3e5f934b52",
+      "bytes": 3905
+    }
+  ],
+  "resourceName": "a224-owner-read-585a6a71595e49efad0e577f63fe9894",
+  "imageBinding": "exact same immutable image as retained backend, freshly rechecked",
+  "user": 501,
+  "network": "none",
+  "readOnlyRootfs": true,
+  "cpus": 2,
+  "memory": "1g",
+  "pidsLimit": 256,
+  "capDrop": [
+    "ALL"
+  ],
+  "noNewPrivileges": true,
+  "mounts": [
+    {
+      "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes",
+      "target": "/diagnostic",
+      "readOnly": true
+    },
+    {
+      "source": "/private/tmp/a220-78047989044528c844abe7cb1580d566/backend-tmp",
+      "target": "/run/a112",
+      "readOnly": true
+    }
+  ],
+  "oldWriterClosed": "old original full public lifecycle child+group+FD closed; all other source agents stopped/readonly; root serializes native operations",
+  "currentObservationNotHistoricalProof": true,
+  "wholeOrdinalAccepted": false,
+  "oldUnknownCleared": false,
+  "oldReuseOrCleanupApproved": false,
+  "privateRawContentsExported": false,
+  "projectFull": 0,
+  "a153Formal": false,
+  "a225": false
+}

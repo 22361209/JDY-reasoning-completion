@@ -1,0 +1,19 @@
+{
+  "task": "A220_CURRENT_SERVER_REJECTION_CATEGORY",
+  "at": "2026-10-20T12:48:10.903357+00:00",
+  "failedRunId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "question": "Differentiate guard precondition refusal from a logged owner-metadata validation exception during this exact failed run.",
+  "observation": "One bounded current-backend log window, selecting only fixed guard-warning categories from source. No owner content, environment, raw log text, headers, capability or exception text exported.",
+  "exclusions": "Exactly one recognized guard warning supports a run-window metadata rejection; absent/multiple/unrecognized warnings stay UNKNOWN. A path-only exception message cannot distinguish ENOENT from access or other path I/O. Neither result reconstructs host publication visibility or permits retry.",
+  "logReads": 1,
+  "maximumLines": 200,
+  "maximumBytes": 65536,
+  "maximumSeconds": 10,
+  "dockerCalls": 3,
+  "mutations": 0,
+  "databaseCalls": 0,
+  "browserStarts": 0,
+  "ownerReads": 0,
+  "oldSceneLogReads": 0,
+  "stopOn": "Identity drift, open process group, output bound, ambiguity, or first diagnostic error. No retry."
+}

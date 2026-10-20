@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-20T10:35:26.082959+00:00",
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/EXECUTION-AUTHORIZATION.json",
+    "sha256": "3e6dd1fa57cea8b6fe4534988dd90a2c7952b0705901c6822d475a46f679a710",
+    "bytes": 8757
+  },
+  "attempts": 1,
+  "ownerReadBudget": 1,
+  "businessRuns": 0
+}

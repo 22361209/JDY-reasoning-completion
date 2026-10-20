@@ -1,0 +1,87 @@
+{
+  "task": "A224_A220_ORIGINAL28_AFTER_QUALIFIED_PREFIX",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/ORIGINAL28-SCOPE-ADDENDUM.json",
+    "sha256": "79481d7499eccd4bf46d92dfa3f9794f8209e2a8a6263f91062ccc9c890ddf0a",
+    "bytes": 2947
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-full.json",
+    "sha256": "c1af86a4f9f8c69dae80bb265b2238a6dae84febdf28924498abc545e2434765",
+    "bytes": 3692
+  },
+  "helpers": [
+    {
+      "kind": "baseline",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-low-r-baseline.py",
+        "sha256": "88d740529cce21ce1aca77a908430ba17aa84a1880532d5bc36e080a7b734309",
+        "bytes": 2082
+      },
+      "newPin": {
+        "path": "/private/tmp/a224-a220-full-baseline.py",
+        "sha256": "c41836bd784e0d5285630ea866eb0f567246b1d7db7f73f848a66f3a17540c43",
+        "bytes": 2081
+      }
+    },
+    {
+      "kind": "prepare",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-low-r-prepare.py",
+        "sha256": "e25d234d3be8304ad1ed8218b57e2ff6b538442045967f9a399666d4ce19d772",
+        "bytes": 4543
+      },
+      "newPin": {
+        "path": "/private/tmp/a224-a220-full-prepare.py",
+        "sha256": "cdee4cb9494cccb236e8699cccc46c537709b8ffaceec27c49308fe3fb9849fc",
+        "bytes": 4709
+      }
+    },
+    {
+      "kind": "protection",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-low-r-protection.py",
+        "sha256": "7f0d426fef02821f997e593bb1157ee0c8adb452da4bd6c4158768f6e4151dfe",
+        "bytes": 5688
+      },
+      "newPin": {
+        "path": "/private/tmp/a224-a220-full-protection.py",
+        "sha256": "470da7deaeaf5f9b159919622f7328b6674371380f1a27b658798f798dc9693b",
+        "bytes": 5751
+      }
+    },
+    {
+      "kind": "launch",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-low-r-launch.py",
+        "sha256": "d2a419da2263ea0d2282967d7083a44eee0ef9b04e9766ad1c7f73dcc5b570e8",
+        "bytes": 9150
+      },
+      "newPin": {
+        "path": "/private/tmp/a224-a220-full-launch.py",
+        "sha256": "a67d3ed392fee66d268f71c1ce76b9e7c99ef09c14a51bffe7a654d5ad6b2bdb",
+        "bytes": 9135
+      }
+    },
+    {
+      "kind": "failure-observation-only",
+      "sourcePin": {
+        "path": "/private/tmp/a224-a220-prefix-observation.py",
+        "sha256": "94e368d413a6ba47506cb33211f0143f341652447dad7df00a1185718c0c3085",
+        "bytes": 9872
+      },
+      "newPin": {
+        "path": "/private/tmp/a224-a220-full-observation.py",
+        "sha256": "01675062d4f2bd958d696fe31c2708ba6b7db20bc82879580f16df734b8928d0",
+        "bytes": 9818
+      },
+      "difference": "Fixed full scope/context plus original28 no-failure proof; failure binding/IO/enums unchanged; roleR label does not claim first domain/call."
+    }
+  ],
+  "runtimeSourceEdits": 0,
+  "supervisorRunProcessAstUnchanged": true,
+  "baselinePrepareProtectionFunctionsUnchanged": true,
+  "javaCompiles": 0,
+  "pureGates": 0,
+  "actualRuns": 0
+}

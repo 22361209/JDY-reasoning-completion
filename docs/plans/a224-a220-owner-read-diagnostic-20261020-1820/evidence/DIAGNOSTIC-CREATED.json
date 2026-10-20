@@ -1,0 +1,10 @@
+{
+  "id": "a6ece63477c374afdee265bd84bece3339d534f35ff847c7d57619a26b84e4eb",
+  "name": "a224-owner-read-585a6a71595e49efad0e577f63fe9894",
+  "image": "sha256:cff19e6215689161eb6162c11b86b0c60ddf802164f2eaf48d570f8fb79a36c5",
+  "state": "created",
+  "readOnly": true,
+  "network": "none",
+  "uid": 501,
+  "exactMountsAccepted": true
+}

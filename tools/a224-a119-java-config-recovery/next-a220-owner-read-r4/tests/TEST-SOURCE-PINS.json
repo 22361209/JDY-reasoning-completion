@@ -1,0 +1,26 @@
+{
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "diagnosticSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/OwnerReadDiagnostic.java",
+    "sha256": "ec79f894ec3def2f3ad5aae6f571080ad60f39e375a55c079f22982d5e4a18d4",
+    "bytes": 8628
+  },
+  "testSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/tests/OwnerReadDiagnosticTest.java",
+    "sha256": "4be0aaffc8ae164193a6e4413896383246b42208ba9f69569f0bfab957680778",
+    "bytes": 4725
+  },
+  "diagnosticDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/SOURCE-DELIVERY.json",
+    "sha256": "6103d659043fb2426af3f7b39b8ec2fa2fbf4d40f5dc2f3765470ec988cd739a",
+    "bytes": 6002
+  },
+  "runtimeSourceEdits": 0,
+  "javaCompilations": 0,
+  "pureRuns": 0,
+  "privateReads": 0
+}

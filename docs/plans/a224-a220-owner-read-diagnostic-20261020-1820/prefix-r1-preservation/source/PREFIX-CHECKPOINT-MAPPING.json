@@ -1,0 +1,77 @@
+{
+  "task": "A220_FULL_PRE_R_PREFIX",
+  "onlyDiagnostic": true,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "sequence": [
+    {
+      "checkpoint": "initialize/activate + seed original master fixtures",
+      "source": "leaf createFixture/initializeFixture/seedMasters",
+      "guard": "Original ownership/schema/registry/identity/raw CAS unchanged"
+    },
+    {
+      "checkpoint": "original productionPrerequisites",
+      "source": "leaf productionPrerequisites exact",
+      "guard": "Otherstockin draft+audit; BOM create+audit; productiontask draft+audit exact"
+    },
+    {
+      "checkpoint": "all6 roles including EMPTY original permission UI",
+      "source": "leaf createRoles exact",
+      "guard": "R/RC/RA/RV/RD/EMPTY confirmed and empty permissions exact"
+    },
+    {
+      "checkpoint": "ADMIN park then anonymous GET+POST401",
+      "source": "leaf closeContext/adminReuse and exerciseDomain first lines exact",
+      "guard": "Same ADMIN handle/no relogin; both responsefinished401; snapshotzero-write"
+    },
+    {
+      "checkpoint": "two original salesdrafts and oneaudit, ADMIN resume/matrixRA/park",
+      "source": "leaf exerciseDomain pre-R prefix exact",
+      "guard": "Original grant checks, no forbidden write/session substitution"
+    },
+    {
+      "checkpoint": "setRoleR + create actor + controller.registerActor returning firstOPEN",
+      "source": "leaf exerciseDomain original lines through registerActor",
+      "guard": "Driver fence OPEN state+active0 exact; stop before R openActorSession"
+    },
+    {
+      "checkpoint": "original full finally and business/identity/roles/schema cleanup",
+      "source": "leaf950+ cleanupFixture exact; actor/native/private modules exact",
+      "guard": "All original CAS/fences/metadata/otherTenants/sharedAdmin/protected/sourcechecks required; unknown refuses and retains"
+    }
+  ],
+  "counts": {
+    "actorSlots": 8,
+    "actualCreatedActors": 3,
+    "normalUiLogins": 2,
+    "normalLogoutsExpectedBySource": 2,
+    "normalLogoutCountNewlyFabricated": false,
+    "customRoles": 6,
+    "ownedTenants": 1,
+    "browserStarts": 1,
+    "actualExpectedPeakContexts": 2,
+    "unchangedContextLimit": 4,
+    "VOID": 0,
+    "adjust": 0,
+    "matrix": 0,
+    "containers": 3,
+    "volumes": 2,
+    "networks": 1,
+    "privateCleanupFiles": 4
+  },
+  "proofFields": {
+    "prefixComplete": true,
+    "prefix": {
+      "firstROpen": true,
+      "stoppedBeforeRLogin": true,
+      "roleCount": 6,
+      "domain": "sales",
+      "role": "R"
+    }
+  },
+  "resultScope": "result.ok for modeprefix means prefix plus original strict recovery/cleanup only; native actualAcceptance full-only remains false and dedicated entry original28/whole flags are constants false.",
+  "requiredOriginalAssertionsInOrder": [
+    "salesOrder/GET: anonymous401 zero-write",
+    "salesOrder/POST: anonymous401 zero-write"
+  ]
+}

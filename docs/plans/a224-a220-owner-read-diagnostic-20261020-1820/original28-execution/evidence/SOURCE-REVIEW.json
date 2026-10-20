@@ -1,0 +1,123 @@
+{
+  "task": "A224_A220_ORIGINAL28_AFTER_QUALIFIED_PREFIX",
+  "reviewedAt": "2026-10-20T12:19:42.269383+00:00",
+  "independentReviewer": "/root/a119_startup_review",
+  "sourceAccepted": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "observationReaderPin": {
+    "path": "/private/tmp/a224-a220-full-observation.py",
+    "sha256": "01675062d4f2bd958d696fe31c2708ba6b7db20bc82879580f16df734b8928d0",
+    "bytes": 9818
+  },
+  "helperPins": [
+    {
+      "path": "/private/tmp/a224-a220-full-baseline.py",
+      "sha256": "c41836bd784e0d5285630ea866eb0f567246b1d7db7f73f848a66f3a17540c43",
+      "bytes": 2081
+    },
+    {
+      "path": "/private/tmp/a224-a220-full-prepare.py",
+      "sha256": "a47721aa0183cf4f44039be92417afb71d4736c64d340fc05db15a1ba49065e7",
+      "bytes": 4709
+    },
+    {
+      "path": "/private/tmp/a224-a220-full-protection.py",
+      "sha256": "470da7deaeaf5f9b159919622f7328b6674371380f1a27b658798f798dc9693b",
+      "bytes": 5751
+    },
+    {
+      "path": "/private/tmp/a224-a220-full-launch.py",
+      "sha256": "a67d3ed392fee66d268f71c1ce76b9e7c99ef09c14a51bffe7a654d5ad6b2bdb",
+      "bytes": 9135
+    },
+    {
+      "path": "/private/tmp/a224-a220-full-observation.py",
+      "sha256": "01675062d4f2bd958d696fe31c2708ba6b7db20bc82879580f16df734b8928d0",
+      "bytes": 9818
+    }
+  ],
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-full.json",
+    "sha256": "c1af86a4f9f8c69dae80bb265b2238a6dae84febdf28924498abc545e2434765",
+    "bytes": 3692
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/ORIGINAL28-SCOPE-ADDENDUM.json",
+    "sha256": "79481d7499eccd4bf46d92dfa3f9794f8209e2a8a6263f91062ccc9c890ddf0a",
+    "bytes": 2947
+  },
+  "mechanicalWiringPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/evidence/MECHANICAL-HOST-WIRING.json",
+    "sha256": "9c6fa2794ec47868c4459428da70a40c9669447634af2efa5a75713dd6d19c5b",
+    "bytes": 3039
+  },
+  "preexecPortCorrectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/evidence/PREEXEC-PORT-GUARD-CORRECTION.json",
+    "sha256": "32673e279d1e0d546f3a92d7e5714256ed4668f502cffdf1ff03ecf2698c2f53",
+    "bytes": 1010
+  },
+  "firstPreparationRefusalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/evidence/PUBLIC-PREPARATION-FIRST-REFUSAL.json",
+    "sha256": "c192887d32c3e9875d041221051ee2b538f55485bd06cbb0875dbdba5defb55a",
+    "bytes": 885
+  },
+  "qualifiedPrefixReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/ACTUAL-REVIEW.json",
+    "sha256": "2f06f8bb1d288aa244e4619aa10474d5eae701e81bd3a389de5859af5e920ff7",
+    "bytes": 4896
+  },
+  "qualifiedPrefixPostflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/POSTFLIGHT.json",
+    "sha256": "d1fb5efa3f03217846f922a3b8f301912476edb1e36ab7f0e16845b1c1d8dfd8",
+    "bytes": 16354
+  },
+  "preparationBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/evidence/PREPARATION-BASELINE.json",
+    "sha256": "663e474338968ec30edb41d8312ba47584002727805fb39bbd3ac11a24c1ea50",
+    "bytes": 15299
+  },
+  "qualifiedPrefixElapsedSeconds": 401.855615,
+  "prefixFrozenPackageFilesMatched": 52,
+  "functionAstChecks": {
+    "baselinePrepareProtectionFunctionsUnchanged": true,
+    "supervisorRunProcessUnchanged": true
+  },
+  "scope": {
+    "mode": "full",
+    "original28TargetedInvocations": 1,
+    "createdActors": 8,
+    "customRoles": 6,
+    "normalUiLogins": 26,
+    "normalUiVoidConfirmations": 3,
+    "ownedTenants": 1,
+    "adjustmentRequests": 0,
+    "outerMaximumSeconds": 1800,
+    "projectFull": 0,
+    "newProductBuilds": 0,
+    "javaCompiles": 0,
+    "pureGates": 0
+  },
+  "rationale": [
+    "Qualified prefix includes original restoration and exact cleanup and permits only preparation of a separately authorized original28. Current authorization/addendum supplies that new single-run scope; final native admission is still required.",
+    "Fixed host package/context/qualified-prefix paths and full mode match existing simple-entry/full branch; original28 key-set,8actors/26UI/3VOID and original success/auth/recovery/identity/cleanup predicates remain unchanged.",
+    "Preexec P2 inherited stale prepare ports was fixed only by four literals to19420/16420/55220/64220 before prepare/approval/native. Original candidate and finding are preserved; the correction supersedes only old preparePin in mechanical wiring metadata.",
+    "Full observer preserves403/primary/enum/descriptor/filemetadata/digest binding and UNKNOWN behavior. It reports role-R OPEN label, not first call/domain, and never maps missing/malformed failure to known non403.",
+    "No P runtime/test changes, no compile or new pure.1800s outer bound tightens old1900 while35sHTTP/40scontrol/body/owner limits remain unchanged."
+  ],
+  "preparationBaselineAccepted": true,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "oldUnknownCleared": false,
+  "nextRequired": "New full proposal/owner forecast/source freeze/spec plus fresh native baseline and independent FINAL-PREFLIGHT-REVIEW before root READY/one execution.",
+  "reviewIO": {
+    "publicSourcesAndEvidenceOnly": true,
+    "candidateImports": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadOrStat": 0,
+    "tests": 0
+  }
+}

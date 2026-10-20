@@ -1,0 +1,30 @@
+{
+  "task": "A220",
+  "mode": "prefix",
+  "runId": "7c4bd560608d607c2fe80286f18c4b9b",
+  "status": "AUTHORIZED_SINGLE_ATTEMPT",
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-owner-read-prefix-20261020-1820/A220-PROPOSAL.json",
+    "sha256": "e80f5d76aca9fb3c49deeb16a8adf81f2a20ac847f7a8eb03f2c2f1b7c6c9fca",
+    "bytes": 2024807
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/prefix/evidence/A220-APPROVAL.json",
+    "sha256": "556879603b32d8c7b9b89f474c7e2dab4267ce1e31a64da813a67c2dd82c69a8",
+    "bytes": 1727
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/prefix/SOURCE-FREEZE.json",
+    "sha256": "17c4aecc4e668750236a40c6d18f323e8105b5bddf4062f08fed584896adc2e6",
+    "bytes": 1403505
+  },
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+    "sha256": "6afe44608a8bceb820c7170db9f073b8969d0e2ad47c81f74cf41c3120fbad2a",
+    "bytes": 6434
+  },
+  "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/prefix/evidence/A220-READY.json",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/prefix",
+  "preflightReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/prefix/evidence/FINAL-PREFLIGHT-REVIEW.json",
+  "maximumSeconds": 600
+}

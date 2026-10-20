@@ -1,0 +1,70 @@
+{
+  "task": "A220_CURRENT_OWNER_PATH_VISIBILITY",
+  "runId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "observedAt": "2026-10-20T12:46:54.838876+00:00",
+  "planPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/CURRENT-OWNER-VISIBILITY-PLAN.json",
+    "sha256": "fa483e36cf77cd5055d11d6353019f8148d3370fbe80fccdf14625c8ff84400c",
+    "bytes": 1260
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-current-owner-visibility.py",
+    "sha256": "300df507c0d21b746f307ae20cefca680700701ba54975e5d718d272541cc61b",
+    "bytes": 5181
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-original28-after-prefix-20261020-1820/A220-PROPOSAL.json",
+    "sha256": "42107604249bb97083a6919d62c20ec2c6d39fecf1ff4f207451601dddb2e4e4",
+    "bytes": 2024826
+  },
+  "status": "CURRENT_METADATA_OBSERVED",
+  "contentReads": 0,
+  "ownerSizePermissionChecks": 0,
+  "databaseCalls": 0,
+  "browserStarts": 0,
+  "newResources": 0,
+  "mutations": 0,
+  "sameFailureMomentObserved": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "backendIdentityStable": true,
+  "mountSourcesBound": true,
+  "hostMetadataStable": true,
+  "hostPathPresence": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "hostPathKinds": [
+    "DIRECTORY",
+    "DIRECTORY",
+    "DIRECTORY",
+    "REGULAR"
+  ],
+  "guestPathResolved": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "guestPathKinds": [
+    "directory",
+    "directory",
+    "regular file",
+    "directory",
+    "directory",
+    "regular file"
+  ],
+  "guestAliasSameIdentity": [
+    true,
+    true,
+    true
+  ],
+  "persistentAbsenceExcludedNow": true,
+  "historicalCause": "NOT_RECONSTRUCTED",
+  "dockerCalls": 3,
+  "elapsedSeconds": 0.19150441698729992
+}

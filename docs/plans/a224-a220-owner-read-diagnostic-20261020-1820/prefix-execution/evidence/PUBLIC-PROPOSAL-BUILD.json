@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-20T11:00:24.055786+00:00",
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/build-document-proposals.mjs",
+    "--evidence-root",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task",
+    "--project-root",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+    "--output-dir",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-owner-read-prefix-20261020-1820",
+    "--frontend-variant-sha",
+    "d2a1d26d9f628cfc96c96a7a66ecf60a63bb497bf606c34a80fb2a6b482cee6f",
+    "--execution-mode",
+    "prefix",
+    "--reporting-root",
+    "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/prefix"
+  ],
+  "exitCode": 1,
+  "stdout": "",
+  "stderr": "node:internal/fs/promises:1605\n  return await PromisePrototypeThen(\n         ^\n\nError: ENOENT: no such file or directory, mkdir '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-owner-read-prefix-20261020-1820'\n    at async Module.mkdir (node:internal/fs/promises:1605:10)\n    at async file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/build-document-proposals.mjs:13:1 {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'mkdir',\n  path: '/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-owner-read-prefix-20261020-1820'\n}\n\nNode.js v26.5.1\n",
+  "businessRuns": 0,
+  "credentialsGenerated": 0,
+  "nativeResources": 0
+}

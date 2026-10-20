@@ -1,0 +1,251 @@
+{
+  "task": "A224_TWO_BLOCKER_FINITE_CHECKPOINT",
+  "at": "2026-10-20T12:56:35.620684+00:00",
+  "status": "BLOCKED_BUSINESS_ACCEPTANCE_11_OF_14",
+  "baseCommit": "ce23d0a319d2e84e39a80e99acbfbc7a0d12caf6",
+  "acceptedItems": 11,
+  "pendingItems": 3,
+  "newWholeItemsAccepted": 0,
+  "A119": {
+    "wholeOrdinalAccepted": false,
+    "erpBusinessRunsThisStage": 0,
+    "wireDiagnosticReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/ACTUAL-REVIEW.json",
+      "sha256": "ff7130ae1773942eaafb7bf2f29e82858b20a8fe60da2af748eab1c942c43bf8",
+      "bytes": 4776
+    },
+    "wireResult": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/OUTER-RESULT.json",
+      "sha256": "ef1da00b7938b08f8c6927fbc8a077c7be59c906e92aeb0f8f14c2cc4e67989b",
+      "bytes": 3571
+    },
+    "conclusion": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/BLOCKER-CONCLUSION.json",
+      "sha256": "a953f9054a371e1c8fc6aa9c8b44213fbc19b63269e89d384892562250fe65db",
+      "bytes": 4455
+    },
+    "strictSameRequestBinding": true,
+    "rawTerminal": "NONE",
+    "pageTerminal": "NONE",
+    "contextTerminal": "NONE",
+    "limitedExclusion": "This synthetic window does not support raw terminal arrived then only PW mapping lost it. It does not prove global browser non-emission or the ERP root cause.",
+    "alternativeTerminalProofEstablished": false,
+    "unchangedRequirements": "Original15s finished or switch-window ERR_ABORTED, target session/list/DOM/old bill nonleak, original state and recovery/cleanup all remain required.",
+    "newDiagnosticCleanupAccepted": true,
+    "oldUnknownsCleared": false
+  },
+  "A220": {
+    "wholeOrdinalAccepted": false,
+    "prefixReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/ACTUAL-REVIEW.json",
+      "sha256": "2f06f8bb1d288aa244e4619aa10474d5eae701e81bd3a389de5859af5e920ff7",
+      "bytes": 4896
+    },
+    "prefixElapsedSeconds": 401.855615,
+    "prefixRestoreAndCleanupAccepted": true,
+    "original28RunId": "d6e7178761497d2259ba4f63f7fd7a07",
+    "original28ElapsedSeconds": 261.344464,
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-RESULT.json",
+      "sha256": "0355438b1c4a8f608112a758949e04acaca4f3c2b6075522def7f85a7b584b59",
+      "bytes": 2626
+    },
+    "outer": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-OUTER-RESULT.json",
+      "sha256": "0ac58638c9422365762422ca3252873e8f6457ee06f4ee7077daf789282af4bb",
+      "bytes": 4714
+    },
+    "actualReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/ACTUAL-REVIEW.json",
+      "sha256": "5a6fde9d36005cbd1de406df79bda8edeab51f78629c12370000a746f4e4baa5",
+      "bytes": 10039
+    },
+    "postflight": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/POSTFLIGHT.json",
+      "sha256": "fa37e02017e69e90fd510b835981ed4d745103ab005a0e7839f782bd41584c3a",
+      "bytes": 18079
+    },
+    "firstFailure": {
+      "stage": "FENCE_OPEN",
+      "code": "DOCUMENT_FENCE_UNKNOWN"
+    },
+    "fenceFailure": {
+      "kind": "DOCUMENT_FENCE_FAILURE",
+      "phase": "COMMAND",
+      "action": "OPEN",
+      "actorLabel": "a220_roles_ra",
+      "closed": true,
+      "timedOut": false,
+      "code": 1,
+      "signal": null,
+      "stdoutUtf8Bytes": 145,
+      "stderrUtf8Bytes": 27,
+      "stderrControlFailureToken": true,
+      "statusParsed": false,
+      "status": null,
+      "bodyFinished": null,
+      "controlFailure": {
+        "kind": "A220_FENCE_CONTROL_FAILURE",
+        "phase": "OWNER_READ",
+        "httpStatus": 403,
+        "bodyBytes": null,
+        "bodyFinished": false,
+        "refusal": "OWNER_NO_SUCH_FILE"
+      },
+      "controlRequestDigest": "36286f2ab020ffa242d29853ba54e59b05a7438bf1ddabf6e91dd18c4f491638"
+    },
+    "restorationErrors": [
+      {
+        "stage": "cleanup/release-locks",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup/drain",
+        "code": "A220_SIMPLE_UNKNOWN"
+      }
+    ],
+    "cleanupErrors": [
+      {
+        "stage": "cleanup",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup",
+        "code": "A220_SIMPLE_UNKNOWN"
+      },
+      {
+        "stage": "cleanup",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup/logout",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup/identities",
+        "code": "A220_SIMPLE_UNKNOWN"
+      },
+      {
+        "stage": "cleanup",
+        "code": "ERR_ASSERTION"
+      },
+      {
+        "stage": "cleanup",
+        "code": "A220_SIMPLE_UNKNOWN"
+      },
+      {
+        "stage": "NATIVE_CLEANUP",
+        "code": "ERR_ASSERTION"
+      }
+    ],
+    "partialCounts": {
+      "createdActors": 5,
+      "actorsRemaining": 5,
+      "normalUiLogins": 4,
+      "normalUiVoidSubmissions": 0,
+      "matrix": 2,
+      "assertionRecords": 11,
+      "screenshots": 5
+    },
+    "sameCall403Observation": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/SAME-CALL-403-OBSERVATION.json",
+      "sha256": "7bdd498799a7b1c95e7903c27d19b934715b877b108b102731a9380db88d1100",
+      "bytes": 2369
+    },
+    "serverCategory": "SERVER_403_CONTROL_UNAVAILABLE",
+    "clientReadCategory": "OWNER_NO_SUCH_FILE",
+    "sameCallBound": true,
+    "actualFailedRole": "RA",
+    "oldFailedRole": "R",
+    "currentVisibility": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/CURRENT-OWNER-VISIBILITY-RESULT.json",
+      "sha256": "235951cb478ce37eaae75fc8266ec4b9ede1f650e696725da960395b081b0429",
+      "bytes": 1938
+    },
+    "currentPersistentAbsenceExcluded": true,
+    "historicalPublicationVisibilityProven": false,
+    "guardLogProjection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/CURRENT-SERVER-REJECTION-RESULT.json",
+      "sha256": "6747d763298b6ce82882b60de88438898dd327080e3b79218351a10abb4a26a8",
+      "bytes": 1175
+    },
+    "guardLogProjectionStatus": "UNKNOWN_POST_INSPECT_OR_IDENTITY_REJECTION",
+    "guardExceptionClassProven": false,
+    "uniqueRootCauseProven": false,
+    "restorationAccepted": false,
+    "identityCleanupAccepted": false,
+    "resourceCleanupAccepted": false,
+    "unknownWrite": true,
+    "retainedActors": 5,
+    "retainedNewResources": {
+      "containers": 3,
+      "volumes": 2,
+      "networks": 1,
+      "sensitiveInputs": 4
+    },
+    "priorResourcesPreserved": true,
+    "automaticRetry": false
+  },
+  "A153": {
+    "formalStarted": false,
+    "acceptedPredecessors": 11,
+    "requiredPredecessorReceipts": 13,
+    "qualifiedStandardDtos": 5,
+    "customAcceptedResultsRequiringLosslessQualification": 6,
+    "priorSixReceiptEstimateConfirmed": false,
+    "evidenceQualification": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-EVIDENCE-GAP-RESULT.json",
+      "sha256": "c278e25e4dc4fd428b1e6cb431f4795ee2480c3aaf334554abe957363b553c1c",
+      "bytes": 25724
+    },
+    "A126ScopeCorrection": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-PRECHECK-CORRECTION-A126.json",
+      "sha256": "0b5f4a44daf03bf8c09d86140e4bc7c619dbcbac26b4e3c9095727903956c5b5",
+      "bytes": 3534
+    },
+    "rules": "Keep actual receiver source SHA and launcher closure, A126 approved exclusion and A135 cumulative history. No PASS DTO synthesized or count padded."
+  },
+  "accounting": {
+    "newOriginalBusinessInvocations": 1,
+    "newPilotShortBusinessInvocations": 0,
+    "newFirstROpenPrefixBusinessInvocations": 1,
+    "originalBusinessInvocations": 44,
+    "pilotShortBusinessInvocations": 10,
+    "firstROpenPrefixBusinessInvocations": 1,
+    "totalGenuineBusinessInvocations": 55,
+    "newSyntheticWireProbes": 1,
+    "newWholeItemsAccepted": 0,
+    "normalUiLoginSubmissionsThisStage": 6,
+    "sensitivePasswordSubmissionsThisStage": 0,
+    "humanLoginsThisStage": 0,
+    "backendBuilds": 0,
+    "frontendBuilds": 0,
+    "javaControlOrDiagnosticCompiles": 3,
+    "pureGateProcesses": 4,
+    "firstPureDeltaFailurePreserved": true,
+    "projectFullRuns": 0,
+    "commitsBeforeCheckpointSave": 0,
+    "goalBudget": "unbounded",
+    "goalUsageMeasured": false
+  },
+  "preservation": {
+    "originalProjectWritten": false,
+    "originalProtectedFilesVerified": 6343,
+    "fullFrozenFilesVerified": 3508,
+    "oldUnknownCleared": false,
+    "currentUnknownRetained": true,
+    "currentInventoryCounts": {
+      "containers": 65,
+      "volumes": 59,
+      "networks": 30
+    },
+    "rawPrivateArtifactsArchived": false,
+    "rawBrowserLogsExported": false,
+    "rawServerLogsExported": false
+  },
+  "A225Started": false,
+  "A226Started": false,
+  "push": false,
+  "merge": false,
+  "deploy": false
+}

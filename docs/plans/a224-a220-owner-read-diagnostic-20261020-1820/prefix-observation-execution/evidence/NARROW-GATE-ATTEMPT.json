@@ -1,0 +1,13 @@
+{
+  "task": "A220_R2_SEPARATE_403_OBSERVATION",
+  "at": "2026-10-20T11:42:07.489558+00:00",
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "579907260800a401a8baddcccd5a943300d698ebd4b9c76a1e7b3aacf0304437",
+    "bytes": 4927
+  },
+  "javacInvocations": 1,
+  "newNarrowPureInvocations": 1,
+  "old95Invocations": 0,
+  "nativeResources": 0
+}

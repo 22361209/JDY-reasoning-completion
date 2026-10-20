@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-20T10:41:27.847254+00:00",
+  "ports": [
+    {
+      "role": "backend",
+      "port": 19420,
+      "closed": true
+    },
+    {
+      "role": "frontend",
+      "port": 16420,
+      "closed": true
+    },
+    {
+      "role": "pg",
+      "port": 55220,
+      "closed": true
+    },
+    {
+      "role": "redis",
+      "port": 64220,
+      "closed": true
+    }
+  ],
+  "mutations": 0
+}

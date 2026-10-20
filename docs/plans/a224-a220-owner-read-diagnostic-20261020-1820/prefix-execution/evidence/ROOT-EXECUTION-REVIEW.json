@@ -1,0 +1,102 @@
+{
+  "task": "A220",
+  "mode": "prefix",
+  "reviewedAt": "2026-10-20T10:49:03.619251+00:00",
+  "status": "ROOT_HELPER_SOURCE_ACCEPTED_PREPARATION_ONLY",
+  "sourceAccepted": true,
+  "preparationApproved": true,
+  "sourceFreezeApproved": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-prefix.json",
+    "sha256": "7dd39c9acaf43a1858edefccb3c6172745d534f179cdbac276bafd5eaced3463",
+    "bytes": 2918
+  },
+  "adaptationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/ROOT-HELPER-ADAPTATION.json",
+    "sha256": "82dec807232912c25e3b92059bc02c1b43f8e1a8b9b8e4126b679a35ed89c5e9",
+    "bytes": 2940
+  },
+  "parentTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "scopeAddendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/PREFIX-SCOPE-ADDENDUM.json",
+    "sha256": "1e473821dedf1ecbc7e1d99b9212b57f1a50310fab22dde213b3c584cc3b40ad",
+    "bytes": 3940
+  },
+  "nativeAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "3dc08596bd58a6f791c2d9a934affc3459ed71d45eb9cdfdb45ae05a3f6bf77a",
+    "bytes": 1672
+  },
+  "preparationBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/PREPARATION-BASELINE.json",
+    "sha256": "57ec153ce153c5151263c5fdc753acd1011d98b758e7965642519232e9c3360c",
+    "bytes": 15299
+  },
+  "helperPins": {
+    "baseline": {
+      "path": "/private/tmp/a224-a220-prefix-baseline.py",
+      "sha256": "123adf157ca34ce5b1b385f80afce596bdb355a22c2321e1c8d1698e5a0eb7cd",
+      "bytes": 2083
+    },
+    "prepare": {
+      "path": "/private/tmp/a224-a220-prefix-prepare.py",
+      "sha256": "989fca114eaea6f9678686cf9eb088894c543974d51b35e89442f3bf38947eff",
+      "bytes": 4657
+    },
+    "protection": {
+      "path": "/private/tmp/a224-a220-prefix-protection.py",
+      "sha256": "8618bc8658b433f8f64f4483bd653b7d465f6f020b78a19789b940088bb7d88d",
+      "bytes": 5689
+    },
+    "launch": {
+      "path": "/private/tmp/a224-a220-prefix-launch.py",
+      "sha256": "98a7d0087ab101d5ca9800e90a4c71bd61787bdc557be3a206e705fce3e39c26",
+      "bytes": 9210
+    }
+  },
+  "donorPins": {
+    "baseline": {
+      "path": "/private/tmp/a224-a220-low-r-baseline.py",
+      "sha256": "88d740529cce21ce1aca77a908430ba17aa84a1880532d5bc36e080a7b734309",
+      "bytes": 2082
+    },
+    "prepare": {
+      "path": "/private/tmp/a224-a220-low-r-prepare.py",
+      "sha256": "e25d234d3be8304ad1ed8218b57e2ff6b538442045967f9a399666d4ce19d772",
+      "bytes": 4543
+    },
+    "protection": {
+      "path": "/private/tmp/a224-a220-low-r-protection.py",
+      "sha256": "7f0d426fef02821f997e593bb1157ee0c8adb452da4bd6c4158768f6e4151dfe",
+      "bytes": 5688
+    },
+    "launch": {
+      "path": "/private/tmp/a224-a220-low-r-launch.py",
+      "sha256": "d2a419da2263ea0d2282967d7083a44eee0ef9b04e9766ad1c7f73dcc5b570e8",
+      "bytes": 9150
+    }
+  },
+  "staticDeltaProof": "All four current/donor pins and recorded function AST comparisons verified. Baseline/protection only switch context. Prepare four functions exact; outer-level fixed ports/package,Task+Addendum/freeze paths,entry path and600s spec change only. Launch require/pin/put/read/run_process exact; check/main only narrow prefix mode/context/entry and finite receiver flags. No imports or candidate execution by reviewer.",
+  "preservedSupervision": "Fresh O_EXCL outer attempt and0600 private streams; pinned Node --experimental-vm-modules fixed prefix entry; scrubbed original environment; existing child identity,TERM/KILL,group/FD closure. Finite result identity/pin persisted to RESULT-COLLECTION before parsing/decision. Primary/restoration/cleanup remain separate; absent result or unknown lifecycle cannot PASS.",
+  "receiverContract": "Only prefix mode. Requires prefixAccepted boolean and driverUsable/publicationOpenProven/original28Accepted/wholeOrdinalAccepted exactlyfalse on both success and failure. Acceptance additionally requires closed exit0/no process failure,ok=true,prefixAccepted=true,SCOPED_PASS,retainData=false,firstFailure=null,restorationErrors=[] andcleanupErrors=[]. Current unsealed producer preview has these success/catch fields; final source delivery must reconfirm exact pins and stronger original restore/CAS/identity predicates.",
+  "ownerAndProtection": "Public complete forecast stays N+251 prepared rows,23metadata fields,all8 actor bounds,original UTF8+UTF16 1048576 limits,no deduplication. Four-key realpath freeze/three-key spec pins preserved. Baseline/freshREADY/postflight retain original6343 and exact62C57V29N; four fixed ports19420/16420/55220/64220,CFT0; exact four private-file metadata only. READY direct Path writer/120s age; no old private content read or old scene cleanup.",
+  "preparationScope": "Allows only file-only proposal/forecast/freeze and readonly native baseline preparation after candidate SOURCE-REVIEW sourceAccepted; no launch,claim,credentials or resources authorized here. Future unique prefix:3actors/all8hash slots/2normalUI+2logout/6roles/0VOID/0adjust/0matrix28. Historical UNKNOWN unchanged.",
+  "finalAdmissionOutstanding": [
+    "Runtime and test deliveries frozen and independently reviewed; one Java Fence compile and affected pure result accepted under their separate budget.",
+    "Actual fresh proposal/approval/full owner forecast,spec/freeze/input pins and future claim paths independently bound,plus normal authentication and source-prefix stop-before-R-login proof.",
+    "Fresh native baseline and final review,then root freshREADY before one600s prefix process. No full/short/publication mode or old recovery reuse is approved."
+  ],
+  "wholeOrdinalAccepted": false,
+  "original28Approved": false,
+  "oldSceneReuseOrCleanupApproved": false,
+  "reviewerPrivateReadOrStat": 0,
+  "reviewerImportsOrExecution": 0,
+  "reviewerNativeOperations": 0
+}

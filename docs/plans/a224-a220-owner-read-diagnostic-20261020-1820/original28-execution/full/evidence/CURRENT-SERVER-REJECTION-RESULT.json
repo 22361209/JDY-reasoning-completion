@@ -1,0 +1,32 @@
+{
+  "task": "A220_CURRENT_SERVER_REJECTION_CATEGORY",
+  "runId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "observedAt": "2026-10-20T12:48:50.592810+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/a224-current-server-rejection.py",
+    "sha256": "28b2d81a0ba280531774a922cb58ec74cac4b7840a9e52751a9313e29b7bb895",
+    "bytes": 3870
+  },
+  "planPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/CURRENT-SERVER-REJECTION-PLAN.json",
+    "sha256": "f0a68e69b0dc3c5a014d1ccc84a29aece62244e22f98447a6cbc91fe73b5a347",
+    "bytes": 1141
+  },
+  "fixedInspectorPin": {
+    "path": "/private/tmp/a224-current-owner-visibility.py",
+    "sha256": "300df507c0d21b746f307ae20cefca680700701ba54975e5d718d272541cc61b",
+    "bytes": 5181
+  },
+  "status": "UNKNOWN",
+  "rawLogContentExported": false,
+  "ownerReads": 0,
+  "oldSceneLogReads": 0,
+  "mutations": 0,
+  "databaseCalls": 0,
+  "browserStarts": 0,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "diagnosticFailureClass": "REFUSED_OR_CATEGORY_UNPROVEN",
+  "dockerCalls": 3,
+  "elapsedSeconds": 0.12805087491869926
+}

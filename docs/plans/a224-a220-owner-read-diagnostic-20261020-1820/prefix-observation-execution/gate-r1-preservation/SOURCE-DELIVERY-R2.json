@@ -1,0 +1,631 @@
+{
+  "kind": "A220_403_OBSERVATION_SOURCE_DELIVERY_R2",
+  "status": "SOURCE_ONLY_STOP",
+  "actualRunApproved": false,
+  "runtimeReady": false,
+  "pinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-PINS-R2.json",
+    "sha256": "9d8bd2ba0fb372a816926d6993640bd5def919770dd4a5fbb39f7e813472d07c",
+    "bytes": 4572
+  },
+  "scopeAddendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+    "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+    "bytes": 4275
+  },
+  "preservationIndexPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/PRESERVATION-INDEX.json",
+    "sha256": "2127463a2d5dec9d19e6d9824c167add7d0065955b559c9a79cece9ae0331f66",
+    "bytes": 29154
+  },
+  "runtimeChangedFiles": 2,
+  "runtimePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+      "sha256": "deb820ce0f750feeead7517242ba79c9563c8d31eb634365b63d1286313d17f5",
+      "bytes": 12016
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+      "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+      "bytes": 36935
+    }
+  ],
+  "newTestPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.mjs",
+      "sha256": "585814693f9701c52e6b5cd26ef66ace51afbd33a2de9fd98bd39a515d349619",
+      "bytes": 12501
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.java",
+      "sha256": "a2a9bd29d2010c1149df5afddd610a204a0a3980445c197a8c31933f9e1e16f1",
+      "bytes": 5808
+    }
+  ],
+  "inverseDiff": [
+    {
+      "priorPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+        "sha256": "6e3308c21f1bd19500cbe47b990c4a8f70aeb397e86019869691f42d5f1b1c6c",
+        "bytes": 5225
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/source/control/FenceControl.java",
+        "sha256": "6e3308c21f1bd19500cbe47b990c4a8f70aeb397e86019869691f42d5f1b1c6c",
+        "bytes": 5225
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+        "sha256": "deb820ce0f750feeead7517242ba79c9563c8d31eb634365b63d1286313d17f5",
+        "bytes": 12016
+      },
+      "inverseByteExact": true,
+      "regions": [
+        {
+          "newStartLine0": 40,
+          "newEndLine0": 87,
+          "oldText": "",
+          "newText": "\n  static String requestDigest(String body) {\n    try{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance(\"SHA-256\").digest(body.getBytes(StandardCharsets.UTF_8)));}\n    catch(java.security.GeneralSecurityException ignored){return null;}\n  }\n  static String serverCategory(byte[] bytes) {\n    if(bytes==null||bytes.length>65536)return \"SERVER_403_UNCLASSIFIED\";\n    String text;try{text=StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(bytes)).toString();}catch(Exception ignored){return \"SERVER_403_UNCLASSIFIED\";}\n    // Exact source LinkedHashMap DTO only. Ambiguous/escaped/extra-key shapes stay unclassified.\n    StringBuilder compact=new StringBuilder();boolean quoted=false;\n    for(int i=0;i<text.length();i++){char c=text.charAt(i);if(quoted){if(c=='\\\\'||c<32)return \"SERVER_403_UNCLASSIFIED\";if(c=='\"')quoted=false;compact.append(c);}else{if(c=='\"')quoted=true;if(c!=' '&&c!='\\t'&&c!='\\r'&&c!='\\n')compact.append(c);}}\n    if(quoted)return \"SERVER_403_UNCLASSIFIED\";\n    String[] messages={\"回归测试控制接口不可用\",\"回归测试控制能力无效\",\"回归恢复能力不可打开请求门\",\"回归测试身份所有权校验失败\"};\n    String[] categories={\"SERVER_403_CONTROL_UNAVAILABLE\",\"SERVER_403_CAPABILITY_INVALID\",\"SERVER_403_RECOVERY_OPEN_FORBIDDEN\",\"SERVER_403_FIXTURE_OWNERSHIP_INVALID\"};\n    for(int i=0;i<messages.length;i++){String expected=\"{\\\"status\\\":403,\\\"error\\\":\\\"403 FORBIDDEN\\\",\\\"message\\\":\\\"\"+messages[i]+\"\\\",\\\"reason\\\":\\\"\"+messages[i]+\"\\\"}\";if(expected.contentEquals(compact))return categories[i];}\n    return \"SERVER_403_UNCLASSIFIED\";\n  }\n  static Object[] read403Body(InputStream stream,long deadlineNanos) {\n    long remaining=Math.min(deadlineNanos-System.nanoTime(),java.util.concurrent.TimeUnit.SECONDS.toNanos(2));\n    if(remaining<=0){try{stream.close();}catch(Exception ignored){}return new Object[]{null,null,false,\"OBSERVATION_DEADLINE\"};}\n    var pool=java.util.concurrent.Executors.newSingleThreadExecutor(Thread.ofVirtual().factory());\n    var task=pool.submit(()->stream.readNBytes(65537));\n    try{byte[] bytes=task.get(remaining,java.util.concurrent.TimeUnit.NANOSECONDS);return new Object[]{bytes,bytes.length,bytes.length<=65536,bytes.length<=65536?\"NONE\":\"BODY_LIMIT\"};}\n    catch(java.util.concurrent.TimeoutException ignored){return new Object[]{null,null,false,\"BODY_TIMEOUT\"};}\n    catch(InterruptedException ignored){Thread.currentThread().interrupt();return new Object[]{null,null,false,\"BODY_IO\"};}\n    catch(Exception ignored){return new Object[]{null,null,false,\"BODY_IO\"};}\n    finally{task.cancel(true);try{stream.close();}catch(Exception ignored){}pool.shutdownNow();}\n  }\n  private static String fixedOrNull(String value,java.util.Set<String> allowed){return value!=null&&allowed.contains(value)?\"\\\"\"+value+\"\\\"\":\"null\";}\n  static String observationJson(Object[] observation,String phase,String refusal,String digest) {\n    byte[] bytes=observation[0] instanceof byte[] b?b:null;Integer count=observation[1] instanceof Integer n&&n>=0&&n<=65537?n:null;boolean finished=Boolean.TRUE.equals(observation[2]);\n    String error=observation[3] instanceof String code&&java.util.Set.of(\"NONE\",\"BODY_TIMEOUT\",\"BODY_IO\",\"BODY_LIMIT\",\"OBSERVATION_DEADLINE\").contains(code)?code:\"BODY_IO\";\n    String category=finished&&\"NONE\".equals(error)?serverCategory(bytes):\"SERVER_403_UNCLASSIFIED\";\n    String p=fixedOrNull(phase,java.util.Set.of(\"INPUT\",\"HTTP_SEND\",\"OWNER_READ\",\"HEADER_PERSIST\",\"BODY_READ\",\"BODY_LIMIT\"));\n    String r=fixedOrNull(refusal,java.util.Set.of(\"ARGUMENTS\",\"INPUT_SHAPE\",\"INPUT_IO\",\"OWNER_SHAPE\",\"BODY_LIMIT\",\"HTTP_CONNECT_TIMEOUT\",\"HTTP_CONNECT\",\"HTTP_TIMEOUT\",\"HTTP_IO\",\"HEADER_EXISTS\",\"OWNER_IO\",\"OWNER_NO_SUCH_FILE\",\"OWNER_ACCESS_DENIED\",\"OWNER_MALFORMED_UTF8\",\"OWNER_UNMAPPABLE_UTF8\",\"OWNER_NOT_DIRECTORY\",\"OWNER_FILESYSTEM_LOOP\",\"OWNER_FILESYSTEM_IO\",\"HEADER_IO\",\"BODY_IO\",\"UNCLASSIFIED\"));\n    String d=digest!=null&&digest.matches(\"[a-f0-9]{64}\")?\"\\\"\"+digest+\"\\\"\":\"null\";\n    return \"{\\\"kind\\\":\\\"A220_FIRST_403_OBSERVATION\\\",\\\"status\\\":403,\\\"serverCategory\\\":\\\"\"+category+\"\\\",\\\"bodyByteCount\\\":\"+count+\",\\\"bodyFinished\\\":\"+finished+\",\\\"secondaryObservationError\\\":\\\"\"+error+\"\\\",\\\"primaryClientPhase\\\":\"+p+\",\\\"primaryClientRefusal\\\":\"+r+\",\\\"requestBodySha256\\\":\"+d+\"}\";\n  }\n  static void emitPrimaryThenObserve(Runnable emit,java.util.concurrent.Callable<?> observe){emit.run();try{observe.call();}catch(Exception ignored){}}\n  private static void observe403(HttpResponse<InputStream> response,byte[] knownBody,boolean readAttempted,long deadline,String phase,String refusal,String digest)throws Exception {\n    if(response==null||response.statusCode()!=403)return;\n    Object[] observation=knownBody!=null?new Object[]{knownBody,knownBody.length,knownBody.length<=65536,knownBody.length<=65536?\"NONE\":\"BODY_LIMIT\"}:readAttempted?new Object[]{null,null,false,\"BODY_IO\"}:read403Body(response.body(),deadline);\n    byte[] output=(observationJson(observation,phase,refusal,digest)+\"\\n\").getBytes(StandardCharsets.UTF_8);\n    Path target=Path.of(\"/run/a112/a220-first-403-observation.json\");\n    try(var channel=FileChannel.open(target,java.util.Set.of(StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS),PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(\"rw-------\")))){var buffer=java.nio.ByteBuffer.wrap(output);while(buffer.hasRemaining())channel.write(buffer);channel.force(true);}\n    try(var channel=FileChannel.open(target.getParent(),StandardOpenOption.READ,LinkOption.NOFOLLOW_LINKS)){channel.force(true);}\n  }\n"
+        },
+        {
+          "newStartLine0": 88,
+          "newEndLine0": 90,
+          "oldText": "    String phase=\"INPUT\",guardRefusal=null;Integer httpStatus=null,bodyBytes=null;Boolean bodyFinished=null;\n",
+          "newText": "    String phase=\"INPUT\",guardRefusal=null,requestBodySha256=null;Integer httpStatus=null,bodyBytes=null;Boolean bodyFinished=null;\n    HttpResponse<InputStream> response=null;byte[] observedBody=null;boolean bodyReadAttempted=false;long requestDeadline=0;\n"
+        },
+        {
+          "newStartLine0": 95,
+          "newEndLine0": 96,
+          "oldText": "      phase=\"HTTP_SEND\";\n",
+          "newText": "      requestBodySha256=requestDigest(body);phase=\"HTTP_SEND\";requestDeadline=System.nanoTime()+Duration.ofSeconds(35).toNanos();\n"
+        },
+        {
+          "newStartLine0": 98,
+          "newEndLine0": 99,
+          "oldText": "      var response=HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(5)).build()\n",
+          "newText": "      response=HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(5)).build()\n"
+        },
+        {
+          "newStartLine0": 112,
+          "newEndLine0": 113,
+          "oldText": "      byte[] bytes;try(var stream=response.body()){bytes=stream.readNBytes(65537);}\n",
+          "newText": "      bodyReadAttempted=true;byte[] bytes;try(var stream=response.body()){bytes=stream.readNBytes(65537);}observedBody=bytes;\n"
+        },
+        {
+          "newStartLine0": 117,
+          "newEndLine0": 118,
+          "oldText": "",
+          "newText": "      if(response.statusCode()==403){System.out.flush();try{observe403(response,observedBody,true,requestDeadline,null,null,requestBodySha256);}catch(Exception observationIgnored){}}\n"
+        },
+        {
+          "newStartLine0": 119,
+          "newEndLine0": 123,
+          "oldText": "      try{System.out.println(\"{\\\"kind\\\":\\\"A220_FENCE_CONTROL_FAILURE\\\",\\\"phase\\\":\\\"\"+phase+\"\\\",\\\"httpStatus\\\":\"+httpStatus+\",\\\"bodyBytes\\\":\"+bodyBytes+\",\\\"bodyFinished\\\":\"+bodyFinished+\",\\\"refusal\\\":\\\"\"+refusal(ignored,phase,guardRefusal)+\"\\\"}\");}catch(Exception diagnosticIgnored){}\n      System.err.println(\"A112_NATIVE_CONTROL_FAILED\");System.exit(1);\n",
+          "newText": "      final String primaryPhase=phase,primaryRefusal=refusal(ignored,phase,guardRefusal);final Integer primaryStatus=httpStatus,primaryBytes=bodyBytes;final Boolean primaryFinished=bodyFinished;\n      final HttpResponse<InputStream> sameResponse=response;final byte[] sameBytes=observedBody;final boolean attempted=bodyReadAttempted;final long deadline=requestDeadline;final String digest=requestBodySha256;\n      emitPrimaryThenObserve(()->{try{System.out.println(\"{\\\"kind\\\":\\\"A220_FENCE_CONTROL_FAILURE\\\",\\\"phase\\\":\\\"\"+primaryPhase+\"\\\",\\\"httpStatus\\\":\"+primaryStatus+\",\\\"bodyBytes\\\":\"+primaryBytes+\",\\\"bodyFinished\\\":\"+primaryFinished+\",\\\"refusal\\\":\\\"\"+primaryRefusal+\"\\\"}\");System.out.flush();}catch(Exception diagnosticIgnored){}System.err.println(\"A112_NATIVE_CONTROL_FAILED\");System.err.flush();},()->{observe403(sameResponse,sameBytes,attempted,deadline,primaryPhase,primaryRefusal,digest);return null;});\n      System.exit(1);\n"
+        }
+      ]
+    },
+    {
+      "priorPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+        "sha256": "6e31664d01a66ed850bd14f6232199c2915c4bd11b3513409d675f34c87d80d7",
+        "bytes": 36606
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/source/scripts/document-native-driver.mjs",
+        "sha256": "6e31664d01a66ed850bd14f6232199c2915c4bd11b3513409d675f34c87d80d7",
+        "bytes": 36606
+      },
+      "newPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+        "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+        "bytes": 36935
+      },
+      "inverseByteExact": true,
+      "regions": [
+        {
+          "newStartLine0": 33,
+          "newEndLine0": 34,
+          "oldText": "",
+          "newText": " let controlRequestDigest=null;try{const d=Object.getOwnPropertyDescriptor(row,'controlRequestDigest');if(d&&'value'in d&&typeof d.value==='string'&&/^[a-f0-9]{64}$/.test(d.value))controlRequestDigest=d.value;}catch{}\n"
+        },
+        {
+          "newStartLine0": 38,
+          "newEndLine0": 39,
+          "oldText": "  stdoutUtf8Bytes:count(row.stdoutUtf8Bytes),stderrUtf8Bytes:count(row.stderrUtf8Bytes),stderrControlFailureToken:boolean(row.stderrControlFailureToken),statusParsed,status:statusParsed?row.status:null,bodyFinished:statusParsed?boolean(row.bodyFinished):null,controlFailure:projectFenceControlFailure(row.controlFailure)};\n",
+          "newText": "  stdoutUtf8Bytes:count(row.stdoutUtf8Bytes),stderrUtf8Bytes:count(row.stderrUtf8Bytes),stderrControlFailureToken:boolean(row.stderrControlFailureToken),statusParsed,status:statusParsed?row.status:null,bodyFinished:statusParsed?boolean(row.bodyFinished):null,controlFailure:projectFenceControlFailure(row.controlFailure),controlRequestDigest};\n"
+        },
+        {
+          "newStartLine0": 75,
+          "newEndLine0": 76,
+          "oldText": " async function fence(actor,action){await scope();assert(actors.get(actor.username)===actor);assert(['OPEN','CLOSE_AND_DRAIN'].includes(action));await writeOwner(actor);checkpoint=action==='OPEN'?'FENCE_OPEN':'FENCE_CLOSE';const backend=phases.evidence().current;const payload=plan.privateFenceCapability+'\\n'+JSON.stringify({action,userId:actor.userId,username:actor.username,generation:actor.requestFenceGeneration})+'\\n';let r,phase='COMMAND';\n",
+          "newText": " async function fence(actor,action){await scope();assert(actors.get(actor.username)===actor);assert(['OPEN','CLOSE_AND_DRAIN'].includes(action));await writeOwner(actor);checkpoint=action==='OPEN'?'FENCE_OPEN':'FENCE_CLOSE';const backend=phases.evidence().current;const controlBody=JSON.stringify({action,userId:actor.userId,username:actor.username,generation:actor.requestFenceGeneration}),controlRequestDigest=hash(controlBody);const payload=plan.privateFenceCapability+'\\n'+controlBody+'\\n';let r,phase='COMMAND';\n"
+        },
+        {
+          "newStartLine0": 83,
+          "newEndLine0": 84,
+          "oldText": "    fenceFailure=projectDocumentFenceFailure({phase,action,actorLabel:actor.label,closed:r?.closed,timedOut:r?.timedOut,code:r?.code,signal:r?.signal,stdoutUtf8Bytes:typeof r?.out==='string'?Buffer.byteLength(r.out,'utf8'):null,stderrUtf8Bytes:typeof r?.err==='string'?Buffer.byteLength(r.err,'utf8'):null,stderrControlFailureToken:typeof r?.err==='string'?r.err.trim()==='A112_NATIVE_CONTROL_FAILED':null,statusParsed:envelope!==null,status:envelope?.status,bodyFinished:envelope?.bodyFinished,controlFailure});\n",
+          "newText": "    fenceFailure=projectDocumentFenceFailure({phase,action,actorLabel:actor.label,closed:r?.closed,timedOut:r?.timedOut,code:r?.code,signal:r?.signal,stdoutUtf8Bytes:typeof r?.out==='string'?Buffer.byteLength(r.out,'utf8'):null,stderrUtf8Bytes:typeof r?.err==='string'?Buffer.byteLength(r.err,'utf8'):null,stderrControlFailureToken:typeof r?.err==='string'?r.err.trim()==='A112_NATIVE_CONTROL_FAILED':null,statusParsed:envelope!==null,status:envelope?.status,bodyFinished:envelope?.bodyFinished,controlFailure,controlRequestDigest});\n"
+        }
+      ]
+    }
+  ],
+  "r1PublicObservation": {
+    "files": 42,
+    "same": 37,
+    "samePins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-PINS.json",
+        "sha256": "8b533c3cd48026c7ba2bd06fe695c34f7399c0ebb4b2798ba466047e13f9dd7f",
+        "bytes": 17774
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELTA.json",
+        "sha256": "196c140ead63404a15bf871f7eaf713fd0d93e64168ddb09131b3610751ac0d6",
+        "bytes": 24223
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELTA.patch",
+        "sha256": "1db550c43c1c5eb5cd9f46f54321fd8353780a8a3d48c61750eb765f4d53463a",
+        "bytes": 37576
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELIVERY.json",
+        "sha256": "828c8aef43e5984ecd8a2f3d74418c2e4f4002e9f3d1dbe7a9faaaea8298ab3b",
+        "bytes": 11268
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/simple-entry.mjs",
+        "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+        "bytes": 6755
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/PREFIX-CHECKPOINT-MAPPING.json",
+        "sha256": "485e385c921fa72cda0ba22230445068146e6f65095606674a3da10573969318",
+        "bytes": 2897
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/candidate/scripts/a142-sales-return-regression.mjs",
+        "sha256": "34602e3907f3ea1ed743ed4aa62a1c3add8c5c26a18c71579998edb6f81de5b1",
+        "bytes": 143287
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/candidate/scripts/a220-document-role-regression.mjs",
+        "sha256": "8c33cbfdd060b8fbd42aea595af8121b7bd69b2d9d0c694e0fe2124c5e6a6908",
+        "bytes": 95051
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/candidate/scripts/helpers/a142-financial-restore.mjs",
+        "sha256": "4a2594465fc36ae148dcdf0f74b3f5d66da9b62e990b2f08a90f88151a617a16",
+        "bytes": 7392
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+        "bytes": 39107
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+        "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+        "bytes": 5787
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/TEST-SOURCE-PINS.json",
+        "sha256": "a3ee98d5a49960c48c521755b4119190bde5730ccbbe7f54b209a302f51462e7",
+        "bytes": 5363
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/fence-owner-prefix-finite.mjs",
+        "sha256": "4f71ecf17c2641ad6155e528033dc5a48b57c5cfec6f4f7b717f9bb02dadf173",
+        "bytes": 19308
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/TEST-SOURCE-DELIVERY.json",
+        "sha256": "0e975f6aebc99447111383178523510bcbb2ab8a7d717a5eed509cbb6c2d3231",
+        "bytes": 8611
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/FenceControlFailureTest.java",
+        "sha256": "74dde6ba1a316372abee1856cb7424e0ba65c112e64454a94863abf833b4742c",
+        "bytes": 3724
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/run-document-native.mjs",
+        "sha256": "5f3099a9ac6b5c37cf41d9bb62c9bb61cd4d544e1327bf0ace28286f944111f7",
+        "bytes": 2321
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-normal-ui-operator.mjs",
+        "sha256": "64646b2057ad70e204dea79bd1d8d9eabfb52b0d2e5d2b479a068690160a7f48",
+        "bytes": 6621
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/local-runtime.mjs",
+        "sha256": "3a6321b41cb9ae130032fbb2c1c0070b1df696c4705d00402e167015cc03bd55",
+        "bytes": 34911
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/run-approved-document.mjs",
+        "sha256": "76febee0688e78db5fa5279577b76cebbd213c29e1bc4674d4f6bc19948fec97",
+        "bytes": 4542
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/initialize-document-run.mjs",
+        "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+        "bytes": 6944
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-owner-publication.mjs",
+        "sha256": "7d51517b66df8737c8ad1d473df6e5c1949532725cf065c39628f31ae2071f9e",
+        "bytes": 1663
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-manual-sessions.mjs",
+        "sha256": "6a0c1e3e869a87d06c7caabe72abd0471bec8ac1eddf71618454d7d72ace66a4",
+        "bytes": 16245
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-owned-actors.mjs",
+        "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+        "bytes": 10502
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/build-document-proposals.mjs",
+        "sha256": "a8940599ea3349dd0a757cfd6851cd239aa53db206458d02e2dd2c3786c7f6e7",
+        "bytes": 8577
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/offline-preflight.mjs",
+        "sha256": "2eac9e28e858ae15b45b5bf978ad8b5a0584e4ceb0a99bd44e97a18f7ca47333",
+        "bytes": 2370
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-proposal.mjs",
+        "sha256": "1f446bed47eef95ecb7b14853d8eda1907e4d2b776716b32d87ed518869e780c",
+        "bytes": 10101
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/prepare-document-inputs.mjs",
+        "sha256": "1b196f792c0a51a73239fdb55feda9c37b0ee471cc9ad47bab4b7e1242ce0349",
+        "bytes": 6457
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/SOURCE-PINS.json",
+        "sha256": "4d9ba32c2d38fbaffac67a06676ba170573ae47c73ead5f63d1229620d9eb1ee",
+        "bytes": 17757
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/SOURCE-DELTA.json",
+        "sha256": "9583b9e952d8bdb8c89f898a728637d5415f09278366c2a465a27c31ae1f6277",
+        "bytes": 14555
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/SOURCE-DELTA.patch",
+        "sha256": "9cf344cbf15b82d5c15faf6325c14ef1901a2a2e2cda8751d74a2e81d1b62e42",
+        "bytes": 37398
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/SOURCE-DELIVERY.json",
+        "sha256": "e83b84797ee62516394175791fd914130f7169c9e3799046b41ce1ff2518c193",
+        "bytes": 7630
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/PREFIX-CHECKPOINT-MAPPING.json",
+        "sha256": "380328b02a28ff44fce8dd618b8c959d5158af3d24ca29de95aaafc4283dc72c",
+        "bytes": 2757
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.class",
+        "sha256": "3fae4c2c295c49f2304973b31893ab997c5364adb8064fef71ba361d467005a2",
+        "bytes": 9298
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControlFailureTest$2.class",
+        "sha256": "096e99f4c43274e3fbead08db5f2bbbccf53e927be451998bc7eb7f397531eda",
+        "bytes": 540
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControlFailureTest$1.class",
+        "sha256": "bf264b3a14b8526a93ff1c42400f42ec7d98d08de1ecb3c04f9ff5de15086273",
+        "bytes": 542
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControlFailureTest.class",
+        "sha256": "60f2a8f38cf406f32bb13ce0500dec75a076b74b9ef13a8bcfbf3f7efc7bf8cc",
+        "bytes": 3841
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControlFailureTest$Stage.class",
+        "sha256": "79191a64fb245412095751f3948dab0447a583b87e249ccd86456e3372185bb0",
+        "bytes": 1762
+      }
+    ],
+    "changed": [
+      {
+        "priorPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+          "sha256": "6afe44608a8bceb820c7170db9f073b8969d0e2ad47c81f74cf41c3120fbad2a",
+          "bytes": 6434
+        },
+        "currentPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+          "sha256": "aa6fd85a9943e1fb89bb9251ffb9a2633430a5f42cf21e1a423ab020d778e40d",
+          "bytes": 6446
+        },
+        "owner": "root-owned wiring; not modified by this author"
+      },
+      {
+        "priorPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/forecast/complete-owner.mjs",
+          "sha256": "6cd96556763140dd3776c482b9ada73d5d65df07edbc905678e484b1006b4004",
+          "bytes": 13633
+        },
+        "currentPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/forecast/complete-owner.mjs",
+          "sha256": "00b73bbcadca845872b419e0135149b4418b044f475ae417bd5a2aa108ae2a6a",
+          "bytes": 13633
+        },
+        "owner": "root-owned wiring; not modified by this author"
+      },
+      {
+        "priorPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+          "sha256": "6e31664d01a66ed850bd14f6232199c2915c4bd11b3513409d675f34c87d80d7",
+          "bytes": 36606
+        },
+        "currentPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+          "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+          "bytes": 36935
+        },
+        "owner": "this author"
+      },
+      {
+        "priorPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+          "sha256": "6e3308c21f1bd19500cbe47b990c4a8f70aeb397e86019869691f42d5f1b1c6c",
+          "bytes": 5225
+        },
+        "currentPin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+          "sha256": "deb820ce0f750feeead7517242ba79c9563c8d31eb634365b63d1286313d17f5",
+          "bytes": 12016
+        },
+        "owner": "this author"
+      },
+      {
+        "priorPin": {
+          "path": "/private/tmp/a224-current-a220-prefix.json",
+          "sha256": "7dd39c9acaf43a1858edefccb3c6172745d534f179cdbac276bafd5eaced3463",
+          "bytes": 2918
+        },
+        "currentPin": {
+          "path": "/private/tmp/a224-current-a220-prefix.json",
+          "sha256": "15dbcd61355ea16d4a29a8baf1d003bd3f432b40048008abf618c0f75fd3712b",
+          "bytes": 3285
+        },
+        "owner": "root-owned wiring; not modified by this author"
+      }
+    ],
+    "allR1SnapshotsVerifiedExact": true,
+    "metadataFirstAttempt": "Refused strict only-two-current-deltas assertion before any metadata write because root concurrently changed authorized prefix-entry/C; then explicitly separated root-owned changes, without editing them."
+  },
+  "primary": {
+    "originalSixKeyFailureEnvelopeAndStderrTokenUnchanged": true,
+    "lockedBeforeObservation": [
+      "phase",
+      "refusal",
+      "httpStatus",
+      "bodyBytes",
+      "bodyFinished"
+    ],
+    "failureEnvelopeAndStderrFlushedBeforeObservation": true,
+    "normal403EnvelopePrintedAndFlushedBeforeObservation": true,
+    "normal200OutputLineUnchanged": true,
+    "originalExit1UnknownAndThrowPreserved": true,
+    "secondaryObservationCannotReplacePrimary": true,
+    "ownerReadCountUnchanged": 1,
+    "httpSendCountUnchanged": 1,
+    "newHttpHeaders": 0
+  },
+  "digestBinding": {
+    "algorithm": "SHA-256",
+    "bytes": "UTF-8 original stdin second JSON body line, excludes capability first line and trailing LF",
+    "JSONProducedOnce": true,
+    "nodeField": "controlRequestDigest",
+    "javaField": "requestBodySha256",
+    "safeNodeProjection": "own data descriptor only; lower-case 64-hex or null; no inherited/getter values",
+    "capabilityExcluded": true,
+    "actionSpecific": true
+  },
+  "sidecar": {
+    "containerPath": "/run/a112/a220-first-403-observation.json",
+    "hostRelativePath": "backend-tmp/a220-first-403-observation.json",
+    "exactKeys": [
+      "kind",
+      "status",
+      "serverCategory",
+      "bodyByteCount",
+      "bodyFinished",
+      "secondaryObservationError",
+      "primaryClientPhase",
+      "primaryClientRefusal",
+      "requestBodySha256"
+    ],
+    "kind": "A220_FIRST_403_OBSERVATION",
+    "status": 403,
+    "serverCategory": [
+      "SERVER_403_CONTROL_UNAVAILABLE",
+      "SERVER_403_CAPABILITY_INVALID",
+      "SERVER_403_RECOVERY_OPEN_FORBIDDEN",
+      "SERVER_403_FIXTURE_OWNERSHIP_INVALID",
+      "SERVER_403_UNCLASSIFIED"
+    ],
+    "bodyByteCount": "null or integer 0..65537; 65537 overflow sentinel only",
+    "bodyFinished": "boolean",
+    "secondaryObservationError": [
+      "NONE",
+      "BODY_TIMEOUT",
+      "BODY_IO",
+      "BODY_LIMIT",
+      "OBSERVATION_DEADLINE"
+    ],
+    "primaryClientPhase": {
+      "nullable": true,
+      "values": [
+        "INPUT",
+        "HTTP_SEND",
+        "OWNER_READ",
+        "HEADER_PERSIST",
+        "BODY_READ",
+        "BODY_LIMIT"
+      ]
+    },
+    "primaryClientRefusal": {
+      "nullable": true,
+      "values": [
+        "ARGUMENTS",
+        "INPUT_SHAPE",
+        "INPUT_IO",
+        "OWNER_SHAPE",
+        "BODY_LIMIT",
+        "HTTP_CONNECT_TIMEOUT",
+        "HTTP_CONNECT",
+        "HTTP_TIMEOUT",
+        "HTTP_IO",
+        "HEADER_EXISTS",
+        "OWNER_IO",
+        "OWNER_NO_SUCH_FILE",
+        "OWNER_ACCESS_DENIED",
+        "OWNER_MALFORMED_UTF8",
+        "OWNER_UNMAPPABLE_UTF8",
+        "OWNER_NOT_DIRECTORY",
+        "OWNER_FILESYSTEM_LOOP",
+        "OWNER_FILESYSTEM_IO",
+        "HEADER_IO",
+        "BODY_IO",
+        "UNCLASSIFIED"
+      ]
+    },
+    "requestBodySha256": "null or 64 lowercase hex",
+    "normal403PrimaryFields": null,
+    "write": "fixed existing run mount directory; CREATE_NEW/NOFOLLOW_LINKS/0600; file then parent fsync; no overwrite",
+    "readerMaximumBytes": 4096,
+    "readerGate": "Root only after process/group/FD closed; digest/status/nullable phase/refusal must match finite fence failure. Missing/partial/mismatch => UNKNOWN. No owner reread/log read."
+  },
+  "classification": {
+    "handlerPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/api/ResponseStatusExceptionHandler.java",
+      "sha256": "f87745a8f5940774d145414d6c8444cef462334650921e849fb0ef15372398d4",
+      "bytes": 3740
+    },
+    "protocol": "ordered LinkedHashMap status,error,message,reason",
+    "status": 403,
+    "error": "403 FORBIDDEN",
+    "fixedPublicMessages": [
+      "回归测试控制接口不可用",
+      "回归测试控制能力无效",
+      "回归恢复能力不可打开请求门",
+      "回归测试身份所有权校验失败"
+    ],
+    "messageAndReasonSameLiteralRequired": true,
+    "normalization": "Only JSON whitespace outside strings; escaped/extra/duplicate/malformed UTF8/unrecognized/HTML/reason mismatch => SERVER_403_UNCLASSIFIED",
+    "rawBodyOrMessageExported": false
+  },
+  "observationBounds": {
+    "sameResponseOnly": true,
+    "knownBodyReused": true,
+    "failedOriginalBodyReadNotRetried": true,
+    "bodyAcceptedMaximum": 65536,
+    "overflowSentinel": 65537,
+    "deadline": "min(original request-start 35s remaining,2s)",
+    "noNew35sWindow": true,
+    "onTimeout": "cancel(true), close original stream, shutdownNow virtual-thread executor",
+    "newFenceControlInnerClasses": 0,
+    "noInitializerChange": true,
+    "ownerMaximumUnchanged": 1048576,
+    "driverCommandDeadlineUnchangedMilliseconds": 40000,
+    "driverFiniteObservationLimitUnchanged": 131072,
+    "sqlAndBusinessAndRestoreAndCleanupChanged": false
+  },
+  "gate": {
+    "nodePath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.mjs",
+    "javaSource": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.java",
+    "javaMainClass": "Observation403DeltaTest",
+    "classDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes",
+    "compileRecipe": [
+      "javac",
+      "--release",
+      "21",
+      "-proc:none",
+      "-encoding",
+      "UTF-8",
+      "-d",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.java"
+    ],
+    "deployment": "root verifies no FenceControl$*.class then copies only FenceControl.class to control/; synthetic test classes remain under tests/",
+    "javaPath": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+    "javaPin": {
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+      "bytes": 69568
+    },
+    "javaArgs": [
+      "-XX:-UsePerfData",
+      "-cp",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes",
+      "Observation403DeltaTest"
+    ],
+    "NodePassStdout": {
+      "kind": "A220_403_OBSERVATION_DELTA",
+      "status": "PASS",
+      "groups": "int",
+      "checks": "int",
+      "javaChecks": "int",
+      "syntheticJavaProcesses": 1,
+      "runtimeImports": 0,
+      "realDriverCommands": 0,
+      "nativeResources": 0,
+      "DB": 0,
+      "browser": 0,
+      "network": 0,
+      "privateReads": 0,
+      "oldGateExecuted": false
+    },
+    "NodeFailStdout": "same fixed kind/status FAIL + fixed phase/groups/checks/javaChecks,rawErrorExported false,zero resource fields",
+    "coverage": [
+      "source emit/flush-before-observe order,original refusal,limits and successful fence assertions unchanged; single-class runtime output",
+      "strict own-data digest/privacy/null boundaries",
+      "actual lexical fence in all-memory IO: body/action/capability binding and original primary/first latch under secondary persist error",
+      "actual Java pure parser/categories/deadline/timeout/IO/overflow stream closure and primary-order helper"
+    ],
+    "runtimeImports": 0,
+    "realDriverIO": "all injected in-memory fs/command/persist/scope/owner/journal",
+    "onlyRealChild": "synthetic Observation403DeltaTest, never FenceControl.main",
+    "old95GateRuns": 0
+  },
+  "rootOwnedRemaining": [
+    "forecast driver SHA binding",
+    "prefix-entry/root C final path binding and merged delta",
+    "reviewed one javac and affected gate",
+    "root reader fresh scope/review and future native admission"
+  ],
+  "execution": {
+    "syntaxChecks": 0,
+    "compiles": 0,
+    "pureRuns": 0,
+    "candidateImports": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0
+  },
+  "limitations": [
+    "Source readiness only; no server403 category claimed before future sidecar matches.",
+    "Optional missing/partial sidecar remains UNKNOWN and never overwrites primary.",
+    "Compiled FenceControl.class remains R1 until root reviewed compile/deploy."
+  ]
+}

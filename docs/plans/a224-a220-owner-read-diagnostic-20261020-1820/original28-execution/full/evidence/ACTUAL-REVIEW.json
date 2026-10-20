@@ -1,0 +1,203 @@
+{
+  "task": "A220",
+  "mode": "full",
+  "runId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "reviewedAt": "2026-10-20T12:44:53.805090+00:00",
+  "independentReviewer": "/root/a119_startup_review",
+  "recordAccepted": true,
+  "accepted": true,
+  "acceptanceScope": "Failed execution and same-call finite observation record only",
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "restorationAccepted": false,
+  "identityClosureAccepted": false,
+  "resourceCleanupAccepted": false,
+  "currentUnknown": true,
+  "openP1": 0,
+  "openP2": 0,
+  "severityScope": "Record integrity only; the runtime failure is unresolved, not waived or classified as a proven source/product defect.",
+  "firstFailure": {
+    "stage": "FENCE_OPEN",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "failedActorLabel": "a220_roles_ra",
+  "partialCounts": {
+    "createdActors": 5,
+    "actorsRemaining": 5,
+    "normalUiLogins": 4,
+    "normalUiVoidSubmissions": 0,
+    "matrix": 2,
+    "assertionRecords": 11,
+    "screenshots": 5
+  },
+  "restorationErrorCount": 2,
+  "cleanupErrorCount": 8,
+  "nullableFieldsPreserved": {
+    "sourcePinsUnchanged": null,
+    "nativeClosed": null,
+    "nativeContainers": null,
+    "nativeVolumes": null
+  },
+  "elapsedSeconds": 261.344464,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-RESULT.json",
+    "sha256": "0355438b1c4a8f608112a758949e04acaca4f3c2b6075522def7f85a7b584b59",
+    "bytes": 2626
+  },
+  "outerResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-OUTER-RESULT.json",
+    "sha256": "0ac58638c9422365762422ca3252873e8f6457ee06f4ee7077daf789282af4bb",
+    "bytes": 4714
+  },
+  "firstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-FIRST-FAILURE.json",
+    "sha256": "e640299ba47b3f75ed934ed3cfeec566fd97fb8a505ee44a902796e81d63756a",
+    "bytes": 143
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/RESULT-COLLECTION.json",
+    "sha256": "f85e643b4f36514d05fd5052a87eced28b517d6e6fe08e3b74c0b1ff0c2574d1",
+    "bytes": 736
+  },
+  "observationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/SAME-CALL-403-OBSERVATION.json",
+    "sha256": "7bdd498799a7b1c95e7903c27d19b934715b877b108b102731a9380db88d1100",
+    "bytes": 2369
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/POSTFLIGHT.json",
+    "sha256": "fa37e02017e69e90fd510b835981ed4d745103ab005a0e7839f782bd41584c3a",
+    "bytes": 18079
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/NATIVE-BASELINE.json",
+    "sha256": "881ea2f16c376a3b8cf9ca5d114de03377b1d06c1b8394c6f9f6fd2bca6dcef2",
+    "bytes": 15261
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/EXECUTION-SPEC.json",
+    "sha256": "84fee12f1a57d98d289e02b47e3f439771ddaeba093a203b92a4e30e7ef2ee2f",
+    "bytes": 1846
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/SOURCE-FREEZE.json",
+    "sha256": "bf0afd53ad1bee42ffb1c1b329d4f9a10d6f71693ae02b59b6d21803d102f3b0",
+    "bytes": 1410183
+  },
+  "preflightReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "f575562b29ff9057828da470a395f90408d8c168f6c2165fe7a36f7cd91dfeab",
+    "bytes": 4656
+  },
+  "sameCall": {
+    "bound": true,
+    "serverStatus": 403,
+    "serverCategory": "SERVER_403_CONTROL_UNAVAILABLE",
+    "serverBodyBytes": 129,
+    "serverBodyFinished": true,
+    "primaryClientPhase": "OWNER_READ",
+    "primaryClientRefusal": "OWNER_NO_SUCH_FILE",
+    "primaryBodyBytes": null,
+    "primaryBodyFinished": false,
+    "digestMatched": true,
+    "roleRBound": false,
+    "roleRBoundFalseReason": "This failure is RA, not R.",
+    "categoryNotYetExceptionSubclassified": true
+  },
+  "retainedScene": {
+    "baselineCounts": {
+      "containers": 62,
+      "volumes": 57,
+      "networks": 29
+    },
+    "currentCounts": {
+      "containers": 65,
+      "volumes": 59,
+      "networks": 30
+    },
+    "newContainers": 3,
+    "newVolumes": 2,
+    "newNetworks": 1,
+    "retainedCreatedActors": 5,
+    "retainedDeclaredSensitiveInputs": 4,
+    "hostOwnerCurrentlyExists": true,
+    "hostOwnerWithinOriginalAndForecast": true,
+    "oldResourcesPreserved": true,
+    "browserCFT0": true,
+    "frontendClosed": true,
+    "backendPgRedisStillOpen": true
+  },
+  "rationale": [
+    "Original first FENCE_OPEN/DOCUMENT_FENCE_UNKNOWN is durably retained;2restoration and8cleanup errors are separate and do not replace it. Child/group/stdio closed naturally with exit1, not cancellation.",
+    "The same original HttpResponse403 body was classified by the fixed source-bound observer only after primary output flushed. Its completed129-byte body does not change the primary bodyBytesnull/bodyFinishedfalse at later OWNER_READ failure.",
+    "This run reaches RA after2matrix records; it must not be relabeled as the prior retained R failure. Old R/OWNER_IO and all other historical UNKNOWN remain independent.",
+    "CONTROL_UNAVAILABLE covers both initial regression/loopback rejection and owner-validation IOException/RuntimeException paths. OWNER_NO_SUCH_FILE proves the fixed client owner read could not resolve a component then; it does not prove permanent deletion or identify the backend guard catch branch.",
+    "Full restoration/identity/native/private cleanup were not proven. Public sources remain3508 and original6343 unchanged, while3C2V1N/fiveactors/fourdeclared sensitive inputs are retained. No rollback, cleanup or reuse is inferred."
+  ],
+  "nextReadonlyDesign": {
+    "supported": true,
+    "executionApproved": false,
+    "neededEvidence": [
+      "One exact retained-backend limited identity/mount projection before/after: ID/image/UID/network plus the two planned tmp binds; never Config.Env or owner contents.",
+      "Only fixed host tmp owner/lock paths and backend /tmp versus /run/a112 alias chain metadata; regularity,symlink/mode/ownership/link flags,current existence,stable double-stat and same-file-between-container-alias booleans. Do not compare host/container inode numbers as if one namespace.",
+      "Metadata timing relative to existing public first-failure/outer window may be compared only as booleans. Current metadata cannot reconstruct the publication/visibility at the failing call; no durable historical publication snapshot was proven.",
+      "If current views are normal, preserve historical cause UNKNOWN. Any future at-dispatch publication observation requires separate source/scope approval and must not repeat business/fence automatically."
+    ],
+    "sourceEvidence": [
+      {
+        "pin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+          "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+          "bytes": 21961
+        },
+        "lines": "231-262;313-318",
+        "meaning": "Unavailable message conflates initial guard and owner-validation catch; owner lookup starts under JVM tmp lock path."
+      },
+      {
+        "pin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+          "sha256": "deb820ce0f750feeead7517242ba79c9563c8d31eb634365b63d1286313d17f5",
+          "bytes": 12016
+        },
+        "lines": "99-105",
+        "meaning": "Same response status is known before a single fixed /run/a112 owner Files.readString."
+      },
+      {
+        "pin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+          "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+          "bytes": 36935
+        },
+        "lines": "73-77",
+        "meaning": "Node fsync+atomic rename publication is awaited before each command; source order alone is not a historical visibility receipt."
+      },
+      {
+        "pin": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/local-runtime.mjs",
+          "sha256": "3a6321b41cb9ae130032fbb2c1c0070b1df696c4705d00402e167015cc03bd55",
+          "bytes": 34911
+        },
+        "lines": "104-106;123",
+        "meaning": "Planned tmp source is bound to /tmp and /run/a112, with identity/mount guards."
+      }
+    ]
+  },
+  "disposition": "Retain and isolate this UNKNOWN scene without mutation. No business retry, reuse, privilege change, or cleanup authorized.",
+  "nextPhaseApproved": false,
+  "businessRetryApproved": false,
+  "reuseApproved": false,
+  "cleanupApproved": false,
+  "oldUnknownCleared": false,
+  "automaticRetryApproved": false,
+  "targetedOriginal28BudgetConsumed": true,
+  "reviewIO": {
+    "publicEvidenceAndSourcesOnly": true,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "permissions": 0,
+    "privateReadOrStat": 0,
+    "tests": 0
+  }
+}

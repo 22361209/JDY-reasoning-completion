@@ -1,0 +1,23 @@
+{
+  "stage": "HOST_PARAMETER_TEMPLATE",
+  "classification": "ORIGINAL_FULL_SUPERVISOR_ALREADY_USED1900_NOT_ASSUMED600",
+  "firstFailure": "Expected fixed old maximumSeconds600 was not present; refused before writing prepare/protection/launch/reader or running builder/native.",
+  "originalPreparePin": {
+    "path": "/private/tmp/a224-a220-low-r-prepare.py",
+    "sha256": "e25d234d3be8304ad1ed8218b57e2ff6b538442045967f9a399666d4ce19d772",
+    "bytes": 4543
+  },
+  "actualOriginalOuterSeconds": 1900,
+  "newScopedOuterSeconds": 1800,
+  "createdPublicDraftsOnly": [
+    "scope",
+    "authorization",
+    "context",
+    "baseline helper"
+  ],
+  "newRuntimeSourceEdits": 0,
+  "businessRuns": 0,
+  "nativeResources": 0,
+  "productBuilds": 0,
+  "correction": "Match the observed original1900 literal to the already declared1800 scoped bound; all original business/HTTP waits unchanged."
+}

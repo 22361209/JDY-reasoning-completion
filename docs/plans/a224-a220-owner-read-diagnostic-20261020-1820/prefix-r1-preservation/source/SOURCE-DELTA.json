@@ -1,0 +1,333 @@
+{
+  "task": "A220_FULL_PRE_R_PREFIX_SOURCE",
+  "donorRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix",
+  "changes": [
+    {
+      "relative": "candidate/scripts/a220-document-role-regression.mjs",
+      "inverseExact": true,
+      "lineReplacements": [
+        {
+          "donorLineStart0": 729,
+          "donorLineEnd0": 729,
+          "candidateLineStart0": 729,
+          "candidateLineEnd0": 736,
+          "before": [],
+          "after": [
+            "        if (regressionTarget().executionMode === 'prefix') {\n",
+            "          assert.equal(name, 'sales'); assert.equal(roleKey, 'R'); assert.equal(result.matrix.length, 0);\n",
+            "          assert.equal(ownedRoles.length, 6); assert(ownedRoles.every(item => item.confirmed));\n",
+            "          assert.equal(sessionHandles.has(actor), false);\n",
+            "          result.prefix = { firstROpen: true, stoppedBeforeRLogin: true, roleCount: ownedRoles.length, domain: name, role: roleKey };\n",
+            "          return;\n",
+            "        }\n"
+          ]
+        },
+        {
+          "donorLineStart0": 906,
+          "donorLineEnd0": 907,
+          "candidateLineStart0": 913,
+          "candidateLineEnd0": 914,
+          "before": [
+            "  const fixture = await createFixture('main'); await initializeFixture(fixture); await seedMasters(fixture); if(regressionTarget().executionMode==='full')await productionPrerequisites(fixture);\n"
+          ],
+          "after": [
+            "  const fixture = await createFixture('main'); await initializeFixture(fixture); await seedMasters(fixture); if(['full','prefix'].includes(regressionTarget().executionMode))await productionPrerequisites(fixture);\n"
+          ]
+        },
+        {
+          "donorLineStart0": 909,
+          "donorLineEnd0": 909,
+          "candidateLineStart0": 916,
+          "candidateLineEnd0": 922,
+          "before": [],
+          "after": [
+            "  if(regressionTarget().executionMode==='prefix'){\n",
+            "   await createRoles(fixture); await closeContext(fixture, fixture.admin);\n",
+            "   await exerciseDomain(fixture, 'sales', types.sales);\n",
+            "   assert.equal(result.prefix?.firstROpen, true); assert.equal(result.prefix.stoppedBeforeRLogin, true);\n",
+            "   assert.equal(result.matrix.length, 0); result.prefixComplete = true;\n",
+            "  }else{\n"
+          ]
+        },
+        {
+          "donorLineStart0": 934,
+          "donorLineEnd0": 934,
+          "candidateLineStart0": 947,
+          "candidateLineEnd0": 948,
+          "before": [],
+          "after": [
+            "  }\n"
+          ]
+        },
+        {
+          "donorLineStart0": 970,
+          "donorLineEnd0": 970,
+          "candidateLineStart0": 984,
+          "candidateLineEnd0": 990,
+          "before": [],
+          "after": [
+            "  if(regressionTarget().executionMode==='prefix'){\n",
+            "    result.ok = !failure && !result.failures.length && result.prefixComplete === true\n",
+            "      && result.prefix?.firstROpen === true && result.prefix.stoppedBeforeRLogin === true\n",
+            "      && result.matrix.length === 0 && result.businessComplete !== true && result.shortBusinessComplete !== true\n",
+            "      && result.cleanup.length === 1 && result.cleanup.every(item => item.ok);\n",
+            "  }else{\n"
+          ]
+        },
+        {
+          "donorLineStart0": 971,
+          "donorLineEnd0": 971,
+          "candidateLineStart0": 991,
+          "candidateLineEnd0": 992,
+          "before": [],
+          "after": [
+            "  }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "relative": "control/FenceControl.java",
+      "inverseExact": true,
+      "lineReplacements": [
+        {
+          "donorLineStart0": 16,
+          "donorLineEnd0": 17,
+          "candidateLineStart0": 16,
+          "candidateLineEnd0": 17,
+          "before": [
+            "  private static String refusal(Exception error,String phase,String guardRefusal) {\n"
+          ],
+          "after": [
+            "  static String refusal(Exception error,String phase,String guardRefusal) {\n"
+          ]
+        },
+        {
+          "donorLineStart0": 25,
+          "donorLineEnd0": 26,
+          "candidateLineStart0": 25,
+          "candidateLineEnd0": 35,
+          "before": [
+            "      if(\"OWNER_READ\".equals(phase))return \"OWNER_IO\";\n"
+          ],
+          "after": [
+            "      if(\"OWNER_READ\".equals(phase)) {\n",
+            "        if(error instanceof NoSuchFileException)return \"OWNER_NO_SUCH_FILE\";\n",
+            "        if(error instanceof AccessDeniedException)return \"OWNER_ACCESS_DENIED\";\n",
+            "        if(error instanceof java.nio.charset.MalformedInputException)return \"OWNER_MALFORMED_UTF8\";\n",
+            "        if(error instanceof java.nio.charset.UnmappableCharacterException)return \"OWNER_UNMAPPABLE_UTF8\";\n",
+            "        if(error instanceof NotDirectoryException)return \"OWNER_NOT_DIRECTORY\";\n",
+            "        if(error instanceof FileSystemLoopException)return \"OWNER_FILESYSTEM_LOOP\";\n",
+            "        if(error instanceof FileSystemException)return \"OWNER_FILESYSTEM_IO\";\n",
+            "        return \"OWNER_IO\";\n",
+            "      }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "relative": "forecast/complete-owner.mjs",
+      "inverseExact": true,
+      "lineReplacements": [
+        {
+          "donorLineStart0": 17,
+          "donorLineEnd0": 18,
+          "candidateLineStart0": 17,
+          "candidateLineEnd0": 18,
+          "before": [
+            " 'document-proposal.mjs':'881cf66380825f2afee03b98b7d74f2b11a605f19ff0471e8e509c1ee6441fe3',\n"
+          ],
+          "after": [
+            " 'document-proposal.mjs':'1f446bed47eef95ecb7b14853d8eda1907e4d2b776716b32d87ed518869e780c',\n"
+          ]
+        },
+        {
+          "donorLineStart0": 20,
+          "donorLineEnd0": 21,
+          "candidateLineStart0": 20,
+          "candidateLineEnd0": 21,
+          "before": [
+            " 'document-native-driver.mjs':'c0b51ddaaf39cf8cd7f29bd35925b758fae3cbfa2e931a5ed38e5d180be914c1',\n"
+          ],
+          "after": [
+            " 'document-native-driver.mjs':'6e31664d01a66ed850bd14f6232199c2915c4bd11b3513409d675f34c87d80d7',\n"
+          ]
+        },
+        {
+          "donorLineStart0": 49,
+          "donorLineEnd0": 51,
+          "candidateLineStart0": 49,
+          "candidateLineEnd0": 52,
+          "before": [
+            " assert.deepEqual(proposal.ports,{backend:19320,frontend:16320,pg:55120,redis:64120});\n",
+            " assert.equal(proposal.actors.length,8);assert(['publication','short','full'].includes(proposal.executionMode));assert.equal(proposal.budget.normalUiLogins,proposal.executionMode==='full'?26:proposal.executionMode==='short'?3:0);assert.equal(proposal.budget.normalUiVoidConfirmations,proposal.executionMode==='full'?3:0);assert.equal(proposal.budget.adjustmentRequests,0);\n"
+          ],
+          "after": [
+            " assert.deepEqual(proposal.ports,{backend:19420,frontend:16420,pg:55220,redis:64220});\n",
+            " assert.equal(proposal.actors.length,8);assert(['publication','short','full','prefix'].includes(proposal.executionMode));assert.equal(proposal.budget.normalUiLogins,proposal.executionMode==='full'?26:proposal.executionMode==='short'?3:proposal.executionMode==='prefix'?2:0);assert.equal(proposal.budget.normalUiVoidConfirmations,proposal.executionMode==='full'?3:0);assert.equal(proposal.budget.adjustmentRequests,0);\n",
+            " if(proposal.executionMode==='prefix'){assert.equal(proposal.budget.createdUsers,3);assert.equal(proposal.budget.customRoles,6);assert.equal(proposal.budget.ownedTenants,1);assert.equal(proposal.budget.users,8);}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "relative": "prefix-entry.mjs",
+      "newFixedEntry": true,
+      "inverse": "remove new entry only"
+    },
+    {
+      "relative": "scripts/build-document-proposals.mjs",
+      "inverseExact": true,
+      "lineReplacements": [
+        {
+          "donorLineStart0": 7,
+          "donorLineEnd0": 8,
+          "candidateLineStart0": 7,
+          "candidateLineEnd0": 8,
+          "before": [
+            "const args=process.argv.slice(2);assert(args.length===12&&args[8]==='--execution-mode'&&['publication','short','full'].includes(args[9])&&args[10]==='--reporting-root'&&path.isAbsolute(args[11])&&args[0]==='--evidence-root'&&args[2]==='--project-root'&&args[4]==='--output-dir'&&args[6]==='--frontend-variant-sha'&&/^[a-f0-9]{64}$/.test(args[7]),'Usage: --evidence-root <archive task root> --project-root <isolated repository> --output-dir <new revision directory> --frontend-variant-sha <exact manifest SHA256>');\n"
+          ],
+          "after": [
+            "const args=process.argv.slice(2);assert(args.length===12&&args[8]==='--execution-mode'&&['publication','short','full','prefix'].includes(args[9])&&args[10]==='--reporting-root'&&path.isAbsolute(args[11])&&args[0]==='--evidence-root'&&args[2]==='--project-root'&&args[4]==='--output-dir'&&args[6]==='--frontend-variant-sha'&&/^[a-f0-9]{64}$/.test(args[7]),'Usage: --evidence-root <archive task root> --project-root <isolated repository> --output-dir <new revision directory> --frontend-variant-sha <exact manifest SHA256>');\n"
+          ]
+        },
+        {
+          "donorLineStart0": 9,
+          "donorLineEnd0": 10,
+          "candidateLineStart0": 9,
+          "candidateLineEnd0": 10,
+          "before": [
+            "assert(path.isAbsolute(args[1])&&path.isAbsolute(args[3])&&root===formal+'/tools/a224-a119-java-config-recovery/next-a220-low-r-r3','DOCUMENT_ISOLATED_BUILDER_ROOT_REQUIRED');\n"
+          ],
+          "after": [
+            "assert(path.isAbsolute(args[1])&&path.isAbsolute(args[3])&&root===formal+'/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix','DOCUMENT_ISOLATED_BUILDER_ROOT_REQUIRED');\n"
+          ]
+        },
+        {
+          "donorLineStart0": 22,
+          "donorLineEnd0": 23,
+          "candidateLineStart0": 22,
+          "candidateLineEnd0": 23,
+          "before": [
+            "await add(root+'/simple-entry.mjs');await add(root+'/forecast/complete-owner.mjs');await ownTree(root+'/scripts');await ownTree(root+'/candidate');await ownTree(prior+'/control');await ownTree(root+'/control');await add(prior+'/assemble.py');await add(acceptedPath);await add(basisPath);await add(output+'/BROWSER-PINS.json');await add(variantPath);for(const p of variant.buildInputPins){const now=await pin(p.path);assert.equal(now.sha256,p.sha256,'DOCUMENT_FRONTEND_BUILD_INPUT_DRIFT');sourcePins.set(now.path,now);}\n"
+          ],
+          "after": [
+            "await add(root+'/simple-entry.mjs');await add(root+'/prefix-entry.mjs');await add(root+'/forecast/complete-owner.mjs');await ownTree(root+'/scripts');await ownTree(root+'/candidate');await ownTree(prior+'/control');await ownTree(root+'/control');await add(prior+'/assemble.py');await add(acceptedPath);await add(basisPath);await add(output+'/BROWSER-PINS.json');await add(variantPath);for(const p of variant.buildInputPins){const now=await pin(p.path);assert.equal(now.sha256,p.sha256,'DOCUMENT_FRONTEND_BUILD_INPUT_DRIFT');sourcePins.set(now.path,now);}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "relative": "scripts/document-native-driver.mjs",
+      "inverseExact": true,
+      "lineReplacements": [
+        {
+          "donorLineStart0": 22,
+          "donorLineEnd0": 23,
+          "candidateLineStart0": 22,
+          "candidateLineEnd0": 23,
+          "before": [
+            "  if(row.kind!=='A220_FENCE_CONTROL_FAILURE'||!['INPUT','HTTP_SEND','OWNER_READ','HEADER_PERSIST','BODY_READ','BODY_LIMIT'].includes(row.phase)||!['ARGUMENTS','INPUT_SHAPE','INPUT_IO','OWNER_SHAPE','BODY_LIMIT','HTTP_CONNECT_TIMEOUT','HTTP_CONNECT','HTTP_TIMEOUT','HTTP_IO','HEADER_EXISTS','OWNER_IO','HEADER_IO','BODY_IO','UNCLASSIFIED'].includes(row.refusal))return null;\n"
+          ],
+          "after": [
+            "  if(row.kind!=='A220_FENCE_CONTROL_FAILURE'||!['INPUT','HTTP_SEND','OWNER_READ','HEADER_PERSIST','BODY_READ','BODY_LIMIT'].includes(row.phase)||!['ARGUMENTS','INPUT_SHAPE','INPUT_IO','OWNER_SHAPE','BODY_LIMIT','HTTP_CONNECT_TIMEOUT','HTTP_CONNECT','HTTP_TIMEOUT','HTTP_IO','HEADER_EXISTS','OWNER_IO','OWNER_NO_SUCH_FILE','OWNER_ACCESS_DENIED','OWNER_MALFORMED_UTF8','OWNER_UNMAPPABLE_UTF8','OWNER_NOT_DIRECTORY','OWNER_FILESYSTEM_LOOP','OWNER_FILESYSTEM_IO','HEADER_IO','BODY_IO','UNCLASSIFIED'].includes(row.refusal))return null;\n"
+          ]
+        },
+        {
+          "donorLineStart0": 53,
+          "donorLineEnd0": 54,
+          "candidateLineStart0": 53,
+          "candidateLineEnd0": 54,
+          "before": [
+            "export function validateDocumentPlan(p){validatePlan(p);assert(['A142','A220'].includes(p.task));assert.equal(p.admission.source,p.task);assert.equal(p.admission.userCount,p.task==='A142'?5:8);assert.equal(p.admission.approvedUserLimit,p.admission.userCount);assert.equal(p.admission.backendCount,1);assert.equal(p.admission.tenantCount,p.executionMode==='publication'?0:1);assert.equal(p.admission.customRoleCount,p.task==='A142'?1:p.executionMode==='full'?6:p.executionMode==='short'?1:0);assert.equal(p.admission.peakBrowserContexts,p.task==='A142'?6:4);assert.equal(p.admission.stockAdjustmentApi,true);assert.equal(p.admission.adjustmentRequests,p.task==='A220'?0:'original-A142-only');assert.equal(p.sourceRoot,p.runDir+'/project');assert.notEqual(p.sourceRoot,p.formalProject);assert.match(p.runId,/^[a-f0-9]{32}$/);validateActorPlan(p.task,p.actors);assert(p.leafPath.startsWith(p.sourceRoot+'/scripts/'));assert(p.frontend.distDirectory.startsWith(p.sourceRoot+'/'));assert(p.leafPins.some(x=>x.path===p.leafPath));assert(p.journalDirectory.startsWith(p.runDir+'/'));assert(p.privateHashFile&&p.privateHashSha256);for(const file of ['document-native-driver.mjs','document-owned-actors.mjs','document-manual-sessions.mjs','document-normal-ui-operator.mjs','document-owner-publication.mjs','local-runtime.mjs'])assert(p.inputPins.some(pin=>pin.path===fileURLToPath(new URL(file,import.meta.url))),'DOCUMENT_EXECUTING_MODULE_PIN_REQUIRED');return true;}\n"
+          ],
+          "after": [
+            "export function validateDocumentPlan(p){validatePlan(p);assert(['A142','A220'].includes(p.task));assert.equal(p.admission.source,p.task);assert.equal(p.admission.userCount,p.task==='A142'?5:8);assert.equal(p.admission.approvedUserLimit,p.admission.userCount);assert.equal(p.admission.backendCount,1);assert.equal(p.admission.tenantCount,p.executionMode==='publication'?0:1);assert.equal(p.admission.customRoleCount,p.task==='A142'?1:['full','prefix'].includes(p.executionMode)?6:p.executionMode==='short'?1:0);assert.equal(p.admission.peakBrowserContexts,p.task==='A142'?6:4);assert.equal(p.admission.stockAdjustmentApi,true);assert.equal(p.admission.adjustmentRequests,p.task==='A220'?0:'original-A142-only');assert.equal(p.sourceRoot,p.runDir+'/project');assert.notEqual(p.sourceRoot,p.formalProject);assert.match(p.runId,/^[a-f0-9]{32}$/);validateActorPlan(p.task,p.actors);assert(p.leafPath.startsWith(p.sourceRoot+'/scripts/'));assert(p.frontend.distDirectory.startsWith(p.sourceRoot+'/'));assert(p.leafPins.some(x=>x.path===p.leafPath));assert(p.journalDirectory.startsWith(p.runDir+'/'));assert(p.privateHashFile&&p.privateHashSha256);for(const file of ['document-native-driver.mjs','document-owned-actors.mjs','document-manual-sessions.mjs','document-normal-ui-operator.mjs','document-owner-publication.mjs','local-runtime.mjs'])assert(p.inputPins.some(pin=>pin.path===fileURLToPath(new URL(file,import.meta.url))),'DOCUMENT_EXECUTING_MODULE_PIN_REQUIRED');return true;}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "relative": "scripts/document-normal-ui-operator.mjs",
+      "inverseExact": true,
+      "lineReplacements": [
+        {
+          "donorLineStart0": 33,
+          "donorLineEnd0": 34,
+          "candidateLineStart0": 33,
+          "candidateLineEnd0": 34,
+          "before": [
+            "   assert(loginCount<(plan.executionMode==='full'?26:plan.executionMode==='short'?3:0),'DOCUMENT_UI_LOGIN_BUDGET');loginCount++;\n"
+          ],
+          "after": [
+            "   assert(loginCount<(plan.executionMode==='full'?26:plan.executionMode==='short'?3:plan.executionMode==='prefix'?2:0),'DOCUMENT_UI_LOGIN_BUDGET');loginCount++;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "relative": "scripts/document-proposal.mjs",
+      "inverseExact": true,
+      "lineReplacements": [
+        {
+          "donorLineStart0": 5,
+          "donorLineEnd0": 6,
+          "candidateLineStart0": 5,
+          "candidateLineEnd0": 6,
+          "before": [
+            "export const DOCUMENT_PORTS={A142:{backend:18442,frontend:15442,pg:54442,redis:63442},A220:{backend:19320,frontend:16320,pg:55120,redis:64120}};\n"
+          ],
+          "after": [
+            "export const DOCUMENT_PORTS={A142:{backend:18442,frontend:15442,pg:54442,redis:63442},A220:{backend:19420,frontend:16420,pg:55220,redis:64220}};\n"
+          ]
+        },
+        {
+          "donorLineStart0": 7,
+          "donorLineEnd0": 8,
+          "candidateLineStart0": 7,
+          "candidateLineEnd0": 8,
+          "before": [
+            " assert(['A142','A220'].includes(task));if(task==='A220'){assert(['publication','short','full'].includes(inputs.executionMode),'A220_SIMPLE_MODE');assert(path.isAbsolute(inputs.reportingRoot)&&path.normalize(inputs.reportingRoot)===inputs.reportingRoot&&inputs.reportingRoot.startsWith('/Users/linzhenyue/Documents/Codex/2026-10-05/task/'),'A220_SIMPLE_PUBLIC_OUTPUT');}assert.equal(inputs.acceptedJar.sha256,'daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1');assert(inputs.frontendVariant?.newArtifact===true&&Number.isSafeInteger(inputs.frontendVariant.fileCount)&&inputs.frontendVariant.fileCount>0,'DOCUMENT_FRESH_FRONTEND_MANIFEST_REQUIRED');assert.equal(inputs.frontendFiles.length,inputs.frontendVariant.fileCount);assert.equal(inputs.productionFiles.length,447);assert.equal(inputs.migrationFiles.length,128);\n"
+          ],
+          "after": [
+            " assert(['A142','A220'].includes(task));if(task==='A220'){assert(['publication','short','full','prefix'].includes(inputs.executionMode),'A220_SIMPLE_MODE');assert(path.isAbsolute(inputs.reportingRoot)&&path.normalize(inputs.reportingRoot)===inputs.reportingRoot&&inputs.reportingRoot.startsWith('/Users/linzhenyue/Documents/Codex/2026-10-05/task/'),'A220_SIMPLE_PUBLIC_OUTPUT');}assert.equal(inputs.acceptedJar.sha256,'daa37ae4174339d7ea0caed281cb0b835712a68726e289554aab8499007e65f1');assert(inputs.frontendVariant?.newArtifact===true&&Number.isSafeInteger(inputs.frontendVariant.fileCount)&&inputs.frontendVariant.fileCount>0,'DOCUMENT_FRESH_FRONTEND_MANIFEST_REQUIRED');assert.equal(inputs.frontendFiles.length,inputs.frontendVariant.fileCount);assert.equal(inputs.productionFiles.length,447);assert.equal(inputs.migrationFiles.length,128);\n"
+          ]
+        },
+        {
+          "donorLineStart0": 10,
+          "donorLineEnd0": 12,
+          "candidateLineStart0": 10,
+          "candidateLineEnd0": 12,
+          "before": [
+            " const budget={...(task==='A220'?{normalUiLogins:inputs.executionMode==='full'?26:inputs.executionMode==='short'?3:0,normalUiVoidConfirmations:inputs.executionMode==='full'?3:0,humanLogins:0}:{}),users:actors.length,createdUsers:task==='A220'&&inputs.executionMode!=='full'?(inputs.executionMode==='short'?3:1):actors.length,seedUsers:3,peakTotalUsers:actors.length+3,roleLinks:actors.length,customRoles:task==='A142'?1:inputs.executionMode==='full'?6:inputs.executionMode==='short'?1:0,ownedTenants:task==='A220'&&inputs.executionMode==='publication'?0:1,pgContainers:1,redisContainers:1,backendContainers:1,backendPeak:1,volumes:2,networks:1,frontendProxy:1,peakBrowsers:1,maxBrowserStarts:task==='A142'?2:1,peakBrowserContexts:task==='A142'?6:4,stockAdjustmentApiEnabled:true,adjustmentRequests:task==='A220'?0:'original-A142-only',fullRuns:0,automaticRetries:0,imagePulls:0,formalWrites:0};\n",
+            " return {schema:'A224_DOCUMENT_FUTURE_PROPOSAL_V1',task,executionMode:inputs.executionMode,reportingRoot:inputs.reportingRoot,runId,owner,runDir,sourceRoot:runDir+'/project',formalProject:inputs.formalProject,ports,actors,budget,approvedDriver:false,admission:{approved:false,source:task,futureApprovalId:null},approvalScope:'A224_'+task+'_ORIGINAL_TARGETED_SINGLE_FUTURE_RUN',claimDirectory:runDir+'-approval',privateRoot:runDir+'/private',inputs,actualRuns:0,migrationPolicy:'Accepted sanitized-clone migrations only in a new empty owned database; no formal migration-equivalence claim',fenceCapabilityDependency:{source:'RegressionSharedAdminLoginGuard.java:269-274',requiresStockAdjustmentApi:true,allowedAccountSetCodes:['BLD-TEST'],A220AdjustmentRequests:0},operator:'codex',authentication:'Original normal UI login and positive VOID password forms; each actor retains its own native context; no API login, cookie export or human-ready claim'};\n"
+          ],
+          "after": [
+            " const budget={...(task==='A220'?{normalUiLogins:inputs.executionMode==='full'?26:inputs.executionMode==='short'?3:inputs.executionMode==='prefix'?2:0,normalUiVoidConfirmations:inputs.executionMode==='full'?3:0,humanLogins:0}:{}),users:actors.length,createdUsers:task==='A220'&&inputs.executionMode!=='full'?(['short','prefix'].includes(inputs.executionMode)?3:1):actors.length,seedUsers:3,peakTotalUsers:actors.length+3,roleLinks:actors.length,customRoles:task==='A142'?1:['full','prefix'].includes(inputs.executionMode)?6:inputs.executionMode==='short'?1:0,ownedTenants:task==='A220'&&inputs.executionMode==='publication'?0:1,pgContainers:1,redisContainers:1,backendContainers:1,backendPeak:1,volumes:2,networks:1,frontendProxy:1,peakBrowsers:1,maxBrowserStarts:task==='A142'?2:1,peakBrowserContexts:task==='A142'?6:4,stockAdjustmentApiEnabled:true,adjustmentRequests:task==='A220'?0:'original-A142-only',fullRuns:0,automaticRetries:0,imagePulls:0,formalWrites:0};\n",
+            " return {schema:'A224_DOCUMENT_FUTURE_PROPOSAL_V1',task,executionMode:inputs.executionMode,reportingRoot:inputs.reportingRoot,runId,owner,runDir,sourceRoot:runDir+'/project',formalProject:inputs.formalProject,ports,actors,budget,approvedDriver:false,admission:{approved:false,source:task,futureApprovalId:null},approvalScope:task==='A220'&&inputs.executionMode==='prefix'?'A224_A220_FULL_PRE_R_PREFIX_SINGLE_FUTURE_RUN':'A224_'+task+'_ORIGINAL_TARGETED_SINGLE_FUTURE_RUN',claimDirectory:runDir+'-approval',privateRoot:runDir+'/private',inputs,actualRuns:0,migrationPolicy:'Accepted sanitized-clone migrations only in a new empty owned database; no formal migration-equivalence claim',fenceCapabilityDependency:{source:'RegressionSharedAdminLoginGuard.java:269-274',requiresStockAdjustmentApi:true,allowedAccountSetCodes:['BLD-TEST'],A220AdjustmentRequests:0},operator:'codex',authentication:'Original normal UI login and positive VOID password forms; each actor retains its own native context; no API login, cookie export or human-ready claim'};\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "allChangedDonorInverseExact": true,
+  "newEntryOnlyAdditionalRuntimeSource": true,
+  "fullMainBranchExact": true,
+  "fullSuccessConjunctionExact": true,
+  "javaMainIncludingSuccessHttpBodyAndOneMiBExact": true,
+  "unchangedLeafBlocks": [
+    "async function cleanupFixture(",
+    "async function deleteOwnedRoles()",
+    "async function deleteOwnedBusiness(",
+    "async function releaseLocks(",
+    "async function productionPrerequisites(",
+    "async function createRoles(",
+    "async function matrixRA(",
+    "async function openActorSession("
+  ],
+  "oldPortsAndRootLiteralsAbsent": true,
+  "forecastFiveProducerHashesCurrent": true,
+  "lineBasedExactInverse": true,
+  "revision": 2
+}

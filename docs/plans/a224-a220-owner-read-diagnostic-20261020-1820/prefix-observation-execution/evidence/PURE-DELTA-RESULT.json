@@ -1,0 +1,19 @@
+{
+  "exitCode": 1,
+  "finiteResult": {
+    "kind": "A220_403_OBSERVATION_DELTA",
+    "status": "FAIL",
+    "phase": "SAME_BODY_BINDING_AND_FIRST_PRIMARY",
+    "groups": 2,
+    "checks": 11,
+    "javaChecks": 0,
+    "rawErrorExported": false,
+    "nativeResources": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0
+  },
+  "stderrBytes": 0,
+  "elapsedSeconds": 0.7149195410311222
+}

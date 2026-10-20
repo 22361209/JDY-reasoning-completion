@@ -1,0 +1,21 @@
+{
+  "exitCode": 0,
+  "finiteResult": {
+    "kind": "A220_403_OBSERVATION_DELTA",
+    "status": "PASS",
+    "groups": 4,
+    "checks": 12,
+    "javaChecks": 26,
+    "syntheticJavaProcesses": 1,
+    "runtimeImports": 0,
+    "realDriverCommands": 0,
+    "nativeResources": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0,
+    "oldGateExecuted": false
+  },
+  "stderrBytes": 0,
+  "elapsedSeconds": 0.2270373748615384
+}

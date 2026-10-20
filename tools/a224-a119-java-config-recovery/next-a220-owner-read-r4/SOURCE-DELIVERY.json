@@ -1,0 +1,130 @@
+{
+  "task": "A220_OWNER_READ_DIAGNOSTIC",
+  "createdAt": "2026-10-20T10:25:29.763647+00:00",
+  "status": "SOURCE_ONLY_STOPPED",
+  "stopWriting": true,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/OwnerReadDiagnostic.java",
+    "sha256": "ec79f894ec3def2f3ad5aae6f571080ad60f39e375a55c079f22982d5e4a18d4",
+    "bytes": 8628
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/SOURCE-PINS.json",
+    "sha256": "f7c62d97b6a8e8e9c8612885868badc591ccc2931edf610d0a60fa56058bcac2",
+    "bytes": 1997
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "nativeExecutionApproved": false,
+  "interface": {
+    "class": "OwnerReadDiagnostic",
+    "package": "default",
+    "args": [],
+    "staticPureClassifier": "static OwnerReadDiagnostic.Outcome classify(Throwable error)",
+    "fixedPath": "/run/a112/jdy-erp-regression-suite.lock/owner.json",
+    "contentReads": 1,
+    "contentReadPrimitive": "Files.readString(OWNER, StandardCharsets.UTF_8)",
+    "stdoutKeys": [
+      "kind",
+      "stage",
+      "outcome",
+      "bytes",
+      "charCount",
+      "readAttempted",
+      "stable",
+      "metadataValid"
+    ],
+    "kind": "A220_OWNER_READ_DIAGNOSTIC",
+    "stages": [
+      "INPUT",
+      "BOUNDARY",
+      "OWNER_READ",
+      "POST_READ",
+      "COMPLETE",
+      "UNCLASSIFIED"
+    ],
+    "outcomes": [
+      "READ_OK",
+      "NO_SUCH_FILE",
+      "ACCESS_DENIED",
+      "MALFORMED_UTF8",
+      "UNMAPPABLE_UTF8",
+      "NOT_DIRECTORY",
+      "FILESYSTEM_LOOP",
+      "FILESYSTEM_IO",
+      "OTHER_IO",
+      "SECURITY",
+      "UNCLASSIFIED",
+      "BOUNDARY_REFUSED",
+      "CHANGED_DURING_READ"
+    ],
+    "exitPolicy": "READ_OK=>0; every other fixed outcome=>1. Nonzero is still a finite diagnostic result, not an absent result. No outcome is business/restore/reuse approval.",
+    "stderr": "No application stderr writes or exception rendering. Fatal JVM diagnostics are outside schema and must be bytecount-only, not raw-forwarded."
+  },
+  "metadata": {
+    "directories": [
+      "/run/a112",
+      "/run/a112/jdy-erp-regression-suite.lock"
+    ],
+    "noDirectoryEnumeration": true,
+    "beforeDirectory": "each directory/non-symlink/UID501/mode0700",
+    "beforeFile": "regular/non-symlink/UID501/mode0600/nlink1/size0..1048576",
+    "metadataValid": "All pre-read fixed boundary predicates passed. It does not mean owner JSON schema/content valid.",
+    "bytes": "Validated before-read metadata byte size or null; not an exported owner value.",
+    "charCount": "Java UTF-16 String.length after successful UTF8 decode and <=1048576 check, otherwise null.",
+    "stable": "Post-read directory and file metadata equal before snapshot including dev/ino/fileKey/uid/gid/nlink/size/permissions/mtime/ctime; atime excluded. On pre-read refusal or unavailable post-metadata, false.",
+    "postFailure": "Read exception remains primary even when post-CAS fails. Successful read plus differing metadata becomes CHANGED_DURING_READ; successful read plus postcheck exception gets its fixed classification in POST_READ."
+  },
+  "deploymentProposal": {
+    "compileByRootOnly": [
+      "pinned javac21",
+      "--release",
+      "21",
+      "-proc:none",
+      "-encoding",
+      "UTF-8",
+      "-d",
+      "<new isolated public classes dir>",
+      "OwnerReadDiagnostic.java",
+      "<independent synthetic test source>"
+    ],
+    "classImage": "same immutable eclipse-temurin:21-jre as old backend",
+    "user": "501",
+    "network": "none",
+    "rootfs": "read-only",
+    "oldMount": "fixed old backend-tmp read-only bind -> /run/a112; optional same-source /tmp alias but reader never reads /tmp",
+    "classMount": "new public classes directory read-only; no old stage/control/owner changes",
+    "command": [
+      "java",
+      "-XX:-UsePerfData",
+      "-cp",
+      "<new public class mount>",
+      "OwnerReadDiagnostic"
+    ],
+    "containerAllowance": "Maximum1 transient container only after root fresh identity/scope and independent review. No retained-container exec or product/fence/HTTP/DB invocation by this source."
+  },
+  "classificationSafety": "Ordered instanceof closed subclasses only; never message/reason/class-name/toString/ownerJSON or raw values. Unknown/null=>UNCLASSIFIED. Pure classifier has no FS or main calls.",
+  "limits": [
+    "Read success now does not prove failure-time owner state, classify prior403 completely, or authorize retained-scene reuse/cleanup.",
+    "FileSystem UTF8 read and backend JSON/control validation are distinct; READ_OK is I/O decoding only.",
+    "Files.readString is deliberately original primitive. NOFOLLOW applies metadata checks; readString opens internally. Path-CAS is not an FD-pinned content read and cannot exclude change-and-revert or concurrent growth before postcheck. Root must prove old writers closed/no host mutation and readonly diagnostic mount before execution; any observed drift refuses.",
+    "No generic schema parser, capability file read, arbitrary path/fixture input, HTTP/DB/browser/process/reflection/environment access, directory scan, unlink/chmod, or prior evidence edits."
+  ],
+  "verification": {
+    "compile": 0,
+    "syntaxExecution": 0,
+    "pureExecution": 0,
+    "mainExecution": 0,
+    "runtimeImports": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReadOrStat": 0,
+    "oldSourceWrites": 0
+  },
+  "nextRequired": "Independent source review + test author pins; root one combined javac and one synthetic affected gate, then separately approved one owner-read container projection with metadata/native identity before/after and exact diagnostic-only cleanup."
+}

@@ -1,0 +1,36 @@
+{
+  "task": "A220",
+  "mode": "full",
+  "status": "DIRECT_USER_AUTHORITY_ORIGINAL28_AFTER_PREFIX",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/ORIGINAL28-SCOPE-ADDENDUM.json",
+    "sha256": "79481d7499eccd4bf46d92dfa3f9794f8209e2a8a6263f91062ccc9c890ddf0a",
+    "bytes": 2947
+  },
+  "qualifiedPrefixReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/ACTUAL-REVIEW.json",
+    "sha256": "2f06f8bb1d288aa244e4619aa10474d5eae701e81bd3a389de5859af5e920ff7",
+    "bytes": 4896
+  },
+  "actualInvocations": 1,
+  "budget": {
+    "backend": 1,
+    "pg": 1,
+    "redis": 1,
+    "volumes": 2,
+    "networks": 1,
+    "createdActors": 8,
+    "normalUiLogins": 26,
+    "normalUiVoidConfirmations": 3,
+    "customRoles": 6,
+    "ownedTenants": 1,
+    "peakBrowsers": 1,
+    "peakContexts": 4,
+    "adjustmentApiRequests": 0
+  },
+  "recoveryAndCleanupMandatory": true,
+  "original28AndWholeAccepted": false,
+  "projectFullRuns": 0,
+  "normalUiPasswordEntryByCodex": true,
+  "noAuthOrRoleElevationChanges": true
+}

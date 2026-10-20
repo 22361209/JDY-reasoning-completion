@@ -1,0 +1,82 @@
+{
+  "task": "A220_R2_SEPARATE_403_OBSERVATION",
+  "runtimeDeltaOnly": [
+    "control/FenceControl.java",
+    "forecast/complete-owner.mjs",
+    "prefix-entry.mjs",
+    "scripts/document-native-driver.mjs"
+  ],
+  "authorDelta": [
+    "control/FenceControl.java",
+    "scripts/document-native-driver.mjs"
+  ],
+  "rootDelta": [
+    "forecast/complete-owner.mjs: producer digest only",
+    "prefix-entry.mjs: fixed output directory only"
+  ],
+  "unchangedPublicPreservedFiles": [
+    "PREFIX-CHECKPOINT-MAPPING.json",
+    "SOURCE-DELIVERY.json",
+    "SOURCE-DELTA.json",
+    "SOURCE-DELTA.patch",
+    "SOURCE-PINS.json",
+    "candidate/scripts/a142-sales-return-regression.mjs",
+    "candidate/scripts/a220-document-role-regression.mjs",
+    "candidate/scripts/helpers/a142-financial-restore.mjs",
+    "candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+    "candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+    "pre-final-assertion-metadata/PREFIX-CHECKPOINT-MAPPING.json",
+    "pre-final-assertion-metadata/SOURCE-DELIVERY.json",
+    "pre-final-assertion-metadata/SOURCE-DELTA.json",
+    "pre-final-assertion-metadata/SOURCE-DELTA.patch",
+    "pre-final-assertion-metadata/SOURCE-PINS.json",
+    "scripts/build-document-proposals.mjs",
+    "scripts/document-manual-sessions.mjs",
+    "scripts/document-normal-ui-operator.mjs",
+    "scripts/document-owned-actors.mjs",
+    "scripts/document-owner-publication.mjs",
+    "scripts/document-proposal.mjs",
+    "scripts/initialize-document-run.mjs",
+    "scripts/local-runtime.mjs",
+    "scripts/offline-preflight.mjs",
+    "scripts/prepare-document-inputs.mjs",
+    "scripts/run-approved-document.mjs",
+    "scripts/run-document-native.mjs",
+    "simple-entry.mjs",
+    "tests/FenceControlFailureTest.java",
+    "tests/TEST-SOURCE-DELIVERY.json",
+    "tests/TEST-SOURCE-PINS.json",
+    "tests/fence-owner-prefix-finite.mjs"
+  ],
+  "changedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+      "sha256": "deb820ce0f750feeead7517242ba79c9563c8d31eb634365b63d1286313d17f5",
+      "bytes": 12016
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/forecast/complete-owner.mjs",
+      "sha256": "00b73bbcadca845872b419e0135149b4418b044f475ae417bd5a2aa108ae2a6a",
+      "bytes": 13633
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+      "sha256": "aa6fd85a9943e1fb89bb9251ffb9a2633430a5f42cf21e1a423ab020d778e40d",
+      "bytes": 6446
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+      "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+      "bytes": 36935
+    }
+  ],
+  "rootReaderPin": {
+    "path": "/private/tmp/a224-a220-prefix-observation.py",
+    "sha256": "bea6648a866ed3f2560b44914ae7e031dc87fc756b91272e4bc000889d317c1a",
+    "bytes": 9833
+  },
+  "oldGateNotRerun": true,
+  "newBusinessInvocations": 0,
+  "full28": 0,
+  "wholeOrdinalAccepted": false
+}

@@ -1,0 +1,54 @@
+{
+  "task": "A220",
+  "runId": "fe0fa09f84e997256ab269b3eae90cdc",
+  "mode": "prefix",
+  "status": "SCOPED_PASS",
+  "ok": true,
+  "prefixAccepted": true,
+  "driverUsable": false,
+  "publicationOpenProven": false,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "firstFailure": null,
+  "firstFailurePersisted": false,
+  "fenceFailure": null,
+  "fenceFailurePersisted": false,
+  "fenceFailurePersistFailed": false,
+  "lowRFence": null,
+  "prefixProof": {
+    "firstROpen": true,
+    "stoppedBeforeRLogin": true,
+    "roleCount": 6,
+    "domain": "sales",
+    "role": "R"
+  },
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "retainData": false,
+  "counts": {
+    "createdActors": 3,
+    "actorsRemaining": 0,
+    "normalUiLogins": 2,
+    "normalUiVoidSubmissions": 0,
+    "matrix": 0,
+    "assertionRecords": 2,
+    "screenshots": 1
+  },
+  "restoration": {
+    "clientsClosed": true,
+    "unknownWrite": false,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": true,
+    "sourcePinsUnchanged": true,
+    "fixtureCleanupCount": 1,
+    "fixtureCleanupOk": true
+  },
+  "cleanup": {
+    "nativeClosed": true,
+    "privateInputsRemoved": true,
+    "nativeContainers": 2,
+    "nativeVolumes": 2,
+    "nativeNetworkRemoved": true
+  },
+  "formalWrites": 0
+}

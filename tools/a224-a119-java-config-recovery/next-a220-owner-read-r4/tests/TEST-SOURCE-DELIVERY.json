@@ -1,0 +1,149 @@
+{
+  "task": "A220_OWNER_READ_DIAGNOSTIC_SYNTHETIC_TEST",
+  "sourceStopped": true,
+  "sourceOnly": true,
+  "testSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/tests/OwnerReadDiagnosticTest.java",
+    "sha256": "4be0aaffc8ae164193a6e4413896383246b42208ba9f69569f0bfab957680778",
+    "bytes": 4725
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/tests/TEST-SOURCE-PINS.json",
+    "sha256": "77b0e58a5604f15c86e1f421145e56dfa1c595464b270914dfa73bc05c7266cb",
+    "bytes": 1212
+  },
+  "diagnosticSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/OwnerReadDiagnostic.java",
+    "sha256": "ec79f894ec3def2f3ad5aae6f571080ad60f39e375a55c079f22982d5e4a18d4",
+    "bytes": 8628
+  },
+  "diagnosticDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/SOURCE-DELIVERY.json",
+    "sha256": "6103d659043fb2426af3f7b39b8ec2fa2fbf4d40f5dc2f3765470ec988cd739a",
+    "bytes": 6002
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "interface": {
+    "package": "default",
+    "class": "OwnerReadDiagnostic",
+    "method": "static Outcome classify(Throwable)",
+    "sourceLines": "40-53",
+    "callDiagnosticMain": false
+  },
+  "vectors": [
+    {
+      "stage": "NO_SUCH_FILE",
+      "syntheticInputType": "NoSuchFileException",
+      "expectedOutcome": "NO_SUCH_FILE"
+    },
+    {
+      "stage": "ACCESS_DENIED",
+      "syntheticInputType": "AccessDeniedException",
+      "expectedOutcome": "ACCESS_DENIED"
+    },
+    {
+      "stage": "MALFORMED_UTF8",
+      "syntheticInputType": "MalformedInputException",
+      "expectedOutcome": "MALFORMED_UTF8"
+    },
+    {
+      "stage": "UNMAPPABLE_UTF8",
+      "syntheticInputType": "UnmappableCharacterException",
+      "expectedOutcome": "UNMAPPABLE_UTF8"
+    },
+    {
+      "stage": "NOT_DIRECTORY",
+      "syntheticInputType": "NotDirectoryException",
+      "expectedOutcome": "NOT_DIRECTORY"
+    },
+    {
+      "stage": "FILESYSTEM_LOOP",
+      "syntheticInputType": "FileSystemLoopException",
+      "expectedOutcome": "FILESYSTEM_LOOP"
+    },
+    {
+      "stage": "FILESYSTEM_IO",
+      "syntheticInputType": "FileSystemException",
+      "expectedOutcome": "FILESYSTEM_IO"
+    },
+    {
+      "stage": "OTHER_IO",
+      "syntheticInputType": "IOException",
+      "expectedOutcome": "OTHER_IO"
+    },
+    {
+      "stage": "SECURITY",
+      "syntheticInputType": "SecurityException",
+      "expectedOutcome": "SECURITY"
+    },
+    {
+      "stage": "UNCLASSIFIED",
+      "syntheticInputType": "IllegalStateException",
+      "expectedOutcome": "UNCLASSIFIED"
+    },
+    {
+      "stage": "NULL_INPUT",
+      "syntheticInputType": "null",
+      "expectedOutcome": "UNCLASSIFIED"
+    },
+    {
+      "stage": "FILE_NOT_FOUND_FALLBACK",
+      "syntheticInputType": "FileNotFoundException",
+      "expectedOutcome": "OTHER_IO"
+    },
+    {
+      "stage": "CHARACTER_CODING_FALLBACK",
+      "syntheticInputType": "CharacterCodingException",
+      "expectedOutcome": "OTHER_IO"
+    }
+  ],
+  "assertions": [
+    "Each actual Outcome must equal the exact expected enum, not merely be printed.",
+    "Specific filesystem and coding subtypes must win over IOException fallback.",
+    "FileNotFoundException and generic CharacterCodingException remain OTHER_IO; null remains UNCLASSIFIED.",
+    "Synthetic getMessage/toString traps must never be read; total messageReads must remain zero.",
+    "Every scalar outcome is exactly the fixed expected enum and cannot contain the public synthetic sensitivity marker.",
+    "Exactly13 checks must complete; unexpected exceptions emit only the fixed stage enum without message or stack."
+  ],
+  "sandbox": {
+    "testImports": "JDK exception types only",
+    "diagnosticInvocations": "classify only; diagnostic main never invoked",
+    "syntheticObjectsOnly": true,
+    "filesystemOperations": 0,
+    "ownerReadOrStat": 0,
+    "network": 0,
+    "DB": 0,
+    "containers": 0,
+    "processSpawning": 0,
+    "credentials": 0,
+    "reflectionOrPrivateBypass": 0,
+    "publicOutput": "Fixed PASS checks=13 or FAIL stage=<test Stage enum>; no exception values/messages/stacks.",
+    "classInitializationBoundary": "Calling classify initializes diagnostic static Path/Set constants; reviewed initialization only constructs values and does not call Files or main."
+  },
+  "notCovered": [
+    "Diagnostic main/owner paths/metadata/read boundary/changed-during-read outcomes.",
+    "READ_OK or actual owner I/O subtype.",
+    "Historical FENCE failure cause, scene reuse/cleanup, or original28 business."
+  ],
+  "validation": {
+    "javaCompilationsByAuthor": 0,
+    "pureRunsByAuthor": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReads": 0,
+    "syntaxStatus": "NOT_RUN_ROOT_SINGLE_JAVAC_PENDING"
+  },
+  "rootGateRecipe": {
+    "compile": "pinned javac --release 21 -proc:none -d <root-owned-public-class-dir> /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/OwnerReadDiagnostic.java /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/tests/OwnerReadDiagnosticTest.java",
+    "execute": "pinned java -cp <root-owned-public-class-dir> OwnerReadDiagnosticTest",
+    "maximumCompilations": 1,
+    "maximumPureExecutions": 1
+  },
+  "nativeExecutionApproved": false,
+  "nextRequired": "Independent source/privacy review, then root alone performs the one shared javac and synthetic gate. Test preparation is not actual read admission."
+}

@@ -1,0 +1,91 @@
+{
+  "task": "A224_A220_OWNER_READ_FINITE_DIAGNOSTIC",
+  "reviewedAt": "2026-10-20T10:34:51.206613+00:00",
+  "status": "SINGLE_READONLY_DIAGNOSTIC_APPROVED",
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/EXECUTION-AUTHORIZATION.json",
+    "sha256": "3e6dd1fa57cea8b6fe4534988dd90a2c7952b0705901c6822d475a46f679a710",
+    "bytes": 8757
+  },
+  "executeScriptPin": {
+    "path": "/private/tmp/a224-a220-owner-read-execute.py",
+    "sha256": "d49686ad23d6f482b61817e784585f8a80e2dd29fac15b3a0c6f648cf24d52f4",
+    "bytes": 9410
+  },
+  "controlScriptPin": {
+    "path": "/private/tmp/a224-a220-owner-read-control.py",
+    "sha256": "5c153196abdd0992ad6df6e85117a2f0e45d1250d53fff9cfc3f922781e266cb",
+    "bytes": 9172
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/SOURCE-REVIEW.json",
+    "sha256": "78b5c15692f0f1f71461742bea659d03381f190a4cc23da36685d8bb3f3ce07b",
+    "bytes": 5833
+  },
+  "compileResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/COMPILE-RESULT.json",
+    "sha256": "25cbf83c5bd54262df9d19537755a13717e7f2cccb90915288dbc96d0033f1cc",
+    "bytes": 3606
+  },
+  "pureResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/PURE-RESULT.json",
+    "sha256": "26d32de39163b95148e27769405d37a322a654419454d1785d2fc4c10542e49e",
+    "bytes": 482
+  },
+  "pureProcessClosurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/PURE-PROCESS-CLOSURE.json",
+    "sha256": "8da3d286e7ba6a5b5410b1f7589a29dc5e77314b4765a58a4667d662b7445599",
+    "bytes": 282
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/READONLY-BASELINE.json",
+    "sha256": "4c7d019b53609d08ffde9db9e6127fc7203235b7ebcc9911465e721921cd71b3",
+    "bytes": 18438
+  },
+  "priorPreexecAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/EXECUTION-AUTHORIZATION-R1.json",
+    "sha256": "f593a0c972e23c8a093a5fbbb5d2862d833fa9ac56cc31651bfd642be140c496",
+    "bytes": 8297
+  },
+  "priorExecuteScriptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/owner-read-execute-pre-review-r1.py",
+    "sha256": "ab7ec0128addf127c110624b509c92227c799c6748d57e9a70eb4a0306171729",
+    "bytes": 8925
+  },
+  "proofs": {
+    "authorizationPublicPinsVerified": 24,
+    "classesVerified": 11,
+    "oneCompileExit": 0,
+    "pureChecks": 13,
+    "pureExit": 0,
+    "pureStderrBytes": 0,
+    "pureChildGroupFDClosed": true,
+    "originalFiles": 6343,
+    "baselineCounts": {
+      "containers": 62,
+      "volumes": 57,
+      "networks": 29
+    },
+    "oldFullChildGroupFDClosed": true
+  },
+  "approvedScope": "Root alone may consume one O_EXCL OWNER-READ-ATTEMPT and create/start one exact-name diagnostic container in the retained immutable image. UID501, no network, read-only rootfs,2CPU/1GiB/pids256,ALL capabilities dropped,no-new-privileges. Exactly two readonly binds: public pinned classes and existing fixed backend-tmp at /run/a112. One fixed diagnostic main/one internal owner read,20s client wait with existing TERM/KILL group/FD closure; no ERP/HTTP/DB/browser or old-scene mutation.",
+  "privacyAndCollection": "Only fixed8-key enum/count/boolean projection<=1024B. READ_OK requires COMPLETE,known776255bytes,decoded count<=1048576,metadataValid/readAttempted/stable and exit0; other finite outcome requires exit1. Stderr must be empty and is never forwarded. First fixed phase/outcome retained; exact diagnostic-container cleanup/postflight failures remain separate. No owner value, hash, message, reason, stack, raw stdout/stderr, payload, user or credential export.",
+  "resolvedPreexecP2": [
+    "Old exact-label comparison omitted inherited OCI image labels. New scope preserves old helper/spec; current helper freshly checks immutable image Config.Labels equal baseline labels minus only a224.owner, then requires that exact map plus diagnostic label. No Env read.",
+    "Retained Mounts now sorted only by Destination on both sides before exact full-object comparison at preflight/prestart/postflight; no field/value removed or relaxed."
+  ],
+  "closureRequirements": "Fresh allpins/classes,inventory,retained full identity and owner metadata before start; exact diagnosticID/full safety boundary rechecked before stop/rm. Final original6343/inventory exactly baseline62/57/29/retained backend and owner metadata preserved. If any unknown, retain failure; no automatic retry or deletion of old resources.",
+  "materialLimits": "Files.readString is path-CAS rather than FD-pinned/hard-growth-bounded. Current authorization relies on closed original owner-writer process/group/FD, stopped source writers and root serial exclusivity plus fresh exact owner metadata before/after. Observation is current I/O only, not historical403/OWNER_IO cause or owner/fence schema validation.",
+  "wholeOrdinalAccepted": false,
+  "nativeERPApproved": false,
+  "historicalRootCauseProven": false,
+  "oldUnknownCleared": false,
+  "oldSceneReuseOrCleanupApproved": false,
+  "fullRetryApproved": false,
+  "reviewerPrivateReadOrStat": 0,
+  "reviewerCandidateExecution": 0,
+  "reviewerNativeExecution": 0
+}

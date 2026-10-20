@@ -1,0 +1,105 @@
+{
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/terminal-wire.mjs",
+    "sha256": "57a5c99a68f0001329fbe0e84c8cb859f665487da19cc03f410723b07d395b3f",
+    "bytes": 24113
+  },
+  "dependencyPins": [
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/index.mjs",
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f",
+      "bytes": 704
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+      "bytes": 3425603
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/utilsBundle.js",
+      "sha256": "580f571bf063e2256b51b3946a035bc452fc0e22808d5547b198baea39923a32",
+      "bytes": 3239355
+    },
+    {
+      "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "sha256": "a596b1cfc6353e987fcec8d71a23a28cd6a9e7a6b4e20b908e4c4fcffe51158e",
+      "bytes": 52112
+    }
+  ],
+  "supplementaryPublicPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/package.json",
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af",
+      "bytes": 1416
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/package.json",
+      "sha256": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f",
+      "bytes": 876
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/index.js",
+      "sha256": "a58fb2cec4293e7dcf73c58a179898a4f3986666451a19da4e731fa3af63265b",
+      "bytes": 697
+    }
+  ],
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "addendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+    "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+    "bytes": 4275
+  },
+  "donorPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs",
+    "sha256": "3065c4ed017702e8a94b8a6c1db900c26d57af345c4753aa9643a6ebdaa8480c",
+    "bytes": 15462
+  },
+  "donorDeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SOURCE-DELIVERY-R2.json",
+    "sha256": "b584255c7d0112d3fb950fa427051c24effebb9fa5b424eb5bcfbb0d538d6981",
+    "bytes": 8261
+  },
+  "donorPinsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/SOURCE-PINS-R2.json",
+    "sha256": "b1ecc6271b956fe25d93e990e934de03113dc2e20ee1c76970db6ec51f94b484",
+    "bytes": 4757
+  },
+  "inheritedFullDependencyManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/EXTERNAL-INPUTS.json",
+    "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+    "bytes": 550436
+  },
+  "fullDependencyManifestNotRehashedByAuthor": true,
+  "runtimeCriticalPinsVerifiedAsPublicFiles": 5,
+  "sdkSourceProofs": [
+    {
+      "source": "coreBundle.js",
+      "lines": "7885;7913-7927",
+      "proof": "DebugLogger consumes require(./utilsBundle).debug; DEBUG_FILE could replace logger, so the candidate refuses it before import."
+    },
+    {
+      "source": "utilsBundle.js",
+      "lines": "846-877;1396-1417;53035;53068;90616",
+      "proof": "Exported debug is the same Node debug factory; the common path calls factory.log, and color/date formatting is explicitly fixed before any core logger is constructed."
+    },
+    {
+      "source": "coreBundle.js",
+      "lines": "20515;20563-20572;34725-34740",
+      "proof": "Untruncated JSON protocol logger is called on the original Chromium connection before send and before SDK session dispatch. MAX_LOG_LENGTH environment is refused."
+    },
+    {
+      "source": "coreBundle.js",
+      "lines": "35824;37356;38170;38341",
+      "proof": "Pinned Chromium implementation enables Network, obtains frame tree, autoattaches page target, and creates about:blank target in the new context. Candidate correlates command replies/target/session/frame and refuses ambiguity."
+    }
+  ]
+}

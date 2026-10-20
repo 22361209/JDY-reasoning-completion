@@ -1,0 +1,144 @@
+{
+  "task": "A119_ORIGINAL_PW_WIRE_DIAGNOSTIC",
+  "recordComplete": true,
+  "diagnosticObservationComplete": true,
+  "elapsedSeconds": 7.563478583004326,
+  "finiteResult": {
+    "kind": "A119_ORIGINAL_PW_WIRE_DIAGNOSTIC",
+    "status": "UNKNOWN",
+    "firstFailure": null,
+    "comparison": "NEITHER_TERMINAL_OBSERVED",
+    "sdkDispatchDifferenceSupported": false,
+    "strictControlledBinding": true,
+    "samePWRequestCaptured": true,
+    "rawMainSessionProven": true,
+    "bindingSealed": true,
+    "samePageReloadCompleted": true,
+    "debugHookInstalled": true,
+    "debugInstanceProven": true,
+    "counts": {
+      "protocolMessages": 120,
+      "protocolBytesAccepted": 50446,
+      "protocolCap": 2097152,
+      "contextCreates": 1,
+      "targetCreates": 1,
+      "pageAttachments": 1,
+      "networkEnableAcks": 1,
+      "frameTreeAcks": 1,
+      "frameNavigations": 2,
+      "fetchIssued": 1,
+      "rawCandidates": 1,
+      "pageCandidates": 1,
+      "contextCandidates": 1,
+      "serverGets": 1
+    },
+    "protocolCapExceeded": false,
+    "protocolParseAmbiguous": false,
+    "rawTerminal": "NONE",
+    "pageTerminal": "NONE",
+    "contextTerminal": "NONE",
+    "rawTerminalCount": 0,
+    "pageTerminalCount": 0,
+    "contextTerminalCount": 0,
+    "rawCancelled": null,
+    "server": {
+      "received": true,
+      "prepared200": true,
+      "releaseRequested": true,
+      "responseFinished": false,
+      "clientNaturallyClosed": true
+    },
+    "events": [
+      {
+        "seq": 1,
+        "event": "RAW_MAIN_TARGET"
+      },
+      {
+        "seq": 2,
+        "event": "RAW_FRAME_DOCUMENT"
+      },
+      {
+        "seq": 3,
+        "event": "RAW_CAPTURE"
+      },
+      {
+        "seq": 4,
+        "event": "CONTEXT_CAPTURE"
+      },
+      {
+        "seq": 5,
+        "event": "PAGE_CAPTURE"
+      },
+      {
+        "seq": 6,
+        "event": "SERVER_HELD"
+      },
+      {
+        "seq": 7,
+        "event": "BINDING_SEALED"
+      },
+      {
+        "seq": 8,
+        "event": "RELOAD_STARTED"
+      },
+      {
+        "seq": 9,
+        "event": "SERVER_CLIENT_CLOSE"
+      },
+      {
+        "seq": 10,
+        "event": "RAW_FRAME_RELOAD"
+      },
+      {
+        "seq": 11,
+        "event": "RELOAD_FINISHED"
+      },
+      {
+        "seq": 12,
+        "event": "RELEASE_REQUESTED"
+      }
+    ],
+    "closure": {
+      "contextsCreated": 1,
+      "contextClosed": true,
+      "browserDisconnected": true,
+      "browserClosed": true,
+      "serverClosed": true,
+      "socketAccepted": 2,
+      "socketClosed": 2,
+      "socketsRemaining": 0,
+      "cleanupErrors": []
+    },
+    "observerFrozenBeforeCleanup": true,
+    "rawOriginalPwConnectionObserved": true,
+    "extraCdpSessions": 0,
+    "routeInstalled": false,
+    "rawLogsSavedOrExported": false,
+    "originalERPBusinessAccepted": false,
+    "terminalPassClaimed": false,
+    "browserNeverEmittedInferred": false,
+    "processGroupAndStdioProof": "ROOT_OUTER_REQUIRED",
+    "nativeCFT0Proof": "ROOT_POSTFLIGHT_REQUIRED"
+  },
+  "firstFailure": null,
+  "cleanupErrors": [],
+  "collectionErrors": [],
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792496695126413000,
+    "endedNs": 1792496701945527000
+  },
+  "postflightVerified": true,
+  "businessInvocations": 0,
+  "wholeOrdinalAccepted": false,
+  "historicalRootCauseProven": false,
+  "rawLogsSavedOrExported": false
+}

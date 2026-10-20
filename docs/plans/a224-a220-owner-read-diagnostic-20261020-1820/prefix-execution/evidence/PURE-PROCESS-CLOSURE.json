@@ -1,0 +1,13 @@
+{
+  "childStarted": true,
+  "childClosed": true,
+  "closed": true,
+  "exitCode": 0,
+  "signal": null,
+  "cancelled": false,
+  "failureCode": null,
+  "processGroupEmpty": true,
+  "outputDescriptorsClosed": true,
+  "startedNs": 1792493978344452000,
+  "endedNs": 1792493978830260000
+}

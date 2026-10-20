@@ -1,0 +1,21 @@
+{
+  "priorContextPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/a224-current-a220-prefix-r1.json",
+    "sha256": "7dd39c9acaf43a1858edefccb3c6172745d534f179cdbac276bafd5eaced3463",
+    "bytes": 2918
+  },
+  "currentContextPin": {
+    "path": "/private/tmp/a224-current-a220-prefix.json",
+    "sha256": "15dbcd61355ea16d4a29a8baf1d003bd3f432b40048008abf618c0f75fd3712b",
+    "bytes": 3285
+  },
+  "prefixEntryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+    "sha256": "aa6fd85a9943e1fb89bb9251ffb9a2633430a5f42cf21e1a423ab020d778e40d",
+    "bytes": 6446
+  },
+  "onlyEntryChange": "Fixed reporting-root literal; all function bodies unchanged",
+  "priorPrefixNeverExecuted": true,
+  "nativeResourcesCreated": 0,
+  "businessRuns": 0
+}

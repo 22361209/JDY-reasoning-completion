@@ -1,0 +1,27 @@
+{
+  "task": "A220_SAME_CALL_403_OBSERVATION",
+  "runId": "fe0fa09f84e997256ab269b3eae90cdc",
+  "observedAt": "2026-10-20T12:07:18.849588+00:00",
+  "outerResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/A220-OUTER-RESULT.json",
+    "sha256": "103f5435c2ba742f84558b6a91ee45b787291c2e3b205a8743cb5d820c6a3c2e",
+    "bytes": 2461
+  },
+  "finiteResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/A220-RESULT.json",
+    "sha256": "865788ba88cdc4ad4cc5489edc20a0f4b4a6aaa24e4b508ae4fc2c31bdd7c75a",
+    "bytes": 1274
+  },
+  "primaryFirstFailure": null,
+  "status": "NO_SERVER_REJECTION_PREFIX_PROVEN",
+  "serverObservation": null,
+  "clientFenceObservation": null,
+  "sameRequestBound": false,
+  "firstROpenBound": false,
+  "observationErrors": [],
+  "firstFailureUnchanged": true,
+  "ownerReads": 0,
+  "logReads": 0,
+  "rawPrivateContentExported": false,
+  "wholeOrdinalAccepted": false
+}

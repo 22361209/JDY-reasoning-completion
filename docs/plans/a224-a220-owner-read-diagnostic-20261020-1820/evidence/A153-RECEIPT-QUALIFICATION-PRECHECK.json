@@ -1,0 +1,1175 @@
+{
+  "kind": "A153_RECEIPT_QUALIFICATION_READONLY_DERIVED",
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "ledgerOrHistoricalChanges": false,
+  "inputLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/CURRENT-14-STATUS.json",
+    "sha256": "baefb76cc1b5a846ed83e2fab7b4fa864803c28280706d77034301c2edbaddcb",
+    "bytes": 136103
+  },
+  "oldPrecheckPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/A153-EVIDENCE-GAP-PRECHECK.json",
+    "sha256": "4b110a810a87cef8c882a1bd9a9b31a0fcca31ff05061dd641989f2b2b39ddfd",
+    "bytes": 25225
+  },
+  "receiverSourcePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-source-freeze.mjs",
+    "sha256": "cf718a41f856d9abaee463b74b804184a83daf2c08d4da69532e32cef4360bf5",
+    "bytes": 17733
+  },
+  "sets": {
+    "accepted11": [
+      93,
+      106,
+      107,
+      111,
+      112,
+      119,
+      121,
+      122,
+      124,
+      129,
+      134
+    ],
+    "actualStrictDTOFound5": [
+      119,
+      122,
+      124,
+      129,
+      134
+    ],
+    "acceptedButCustomDTO6": [
+      93,
+      106,
+      107,
+      111,
+      112,
+      121
+    ],
+    "genuineMissingAcceptedBusiness2": [
+      105,
+      172
+    ],
+    "directlyQualifiesWithUnchangedLedgerLauncherEntry": [],
+    "existingDTOMatchesActualReceiver5": [
+      119,
+      122,
+      124,
+      129,
+      134
+    ]
+  },
+  "sixUsableReceiptClaim": {
+    "verified": false,
+    "actualFinding": "5 genuine A153-schema root receipts,6 custom root acceptance records. The A126 same-schema false template and13 SYNTHETIC receipts are ineligible; no sixth genuine DTO found in directly referenced A153 sources/oldprecheck/current accepted task root+evidence names. Do not force count6.",
+    "falseTemplatePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/evidence/A126-ROOT-RECEIPT-FALSE-TEMPLATE.json",
+      "sha256": "c1f3acf01e6c96e38b5ed9c027038bb8334d569eb3e780007cdec49772c58401",
+      "bytes": 875
+    },
+    "falseTemplateRejectedBecause": {
+      "accepted": false,
+      "actualRuntimeExecuted": false,
+      "outcome": "PENDING_REAL_SCOPED_RUNTIME",
+      "rawResultIsNull": true
+    }
+  },
+  "sourceFreezeCompatibility": {
+    "sourceLines": "107-145",
+    "predecessorEntryHardcodedToOriginalManifestLauncher": false,
+    "onlyOrdinal136RunnerPathHardcoded": true,
+    "requirements": [
+      "Exact14 ordinals and each chosen entry path/hash in freeze.files/readPinned",
+      "Freeze entire executing A153 dependency tree plus honest actual predecessor source closures",
+      "Each prior pin.sourceSha256 and receipt.sourceSha256 must equal that chosen freeze.entry.sha256",
+      "Can preserve5 old DTOs by explicitly selecting their demonstrated actual receiver as entry; include launcher and full dependency closure separately",
+      "New sourceSha is not proof of execution. Root must attach original approval/spec/actual result/outer/actual sourceFreeze and independent review chain before any adapter can be considered qualified",
+      "A126 additionally requires sourcePath/hash==chosen entry and all original F021-only policy authorities, and scoped receipt binding"
+    ]
+  },
+  "a126ExistingApplicability": {
+    "pin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a126/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json",
+      "sha256": "30143f2c67a051385017e74d6205074aa2f87d1cb5c54341dbc5f8141a5cc47f",
+      "bytes": 6698
+    },
+    "sourcePath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a126/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+    "sourceSha256": "a4dbcb39d3f105d6a2d89725fe09566a197dc6bc0471fd05de8ce5c8217be6c9",
+    "currentActualReceiverSha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+    "currentLauncherSha256": "feb091a5d092275824745fa7229925fdffe9c636bbd86c18b1bf34f644791204",
+    "matchesCurrentActualSource": false,
+    "newBusinessDecisionRequired": false,
+    "proofStillRequiredForCurrentActualVersion": true
+  },
+  "items": [
+    {
+      "ordinal": 93,
+      "name": "A105 单据生命周期",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_ORIGINAL13_AND_COMPLETE_RECOVERY",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/entry.mjs",
+        "sha256": "f792f1e3b008e43522652c2890d3782e2443b32aa774fa798c9896153b3f3030",
+        "bytes": 3148
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-mode.mjs",
+        "sha256": "a17773d342f45ee38311cdb484b4708dfc17819f6b716d74e26f80b8ea5d4013",
+        "bytes": 18625
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Original13 +105-table onceCOMMIT/postverify/identity/exactcleanup",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/ROOT-ACCEPTANCE.json",
+        "sha256": "09040ba4a4c50a6b71f0e0f442d15d6aad982a26cfd3a65bea635c85342bab5a",
+        "bytes": 10488
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "CUSTOM_ROOT_FORMAT",
+      "DTOFields": {
+        "accepted": null,
+        "actualRuntimeExecuted": null,
+        "businessAccepted": true,
+        "completedAt": null,
+        "ordinal": 93,
+        "outcome": null,
+        "rawEvidenceKind": null,
+        "reviewer": null,
+        "schema": null,
+        "sourceSha256": null
+      },
+      "missingDTOFields": [
+        "accepted",
+        "actualRuntimeExecuted",
+        "completedAt",
+        "outcome",
+        "rawEvidenceKind",
+        "rawResult",
+        "reviewer",
+        "schema",
+        "sourceSha256"
+      ],
+      "rootWholeField": true,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {
+        "at": "2026-10-20T06:09:22.162725+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": false,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "c55329b2577a43ab7324ec7b100d1c621aa2c4a557d8368a0de09b3870957078",
+        "bytes": 4745
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "status": "A105_PASS",
+        "ok": true,
+        "wholeOrdinalAccepted": false
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/SOURCE-FREEZE.json",
+        "sha256": "5c26300944570b2a19f6802ddfa4b48aa13bf939931cbc11b00fafb2d40d2f11",
+        "bytes": 584096
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/ACTUAL-REVIEW.json",
+        "sha256": "66a13342540ec2000b9734d891fd3b78b2ec2d61c8f4e731b09200903e3b3056",
+        "bytes": 16639
+      },
+      "actualOuterPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/execution/original/evidence/A105-OUTER-RESULT.json",
+        "sha256": "b21d7046f7f9f338e96fd858e8103d71324abbb08926f98dcab3f4e3c7efb0f1",
+        "bytes": 6045
+      },
+      "publicCompletionTimeCandidates": [
+        {
+          "field": ".lifecycle.endedNs",
+          "utc": "2026-10-20T06:01:45.496271+00:00"
+        },
+        {
+          "field": ".finiteResult.endedAt",
+          "utc": "2026-10-20T06:01:45.080Z"
+        }
+      ],
+      "reuseDisposition": "NEW_DERIVED_DTO_POSSIBLE_FROM_EXISTING_ROOT_ACCEPTANCE_AND_ACTUAL_PROVENANCE; not generated or approved here",
+      "sourceApplicability": "Actual entry and receiver exact hashes occur in accepted run source closure; bind final DTO to the demonstrated actual candidate with full closure/spec/outer/review chain, not a hash relabel.",
+      "adapterMustSupply": [
+        "schema=A224_PRE_A153_ACCEPTANCE_V1",
+        "reviewer=root",
+        "accepted=true only by existing root decision",
+        "actualRuntimeExecuted=true from actual result/outer/review",
+        "rawEvidenceKind=REAL_RUNTIME",
+        "sourceSha256 chosen demonstrated actual entry/receiver",
+        "completedAt from pinned actual completion",
+        "rawResult genuine pinned public runtime JSON",
+        "outcome/businessAccepted based exact accepted scope"
+      ]
+    },
+    {
+      "ordinal": 105,
+      "name": "A119 账套切换 UI",
+      "ledgerWholeAccepted": false,
+      "ledgerStatus": "FAILED_SHORT_ORIGINAL_TERMINAL_UNOBSERVED_DATABASE_RESTORED",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/assembled-entry.mjs",
+        "sha256": "a6f99d646216948953f9d0dfd672b3cf2b07798f76ed27b475c58c553f63d2ff",
+        "bytes": 22142
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-prelogin-recovery/stage/scripts/a119-native-owner.mjs",
+        "sha256": "6e9c51c66aa96cf128d1f754d7dc4a11b115c8ecdc755ec47814b322c8babaee",
+        "bytes": 24814
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "NOT_ACCEPTED",
+      "rootReceiptPin": null,
+      "DTOStatus": "NO_ACCEPTED_RECEIPT",
+      "realBusinessGap": true,
+      "reuseDisposition": "NOT_PASSED_NO_FORMATTER_CAN_CREATE_ACCEPTANCE",
+      "sourceApplicability": "Latest failed source/evidence must remain failed; future accepted actual version requires own provenance.",
+      "failedReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution/short/admission/ACTUAL-REVIEW.json",
+        "sha256": "4d2dbda23d5c9b294f1b44fb8ca8883a061dfb897ad496b2aefb8818a32269a7",
+        "bytes": 5152
+      }
+    },
+    {
+      "ordinal": 106,
+      "name": "A119 Java 完整隔离",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_ORIGINAL_34_EXACT_OWNER_CLEANUP",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+        "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+        "bytes": 32936
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+        "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+        "bytes": 27983
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Original8 suites34 methods; original internal-auth fixture exceptions; exactcleanup, not pristine reuse",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/A119-JAVA-ROOT-ACCEPTANCE.json",
+        "sha256": "9aab30003ec81a6f6a80d68b1fd3898fa55bb23dfc12d61dfd359bccd9856b87",
+        "bytes": 7945
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "CUSTOM_ROOT_FORMAT",
+      "DTOFields": {
+        "accepted": null,
+        "actualRuntimeExecuted": null,
+        "businessAccepted": true,
+        "completedAt": null,
+        "ordinal": 106,
+        "outcome": null,
+        "rawEvidenceKind": null,
+        "reviewer": null,
+        "schema": null,
+        "sourceSha256": null
+      },
+      "missingDTOFields": [
+        "accepted",
+        "actualRuntimeExecuted",
+        "completedAt",
+        "outcome",
+        "rawEvidenceKind",
+        "rawResult",
+        "reviewer",
+        "schema",
+        "sourceSha256"
+      ],
+      "rootWholeField": true,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {
+        "createdAt": "2026-10-19T08:21:43.827575+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": false,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+        "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+        "bytes": 3329
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "status": "PASSED",
+        "wholeOrdinalAccepted": false
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MANIFEST.json",
+        "sha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+        "bytes": 6891
+      },
+      "sourceClosureKind": "MANIFEST",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ACTUAL-REVIEW.json",
+        "sha256": "75540298be121a1e25931a8d84e616d79a2530e748f6001bd71bf66d177ae5ad",
+        "bytes": 14697
+      },
+      "publicCompletionTimeCandidates": [
+        {
+          "field": "mavenFull.endedNs",
+          "utc": "2026-10-19T07:49:49.408092+00:00"
+        }
+      ],
+      "reuseDisposition": "NEW_DERIVED_DTO_POSSIBLE_FROM_EXISTING_ROOT_ACCEPTANCE_AND_ACTUAL_PROVENANCE; not generated or approved here",
+      "sourceApplicability": "Actual entry and receiver exact hashes occur in accepted run source closure; bind final DTO to the demonstrated actual candidate with full closure/spec/outer/review chain, not a hash relabel.",
+      "adapterMustSupply": [
+        "schema=A224_PRE_A153_ACCEPTANCE_V1",
+        "reviewer=root",
+        "accepted=true only by existing root decision",
+        "actualRuntimeExecuted=true from actual result/outer/review",
+        "rawEvidenceKind=REAL_RUNTIME",
+        "sourceSha256 chosen demonstrated actual entry/receiver",
+        "completedAt from pinned actual completion",
+        "rawResult genuine pinned public runtime JSON",
+        "outcome/businessAccepted based exact accepted scope"
+      ]
+    },
+    {
+      "ordinal": 107,
+      "name": "A126 日常销售",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_CURRENT_APPROVED_SCOPE_F021_EXCLUDED",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution-r2/launch.py",
+        "sha256": "feb091a5d092275824745fa7229925fdffe9c636bbd86c18b1bf34f644791204",
+        "bytes": 19699
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+        "sha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+        "bytes": 46285
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Current10 groups159assertions; F021 only excluded; originalWholeAccepted false",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-ACCEPTANCE.json",
+        "sha256": "ef06d87008273125f064bc3a2c7185648b22f9b0dc6742b2f795a254ecab19ca",
+        "bytes": 3164
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "CUSTOM_ROOT_FORMAT",
+      "DTOFields": {
+        "accepted": null,
+        "actualRuntimeExecuted": null,
+        "businessAccepted": null,
+        "completedAt": null,
+        "ordinal": 107,
+        "outcome": null,
+        "rawEvidenceKind": null,
+        "reviewer": null,
+        "schema": null,
+        "sourceSha256": null
+      },
+      "missingDTOFields": [
+        "accepted",
+        "actualRuntimeExecuted",
+        "businessAccepted",
+        "completedAt",
+        "outcome",
+        "rawEvidenceKind",
+        "rawResult",
+        "reviewer",
+        "schema",
+        "sourceSha256"
+      ],
+      "rootWholeField": true,
+      "rootOriginalWholeField": false,
+      "rootDecisionTime": {
+        "acceptedAt": "2026-10-19T11:20:49.916768+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": false,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-RESULT.json",
+        "sha256": "b5264ce85c6a9f194c7b7f3b85c4c4527bd88663429f0de9d18abe774d63fac9",
+        "bytes": 3039
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "status": "SCOPED_BUSINESS_ACCEPTED",
+        "ok": true
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/SOURCE-FREEZE.json",
+        "sha256": "51f7c717c296345038eb96da7a0b70d4bc3573d26834206b9e665ed37e9d10aa",
+        "bytes": 434234
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/ACTUAL-REVIEW.json",
+        "sha256": "3e1796c1ceae66b71891fb8f17a7b9058f845580f54d208dc041307837dceb29",
+        "bytes": 13607
+      },
+      "actualOuterPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-OUTER-RESULT.json",
+        "sha256": "bd28ca63a16ba7a3d97fc4101cb1bde865e14708ab4a7a3b28d8b790c2ce742c",
+        "bytes": 5702
+      },
+      "publicCompletionTimeCandidates": [
+        {
+          "field": ".lifecycle.endedNs",
+          "utc": "2026-10-19T10:51:58.833120+00:00"
+        }
+      ],
+      "reuseDisposition": "DTO_ADAPTER_AND_CURRENT_A126_SCOPE_APPLICABILITY_PROOF_REQUIRED",
+      "sourceApplicability": "Existing A153 F021 applicability pins old a4db source, not current actual receiver1d91 or launcherfeb0. Need explicit equivalent actual-source applicability evidence and scope proof; cannot just change sourceSha.",
+      "adapterMustSupply": [
+        "schema=A224_PRE_A153_ACCEPTANCE_V1",
+        "reviewer=root",
+        "accepted=true only by existing root decision",
+        "actualRuntimeExecuted=true from actual result/outer/review",
+        "rawEvidenceKind=REAL_RUNTIME",
+        "sourceSha256 chosen demonstrated actual entry/receiver",
+        "completedAt from pinned actual completion",
+        "rawResult genuine pinned public runtime JSON",
+        "outcome/businessAccepted based exact accepted scope"
+      ],
+      "specialDTORequired": {
+        "outcome": "SCOPED_BUSINESS_ACCEPTED",
+        "policyExceptionId": "A126_F021_DEFERRED",
+        "excludedFeatureIds": [
+          "F021"
+        ],
+        "originalWholeAccepted": false,
+        "businessAccepted": true,
+        "scopeApplicabilitySha256": "must equal separately verified actual-source applicability evidence"
+      }
+    },
+    {
+      "ordinal": 111,
+      "name": "A135 公共安全边界续验",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_WITH_VERIFIED_HISTORICAL_RESET_AND_PROFILE_SECTIONS",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+        "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+        "bytes": 3396
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+        "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+        "bytes": 3396
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Current original22 sites/72calls plus adopted167reset+3profile guards; cumulative",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/A135-ROOT-ACCEPTANCE.json",
+        "sha256": "c4251cfe4df08f948daa9fef08b384b2d1c5e348b4276f8738be47054523dbcb",
+        "bytes": 4831
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "CUSTOM_ROOT_FORMAT",
+      "DTOFields": {
+        "accepted": null,
+        "actualRuntimeExecuted": null,
+        "businessAccepted": true,
+        "completedAt": null,
+        "ordinal": 111,
+        "outcome": null,
+        "rawEvidenceKind": null,
+        "reviewer": null,
+        "schema": null,
+        "sourceSha256": null
+      },
+      "missingDTOFields": [
+        "accepted",
+        "actualRuntimeExecuted",
+        "completedAt",
+        "outcome",
+        "rawEvidenceKind",
+        "rawResult",
+        "reviewer",
+        "schema",
+        "sourceSha256"
+      ],
+      "rootWholeField": true,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {
+        "createdAt": "2026-10-19T01:32:08.056829+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": false,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-EXECUTION-RESULT.json",
+        "sha256": "349456a1123821cf6e620091b1f44d3179ae55e0a1ffb56d689d2b2b59dcd198",
+        "bytes": 23997
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "status": "HUMAN_ONLY_PASS"
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/SOURCE-FREEZE.json",
+        "sha256": "04b3738b1f4ef9b56da581597b50b7a2c22b6520d212712823e6b79e7abdbd0d",
+        "bytes": 9105
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/ACTUAL-REVIEW.json",
+        "sha256": "8c1da9e79a1e3544601843f24e08a131410a1c9b1fe5a12c988667942553b355",
+        "bytes": 21050
+      },
+      "actualOuterPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-OUTER-EXECUTION.json",
+        "sha256": "db6df2353032655d8a091b4a046b0ee70923f8e00f950c9a158c02102759c889",
+        "bytes": 1244
+      },
+      "publicCompletionTimeCandidates": [],
+      "reuseDisposition": "NEW_DERIVED_DTO_POSSIBLE_FROM_EXISTING_ROOT_ACCEPTANCE_AND_ACTUAL_PROVENANCE; not generated or approved here",
+      "sourceApplicability": "Actual entry and receiver exact hashes occur in accepted run source closure; bind final DTO to the demonstrated actual candidate with full closure/spec/outer/review chain, not a hash relabel.",
+      "adapterMustSupply": [
+        "schema=A224_PRE_A153_ACCEPTANCE_V1",
+        "reviewer=root",
+        "accepted=true only by existing root decision",
+        "actualRuntimeExecuted=true from actual result/outer/review",
+        "rawEvidenceKind=REAL_RUNTIME",
+        "sourceSha256 chosen demonstrated actual entry/receiver",
+        "completedAt from pinned actual completion",
+        "rawResult genuine pinned public runtime JSON",
+        "outcome/businessAccepted based exact accepted scope"
+      ]
+    },
+    {
+      "ordinal": 112,
+      "name": "A136 操作人日志",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_CURRENT_NINE_PLUS_ORIGINAL_SEVEN",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/launch.py",
+        "sha256": "f2d5525dc450bb298ab659acf732c84ef4ca98a790d645411ee1128c830e8772",
+        "bytes": 21654
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/bootstrap.mjs",
+        "sha256": "45d57f143df327b1f5528152cf8319e2ac067123c7eefafadc7a9645b2ede9f0",
+        "bytes": 14511
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Current9 cases+original7 clauses/fullCAS/identity/exactcleanup",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/ROOT-ACCEPTANCE.json",
+        "sha256": "732e92d68f6b338136cc9d9fec261e59a1c94896f76fdb796849168647bc4976",
+        "bytes": 3081
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "CUSTOM_ROOT_FORMAT",
+      "DTOFields": {
+        "accepted": null,
+        "actualRuntimeExecuted": null,
+        "businessAccepted": true,
+        "completedAt": null,
+        "ordinal": 112,
+        "outcome": null,
+        "rawEvidenceKind": null,
+        "reviewer": null,
+        "schema": null,
+        "sourceSha256": null
+      },
+      "missingDTOFields": [
+        "accepted",
+        "actualRuntimeExecuted",
+        "completedAt",
+        "outcome",
+        "rawEvidenceKind",
+        "rawResult",
+        "reviewer",
+        "schema",
+        "sourceSha256"
+      ],
+      "rootWholeField": true,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {},
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": false,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-RESULT.json",
+        "sha256": "2fe7f60220e7da2159c9a6a925562d42ce86d563f781ad0858edf7ab7f919cf4",
+        "bytes": 4085
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "status": "CURRENT_NINE_PLUS_SEVEN_PASSED",
+        "ok": true,
+        "originalWholeAccepted": false
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/SOURCE-FREEZE.json",
+        "sha256": "37bc250591ae9d0215620b02d9b75f7455dca2711838b0f5a9b06bf9be6560d9",
+        "bytes": 366154
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/ACTUAL-REVIEW.json",
+        "sha256": "c64bae1d13ab5e9d3bf0b589b529f88276ae80ec5e64c68085c731bcb20016cb",
+        "bytes": 8445
+      },
+      "actualOuterPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-OUTER-RESULT.json",
+        "sha256": "62493d28d0fa5efc92db35311ab02be575e41cd6a4e5b27a6560eca0483b8dfb",
+        "bytes": 6734
+      },
+      "publicCompletionTimeCandidates": [
+        {
+          "field": ".lifecycle.endedNs",
+          "utc": "2026-10-19T17:28:51.090704+00:00"
+        }
+      ],
+      "reuseDisposition": "NEW_DERIVED_DTO_POSSIBLE_FROM_EXISTING_ROOT_ACCEPTANCE_AND_ACTUAL_PROVENANCE; not generated or approved here",
+      "sourceApplicability": "Actual entry and receiver exact hashes occur in accepted run source closure; bind final DTO to the demonstrated actual candidate with full closure/spec/outer/review chain, not a hash relabel.",
+      "adapterMustSupply": [
+        "schema=A224_PRE_A153_ACCEPTANCE_V1",
+        "reviewer=root",
+        "accepted=true only by existing root decision",
+        "actualRuntimeExecuted=true from actual result/outer/review",
+        "rawEvidenceKind=REAL_RUNTIME",
+        "sourceSha256 chosen demonstrated actual entry/receiver",
+        "completedAt from pinned actual completion",
+        "rawResult genuine pinned public runtime JSON",
+        "outcome/businessAccepted based exact accepted scope"
+      ]
+    },
+    {
+      "ordinal": 119,
+      "name": "A141 结算迁移恢复续验",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_CUMULATIVE_REAL_RUNTIME",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-run.mjs",
+        "sha256": "5745e2b67bd11ad81290e59706c2d93a176a7795240d960d4b6a1e169aebc8e6",
+        "size": 19423
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-restore-only.mjs",
+        "sha256": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+        "size": 25811
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Cumulative prior157 DATA/OWNER+new7 AUTH_RESTORE; not same-run full",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-ROOT-ACCEPTANCE.json",
+        "sha256": "e4e6306fd25d3b672db9a2dd5dec7f54956c98c7dd4ed9dc050a71c2c7d61d16",
+        "bytes": 5938
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "EXISTING_STRICT_SCHEMA",
+      "DTOFields": {
+        "accepted": true,
+        "actualRuntimeExecuted": true,
+        "businessAccepted": true,
+        "completedAt": "2026-10-18T15:43:29.509294+00:00",
+        "ordinal": 119,
+        "outcome": "BUSINESS_ACCEPTED",
+        "rawEvidenceKind": "REAL_RUNTIME",
+        "reviewer": "root",
+        "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+        "sourceSha256": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce"
+      },
+      "missingDTOFields": [],
+      "rootWholeField": null,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {
+        "completedAt": "2026-10-18T15:43:29.509294+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": true,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/actual-a14110181520/project/a141-restore-a14110181520-result.json",
+        "sha256": "2810eb3392108fe4fb9989b7c3f51c314403674ddbad7e8cdfd980472efd4cf7",
+        "bytes": 6402
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "status": "PASS_AUTH_RESTORE_CONTINUATION_ONLY",
+        "ok": false
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-PROPOSAL.json",
+        "sha256": "d9d151ff569a7f5109d8c80cedb5350cea5d14917a9ba98e1a3401c1c106801c",
+        "bytes": 867796
+      },
+      "sourceClosureKind": "ACTUAL_PLAN_INPUT_PINS",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/evidence/actual-review.json",
+        "sha256": "75e7946c550e09f9870bf086f12066e92c7b6e47363f3786acd532178050b988",
+        "size": 14313
+      },
+      "DTOHeaderQualifiesExceptEntryRepresentation": true,
+      "reuseDisposition": "REUSE_EXISTING_DTO_ONLY_IF_FINAL_FREEZE_ENTRY_IS_ACTUAL_RECEIVER; launcher hash substitution requires explicit provenance bridge",
+      "sourceApplicability": "Current receiver exact hash matches existing DTO and actual frozen/proposed source; current launcher differs. A153 does not hardcode predecessor launcher paths."
+    },
+    {
+      "ordinal": 121,
+      "name": "A142 退货业务",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_ORIGINAL20_AND_COMPLETE_RECOVERY",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/pilot-entry.mjs",
+        "sha256": "a3d5c9507f465e030c08ceb890dec57e0aa2c9c62f49f4a9f19abe3281db7ae1",
+        "bytes": 4162
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-report.mjs",
+        "sha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+        "bytes": 17614
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Original20 +5raw finance/stock/numbering/tenant/identity/exactcleanup",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ROOT-ACCEPTANCE.json",
+        "sha256": "fd9087e651a625703431bafec41eec12132b034e63d4b65da5d7180ecb3290ed",
+        "bytes": 4170
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "CUSTOM_ROOT_FORMAT",
+      "DTOFields": {
+        "accepted": null,
+        "actualRuntimeExecuted": null,
+        "businessAccepted": true,
+        "completedAt": null,
+        "ordinal": 121,
+        "outcome": null,
+        "rawEvidenceKind": null,
+        "reviewer": null,
+        "schema": null,
+        "sourceSha256": null
+      },
+      "missingDTOFields": [
+        "accepted",
+        "actualRuntimeExecuted",
+        "completedAt",
+        "outcome",
+        "rawEvidenceKind",
+        "rawResult",
+        "reviewer",
+        "schema",
+        "sourceSha256"
+      ],
+      "rootWholeField": true,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {},
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": false,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-RESULT.json",
+        "sha256": "798a7e59938d9e87f5722377a2a587e85af374486f308bd17a72ff14bcb190b3",
+        "bytes": 7241
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "status": "ORIGINAL_BUSINESS_ACCEPTED",
+        "ok": true,
+        "wholeOrdinalAccepted": false
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/SOURCE-FREEZE.json",
+        "sha256": "0f772a9926c8c351e9a4fd43ab5643a6bbe01aef4d3f3a9845d96c1750ae4411",
+        "bytes": 435811
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/ACTUAL-REVIEW.json",
+        "sha256": "313b23c2a45001debef668a711b23f9a28c619129eb613ac599bae6c1080ae7b",
+        "bytes": 8839
+      },
+      "actualOuterPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-OUTER-RESULT.json",
+        "sha256": "3b0a38a35c1a634303a51573a2e335c53bc894c999b78b79d8a8ec1d3738ec7c",
+        "bytes": 8695
+      },
+      "publicCompletionTimeCandidates": [
+        {
+          "field": ".lifecycle.endedNs",
+          "utc": "2026-10-19T18:17:11.174282+00:00"
+        }
+      ],
+      "reuseDisposition": "NEW_DERIVED_DTO_POSSIBLE_FROM_EXISTING_ROOT_ACCEPTANCE_AND_ACTUAL_PROVENANCE; not generated or approved here",
+      "sourceApplicability": "Actual entry and receiver exact hashes occur in accepted run source closure; bind final DTO to the demonstrated actual candidate with full closure/spec/outer/review chain, not a hash relabel.",
+      "adapterMustSupply": [
+        "schema=A224_PRE_A153_ACCEPTANCE_V1",
+        "reviewer=root",
+        "accepted=true only by existing root decision",
+        "actualRuntimeExecuted=true from actual result/outer/review",
+        "rawEvidenceKind=REAL_RUNTIME",
+        "sourceSha256 chosen demonstrated actual entry/receiver",
+        "completedAt from pinned actual completion",
+        "rawResult genuine pinned public runtime JSON",
+        "outcome/businessAccepted based exact accepted scope"
+      ]
+    },
+    {
+      "ordinal": 122,
+      "name": "A142 退货迁移",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_REAL_RUNTIME",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/migration-run.mjs",
+        "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+        "size": 8873
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a142-case.mjs",
+        "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+        "size": 36968
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Real return migration/native restore and exactcleanup",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/A142-ROOT-ACCEPTANCE.json",
+        "sha256": "79bbdbd65a6247a25648773e30cef70abe659bafc52d075af619ad123f7ec57d",
+        "bytes": 4787
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "EXISTING_STRICT_SCHEMA",
+      "DTOFields": {
+        "accepted": true,
+        "actualRuntimeExecuted": true,
+        "businessAccepted": true,
+        "completedAt": "2026-10-18T16:20:25.218752+00:00",
+        "ordinal": 122,
+        "outcome": "BUSINESS_ACCEPTED",
+        "rawEvidenceKind": "REAL_RUNTIME",
+        "reviewer": "root",
+        "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+        "sourceSha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d"
+      },
+      "missingDTOFields": [],
+      "rootWholeField": null,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {
+        "completedAt": "2026-10-18T16:20:25.218752+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": true,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/actual/a142-a14210190004/result.json",
+        "sha256": "b6c18d8aed9bc931853ca08b8ac94d95e08a3248ee09f82c866c940256206a77",
+        "bytes": 31612
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "ok": true
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/SOURCE-FREEZE.json",
+        "sha256": "cadf04fbbc3cce88c85de5b50178b97c7248def91d6e6804431337d6e5df38b0",
+        "bytes": 3977
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/evidence/ACTUAL-REVIEW.json",
+        "sha256": "64606d29af0529376f07496acaea7cf81b80ffcf2fb27ae27abec506b3cd09b8",
+        "size": 12471
+      },
+      "DTOHeaderQualifiesExceptEntryRepresentation": true,
+      "reuseDisposition": "REUSE_EXISTING_DTO_ONLY_IF_FINAL_FREEZE_ENTRY_IS_ACTUAL_RECEIVER; launcher hash substitution requires explicit provenance bridge",
+      "sourceApplicability": "Current receiver exact hash matches existing DTO and actual frozen/proposed source; current launcher differs. A153 does not hardcode predecessor launcher paths."
+    },
+    {
+      "ordinal": 124,
+      "name": "A143 导入迁移",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_REAL_RUNTIME",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/migration-run.mjs",
+        "sha256": "ed1c55f60b456215d0a83c96a306f13ae1ecb719b0b00cd1f3c7244ee40d26b6",
+        "size": 8873
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/a143-case.mjs",
+        "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+        "size": 21031
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Real import migration/native restore and exactcleanup",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/A143-ROOT-ACCEPTANCE.json",
+        "sha256": "546f84a4f82bce556164d0014726e696e869987d8a8caa781df4a962105a9a64",
+        "bytes": 4392
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "EXISTING_STRICT_SCHEMA",
+      "DTOFields": {
+        "accepted": true,
+        "actualRuntimeExecuted": true,
+        "businessAccepted": true,
+        "completedAt": "2026-10-18T16:35:03.178629+00:00",
+        "ordinal": 124,
+        "outcome": "BUSINESS_ACCEPTED",
+        "rawEvidenceKind": "REAL_RUNTIME",
+        "reviewer": "root",
+        "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+        "sourceSha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531"
+      },
+      "missingDTOFields": [],
+      "rootWholeField": null,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {
+        "completedAt": "2026-10-18T16:35:03.178629+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": true,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/actual/a143-a14310190022/result.json",
+        "sha256": "6828670fba2a407526c86104b1a56255542530fbf245b20da00abd390a7df9c9",
+        "bytes": 33567
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "ok": true
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/SOURCE-FREEZE.json",
+        "sha256": "27aa03c3fa9763267700253245ddd05c0f101b7842b380fc45c15fef69192316",
+        "bytes": 3899
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/evidence/ACTUAL-REVIEW.json",
+        "sha256": "ea94990b2313efe012dbc7895916f3f87a9115188d49f450201eb9e8ecdd2464",
+        "size": 14878
+      },
+      "DTOHeaderQualifiesExceptEntryRepresentation": true,
+      "reuseDisposition": "REUSE_EXISTING_DTO_ONLY_IF_FINAL_FREEZE_ENTRY_IS_ACTUAL_RECEIVER; launcher hash substitution requires explicit provenance bridge",
+      "sourceApplicability": "Current receiver exact hash matches existing DTO and actual frozen/proposed source; current launcher differs. A153 does not hardcode predecessor launcher paths."
+    },
+    {
+      "ordinal": 129,
+      "name": "A147 库存来源恢复",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_REAL_RUNTIME",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/migration-run.mjs",
+        "sha256": "7dc630a4634e840a3d91091d57cf1296583c06738a088dde39aa0c9ae7fa0eb7",
+        "size": 17230
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/a147-native-case.mjs",
+        "sha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2",
+        "size": 17647
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Real stock source restore and exactcleanup",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-ROOT-ACCEPTANCE.json",
+        "sha256": "bf7ab6a1efea01d8a8ce3e5db903b4a211fd27e1585bfac35b98cd069ba4abd4",
+        "bytes": 4753
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "EXISTING_STRICT_SCHEMA",
+      "DTOFields": {
+        "accepted": true,
+        "actualRuntimeExecuted": true,
+        "businessAccepted": true,
+        "completedAt": "2026-10-18T17:30:47.538120+00:00",
+        "ordinal": 129,
+        "outcome": "BUSINESS_ACCEPTED",
+        "rawEvidenceKind": "REAL_RUNTIME",
+        "reviewer": "root",
+        "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+        "sourceSha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2"
+      },
+      "missingDTOFields": [],
+      "rootWholeField": null,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {
+        "completedAt": "2026-10-18T17:30:47.538120+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": true,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/actual/a147-a14710190116/result.json",
+        "sha256": "a33efbf0d3fad18b244ad7780e42685b4d2eb1b114dd79bb0e443d59ede59b00",
+        "bytes": 30687
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "ok": true
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/SOURCE-FREEZE.json",
+        "sha256": "a743620b29df88ebb4de08f358316d0aebe178ec7a526c29fe58d5a1dc491063",
+        "bytes": 204812
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/evidence/ACTUAL-REVIEW.json",
+        "sha256": "0ca1e28cd265a563dfb2871446218eecca16d271f7ec6b246bc02bf8a3070556",
+        "size": 19447
+      },
+      "DTOHeaderQualifiesExceptEntryRepresentation": true,
+      "reuseDisposition": "REUSE_EXISTING_DTO_ONLY_IF_FINAL_FREEZE_ENTRY_IS_ACTUAL_RECEIVER; launcher hash substitution requires explicit provenance bridge",
+      "sourceApplicability": "Current receiver exact hash matches existing DTO and actual frozen/proposed source; current launcher differs. A153 does not hardcode predecessor launcher paths."
+    },
+    {
+      "ordinal": 134,
+      "name": "A151 报废历史备份恢复",
+      "ledgerWholeAccepted": true,
+      "ledgerStatus": "ACCEPTED_REAL_RUNTIME",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/migration-run.mjs",
+        "sha256": "aeddfb802e656f361d08e03cb4a74f613eb70de0c8dc35931981fd6d8649fd7b",
+        "size": 18346
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a151-native-case.mjs",
+        "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+        "size": 16690
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "Real legacy scrap backup/compatibility restore and exactcleanup",
+      "rootReceiptPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/A151-ROOT-ACCEPTANCE.json",
+        "sha256": "13be05abe0d0935defcad4463f090426bb2d782542e75b7509329c2bb197d327",
+        "bytes": 5007
+      },
+      "rootReceiptMatchesPublishedPin": true,
+      "DTOStatus": "EXISTING_STRICT_SCHEMA",
+      "DTOFields": {
+        "accepted": true,
+        "actualRuntimeExecuted": true,
+        "businessAccepted": true,
+        "completedAt": "2026-10-18T17:55:16.171817+00:00",
+        "ordinal": 134,
+        "outcome": "BUSINESS_ACCEPTED",
+        "rawEvidenceKind": "REAL_RUNTIME",
+        "reviewer": "root",
+        "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+        "sourceSha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d"
+      },
+      "missingDTOFields": [],
+      "rootWholeField": null,
+      "rootOriginalWholeField": null,
+      "rootDecisionTime": {
+        "completedAt": "2026-10-18T17:55:16.171817+00:00"
+      },
+      "receiptSourceMatchesLedgerEntry": false,
+      "receiptSourceMatchesLedgerReceiver": true,
+      "rawResultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/actual/a151-a15110190133/result.json",
+        "sha256": "92b8297d0904ee2382a702ff3e5357244ad76a85a611ad49a61d7a6c6df33561",
+        "bytes": 10550
+      },
+      "rawResultPinVerified": true,
+      "receiverRealPriorRawPredicatePasses": true,
+      "rawRuntimeFlags": {
+        "ok": true
+      },
+      "actualSourceClosurePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/SOURCE-FREEZE.json",
+        "sha256": "76b2aceea8913801c44c3fd548f57d6a14741a6127576fc6ab23cea99608ed12",
+        "bytes": 202253
+      },
+      "sourceClosureKind": "SOURCE_FREEZE",
+      "actualClosureContainsLedgerEntryHash": true,
+      "actualClosureContainsLedgerReceiverHash": true,
+      "independentActualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/evidence/ACTUAL-REVIEW.json",
+        "sha256": "9502a0b2165fd48f59f4d260f0100781608f2367219fe622cc6f4af91b0dccbd",
+        "size": 14631
+      },
+      "DTOHeaderQualifiesExceptEntryRepresentation": true,
+      "reuseDisposition": "REUSE_EXISTING_DTO_ONLY_IF_FINAL_FREEZE_ENTRY_IS_ACTUAL_RECEIVER; launcher hash substitution requires explicit provenance bridge",
+      "sourceApplicability": "Current receiver exact hash matches existing DTO and actual frozen/proposed source; current launcher differs. A153 does not hardcode predecessor launcher paths."
+    },
+    {
+      "ordinal": 172,
+      "name": "A220 岗位权限",
+      "ledgerWholeAccepted": false,
+      "ledgerStatus": "FAILED_ORIGINAL28_AFTER_ACCEPTED_LOW_R_SHORT",
+      "currentEntryPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/simple-entry.mjs",
+        "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+        "bytes": 6755
+      },
+      "currentReceiverPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/simple-entry.mjs",
+        "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+        "bytes": 6755
+      },
+      "currentEntryPinMatches": true,
+      "currentReceiverPinMatches": true,
+      "actualAcceptedScope": "NOT_ACCEPTED",
+      "rootReceiptPin": null,
+      "DTOStatus": "NO_ACCEPTED_RECEIPT",
+      "realBusinessGap": true,
+      "reuseDisposition": "NOT_PASSED_NO_FORMATTER_CAN_CREATE_ACCEPTANCE",
+      "sourceApplicability": "Latest failed source/evidence must remain failed; future accepted actual version requires own provenance.",
+      "failedReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/execution/full/evidence/ACTUAL-REVIEW.json",
+        "sha256": "fec4bb1e1db32adb53da8cfe42af484424bb1d3b7ba4e370d1fbe05f4427f81f",
+        "bytes": 6262
+      }
+    }
+  ],
+  "conclusion": "No accepted business rerun follows from this DTO gap. Five existing DTOs need honest final entry representation, six custom acceptances need reviewed derived adapters/provenance (A126 also current-source F021 applicability). A119UI/A220 remain genuine acceptance gaps. Final13 receipt set/time binding not assembled or approved.",
+  "a143StaticProof": "Already confirmed reusable569 static source proof; not rerun and not counted as a real predecessor receipt.",
+  "historicalLimitsPreserved": [
+    "A153 formal not activated",
+    "A153 historical screenshot failure/full quota unchanged",
+    "A225/A226 not started",
+    "All historical UNKNOWN/cumulative/scoped limits remain intact"
+  ],
+  "operations": {
+    "newDerivedFiles": 1,
+    "historicalReceiptEdits": 0,
+    "ledgerEdits": 0,
+    "sourceEdits": 0,
+    "businessRuns": 0,
+    "tests": 0,
+    "imports": 0,
+    "privateReads": 0,
+    "rawLogsRead": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0
+  }
+}

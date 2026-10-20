@@ -1,0 +1,33 @@
+{
+  "task": "A119_ORIGINAL_PW_WIRE_DIAGNOSTIC",
+  "at": "2026-10-20T11:44:52.800137+00:00",
+  "independentReviewer": "/root/a126_a220_readiness",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/terminal-wire.mjs",
+    "sha256": "57a5c99a68f0001329fbe0e84c8cb859f665487da19cc03f410723b07d395b3f",
+    "bytes": 24113
+  },
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/SOURCE-DELIVERY.json",
+    "sha256": "7cebaa2ca55441fab25e96c702d85ba81f371b6474619ae0e5fa428533ecc1be",
+    "bytes": 5196
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/SOURCE-PINS.json",
+    "sha256": "0004caab2cd7e11b52aa6931ca8e233b823476b9e658d7718ec4ec94cf34a3e1",
+    "bytes": 5241
+  },
+  "publicAuthorPinsVerified": 15,
+  "inheritedBrowserClosureFilesVerified": 505,
+  "sourceAccepted": true,
+  "singleDiagnosticSourceScopeAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "sameDebugInstanceAndOriginalConnectionHookAccepted": true,
+  "strictRawSessionRequestAndPwSameRequestBindingAccepted": true,
+  "noGlobalBrowserNonEmissionOrBusinessInference": true,
+  "cleanupEventsFrozenOut": true,
+  "rawLogsSavedOrExported": false,
+  "ERPBusinessRuns": 0
+}

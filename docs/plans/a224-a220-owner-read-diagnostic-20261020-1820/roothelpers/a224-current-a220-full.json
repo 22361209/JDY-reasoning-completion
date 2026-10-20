@@ -1,0 +1,51 @@
+{
+  "task": "A224_A220_OWNER_READ_FINITE_DIAGNOSTIC",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution",
+  "stageRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-owner-read-diagnostic-20261020-1820",
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix",
+  "basePackage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "baseCommit": "ce23d0a319d2e84e39a80e99acbfbc7a0d12caf6",
+  "priorStage": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820",
+  "priorPostflight": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/POSTFLIGHT.json",
+  "expectedNativeCounts": {
+    "containers": 62,
+    "volumes": 57,
+    "networks": 29
+  },
+  "ports": {
+    "backend": 19420,
+    "frontend": 16420,
+    "pg": 55220,
+    "redis": 64220
+  },
+  "phaseOneReviewAt": "2026-10-20T11:20:04.243819+00:00",
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "89d22cb80874ec9b2ff4dc0e65c1442ee1aade7415174538d1e6051f8d9e8e2f",
+    "bytes": 1194
+  },
+  "modes": {
+    "full": {
+      "proposalDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-original28-after-prefix-20261020-1820",
+      "reportingRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full",
+      "proposalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-original28-after-prefix-20261020-1820/A220-PROPOSAL.json",
+      "runId": "d6e7178761497d2259ba4f63f7fd7a07",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-APPROVAL.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-READY.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/EXECUTION-SPEC.json"
+    }
+  },
+  "twoBlockerSteeringPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+    "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+    "bytes": 4275
+  },
+  "qualifiedPrefixRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix",
+  "original28ScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/ORIGINAL28-SCOPE-ADDENDUM.json",
+    "sha256": "79481d7499eccd4bf46d92dfa3f9794f8209e2a8a6263f91062ccc9c890ddf0a",
+    "bytes": 2947
+  }
+}

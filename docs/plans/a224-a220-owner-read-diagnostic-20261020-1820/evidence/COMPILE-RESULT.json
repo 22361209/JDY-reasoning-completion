@@ -1,0 +1,69 @@
+{
+  "exitCode": 0,
+  "stdoutBytes": 0,
+  "stderrBytes": 0,
+  "elapsedSeconds": 0.48937999992631376,
+  "compilerPin": {
+    "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f",
+    "bytes": 69504
+  },
+  "classes": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic$BoundaryFailure.class",
+      "sha256": "0c252f34908cdf98d62e6652c7f813a8e8fd83d534a08389549a3771ab0b2227",
+      "bytes": 375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic$Metadata.class",
+      "sha256": "0aa31a5384b29ff52cd7be13f0f0964be1bccdf001f7250069d6aff567d32db1",
+      "bytes": 2925
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic$Outcome.class",
+      "sha256": "19454dfb0ece7139687cf5c0bfc4e3f7560b9361682e964d43634ba6069c8cc6",
+      "bytes": 1733
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic$Stage.class",
+      "sha256": "c5c1fbdac3b91bb08ea9e4b9b2be0f9cb9813faab4ab2e6c760cc634ed47f485",
+      "bytes": 1279
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnostic.class",
+      "sha256": "831c88857f7559a7d68d536af9a46e87f6dd0967bd6ffc685ffd6dcdf34b8e08",
+      "bytes": 7734
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$1.class",
+      "sha256": "f8bfe4bf2dbd32b427b6694739b84fb8f3ebfa8cb8e500f76d6f8a5f2968d226",
+      "bytes": 542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$2.class",
+      "sha256": "46e31119a9a350db52ed94f6704029dbb6f9ef4f24d52e81bdcae1d44ed96d5c",
+      "bytes": 475
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$3.class",
+      "sha256": "24fe8d2337b002899ecf029c04dab75f5dd6afdfd7cf3c300f6e5b4914a71311",
+      "bytes": 483
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$4.class",
+      "sha256": "75561af8ea2508bcb0d513858f7d951b827ee2962747841499ee5da370d18252",
+      "bytes": 540
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest$Stage.class",
+      "sha256": "adff56b387e98b87f4c3ab8838e2c4ab86de0cd5c6dfd7112d60a22c151cef84",
+      "bytes": 1823
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/classes/OwnerReadDiagnosticTest.class",
+      "sha256": "5bf2a5cd3d7d2267debaeb20e6b490b4e1c448f2c59a0694b830da3e5f934b52",
+      "bytes": 3905
+    }
+  ],
+  "productBuilds": 0
+}

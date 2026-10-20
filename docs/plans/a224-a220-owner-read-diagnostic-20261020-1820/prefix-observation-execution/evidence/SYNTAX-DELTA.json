@@ -1,0 +1,47 @@
+{
+  "changedNodeOnly": [
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+        "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+        "bytes": 36935
+      },
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+        "sha256": "aa6fd85a9943e1fb89bb9251ffb9a2633430a5f42cf21e1a423ab020d778e40d",
+        "bytes": 6446
+      },
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/forecast/complete-owner.mjs",
+        "sha256": "00b73bbcadca845872b419e0135149b4418b044f475ae417bd5a2aa108ae2a6a",
+        "bytes": 13633
+      },
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.mjs",
+        "sha256": "585814693f9701c52e6b5cd26ef66ace51afbd33a2de9fd98bd39a515d349619",
+        "bytes": 12501
+      },
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "changedPythonSyntax": 2,
+  "imports": 0,
+  "oldSyntaxGateRepeated": false
+}

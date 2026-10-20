@@ -1,0 +1,15 @@
+{
+  "oldSourcePath": "/private/tmp/a224-a220-prefix-prepare.py",
+  "preservedOriginalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/root-prepare-r1.py",
+    "sha256": "989fca114eaea6f9678686cf9eb088894c543974d51b35e89442f3bf38947eff",
+    "bytes": 4657
+  },
+  "currentPin": {
+    "path": "/private/tmp/a224-a220-prefix-prepare.py",
+    "sha256": "37934bf436d3c0f4b96bee1e4efba8fd27b0d1da375e8081de1d6d6ac272d46a",
+    "bytes": 4803
+  },
+  "onlyChange": "Add latest user-steering scope and fixed new-run observation reader to frozen execution inputs",
+  "actualRuns": 0
+}

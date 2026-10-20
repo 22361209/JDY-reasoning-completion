@@ -1,0 +1,20 @@
+{
+  "stage": "INDEPENDENT_PREEXEC_SOURCE_REVIEW",
+  "reviewer": "/root/a119_startup_review",
+  "at": "2026-10-20T12:17:02.365196+00:00",
+  "finding": "P2 inherited low-R prepare still hardcoded old19320/16320/55120/64120 while pinned current package/context correctly uses19420/16420/55220/64220. Caught before running prepare/approval/native.",
+  "oldSourceSnapshotPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/evidence/pre-review-full-prepare.py",
+    "sha256": "cdee4cb9494cccb236e8699cccc46c537709b8ffaceec27c49308fe3fb9849fc",
+    "bytes": 4709
+  },
+  "newPreparePin": {
+    "path": "/private/tmp/a224-a220-full-prepare.py",
+    "sha256": "a47721aa0183cf4f44039be92417afb71d4736c64d340fc05db15a1ba49065e7",
+    "bytes": 4709
+  },
+  "onlyChange": "Four fixed port literals to current independently free source-bound ports",
+  "runtimeSourceEdits": 0,
+  "compileNativeOrBusinessRuns": 0,
+  "stageUnchanged": true
+}

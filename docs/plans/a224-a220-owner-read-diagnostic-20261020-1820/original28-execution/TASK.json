@@ -1,0 +1,61 @@
+{
+  "task": "A224_A220_ORIGINAL28_AFTER_QUALIFIED_PREFIX",
+  "at": "2026-10-20T12:13:29.690596+00:00",
+  "parentTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "twoBlockerScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+    "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+    "bytes": 4275
+  },
+  "qualifiedPrefixReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/ACTUAL-REVIEW.json",
+    "sha256": "2f06f8bb1d288aa244e4619aa10474d5eae701e81bd3a389de5859af5e920ff7",
+    "bytes": 4896
+  },
+  "humanAuthority": "Latest user explicitly requires original28 after prefix+recovery+cleanup pass; continue normally without repeated login/password questions.",
+  "phase": "One original28 acceptance; existing simple-entry/full branch and all business/auth/recovery/identity/precise-cleanup predicates unchanged.",
+  "timePolicy": "Task wall clock unbounded per user. One full28 execution outer supervisor1800s based on measured401.855615s prefix before adding28 groups; per-HTTP35s/control40s and all original business waits unchanged. No A119 timeout changes. Report hourly, and report/adjust if30min no new evidence.",
+  "GoalTokenBudget": "Inherited user unlimited continuation; no new Goal created or old paused Goal resumed.",
+  "maximumCommits": 10,
+  "commitsSoFarThisTask": 0,
+  "concurrentChildSlots": 3,
+  "childPolicy": "read-only preparation/review, no shared source writers",
+  "cumulativeChildren": "unbounded per user",
+  "projectFullRuns": 0,
+  "actualOriginal28Runs": 1,
+  "newProductBuilds": 0,
+  "javaCompiles": 0,
+  "newPureGates": 0,
+  "old95Repeated": 0,
+  "preparationSourceChanges": "No edits to P runtime/test source. Mechanical fixed host helper package/context/qualified-prefix wiring only; clone existing proven supervisor and preserve its run_process AST. Full fixed403 reader same classifier and safety boundaries.",
+  "nativeBudget": {
+    "backend": 1,
+    "pg": 1,
+    "redis": 1,
+    "volumes": 2,
+    "networks": 1,
+    "createdActors": 8,
+    "normalUiLogins": 26,
+    "normalUiVoidConfirmations": 3,
+    "customRoles": 6,
+    "ownedTenants": 1,
+    "peakBrowsers": 1,
+    "peakContexts": 4,
+    "adjustmentApiRequests": 0
+  },
+  "initialProvisioningAndPrivateCredentialInitializationAuthorized": true,
+  "originalRestorationAndPreciseCleanupMandatory": true,
+  "oldUnknownScenesReuseOrCleanupApproved": false,
+  "A119ErpRuns": 0,
+  "A153FormalRuns": 0,
+  "A225": false,
+  "A226": false,
+  "push": false,
+  "merge": false,
+  "deploy": false,
+  "actualRunApproved": false
+}

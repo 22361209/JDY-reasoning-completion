@@ -1,0 +1,18 @@
+{
+  "task": "A220",
+  "mode": "full",
+  "runId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "status": "CODEX_READY",
+  "operator": "codex",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "userProvided": false,
+  "authorizationReference": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "89d22cb80874ec9b2ff4dc0e65c1442ee1aade7415174538d1e6051f8d9e8e2f",
+    "bytes": 1194
+  },
+  "observedAt": "2026-10-20T12:34:19.115376+00:00",
+  "humanReadinessClaim": false,
+  "normalUiOnly": true,
+  "baselineReverified": true
+}

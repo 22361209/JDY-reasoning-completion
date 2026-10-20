@@ -1,0 +1,109 @@
+{
+  "task": "A119_ORIGINAL_PW_WIRE_DIAGNOSTIC",
+  "reviewedAt": "2026-10-20T11:49:10.340135+00:00",
+  "reviewer": "/root/a126_a220_readiness",
+  "recordAccepted": true,
+  "diagnosisCompleted": true,
+  "diagnosticCleanupAccepted": true,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "originalERPBusinessAccepted": false,
+  "nextBusinessRunApproved": false,
+  "fullRetryApproved": false,
+  "oldSceneReuseApproved": false,
+  "historicalRootCauseProven": false,
+  "openP1": 0,
+  "openP2": 0,
+  "bindings": {
+    "EXECUTION-AUTHORIZATIONPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/EXECUTION-AUTHORIZATION.json",
+      "sha256": "a5af67f43646d888decba102aa4a8ea631ded78b45d8e691f1bfc895d1ebbf2f",
+      "bytes": 1913
+    },
+    "SOURCE-REVIEWPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/SOURCE-REVIEW.json",
+      "sha256": "ba6e600fd40dcd8f915ae5e057473de90d52148210e9fea0db0fe05b94c8c58f",
+      "bytes": 1548
+    },
+    "SOURCE-FREEZEPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/SOURCE-FREEZE.json",
+      "sha256": "9b221fd2b219423528e1156471ccd2aea7fe7490d028f6426f9260d2d9b9e8f5",
+      "bytes": 169740
+    },
+    "ATTEMPTPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/ATTEMPT.json",
+      "sha256": "496438d02d552673f5caa3c0b30644f8a4d87b9f2767727d7e8f06e2a72a2416",
+      "bytes": 430
+    },
+    "OUTER-RESULTPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/OUTER-RESULT.json",
+      "sha256": "ef1da00b7938b08f8c6927fbc8a077c7be59c906e92aeb0f8f14c2cc4e67989b",
+      "bytes": 3571
+    },
+    "PROCESS-CLOSUREPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/PROCESS-CLOSURE.json",
+      "sha256": "2683780d2711abd36e45119699d41bdc2589c9e4947313f81456be5a916ee931",
+      "bytes": 282
+    },
+    "BASELINEPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/BASELINE.json",
+      "sha256": "f0d80de7fa59277e4281a9278f5e2c0d185922cc1a4003884e6f57c06a74d1ec",
+      "bytes": 15477
+    },
+    "POSTFLIGHTPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/POSTFLIGHT.json",
+      "sha256": "3eb0758c190ff1f36e3ff3bb4a21c91b1f9d1d37ba27141686207651454950ec",
+      "bytes": 15008
+    }
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/terminal-wire.mjs",
+    "sha256": "57a5c99a68f0001329fbe0e84c8cb859f665487da19cc03f410723b07d395b3f",
+    "bytes": 24113
+  },
+  "observed": {
+    "comparison": "NEITHER_TERMINAL_OBSERVED",
+    "status": "UNKNOWN",
+    "strictControlledBinding": true,
+    "samePWRequestCaptured": true,
+    "originalSessionRequestBound": true,
+    "protocolMessages": 120,
+    "acceptedProtocolBytes": 50446,
+    "capBytes": 2097152,
+    "parseOrCapFailure": false,
+    "rawPageContextTerminals": [
+      "NONE",
+      "NONE",
+      "NONE"
+    ],
+    "terminalCounts": [
+      0,
+      0,
+      0
+    ],
+    "observerFrozenBeforeCleanup": true,
+    "serverPrepared200": true,
+    "releaseRequested": true,
+    "clientNaturallyClosed": true,
+    "responseFinished": false,
+    "elapsedSeconds": 7.563478583004326
+  },
+  "closure": {
+    "childGroupFDClosed": true,
+    "browserContextsServerAndSocketsClosed": true,
+    "CFT0": true,
+    "port19440Closed": true,
+    "inventoryExactlyBaseline": [
+      62,
+      57,
+      29
+    ],
+    "original6343Preserved": true,
+    "ERPBusinessInvocations": 0
+  },
+  "interpretation": [
+    "For this strictly bound synthetic request and observed original Playwright connection/window, no raw terminal was observed; the evidence does not support a terminal seen on that wire then lost only during Playwright Page/Context dispatch.",
+    "This does not prove browser-global non-emission, identify original ERP params.page or establish the historical R6 cause. Server/client connection closure and prepared/released200 do not establish the original Request terminal or late-tenant isolation acceptance.",
+    "No extra probe, timeout expansion, old-scene cleanup/reuse or ERP/full rerun is approved."
+  ]
+}

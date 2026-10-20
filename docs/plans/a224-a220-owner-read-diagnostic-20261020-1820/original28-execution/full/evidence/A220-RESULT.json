@@ -1,0 +1,115 @@
+{
+  "task": "A220",
+  "runId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "mode": "full",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "driverUsable": false,
+  "publicationOpenProven": false,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "firstFailure": {
+    "stage": "FENCE_OPEN",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "firstFailurePersisted": true,
+  "fenceFailure": {
+    "kind": "DOCUMENT_FENCE_FAILURE",
+    "phase": "COMMAND",
+    "action": "OPEN",
+    "actorLabel": "a220_roles_ra",
+    "closed": true,
+    "timedOut": false,
+    "code": 1,
+    "signal": null,
+    "stdoutUtf8Bytes": 145,
+    "stderrUtf8Bytes": 27,
+    "stderrControlFailureToken": true,
+    "statusParsed": false,
+    "status": null,
+    "bodyFinished": null,
+    "controlFailure": {
+      "kind": "A220_FENCE_CONTROL_FAILURE",
+      "phase": "OWNER_READ",
+      "httpStatus": 403,
+      "bodyBytes": null,
+      "bodyFinished": false,
+      "refusal": "OWNER_NO_SUCH_FILE"
+    },
+    "controlRequestDigest": "36286f2ab020ffa242d29853ba54e59b05a7438bf1ddabf6e91dd18c4f491638"
+  },
+  "fenceFailurePersisted": true,
+  "fenceFailurePersistFailed": false,
+  "lowRFence": null,
+  "restorationErrors": [
+    {
+      "stage": "cleanup/release-locks",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/drain",
+      "code": "A220_SIMPLE_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/logout",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/identities",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "ERR_ASSERTION"
+    }
+  ],
+  "retainData": true,
+  "counts": {
+    "createdActors": 5,
+    "actorsRemaining": 5,
+    "normalUiLogins": 4,
+    "normalUiVoidSubmissions": 0,
+    "matrix": 2,
+    "assertionRecords": 11,
+    "screenshots": 5
+  },
+  "restoration": {
+    "clientsClosed": false,
+    "unknownWrite": true,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": false,
+    "sourcePinsUnchanged": null,
+    "fixtureCleanupCount": 1,
+    "fixtureCleanupOk": false
+  },
+  "cleanup": {
+    "nativeClosed": null,
+    "privateInputsRemoved": false,
+    "nativeContainers": null,
+    "nativeVolumes": null,
+    "nativeNetworkRemoved": false
+  },
+  "formalWrites": 0
+}

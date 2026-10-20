@@ -1,0 +1,91 @@
+{
+  "task": "A224_TWO_BLOCKER_FINITE_DIAGNOSIS",
+  "parentTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "priorPrefixScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/PREFIX-SCOPE-ADDENDUM.json",
+    "sha256": "1e473821dedf1ecbc7e1d99b9212b57f1a50310fab22dde213b3c584cc3b40ad",
+    "bytes": 3940
+  },
+  "userSteeringAt": "2026-10-20T11:20:01.429302+00:00",
+  "priorPreparedPrefixSupersededBeforeExecution": true,
+  "preservationIndexPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/PRESERVATION-INDEX.json",
+    "sha256": "2127463a2d5dec9d19e6d9824c167add7d0065955b559c9a79cece9ae0331f66",
+    "bytes": 29154
+  },
+  "currentLedger": {
+    "accepted": 11,
+    "pending": [
+      "A119_UI",
+      "A220",
+      "A153"
+    ]
+  },
+  "timePolicy": "About30minutes with no new diagnostic evidence: report concrete blocker and adjust; no repeats without new evidence or relevant changes; no automatic framework expansion. Running native tests end naturally.",
+  "A220": {
+    "oneMissingEvidence": "Bind server403 response category separately from subsequent client owner-read category for same control invocation. Preserve original first error before optional observation.",
+    "changesAllowed": [
+      "FenceControl.java failure-only bounded403 body classification+owned fixed O_EXCL sidecar, no raw error body or credentials",
+      "document-native-driver.mjs add non-auth requestBody SHA256 binding to failure DTO only; excludes capability line",
+      "forecast one producer SHA update",
+      "prefix-entry fixed reporting-root wiring only",
+      "isolated narrow synthetic delta tests plus exact original success/restore/auth preservation proof",
+      "fixed bounded sidecar reader for newrun only; no extra owner read or passed permission/size diagnosis"
+    ],
+    "additionalJavaDiagnosticCompiles": 1,
+    "additionalNarrowPureGate": 1,
+    "prior95ChecksNotRerun": true,
+    "actualPrefixBudgetTotalStill": 1,
+    "original28Budget": 0,
+    "productBuilds": 0,
+    "serverBodyLimitUnchanged": 65536,
+    "commandTimeoutUnchangedSeconds": 40,
+    "logReadsOld": 0,
+    "noRoleElevationOrAuthChanges": true,
+    "successScope": "prefix only, original full28 and whole flags false; original restoration/identity/native/private cleanup mandatory"
+  },
+  "A119": {
+    "preparation": "One minimal synthetic same-PW-connection protocol observation, preferably existing pw:protocol logger hook before import; no SDK source patch or extra routing. Prove raw main-target/session/requestID binding plus PW sameRequest/server unique nonce.",
+    "sourceDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic",
+    "syntheticProbeInvocations": 1,
+    "browserStarts": 1,
+    "contexts": 1,
+    "pages": 1,
+    "loopbackServers": 1,
+    "proposedPort": 19440,
+    "ERP": 0,
+    "DB": 0,
+    "credentials": 0,
+    "rawLogsSavedOrExported": false,
+    "networkTerminalProof": "raw actual PW CDP stream terminal vs PW Page+Context originalRequest terminal; natural connection close neverPASS; no business scope substitution",
+    "unknownConditions": [
+      "missing or multiple request/target/frame binding",
+      "redirect",
+      "sessiondetach",
+      "protocol bytecap or parse ambiguity"
+    ],
+    "extraTimeoutOrWholeErpRuns": 0
+  },
+  "A153": {
+    "formalRuns": 0,
+    "readonlyQualificationReview": "11accepted=5standardDTO+6custom; preserve actual source binding and scoped A126 applicability gap; no count fabrication"
+  },
+  "executionOrder": "Read-only source/evidence preparations parallel; real browser/DB/permission/cleanup serialized. No active native test now.",
+  "explicitlyNotDoing": [
+    "genericframework",
+    "productbusinesschanges",
+    "oldunknownreuse/cleanup",
+    "A119ERP rerun",
+    "A153formal",
+    "A225",
+    "A226",
+    "projectfull",
+    "push",
+    "merge",
+    "deploy"
+  ]
+}

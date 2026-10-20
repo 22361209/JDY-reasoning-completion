@@ -1,0 +1,85 @@
+{
+  "task": "A220_R2_SEPARATE_403_OBSERVATION",
+  "at": "2026-10-20T11:52:47.188097+00:00",
+  "preparationAccepted": true,
+  "sourceFreezePreparationApproved": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "helperPins": [
+    {
+      "path": "/private/tmp/a224-a220-prefix-baseline.py",
+      "sha256": "123adf157ca34ce5b1b385f80afce596bdb355a22c2321e1c8d1698e5a0eb7cd",
+      "bytes": 2083
+    },
+    {
+      "path": "/private/tmp/a224-a220-prefix-prepare.py",
+      "sha256": "37934bf436d3c0f4b96bee1e4efba8fd27b0d1da375e8081de1d6d6ac272d46a",
+      "bytes": 4803
+    },
+    {
+      "path": "/private/tmp/a224-a220-prefix-protection.py",
+      "sha256": "8618bc8658b433f8f64f4483bd653b7d465f6f020b78a19789b940088bb7d88d",
+      "bytes": 5689
+    },
+    {
+      "path": "/private/tmp/a224-a220-prefix-launch.py",
+      "sha256": "98a7d0087ab101d5ca9800e90a4c71bd61787bdc557be3a206e705fce3e39c26",
+      "bytes": 9210
+    }
+  ],
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-prefix.json",
+    "sha256": "15dbcd61355ea16d4a29a8baf1d003bd3f432b40048008abf618c0f75fd3712b",
+    "bytes": 3285
+  },
+  "twoBlockerScopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+    "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+    "bytes": 4275
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "08832fe60897d0e336acc065b5cabeae1ab54bff3256838a97695c1a67dd9600",
+    "bytes": 2332
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-owner-read-prefix-20261020-1820-r2/A220-PROPOSAL.json",
+    "sha256": "1c924b257b2f714b1a4446369da3a16574854eb0f28e40423880e5c6a2c45eb4",
+    "bytes": 2024840
+  },
+  "forecastPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "eab1c582081b1fb572b495b6147654d2bf51b78d1a41ae32107a74c59d10b707",
+    "bytes": 2314997
+  },
+  "narrowGatePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/NARROW-GATE-RESULT.json",
+    "sha256": "06105aeb81c76ce72f4bca2aca9807f418c012ed3f84a2b01381c6bd38bc3ed3",
+    "bytes": 2329
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "28c1e1f8684b197178dacbe19d7eef54e1682f407c3a0cd3e9797840187fe629",
+    "bytes": 6039
+  },
+  "readerPin": {
+    "path": "/private/tmp/a224-a220-prefix-observation.py",
+    "sha256": "94e368d413a6ba47506cb33211f0143f341652447dad7df00a1185718c0c3085",
+    "bytes": 9872
+  },
+  "rootDeltaPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/R2-SOURCE-DELTA-ROOT.json",
+    "sha256": "88d261e43a8066fbf3f66eb66a505148c749e39419d6d92abdaee374723c31fb",
+    "bytes": 3373
+  },
+  "prepareChanges": "Only add latest scope and fixed observation reader to frozen files; all helper functions AST identical.",
+  "provenSupervisorRunProcessAstUnchanged": true,
+  "entryChanges": "Fixed output literal only; prefix strict acceptance function and runner untouched.",
+  "forecastChanges": "Current driver digest only; array cardinality3714 and1MiB limit unchanged.",
+  "priorActualPrefixRuns": 0,
+  "prefixBudgetStillOne": true,
+  "wholeOrdinalAccepted": false,
+  "original28Budget": 0,
+  "newProductBuilds": 0
+}

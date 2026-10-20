@@ -1,0 +1,39 @@
+{
+  "argv": [
+    "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+    "-d",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.java"
+  ],
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "",
+  "classes": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes/FenceControl.class",
+      "sha256": "8dff5b8a6cbcd69b6185db92cc3c0deee0ba468f5c496bb8517a32c7d51dc81e",
+      "bytes": 18210
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes/Observation403DeltaTest$BlockedStream.class",
+      "sha256": "6844fa85c6a4bf8169f6ba4d3e620b42079da68772af54b88b1200651b3fc551",
+      "bytes": 753
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes/Observation403DeltaTest$FailedStream.class",
+      "sha256": "5030df75c899c6dc21fbd5c5d8c8911ac5ac7077b1a8169556fe2f69ea48f8e7",
+      "bytes": 585
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes/Observation403DeltaTest$MemoryStream.class",
+      "sha256": "28a8e10d05e01d9275eca06470166d00996d4e5c9afd367a92b3b1b51f6a436a",
+      "bytes": 660
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-classes/Observation403DeltaTest.class",
+      "sha256": "3a23efe4e255e9e02ae97f063fce15f5057a9dc6b9fff9ce2f5ebca4f53a8f2c",
+      "bytes": 6706
+    }
+  ]
+}

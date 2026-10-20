@@ -1,0 +1,74 @@
+{
+  "task": "A119_ORIGINAL_TERMINAL_BLOCKER_CONCLUSION",
+  "at": "2026-10-20T11:54:47.489914+00:00",
+  "protocolActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/terminal-wire-diagnostic/ACTUAL-REVIEW.json",
+    "sha256": "ff7130ae1773942eaafb7bf2f29e82858b20a8fe60da2af748eab1c942c43bf8",
+    "bytes": 4776
+  },
+  "sourceCallChainPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/App.vue",
+      "sha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+      "bytes": 177086
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/systemApi.ts",
+      "sha256": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e",
+      "bytes": 33365
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+      "bytes": 46531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "3b8ba364c1ddbd851add08e61784ebda69d8523a28b0854be7be5ed99007efa9",
+      "bytes": 33264
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "b5abfa32a23f812bf02bbc4f0e09cc9755834764fcf87e029ae66ddaa67b1f4d",
+      "bytes": 9554
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "d61ec50029c84de2c6430e148c3f2402259f6faf0cc80e461f3b5c75dcb29b49",
+      "bytes": 16465
+    }
+  ],
+  "strictWindowResult": "NEITHER_TERMINAL_OBSERVED on one original PW CDP session/requestId and same Page+Context Request; 120messages/50446bytes, no parse/cap errors.",
+  "limitedExclusion": "Only this synthetic window does not support terminal reached observed original wire then disappeared solely in PW dispatch. Not proof of global browser non-emission or ERP root cause.",
+  "navigationSourceFact": "Original late.ready -> markSwitchStarted -> normal UI account-set click -> home -> target session -> release has no driver goto/reload. Product requestAccountSetSwitch -> systemApi POST account-sets/current -> reloadAfterAccountSetSwitch -> window.location.reload.",
+  "whyLogoutLoginNotEquivalent": "Original same HttpSession verifies access, rotates persisted account scope and audits SWITCH_ACCOUNT_SET. Logout/login closes and recreates authentication/session and changes audit and late-request race; it also bypasses original dirty-dialog switch cancel/accept checks.",
+  "alternativeTerminalEvidence": "Same original raw session/requestId loadingFinished or explicit loadingFailed ERR_ABORTED could be reviewed as network-layer candidate; none was observed, so not usable now.",
+  "notEquivalent": [
+    "socket close alone",
+    "proxy released/stream closed",
+    "full reload",
+    "networkidle",
+    "new list empty alone"
+  ],
+  "stillRequired": [
+    "original Request finished or switch-window failed ERR_ABORTED within original15s",
+    "target session established before release",
+    "new list HTTP200 total0/rows empty",
+    "DOM count0 and old bill absent",
+    "target session does not regress",
+    "original snapshot/CAS/tenant-FK/grant/admin/other-account invariants",
+    "normal logout, recovery and precise cleanup"
+  ],
+  "disposition": "BLOCKED_PENDING_AUDITABLE_ORIGINAL_REQUEST_TERMINAL_OR_STRICTLY_EQUIVALENT_PROOF",
+  "additionalErpRunsApproved": 0,
+  "additionalSyntheticProbesApproved": 0,
+  "productReloadChanged": false,
+  "forcedAbortOrEarlyRelease": false,
+  "A119WholeAccepted": false,
+  "oldSceneReuseOrCleanupApproved": false
+}

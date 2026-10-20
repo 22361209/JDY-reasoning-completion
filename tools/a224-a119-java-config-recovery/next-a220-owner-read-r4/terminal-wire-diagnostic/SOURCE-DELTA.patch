@@ -1,0 +1,285 @@
+--- /Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/protocol/terminal-protocol.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/terminal-wire.mjs
+@@ -1,10 +1,11 @@
+ import assert from 'node:assert/strict';
+ import http from 'node:http';
+-import {createHash} from 'node:crypto';
++import {createHash,randomBytes} from 'node:crypto';
++import {createRequire} from 'node:module';
++import {pathToFileURL} from 'node:url';
+ import {openSync,readSync,closeSync,lstatSync,fstatSync,realpathSync,constants} from 'node:fs';
+-import {pathToFileURL} from 'node:url';
+ 
+-// Standalone synthetic protocol comparison. No ERP/runtime imports or persisted browser state.
++// Synthetic original-PW-connection observation, not an ERP or terminal acceptance gate.
+ const dependencies=[
+   {
+     "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+@@ -17,14 +18,14 @@
+     "bytes": 704
+   },
+   {
+-    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright/package.json",
+-    "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af",
+-    "bytes": 1416
+-  },
+-  {
+     "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+     "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+     "bytes": 3425603
++  },
++  {
++    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/utilsBundle.js",
++    "sha256": "580f571bf063e2256b51b3946a035bc452fc0e22808d5547b198baea39923a32",
++    "bytes": 3239355
+   },
+   {
+     "path": "/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+@@ -32,119 +33,144 @@
+     "bytes": 52112
+   }
+ ];
+-const externalPin={
+-  "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/EXTERNAL-INPUTS.json",
+-  "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+-  "bytes": 550436
+-};
+-const origin='http://127.0.0.1:19439',held=origin+'/held';
+-const DIAG_MS=20000,CLEANUP_MS=5000,TERMINAL_MS=3000;
+-const failures=new WeakMap();
+-const refuse=type=>{const e=new Error('A119_PROTOCOL_REFUSED');failures.set(e,type);return e;};
+-const need=(value,type='GUARD')=>{if(!value)throw refuse(type);};
+-const classify=e=>failures.get(e)??(e instanceof assert.AssertionError?'GUARD':e?.name==='TimeoutError'?'TIMEOUT':'OTHER');
+-const signal=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
++const ORIGIN='http://127.0.0.1:19440',DIAG_MS=20000,CLOSE_MS=5000,TERMINAL_MS=3000,PROTOCOL_CAP=2*1024*1024;
++const ownedErrors=new WeakMap();
++const error=type=>{const e=new Error('A119_WIRE_DIAGNOSTIC_REFUSED');ownedErrors.set(e,type);return e;};
++const need=(condition,type='GUARD')=>{if(!condition)throw error(type);};
++const kind=e=>ownedErrors.get(e)??(e instanceof assert.AssertionError?'GUARD':e instanceof SyntaxError?'PARSE':e?.name==='TimeoutError'?'TIMEOUT':'OTHER');
++const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
+ function verify(row){
+- need(realpathSync(row.path)===row.path,'SOURCE');const before=lstatSync(row.path,{bigint:true});
+- need(before.isFile()&&!before.isSymbolicLink()&&before.size===BigInt(row.bytes)&&row.bytes<=512*1024*1024,'SOURCE');
++ need(realpathSync(row.path)===row.path,'SOURCE');const before=lstatSync(row.path,{bigint:true});need(before.isFile()&&!before.isSymbolicLink()&&before.size===BigInt(row.bytes)&&row.bytes<=16*1024*1024,'SOURCE');
+  const fd=openSync(row.path,constants.O_RDONLY|constants.O_NOFOLLOW);const hash=createHash('sha256');let count=0;
+- try{
+-  const inside=fstatSync(fd,{bigint:true});for(const k of ['dev','ino','size','mtimeNs','ctimeNs'])need(inside[k]===before[k],'SOURCE');
+-  const chunk=Buffer.alloc(65536);for(;;){const n=readSync(fd,chunk,0,chunk.length,null);if(!n)break;count+=n;need(count<=row.bytes,'SOURCE');hash.update(chunk.subarray(0,n));}
+-  const after=fstatSync(fd,{bigint:true});for(const k of ['dev','ino','size','mtimeNs','ctimeNs'])need(after[k]===before[k],'SOURCE');
+- }finally{closeSync(fd);}
+- const after=lstatSync(row.path,{bigint:true});for(const k of ['dev','ino','size','mtimeNs','ctimeNs'])need(after[k]===before[k],'SOURCE');
+- need(count===row.bytes&&hash.digest('hex')===row.sha256,'SOURCE');
++ try{const inside=fstatSync(fd,{bigint:true});for(const k of ['dev','ino','size','mtimeNs','ctimeNs'])need(inside[k]===before[k],'SOURCE');const bytes=Buffer.alloc(65536);for(;;){const n=readSync(fd,bytes,0,bytes.length,null);if(!n)break;count+=n;need(count<=row.bytes,'SOURCE');hash.update(bytes.subarray(0,n));}const after=fstatSync(fd,{bigint:true});for(const k of ['dev','ino','size','mtimeNs','ctimeNs'])need(after[k]===before[k],'SOURCE');}finally{closeSync(fd);}
++ const after=lstatSync(row.path,{bigint:true});for(const k of ['dev','ino','size','mtimeNs','ctimeNs'])need(after[k]===before[k],'SOURCE');need(count===row.bytes&&hash.digest('hex')===row.sha256,'SOURCE');
+ }
+ async function main(){
+- let stage='SOURCE_VERIFY',firstFailure=null,browser,browserLaunch,context,server,active,serverListening=false,serverClosed=false,browserDisconnected=false;
+- const cleanupErrors=[],arms=[],sockets=new Set(),socketClosures=new Set();let socketAccepted=0,socketClosed=0,peakContexts=0,contextsCreated=0,contextsClosed=0;
+- const projectArm=arm=>Object.fromEntries(['arm','routeInstalled','routeCallbacks','heldRouteMatches','capturedSameObject','pageCaptureCount','contextCaptureCount','serverHeldCount','serverReceived','prepared200','samePageReload','releaseRequested','serverResponseFinished','clientNaturallyClosed','pageTerminal','contextTerminal','pageTerminalCount','contextTerminalCount','redirectObserved','contextClosed','events'].map(key=>[key,arm[key]]));
+- const abort=signal();const latch=(at,type)=>{firstFailure??={stage:at,type};abort.resolve();};
+- const handlers=new Map(['SIGINT','SIGTERM','SIGHUP'].map(name=>[name,()=>latch('SIGNAL','CANCELLED')]));
+- for(const[name,handler]of handlers)process.on(name,handler);
+- let deadline=0;
+- const bounded=async(promise,at)=>{stage=at;const observed=Promise.resolve(promise).then(value=>({value}),error=>({error}));let timer;
+-  try{const ms=deadline-Date.now();need(ms>0,'TIMEOUT');const row=await Promise.race([observed,abort.promise.then(()=>({aborted:true})),new Promise(resolve=>{timer=setTimeout(()=>resolve({timeout:true}),ms);})]);if(row.aborted)throw refuse(firstFailure?.type??'OTHER');if(row.timeout)throw refuse('TIMEOUT');if(row.error)throw row.error;return row.value;}
+-  finally{clearTimeout(timer);}
++ let stage='SOURCE_VERIFY',firstFailure=null,debug,previousDebug,browser,browserLaunch,context,page,server,observerFrozen=false;
++ let contextClosed=false,browserDisconnected=false,serverClosed=false,debugHookInstalled=false,debugInstanceProven=false,contextsCreated=0,socketAccepted=0,socketClosed=0;
++ const cleanupErrors=[],sockets=new Set(),socketClosures=[],events=[];let sequence=0;
++ const stop=deferred(),rawReady=deferred(),rawCapture=deferred(),pwCapture=deferred(),serverReady=deferred(),terminals=deferred();
++ const record=event=>{if(observerFrozen)return;if(events.length>=64){unknown('EVENTS','GUARD');return;}events.push({seq:++sequence,event});};
++ const unknown=(at,type)=>{firstFailure??={stage:at,type};stop.resolve();};
++ const nonce=randomBytes(16).toString('hex'),documentUrl=ORIGIN+'/document/'+nonce,heldUrl=ORIGIN+'/held/'+nonce;
++ const state={protocolMessages:0,protocolBytesAccepted:0,protocolCapExceeded:false,protocolParseAmbiguous:false,contextCreates:0,targetCreates:0,pageAttachments:0,networkEnableAcks:0,frameTreeAcks:0,frameNavigations:0,fetchIssued:0,rawCandidates:0,pageCandidates:0,contextCandidates:0,serverGets:0,rawTerminal:'NONE',pageTerminal:'NONE',contextTerminal:'NONE',rawTerminalCount:0,pageTerminalCount:0,contextTerminalCount:0,rawCancelled:null,bindingSealed:false,targetDetached:false,redirectObserved:false,serverReceived:false,serverPrepared200:false,reloadCompleted:false,releaseRequested:false,responseFinished:false,clientNaturallyClosed:false};
++ let deadline=0,contextId,targetId,sessionId,frameId,rawRequestId,pageRequest,contextRequest,pageFrame,serverResponse,pageCreationArmed=false,fetchArmed=false,reloadStarted=false;
++ const pending=new Map(),attachments=new Map(),setup=new Map();
++ const remember=(id,row)=>{need(Number.isSafeInteger(id)&&id>0&&!pending.has(id),'PARSE');pending.set(id,row);};
++ const scalar=x=>typeof x==='string'&&x.length>0&&x.length<=256;
++ const rawBinding=()=>state.contextCreates===1&&state.targetCreates===1&&scalar(contextId)&&scalar(targetId)&&scalar(sessionId)&&scalar(frameId)&&state.pageAttachments===1&&state.networkEnableAcks===1&&state.frameTreeAcks===1;
++ const pairTarget=()=>{
++  if(!targetId)return;
++  const matches=[...attachments].filter(([,v])=>v.targetId===targetId&&v.contextId===contextId);
++  need(matches.length<=1,'MAPPING_AMBIGUOUS');if(!matches.length)return;
++  const [sid]=matches[0];need(!sessionId||sessionId===sid,'MAPPING_AMBIGUOUS');sessionId=sid;
++  const row=setup.get(sid);if(row){state.networkEnableAcks=row.network;state.frameTreeAcks=row.tree;if(row.frame){need(!frameId||frameId===row.frame,'MAPPING_AMBIGUOUS');frameId=row.frame;}}
++  if(rawBinding())rawReady.resolve();
+  };
++ const checkTerminals=()=>{if(state.rawTerminal!=='NONE'&&state.pageTerminal!=='NONE'&&state.contextTerminal!=='NONE')terminals.resolve();};
++ function onProtocol(direction,message){
++  need(message&&typeof message==='object'&&!Array.isArray(message),'PARSE');const method=message.method,params=message.params??{};
++  if(direction==='SEND'){
++   if(method==='Target.createBrowserContext'){need(!contextId&&state.contextCreates===0,'MAPPING_AMBIGUOUS');state.contextCreates++;remember(message.id,{kind:'CONTEXT'});}
++   else if(method==='Target.createTarget'){need(pageCreationArmed&&state.targetCreates===0&&params.url==='about:blank'&&params.browserContextId===contextId,'MAPPING_AMBIGUOUS');state.targetCreates++;remember(message.id,{kind:'TARGET'});}
++   else if(attachments.has(message.sessionId)&&(method==='Network.enable'||method==='Page.getFrameTree'))remember(message.id,{kind:method==='Network.enable'?'NETWORK':'TREE',session:message.sessionId});
++   need(pending.size<=16,'MAPPING_AMBIGUOUS');return;
++  }
++  if(Object.hasOwn(message,'id')&&pending.has(message.id)){
++   const row=pending.get(message.id);pending.delete(message.id);need(!message.error&&message.result&&typeof message.result==='object','MAPPING_AMBIGUOUS');const result=message.result;
++   if(row.kind==='CONTEXT'){need(scalar(result.browserContextId),'MAPPING_AMBIGUOUS');contextId=result.browserContextId;}
++   if(row.kind==='TARGET'){need(scalar(result.targetId),'MAPPING_AMBIGUOUS');targetId=result.targetId;}
++   if(row.kind==='NETWORK'||row.kind==='TREE'){
++    const entry=setup.get(row.session)??{network:0,tree:0};
++    if(row.kind==='NETWORK')entry.network++;
++    else{entry.tree++;need(scalar(result.frameTree?.frame?.id)&&!result.frameTree.frame.parentId,'MAPPING_AMBIGUOUS');entry.frame=result.frameTree.frame.id;}
++    need(entry.network<=1&&entry.tree<=1,'MAPPING_AMBIGUOUS');setup.set(row.session,entry);
++   }pairTarget();return;
++  }
++  if(method==='Target.attachedToTarget'&&params.targetInfo?.type==='page'&&scalar(contextId)&&params.targetInfo.browserContextId===contextId){
++   need(scalar(params.sessionId)&&scalar(params.targetInfo.targetId)&&!attachments.has(params.sessionId),'MAPPING_AMBIGUOUS');state.pageAttachments++;need(state.pageAttachments===1,'MAPPING_AMBIGUOUS');attachments.set(params.sessionId,{targetId:params.targetInfo.targetId,contextId});pairTarget();record('RAW_MAIN_TARGET');return;
++  }
++  if((method==='Target.detachedFromTarget'&&((scalar(sessionId)&&params.sessionId===sessionId)||(scalar(targetId)&&params.targetId===targetId)))||(method==='Target.targetDestroyed'&&params.targetId===targetId)){state.targetDetached=true;unknown('RAW_TARGET','DETACHED');return;}
++  if(method==='Page.frameNavigated'&&message.sessionId===sessionId&&!params.frame?.parentId){
++   if(!frameId&&params.frame?.url==='about:blank')return;
++   need(scalar(params.frame?.id)&&params.frame.id===frameId,'MAPPING_AMBIGUOUS');if(params.frame.url===documentUrl){state.frameNavigations++;need(state.frameNavigations<=2,'MAPPING_AMBIGUOUS');record(reloadStarted?'RAW_FRAME_RELOAD':'RAW_FRAME_DOCUMENT');}return;
++  }
++  if(method==='Page.frameDetached'&&message.sessionId===sessionId&&params.frameId===frameId){unknown('RAW_FRAME','DETACHED');return;}
++  if(method==='Network.requestWillBeSent'&&params.request?.url===heldUrl){
++   state.rawCandidates++;need(fetchArmed&&rawBinding()&&message.sessionId===sessionId&&state.rawCandidates===1&&!state.bindingSealed,'MAPPING_AMBIGUOUS');
++   need(params.frameId===frameId&&params.type==='Fetch'&&params.request.method==='GET'&&params.documentURL===documentUrl&&!params.redirectResponse&&!params.request.hasPostData&&scalar(params.requestId),'REQUEST');
++   rawRequestId=params.requestId;record('RAW_CAPTURE');rawCapture.resolve();return;
++  }
++  if((method==='Network.loadingFinished'||method==='Network.loadingFailed')&&rawRequestId&&params.requestId===rawRequestId){
++   need(message.sessionId===sessionId,'MAPPING_AMBIGUOUS');state.rawTerminalCount++;need(state.rawTerminalCount===1,'MAPPING_AMBIGUOUS');
++   state.rawTerminal=method==='Network.loadingFinished'?'FINISHED':params.errorText==='net::ERR_ABORTED'?'ERR_ABORTED':'OTHER';state.rawCancelled=method==='Network.loadingFailed'&&typeof params.canceled==='boolean'?params.canceled:null;record('RAW_'+state.rawTerminal);checkTerminals();
++  }
++ }
++ function protocolSink(...args){
++  if(observerFrozen)return;
++  try{
++   need(this?.namespace==='pw:protocol'&&args.length===1&&typeof args[0]==='string','PARSE');const text=args[0],size=Buffer.byteLength(text);
++   if(size>PROTOCOL_CAP-state.protocolBytesAccepted){state.protocolCapExceeded=true;unknown('PROTOCOL_CAP','BYTE_CAP');observerFrozen=true;return;}
++   state.protocolBytesAccepted+=size;state.protocolMessages++;
++   const match=/^pw:protocol (SEND ► |◀ RECV )(\{[\s\S]*\})$/.exec(text);need(match,'PARSE');
++   onProtocol(match[1]==='SEND ► '?'SEND':'RECV',JSON.parse(match[2]));
++  }catch(e){state.protocolParseAmbiguous||=kind(e)==='PARSE'||e instanceof SyntaxError;unknown('PROTOCOL_OBSERVER',kind(e));observerFrozen=true;}
++ }
++ const handlers=new Map(['SIGINT','SIGTERM','SIGHUP'].map(name=>[name,()=>{if(observerFrozen)cleanupErrors.push({stage:'SIGNAL',type:'CANCELLED'});else unknown('SIGNAL','CANCELLED');}]));for(const[name,handler]of handlers)process.on(name,handler);
++ const bounded=async(promise,at)=>{stage=at;const observed=Promise.resolve(promise).then(value=>({value}),failure=>({failure}));let timer;try{const left=deadline-Date.now();need(left>0,'TIMEOUT');const row=await Promise.race([observed,stop.promise.then(()=>({stopped:true})),new Promise(resolve=>{timer=setTimeout(()=>resolve({timeout:true}),left);})]);if(row.stopped)throw error(firstFailure?.type??'OTHER');if(row.timeout)throw error('TIMEOUT');if(row.failure)throw row.failure;return row.value;}finally{clearTimeout(timer);}};
+  try{
+-  need(process.execPath===dependencies[0].path,'SOURCE');verify(externalPin);for(const row of dependencies)verify(row);
+-  stage='IMPORT';const {chromium}=await import(pathToFileURL(dependencies[1].path).href);
++  need(process.argv.length===2&&process.execPath===dependencies[0].path,'SOURCE');for(const dep of dependencies)verify(dep);need(!process.env.DEBUG_FILE&&!process.env.MAX_LOG_LENGTH,'SOURCE');
++  stage='DEBUG_HOOK';const require=createRequire(import.meta.url),coreRequire=createRequire(dependencies[2].path),utils=require(dependencies[3].path);need(coreRequire.resolve('./utilsBundle')===dependencies[3].path&&coreRequire('./utilsBundle')===utils,'SOURCE');
++  debug=utils.debug;need(typeof debug==='function'&&typeof debug.enable==='function'&&typeof debug.log==='function'&&debug.inspectOpts&&typeof debug.useColors==='function','SOURCE');
++  previousDebug={log:debug.log,useColors:debug.useColors,hideDate:debug.inspectOpts.hideDate,namespaces:debug.disable()};debug.log=protocolSink;debug.useColors=()=>false;debug.inspectOpts.hideDate=true;debug.enable('pw:protocol');debugHookInstalled=true;
++  need(!require.cache[dependencies[2].path],'SOURCE');
++  stage='IMPORT';const {chromium}=await import(pathToFileURL(dependencies[1].path).href);need(coreRequire('./utilsBundle').debug===debug&&debug.log===protocolSink,'SOURCE');debugInstanceProven=true;
+   deadline=Date.now()+DIAG_MS;
+-  const html='<!doctype html><meta charset="utf-8"><title>A119_PROTOCOL_SYNTHETIC</title>';
+-  const payload=Buffer.from('{"syntheticHeld":true}');
+-  server=http.createServer((req,res)=>{res.on('error',()=>latch('SERVER_RESPONSE','IO'));try{
+-   need(req.socket.remoteAddress==='127.0.0.1'&&req.headers.host==='127.0.0.1:19439'&&req.method==='GET'&&!req.headers.cookie&&!req.headers.authorization,'SCOPE');
+-   if(req.url==='/'||req.url==='/favicon.ico'){res.writeHead(req.url==='/'?200:204,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(req.url==='/'?html:undefined);return;}
+-   need(req.url==='/held'&&active&&!active.cleaning,'SCOPE');const arm=active;arm.serverHeldCount++;need(arm.serverHeldCount===1,'SCOPE');arm.response=res;arm.serverReceived=true;arm.prepared200=true;arm.record('SERVER_HELD');
+-   res.once('finish',()=>{arm.serverResponseFinished=true;arm.record('SERVER_FINISHED');});
+-   res.once('close',()=>{if(!res.writableFinished&&!arm.cleaning){arm.clientNaturallyClosed=true;arm.record('SERVER_CLIENT_CLOSE');}});
+-   arm.serverReady.resolve();
+-  }catch(e){latch('SERVER_REQUEST',classify(e));res.destroy();}});
+-  server.on('connection',socket=>{socketAccepted++;if(socketAccepted>32){latch('SERVER_CONNECTION','SCOPE');socket.destroy();return;}sockets.add(socket);const close=signal();socketClosures.add(close.promise);socket.once('close',()=>{sockets.delete(socket);socketClosed++;close.resolve();});socket.on('error',()=>{});});
+-  server.on('error',()=>latch('SERVER_LISTEN','IO'));
+-  await bounded(new Promise((resolve,reject)=>{server.once('error',reject);server.listen({host:'127.0.0.1',port:19439,exclusive:true},()=>{serverListening=true;resolve();});}),'SERVER_LISTEN');
+-  browserLaunch=chromium.launch({executablePath:dependencies[4].path,headless:true,timeout:Math.max(1,deadline-Date.now()),args:['--disable-background-networking','--disable-component-update','--no-proxy-server']}).then(value=>{browser=value;browser.once('disconnected',()=>{browserDisconnected=true;});return value;});
+-  await bounded(browserLaunch,'BROWSER_LAUNCH');
+-  for(const routeEnabled of [false,true]){
+-   need(!context&&browser.contexts().length===0,'CONTEXT');
+-   context=await bounded(browser.newContext({viewport:{width:1280,height:720},locale:'zh-CN',serviceWorkers:'block',acceptDownloads:false}),'CONTEXT_CREATE');contextsCreated++;peakContexts=Math.max(peakContexts,browser.contexts().length);need(peakContexts===1,'CONTEXT');
+-   let contextClosed=false;context.once('close',()=>{contextClosed=true;if(active)active.contextClosed=true;});
+-   const page=await bounded(context.newPage(),'PAGE_CREATE');const frame=page.mainFrame();
+-   const arm={arm:routeEnabled?'B_NATIVE_SHAPE_ROUTE':'A_NO_ROUTE',routeInstalled:false,routeCallbacks:0,heldRouteMatches:0,serverHeldCount:0,serverReceived:false,prepared200:false,capturedSameObject:false,contextClosed:false,reloadStarted:false,samePageReload:false,releaseRequested:false,serverResponseFinished:false,clientNaturallyClosed:false,cleaning:false,pageCaptureCount:0,contextCaptureCount:0,pageTerminalCount:0,contextTerminalCount:0,pageTerminal:'NONE',contextTerminal:'NONE',redirectObserved:false,events:[],serverReady:signal(),captureReady:signal(),terminalReady:signal()};active=arm;let pageRequest,contextRequest;
+-   arm.record=event=>{if(arm.events.length>=48){latch('EVENTS','GUARD');return;}arm.events.push({seq:arm.events.length+1,event});};
+-   const capture=(side,request)=>{try{
+-    const u=new URL(request.url());need(u.origin===origin&&['/','/held','/favicon.ico'].includes(u.pathname)&&!u.search&&!u.hash&&!u.username&&!u.password,'SCOPE');
+-    if(request.url()!==held)return;
+-    need(request.method()==='GET'&&request.frame()===frame&&request.frame().page()===page&&['fetch','xhr'].includes(request.resourceType())&&!request.redirectedFrom()&&!request.redirectedTo(),'REQUEST');
+-    if(side==='PAGE'){arm.pageCaptureCount++;need(arm.pageCaptureCount===1,'REQUEST');pageRequest=request;}else{arm.contextCaptureCount++;need(arm.contextCaptureCount===1,'REQUEST');contextRequest=request;}
+-    arm.record(side+'_CAPTURE');if(pageRequest&&contextRequest){need(pageRequest===contextRequest,'REQUEST');arm.capturedSameObject=true;arm.captureReady.resolve();}
+-   }catch(e){latch('CAPTURE',classify(e));}};
+-   const terminal=(side,kind,request)=>{try{
+-    if(arm.cleaning)return;
+-    if(request!==(side==='PAGE'?pageRequest:contextRequest))return;
+-    const redirected=!!request.redirectedFrom()||!!request.redirectedTo();arm.redirectObserved||=redirected;
+-    const value=kind==='FINISHED'?'FINISHED':request.failure()?.errorText==='net::ERR_ABORTED'?'ERR_ABORTED':'OTHER';
+-    const count=side==='PAGE'?'pageTerminalCount':'contextTerminalCount',key=side==='PAGE'?'pageTerminal':'contextTerminal';arm[count]++;need(arm[count]===1,'REQUEST');arm[key]=value;arm.record(side+'_'+value);
+-    if(arm.pageTerminal!=='NONE'&&arm.contextTerminal!=='NONE')arm.terminalReady.resolve();
+-   }catch(e){latch('TERMINAL_LISTENER',classify(e));}};
+-   // Both arms subscribe to the identical Page+Context event set before navigation/capture.
+-   page.on('request',request=>capture('PAGE',request));context.on('request',request=>capture('CONTEXT',request));
+-   page.on('requestfinished',request=>terminal('PAGE','FINISHED',request));context.on('requestfinished',request=>terminal('CONTEXT','FINISHED',request));
+-   page.on('requestfailed',request=>terminal('PAGE','FAILED',request));context.on('requestfailed',request=>terminal('CONTEXT','FAILED',request));
+-   page.on('framenavigated',observed=>{if(observed===frame&&arm.reloadStarted)arm.record('MAIN_FRAME_NAVIGATED');});
+-   if(routeEnabled){
+-    const exact=url=>{const u=new URL(url);return u.origin===origin&&!u.search&&['/api/system/account-sets','/api/system/account-sets/current'].includes(u.pathname);};
+-    await bounded(page.route(url=>{const match=exact(url.href);if(url.href===held&&match)arm.heldRouteMatches++;return match;},async(route,request)=>{arm.routeCallbacks++;if(request.method()!=='POST'){await route.continue();return;}await route.continue();}),'ROUTE_INSTALL');arm.routeInstalled=true;
+-   }
+-   await bounded(page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:Math.max(1,deadline-Date.now())}),'NAVIGATE');
+-   await bounded(page.evaluate(()=>{void fetch('/held',{cache:'no-store',credentials:'omit'}).catch(()=>{});}),'FETCH_START');
+-   await bounded(Promise.all([arm.serverReady.promise,arm.captureReady.promise]),'CAPTURE');
+-   arm.reloadStarted=true;arm.record('RELOAD_STARTED');await bounded(page.reload({waitUntil:'domcontentloaded',timeout:Math.max(1,deadline-Date.now())}),'RELOAD');
+-   arm.samePageReload=page.mainFrame()===frame&&page.context()===context&&context.pages().length===1&&context.pages()[0]===page;need(arm.samePageReload,'REQUEST');arm.record('RELOAD_FINISHED');
+-   arm.releaseRequested=true;arm.record('RELEASE_REQUESTED');if(!arm.response.destroyed&&!arm.response.writableEnded){arm.response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});arm.response.end(payload);}
+-   let timer;try{await bounded(Promise.race([arm.terminalReady.promise,new Promise(resolve=>{timer=setTimeout(resolve,TERMINAL_MS);})]),'TERMINAL_WAIT');}finally{clearTimeout(timer);}
+-   need(arm.pageCaptureCount===1&&arm.contextCaptureCount===1&&pageRequest===contextRequest&&arm.serverHeldCount===1&&arm.heldRouteMatches===0&&arm.routeCallbacks===0,'REQUEST');
+-   arm.cleaning=true;await bounded(context.close(),'CONTEXT_CLOSE');need(contextClosed&&browser.contexts().length===0,'CONTEXT');contextsClosed++;context=null;
+-   arms.push(projectArm(arm));active=null;
+-  }
+- }catch(e){latch(stage,classify(e));}
++  server=http.createServer((req,res)=>{res.on('error',()=>{if(observerFrozen)cleanupErrors.push({stage:'SERVER_RESPONSE',type:'IO'});else unknown('SERVER_RESPONSE','IO');});try{
++   need(req.socket.remoteAddress==='127.0.0.1'&&req.headers.host==='127.0.0.1:19440'&&req.method==='GET'&&!req.headers.cookie&&!req.headers.authorization,'SCOPE');
++   if(req.url===new URL(documentUrl).pathname||req.url==='/favicon.ico'){res.writeHead(req.url==='/favicon.ico'?204:200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(req.url==='/favicon.ico'?undefined:'<!doctype html><title>A119_WIRE_SYNTHETIC</title>');return;}
++   need(req.url===new URL(heldUrl).pathname&&fetchArmed&&!observerFrozen,'SCOPE');state.serverGets++;need(state.serverGets===1,'MAPPING_AMBIGUOUS');serverResponse=res;state.serverReceived=true;state.serverPrepared200=true;record('SERVER_HELD');
++   res.once('finish',()=>{if(!observerFrozen){state.responseFinished=true;record('SERVER_FINISHED');}});res.once('close',()=>{if(!observerFrozen&&!res.writableFinished){state.clientNaturallyClosed=true;record('SERVER_CLIENT_CLOSE');}});serverReady.resolve();
++  }catch(e){unknown('SERVER_REQUEST',kind(e));res.destroy();}});
++  server.on('connection',socket=>{socketAccepted++;if(socketAccepted>32){unknown('SERVER_CONNECTION','SCOPE');socket.destroy();return;}sockets.add(socket);const done=deferred();socketClosures.push(done.promise);socket.once('close',()=>{sockets.delete(socket);socketClosed++;done.resolve();});socket.on('error',()=>{});});server.on('error',()=>{if(observerFrozen)cleanupErrors.push({stage:'SERVER_CLOSE',type:'IO'});else unknown('SERVER_START','IO');});
++  await bounded(new Promise((resolve,reject)=>{server.once('error',reject);server.listen({host:'127.0.0.1',port:19440,exclusive:true},resolve);}),'SERVER_START');
++  browserLaunch=chromium.launch({executablePath:dependencies[4].path,headless:true,timeout:Math.max(1,deadline-Date.now()),args:['--disable-background-networking','--disable-component-update','--no-proxy-server']}).then(value=>{browser=value;browser.once('disconnected',()=>{browserDisconnected=true;if(!observerFrozen)unknown('BROWSER','DETACHED');});return value;});await bounded(browserLaunch,'BROWSER_LAUNCH');
++  context=await bounded(browser.newContext({viewport:{width:1280,height:720},locale:'zh-CN',serviceWorkers:'block',acceptDownloads:false}),'CONTEXT_CREATE');contextsCreated++;context.once('close',()=>{contextClosed=true;if(!observerFrozen)unknown('CONTEXT','DETACHED');});
++  pageCreationArmed=true;page=await bounded(context.newPage(),'PAGE_CREATE');pageFrame=page.mainFrame();page.once('close',()=>{if(!observerFrozen)unknown('PAGE','DETACHED');});need(context.pages().length===1&&context.pages()[0]===page,'MAPPING_AMBIGUOUS');
++  const capture=(side,request)=>{if(observerFrozen)return;try{
++   need([documentUrl,heldUrl,ORIGIN+'/favicon.ico'].includes(request.url()),'SCOPE');if(request.url()!==heldUrl)return;
++   need(fetchArmed&&request.method()==='GET'&&request.resourceType()==='fetch'&&!request.isNavigationRequest()&&request.frame()===pageFrame&&request.frame().page()===page&&!request.redirectedFrom()&&!request.redirectedTo(),'REQUEST');
++   if(side==='PAGE'){state.pageCandidates++;need(state.pageCandidates===1&&!state.bindingSealed,'MAPPING_AMBIGUOUS');pageRequest=request;}else{state.contextCandidates++;need(state.contextCandidates===1&&!state.bindingSealed,'MAPPING_AMBIGUOUS');contextRequest=request;}
++   record(side+'_CAPTURE');if(pageRequest&&contextRequest){need(pageRequest===contextRequest,'MAPPING_AMBIGUOUS');pwCapture.resolve();}
++  }catch(e){unknown('PW_CAPTURE',kind(e));}};
++  const terminal=(side,which,request)=>{if(observerFrozen||request!==(side==='PAGE'?pageRequest:contextRequest))return;try{
++   if(request.redirectedFrom()||request.redirectedTo()){state.redirectObserved=true;throw error('REQUEST');}
++   const key=side==='PAGE'?'pageTerminal':'contextTerminal',count=side==='PAGE'?'pageTerminalCount':'contextTerminalCount';state[count]++;need(state[count]===1,'MAPPING_AMBIGUOUS');state[key]=which==='FINISHED'?'FINISHED':request.failure()?.errorText==='net::ERR_ABORTED'?'ERR_ABORTED':'OTHER';record(side+'_'+state[key]);checkTerminals();
++  }catch(e){unknown('PW_TERMINAL',kind(e));}};
++  page.on('request',r=>capture('PAGE',r));context.on('request',r=>capture('CONTEXT',r));page.on('requestfinished',r=>terminal('PAGE','FINISHED',r));context.on('requestfinished',r=>terminal('CONTEXT','FINISHED',r));page.on('requestfailed',r=>terminal('PAGE','FAILED',r));context.on('requestfailed',r=>terminal('CONTEXT','FAILED',r));
++  await bounded(rawReady.promise,'PW_MAIN_BIND');need(rawBinding(),'MAPPING_AMBIGUOUS');
++  await bounded(page.goto(documentUrl,{waitUntil:'domcontentloaded',timeout:Math.max(1,deadline-Date.now())}),'NAVIGATE');need(state.frameNavigations===1,'MAPPING_AMBIGUOUS');
++  fetchArmed=true;state.fetchIssued++;need(state.fetchIssued===1,'REQUEST');await bounded(page.evaluate(url=>{void fetch(url,{cache:'no-store',credentials:'omit'}).catch(()=>{});},heldUrl),'FETCH_START');
++  await bounded(Promise.all([rawCapture.promise,pwCapture.promise,serverReady.promise]),'CAPTURE');need(rawBinding()&&state.rawCandidates===1&&state.pageCandidates===1&&state.contextCandidates===1&&state.serverGets===1&&pageRequest===contextRequest,'MAPPING_AMBIGUOUS');state.bindingSealed=true;record('BINDING_SEALED');
++  reloadStarted=true;record('RELOAD_STARTED');await bounded(page.reload({waitUntil:'domcontentloaded',timeout:Math.max(1,deadline-Date.now())}),'RELOAD');need(page.mainFrame()===pageFrame&&context.pages().length===1&&context.pages()[0]===page&&state.frameNavigations===2,'MAPPING_AMBIGUOUS');state.reloadCompleted=true;record('RELOAD_FINISHED');
++  state.releaseRequested=true;record('RELEASE_REQUESTED');if(!serverResponse.destroyed&&!serverResponse.writableEnded){serverResponse.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});serverResponse.end('{"syntheticHeld":true}');}
++  let timer;try{await bounded(Promise.race([terminals.promise,new Promise(resolve=>{timer=setTimeout(resolve,TERMINAL_MS);})]),'TERMINAL_WAIT');}finally{clearTimeout(timer);}
++ }catch(e){unknown(stage,kind(e));}
+  finally{
+-  const cleanupEnd=Date.now()+CLEANUP_MS;
+-  const clean=async(at,operation)=>{let timer;try{const work=Promise.resolve().then(operation).then(()=>({ok:true}),error=>({error}));const left=cleanupEnd-Date.now();need(left>0,'TIMEOUT');const row=await Promise.race([work,new Promise(resolve=>{timer=setTimeout(()=>resolve({timeout:true}),left);})]);if(row.timeout)throw refuse('TIMEOUT');if(row.error)throw row.error;}catch(e){cleanupErrors.push({stage:at,type:classify(e)});}finally{clearTimeout(timer);}};
+-  if(active)active.cleaning=true;
+-  if(context)await clean('CONTEXT_CLOSE',async()=>{await context.close();contextsClosed++;context=null;});
++  observerFrozen=true;const end=Date.now()+CLOSE_MS;
++  const clean=async(at,operation)=>{let timer;try{const observed=Promise.resolve().then(operation).then(()=>({ok:true}),failure=>({failure}));const left=end-Date.now();need(left>0,'TIMEOUT');const row=await Promise.race([observed,new Promise(resolve=>{timer=setTimeout(()=>resolve({timeout:true}),left);})]);if(row.timeout)throw error('TIMEOUT');if(row.failure)throw row.failure;}catch(e){cleanupErrors.push({stage:at,type:kind(e)});}finally{clearTimeout(timer);}};
++  if(context)await clean('CONTEXT_CLOSE',async()=>{await context.close();need(contextClosed,'GUARD');});
+   if(browserLaunch&&!browser)await clean('BROWSER_LAUNCH_DRAIN',async()=>{await browserLaunch;});
+-  if(browser)await clean('BROWSER_CLOSE',async()=>{await browser.close();need(!browser.isConnected()&&browserDisconnected,'CONTEXT');});
+-  for(const socket of sockets)socket.destroy();
+-  if(server)await clean('SERVER_CLOSE',async()=>{await new Promise((resolve,reject)=>server.close(error=>error&&error.code!=='ERR_SERVER_NOT_RUNNING'?reject(error):resolve()));need(!server.listening,'IO');serverClosed=true;});else serverClosed=true;
++  if(browser)await clean('BROWSER_CLOSE',async()=>{await browser.close();need(browserDisconnected&&!browser.isConnected(),'GUARD');});
++  for(const socket of sockets)socket.destroy();if(server)await clean('SERVER_CLOSE',async()=>{await new Promise((resolve,reject)=>server.close(e=>e&&e.code!=='ERR_SERVER_NOT_RUNNING'?reject(e):resolve()));need(!server.listening,'IO');serverClosed=true;});else serverClosed=true;
+   await clean('SOCKET_CLOSE',async()=>{await Promise.all(socketClosures);need(sockets.size===0&&socketAccepted===socketClosed,'IO');});
++  if(debugHookInstalled){debug.disable();debug.log=previousDebug.log;debug.useColors=previousDebug.useColors;if(previousDebug.hideDate===undefined)delete debug.inspectOpts.hideDate;else debug.inspectOpts.hideDate=previousDebug.hideDate;debug.enable(previousDebug.namespaces||'');}
+   for(const[name,handler]of handlers)process.off(name,handler);
+  }
+- const closure={contextsCreated,contextsClosed,peakContexts,browserDisconnected:browser?browserDisconnected:null,browserClosed:browser?!browser.isConnected():!browserLaunch,serverClosed,socketAccepted,socketClosed,socketsRemaining:sockets.size,cleanupErrors};
+- const complete=!firstFailure&&arms.length===2&&cleanupErrors.length===0&&contextsCreated===2&&contextsClosed===2&&peakContexts===1&&closure.browserClosed&&serverClosed&&sockets.size===0;
+- return {kind:'A119_SYNTHETIC_TERMINAL_PROTOCOL',recordComplete:complete,firstFailure,arms,partialArm:active?projectArm(active):null,closure,PageAndContextSubscriptionsIdentical:true,ERPBusinessAccepted:false,productFirstCauseProven:false,originalR6ParamsPageInferred:false,processGroupAndStdioProof:'ROOT_OUTER_REQUIRED',nativeCFT0Proof:'ROOT_POSTFLIGHT_REQUIRED'};
++ const bound=rawBinding()&&state.fetchIssued===1&&state.rawCandidates===1&&state.pageCandidates===1&&state.contextCandidates===1&&state.serverGets===1&&pageRequest===contextRequest&&state.bindingSealed&&state.reloadCompleted&&!state.targetDetached&&!state.redirectObserved;
++ const closed=(!context||contextClosed)&&(!browser||browserDisconnected)&&serverClosed&&sockets.size===0&&cleanupErrors.length===0;
++ let comparison='UNKNOWN';if(bound&&!firstFailure&&closed){if(state.rawTerminal==='NONE')comparison=state.pageTerminal==='NONE'&&state.contextTerminal==='NONE'?'NEITHER_TERMINAL_OBSERVED':'PW_TERMINAL_RAW_NONE';else comparison=state.pageTerminal==='NONE'&&state.contextTerminal==='NONE'?'RAW_TERMINAL_PW_NONE':state.pageTerminal!=='NONE'&&state.contextTerminal!=='NONE'?'RAW_AND_PW_TERMINAL':'RAW_AND_PARTIAL_PW_TERMINAL';}
++ return {kind:'A119_ORIGINAL_PW_WIRE_DIAGNOSTIC',status:bound&&!firstFailure&&closed&&state.rawTerminal!=='NONE'?'OBSERVED':'UNKNOWN',firstFailure,comparison,sdkDispatchDifferenceSupported:comparison==='RAW_TERMINAL_PW_NONE',strictControlledBinding:bound,samePWRequestCaptured:!!pageRequest&&pageRequest===contextRequest,rawMainSessionProven:rawBinding(),bindingSealed:state.bindingSealed,samePageReloadCompleted:state.reloadCompleted,debugHookInstalled,debugInstanceProven,counts:{protocolMessages:state.protocolMessages,protocolBytesAccepted:state.protocolBytesAccepted,protocolCap:PROTOCOL_CAP,contextCreates:state.contextCreates,targetCreates:state.targetCreates,pageAttachments:state.pageAttachments,networkEnableAcks:state.networkEnableAcks,frameTreeAcks:state.frameTreeAcks,frameNavigations:state.frameNavigations,fetchIssued:state.fetchIssued,rawCandidates:state.rawCandidates,pageCandidates:state.pageCandidates,contextCandidates:state.contextCandidates,serverGets:state.serverGets},protocolCapExceeded:state.protocolCapExceeded,protocolParseAmbiguous:state.protocolParseAmbiguous,rawTerminal:state.rawTerminal,pageTerminal:state.pageTerminal,contextTerminal:state.contextTerminal,rawTerminalCount:state.rawTerminalCount,pageTerminalCount:state.pageTerminalCount,contextTerminalCount:state.contextTerminalCount,rawCancelled:state.rawCancelled,server:{received:state.serverReceived,prepared200:state.serverPrepared200,releaseRequested:state.releaseRequested,responseFinished:state.responseFinished,clientNaturallyClosed:state.clientNaturallyClosed},events,closure:{contextsCreated,contextClosed,browserDisconnected,browserClosed:browser?!browser.isConnected():!browserLaunch,serverClosed,socketAccepted,socketClosed,socketsRemaining:sockets.size,cleanupErrors},observerFrozenBeforeCleanup:true,rawOriginalPwConnectionObserved:debugHookInstalled&&debugInstanceProven&&state.protocolMessages>0,extraCdpSessions:0,routeInstalled:false,rawLogsSavedOrExported:false,originalERPBusinessAccepted:false,terminalPassClaimed:false,browserNeverEmittedInferred:false,processGroupAndStdioProof:'ROOT_OUTER_REQUIRED',nativeCFT0Proof:'ROOT_POSTFLIGHT_REQUIRED'};
+ }
+-try{const result=await main();console.log(JSON.stringify(result));if(!result.recordComplete)process.exitCode=1;}
+-catch{console.log(JSON.stringify({kind:'A119_SYNTHETIC_TERMINAL_PROTOCOL',recordComplete:false,firstFailure:{stage:'TOPLEVEL',type:'OTHER'},rawErrorExported:false}));process.exitCode=1;}
++try{const result=await main();console.log(JSON.stringify(result));if(result.firstFailure||result.closure.cleanupErrors.length)process.exitCode=1;}
++catch{console.log(JSON.stringify({kind:'A119_ORIGINAL_PW_WIRE_DIAGNOSTIC',status:'UNKNOWN',firstFailure:{stage:'TOPLEVEL',type:'OTHER'},rawErrorExported:false}));process.exitCode=1;}

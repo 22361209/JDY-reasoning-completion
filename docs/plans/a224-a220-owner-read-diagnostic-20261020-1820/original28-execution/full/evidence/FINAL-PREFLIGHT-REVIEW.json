@@ -1,0 +1,94 @@
+{
+  "task": "A220",
+  "mode": "full",
+  "runId": "d6e7178761497d2259ba4f63f7fd7a07",
+  "reviewedAt": "2026-10-20T12:29:54.849768+00:00",
+  "independentReviewer": "/root/a119_startup_review",
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/EXECUTION-SPEC.json",
+    "sha256": "84fee12f1a57d98d289e02b47e3f439771ddaeba093a203b92a4e30e7ef2ee2f",
+    "bytes": 1846
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/SOURCE-FREEZE.json",
+    "sha256": "bf0afd53ad1bee42ffb1c1b329d4f9a10d6f71693ae02b59b6d21803d102f3b0",
+    "bytes": 1410183
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-APPROVAL.json",
+    "sha256": "601b9ece72c418f2cdc3d15459addb97e3799b630296b1af5b0b31599117c7a3",
+    "bytes": 1730
+  },
+  "observationReaderPin": {
+    "path": "/private/tmp/a224-a220-full-observation.py",
+    "sha256": "01675062d4f2bd958d696fe31c2708ba6b7db20bc82879580f16df734b8928d0",
+    "bytes": 9818
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "044899ad9469192a6c01c0968aeaaecc2cad124dd85d7481e33a752710fb551a",
+    "bytes": 5837
+  },
+  "rootExecutionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "335059a9bfb445c11991ea88e1e0d60f447e05462cbe66fd0964165575b3c5fe",
+    "bytes": 4664
+  },
+  "qualifiedPrefixReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/ACTUAL-REVIEW.json",
+    "sha256": "2f06f8bb1d288aa244e4619aa10474d5eae701e81bd3a389de5859af5e920ff7",
+    "bytes": 4896
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/NATIVE-BASELINE.json",
+    "sha256": "881ea2f16c376a3b8cf9ca5d114de03377b1d06c1b8394c6f9f6fd2bca6dcef2",
+    "bytes": 15261
+  },
+  "publicFreezeResumePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/evidence/PUBLIC-FREEZE-REFUSAL-AND-RESUME.json",
+    "sha256": "a7283180b3e0beadf527dc3f12cad7d6ef0229e4aa335c0edbd6797181285b0a",
+    "bytes": 1658
+  },
+  "publicMetadataRecoveryAccepted": true,
+  "publicFreezeRowsIndependentlyRehashed": 3508,
+  "proposalInputsCovered": 3463,
+  "completePreparedPins": 3714,
+  "ownerUtf8UpperBound": 778025,
+  "ownerFields": 23,
+  "ownerOriginalLimit": 1048576,
+  "scope": {
+    "targetedOriginal28Invocations": 1,
+    "createdActors": 8,
+    "customRoles": 6,
+    "normalUiLogins": 26,
+    "normalUiVoidConfirmations": 3,
+    "adjustmentRequests": 0,
+    "ownedTenants": 1,
+    "maximumOuterSeconds": 1800,
+    "newProductBuilds": 0,
+    "javaCompiles": 0,
+    "newPure": 0,
+    "projectFull": 0
+  },
+  "rationale": [
+    "Same unchanged simple-entry/full branch and all28 key-set/permission/business/restore/CAS/identity/native/private-cleanup conjuncts. Qualified prefix passed and was precisely cleaned; no historical UNKNOWN scene is reused.",
+    "Source/control class/producer/root reader helpers are pinned;3508public rows match exact bytes,realpaths and stable read identities. Complete3714array and23owner fields/all8slots remain within original1MiB.",
+    "TASK materialization is an exact copy of the already declared original28scope. Static reconstruction of the one-literal resumed public prepare program matches its receipt hash; recomputed approval equals existing approval and approval bytes/pin are unchanged. No business/native/credential initialization attempt occurred in that public metadata recovery.",
+    "Fresh baseline proves6343original files unchanged,exact62C57V29N,all4portsfree,CFT0 and unconsumed attempt. Root still must create and consume freshREADY<=120s."
+  ],
+  "actualOriginal28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "oldUnknownCleared": false,
+  "readyIsNotThisReview": true,
+  "reviewIO": {
+    "publicOnly": true,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadOrStat": 0,
+    "tests": 0
+  }
+}

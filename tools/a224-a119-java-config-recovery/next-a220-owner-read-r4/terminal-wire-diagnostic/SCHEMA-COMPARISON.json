@@ -1,0 +1,44 @@
+{
+  "priorKind": "A119_SYNTHETIC_TERMINAL_PROTOCOL",
+  "currentKind": "A119_ORIGINAL_PW_WIRE_DIAGNOSTIC",
+  "priorArms": 2,
+  "currentArms": 1,
+  "removedComparison": "No-route versus predicate-route differential",
+  "addedComparison": "Original raw PW CDP connection terminal versus Page+Context exact same Request terminal",
+  "preserved": [
+    "firstFailure fixedstage/type",
+    "cleanupErrors fixedstage/type",
+    "same Request identity",
+    "20s/3s/5s bounded windows",
+    "server release separate from terminal",
+    "cleanup-event exclusion"
+  ],
+  "currentComparisons": [
+    "UNKNOWN",
+    "NEITHER_TERMINAL_OBSERVED",
+    "PW_TERMINAL_RAW_NONE",
+    "RAW_TERMINAL_PW_NONE",
+    "RAW_AND_PW_TERMINAL",
+    "RAW_AND_PARTIAL_PW_TERMINAL"
+  ],
+  "currentTerminals": [
+    "NONE",
+    "FINISHED",
+    "ERR_ABORTED",
+    "OTHER"
+  ],
+  "interpretation": {
+    "RAW_TERMINAL_PW_NONE": "Supports SDK dispatch difference only for the strictly bound synthetic request/window.",
+    "NEITHER_TERMINAL_OBSERVED": "No terminal on observed original CDP connection or Page/Context during this window; never means browser globally never emitted.",
+    "PW_TERMINAL_RAW_NONE": "Public terminal observed with raw terminal missing; unresolved observer discrepancy, not SDK loss proof.",
+    "all": "No ERP business pass; natural connection close, server finish and release do not substitute for original request terminal."
+  },
+  "unknownConditions": [
+    "Missing/multiple context/target/session/frame/request mapping",
+    "Redirect, target/frame/session detach",
+    "Second candidate before or after seal",
+    "Protocol bytecap or parse ambiguity",
+    "Missing original terminal, first or cleanup failure"
+  ],
+  "rawSecretsExported": false
+}

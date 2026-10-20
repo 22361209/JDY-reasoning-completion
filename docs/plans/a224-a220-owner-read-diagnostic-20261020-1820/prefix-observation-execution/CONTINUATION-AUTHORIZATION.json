@@ -1,0 +1,57 @@
+{
+  "task": "A220",
+  "mode": "prefix",
+  "status": "DIRECT_USER_AUTHORIZATION_FOR_ONE_FUTURE_DIAGNOSTIC_PREFIX",
+  "parentTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "scopeAddendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/PREFIX-SCOPE-ADDENDUM.json",
+    "sha256": "1e473821dedf1ecbc7e1d99b9212b57f1a50310fab22dde213b3c584cc3b40ad",
+    "bytes": 3940
+  },
+  "priorCurrentOwnerReadReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/ACTUAL-REVIEW.json",
+    "sha256": "85b05f8eadf87adf04b1074ef8efa3b702d2b50369dfb0a1987572bae6491f37",
+    "bytes": 4054
+  },
+  "humanAuthorization": "Continue A224 autonomously using normal login/password; preserve all original business/auth/restore/identity/cleanup requirements; finite diagnostic prefix only.",
+  "approvedActualUntilIndependentAdmission": false,
+  "actualInvocations": 1,
+  "original28Runs": 0,
+  "resources": {
+    "pg": 1,
+    "redis": 1,
+    "backend": 1,
+    "volumes": 2,
+    "networks": 1
+  },
+  "actualCreatedActors": 3,
+  "hashSlots": 8,
+  "normalUiLogins": 2,
+  "normalUiLogouts": 2,
+  "customRoles": 6,
+  "voids": 0,
+  "adjustmentCalls": 0,
+  "recoveryAndPreciseCleanupRequired": true,
+  "firstFailurePreserved": true,
+  "oldScenesUntouched": true,
+  "wholeOrdinalAccepted": false,
+  "projectFull": 0,
+  "push": false,
+  "merge": false,
+  "deploy": false,
+  "twoBlockerSteeringPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+    "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+    "bytes": 4275
+  },
+  "priorUnexecutedPreparationPreserved": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/PRESERVATION-INDEX.json",
+    "sha256": "2127463a2d5dec9d19e6d9824c167add7d0065955b559c9a79cece9ae0331f66",
+    "bytes": 29154
+  },
+  "sameHttpResponseCategoryAndLaterClientReadFailureMustBeSeparated": true
+}

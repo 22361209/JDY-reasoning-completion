@@ -1,0 +1,83 @@
+{
+  "task": "A224_A220_OWNER_READ_FINITE_DIAGNOSTIC",
+  "phase": "FULL_PRE_R_PREFIX_FINITE_DIAGNOSIS",
+  "at": "2026-10-20T10:41:27.848269+00:00",
+  "parentTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "currentReadReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/ACTUAL-REVIEW.json",
+    "sha256": "85b05f8eadf87adf04b1074ef8efa3b702d2b50369dfb0a1987572bae6491f37",
+    "bytes": 4054
+  },
+  "reason": "One current owner read succeeded within original1MiB and stablemetadata; failure-time HTTP403+OWNER_IO remains unresolved. Reproduce only original full-before-first-R OPEN prefix, with closed I/O subtype diagnostics, not28 matrix.",
+  "sourceDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix",
+  "donorRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3",
+  "sourceOnlyUntilSeparateAdmission": true,
+  "additionalBudgets": {
+    "javaFenceControlCompiles": 1,
+    "affectedPureGate": 1,
+    "affectedSyntaxFirstPerChangedFile": 1,
+    "futureActualPrefixInvocations": 1,
+    "futureNewPg": 1,
+    "futureNewRedis": 1,
+    "futureBackend": 1,
+    "futureVolumes": 2,
+    "futureNetworks": 1,
+    "futureNormalUiLogins": 2,
+    "futureNormalUiLogouts": 2,
+    "actualCreatedActors": 3,
+    "credentialHashSlotsInitialized": 8,
+    "customRoles": 6,
+    "ownedTenants": 1,
+    "browserStarts": 1,
+    "peakBrowserContexts": 4,
+    "voidConfirmations": 0,
+    "stockAdjustmentCalls": 0,
+    "whole28Runs": 0,
+    "productBuilds": 0,
+    "projectFull": 0,
+    "rawPrivateOrLogReads": 0,
+    "extraOwnerReadCurrentScene": 0
+  },
+  "ports": {
+    "backend": 19420,
+    "frontend": 16420,
+    "pg": 55220,
+    "redis": 64220
+  },
+  "phaseOneReviewAt": "2026-10-20T11:20:04.243819+00:00",
+  "successMeaning": "Only original full pre-R OPEN prefix and original complete recovery/identity/native/private cleanup accepted; zero28 matrix and businessComplete nevertrue; original28Accepted/wholeOrdinalAccepted alwaysfalse.",
+  "mustKeep": [
+    "productionPrerequisites exact original before role preparation",
+    "six original roles including EMPTY permission UI checks",
+    "ADMIN park; original anonymousGET+POST401 and zero-write",
+    "two original sales drafts plus one audit; original ADMIN resume+matrixRA+park",
+    "setRoleR/read grants; original R creation/controller.registerActor→OPEN state andactive0",
+    "stop immediately after firstR registerActor return, before R login, then entire original finally",
+    "normal logout/drain/full business restore/raw CAS/roles/schema/other tenants/sharedAdmin/source pins/identities unchanged",
+    "all8 actor hash slots; complete owner publication path/digest/order/duplicates; UTF8+UTF16 oneMiB unchanged",
+    "same HTTP5/35/40sec/body65536/auth/capability/owner controls; unchanged successful FenceControl path",
+    "firstfailure latched before recovery andcleanup; unknown retained, no forced native cleanup"
+  ],
+  "sourceOwnership": {
+    "a119_startup_review": "isolated prefix runtime copy only8 named necessary source deltas and delivery; no compile/native",
+    "a136_a142_readiness": "isolated prefix/tests finite pure only; no runtime writes",
+    "a126_a220_readiness": "readonly source/gate/admission/result review only",
+    "root": "Task/root helpers/serial execution/ledger/docs/archive"
+  },
+  "notDoing": [
+    "oldstage/owner overwrite",
+    "oldUNKNOWN reuse or cleanup",
+    "newframework",
+    "whole28 to discover tools",
+    "A119 furtherexperiment",
+    "A153 formal",
+    "A225",
+    "push",
+    "merge",
+    "deploy"
+  ]
+}

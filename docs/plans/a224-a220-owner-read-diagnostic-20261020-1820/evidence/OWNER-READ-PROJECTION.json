@@ -1,0 +1,10 @@
+{
+  "kind": "A220_OWNER_READ_DIAGNOSTIC",
+  "stage": "COMPLETE",
+  "outcome": "READ_OK",
+  "bytes": 776255,
+  "charCount": 762407,
+  "readAttempted": true,
+  "stable": true,
+  "metadataValid": true
+}

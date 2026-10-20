@@ -1,0 +1,86 @@
+{
+  "task": "A119_ORIGINAL_PW_WIRE_DIAGNOSTIC",
+  "createdAt": "2026-10-20T11:34:53.541326+00:00",
+  "sourceOnly": true,
+  "sourceStopped": true,
+  "actualRunApproved": false,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/terminal-wire.mjs",
+    "sha256": "57a5c99a68f0001329fbe0e84c8cb859f665487da19cc03f410723b07d395b3f",
+    "bytes": 24113
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/SOURCE-PINS.json",
+    "sha256": "0004caab2cd7e11b52aa6931ca8e233b823476b9e658d7718ec4ec94cf34a3e1",
+    "bytes": 5241
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/SOURCE-DELTA.json",
+    "sha256": "d01cc39343d4f23a2c977040364979e4e4cbbc6681619fc2c1eef06bc6a7db25",
+    "bytes": 2545
+  },
+  "schemaComparisonPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/SCHEMA-COMPARISON.json",
+    "sha256": "2d659b1eb0554a45787d8cdd6c8f6b1a46d1777be0c5ea7cdc1301bc8c5dbf97",
+    "bytes": 1746
+  },
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/terminal-wire-diagnostic/terminal-wire.mjs"
+  ],
+  "argCount": 0,
+  "budgets": {
+    "browserLaunches": 1,
+    "contexts": 1,
+    "pages": 1,
+    "loopbackServers": 1,
+    "loopbackPort": 19440,
+    "diagnosticMs": 20000,
+    "terminalObservationMs": 3000,
+    "cleanupMs": 5000,
+    "protocolAcceptedBytesHardCap": 2097152,
+    "extraCDPSessions": 0,
+    "routeHandlers": 0,
+    "ERP": 0,
+    "DB": 0,
+    "login": 0,
+    "credentials": 0,
+    "newDocker": 0
+  },
+  "sequence": [
+    "Hook same utilsBundle debug.log before Playwright core import; refuse DEBUG_FILE/MAX_LOG_LENGTH and verify factory/module identity.",
+    "Observe actual original connection target/context/session/frame setup from command replies and autoattach; no extra command/session injection.",
+    "Subscribe Page+Context before navigation; native single nonce GET held by one loopback server; raw exactone/PWexactone+sameRequest/serverexactone.",
+    "Seal only complete strict binding; same Page/mainFrame fullreload; release; observe original CDP session/requestID and exact PW Request terminals.",
+    "Freeze observers before context/browser/server/socket cleanup; cleanup cannot manufacture diagnostic terminal."
+  ],
+  "outputBoundary": "One JSON line, fixed bool/count/enum/order; no raw protocol/URLs/nonce/header/body/requestID/targetID/frameID/exception text/hash. SDK debug sink never forwards raw messages to the default logger.",
+  "observationLimit": [
+    "The hook observes the original Playwright Chromium connection before SDK session dispatch, with a validated same exported debug factory. This does not expose every possible Chromium connection.",
+    "The hook/subscriptions may affect timing. Results apply only to this synthetic window.",
+    "OBSERVED is a diagnostic label, not terminal or business acceptance; missing raw/PW terminal remains UNKNOWN.",
+    "Only RAW_TERMINAL_PW_NONE under strict binding supports SDK dispatch difference. Raw none never proves the browser globally never emitted."
+  ],
+  "closureBoundary": "In-process API/context/browser-disconnect/server/socket evidence only. Root must independently prove child/group/stdio closed, port free, CFT0 and original-resource protection.",
+  "rootAdmissionPrerequisites": [
+    "Independent source/free-global/output/binding review.",
+    "Fresh19440free/nativeCFT0+prior runtime fullyclosed; no concurrent A220 prefix browser.",
+    "Rehash/pin full inherited Playwright and Chromium closure (candidate verifies only five critical files itself).",
+    "Fixed pinnedNode argv; no preload or DEBUG_FILE/MAX_LOG_LENGTH injection; output/private-stream closure supplied by existing supervisor.",
+    "At most one approved diagnostic; stop after30min without new evidence and report concrete blocker, no repeat or timeout expansion."
+  ],
+  "authorVerification": {
+    "staticSourceRead": true,
+    "publicDependencyRehashes": 5,
+    "syntaxRuns": 0,
+    "imports": 0,
+    "pureRuns": 0,
+    "nativeRuns": 0,
+    "browserRuns": 0,
+    "privateReadsOrStats": 0
+  },
+  "originalR6SourcesEvidenceModified": false,
+  "prefixSourcesEvidenceModified": false,
+  "serverPrepared200Meaning": "Predetermined synthetic200 response/body is ready to be written; writeHead occurs only at release. It is not evidence that browser received200 headers before release.",
+  "recordAcceptanceBoundary": "Strict binding with rawNONE may be accepted as a valid diagnostic observation. Its terminal status stays UNKNOWN, only meaning no terminal on this observed original PW connection/window; it is not a failed evidence record or browser-global non-emission proof."
+}

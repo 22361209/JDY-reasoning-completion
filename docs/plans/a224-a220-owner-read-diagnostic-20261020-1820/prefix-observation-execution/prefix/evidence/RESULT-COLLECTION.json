@@ -1,0 +1,24 @@
+{
+  "task": "A220",
+  "runId": "fe0fa09f84e997256ab269b3eae90cdc",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/A220-RESULT.json",
+    "sha256": "865788ba88cdc4ad4cc5489edc20a0f4b4a6aaa24e4b508ae4fc2c31bdd7c75a",
+    "bytes": 1274
+  },
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792497553987461000,
+    "endedNs": 1792497955843076000
+  },
+  "collectionErrors": [],
+  "firstFailureNotReplaced": true
+}

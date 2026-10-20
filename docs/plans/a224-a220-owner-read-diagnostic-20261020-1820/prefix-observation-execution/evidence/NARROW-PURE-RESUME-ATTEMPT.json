@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-20T11:48:32.766972+00:00",
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "28c1e1f8684b197178dacbe19d7eef54e1682f407c3a0cd3e9797840187fe629",
+    "bytes": 6039
+  },
+  "minimalCorrectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/FAILURE-CLASSIFICATION-AND-MINIMAL-CORRECTION.json",
+    "sha256": "b001dc45f674a01d46351bb76e4a46a67a654c787809a64db6569687e63aec86",
+    "bytes": 2301
+  },
+  "pureInvocations": 1,
+  "javaCompiles": 0,
+  "old95Invocations": 0,
+  "businessRuns": 0
+}

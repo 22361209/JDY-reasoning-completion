@@ -1,0 +1,119 @@
+{
+  "at": "2026-10-20T11:45:44.578737+00:00",
+  "reason": "Preserve first pure delta failure before the one test-fixture assertion correction. No runtime change.",
+  "files": [
+    {
+      "originalPin": {
+        "path": "/private/tmp/a224-a220-prefix-observation.py",
+        "sha256": "bea6648a866ed3f2560b44914ae7e031dc87fc756b91272e4bc000889d317c1a",
+        "bytes": 9833
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/a224-a220-prefix-observation.py",
+        "sha256": "bea6648a866ed3f2560b44914ae7e031dc87fc756b91272e4bc000889d317c1a",
+        "bytes": 9833
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.mjs",
+        "sha256": "585814693f9701c52e6b5cd26ef66ace51afbd33a2de9fd98bd39a515d349619",
+        "bytes": 12501
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/403-observation-delta.mjs",
+        "sha256": "585814693f9701c52e6b5cd26ef66ace51afbd33a2de9fd98bd39a515d349619",
+        "bytes": 12501
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELIVERY-R2.json",
+        "sha256": "3465b740f0fb541668e5ac2e4d4f6b32469c71a5d344b310335b6f0c04c0a449",
+        "bytes": 41000
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/SOURCE-DELIVERY-R2.json",
+        "sha256": "3465b740f0fb541668e5ac2e4d4f6b32469c71a5d344b310335b6f0c04c0a449",
+        "bytes": 41000
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-PINS-R2.json",
+        "sha256": "9d8bd2ba0fb372a816926d6993640bd5def919770dd4a5fbb39f7e813472d07c",
+        "bytes": 4572
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/SOURCE-PINS-R2.json",
+        "sha256": "9d8bd2ba0fb372a816926d6993640bd5def919770dd4a5fbb39f7e813472d07c",
+        "bytes": 4572
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/SOURCE-REVIEW.json",
+        "sha256": "579907260800a401a8baddcccd5a943300d698ebd4b9c76a1e7b3aacf0304437",
+        "bytes": 4927
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/SOURCE-REVIEW.json",
+        "sha256": "579907260800a401a8baddcccd5a943300d698ebd4b9c76a1e7b3aacf0304437",
+        "bytes": 4927
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/NARROW-GATE-ATTEMPT.json",
+        "sha256": "c703f8dfb95e40c7fd61e1c2b56b88b6d3b86fa314adce5178016c041c44ea95",
+        "bytes": 496
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/NARROW-GATE-ATTEMPT.json",
+        "sha256": "c703f8dfb95e40c7fd61e1c2b56b88b6d3b86fa314adce5178016c041c44ea95",
+        "bytes": 496
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/CONTROL-COMPILE-DELTA.json",
+        "sha256": "0bf0fee476affd23090cdddebc4df500f5f222226136aea1adcfcd38d39848a3",
+        "bytes": 2239
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/CONTROL-COMPILE-DELTA.json",
+        "sha256": "0bf0fee476affd23090cdddebc4df500f5f222226136aea1adcfcd38d39848a3",
+        "bytes": 2239
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/SYNTAX-DELTA.json",
+        "sha256": "200649804b2f93db563ea8656a2f49eb05a41d01b9487beb2390dec36a16def9",
+        "bytes": 1651
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/SYNTAX-DELTA.json",
+        "sha256": "200649804b2f93db563ea8656a2f49eb05a41d01b9487beb2390dec36a16def9",
+        "bytes": 1651
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/PURE-DELTA-RESULT.json",
+        "sha256": "73054ed5db55ff96d6dc64b09c48ae6b5774b740a6f89ee8c92d74b3166749b0",
+        "bytes": 405
+      },
+      "snapshotPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/gate-r1-preservation/PURE-DELTA-RESULT.json",
+        "sha256": "73054ed5db55ff96d6dc64b09c48ae6b5774b740a6f89ee8c92d74b3166749b0",
+        "bytes": 405
+      }
+    }
+  ],
+  "businessRuns": 0,
+  "javacPassed": true,
+  "syntaxPassed": true,
+  "pureGate": "FAILED_SAME_BODY_BINDING_AND_FIRST_PRIMARY",
+  "javaSyntheticGroupNotYetRun": true
+}

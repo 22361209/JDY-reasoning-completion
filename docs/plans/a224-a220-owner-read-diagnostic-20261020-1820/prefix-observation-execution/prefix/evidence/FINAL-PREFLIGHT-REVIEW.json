@@ -1,0 +1,70 @@
+{
+  "task": "A220",
+  "mode": "prefix",
+  "runId": "fe0fa09f84e997256ab269b3eae90cdc",
+  "reviewedAt": "2026-10-20T11:58:17.250193+00:00",
+  "independentReviewer": "/root/a119_startup_review",
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/EXECUTION-SPEC.json",
+    "sha256": "23ff19b92aa42cf00ea729eb8fca8e723112614a17946911ae243e70b9de8d65",
+    "bytes": 1894
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/SOURCE-FREEZE.json",
+    "sha256": "e0ab8a6f200077f268951b7495d77c7ca7a3276e04e1e5aebdc8f00fcadd3415",
+    "bytes": 1408779
+  },
+  "readerPin": {
+    "path": "/private/tmp/a224-a220-prefix-observation.py",
+    "sha256": "94e368d413a6ba47506cb33211f0143f341652447dad7df00a1185718c0c3085",
+    "bytes": 9872
+  },
+  "nativeBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/prefix/evidence/NATIVE-BASELINE.json",
+    "sha256": "e4ba6ded0ac7f764c55d608267348ccefcd0e348518b01650750d543c450a03d",
+    "bytes": 15263
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "28c1e1f8684b197178dacbe19d7eef54e1682f407c3a0cd3e9797840187fe629",
+    "bytes": 6039
+  },
+  "narrowGatePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/NARROW-GATE-RESULT.json",
+    "sha256": "06105aeb81c76ce72f4bca2aca9807f418c012ed3f84a2b01381c6bd38bc3ed3",
+    "bytes": 2329
+  },
+  "rootExecutionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "7e86a9d80c1a425da9a3dacb124cb771c693fe8706841254bde5259c18d6a05c",
+    "bytes": 3963
+  },
+  "scopeLimit": "One diagnostic full-pre-R prefix only:3actors/8frozen slots/6roles/2normalUI/0VOID/0adjust. Original restoration,CAS,logout,identity,precise native/private cleanup remain mandatory. No original28 or whole acceptance.",
+  "publicFreezeRowsIndependentlyRehashed": 3505,
+  "proposalInputRowsCovered": 3463,
+  "completePreparedPinForecast": 3714,
+  "ownerUtf8UpperBound": 778019,
+  "ownerOriginalLimit": 1048576,
+  "unchangedProductClosure": {
+    "productionSources": 447,
+    "migrations": 128,
+    "frontendFiles": 206,
+    "newProductBuilds": 0
+  },
+  "baselineAccepted": true,
+  "gateAccepted": true,
+  "sameResponseObservationReaderBound": true,
+  "readyStillRequired": "Root final READY must reverify baseline and be consumed within120s; this review is not READY.",
+  "oldUnknownCleared": false,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "reviewExecution": {
+    "native": 0,
+    "browser": 0,
+    "DB": 0,
+    "privateReadOrStat": 0
+  }
+}

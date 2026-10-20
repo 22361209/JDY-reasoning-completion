@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-20T10:59:37.397092+00:00",
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "bc75a0317eab6b53e5bf62c8b1235ec163fbc5732a58ea7ddc7f996ec2d37b31",
+    "bytes": 27879
+  },
+  "javaCompiles": 1,
+  "pureGateInvocations": 1,
+  "businessRuns": 0
+}

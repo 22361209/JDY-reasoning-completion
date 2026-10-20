@@ -1,0 +1,87 @@
+{
+  "kind": "A220_403_OBSERVATION_SOURCE_PINS_R2",
+  "runtimePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+      "sha256": "deb820ce0f750feeead7517242ba79c9563c8d31eb634365b63d1286313d17f5",
+      "bytes": 12016
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+      "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+      "bytes": 36935
+    }
+  ],
+  "testPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.mjs",
+      "sha256": "585814693f9701c52e6b5cd26ef66ace51afbd33a2de9fd98bd39a515d349619",
+      "bytes": 12501
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.java",
+      "sha256": "a2a9bd29d2010c1149df5afddd610a204a0a3980445c197a8c31933f9e1e16f1",
+      "bytes": 5808
+    }
+  ],
+  "publicProtocolPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/api/ResponseStatusExceptionHandler.java",
+      "sha256": "f87745a8f5940774d145414d6c8444cef462334650921e849fb0ef15372398d4",
+      "bytes": 3740
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+      "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+      "bytes": 21961
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/api/RegressionFixtureController.java",
+      "sha256": "1ff4a19a0784f591ca3b8405e192519bf3c3739b0e62d612b13f69a2a382e732",
+      "bytes": 6924
+    }
+  ],
+  "gateInputPins": {
+    "driver": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+      "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+      "bytes": 36935
+    },
+    "java": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+      "sha256": "deb820ce0f750feeead7517242ba79c9563c8d31eb634365b63d1286313d17f5",
+      "bytes": 12016
+    },
+    "javaTest": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.java",
+      "sha256": "a2a9bd29d2010c1149df5afddd610a204a0a3980445c197a8c31933f9e1e16f1",
+      "bytes": 5808
+    },
+    "actors": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    "priorJava": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/source/control/FenceControl.java",
+      "sha256": "6e3308c21f1bd19500cbe47b990c4a8f70aeb397e86019869691f42d5f1b1c6c",
+      "bytes": 5225
+    },
+    "priorDriver": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/source/scripts/document-native-driver.mjs",
+      "sha256": "6e31664d01a66ed850bd14f6232199c2915c4bd11b3513409d675f34c87d80d7",
+      "bytes": 36606
+    }
+  },
+  "scopeAddendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+    "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+    "bytes": 4275
+  },
+  "preservationIndexPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-r1-preservation/PRESERVATION-INDEX.json",
+    "sha256": "2127463a2d5dec9d19e6d9824c167add7d0065955b559c9a79cece9ae0331f66",
+    "bytes": 29154
+  },
+  "compiledOutputsPending": true
+}

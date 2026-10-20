@@ -1,0 +1,78 @@
+{
+  "task": "A220",
+  "mode": "prefix",
+  "reviewedAt": "2026-10-20T11:02:06.071445+00:00",
+  "recordAccepted": true,
+  "smallGateAccepted": true,
+  "preparationApproved": true,
+  "nextActual": false,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/SOURCE-REVIEW.json",
+    "sha256": "bc75a0317eab6b53e5bf62c8b1235ec163fbc5732a58ea7ddc7f996ec2d37b31",
+    "bytes": 27879
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/TARGETED-GATE-ATTEMPT.json",
+    "sha256": "81eebc503797b76ad3afd1e8b68490fbdc1a03a7a0f1a97a25c883425fc057f4",
+    "bytes": 402
+  },
+  "compileResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/CONTROL-COMPILE-FIRST.json",
+    "sha256": "53a5c0aea9dc7b580d35b5327ae20783a5880a2f8ddf19780d42fdbad034ec8b",
+    "bytes": 1857
+  },
+  "syntaxResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/SYNTAX-FIRST.json",
+    "sha256": "c645878c726de0771b8ace8f1ab82a4136f4ab7be1982051299c5e2341d3597c",
+    "bytes": 3212
+  },
+  "pureResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/PURE-RESULT.json",
+    "sha256": "2097e0006bb05d4a88a81f5c1157e2d6450d7e96af23fb8d27e2d04f826dc97e",
+    "bytes": 889
+  },
+  "processClosurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/evidence/PURE-PROCESS-CLOSURE.json",
+    "sha256": "aa26d79326e28df210ecc3643026f0d06e8df10b1850fbfcd012e35ae2d95ac1",
+    "bytes": 282
+  },
+  "observed": {
+    "singleCompileExit": 0,
+    "compileStdoutBytes": 0,
+    "compileStderrBytes": 0,
+    "compiledClassPinsVerified": 5,
+    "syntaxPassed": 8,
+    "syntaxRequired": 8,
+    "pureGroups": 7,
+    "pureScalarChecks": 95,
+    "javaSyntheticChildProcesses": 1,
+    "gateElapsedSeconds": 1.4332334159407765,
+    "pureExit": 0,
+    "pureStdoutBytes": 266,
+    "pureStderrBytes": 0,
+    "childGroupFDClosed": true,
+    "reviewBoundPublicInputsStillExact": 74,
+    "realRuntimeCommands": 0,
+    "DB": 0,
+    "nativeResources": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0,
+    "oldSuites": 0,
+    "original28Executed": false
+  },
+  "meaning": "The one source-bound synthetic helper/receiver gate and its8 affected syntax checks passed. This supports file-only proposal/complete owner forecast/freeze preparation only. It does not prove actual prefix/ERP/role/authentication/restore/cleanup success or historical403 cause. No gate rerun is approved.",
+  "publicPreparationBoundary": "The subsequently reported builder ENOENT for missing public evidence parent is a separate file-only preparation incident, not a compile/pure/business failure. Native admission must bind its preserved first record and successful same-source proposal/forecast artifacts; no business claim follows from either builder invocation.",
+  "wholeOrdinalAccepted": false,
+  "prefixActualAccepted": false,
+  "historicalRootCauseProven": false,
+  "oldUnknownCleared": false,
+  "oldSceneReuseOrCleanupApproved": false,
+  "additionalGateApproved": false,
+  "reviewerCandidateExecution": 0,
+  "reviewerPrivateReadOrStat": 0,
+  "reviewerNativeOperations": 0
+}

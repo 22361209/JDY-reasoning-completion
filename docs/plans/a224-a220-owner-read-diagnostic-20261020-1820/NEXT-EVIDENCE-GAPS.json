@@ -1,0 +1,53 @@
+{
+  "task": "A224_NEXT_EVIDENCE_GAPS",
+  "at": "2026-10-20T12:56:35.620684+00:00",
+  "automaticNewBusinessRuns": 0,
+  "A119": {
+    "missing": "Auditable terminal fact for original ordinary UI request within original switch window, followed by every original isolation/assertion.",
+    "notEquivalent": [
+      "socket close",
+      "reload complete",
+      "proxy released",
+      "networkidle",
+      "new list empty alone",
+      "unmapped NetLog cancel code"
+    ],
+    "nextMethod": "Only a source-backed same-request network-terminal equivalence design, including CDP/session/frame/request identity and original timing. No ERP rerun, timeout increase, forced cancellation, or product navigation change without new evidence."
+  },
+  "A220": {
+    "missing": "Failure-adjacent host publication and both guest path identities/visibility; current metadata cannot reconstruct that instant. Server generic403 and later client ENOENT remain distinct.",
+    "nextMethod": "A separately bounded synthetic filesystem publication/visibility reproduction or a reviewed publication-neighbor observation, keeping original identity/CAS/auth checks. Do not use original28 to discover tool behavior.",
+    "notApprovedByThisCheckpoint": [
+      "another original28",
+      "current or old UNKNOWN reuse/cleanup",
+      "privilege elevation",
+      "owner protection relaxation"
+    ]
+  },
+  "A153": {
+    "missing": "Six existing accepted custom receipts need lossless standard field projection with full source closure; two predecessors are still unaccepted.",
+    "standardDtoOrdinals": [
+      119,
+      122,
+      124,
+      129,
+      134
+    ],
+    "customOrdinals": [
+      93,
+      106,
+      107,
+      111,
+      112,
+      121
+    ],
+    "A126": "Existing approved F021 exclusion proof already exists; source must bind actual leaf, preserve scoped acceptance.",
+    "A135": "22current+167historical-reset+3historical-profile are cumulative, not one all-green process.",
+    "formalAcceptanceStarted": false
+  },
+  "secondaryLogDiagnostic": {
+    "firstUnknownPreserved": true,
+    "knownCollectorLimit": "Classification was not persisted before the third inspect/strict equality check. Current evidence cannot distinguish inspect error, real identity difference, or harmless Mounts order.",
+    "nextDesignOnly": "Persist finite categories UNQUALIFIED before postcheck; compare complete mount multisets by unique Destination. No reread consumed in this checkpoint."
+  }
+}

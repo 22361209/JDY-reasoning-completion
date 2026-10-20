@@ -1,0 +1,38 @@
+{
+  "task": "A220_OWNER_READ_DIAGNOSTIC",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/OwnerReadDiagnostic.java",
+    "sha256": "ec79f894ec3def2f3ad5aae6f571080ad60f39e375a55c079f22982d5e4a18d4",
+    "bytes": 8628
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "donorReadPrimitivePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/control/FenceControl.java",
+    "sha256": "ed2dd76ad0b2041aaaa7a2a1e7862f17edc92750232b5789a06a36958551fef8",
+    "bytes": 4609
+  },
+  "compilerDiscoveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-low-r-r3/JDK-COMPILER-PIN.json",
+    "sha256": "6500e4113e76a930c14db04264ca7058f29f6b8b71db50f4649d4109a5c22650",
+    "bytes": 364
+  },
+  "backendGuardPublicSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+    "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+    "bytes": 21961
+  },
+  "priorContainerMetadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/OWNER-IO-CONTAINER-METADATA.json",
+    "sha256": "19aa1ee83eaf02eff7dcd593a4ca2a354b9ff541aa23b8e04e765ca73cb63e92",
+    "bytes": 2136
+  },
+  "priorAliasMetadataPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-low-r-closure-20261020-1422/evidence/OWNER-ALIAS-METADATA.json",
+    "sha256": "eafce43125aa4d4f048e639a6164fb9032af45c80f02ca08ec0ea525cf383417",
+    "bytes": 3622
+  }
+}

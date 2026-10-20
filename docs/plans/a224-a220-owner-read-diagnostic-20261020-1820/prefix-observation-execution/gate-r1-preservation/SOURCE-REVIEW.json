@@ -1,0 +1,94 @@
+{
+  "task": "A220_R2_SEPARATE_403_OBSERVATION",
+  "reviewedAt": "2026-10-20T11:42:07.489046+00:00",
+  "independentReviewer": "/root/a119_startup_review",
+  "openP1": 0,
+  "openP2": 0,
+  "sourceAccepted": true,
+  "smallGateApproved": true,
+  "actualRunApproved": false,
+  "observationReaderPin": {
+    "path": "/private/tmp/a224-a220-prefix-observation.py",
+    "sha256": "bea6648a866ed3f2560b44914ae7e031dc87fc756b91272e4bc000889d317c1a",
+    "bytes": 9833
+  },
+  "gateInputPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+      "sha256": "deb820ce0f750feeead7517242ba79c9563c8d31eb634365b63d1286313d17f5",
+      "bytes": 12016
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/document-native-driver.mjs",
+      "sha256": "fe117891b38542d536028f847abcbba79484e7e038bd3a15c01f3fb395bd1a2c",
+      "bytes": 36935
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.mjs",
+      "sha256": "585814693f9701c52e6b5cd26ef66ace51afbd33a2de9fd98bd39a515d349619",
+      "bytes": 12501
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/403-observation-delta.java",
+      "sha256": "a2a9bd29d2010c1149df5afddd610a204a0a3980445c197a8c31933f9e1e16f1",
+      "bytes": 5808
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELIVERY-R2.json",
+      "sha256": "3465b740f0fb541668e5ac2e4d4f6b32469c71a5d344b310335b6f0c04c0a449",
+      "bytes": 41000
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-PINS-R2.json",
+      "sha256": "9d8bd2ba0fb372a816926d6993640bd5def919770dd4a5fbb39f7e813472d07c",
+      "bytes": 4572
+    },
+    {
+      "path": "/private/tmp/a224-a220-prefix-observation.py",
+      "sha256": "bea6648a866ed3f2560b44914ae7e031dc87fc756b91272e4bc000889d317c1a",
+      "bytes": 9833
+    },
+    {
+      "path": "/private/tmp/a224-a220-prefix-prepare.py",
+      "sha256": "37934bf436d3c0f4b96bee1e4efba8fd27b0d1da375e8081de1d6d6ac272d46a",
+      "bytes": 4803
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+      "sha256": "aa6fd85a9943e1fb89bb9251ffb9a2633430a5f42cf21e1a423ab020d778e40d",
+      "bytes": 6446
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/forecast/complete-owner.mjs",
+      "sha256": "00b73bbcadca845872b419e0135149b4418b044f475ae417bd5a2aa108ae2a6a",
+      "bytes": 13633
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-observation-execution/evidence/R2-SOURCE-DELTA-ROOT.json",
+      "sha256": "88d261e43a8066fbf3f66eb66a505148c749e39419d6d92abdaee374723c31fb",
+      "bytes": 3373
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TWO-BLOCKER-SCOPE-ADDENDUM.json",
+      "sha256": "63f22c4dcfb267230a2236efdfd2d889a754f722ed46d2198e9690692b2de456",
+      "bytes": 4275
+    },
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f",
+      "bytes": 69504
+    }
+  ],
+  "preservationReview": "Author inverse line transforms exactly reconstruct R1; only two author sources and two root fixed producer/output wiring changes; 32 preserved public files unchanged.",
+  "firstFailureEvidence": "Original Java6key failure+stderr token or normal403 envelope flushes before optional same HttpResponse observation. Secondary observation cannot replace primary.",
+  "sameResponseNotJustDigest": "Only original HttpResponse/InputStream is passed to observer; one HTTP send and one owner read remain. Digest binds second stdin line JSON only, never capability.",
+  "bounds": "Optional read min(original request35s remaining,2s); original65536body/1MiB owner/40s command limits unchanged.",
+  "successAuthRestoreCleanupPreserved": true,
+  "old95ChecksReusedNotRerun": true,
+  "wholeOrdinalAccepted": false
+}

@@ -1,0 +1,10 @@
+import pathlib,json,os,importlib.util,datetime,sys
+R=pathlib.Path('/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository');C=json.loads(pathlib.Path('/private/tmp/a224-current-a220-prefix.json').read_text());O=pathlib.Path(C['outputRoot'])
+s=importlib.util.spec_from_file_location('readonly_protection',R/'tools/a224-a119-java-fresh/protection.py');p=importlib.util.module_from_spec(s);s.loader.exec_module(p)
+p.require(sys.flags.isolated and sys.flags.dont_write_bytecode and sys.flags.no_site,'ISOLATED');original=p.original();v=p.inventory();p.require(v==p.read(pathlib.Path(C['priorPostflight']))['inventory'] and {k:len(x) for k,x in v.items()}==C['expectedNativeCounts'],'INVENTORY_DRIFT');p.require(p.checked(['/usr/bin/git','rev-parse','HEAD'],R)==C['baseCommit'] and not p.checked(['/usr/bin/git','diff','--cached','--name-only'],R),'GIT_DRIFT');ports=[]
+for n in C['ports'].values():
+ q=p.command(['/usr/sbin/lsof','-nP','-iTCP:'+str(n),'-sTCP:LISTEN','-Fp']);p.require(q.returncode==1 and not q.stdout.strip(),'PORT_BUSY');ports.append({'port':n,'closed':True})
+browsers=sum(x.strip().startswith('/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/') for x in p.checked(['/bin/ps','-axo','comm=']).splitlines());p.require(browsers==0,'BROWSER_BUSY')
+for m,x in C['modes'].items():
+ for q in [pathlib.Path(x['proposalDirectory']),pathlib.Path('/private/tmp/a220-'+x['runId']),pathlib.Path('/private/tmp/a220-'+x['runId']+'-approval')]:p.require(not os.path.lexists(q),'RUN_PATH_CONSUMED')
+p.write(O/'evidence/PREPARATION-BASELINE.json',{'task':'A220','status':'READONLY_PREPARATION_READY','at':datetime.datetime.now(datetime.timezone.utc).isoformat(),**original,'inventory':v,'counts':{k:len(x) for k,x in v.items()},'ports':ports,'nativeTestBrowserProcesses':browsers,'privateContentsRead':False,'databaseContentsRead':False,'nativeMutations':0,'actualRuns':0,'oldUnknownCleared':False});print(json.dumps({'status':'READONLY_PREPARATION_READY','counts':{k:len(x) for k,x in v.items()},'originalFilesVerified':6343,'allFixedPortsFree':True,'actualRuns':0}))

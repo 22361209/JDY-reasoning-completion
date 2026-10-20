@@ -1,0 +1,229 @@
+{
+  "task": "A220_FULL_PRE_R_PREFIX_SOURCE",
+  "createdAt": "2026-10-20T10:52:59.943259+00:00",
+  "status": "SOURCE_ONLY_STOPPED_FOR_INDEPENDENT_REVIEW",
+  "stopWriting": true,
+  "actualRunApproved": false,
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/TASK.json",
+    "sha256": "9791ea9dbb1a18f13125dc88c18ffeddd14fece0ae47723e9202d162b6d2d2a6",
+    "bytes": 4528
+  },
+  "scopeAddendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/PREFIX-SCOPE-ADDENDUM.json",
+    "sha256": "1e473821dedf1ecbc7e1d99b9212b57f1a50310fab22dde213b3c584cc3b40ad",
+    "bytes": 3940
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-PINS.json",
+    "sha256": "8b533c3cd48026c7ba2bd06fe695c34f7399c0ebb4b2798ba466047e13f9dd7f",
+    "bytes": 17774
+  },
+  "deltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELTA.json",
+    "sha256": "196c140ead63404a15bf871f7eaf713fd0d93e64168ddb09131b3610751ac0d6",
+    "bytes": 24223
+  },
+  "patchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELTA.patch",
+    "sha256": "1db550c43c1c5eb5cd9f46f54321fd8353780a8a3d48c61750eb765f4d53463a",
+    "bytes": 37576
+  },
+  "checkpointMappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/PREFIX-CHECKPOINT-MAPPING.json",
+    "sha256": "485e385c921fa72cda0ba22230445068146e6f65095606674a3da10573969318",
+    "bytes": 2897
+  },
+  "summary": {
+    "donorSourceFiles": 21,
+    "same": 14,
+    "changed": 7,
+    "addedPrefixEntry": 1,
+    "runtimeSourceFiles": 22,
+    "scriptsCountUnchanged": 13,
+    "allInverseExact": true,
+    "fullMainBranchAndSuccessConjunctionExact": true,
+    "javaMainSuccessfulPathAndAllOriginalGuardsExact": true,
+    "compiledClassNotYetPresent": true
+  },
+  "interface": {
+    "entry": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+    "argv": [
+      "<pinnedNode>",
+      "--experimental-vm-modules",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/prefix-entry.mjs",
+      "--approved-run",
+      "<public proposal.json>",
+      "<approval.json>",
+      "<READY.json>"
+    ],
+    "mode": "prefix",
+    "approvalScope": "A224_A220_FULL_PRE_R_PREFIX_SINGLE_FUTURE_RUN",
+    "reportingRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/prefix",
+    "result": "evidence/A220-RESULT.json",
+    "firstFailure": "evidence/A220-FIRST-FAILURE.json",
+    "status": [
+      "SCOPED_PASS",
+      "FAILED_RETAIN"
+    ],
+    "prefixAccepted": "Only diagnostic prefix + all strict native/private/business/identity cleanup",
+    "constantFalse": [
+      "driverUsable",
+      "publicationOpenProven",
+      "original28Accepted",
+      "wholeOrdinalAccepted"
+    ],
+    "builderArgv": [
+      "<pinnedNode>",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/scripts/build-document-proposals.mjs",
+      "--evidence-root",
+      "<existing public task archive root>",
+      "--project-root",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+      "--output-dir",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/evidence/codex-ui-<new-public-revision>",
+      "--frontend-variant-sha",
+      "<accepted exact frontend variant SHA>",
+      "--execution-mode",
+      "prefix",
+      "--reporting-root",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/prefix-execution/prefix"
+    ],
+    "forecastArgv": [
+      "<pinnedNode>",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/forecast/complete-owner.mjs",
+      "<proposal.json>",
+      "<new public forecast output.json>"
+    ],
+    "ports": {
+      "backend": 19420,
+      "frontend": 16420,
+      "pg": 55220,
+      "redis": 64220
+    }
+  },
+  "testInterfaces": {
+    "java": "package-visible static String FenceControl.refusal(Exception error,String phase,String guardRefusal)",
+    "ownerIoNewTokens": [
+      "OWNER_NO_SUCH_FILE",
+      "OWNER_ACCESS_DENIED",
+      "OWNER_MALFORMED_UTF8",
+      "OWNER_UNMAPPABLE_UTF8",
+      "OWNER_NOT_DIRECTORY",
+      "OWNER_FILESYSTEM_LOOP",
+      "OWNER_FILESYSTEM_IO"
+    ],
+    "fallback": "Other IOException OWNER_READ remains OWNER_IO; all other phases/guard precedence exact",
+    "js": "export projectFenceControlFailure and safe existing projectDocumentFenceFailure; strict six-key DTO unchanged",
+    "prefixReceiver": "export projectA220Prefix(proposal,result); all fixedprefix fields+created3/UI2/VOID0, exact2 originalanonymous401 assertionrecords ordered GET thenPOST, all original restoration/cleanup required"
+  },
+  "ownerForecast": "All8slot23fields/complete path,digest,order,duplicates and original dual1MiB limit preserved; inputN grows by new prefixentry/pins, copies+251/233/13moduleduplicates unchanged. Root must generate and check actual forecast after single compile; no forecast/result invented here.",
+  "preservedByteExact": [
+    "initializer",
+    "prepare",
+    "runApprovedDocument",
+    "runDocumentPlan",
+    "document-manual-sessions",
+    "document-owned-actors",
+    "local-runtime",
+    "document-owner-publication",
+    "owned fixture controller",
+    "admin-context-reuse",
+    "old simple-entry (not executed)",
+    "all original full cleanup/CAS functions"
+  ],
+  "preparationIncident": {
+    "kind": "STATIC_PATCH_ANCHOR_REFUSED",
+    "detail": "First authoring script expected full builderroot literal, while donor stores formal+relative suffix; refused before builder/leaf write. Correct exact literal patch then applied. No test/import/native/private operation happened.",
+    "keptInThisReceipt": true
+  },
+  "verification": {
+    "syntaxRuns": 0,
+    "compile": 0,
+    "pure": 0,
+    "moduleImports": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReadOrStat": 0,
+    "proposalClaimsCredentials": 0,
+    "oldRuntimeWrites": 0
+  },
+  "remaining": [
+    "Independent source/test audit, root unified singlecompile+oneaffectedpure/syntax budget",
+    "Compile new control/FenceControl.class; old class deliberately not copied or claimed",
+    "Fresh exact formal proposal/freeze/owner forecast/pins/approval/READY, root baseline/ports already separate",
+    "One actualprefix only if separately approved; any unknown keeps oldstrict retention, no forced cleanup"
+  ],
+  "limits": [
+    "Current owner READ_OK does not explain prior403/OWNER_IO or authorize oldscene reuse.",
+    "Prefix success never proves original28/ordinal; full original branch and historicalUNKNOWN remain intact.",
+    "No roothelpers/docs/config/product edits; all source author writes confined to newprefix except independent tests by sole testauthor."
+  ],
+  "revision": 2,
+  "preFinalMetadataPreservation": [
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-PINS.json",
+        "sha256": "4d9ba32c2d38fbaffac67a06676ba170573ae47c73ead5f63d1229620d9eb1ee",
+        "bytes": 17757
+      },
+      "preservedPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/SOURCE-PINS.json",
+        "sha256": "4d9ba32c2d38fbaffac67a06676ba170573ae47c73ead5f63d1229620d9eb1ee",
+        "bytes": 17757
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELTA.json",
+        "sha256": "9583b9e952d8bdb8c89f898a728637d5415f09278366c2a465a27c31ae1f6277",
+        "bytes": 14555
+      },
+      "preservedPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/SOURCE-DELTA.json",
+        "sha256": "9583b9e952d8bdb8c89f898a728637d5415f09278366c2a465a27c31ae1f6277",
+        "bytes": 14555
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELTA.patch",
+        "sha256": "9cf344cbf15b82d5c15faf6325c14ef1901a2a2e2cda8751d74a2e81d1b62e42",
+        "bytes": 37398
+      },
+      "preservedPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/SOURCE-DELTA.patch",
+        "sha256": "9cf344cbf15b82d5c15faf6325c14ef1901a2a2e2cda8751d74a2e81d1b62e42",
+        "bytes": 37398
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELIVERY.json",
+        "sha256": "e83b84797ee62516394175791fd914130f7169c9e3799046b41ce1ff2518c193",
+        "bytes": 7630
+      },
+      "preservedPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/SOURCE-DELIVERY.json",
+        "sha256": "e83b84797ee62516394175791fd914130f7169c9e3799046b41ce1ff2518c193",
+        "bytes": 7630
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/PREFIX-CHECKPOINT-MAPPING.json",
+        "sha256": "380328b02a28ff44fce8dd618b8c959d5158af3d24ca29de95aaafc4283dc72c",
+        "bytes": 2757
+      },
+      "preservedPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/pre-final-assertion-metadata/PREFIX-CHECKPOINT-MAPPING.json",
+        "sha256": "380328b02a28ff44fce8dd618b8c959d5158af3d24ca29de95aaafc4283dc72c",
+        "bytes": 2757
+      }
+    }
+  ],
+  "rootRequiredAssertionBinding": "Prefix receiver requires Array/assertions.length===2 and exact GET then POST salesOrder anonymous401 zero-write records. Missing/empty/one/mutated record refuses; full predicate unchanged."
+}
