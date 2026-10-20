@@ -1,0 +1,24 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.04190541687421501,
+  "stdout": "{\"status\":\"PASS\",\"checks\":6,\"groups\":1,\"scope\":\"only final native-cleanup first-error catch\",\"previousGroupsRerun\":0,\"syntaxChangedModuleOnly\":1,\"actual\":0,\"native\":0,\"DB\":0,\"browser\":0,\"privateReads\":0}\n",
+  "stderr": "(node:84489) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-initializer.mjs",
+      "sha256": "5d5e0cb8e7211f9c65761f4056d30c9e106129658fcb57b726f28fbe8eb7ebf4",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/tests/native-cleanup-first.mjs",
+      "sha256": "e5b4ba732b87aa8d65aa8d1bc73ebdaabac8802c3e4c1f517d271f8fb586b02a",
+      "bytes": 1702
+    }
+  ],
+  "actual": 0,
+  "native": 0,
+  "DB": 0,
+  "browser": 0,
+  "privateReads": 0,
+  "oldSuites": 0
+}

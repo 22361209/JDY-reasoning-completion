@@ -1,0 +1,23 @@
+{
+  "status": "EXACT_PRIOR_PUBLIC_REVIEW_PRESERVATION",
+  "purpose": "Reuse unchanged minimum branch and owner projection recipe; not fresh source approval",
+  "files": [
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/MINIMUM-BRANCH-SOURCE-REVIEW.json",
+      "copy": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/MINIMUM-BRANCH-SOURCE-REVIEW.json",
+      "sha256": "54c87a0439d8eb1240f75ae4a42626dd087af9a9e44cb05c2a8b3c0a980be40b",
+      "bytes": 12132,
+      "byteIdentical": true,
+      "newReviewClaim": false
+    },
+    {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json",
+      "copy": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json",
+      "sha256": "e22fc384ef66e7c1baf5aed805d06498eab2b70a45271b7c2294fce5ef868f60",
+      "bytes": 12912,
+      "byteIdentical": true,
+      "newReviewClaim": false
+    }
+  ],
+  "actualRuns": 0
+}

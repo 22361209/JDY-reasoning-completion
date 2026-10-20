@@ -1,0 +1,101 @@
+{
+  "task": "A105",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "status": "AUTHORIZED_READONLY_SINGLE_DIAGNOSTIC",
+  "kind": "PG_LOG_CLOSED_CLASSIFIER",
+  "createdAt": "2026-10-19T18:59:55.909122+00:00",
+  "containerId": "debeda764bac4d5ca74c9f0c08ee352ff2e9bf8a804bfb0f28cb7ea4db4a0bb8",
+  "maximumLogBytes": 16777216,
+  "maximumCommandSeconds": 10,
+  "logsAttempts": 1,
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+    "sha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+    "bytes": 583543
+  },
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/RESTORE-FAILURE-DIAGNOSTIC-DESIGN.json",
+      "sha256": "b3e8fbd9e733542d6f7a4bf523bf41d4457b77bb51a745191ad68a1c654e19d3",
+      "bytes": 12575
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "14e664ed803354d5e0a40facbf803d05d5e3aa78f0d66748c3ce101eb68f684a",
+      "bytes": 2870
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-OUTER-RESULT.json",
+      "sha256": "547f99569039ffcb4e8a19d05996be74d469d321217bbb10800b21abb22e16ba",
+      "bytes": 4348
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/POSTFLIGHT.json",
+      "sha256": "6eae6adcf24be05c427aa3552b463f04d4438da4bcac4c038fcec1a7567925ac",
+      "bytes": 13101
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/ACTUAL-REVIEW.json",
+      "sha256": "344f3e65c7815504ca4577a13b065f74ee1182eb65775850ba8c3ed98119dba1",
+      "bytes": 8220
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-PLAN.json",
+      "sha256": "fee10942b70e8e6b2855cdc48488bda9e2871e2b238770082c0ad9d5581e6552",
+      "bytes": 387794
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-MANIFEST.json",
+      "sha256": "53e3a7eb161ad6cdd947942ce2e78dbeff1bbe60e9ddb6f4b27eb85d35ec2da1",
+      "bytes": 24508
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+      "sha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+      "bytes": 583543
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/EXTERNAL-INPUTS.json",
+      "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+      "bytes": 543398
+    },
+    {
+      "path": "/private/tmp/a224-a105-pg-log-classifier.py",
+      "sha256": "c81f344592394562afb44a583174e2a3804a80bb3a4bb57ebbe81172ec3b9170",
+      "bytes": 9341
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/launch.py",
+      "sha256": "fdec894861b44874d3eaba1f835e6a1f62f050dce1646770355535e92564813f",
+      "bytes": 18355
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+      "bytes": 32936
+    }
+  ],
+  "guardScope": "37 exact original source RAISE literals, ERROR severity full payload only",
+  "additionalClosedCategories": [
+    "PG_AMBIGUOUS_COLUMN",
+    "PG_UNDEFINED_COLUMN",
+    "PG_UNDEFINED_RELATION",
+    "PG_SYNTAX_ERROR",
+    "PG_INVALID_JSON",
+    "PG_TYPE_MISMATCH",
+    "PG_STATEMENT_TIMEOUT",
+    "PG_LOCK_TIMEOUT",
+    "PG_USER_CANCELLATION"
+  ],
+  "structuredSqlstateOnly": true,
+  "SQL": 0,
+  "nativeWrites": 0,
+  "noCredentialFilesOrRawJournalsRead": true,
+  "noRawLogsSqlRowsOrPrivateHashesExported": true,
+  "noRestoreCleanupOrFullApproval": true,
+  "revision": 3,
+  "priorUnexecutedScopePreserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V2.json",
+  "fixedSince": "2026-10-19T18:50:29.189Z",
+  "fixedUntil": "2026-10-19T18:54:05.397Z",
+  "windowReason": "Fixed endedAt plus60s permits delayed error observation beyond10s hostCLI deadline versus45s SQL deadline and5s lock deadline; does not prove all late SQL ceased or commit outcome."
+}

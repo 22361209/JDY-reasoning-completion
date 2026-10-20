@@ -1,0 +1,27 @@
+{
+  "task": "A224_A105_SIMPLIFIED_EXECUTION",
+  "formalTask": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK.json",
+  "at": "2026-10-19T19:23:49.160232+00:00",
+  "reason": "Confirmed original renderer naked CASE parse-at-end defect; constant READ ONLY contrast prerequisite; preserve original37 guards,105-table CAS,oneCOMMIT,stock/number/identity and cleanup",
+  "allowedAdditionalSource": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2",
+  "additionalPublicArtifacts": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2",
+  "sameFormalTask": true,
+  "unchangedAcceptance": true,
+  "maxCommits": 10,
+  "fullRuns": 0,
+  "newBusinessScope": false,
+  "originalSourceAndAllEvidenceImmutable": true,
+  "retainedFailureBaseline": {
+    "containers": 43,
+    "volumes": 41,
+    "networks": 21
+  },
+  "newNativeRunsRequireIndependentSourcePlanOwnerAndReadyAdmission": true,
+  "reuseReason": "prior short restoration UNKNOWN is retained; fresh isolated owner only after minimum parser validation, shared verified build reused",
+  "authentication": "same normal native login/password operation by Codex; no bypass/token export",
+  "candidateChanges": [
+    "parenthesize original IF CASE expression only",
+    "explicit fixed run IDs/phase paths/PGRedis ports",
+    "preserve failed psql command outcome directly in existing private journal before folding; success predicates unchanged"
+  ]
+}

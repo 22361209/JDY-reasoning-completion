@@ -1,0 +1,310 @@
+{
+  "task": "A220",
+  "kind": "NEXT_A220_READINESS_PUBLIC_SOURCE_AND_FINITE_EVIDENCE",
+  "at": "2026-10-19T18:48:12.983261+00:00",
+  "acceptedAsReadinessRecord": true,
+  "actualRunApproved": false,
+  "wholeOriginal28Accepted": false,
+  "resourceReuseApproved": false,
+  "oldUnknownCleared": false,
+  "newTaskActivated": false,
+  "ledgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/CURRENT-14-STATUS.json",
+    "sha256": "a8f18cda6857b397b0e73594fdb8de50e87626a694985ea9108dadf2686feacd",
+    "bytes": 75589
+  },
+  "ledgerSnapshot": {
+    "accepted": 10,
+    "pending": 4,
+    "A220ordinal": 172,
+    "A220status": "FAILED_TWO_ATTEMPTS_ANONYMOUS_BOOT_PASSED_CONTROLLED_SETUP_DIAGNOSIS",
+    "A220wholeAccepted": false
+  },
+  "evidencePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-compact-fresh/DELIVERY.json",
+      "sha256": "d0cd11a2acd1a872a706016bdb38992b8b997e064612667b08891e2b7f90dd1a",
+      "bytes": 19505
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r3-20261019-2110/evidence/A220-FRESH-COMPACT-INDEPENDENT-REVIEW.json",
+      "sha256": "9410483558bf8d20f32d4660fdea9a1359deb22a7dfc7ee4514f80540bdc2a4a",
+      "bytes": 25872
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-r2-20261019-2128/evidence/A220-COMPACT-COMPLETE-OWNER-READINESS.json",
+      "sha256": "e505fc6ebc1925759fde658d9713f8d45cf50b187a9318a979bf3eae70fbf0c4",
+      "bytes": 18912
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A220-REDUNDANT-PUBLICATION-DIAGNOSIS.json",
+      "sha256": "00daffcff1547c20482e4d0efc860c8d9b642f4718afac073c0a856ffd6cd533",
+      "bytes": 2707
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a220-controlled-RESULT.json",
+      "sha256": "c665cd5863d78b8d79083d63890d36ccff8aced326781d5e74450e960287ac6a",
+      "bytes": 4304
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a220-controlled-NATIVE-IDENTITY-MINIMAL.json",
+      "sha256": "15f7eed6e2be8a04db266fcaa95589e5301d51e0c894b439b876400448ee6af1",
+      "bytes": 1043
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/a220-owner-compact-publication-FIRST.json",
+      "sha256": "5e699acb80318bf0716608b013930d62ad1066d26ccbf3c781ba792d45de4919",
+      "bytes": 7223
+    }
+  ],
+  "current20SourcePinsRehashedAllMatch": true,
+  "historicalEvidenceBoundaries": {
+    "publicationOversize": {
+      "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a142-20261019-1958/evidence/A220-REDUNDANT-PUBLICATION-DIAGNOSIS.json",
+      "publicProposalPins": 3453,
+      "originalArrayUtf8Bytes": 1195661,
+      "originalArrayJavaUtf16Units": 1167965,
+      "minimalOwnerUtf8LowerBound": 1195683,
+      "minimalOwnerUtf16LowerBound": 1167987,
+      "unchangedLimit": 1048576,
+      "proved": "Even the public normalized array alone, before other23-field owner metadata and prepared append rows, exceeds the original backend byte and FenceControl character bounds. This is a necessary startup precondition violation under the original serializer.",
+      "actualMetadata": "The separate controlled observation reports owner regular/currentuid/0600/nlink1 but bytesWithinMaximum=false. It did not accept/decode the owner schema and did not observe actual character length.",
+      "notProved": [
+        "The original first thrown exception or exact server HTTP status.",
+        "An OPEN succeeded/failed at a particular original revision: fixed control-header observations1..3 were absent, not affirmative status/body proofs.",
+        "Post-compact actual Java admission or complete future owner size."
+      ]
+    },
+    "nativeIdentity": {
+      "controlledStatus": "PARTIAL_RETAIN",
+      "endingStopCode": "ENDING_NATIVE_IDENTITY_CHANGED",
+      "beforeAccepted": true,
+      "afterMatched": false,
+      "privateObservationsStable": false,
+      "laterMinimumStatus": "PASS_NATIVE_VALUES_STABLE",
+      "laterObservedChange": "Raw backend mounts array order changed; only mount-order normalization made all observed native values stable.",
+      "notProved": "The later limited observation does not retroactively validate the original partial probe, identify its historical first exception, clear original unknown, authorize old owner reuse/cleanup, or prove a new fence OPEN."
+    }
+  },
+  "compactWhatChanges": {
+    "producerPins": [
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-compact-fresh/scripts/document-owner-publication.mjs",
+        "sha256": "7d51517b66df8737c8ad1d473df6e5c1949532725cf065c39628f31ae2071f9e",
+        "bytes": 1663
+      },
+      {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-compact-fresh/scripts/document-native-driver.mjs",
+        "sha256": "0cd78c168ca284a0cb19d9985c15763d5ead0658b1f44ccf67e9fed315b8e1f5",
+        "bytes": 25748
+      }
+    ],
+    "source": "publication helper:6-24; driver:43-46",
+    "precondition": "Every complete prepared row must be an exact3-own-data-property object path/realpath/sha256, absolute normalized path without NUL/CR/LF, realpath===path and64lowercase-hex digest. Reject noncanonical/malformed/accessor rows.",
+    "soleOmission": "Only the duplicate realpath FIELD in a shallow publication copy. No array row, path, digest, duplicate entry or ordering is removed.",
+    "fullPlanPreserved": "Admitted plan.inputPins retains all3keys and all entries. documentPlanDigest, initializer claim/receipt, verifyInputPins and native daemon/container identity, auth/fence and complete original restoration/cleanup remain original.",
+    "bothLimits": "Serialize full23-key owner plus LF; reject if UTF8 bytes OR Java UTF16 units exceed1048576, before opening owner.pending. No Java change, no fallback.",
+    "consumerBoundary": "Current Java guard validates complete owner schema/identity/capability/privatefile and total bytes, not deep entry realpath. FenceControl reads ownerRevision and total character bound. Actual plan consumers still use full canonical realpath. General tier recovery baseline-reference shape is outside this isolated call/lock scope; no generic recovery compatibility is claimed.",
+    "sourcePreservation": "Fresh20-source delivery independent review accepted source-only0P1/P2; current20 rehash matches. Original28 leaf, actors/manual operator, auth/CAS/cleanup sources are byte-preserved; fresh builder root and four port bindings are mechanical."
+  },
+  "completeOwnerForecastRequired": {
+    "existingFileOnlyEntry": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-compact-fresh/forecast/complete-owner.mjs",
+    "commandShape": [
+      "PINNED_NODE",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-compact-fresh/forecast/complete-owner.mjs",
+      "--proposal",
+      "ROOT_FRESH_RAW_PUBLIC_A220_PROPOSAL",
+      "--output",
+      "ROOT_NEW_PUBLIC_FORECAST_JSON_IN_EXISTING_0700_EVIDENCE"
+    ],
+    "N": "Exact ordered future raw proposal.inputs.inputPins.length; never freeze N to historical3453. Its full source/provenance union includes candidate/scripts/control/accepted artifacts/browser/build input/447product/128migration/206frontend/source-doc-config inputs.",
+    "preparedSequence": [
+      {
+        "step": 1,
+        "count": "N+3",
+        "entries": "Every N row normalized to path,realpath,sha256, followed by RAW proposal-file SHA pin, durable initialization-claim pin and private actor-hashes pin."
+      },
+      {
+        "step": 2,
+        "count": 233,
+        "entries": "Exact actual target-copy order: candidate leaf1 + two candidate helpers2 + needed Set23 + saved original leaf1 + frontend206. Assets use the original read-directory traversal order."
+      },
+      {
+        "step": 3,
+        "count": 13,
+        "entries": "All sorted top-level scripts/*.mjs source module pins appended again; keep these13 same-path/same-digest duplicates."
+      },
+      {
+        "step": 4,
+        "count": 2,
+        "entries": "runDir/app.jar accepted digest then main/backend.properties unknown digest."
+      }
+    ],
+    "total": "N+251 rows; N+238 unique paths for the current13-module recipe, no conflicting duplicate identities. Recompute if a future narrow entry changes source membership/module count; do not use this formula blindly after edits.",
+    "needed23InInsertionOrder": [
+      "config/effective-feature-scope.json",
+      "config/feature-delivery-status.json",
+      "config/regression-manifest.json",
+      "scripts/helpers/regression-auth.mjs",
+      "scripts/helpers/regression-preflight.mjs",
+      "frontend/src/app/documentPermissions.ts",
+      "frontend/src/app/App.vue",
+      "frontend/src/components/StandardDocument.vue",
+      "frontend/src/components/DocumentForm.vue",
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/modules/documents/useDocumentModule.ts",
+      "frontend/src/modules/shell/useShellSession.ts",
+      "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+      "frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+      "frontend/src/services/documentApi.ts",
+      "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+      "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+      "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java",
+      "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java",
+      "backend/src/main/java/com/jdy/erp/system/api/RolePermissionController.java",
+      "backend/src/main/java/com/jdy/erp/system/security/PermissionGuardInterceptor.java"
+    ],
+    "modules13Sorted": [
+      "build-document-proposals.mjs",
+      "document-manual-sessions.mjs",
+      "document-native-driver.mjs",
+      "document-normal-ui-operator.mjs",
+      "document-owned-actors.mjs",
+      "document-owner-publication.mjs",
+      "document-proposal.mjs",
+      "initialize-document-run.mjs",
+      "local-runtime.mjs",
+      "offline-preflight.mjs",
+      "prepare-document-inputs.mjs",
+      "run-approved-document.mjs",
+      "run-document-native.mjs"
+    ],
+    "ownerFields23InOriginalOrder": [
+      "acquiredAt",
+      "artifactBaseline",
+      "childDetachedSpawnLedger",
+      "childPid",
+      "childProcessFingerprint",
+      "childProcessGuardToken",
+      "childProcessLedger",
+      "diagnosticError",
+      "childScript",
+      "executionBaseline",
+      "latestPublication",
+      "ownerRevision",
+      "parentProcessFingerprint",
+      "pid",
+      "requestFenceControlDigest",
+      "requestFenceGeneration",
+      "runId",
+      "secretDir",
+      "state",
+      "tier",
+      "updatedAt",
+      "userId",
+      "username"
+    ],
+    "metadataBounds": {
+      "dates": "24characters each",
+      "pidAndChildPid": "10digits/signed32width",
+      "revisionAndGeneration": "Conservative19numeric-digit long width",
+      "processAndCapabilityDigests": "64ASCII placeholders only",
+      "runId": "Exact future public32hex",
+      "actorIdentity": "Evaluate all8 exact public proposal actors; UUID36, current source longest username59ASCII",
+      "fixed": "Exact future leaf/sourceRoot, secretDir, state/tier, nulls, empty ledgers/strings and final LF are included"
+    },
+    "unknownLengthOnly": [
+      "claim.json SHA",
+      "actor-hashes.json SHA",
+      "main/backend.properties SHA"
+    ],
+    "requiredOutput": "Complete prepared/published array hashes and row-preservation proof, counts/unique/conflicting duplicates, all8 full-owner UTF8+UTF16 bounds and maxima under1MiB. No actual private digest, owner file or credential is generated/read.",
+    "oldCompactNumbersNotFutureProof": {
+      "historicalCompactArrayUtf8": 725592,
+      "historicalSynthetic23OwnerUtf8": 726614,
+      "futureCompleteOwnerSizeProven": false
+    },
+    "beforeAnyResources": "Root first builds a new public proposal file-only and runs this forecast on its exact raw bytes, before claim/entropy/credentials/browser/native. Current source review executes neither builder nor forecast."
+  },
+  "publicationToOpenShort": {
+    "bestNextMeasuredOutcome": "After a passing actual-proposal file-only forecast and independent signed scope, prove the existing creator is exact self-owned enabled generation0, full owner published within both limits and exact native identity stable, then existing FenceControl OPEN returns HTTP200/bodyFinished/OPEN/active0, followed by exact no-session actor/fence/native/private cleanup.",
+    "sourceInsertionBoundary": "Original createFixture:216-223 creates creator and controller; controller.create first calls owner.openRequestFence then owner.login before account-set POST. Publication/OPEN is a true prefix before login/account/business creation. Stop only at that explicit successful prefix; do not throw a synthetic success through the original whole-result path.",
+    "existingExecutorGap": "run-approved-document currently initializes then calls the full driver; driver.run invokes full VM leaf, and driver cleanup gates the complete original result after body entry. No reviewed short mode or publication-only success/cleanup envelope exists in this candidate. A minimal scoped prefix call and corresponding safe exact cleanup must be wired/reviewed; no general framework is needed.",
+    "stopAndFailureRules": "Capture first fixed stage/code and pin finite result before semantic judgment; restoration/cleanup errors separate. Unknown native/FENCE/body/identity retains resources. A short success must not set any role-matrix checkpoint or whole acceptance.",
+    "notActualReady": true
+  },
+  "original28MappingGap": {
+    "source": "leaf types/roles:28-36,exerciseDomain:708-759,whole:904-910,cleanup:926-950",
+    "mapping": {
+      "sales/salesOrder": [
+        "R",
+        "RC",
+        "RA",
+        "RV",
+        "RD",
+        "EMPTY",
+        "ADMIN"
+      ],
+      "purchase/purchaseOrder": [
+        "R",
+        "RC",
+        "RA",
+        "RV",
+        "RD",
+        "EMPTY",
+        "ADMIN"
+      ],
+      "inventory/otherStockIn": [
+        "R",
+        "RC",
+        "RA",
+        "RV",
+        "RD",
+        "EMPTY",
+        "ADMIN"
+      ],
+      "production/materialIssue": [
+        "R",
+        "RC",
+        "RA",
+        "RV",
+        "RD",
+        "EMPTY",
+        "ADMIN"
+      ]
+    },
+    "total": 28,
+    "publicationOpenCountsAsRoleGroups": 0,
+    "stillRequired": [
+      "Four domain actual permission/button/handler/API zero-write denials and positive actions for R,RC,RA,RV,RD,EMPTY,ADMIN.",
+      "Original CSV/download/print and same-source screenshot assertions; no synthetic output substitute.",
+      "26normalUI logins,3positive native VOID forms,8owned actors/6roles and one owned tenant, original normal logout/anonymous/session/fence proof.",
+      "Full metadata/raw business-stock-numbering-audit snapshots, exact CAS restoration, identities, owned tenant/native and exact credential cleanup.",
+      "Original businessComplete and exact28mapping plus cleanup success expression, no unknown/recovery failure/source drift."
+    ]
+  },
+  "humanOperationBoundary": {
+    "newHumanPasswordEntryNeeded": false,
+    "reason": "User already authorized Codex to operate normal login/password forms; initializer/operator keep credentials private and submit through normal UI. No human READY, API password login, token export or invented manual action is required.",
+    "shortBeforeLogin": "A publication→OPEN-only scope would perform0normalUI logins/0VOID forms and cannot count them toward original26/3.",
+    "full": "Codex still has to perform the original actual26/3 normalUI operations under the original account/permission/session controls. Unexpected UI or secret boundary must fail closed, not ask the user to bypass it or invent success."
+  },
+  "speedAndDecision": "A new exact public forecast is the quickest meaningful next result with0resource risk. A reviewed publication→OPEN prefix can then isolate the startup defect faster than28, but it is not executable from the current candidate unchanged and it does not complete the ordinal. Start it only after the current A105 stage closes and root selects A220; retain every prior owner/UNKNOWN and keep actual native/DB/browser serial.",
+  "operations": {
+    "publicSourcePinsRehashed": 20,
+    "privateReadsOrStats": 0,
+    "builderRuns": 0,
+    "forecastRuns": 0,
+    "moduleImports": 0,
+    "tests": 0,
+    "nativeOperations": 0,
+    "dbOperations": 0,
+    "browserOperations": 0,
+    "sourceWrites": 0,
+    "newTaskActivationOrApproval": 0,
+    "reviewFileOnly": true
+  },
+  "stopWriting": true
+}

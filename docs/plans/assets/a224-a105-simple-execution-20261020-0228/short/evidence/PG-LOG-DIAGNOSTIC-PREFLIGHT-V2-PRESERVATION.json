@@ -1,0 +1,31 @@
+{
+  "task": "A105",
+  "actualRuns": 0,
+  "reason": "fixed end plus60s window; add3exact timeout message categories with no free text",
+  "files": [
+    {
+      "originalPin": {
+        "path": "/private/tmp/a224-a105-pg-log-classifier.py",
+        "sha256": "7ded924bc31dbb6723eb878439935e1c2ee6dff8b32ad7d09b65869f2d852add",
+        "bytes": 8717
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v2.py",
+        "sha256": "7ded924bc31dbb6723eb878439935e1c2ee6dff8b32ad7d09b65869f2d852add",
+        "bytes": 8717
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE.json",
+        "sha256": "6c4719b3c9681073020a82bb3df8fdf91650fb3ba0b9b3ad466bed4fe311d184",
+        "bytes": 4406
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V2.json",
+        "sha256": "6c4719b3c9681073020a82bb3df8fdf91650fb3ba0b9b3ad466bed4fe311d184",
+        "bytes": 4406
+      }
+    }
+  ]
+}

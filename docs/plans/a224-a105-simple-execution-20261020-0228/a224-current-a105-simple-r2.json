@@ -1,0 +1,25 @@
+{
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-simple-execution-20261020-0228",
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2",
+  "basePackage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1",
+  "baseCommit": "a4d3fc521964e1860b05dfb117d6f4cbab3060ec",
+  "priorStage": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136",
+  "priorPostflight": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/POSTFLIGHT.json",
+  "expectedNativeCounts": {
+    "containers": 43,
+    "volumes": 41,
+    "networks": 21
+  },
+  "ports": {
+    "pg": 55205,
+    "redis": 64205,
+    "backend": 19105,
+    "frontend": 16105
+  },
+  "shortRunId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "originalRunId": "47b10e839a8148f095648490750b051d",
+  "phaseOneReviewAt": "2026-10-19T19:28:23.300396+00:00",
+  "formalOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228",
+  "priorFailureRetained": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/ACTUAL-REVIEW.json"
+}

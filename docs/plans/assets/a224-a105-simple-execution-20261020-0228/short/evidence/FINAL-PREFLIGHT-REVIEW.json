@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "status": "ACCEPTED",
+  "task": "A105",
+  "ordinal": 93,
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "mode": "short",
+  "accepted": true,
+  "sourceAccepted": true,
+  "independentReview": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T18:49:58.199984+00:00",
+  "planSha256": "36f9c378292a6ee036f096eaeb9340b4c49ecbe0251bf847e2257d8a6ef84ec0",
+  "manifestSha256": "53e3a7eb161ad6cdd947942ce2e78dbeff1bbe60e9ddb6f4b27eb85d35ec2da1",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/EXECUTION-SPEC.json",
+    "sha256": "f727d2337f14f2c2911a3508e1eca19ec76a147bff53d1055316a5ca3a223a68",
+    "bytes": 1648
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+    "sha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+    "bytes": 583543
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+    "sha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+    "bytes": 583543
+  },
+  "sourceFreezeSha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK.json",
+      "sha256": "4a31007f47669eba4e703df0d856097e726eba941de8be7582e59085ba0d07c0",
+      "bytes": 5083
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/CONTINUATION-AUTHORIZATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "e90add08a5ada477bea0ca844b1d2615ac5b6be1ff14cc5bd2d2281de9969d18",
+      "bytes": 1492
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+      "sha256": "318d05ab1a5dfa91fcd96d08b246703b42a935b3cc306cd3c265280ab802edc2",
+      "bytes": 12691
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json",
+      "sha256": "e22fc384ef66e7c1baf5aed805d06498eab2b70a45271b7c2294fce5ef868f60",
+      "bytes": 12912
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/ROOT-SUPERVISOR-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/ROOT-SUPERVISOR-REVIEW.json",
+      "sha256": "572d3c24d643b7a55e4288bb6d5fe50a99f2f36941153ebba18efa9d323746a6",
+      "bytes": 4358
+    },
+    {
+      "path": "/private/tmp/a224-a105-simple-prepare.py",
+      "realpath": "/private/tmp/a224-a105-simple-prepare.py",
+      "sha256": "fa8c654d32fab3d729d9797257276262c5a4538d138f66569a2bbbf6f0031315",
+      "bytes": 6887
+    },
+    {
+      "path": "/private/tmp/a224-a105-simple-protection.py",
+      "realpath": "/private/tmp/a224-a105-simple-protection.py",
+      "sha256": "56ddd48c975113485c3975cc4e7d08383960aa31dfab564d5b1ad25ddcd78086",
+      "bytes": 6397
+    },
+    {
+      "path": "/private/tmp/a224-a105-simple-launch.py",
+      "realpath": "/private/tmp/a224-a105-simple-launch.py",
+      "sha256": "af406e8ddbb6b516cbb41b07b2c27a9358780220cf5800fc64705df0336cbe51",
+      "bytes": 8691
+    },
+    {
+      "path": "/private/tmp/a224-current-a105-simple.json",
+      "realpath": "/private/tmp/a224-current-a105-simple.json",
+      "sha256": "afbfaa5a5edf3186845ba790fc4cba5ba4c899d7563caeab691384b6f9a3c459",
+      "bytes": 1176
+    }
+  ],
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-PLAN.json",
+    "sha256": "fee10942b70e8e6b2855cdc48488bda9e2871e2b238770082c0ad9d5581e6552",
+    "bytes": 387794
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-APPROVAL.json",
+    "sha256": "8444728f66c0c2d1b845a4719c9f61fed19a7f6a6d4e33d3d54a0e81f16d37df",
+    "bytes": 1780
+  },
+  "ownerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "f0b8be8328ade4af04e5e68e80ed36dcfe1d332a0156be2dc73c849b9caf9e7b",
+    "bytes": 526877
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/NATIVE-BASELINE.json",
+    "sha256": "9815225359e63d3517d30c7ac1e92c04354ea016397ab6bf6d415ed3c64a0f8b",
+    "bytes": 10539
+  },
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/DELIVERY.json",
+    "sha256": "49cc33517f417272ba3306b60628335f2c2e099685a42d58151b38041d014c08",
+    "bytes": 18645
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+    "sha256": "318d05ab1a5dfa91fcd96d08b246703b42a935b3cc306cd3c265280ab802edc2",
+    "bytes": 12691
+  },
+  "supervisorReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/ROOT-SUPERVISOR-REVIEW.json",
+    "sha256": "572d3c24d643b7a55e4288bb6d5fe50a99f2f36941153ebba18efa9d323746a6",
+    "bytes": 4358
+  },
+  "toolPins": [
+    {
+      "path": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "realpath": "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "sha256": "68100c5188b837802c7ae52398389d121b1c063ed244dec11649775b539c3a30",
+      "bytes": 17204528
+    },
+    {
+      "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "realpath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+      "bytes": 68032
+    },
+    {
+      "path": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "realpath": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+      "sha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+      "bytes": 27841474
+    }
+  ],
+  "verifiedBindings": {
+    "all1294FreezeFilesActualHashCanonicalRealpathAndBytes": true,
+    "manifestFiles": 23,
+    "projectCopySourcePins": 21,
+    "proposalInputPins": 858,
+    "runtimeFiles": 833,
+    "frontendFiles": 375,
+    "runtimeAliasesExactTargetAndRealpath": 7,
+    "allSourceAndExternalActualPinsVerified": true,
+    "planCompactDigestExact": "36f9c378292a6ee036f096eaeb9340b4c49ecbe0251bf847e2257d8a6ef84ec0",
+    "manifestRawDigestExact": "53e3a7eb161ad6cdd947942ce2e78dbeff1bbe60e9ddb6f4b27eb85d35ec2da1",
+    "externalInputsExact": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+    "modeAndRunAndApprovalBudgetAndAuthorizationExact": true,
+    "legacyAutomaticPasswordLoginTrueMeansNormalUiOnly": true,
+    "apiPasswordLoginFalse": true,
+    "specPinsThreeKeysAndLegacySourceFreezeAndInputPinsFourKeys": true,
+    "fixedEntryAndParentSourceReviewExact": true,
+    "currentDocs09And12Frozen": true,
+    "freshEightRunPrivateClaimStreamResultPaths": true,
+    "firstFailureAndPreclosePublicProofPathsFresh": true,
+    "readyAbsentIsExpectedBeforeRootFreshCreation": true
+  },
+  "completeOwnerVerification": {
+    "independentlyReconstructedExactFullArray": true,
+    "manifestRowsPreservedWithBytes": 23,
+    "runtimeRows": 833,
+    "projectCopyRows": 21,
+    "frontendCopyRows": 375,
+    "jarCopyRows": 1,
+    "controlClassCopyRows": 1,
+    "unknownPrivateConfigRows": 1,
+    "copiedRows": 398,
+    "totalRows": 1255,
+    "uniquePaths": 1255,
+    "sameDuplicates": 0,
+    "conflictingDuplicates": 0,
+    "originalMetadataKeys": 23,
+    "utf8BytesUpperBound": 483808,
+    "javaUtf16CodeUnitsUpperBound": 483808,
+    "unchangedEachLimit": 1048576,
+    "metadataBounds": "ISO24/PID signed32bit/UUID36/username39/revision+generation JS_MAX_SAFE_INTEGER/digest64ASCII",
+    "noPinsRemovedOrNormalizedToFit": true,
+    "privateConfigHashLengthOnly": true,
+    "credentialsGeneratedByReview": 0,
+    "actualOwnerObserved": false,
+    "localNativeDualLimitBeforeAtomicPublication": true
+  },
+  "shortContract": {
+    "oneRunOnly": true,
+    "fullActualApproved": false,
+    "knownBranch": "UI_LOCKS_AND_CANCEL",
+    "sameOriginalVerifyUiBody": true,
+    "originalAwaitedDraftAuditDraftCompleteBeforeOuterBoundary": true,
+    "originalFull105RowMetadataNumberStockCasRequired": true,
+    "onceRestoreCommitAndPostverifyRequired": true,
+    "originalPositiveAndWrongPasswordPgProbes": 1,
+    "normalUiLogins": 1,
+    "sensitivePasswordSubmissions": 0,
+    "normalHttpLogouts": 1,
+    "realScreenshot": 1,
+    "inventoryAdjustmentRequests": 1,
+    "originalInventoryAdjustmentQuantity": 1000,
+    "newOwnedAdmin": 1,
+    "seedUsers": 3,
+    "originalAssertionOrdinal": 6,
+    "shortCannotSatisfyOriginal13OrWhole": true,
+    "terminalLogoutNoUnneededRelogin": true,
+    "firstErrorDurableAndHostVmSingletonReviewed": true,
+    "restorationAndCleanupErrorsSeparate": true,
+    "nativeQuietScopeAndIdentityCleanupOriginal": true,
+    "fourPrivateInputsAndTwoPrivateDirectoriesExact": true,
+    "failedNonzeroAndMissingObservationsNotClampedToPass": true,
+    "originalFull13AndThreeSensitiveSubmissionsPreservedForLaterSeparateAdmission": true
+  },
+  "processAndNativeProtection": {
+    "sourceBoundNormalEnvironmentAndPidPgidIdentity": true,
+    "resultPinBeforeSemantics": true,
+    "termKillWaitAndGroupFdClosureRequired": true,
+    "maximumSeconds": 1900,
+    "watchdogIsProcessGuardNotTaskWallLimit": true,
+    "freshReadyCodeXOperatorNormalUiAgeSeconds": 120,
+    "readyRecheckedImmediatelyBeforeSpawn": true,
+    "priorA142FullNativeAndBrowserClosed": true,
+    "baselineCounts": {
+      "containers": 41,
+      "volumes": 39,
+      "networks": 20
+    },
+    "baselineExactlyPriorAcceptedPostflight": true,
+    "original6343Preserved": true,
+    "frozen1294Verified": true,
+    "allPortsClosed": [
+      55105,
+      64105,
+      19105,
+      16105
+    ],
+    "testBrowserProcesses": 0,
+    "oldUnknownCleared": false,
+    "oldRetainedResourcesReused": false,
+    "newBuilds": 0
+  },
+  "wholeOrdinalAccepted": false,
+  "driverUsableAlreadyProven": false,
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "reuseApproved": false,
+  "postActualRequirements": [
+    "Independent short actual review must verify source-bound short success plus original full105 restoration/onceCOMMIT/postverify, identity/fence/native/private cleanup and outer group/FD closure.",
+    "Root postflight must prove original6343/frozen1294, unchanged41C39V20N, all four ports closed, four private inputs absent and testbrowser0.",
+    "Only after short actual independent acceptance and clean postflight may root prepare and seek admission for full mode.",
+    "Historical UNKNOWN/preimages/old owners remain unchanged; no automatic retry."
+  ],
+  "reviewerOperations": {
+    "testsRun": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "sourceChanges": 0
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "task": "A105",
+  "ordinal": 93,
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "mode": "short",
+  "status": "FAILED_SHORT_RETAINED_RECORD_ACCEPTED",
+  "recordAccepted": true,
+  "acceptedAsFailureRecord": true,
+  "driverUsableAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "fullPhaseApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T18:55:40.644034+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "14e664ed803354d5e0a40facbf803d05d5e3aa78f0d66748c3ce101eb68f684a",
+    "bytes": 2870
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-OUTER-RESULT.json",
+    "sha256": "547f99569039ffcb4e8a19d05996be74d469d321217bbb10800b21abb22e16ba",
+    "bytes": 4348
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/RESULT-COLLECTION.json",
+    "sha256": "2fc7a02a0b4e666169d2e41faf4b72053abd26c5970daea9176df0caf45a480f",
+    "bytes": 721
+  },
+  "firstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-FIRST-FAILURE.json",
+    "sha256": "e7dcbca1d2eb64bfb83fb89f26c727758bcad3512637a5d7c087243abd0a440a",
+    "bytes": 148
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/POSTFLIGHT.json",
+    "sha256": "6eae6adcf24be05c427aa3552b463f04d4438da4bcac4c038fcec1a7567925ac",
+    "bytes": 13101
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/NATIVE-BASELINE.json",
+    "sha256": "9815225359e63d3517d30c7ac1e92c04354ea016397ab6bf6d415ed3c64a0f8b",
+    "bytes": 10539
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/EXECUTION-SPEC.json",
+    "sha256": "f727d2337f14f2c2911a3508e1eca19ec76a147bff53d1055316a5ca3a223a68",
+    "bytes": 1648
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+    "sha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+    "bytes": 583543
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "ae34938c0228e480598bba98d58d588d1eead3e7433be59c0062fd5989a3e5e9",
+    "bytes": 12182
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+    "sha256": "318d05ab1a5dfa91fcd96d08b246703b42a935b3cc306cd3c265280ab802edc2",
+    "bytes": 12691
+  },
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/DELIVERY.json",
+    "sha256": "49cc33517f417272ba3306b60628335f2c2e099685a42d58151b38041d014c08",
+    "bytes": 18645
+  },
+  "verification": {
+    "finiteResultExactlyEmbeddedInOuter": true,
+    "finitePinCollectedBeforeSemanticJudgmentByPinnedParent": true,
+    "collectionErrors": [],
+    "durableFirstFailureExactSameInBodyDriverResultAndOuter": true,
+    "sourcePinsRehashed": 26,
+    "currentSourceAndAdmissionPinsExact": true,
+    "failedNullObservationsNotConvertedToZero": true,
+    "restorationAndCleanupFailuresDistinct": true,
+    "original6343AndFrozen1294PreservedByRootPostflight": true,
+    "preexisting41_39_20InventoryExactlyPreservedAsSubset": true,
+    "publicMetadataOnlyNoPrivateRead": true
+  },
+  "observedBeforeFailure": {
+    "originalUiAssertionLabelPassed": "前端普通按钮和作废危险区二次确认可见",
+    "assertionCount": 1,
+    "screenshotCountReportedByCompletedUiBody": 1,
+    "normalUiLogins": 1,
+    "sensitivePasswordSubmissions": 0,
+    "normalLogoutReceipts": 1,
+    "fixtureVerified": true,
+    "fixtureUnknown": false,
+    "pgPositiveCount": 1,
+    "pgNegativeCount": 1,
+    "wrongPasswordRejected": true,
+    "requestCompleted": 8,
+    "requestConsumed": 8,
+    "requestUnknown": false,
+    "activeQueuedCompletingUnresolved": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "admissionSealed": true,
+    "notAWholeOrShortSuccess": true
+  },
+  "failureChannels": {
+    "firstFailure": {
+      "stage": "BUSINESS_RESTORE",
+      "code": "A105_UNKNOWN_FAILURE"
+    },
+    "restorationErrors": [
+      {
+        "stage": "BUSINESS_RESTORE",
+        "code": "A105_UNKNOWN_FAILURE"
+      }
+    ],
+    "cleanupErrors": [
+      {
+        "stage": "NATIVE_CLEANUP",
+        "code": "A105_CLEANUP_RETAIN"
+      }
+    ],
+    "bodyFailure": null,
+    "cleanupFailure": "A105_CLEANUP_RETAIN",
+    "firstDetailedSqlstate": "NOT_OBSERVED_BY_THIS_PUBLIC_PROJECTION",
+    "firstRootCause": "UNRESOLVED",
+    "restorationState": {
+      "unknown": true,
+      "commitAttempted": true,
+      "commitSucceeded": false,
+      "postVerified": false
+    },
+    "noVerifiedCommitSuccessOrPostverify": true,
+    "doesNotProveRollbackOrNoDatabaseWrite": true,
+    "commitAttemptFlagIsNotProofOfDbCommitOutcome": true,
+    "nativeUnknown": true,
+    "nativePending": 0,
+    "precloseProofAbsent": true,
+    "privateCleanupAbsent": true
+  },
+  "closureAndRetention": {
+    "elapsedSeconds": 157.295826,
+    "childClosed": true,
+    "exitCode": 1,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "watchdogOrCancellation": false,
+    "independentClosuresCompleted": [
+      "clients",
+      "backend",
+      "frontend"
+    ],
+    "cleanupGuardFailed": [
+      "gate"
+    ],
+    "backendContainerRemoved": true,
+    "frontendAndBackendPortsClosed": [
+      16105,
+      19105
+    ],
+    "pgAndRedisPortsRemainListening": [
+      55105,
+      64105
+    ],
+    "newRetainedCounts": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1
+    },
+    "retainedContainerRoles": [
+      "pg",
+      "redis"
+    ],
+    "globalCounts": {
+      "containers": 43,
+      "volumes": 41,
+      "networks": 21
+    },
+    "privateInputsRetained": 4,
+    "privateMetadataRegular0600SameUidNlink1": true,
+    "nativeTestBrowserProcesses": 0,
+    "ownerMetadataBytes": 483768,
+    "ownerWithinOriginalAndProjectedLimits": true,
+    "historicalUnknownPreserved": true
+  },
+  "knownRuntimeFailure": {
+    "stage": "BUSINESS_RESTORE",
+    "safeCode": "A105_UNKNOWN_FAILURE",
+    "classification": "ORIGINAL_RESTORATION_OUTCOME_UNPROVEN",
+    "nextPermittedDirection": "Independently reviewed bounded fixed guard/SQLSTATE projection for this retained run only. No new environment, original13 retry, full mode, restore replay, cleanup or reuse granted."
+  },
+  "accounting": {
+    "currentStageActualShortCalls": 1,
+    "currentStageActualFullCalls": 0,
+    "acceptedItemsUnchanged": 10,
+    "totalItems": 14,
+    "pendingWholeItemsUnchanged": 4,
+    "readonlyAndOfflineNotAcceptance": true
+  },
+  "limitations": [
+    "The exact restore exception/SQLSTATE is not in the current safe projection and is not reconstructed from inference.",
+    "The original SQL transaction may have failed or committed without a complete receipt; independent COMMIT and subsequent persistence prevent inferring rollback from commitSucceeded=false.",
+    "The screenshot count and completed UI branch are observations, while the absent preclose proof means no successful short closure is accepted.",
+    "Root postflight proves exact retained metadata/inventory and process/browser closure; it does not authorize deleting or reusing retained state."
+  ],
+  "reviewerOperations": {
+    "newTestsRun": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "sourceChanges": 0
+  }
+}

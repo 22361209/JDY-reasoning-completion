@@ -1,0 +1,31 @@
+{
+  "task": "A105",
+  "actualRuns": 0,
+  "reason": "one closed SQLSTATE literal42P01 for previously declared relation category",
+  "files": [
+    {
+      "originalPin": {
+        "path": "/private/tmp/a224-a105-pg-log-classifier.py",
+        "sha256": "c81f344592394562afb44a583174e2a3804a80bb3a4bb57ebbe81172ec3b9170",
+        "bytes": 9341
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v3.py",
+        "sha256": "c81f344592394562afb44a583174e2a3804a80bb3a4bb57ebbe81172ec3b9170",
+        "bytes": 9341
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE.json",
+        "sha256": "afe1abcf36b5e5041d40d83eb031b6d2b132b1d2a6acc40d7d6c64de541beb5e",
+        "bytes": 4775
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V3.json",
+        "sha256": "afe1abcf36b5e5041d40d83eb031b6d2b132b1d2a6acc40d7d6c64de541beb5e",
+        "bytes": 4775
+      }
+    }
+  ]
+}

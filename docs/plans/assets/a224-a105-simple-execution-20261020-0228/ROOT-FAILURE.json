@@ -1,0 +1,207 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "status": "FAILED_TWO_SHORTS_RESTORE_GUARD_RETAINED_INDEPENDENT_DIAGNOSIS",
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "driverUsableAccepted": false,
+  "a224AcceptedItems": 10,
+  "a224PendingItems": 4,
+  "totalOriginalBusinessInvocations": 39,
+  "pilotShortBusinessInvocations": 3,
+  "totalActualBusinessInvocationsIncludingPilots": 42,
+  "stageActualInvocations": 2,
+  "stageOriginalInvocations": 0,
+  "stageShortInvocations": 2,
+  "attempts": [
+    {
+      "mode": "short",
+      "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "14e664ed803354d5e0a40facbf803d05d5e3aa78f0d66748c3ce101eb68f684a",
+        "bytes": 2870
+      },
+      "outerPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "547f99569039ffcb4e8a19d05996be74d469d321217bbb10800b21abb22e16ba",
+        "bytes": 4348
+      },
+      "actualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "344f3e65c7815504ca4577a13b065f74ee1182eb65775850ba8c3ed98119dba1",
+        "bytes": 8220
+      },
+      "postflightPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/POSTFLIGHT.json",
+        "sha256": "6eae6adcf24be05c427aa3552b463f04d4438da4bcac4c038fcec1a7567925ac",
+        "bytes": 13101
+      },
+      "firstFailure": {
+        "stage": "BUSINESS_RESTORE",
+        "code": "A105_UNKNOWN_FAILURE"
+      },
+      "restorationErrors": [
+        {
+          "stage": "BUSINESS_RESTORE",
+          "code": "A105_UNKNOWN_FAILURE"
+        }
+      ],
+      "cleanupErrors": [
+        {
+          "stage": "NATIVE_CLEANUP",
+          "code": "A105_CLEANUP_RETAIN"
+        }
+      ],
+      "durationSeconds": 157.295826,
+      "normalUiLogins": 1,
+      "sensitiveVoidSubmissions": 0,
+      "normalLogouts": 1,
+      "requestsCompleted": 8,
+      "requestsConsumed": 8,
+      "counts": {
+        "containers": 43,
+        "volumes": 41,
+        "networks": 21
+      },
+      "retainedNative": {
+        "containers": [
+          "000d94d428257a76913f69fa23e69efae72bc8a1095334c84362eccd4089894e a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-redis running",
+          "debeda764bac4d5ca74c9f0c08ee352ff2e9bf8a804bfb0f28cb7ea4db4a0bb8 a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-pg running"
+        ],
+        "volumes": [
+          "a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-pg",
+          "a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-redis"
+        ],
+        "networks": [
+          "3dce3f5122e48e5a42af93e63b6c58098edc658ea79fddea36079988257dfe4a a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-network"
+        ]
+      },
+      "retainedPrivateInputs": 4,
+      "restorationCommitOutcome": "UNKNOWN",
+      "wholeOrdinalAccepted": false
+    },
+    {
+      "mode": "short",
+      "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "e31946ea1755a3e994e8fb1f077caa941b2a032220342f71e13176fb63b36394",
+        "bytes": 2882
+      },
+      "outerPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "6456c82d750a60ff3766b4b50229944b22b1919b5b2a1bff0857cb401bfaa5a4",
+        "bytes": 4367
+      },
+      "actualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "a80004ae344a8cf9c02fd3e03a7a706011d4ca3d89e0c02f0899a7042f50cadc",
+        "bytes": 5805
+      },
+      "postflightPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/POSTFLIGHT.json",
+        "sha256": "1b2c4af92f4f006be00dec208963c1964d9b7365a17c6d5e6ddbae388893e769",
+        "bytes": 13598
+      },
+      "firstFailure": {
+        "stage": "BUSINESS_RESTORE",
+        "code": "DOCKER_OUTCOME_UNKNOWN"
+      },
+      "restorationErrors": [
+        {
+          "stage": "BUSINESS_RESTORE",
+          "code": "DOCKER_OUTCOME_UNKNOWN"
+        }
+      ],
+      "cleanupErrors": [
+        {
+          "stage": "NATIVE_CLEANUP",
+          "code": "A105_CLEANUP_RETAIN"
+        }
+      ],
+      "durationSeconds": 148.710684,
+      "normalUiLogins": 1,
+      "sensitiveVoidSubmissions": 0,
+      "normalLogouts": 1,
+      "requestsCompleted": 8,
+      "requestsConsumed": 8,
+      "counts": {
+        "containers": 45,
+        "volumes": 43,
+        "networks": 22
+      },
+      "retainedNative": {
+        "containers": [
+          "8a3af3a28e9688a895908130ed443a527ce2966e65ab5a1554de7544df527e83 a224-a105-3b2c0925b9444acda5ebaf7c102673a2-redis running",
+          "9a1a65c37468ca8c04c6f68874f3826850e490480edfa7c82b7ffedb55fdaa33 a224-a105-3b2c0925b9444acda5ebaf7c102673a2-pg running"
+        ],
+        "volumes": [
+          "a224-a105-3b2c0925b9444acda5ebaf7c102673a2-pg",
+          "a224-a105-3b2c0925b9444acda5ebaf7c102673a2-redis"
+        ],
+        "networks": [
+          "f77d7defea41a656df652ab16fc981b860a881f23f910e56ee1d1fecb77304dc a224-a105-3b2c0925b9444acda5ebaf7c102673a2-network"
+        ]
+      },
+      "retainedPrivateInputs": 4,
+      "restorationCommitOutcome": "UNKNOWN",
+      "wholeOrdinalAccepted": false
+    }
+  ],
+  "stageNativeBusinessSeconds": 306.00651,
+  "firstFailureRetained": true,
+  "cleanupNeverReplacesPrimary": true,
+  "newRetainedNative": {
+    "containers": [
+      "000d94d428257a76913f69fa23e69efae72bc8a1095334c84362eccd4089894e a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-redis running",
+      "debeda764bac4d5ca74c9f0c08ee352ff2e9bf8a804bfb0f28cb7ea4db4a0bb8 a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-pg running",
+      "8a3af3a28e9688a895908130ed443a527ce2966e65ab5a1554de7544df527e83 a224-a105-3b2c0925b9444acda5ebaf7c102673a2-redis running",
+      "9a1a65c37468ca8c04c6f68874f3826850e490480edfa7c82b7ffedb55fdaa33 a224-a105-3b2c0925b9444acda5ebaf7c102673a2-pg running"
+    ],
+    "volumes": [
+      "a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-pg",
+      "a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-redis",
+      "a224-a105-3b2c0925b9444acda5ebaf7c102673a2-pg",
+      "a224-a105-3b2c0925b9444acda5ebaf7c102673a2-redis"
+    ],
+    "networks": [
+      "3dce3f5122e48e5a42af93e63b6c58098edc658ea79fddea36079988257dfe4a a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-network",
+      "f77d7defea41a656df652ab16fc981b860a881f23f910e56ee1d1fecb77304dc a224-a105-3b2c0925b9444acda5ebaf7c102673a2-network"
+    ]
+  },
+  "retainedPrivateInputs": 8,
+  "retainedActorCount": null,
+  "retainedActorCountReason": "not reobserved after failed restoration; no invented cleanup conclusion",
+  "nativeCounts": {
+    "containers": 45,
+    "volumes": 43,
+    "networks": 22
+  },
+  "original6343Preserved": true,
+  "frozenPublicInputsPreserved": true,
+  "historicalUnknownsPreserved": true,
+  "oldUnknownCleared": false,
+  "restorationCommitOutcome": "UNKNOWN",
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "sourceFix": "Original restore naked CASE repaired by two parentheses; actual constant READ ONLY contrast confirmed. Subsequent actual reaches original ownership guard.",
+  "currentRootCause": "Original A105_NEW_OWN_ACTOR_LOGS_ONLY guard refused; exact subpredicate unproven.",
+  "staticContractConflict": "Product LOGIN empty Map becomes SQL NULL / JSON null while old guard requires empty objects; do not change until finite case qualified.",
+  "failedDiagnosticPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-PROJECTION.json",
+    "sha256": "ed30003594e3b635de3f7bd52170a6e676ad213c578750657307efbe2af07409",
+    "bytes": 157
+  },
+  "diagnosticAttemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-ATTEMPT.json",
+    "sha256": "15fcd40e2c5ba8cae854af3a309f27261dfb4e662288948d2811faec98e4364b",
+    "bytes": 403
+  },
+  "privateReadCompletionUnknown": true,
+  "rawPrivateExported": false,
+  "nextStep": "Independent A105 diagnosis only; stop wrapper patching. Next formal stage A220 after checkpoint save. A153 last; A225 not started."
+}

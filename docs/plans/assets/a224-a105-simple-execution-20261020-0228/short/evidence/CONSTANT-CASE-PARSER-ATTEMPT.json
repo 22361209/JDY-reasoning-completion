@@ -1,0 +1,19 @@
+{
+  "task": "A105",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-SCOPE.json",
+    "sha256": "3cea8547c07be387d1de58b62586403dc0a143f580090cc97b69ad25407296fd",
+    "bytes": 6150
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-constant-case-parser.py",
+    "sha256": "236a10b3a5cb954061a947cdcd0175adae5ce212846059f28d3dc6bb6bdac686",
+    "bytes": 8411
+  },
+  "attempts": 1,
+  "constantReadOnlyConnections": 3,
+  "businessSQL": 0,
+  "nativeWrites": 0,
+  "rawOutputExported": false
+}

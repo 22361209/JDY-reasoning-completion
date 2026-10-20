@@ -1,0 +1,153 @@
+{
+  "task": "A105",
+  "kind": "R2_ROOT_HELPER_SOURCE_DELTA_REVIEW",
+  "status": "ACCEPTED_SOURCE_ONLY",
+  "accepted": true,
+  "sourceAccepted": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T19:28:15.145338+00:00",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-simple-r2.json",
+    "sha256": "2829e3a516a565b742ee9d7aad783ae27e6a641459d6679aceaaca427d9d7fde",
+    "bytes": 1460
+  },
+  "taskAmendmentPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK-AMENDMENT-R2.json",
+    "sha256": "4e44cef3d3676b79cc7f08d2a3c50c338a3e084b90dac313e74cf683d59e67b6",
+    "bytes": 1553
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-simple-r2-launch.py",
+    "sha256": "6b95f59bb531e72ee41ae32d5de7c88dff0b1409f8a87aa0a15edf7c297f2bfa",
+    "bytes": 8694
+  },
+  "sourcePairs": [
+    {
+      "kind": "baseline",
+      "basePin": {
+        "path": "/private/tmp/a224-a105-simple-baseline.py",
+        "sha256": "8d3d2be76f3cc8641c7c370cf666d13953648f23c3055c20311e87b0403f8c3c",
+        "bytes": 2379
+      },
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-simple-r2-baseline.py",
+        "sha256": "e180e45525ad8ebbca4fe273713d2a2e1ae465b1aab69df27af5a6d7d5362577",
+        "bytes": 2382
+      },
+      "mechanicalInverseByteExact": true
+    },
+    {
+      "kind": "prepare",
+      "basePin": {
+        "path": "/private/tmp/a224-a105-simple-prepare.py",
+        "sha256": "fa8c654d32fab3d729d9797257276262c5a4538d138f66569a2bbbf6f0031315",
+        "bytes": 6887
+      },
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-simple-r2-prepare.py",
+        "sha256": "d5ce1ed25c49f04ff90b774c5b8df5750a728b46c0d1a119fd6dbfeadd9d74f5",
+        "bytes": 6967
+      },
+      "mechanicalInverseByteExact": true
+    },
+    {
+      "kind": "protection",
+      "basePin": {
+        "path": "/private/tmp/a224-a105-simple-protection.py",
+        "sha256": "56ddd48c975113485c3975cc4e7d08383960aa31dfab564d5b1ad25ddcd78086",
+        "bytes": 6397
+      },
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-simple-r2-protection.py",
+        "sha256": "0a8a52d1c890aa6590783f9c3dcad31236b4632311a467ed92ff66063d3190ed",
+        "bytes": 6400
+      },
+      "mechanicalInverseByteExact": true
+    },
+    {
+      "kind": "launch",
+      "basePin": {
+        "path": "/private/tmp/a224-a105-simple-launch.py",
+        "sha256": "af406e8ddbb6b516cbb41b07b2c27a9358780220cf5800fc64705df0336cbe51",
+        "bytes": 8691
+      },
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-simple-r2-launch.py",
+        "sha256": "6b95f59bb531e72ee41ae32d5de7c88dff0b1409f8a87aa0a15edf7c297f2bfa",
+        "bytes": 8694
+      },
+      "mechanicalInverseByteExact": true
+    }
+  ],
+  "checks": {
+    "allFourSourcesMechanicalInverseByteExact": true,
+    "supervisorRunProcessByteExact": true,
+    "supervisorMainByteExact": true,
+    "isolatedCliFlagsNodeInvocationAndEnvironmentUnchanged": true,
+    "signalsChildIdentityTermKillGroupAndFdClosureUnchanged": true,
+    "resultPinBeforeSemanticsAndFailurePartitionUnchanged": true,
+    "singleClaimFreshStreamsReadyAgeAndModeGatesUnchanged": true,
+    "baselineDelta": "Only new context and preceding A105 OUTER closure path; original6343, exact inventory, ports, browser and fresh run checks unchanged.",
+    "prepareDelta": "Only new context/helper paths, R2 artifact root and formalRoot TASK/AMENDMENT/current ledger/auth references. Complete owner array/order/row schemas/23 metadata/dual1MiB and original approval semantics unchanged.",
+    "protectionDelta": "Only new context; exact source/inventory/ports/metadata postflight and no-private-content contract unchanged.",
+    "launcherDelta": "Only fixed P2 package and formalRoot/r2 output path; entry --mode and lifecycle logic unchanged.",
+    "currentPorts": {
+      "pg": 55205,
+      "redis": 64205,
+      "backend": 19105,
+      "frontend": 16105
+    },
+    "retainedBaselineCounts": {
+      "containers": 43,
+      "volumes": 41,
+      "networks": 21
+    },
+    "priorFailedSceneNotReusedOrCleared": true
+  },
+  "reusedReviews": {
+    "minimumBranchPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/MINIMUM-BRANCH-SOURCE-REVIEW.json",
+      "sha256": "54c87a0439d8eb1240f75ae4a42626dd087af9a9e44cb05c2a8b3c0a980be40b",
+      "bytes": 12132
+    },
+    "ownerRecipePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json",
+      "sha256": "e22fc384ef66e7c1baf5aed805d06498eab2b70a45271b7c2294fce5ef868f60",
+      "bytes": 12912
+    },
+    "originalSupervisorPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/ROOT-SUPERVISOR-REVIEW.json",
+      "sha256": "572d3c24d643b7a55e4288bb6d5fe50a99f2f36941153ebba18efa9d323746a6",
+      "bytes": 4358
+    }
+  },
+  "constantParserResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-RESULT.json",
+    "sha256": "fbe7f34ad30278f16ceea3dd6a07f4812638a4c9c02a944fdf362655406d580a",
+    "bytes": 1744
+  },
+  "remainingBeforeActual": [
+    "P2 stopped source and original13/short mapping independent review.",
+    "Materialize R2 public MINIMUM/OWNER recipe references required by prepare, preserving original bytes/pins; no new gate run required.",
+    "Mode-specific plan/approval/complete owner/freeze/spec and final independent admission; root fresh READY only after approval."
+  ],
+  "oldOutcome": {
+    "originalRestorationCommitOutcome": "UNKNOWN",
+    "rollbackProven": false,
+    "recoveryOrCleanupApproved": false,
+    "wholeOrdinalAccepted": false
+  },
+  "operations": {
+    "reviewedScriptsExecuted": false,
+    "reviewedModulesImported": false,
+    "tests": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "sourceChanges": 0,
+    "reviewFileOnly": true
+  }
+}

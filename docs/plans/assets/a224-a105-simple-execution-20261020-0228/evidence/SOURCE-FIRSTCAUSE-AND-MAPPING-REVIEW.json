@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "task": "A105",
+  "ordinal": 93,
+  "kind": "INDEPENDENT_SIMPLE_PATH_SOURCE_AND_ORIGINAL13_MAPPING_REVIEW",
+  "status": "SOURCE_ACCEPTED_PENDING_FORMAL_MODE_SPEC_ADMISSION",
+  "accepted": true,
+  "sourceAccepted": true,
+  "independentReview": true,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "driverUsableAccepted": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T18:47:51.497607+00:00",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK.json",
+    "sha256": "4a31007f47669eba4e703df0d856097e726eba941de8be7582e59085ba0d07c0",
+    "bytes": 5083
+  },
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/DELIVERY.json",
+    "sha256": "49cc33517f417272ba3306b60628335f2c2e099685a42d58151b38041d014c08",
+    "bytes": 18645
+  },
+  "originalMappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/evidence/ORIGINAL-13-MAPPING.json",
+    "sha256": "d8cd81afd6281beb84eb5013200de49d49b5cf33ac46d635e1f17fc233363e5c",
+    "bytes": 7391
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/evidence/SOURCE-DELTA.json",
+    "sha256": "776c716968cfd5a63281c813d055e8e495631675699a0267d869ea068bed9690",
+    "bytes": 8859
+  },
+  "exactPatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/evidence/EXACT-PATCH.patch",
+    "sha256": "c4c9997fbd225cd33a4af8cd85b4626e25558513f183931bbba7b74d61f39221",
+    "bytes": 67859
+  },
+  "sourcePinsFile": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/SOURCE-PINS.json",
+    "sha256": "dccafacbb3b50af95ad8c8afba3571d7e7f913af49fad01f6a356ca2bf4bed8c",
+    "bytes": 7641
+  },
+  "ownerProjectionSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json",
+    "sha256": "e22fc384ef66e7c1baf5aed805d06498eab2b70a45271b7c2294fce5ef868f60",
+    "bytes": 12912
+  },
+  "rootSupervisorReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/ROOT-SUPERVISOR-REVIEW.json",
+    "sha256": "572d3c24d643b7a55e4288bb6d5fe50a99f2f36941153ebba18efa9d323746a6",
+    "bytes": 4358
+  },
+  "verification": {
+    "all26SourceTestPinsAndNineEvidencePinsAndSourcePinsReceiptActualHashVerified": true,
+    "businessFunctionPrefixBytesExact": {
+      "sha256": "26acfb538c360a1e11a3cdbeae67123aa2eb7f54871d9045f116d69eb77ff40d",
+      "bytes": 30211,
+      "excludesOnlyNewOpenImportAndNewRunOrchestration": true
+    },
+    "original13LabelsAndMappingDeclarationLinesExact": true,
+    "unchanged105OwnerFile": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    "unchanged105RestoreHelper": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    "criticalOriginalFilesComparedByteExact": 9,
+    "guardInitializationAndCleanupFunctionSectionsByteExact": 12,
+    "oldRunPortOutputBindingsAbsentFromRuntimeMjs": true,
+    "externalInputsManifestByteExact": true,
+    "externalRuntimeFiles": 833,
+    "externalAliases": 7,
+    "frontendFiles": 375,
+    "staticProductSourceClosure": 17,
+    "noExternalRuntimeSuiteOrApplicationModuleExecutedByReviewer": true
+  },
+  "sourceFailureMechanisms": {
+    "historicalAggregateWindow": "Existing approved three-awaited-call repair is retained: createSalesOrder(UI,[3]) awaits original draft and audit, then separate original UIDANGER draft, all before Object.freeze(uiFixtures) and UI_LOCKS_AND_CANCEL before observation. No NUMBER_DELTA/raw-row/CAS receipt guard is reduced.",
+    "historicalCauseLimit": "Existing finite historical evidence supports that nested boundary mechanism; it does not establish missing selected-cut/final-after preimages or qualify historical cleanup/reuse.",
+    "currentReceiverGapAddressed": "Original unguarded manualSessions.closeAll in finally could hide primary error and prevent result persistence. New capture persists the first fixed source stage/code before cleanup, isolates client-closure and restoration failures, refuses restore writes without proven clientsClosed/errors0, and still attempts finite final result collection.",
+    "durableFirstFailure": "One host module retains firstReceiptPromise; wx0600 O_EXCL NOFOLLOW plus file and directory fsync before cleanup. IO failure is reported as A105_FIRST_FAILURE_PERSIST_FAILED and never claimed durable.",
+    "hostVmSingleton": "All eight host a105-mode imports resolve to the identical canonical file URL. VM leaf imports no a105-mode; pinned SyntheticModule regressionTarget captures the actual host driver safeFailure and persistFirstFailure callbacks. VM file export does not create a second host writer.",
+    "nativeCleanupFirst": "Final initializer native-cleanup catch preserves any existing primary, otherwise captures fixed NATIVE_CLEANUP code, then records cleanup separately. Existing original cleanup phase enum lists remain finite.",
+    "scopeOfReportedStage": "Outside leaf, initialization/native wrapper errors retain fixed whitelist codes; no exact historical SQLSTATE, raw exception or unobserved full cause is invented."
+  },
+  "shortMapping": {
+    "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+    "sameOriginalFunctions": true,
+    "originalAssertionOrdinal": 6,
+    "originalAssertionLabel": "前端普通按钮和作废危险区二次确认可见",
+    "otherTwelveNotClaimed": true,
+    "flow": [
+      "Original native/bootstrap/owned zero-balance fixture and dual PG credential proof",
+      "Original full105 recovery.initialize canonical before image",
+      "Original seventeen-file code contracts and normal UI login once",
+      "Original seedStock one adjustment quantity1000",
+      "Original awaited UI draft+audit and UIDANGER draft outside aggregate boundary",
+      "Original verifyUi audited controls, visible dangerous form, one real PNG and cancel; no password submission",
+      "Original normal HTTP logout/body-finished/anonymous proof and terminal admission seal",
+      "Original full105 raw-row metadata number stock CAS, fence closure, one restore COMMIT and postverify",
+      "Original preclose raw leaf equality/PNG/actor/PG/logout/operator/context verification",
+      "Original independent client/backend/frontend/native identity cleanup and exact four private inputs/two private directories removal"
+    ],
+    "normalUiLogins": 1,
+    "sensitivePasswordSubmissions": 0,
+    "normalLogouts": 1,
+    "screenshots": 1,
+    "driverUsableOnly": true,
+    "normalReloginNotAddedAfterTerminalFence": true,
+    "noMockOrSkippingOriginalUiBody": true
+  },
+  "fullOriginalMapping": {
+    "runId": "46fb915555c743999067138cc350a97d",
+    "exactOriginal13Required": true,
+    "allOriginalBusinessFunctionBodiesByteEqual": true,
+    "originalRunOrderPreserved": true,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 3,
+    "normalLogouts": 1,
+    "screenshots": 1,
+    "originalSensitiveLanes": [
+      "ADMIN_UI",
+      "VOID_401",
+      "VOID_200",
+      "VOID_409"
+    ],
+    "wrongPassword401AndDownstream409ClausesRemain": true,
+    "sealPrecloseOriginalFull13AndOperatorPredicatesRetainedVerbatim": true,
+    "manualAssertOriginalCoverageRemains": true,
+    "onceRestoreCommitAnd105RawCasPostverifyUnchanged": true,
+    "positiveAndWrongPasswordPgProofUnchanged": true,
+    "nativeQuietIdentityAndPrivateCleanupGatesUnchanged": true
+  },
+  "publicFiniteBoundary": {
+    "rawBeforeAfterRowsSqlMessagesUsersPasswordsTokensNotCopied": true,
+    "errorCodeAndStageFixedWhitelist": true,
+    "unrecognizedErrorBecomesA105_UNKNOWN_FAILURE": true,
+    "bodyOnlyOriginalFixedLabelsBoolsCountsRestoreAndCleanupSummary": true,
+    "precloseProofOnlyFiniteAcceptanceAndArtifactPins": true,
+    "originalRawLeafEqualityAndPngVerificationStillPerformedBeforePrecloseProof": true,
+    "requestActiveQueuedUnresolvedNonzeroAndMissingValuesRetainedOnFailed": true,
+    "noPassZeroFailedReceiver": true,
+    "firstFailureRestorationErrorsCleanupErrorsSeparate": true,
+    "privateSnapshotsAndJournalsRetainedAtOriginalPaths": true,
+    "parentPinsFiniteResultBeforeSemanticJudgment": true,
+    "outerChildGroupFdAndFreshReadyStillRequired": true
+  },
+  "ownerAndPublication": {
+    "initializerArrayRecipeUnchanged": true,
+    "manifestFilesActualFourKeysRetainedIncludingBytes": true,
+    "runtime833Plus398CopiesPlusPrivateConfigThreeKeyAppend": true,
+    "finalCandidateBuilderEligibleSourceCount": 23,
+    "sourceDerivedBasePreparedCount": 1255,
+    "formalActualManifestStillMustConfirmCountAndOrder": true,
+    "unknownConfigDigestLengthOnly64Ascii": true,
+    "all23OwnerFieldsPreserved": true,
+    "explicitNewLocalUtf8AndUtf16OriginalOneMibGuardBeforeWrite": true,
+    "originalJavaBackendAndFenceControlLimitsUnchanged": true,
+    "wx0600AtomicRenameAndFileDirectoryFsyncPreserved": true,
+    "noForecastYetEqualsActualOwnerObservation": true
+  },
+  "newPureEvidence": {
+    "firstHarnessFailurePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/evidence/FOCUSED-FIRST.json",
+      "sha256": "0692cb9c15497b54aea6d05016a1553a8d5f691803ee64e1e0e15ecc03df72e0",
+      "bytes": 8135
+    },
+    "continuationHarnessFailurePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/evidence/FOCUSED-CONTINUATION.json",
+      "sha256": "9fd7ded664a25573f67ea137c36ba25c7e03f7360bd8bc9c90b2b9f043bd5cd2",
+      "bytes": 8028
+    },
+    "affectedSyntheticFirstPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/evidence/FOCUSED-SYNTHETIC-FIRST.json",
+      "sha256": "8e57efba1fa4d59259626209244b0da7a3918bedb57b693f167de328365135ee",
+      "bytes": 7646
+    },
+    "nativeCleanupFirstPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/evidence/NATIVE-CLEANUP-FIRST.json",
+      "sha256": "ad5eb44a365871eb1b8bb5c7d55c1cf4dd75a9dc3bdc44f31bd8554415383dc3",
+      "bytes": 1194
+    },
+    "firstFailClassification": "All twenty modules parsed and original source-equality checks passed; the harness erroneously required21.",
+    "secondFailClassification": "Missing fake apiBase in isolated synthetic harness; previous source/mode checks remained passed.",
+    "actualBusinessFailuresInTheseHarnessRecords": false,
+    "finalAffectedChecks": 25,
+    "finalNativeCleanupChecks": 6,
+    "previousPureGroupsRerun": false,
+    "testsRerunByReviewer": 0
+  },
+  "futureAdmissionRequirements": [
+    "Root final mode-specific PLAN/MANIFEST/APPROVAL must bind fixed mode/run/normal-UI budget and exact compact proposal digest.",
+    "Complete actual prepared owner projection with original row shapes/order and23-field bounded metadata must pass unchanged UTF8 and JavaUTF16 oneMiB limits.",
+    "Current source freeze must bind stopped source, all runtime/copies/JAR/frontend inputs, fixed parent/donor dependencies, root preparation/protection/context/current docs and this review.",
+    "Final review must satisfy legacy initializer fields and root parent specPin/sourceFreezePin3 plus sourceFreeze4/inputPins4.",
+    "Fresh root serial inventory/6343/ports/browser/fresh-path/READY admission precedes one short run; short must independently close recovery and exact cleanup before any full approval."
+  ],
+  "oldUnknownCleared": false,
+  "historicalOwnerReuseApproved": false,
+  "operations": {
+    "testsRun": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "candidateSourceChanged": 0,
+    "sharedDocsChanged": 0
+  }
+}

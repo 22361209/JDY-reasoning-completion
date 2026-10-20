@@ -1,0 +1,85 @@
+{
+  "task": "A105",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "kind": "OFFLINE_PSQL_FAILURE_RECEIPT_SOURCE_REVIEW",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "actualDiagnosticApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T19:43:00.598353+00:00",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SCOPE.json",
+    "sha256": "e33f4113fdb73cfe3235b7fadca5ce767de320ddc1fcc99636630505a6005293",
+    "bytes": 4876
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r2-psql-receipt.py",
+    "sha256": "c7eba1275cc15172cfee56104205b6dce124ebe5775f23015de663fd3823bc4b",
+    "bytes": 8885
+  },
+  "vocabularyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PUBLIC-PG-ERROR-VOCABULARY.json",
+    "sha256": "f253386e8ad70aa4045ce9f2cdd4b206f358a47a8a5f13c19a57dbdaaa6f91df",
+    "bytes": 28958
+  },
+  "deltaReview": {
+    "v1UnexecutedSourceAndScopePreservedExact": true,
+    "uniqueMatchRequiredBeforeAnyFullReceiptRead": true,
+    "sourceFreezeHashAndBytesCheckedBeforeRows": true,
+    "lexerAstExactToPreviouslyReviewedSource": true,
+    "original37GuardsExactToFrozenHelper": true,
+    "noOtherClassificationOrOutputExpansion": true
+  },
+  "readBoundary": {
+    "fixedClosedRunOnly": true,
+    "maximumNames": 4096,
+    "exactNumericJsonBasenamesOnly": true,
+    "prefixBytesPerFile": 36,
+    "maximumPrefixContentBytes": 147456,
+    "fullReceipts": 1,
+    "matchedLogicalFileMaxBytes": 8388608,
+    "fullReadRequiresSameScannedIdentity": true,
+    "singleByteEofProbeThenIdentityCheck": true,
+    "directory0700CurrentUidCanonicalAndStable": true,
+    "file0600CurrentUidNlink1CanonicalNoFollowAndStable": true,
+    "allOpenedFileDescriptorsClosed": true,
+    "noOtherJournalBodiesOrCredentialsRead": true,
+    "attemptAndResultExclusiveFresh": true,
+    "noAutomaticRetry": true
+  },
+  "outputBoundary": {
+    "onlyFixedCodeSignalClosedTimedOutLengthsCounts": true,
+    "only37SourceGuardLiteralsOrClosedPgCategory": true,
+    "tokensMax": 64,
+    "tokenUtf8BytesMax": 64,
+    "unchangedPinnedVocabulary": true,
+    "unknownQuotesNumbersHashesIdsRedacted": true,
+    "noRawMessagesSqlRowsOrPrivateHashExported": true,
+    "allExceptionsFixedRefused": true
+  },
+  "scopeLimits": {
+    "subprocesses": 0,
+    "DB": 0,
+    "nativeWrites": 0,
+    "logCapture": 0,
+    "businessActualRunApproved": false,
+    "restoreRetryApproved": false,
+    "cleanupApproved": false,
+    "fullPhaseApproved": false,
+    "restorationCommitOutcome": "UNKNOWN",
+    "rollbackProven": false,
+    "oldUnknownCleared": false
+  },
+  "reviewerOperations": {
+    "candidateExecuted": false,
+    "candidateImported": false,
+    "tests": 0,
+    "privateReadsOrStats": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "oldRuntimeRehashRepeated": false,
+    "sourceChanges": 0
+  }
+}

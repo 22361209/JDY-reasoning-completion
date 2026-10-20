@@ -1,0 +1,31 @@
+{
+  "task": "A105",
+  "actualRuns": 0,
+  "reason": "strict cap before read; original unexecuted scope/source preserved byte for byte",
+  "files": [
+    {
+      "originalPin": {
+        "path": "/private/tmp/a224-a105-pg-log-classifier.py",
+        "sha256": "de4f5b0ebb3d2574c2fe05e88e7eee78400e023cf331a228588bdd6a48e9e60f",
+        "bytes": 8653
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v1.py",
+        "sha256": "de4f5b0ebb3d2574c2fe05e88e7eee78400e023cf331a228588bdd6a48e9e60f",
+        "bytes": 8653
+      }
+    },
+    {
+      "originalPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE.json",
+        "sha256": "a28a042ed61574a38bd41807caa968b655fa47a866774e30db839cd65bad861c",
+        "bytes": 4213
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V1.json",
+        "sha256": "a28a042ed61574a38bd41807caa968b655fa47a866774e30db839cd65bad861c",
+        "bytes": 4213
+      }
+    }
+  ]
+}

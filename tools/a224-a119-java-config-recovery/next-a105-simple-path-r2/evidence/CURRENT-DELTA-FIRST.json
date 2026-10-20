@@ -1,0 +1,41 @@
+{
+  "kind": "A105_SIMPLE_R2_ONLY_CURRENT_DELTA_FIRST",
+  "exitCode": 0,
+  "elapsedSeconds": 0.0538454579655081,
+  "stdout": "{\"status\":\"PASS\",\"checks\":29,\"groups\":1,\"oldTestsRerun\":0,\"actual\":0,\"native\":0,\"DB\":0,\"browser\":0,\"privateReads\":0}\n",
+  "stderr": "(node:5747) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "bbde791824c4e27f1fdb166e0704fe07172155d36392a8d447dc91de0053c551",
+      "bytes": 34313
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/local-runtime.mjs",
+      "sha256": "4bba75424c61440e80c6ad5d2bc4f39ac202a42a3dd52bb0ddb7c9aaceff4cc8",
+      "bytes": 45076
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-mode.mjs",
+      "sha256": "9fac13a5ea8f37b1706a48a91eda759c541d8abab6aec923c7356085441224d2",
+      "bytes": 18489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-initializer.mjs",
+      "sha256": "4a53f264c56a75ab6d8ab29c5ab8894a1917de93bf7d928fb0dd409b23b0d999",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/tests/current-delta-first.mjs",
+      "sha256": "f31ebfa580aa8cd2addc24f6733422c5117b01d6e342241892658d44cb250b9c",
+      "bytes": 5841
+    }
+  ],
+  "actual": 0,
+  "native": 0,
+  "DB": 0,
+  "browser": 0,
+  "privateReads": 0,
+  "oldTestsRerun": 0,
+  "automaticRetry": false
+}

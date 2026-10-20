@@ -1,0 +1,88 @@
+{
+  "task": "A105",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "actualDiagnosticApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T19:25:55.553184+00:00",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-SCOPE.json",
+    "sha256": "3cea8547c07be387d1de58b62586403dc0a143f580090cc97b69ad25407296fd",
+    "bytes": 6150
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-constant-case-parser.py",
+    "sha256": "236a10b3a5cb954061a947cdcd0175adae5ce212846059f28d3dc6bb6bdac686",
+    "bytes": 8411
+  },
+  "constantInputsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-INPUTS.json",
+    "sha256": "f36384ae0e2e26bb52e1a277c93a812eaed2a38b380239f6600b9b6cb8757fdb",
+    "bytes": 7253
+  },
+  "reviewType": "INDEPENDENT_SOURCE_ONLY_CONSTANT_READONLY_PARSER_CONTRAST",
+  "verified": {
+    "scopeInputPinsVerified": 15,
+    "additionalOriginalHelperPinVerified": true,
+    "publicEvidencePinsVerified": 2,
+    "originalHelperBareCaseAtLine258": true,
+    "threeImmutablePublicConstantArms": true,
+    "sqlUtf8Bytes": [
+      253,
+      253,
+      450
+    ],
+    "primaryDoBodiesDifferOnlyByCaseParentheses": true,
+    "thirdArmRetainsArithmeticAndChecksBothBooleanBranches": true,
+    "noBusinessRelationOrPrivateSqlReferenced": true,
+    "noPersistentSchemaObjectsOrBusinessRowsReadOrWritten": true,
+    "eachBeginsReadOnlyAndObservesOn": true,
+    "eachStatementTimeoutSeconds": 2,
+    "exactRetainedPostgresAndDaemonGatedBeforeAfter": true,
+    "inspectExcludesEnvironment": true,
+    "existingLocalRoleAuthenticationOnly": true,
+    "captureIdentityUtilitiesReused": true,
+    "captureDeltaOnlyBoundedPublicConstantStdin": true,
+    "maximumStdinBytes": 512,
+    "maximumCommandOutputBytes": 4096,
+    "maximumCommandSeconds": 10,
+    "noStdinForInfoOrInspect": true,
+    "attemptAndResultPathsFresh": true,
+    "singleExclusiveClaimNoRetry": true,
+    "onlyFiniteResultOrFixedFailureCodeExported": true
+  },
+  "acceptance": {
+    "constantReadOnlyConnections": 3,
+    "businessSqlExecutions": 0,
+    "badArm": "Only prior on, closed exit3 and observed SQLSTATE42601 qualify; trailing ROLLBACK is not claimed executed.",
+    "goodArms": "Only prior on, exact fixed marker, empty stderr and closed exit0 qualify.",
+    "failurePolicy": "Unexpected output, timeout, identity drift or any unmatched arm remains failed/unknown; no retry authorized."
+  },
+  "limits": {
+    "originalRestorationCommitOutcome": "UNKNOWN",
+    "originalRollbackProven": false,
+    "originalRecoveryOrCleanupApproved": false,
+    "businessActualRunApproved": false,
+    "fullRunApproved": false,
+    "sourceHelperChangeApproved": false,
+    "causeConclusion": "This contrast tests the public IF/CASE syntax shape only; it cannot prove the exact historical first throw or transaction outcome.",
+    "scopeCompatibility": "The explicit constant-only kind, SQL_READ_ONLY_CONSTANTS and connections3 govern; inherited log-only labels and SQL0 do not mean zero constant SQL."
+  },
+  "priorCaptureReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-REVIEW.json",
+    "sha256": "66bbe5591721b8c0ea33802e638055f5c68a375e2d9e43651a70440d4e7dc56b",
+    "bytes": 4648
+  },
+  "reviewerOperations": {
+    "candidateExecutions": 0,
+    "tests": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReads": 0,
+    "rawLogsRead": 0,
+    "frozen1294RehashRepeated": false
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "task": "A105",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-SCOPE.json",
+    "sha256": "9e4f800a6a2bce26a287980f8942a4ea5e6544b2ece5656c6fcdd17771aed508",
+    "bytes": 7247
+  },
+  "attempts": 1,
+  "offline": true,
+  "SQL": 0,
+  "nativeWrites": 0
+}

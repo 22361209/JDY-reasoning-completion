@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "task": "A105",
+  "ordinal": 93,
+  "kind": "SOURCE_ONLY_COMPLETE_OWNER_PROJECTION_RECIPE_REVIEW",
+  "status": "SOURCE_RECIPE_ACCEPTED_PENDING_FINAL_CANDIDATE_AND_MANIFEST",
+  "sourceRecipeAccepted": true,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T18:36:39.918663+00:00",
+  "formalTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK.json",
+    "sha256": "4a31007f47669eba4e703df0d856097e726eba941de8be7582e59085ba0d07c0",
+    "bytes": 5083
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-simple.json",
+    "sha256": "afbfaa5a5edf3186845ba790fc4cba5ba4c899d7563caeab691384b6f9a3c459",
+    "bytes": 1176
+  },
+  "preparationBaselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/PREPARATION-BASELINE.json",
+    "sha256": "0dab19b9667af35187e75a85c052740e445d454af4f5787d0429e3d7b3998ed8",
+    "bytes": 10487
+  },
+  "immutableBaseRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3",
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/native-build-plan.mjs",
+      "sha256": "63d257d144b1b4e4e06aa2ecb69ef481e65c1e4acebf89f59d55311031bc301b",
+      "bytes": 5733
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/a105-initializer.mjs",
+      "sha256": "8139501d8f75dae67df8b04faf5c87206b68cd9332fb5066a3383e6cc5db9f15",
+      "bytes": 21308
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/a105-native-driver.mjs",
+      "sha256": "735cf4c72815cd304f7173636dca434d7847cac3248950f85585d065bef11fd0",
+      "bytes": 32918
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/control/FenceControl.java",
+      "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+      "bytes": 3023
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+      "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+      "bytes": 21961
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/EXTERNAL-INPUTS.json",
+      "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+      "bytes": 543398
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/SOURCE-PINS.json",
+      "sha256": "e1813ae09e88f659f149b2e25e0782c31e01464e629e7df422dc4ac56de7d445",
+      "bytes": 18708
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/PROJECT-CLOSURE.json",
+      "sha256": "3a8205ef7391e184d66a3215f2c6c39baaecd26dca38dade0b82c5f2fc3e417d",
+      "bytes": 17007
+    }
+  ],
+  "producerLocations": {
+    "publicProposalUnion": "native-build-plan.mjs:10-12 and27-29; Map union creates proposal.inputPins, not final owner array",
+    "initializerReset": "stage/scripts/a105-initializer.mjs:48; inputPins starts as manifest.files retaining original objects/keys",
+    "copies": "initializer:51-56; projectCopies order, backend JAR, frontend manifest order, FenceControl.class",
+    "runtimeAppend": "initializer:56; external.runtimeFiles first, then all copy pins",
+    "privateConfigAppend": "initializer:64; final exact3-key config pin",
+    "publication": "stage/scripts/a105-native-driver.mjs:66-71; exact23 fields and JSON.stringify(o)+LF, private atomic publication"
+  },
+  "completeArrayRecipe": {
+    "equation": "E = manifest.files ++ external.runtimeFiles ++ copies ++ [configPin]",
+    "copiesEquation": "copies = map(manifest.projectCopies) ++ [jarCopy] ++ map(external.frontend) ++ [FenceControlCopy]",
+    "countEquation": "|E| = S + R + C + F + 3",
+    "baseOnlyCounts": {
+      "S_manifestFiles": 23,
+      "R_runtimeFiles": 833,
+      "C_projectCopies": 21,
+      "F_frontend": 375,
+      "jarCopies": 1,
+      "controlCopies": 1,
+      "privateConfigPins": 1,
+      "copyPinsTotal": 398,
+      "preparedOwnerPins": 1255
+    },
+    "notAFinalCandidateCount": true,
+    "finalSAndCMustComeFromFinalModeSpecificBuilderOutput": true,
+    "arrayOrderAndDuplicatesPreserved": true,
+    "noSortingOrDeduplicationOfPublicationArray": true,
+    "noRowAddedMerelyBecauseItAppearsInProposalOrPlanMetadata": true
+  },
+  "rowSchemas": {
+    "manifestFiles": "Preserve exact actual row objects, normally insertion keys path,realpath,sha256,bytes; bytes is present and must not be stripped.",
+    "runtimeFiles": "Preserve exact actual external.runtimeFiles rows; frozen base833 rows are path,realpath,sha256.",
+    "projectCopySource": "Manifest source rows also have relative/bytes; these are copy input metadata, not copied owner-row keys.",
+    "everyCopiedRow": "New initializer pin is exactly {path:to,realpath:to,sha256:source.sha256}; no bytes/relative.",
+    "frontendCopyPath": "plan.sourceRoot + /frontend/dist/ + external.frontend[i].relative",
+    "jarCopyPath": "plan.sourceRoot + /backend.jar",
+    "fenceCopySource": "manifest.files exact packageRoot/stage/control/classes/FenceControl.class",
+    "fenceCopyPath": "plan.runDir + /control/FenceControl.class",
+    "configRow": "Exactly {path:plan.runDir+/a105/backend.properties,realpath:same,sha256:future properties SHA256}; only hash length64 may be projected before initialization."
+  },
+  "excludedFromOwnerArrayByBaseProducer": {
+    "proposalInputPinsNotCopiedWholesale": true,
+    "externalManifestAndOperatorAuthorization": "They are in public proposal union but initializer replaces that array; do not re-add unless final candidate source explicitly changes it.",
+    "aliases": "Seven runtimeAliases checked independently for link target/realpath, not appended to owner array.",
+    "actorHashCredentialDatabasePasswordClaimAndPrivateJournal": "Not array additions in the base initializer; identity/private pins are protected separately. Never read or fabricate them to forecast owner."
+  },
+  "ownerMetadataFieldsInOriginalOrder": [
+    {
+      "key": "acquiredAt",
+      "boundOrSource": "plan.createdAt ISO8601",
+      "maximumStringOrDecimalLength": 24
+    },
+    {
+      "key": "artifactBaseline",
+      "boundOrSource": "null",
+      "maximumStringOrDecimalLength": null
+    },
+    {
+      "key": "childDetachedSpawnLedger",
+      "boundOrSource": "null",
+      "maximumStringOrDecimalLength": null
+    },
+    {
+      "key": "childPid",
+      "boundOrSource": "plan.driverIdentity.pid positive signed32bit maximum2147483647",
+      "maximumStringOrDecimalLength": 10
+    },
+    {
+      "key": "childProcessFingerprint",
+      "boundOrSource": "lowercase SHA256 of exact ps output trim",
+      "maximumStringOrDecimalLength": 64
+    },
+    {
+      "key": "childProcessGuardToken",
+      "boundOrSource": "empty string",
+      "maximumStringOrDecimalLength": 0
+    },
+    {
+      "key": "childProcessLedger",
+      "boundOrSource": "empty array",
+      "maximumStringOrDecimalLength": null
+    },
+    {
+      "key": "diagnosticError",
+      "boundOrSource": "empty string",
+      "maximumStringOrDecimalLength": 0
+    },
+    {
+      "key": "childScript",
+      "boundOrSource": "exact final plan.leafPath",
+      "maximumStringOrDecimalLength": null
+    },
+    {
+      "key": "executionBaseline",
+      "boundOrSource": "complete ordered array described below; do not normalize row keys",
+      "maximumStringOrDecimalLength": null
+    },
+    {
+      "key": "latestPublication",
+      "boundOrSource": "null",
+      "maximumStringOrDecimalLength": null
+    },
+    {
+      "key": "ownerRevision",
+      "boundOrSource": "positive safe integer maximum9007199254740991",
+      "maximumStringOrDecimalLength": 16
+    },
+    {
+      "key": "parentProcessFingerprint",
+      "boundOrSource": "same public process fingerprint SHA256 length",
+      "maximumStringOrDecimalLength": 64
+    },
+    {
+      "key": "pid",
+      "boundOrSource": "same driverIdentity.pid",
+      "maximumStringOrDecimalLength": 10
+    },
+    {
+      "key": "requestFenceControlDigest",
+      "boundOrSource": "SHA256 of private fence capability, length only",
+      "maximumStringOrDecimalLength": 64
+    },
+    {
+      "key": "requestFenceGeneration",
+      "boundOrSource": "plan.scope.generation; conservative safe integer maximum9007199254740991",
+      "maximumStringOrDecimalLength": 16
+    },
+    {
+      "key": "runId",
+      "boundOrSource": "exact selected short or original public run id",
+      "maximumStringOrDecimalLength": 32
+    },
+    {
+      "key": "secretDir",
+      "boundOrSource": "/tmp/jdy-erp-regression-suite.lock/private",
+      "maximumStringOrDecimalLength": 42
+    },
+    {
+      "key": "state",
+      "boundOrSource": "running-child",
+      "maximumStringOrDecimalLength": 13
+    },
+    {
+      "key": "tier",
+      "boundOrSource": "a105-first-batch",
+      "maximumStringOrDecimalLength": 16
+    },
+    {
+      "key": "updatedAt",
+      "boundOrSource": "ISO8601",
+      "maximumStringOrDecimalLength": 24
+    },
+    {
+      "key": "userId",
+      "boundOrSource": "future actor randomUUID length only; do not generate identity",
+      "maximumStringOrDecimalLength": 36
+    },
+    {
+      "key": "username",
+      "boundOrSource": "r_a105_ plus32hex runId",
+      "maximumStringOrDecimalLength": 39
+    }
+  ],
+  "serializationAndLimit": {
+    "exactFieldCount": 23,
+    "serialization": "JSON.stringify(owner)+one LF; preserve actual object key insertion and per-row actual shapes",
+    "utf8": "Buffer.byteLength(text,utf8), or equivalent byte length of exact compact unescaped-Unicode JSON plus LF",
+    "javaUtf16": "Java String.length; equivalent UTF16LE encoded byte length divided by2; include LF",
+    "maximumEach": 1048576,
+    "baseBackendByteGuard": "RegressionSharedAdminLoginGuard.readPrivateJson checks regular0600 same-owner nlink1, before/channel size<=1MiB and stable exact read.",
+    "baseFenceControlCharGuard": "FenceControl.java:28-30 reads owner string and rejects owner.length()>1048576.",
+    "baseNativeWriterHasExplicitDualSizeAssertion": false,
+    "requiredBeforeClaimNative": "Freeze and independently recheck complete source-based projection under both limits, without raising backend/FenceControl limits.",
+    "actualOwnerNotObserved": true,
+    "privateContentsNotNeeded": true,
+    "noFakeCredentialsOrIdentityCreated": true
+  },
+  "futureExactProjectionSteps": [
+    "Read only the final mode-specific public PLAN/MANIFEST/EXTERNAL and frozen candidate source pins; verify public metadata shapes against the final initializer.",
+    "Clone every manifest.files object without dropping bytes or any added real producer keys; append all833 actual runtime row objects in order.",
+    "Construct every actual copied destination pin from the source manifest relative path and digest, including project/modules/config static copies,375frontend,JAR andFenceControl.",
+    "Append exactly one unknown private config digest as64ASCII length-only value; never initialize or read its contents.",
+    "Build the23-field bounded object with exact selected run/source paths and one owned actor username, ISO24/PID10/UUID36/safe-integer16/hash64 bounds; encode plusLF under UTF8 andUTF16.",
+    "Report full array count, unique paths, same duplicates and conflicts separately. Refuse any conflicting duplicate; do not remove same duplicates merely to fit.",
+    "Bind recipe sources/public metadata/owner projection in final sourceFreeze/spec and independent actual admission; final candidate may change S/C/paths, so base1255 is not a promise."
+  ],
+  "outstanding": [
+    "Agent3 candidate is not yet stopped; this review intentionally does not pin or approve its evolving initializer/driver.",
+    "Final short/full manifest.files and projectCopies sets, selected mode paths and owner upper byte totals await root file-only preparation after candidate stop.",
+    "Current baseline is preparation only; fresh serial native/ports/browser/admission/READY checks remain root responsibilities."
+  ],
+  "operations": {
+    "candidateOrBuilderExecuted": 0,
+    "testsRun": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentsRead": 0,
+    "sourceOrSharedDocsChanges": 0
+  },
+  "oldUnknownCleared": false
+}

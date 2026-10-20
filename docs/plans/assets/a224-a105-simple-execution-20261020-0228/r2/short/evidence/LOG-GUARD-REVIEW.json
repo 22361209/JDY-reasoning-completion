@@ -1,0 +1,55 @@
+{
+  "task": "A105",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "status": "ACCEPTED",
+  "accepted": true,
+  "actualDiagnosticApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T19:50:29.131493+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r2-logguard.py",
+    "sha256": "71986c1488db2010e91839a56ecadc390e45fbad5ebeb0f5d7cc4161daba0ecb",
+    "bytes": 11376
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-SCOPE.json",
+    "sha256": "9e4f800a6a2bce26a287980f8942a4ea5e6544b2ece5656c6fcdd17771aed508",
+    "bytes": 7247
+  },
+  "verified": {
+    "scopePublicInputPins": 5,
+    "sourcePins": 5,
+    "sourceFreezePinExact": true,
+    "v1SourceAndScopePreservedExact": true,
+    "v2OnlyAddsKnownMetadataBasename": true,
+    "privateRead": "Only one unique six-digit plan-frozen JSON below fixed closed-run ROOT/private; FD-anchored nofollow ROOT/private/file, canonical0700 dirs, uid501, file0600/nlink1, <=8MiB unbuffered exact-size read; all metadata and closed lifecycle mtime/ctime checked before/after.",
+    "metadataOnlyExtra": "a105-initial-hash.json may only be listed/lstat; it cannot match the plan regex and is never opened.",
+    "predicateSemantics": "Original actor IS DISTINCT checks, old-id exclusion, current-account OR exact platform/SYSTEM/LOGIN signature, SQL TRUE/FALSE/UNKNOWN and empty-object state pair reproduced; original MANUAL_LOGIN ADMIN/BLD-TEST/status200/publicIdentity and loginRegistry bindings retained.",
+    "nullPairConclusion": "onlyFailureIsNullStatePair requires empty before, at least one original rejection, every rejecting row attributable only to null state pair, and zero missing loginRegistry rows. It does not accept LOGOUT or alter the original guard.",
+    "privacy": "Only fixed counters, state-shape counts and booleans; no id/value/row/SQL/message/private-hash output. Errors fixed A105_LOG_GUARD_REFUSED; exclusive claim/result and FD closure checked."
+  },
+  "sourceInterpretation": "The existing successful LOGIN producer supplies empty maps, serialized as SQL NULL and represented as JSON null by to_jsonb snapshots. Projection is observation only; any helper correction requires separate source review.",
+  "limits": {
+    "subprocesses": 0,
+    "DB": 0,
+    "logs": 0,
+    "nativeWrites": 0,
+    "browser": 0,
+    "businessActualApproved": false,
+    "restoreRetryApproved": false,
+    "cleanupApproved": false,
+    "fullPhaseApproved": false,
+    "restorationCommitOutcome": "UNKNOWN",
+    "rollbackProven": false,
+    "oldUnknownCleared": false
+  },
+  "reviewerOperations": {
+    "candidateExecuted": false,
+    "candidateImported": false,
+    "tests": 0,
+    "privateReadsOrStats": 0,
+    "oldRuntimeRehashRepeated": false,
+    "sourceChanges": 0
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "mode": "short",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "status": "FAILED_RETAIN_ACCURATELY_RECORDED",
+  "recordAccepted": true,
+  "accuratelyRecorded": true,
+  "driverUsableAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "fullPhaseApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T19:40:02.586261+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "e31946ea1755a3e994e8fb1f077caa941b2a032220342f71e13176fb63b36394",
+    "bytes": 2882
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-RESULT.json",
+    "sha256": "6456c82d750a60ff3766b4b50229944b22b1919b5b2a1bff0857cb401bfaa5a4",
+    "bytes": 4367
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/RESULT-COLLECTION.json",
+    "sha256": "d22101a35be46188db24f92433fb6bbb960744fbb2f48d4b0d16789613fd30e6",
+    "bytes": 724
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/POSTFLIGHT.json",
+    "sha256": "1b2c4af92f4f006be00dec208963c1964d9b7365a17c6d5e6ddbae388893e769",
+    "bytes": 13598
+  },
+  "firstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-FIRST-FAILURE.json",
+    "sha256": "2089c91cd763465b1ffadacdff75d194150dc66f690436e7b7f9f4ede5b2b6ba",
+    "bytes": 150
+  },
+  "finalPreflightReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "2bba908e71b5035ae9d06310b5cb5d5e02e827d64295e049e090c0696fdf3e2e",
+    "bytes": 10810
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+    "sha256": "f9e05faeb28ffce06d9ee730cd1df42399411d5c5b3f9cf3656a3df981bee99f",
+    "bytes": 6904
+  },
+  "actual": {
+    "naturalExitCode": 1,
+    "elapsedSeconds": 148.710684,
+    "childGroupAndOutputDescriptorsClosed": true,
+    "cancelled": false,
+    "watchdogOrParentFailure": false,
+    "collectionErrors": [],
+    "resultPinCapturedBeforeSemantics": true,
+    "finiteClosedFalseIsNotOuterProcessOpen": true
+  },
+  "firstFailure": {
+    "stage": "BUSINESS_RESTORE",
+    "code": "DOCKER_OUTCOME_UNKNOWN"
+  },
+  "restorationErrors": [
+    {
+      "stage": "BUSINESS_RESTORE",
+      "code": "DOCKER_OUTCOME_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "A105_CLEANUP_RETAIN"
+    }
+  ],
+  "finiteObservations": {
+    "originalUiAssertionCount": 1,
+    "originalUiAssertionObserved": true,
+    "screenshots": 1,
+    "normalUiLogins": 1,
+    "normalLogouts": 1,
+    "sensitiveVoidSubmissions": 0,
+    "pgCredentialPositiveCount": 1,
+    "pgCredentialNegativeCount": 1,
+    "wrongPasswordRejected": true,
+    "fixtureVerified": true,
+    "fixtureUnknown": false,
+    "requests": {
+      "unknown": false,
+      "sealed": true,
+      "admissionSealed": true,
+      "active": 0,
+      "queued": 0,
+      "completing": 0,
+      "unresolved": 0,
+      "completed": 8,
+      "consumed": 8
+    },
+    "restoration": {
+      "unknown": true,
+      "commitAttempted": true,
+      "commitSucceeded": false,
+      "postVerified": false
+    },
+    "bodyCommitAttempts": null,
+    "nativeUnknown": true,
+    "nativePending": 0,
+    "nativeCleanupComplete": false,
+    "precloseProofAbsent": true,
+    "privateCleanupAbsent": true,
+    "cleanupCompleted": [
+      "clients",
+      "backend",
+      "frontend"
+    ],
+    "cleanupFailed": [
+      "gate"
+    ]
+  },
+  "protection": {
+    "rootPostflightOriginal6343Preserved": true,
+    "rootPostflightFrozen1280Preserved": true,
+    "allPriorInventoryRowsPreserved": true,
+    "currentCounts": {
+      "containers": 45,
+      "volumes": 43,
+      "networks": 22
+    },
+    "addedRetainedCounts": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1
+    },
+    "retainedRoles": [
+      "pg",
+      "redis"
+    ],
+    "pgAndRedisPortsStillListening": [
+      55205,
+      64205
+    ],
+    "backendAndFrontendPortsClosed": [
+      19105,
+      16105
+    ],
+    "nativeTestBrowsers": 0,
+    "privateInputsRetained": 4,
+    "privateInputsRegular0600CurrentUidNlink1": true,
+    "actualOwnerBytes": 483766,
+    "ownerWithinOriginalLimitAndProjection": true,
+    "inventoryExactlyBaseline": false,
+    "oldUnknownCleared": false
+  },
+  "knownRuntimeIssue": {
+    "stage": "BUSINESS_RESTORE",
+    "safeCode": "DOCKER_OUTCOME_UNKNOWN",
+    "exactPsqlOutcomeNotYetProjected": true,
+    "originalRestorationCommitOutcome": "UNKNOWN",
+    "rollbackProven": false,
+    "noInference": "commitSucceeded=false/postVerified=false/null commitAttempts do not prove no COMMIT or a completed ROLLBACK."
+  },
+  "nextBoundary": "Only separately reviewed finite offline projection of the already private failed-psql receipt may locate fixed code/closed/timeout/guards. No full, restore retry, cleanup, scene reuse, DB query or additional log capture is authorized here.",
+  "reviewerOperations": {
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "tests": 0,
+    "privateReadsOrStats": 0,
+    "rawLogReads": 0,
+    "frozenRuntimeRehashRepeated": false,
+    "sourceChanges": 0
+  }
+}

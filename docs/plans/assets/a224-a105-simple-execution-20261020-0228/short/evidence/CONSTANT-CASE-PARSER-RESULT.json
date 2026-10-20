@@ -1,0 +1,57 @@
+{
+  "task": "A105",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "kind": "CONSTANT_READONLY_PARSER_CONTRAST",
+  "status": "CONSTANT_CONTRAST_CONFIRMED",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-SCOPE.json",
+    "sha256": "3cea8547c07be387d1de58b62586403dc0a143f580090cc97b69ad25407296fd",
+    "bytes": 6150
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-constant-case-parser.py",
+    "sha256": "236a10b3a5cb954061a947cdcd0175adae5ce212846059f28d3dc6bb6bdac686",
+    "bytes": 8411
+  },
+  "identityBeforeAfterExact": true,
+  "connections": 3,
+  "arms": [
+    {
+      "name": "BARE_CASE",
+      "passed": true,
+      "closed": true,
+      "exitCode": 3,
+      "transactionReadOnlyObserved": true,
+      "expectedSqlstateObserved": true,
+      "fixedMarkerObserved": false,
+      "outputWithin4096": true
+    },
+    {
+      "name": "PARENTHESIZED_CASE",
+      "passed": true,
+      "closed": true,
+      "exitCode": 0,
+      "transactionReadOnlyObserved": true,
+      "expectedSqlstateObserved": true,
+      "fixedMarkerObserved": true,
+      "outputWithin4096": true
+    },
+    {
+      "name": "PARENTHESIZED_CONSTANT_FLAGS",
+      "passed": true,
+      "closed": true,
+      "exitCode": 0,
+      "transactionReadOnlyObserved": true,
+      "expectedSqlstateObserved": true,
+      "fixedMarkerObserved": true,
+      "outputWithin4096": true
+    }
+  ],
+  "businessRowsReadOrWritten": 0,
+  "persistentSchemaObjectsCreated": 0,
+  "sourceHelperChanged": false,
+  "originalRestorationCommitOutcome": "UNKNOWN",
+  "originalRollbackProven": false,
+  "originalRecoveryOrCleanupApproved": false,
+  "rawOutputExported": false
+}

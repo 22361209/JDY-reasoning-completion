@@ -1,0 +1,24 @@
+{
+  "task": "A105",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "e31946ea1755a3e994e8fb1f077caa941b2a032220342f71e13176fb63b36394",
+    "bytes": 2882
+  },
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792438553828817000,
+    "endedNs": 1792438702539501000
+  },
+  "collectionErrors": [],
+  "firstFailureNotReplaced": true
+}

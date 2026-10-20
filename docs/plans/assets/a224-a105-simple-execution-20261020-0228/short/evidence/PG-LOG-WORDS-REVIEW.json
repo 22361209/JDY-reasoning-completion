@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "task": "A105",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "kind": "INDEPENDENT_LAST_PG_LOG_PUBLIC_WORDS_ADMISSION",
+  "accepted": true,
+  "actualDiagnosticApproved": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T19:16:14.872719+00:00",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-SCOPE.json",
+    "sha256": "7a6ca58ea6c01b7deccb6c0ac67f4155d2291fee9edb61b0f491c5fe5cf6391c",
+    "bytes": 6601
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-pg-log-words.py",
+    "sha256": "ded5c5c8288c7967a687511fe3b6d4f2f8c0fae2dff323b7199367f17d8c43af",
+    "bytes": 11405
+  },
+  "vocabularyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PUBLIC-PG-ERROR-VOCABULARY.json",
+    "sha256": "f253386e8ad70aa4045ce9f2cdd4b206f358a47a8a5f13c19a57dbdaaa6f91df",
+    "bytes": 28958
+  },
+  "sourceReportPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-SOURCE.json",
+    "sha256": "f1c43b891f68e979b5883a67ee83fcf282c449528a9e8d0cbf1a70e819f253c9",
+    "bytes": 16318
+  },
+  "priorDiagnosticPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC.json",
+    "sha256": "feec3c54dd4c96ec67853102645eeee863a5cdaa16a66a95a68744fa78389bab",
+    "bytes": 2702
+  },
+  "inheritedReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-REVIEW.json",
+    "sha256": "584f76d985022e9211f853d1f520c7781e004f0d60e39c8c88e429fb3f2ee376",
+    "bytes": 6995
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+    "sha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+    "bytes": 583543
+  },
+  "verification": {
+    "publicVocabularyIndependentlyRecomputedExact": true,
+    "publicIdentifiersFromFrozenHelperAnd105Tables": 648,
+    "fixedPublicPgGrammarWords": 79,
+    "unionPublicWords": 691,
+    "noVocabularyDerivedFromPrivatePlanRowsLogsOrCredentials": true,
+    "allInputAndVocabularySourcePinsExact": true,
+    "captureIdentityUtilityFunctionsAstUnchanged": 6,
+    "fixedWindowAndLogsCallAstUnchanged": true,
+    "strictReadBeforeCapAnd10SecondReadGuardInherited": true,
+    "sameExactOwnedPgDaemonMountNetworkIdentityBeforeAfterRequired": true,
+    "onlyOneRecognizedTimestampedServerErrorProjected": true,
+    "sameFirstUnknownDiagnosticPinnedExactly": true,
+    "quotedStringsAlwaysRedactedExceptCompleteKnownPublicDoubleQuotedIdentifiers": true,
+    "numericUuidAndLongHexRunsRedacted": true,
+    "unknownTokensRedactedAndAdjacentRedactionsMerged": true,
+    "noRawOffsetsLengthsUnknownIdentifiersValuesOrHashExport": true,
+    "everyOutputTokenFinitePublicMemberOrFixedPunctuation": true,
+    "maximumOutputTokens": 64,
+    "maximumTokenUtf8Bytes": 64,
+    "multipleErrorsOrUnknownPrefixNotProjected": true,
+    "newAttemptAndResultPathsFresh": true,
+    "sourceAuthorFirstPureChecksObserved": 32,
+    "pureChecksRerunByReviewer": 0
+  },
+  "approvedRead": {
+    "singleNewCapture": true,
+    "maximumCombinedRawBytes": 16777216,
+    "maximumCommandReadSeconds": 10,
+    "fixedSince": "2026-10-19T18:50:29.189Z",
+    "fixedUntil": "2026-10-19T18:54:05.397Z",
+    "follow": false,
+    "thisIsSecondAndFinalLogClassificationRound": true,
+    "rawLogsMemoryOnly": true,
+    "SQL": 0,
+    "nativeWrites": 0
+  },
+  "limits": [
+    "PUBLIC_WORDS_OBSERVED is a finite technical token observation, not automatic proof of a primary cause, transaction state or successful recovery.",
+    "No old psql exit/timedOut/closed or SQLSTATE is reconstructed; COMMIT and ROLLBACK remain UNKNOWN.",
+    "If the finite words do not identify a concrete source issue, seal this diagnosis and move on; no third classifier/read/retry is granted.",
+    "No restoration replay, cleanup/delete, retained owner reuse, login, original13 or full execution is approved."
+  ],
+  "wholeOrdinalAccepted": false,
+  "driverUsableAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "reviewerOperations": {
+    "scriptExecuted": false,
+    "testsRun": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateReads": 0,
+    "sourceChanges": 0
+  }
+}

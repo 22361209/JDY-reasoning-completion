@@ -1,0 +1,95 @@
+{
+  "task": "A224_A105_SIMPLIFIED_EXECUTION",
+  "ordinal": 93,
+  "startedAt": "2026-10-19T18:28:23.300396+00:00",
+  "phaseOneReviewAt": "2026-10-19T19:28:23.300396+00:00",
+  "phaseOneMinutesApprox": 60,
+  "phaseOneStop": "About60min assess meaningful progress; two attempts without material progress become independent diagnosis; do not expand wrappers/refactor or pause all other ready items. Running test finishes safely.",
+  "baseCommit": "a4d3fc521964e1860b05dfb117d6f4cbab3060ec",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timeBudgetMinutes": "unbounded",
+  "goalTokenBudget": "unbounded",
+  "goalTokenAuthorization": "user_authorized_20261003_unbounded_tokens_agents",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "outOfScopePolicy": "record-and-package",
+  "outOfScopeAuthorization": "user_authorized_20261003_out_of_scope_continuation",
+  "priorDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/DELIVERY-RECEIPT.json",
+    "sha256": "dc60bc69c2ab3494fa7e4b9b30b663e676ed361f43777ec960859b96958a1ecd",
+    "bytes": 2752
+  },
+  "sourceReadiness": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/evidence/NEXT-ITEM-READINESS.json",
+    "sha256": "a781712e61b0e69114973e22c982b51f4b76bda35892506a8cb666c5d6d1e73e",
+    "bytes": 14787
+  },
+  "selectionReason": "Latest ledger A105 ordinal93 remains pending. Source-ready original13 path plus reviewed three awaited nested fixture calls; closest incomplete item after accepted A142. No business test running.",
+  "baseline": {
+    "accepted": 10,
+    "pending": 4,
+    "originalBusinessInvocations": 39,
+    "pilotShortBusinessInvocations": 1,
+    "totalActualBusinessInvocations": 40,
+    "nativeCounts": {
+      "containers": 41,
+      "volumes": 39,
+      "networks": 20
+    }
+  },
+  "goal": "Reuse original A10513 assertions. Minimum real UI_LOCKS_AND_CANCEL boundary with original draft/audit/draft awaits, normal logout, original105-table fullrow/number/stock CAS restore once-COMMIT and exact identity/native/private cleanup; then original complete13. Simplify only entry/call/collection with first failure durable before best-effort cleanup; short cannot claim whole.",
+  "allowedPaths": [
+    "tools/a224-a119-java-config-recovery/next-a105-simple-path-v1",
+    "docs/plans/a224-a105-simple-execution-20261020-0228",
+    "docs/plans/assets/a224-a105-simple-execution-20261020-0228",
+    "docs/09-交接清单.md",
+    "docs/12-当前批次验收清单.md"
+  ],
+  "ownership": {
+    "root": "shared docs/ledger,root preparation/admission,normal native DB/browser execution",
+    "a136_a142_readiness": "isolated pilot source only",
+    "a119_startup_review": "readonly first-cause and checkpoint mapping review",
+    "a126_a220_readiness": "independent source/admission/result review"
+  },
+  "assertionsPreserved": [
+    "13original assertions",
+    "1normalUI/3original sensitive VOID forms/normal logout/1screenshot for complete original13",
+    "105canonical tables+metadata and complete raw-row CAS",
+    "original number deltas/current postimage/stock consistency",
+    "one restore COMMIT and postverify",
+    "positive and wrong-password PG proof",
+    "identity/fence/native/private exact cleanup",
+    "original1MiB dual owner limits"
+  ],
+  "failureContract": "firstFailure fixed source checkpoint + safe code retained before cleanup; restorationErrors and cleanupErrors separately. Failure observation bounds separate from PASS exact requirements. Public result pin captured before validation. No raw private messages/SQL/rows/credentials.",
+  "resourcePolicy": "Actual DB/permissions/browser serial. Reuse verified build artifacts, fresh isolated owner when prior state unqualified; preserve all41C39V20N and original6343. No new environment merely to discover wrapper issues.",
+  "authentication": "Codex performs normal native UI login/password forms; no token export/API password login/auth bypass.",
+  "explicitlyNotDoing": [
+    "new general testing framework",
+    "product changes",
+    "old driver replacement before verification",
+    "repeat completed items",
+    "full regression",
+    "push",
+    "merge",
+    "deploy",
+    "clear historical UNKNOWN",
+    "cleanup old retained scenes",
+    "A153 formal before prerequisites",
+    "A225"
+  ],
+  "promotionPolicy": "Root decides from measured pilot whether worthwhile to extend verified approach to remaining A224 items; no unverified global replacement.",
+  "inheritedDocumentaryDependency": {
+    "governancePassed": false,
+    "inheritedLinkErrors": 2236,
+    "newPriorStageErrors": 0,
+    "priorReceipt": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/DELIVERY-RECEIPT.json",
+      "sha256": "dc60bc69c2ab3494fa7e4b9b30b663e676ed361f43777ec960859b96958a1ecd",
+      "bytes": 2752
+    }
+  }
+}

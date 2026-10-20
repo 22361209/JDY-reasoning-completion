@@ -1,0 +1,109 @@
+{
+  "task": "A105",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "status": "AUTHORIZED_SINGLE_OFFLINE_PRIVATE_RECEIPT_PROJECTION",
+  "journalDirectory": "/private/tmp/a224-a105-3b2c0925b9444acda5ebaf7c102673a2/journal",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r2-psql-receipt.py",
+    "sha256": "b51ee9492459dacde6589e5a6d97d44b39127c485ae04e10eb99efbd096822b6",
+    "bytes": 8584
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/SOURCE-FREEZE.json",
+    "sha256": "811a0e3c79a086f987ee88c9cbc39148909ba93f7435a2921091a4d0f99f9dcc",
+    "bytes": 577064
+  },
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-RESULT.json",
+      "sha256": "6456c82d750a60ff3766b4b50229944b22b1919b5b2a1bff0857cb401bfaa5a4",
+      "bytes": 4367
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "e31946ea1755a3e994e8fb1f077caa941b2a032220342f71e13176fb63b36394",
+      "bytes": 2882
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/ACTUAL-REVIEW.json",
+      "sha256": "a80004ae344a8cf9c02fd3e03a7a706011d4ca3d89e0c02f0899a7042f50cadc",
+      "bytes": 5805
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/POSTFLIGHT.json",
+      "sha256": "1b2c4af92f4f006be00dec208963c1964d9b7365a17c6d5e6ddbae388893e769",
+      "bytes": 13598
+    }
+  ],
+  "vocabularyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PUBLIC-PG-ERROR-VOCABULARY.json",
+    "sha256": "f253386e8ad70aa4045ce9f2cdd4b206f358a47a8a5f13c19a57dbdaaa6f91df",
+    "bytes": 28958
+  },
+  "lexerExactSourcePin": {
+    "path": "/private/tmp/a224-a105-pg-log-words.py",
+    "sha256": "ded5c5c8288c7967a687511fe3b6d4f2f8c0fae2dff323b7199367f17d8c43af",
+    "bytes": 11405
+  },
+  "guardLiteralAllowlist": [
+    "A105_ACTOR_SESSION_DELTA_ONLY",
+    "A105_BALANCE_POSTIMAGE",
+    "A105_BALANCE_RESTORE_CAS",
+    "A105_BASELINE_BALANCE_BINDING",
+    "A105_BASELINE_DOCUMENT_CANNOT_BE_OWNED",
+    "A105_BASELINE_LOCK_BINDING",
+    "A105_BASELINE_ROW_CANNOT_BE_OWNED",
+    "A105_COMPLETE_TABLE_POSTIMAGE",
+    "A105_DELETED_DOCUMENT_REAPPEARED",
+    "A105_DOCUMENT_LINE_IDENTITY_MISMATCH",
+    "A105_EXACT_DELETE_COUNT",
+    "A105_EXACT_UNSETTLED_AR_SOURCE_REQUIRED",
+    "A105_EXPIRED_LOCK_RESTORE_COUNT",
+    "A105_EXTERNAL_FK_REFERENCE",
+    "A105_EXTERNAL_LOGICAL_REFERENCE",
+    "A105_FOREIGN_SESSION_SCOPE_DELTA",
+    "A105_FULL_TABLE_CAS_REFUSAL",
+    "A105_INVENTORY_DELTA_MISMATCH",
+    "A105_LOCK_POSTIMAGE",
+    "A105_LOGIN_LOG_DELTA_BINDING",
+    "A105_METADATA_CHANGED",
+    "A105_NEW_OWN_ACTOR_LOGS_ONLY",
+    "A105_NUMBERING_NATURAL_PROGRESS",
+    "A105_NUMBER_ALLOCATION_RECEIPT_MISMATCH",
+    "A105_ONLY_CURRENT_NUMBER_TYPES",
+    "A105_OTHER_BALANCE_CHANGED",
+    "A105_POSTING_FACT_MISMATCH",
+    "A105_PREPARED_SEALED_BASELINE_REQUIRED",
+    "A105_PRIVATE_DOCUMENT_CREATOR_PROOF_REQUIRED",
+    "A105_PROTECTED_DELTA_SNAPSHOT_BINDING",
+    "A105_RESERVATION_SOURCE_MISMATCH",
+    "A105_SEED_SOURCE_MISMATCH",
+    "A105_SHIPMENT_SOURCE_MISMATCH",
+    "A105_TARGET_IDENTITY_CHANGED",
+    "A105_TYPED_LOCK_DELETE_COUNT",
+    "A105_UNKNOWN_POSTING_KIND",
+    "A105_UNREGISTERED_TABLE_DELTA"
+  ],
+  "maxEntries": 4096,
+  "prefixBytesPerEntry": 36,
+  "matchedMaxBytes": 8388608,
+  "maxTokens": 64,
+  "SQL": 0,
+  "subprocesses": 0,
+  "nativeWrites": 0,
+  "readPrivateCredentialsOrRows": false,
+  "journalAccess": "fixed prefix of each; full unique failed psql receipt only; raw memory never exported",
+  "projectedClosedFields": [
+    "code",
+    "signal",
+    "closed",
+    "timedOut",
+    "boundedLengths",
+    "fixed37guard",
+    "fixedPGcategory",
+    "64 previously pinned public vocabulary tokens"
+  ],
+  "commitOutcomeRemains": "UNKNOWN",
+  "lastClassificationRound": true,
+  "actualDiagnosticApproved": false
+}

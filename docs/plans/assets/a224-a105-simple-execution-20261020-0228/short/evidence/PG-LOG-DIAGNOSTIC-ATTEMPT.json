@@ -1,0 +1,18 @@
+{
+  "task": "A105",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE.json",
+    "sha256": "e9985a1563ff6cd18c969c3017eb934d7743b8336915dff665857f774e226558",
+    "bytes": 4970
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-pg-log-classifier.py",
+    "sha256": "509bfa0a62beb66b2b7be14d1ee6fd1ea77bd2b78918b863fb9fbcb4dff3bb94",
+    "bytes": 9349
+  },
+  "attempts": 1,
+  "SQL": 0,
+  "nativeWrites": 0,
+  "rawOutputExported": false
+}

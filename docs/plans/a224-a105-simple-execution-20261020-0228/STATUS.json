@@ -1,0 +1,14 @@
+{
+  "task": "A105",
+  "status": "FAILED_TWO_SHORTS_RESTORE_GUARD_RETAINED_INDEPENDENT_DIAGNOSIS_STAGE_SAVE_PENDING",
+  "wholeOrdinalAccepted": false,
+  "a224AcceptedItems": 10,
+  "pending": 4,
+  "rootReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/ROOT-FAILURE.json",
+    "sha256": "508adba4eb85cea464d41e4b7a346712dc0898721db75bc6836308fe3ff5e754",
+    "bytes": 8855
+  },
+  "historicalUnknownsPreserved": true,
+  "next": "A220 after local checkpoint; A105 independent diagnosis"
+}

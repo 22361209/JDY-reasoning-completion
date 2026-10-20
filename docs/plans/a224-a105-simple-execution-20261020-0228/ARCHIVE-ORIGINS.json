@@ -1,0 +1,807 @@
+{
+  "task": "A105",
+  "publicOnly": true,
+  "rawJournalsPrivateStreamsCredentialsAndSqlRowsCopied": false,
+  "files": [
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "e90add08a5ada477bea0ca844b1d2615ac5b6be1ff14cc5bd2d2281de9969d18",
+        "bytes": 1492
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/CURRENT-14-STATUS.json",
+        "sha256": "ad06f1083ff570fb22025a5bac4f699e9de9788b415232dbf61f6d0de76f0812",
+        "bytes": 85661
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/GOVERNANCE-CHECK.json",
+        "sha256": "87c8b333d0dc669c482e4815e09eda249d2a1ec392309036fad30fbc845d5208",
+        "bytes": 678
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/GOVERNANCE-CHECK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/GOVERNANCE-STDERR.txt",
+        "sha256": "bfe6804152054e751550a3e6f262eb3aa68f04f9c2c9e0ee7e46c7f12494916c",
+        "bytes": 426506
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/GOVERNANCE-STDERR.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/GOVERNANCE-STDOUT.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/GOVERNANCE-STDOUT.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/PHASE1-ASSESSMENT.json",
+        "sha256": "c4d427cb2e6664f94cb28a9852e357758ed2c4601a56a9ef20f5796897ab5f11",
+        "bytes": 1741
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/PHASE1-ASSESSMENT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/RESULT.md",
+        "sha256": "f0627c28fa492e3d9589b59a3c107f2743a252eb599e469fbb6314104739c8ad",
+        "bytes": 1710
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/RESULT.md"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/ROOT-FAILURE.json",
+        "sha256": "508adba4eb85cea464d41e4b7a346712dc0898721db75bc6836308fe3ff5e754",
+        "bytes": 8855
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/ROOT-FAILURE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/STATUS.json",
+        "sha256": "eefe6f48b57e976118be26e5adf159dff1a4ce4440e2e2b276d362a9913fc12f",
+        "bytes": 550
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK-AMENDMENT-R2.json",
+        "sha256": "4e44cef3d3676b79cc7f08d2a3c50c338a3e084b90dac313e74cf683d59e67b6",
+        "bytes": 1553
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/TASK-AMENDMENT-R2.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK.json",
+        "sha256": "4a31007f47669eba4e703df0d856097e726eba941de8be7582e59085ba0d07c0",
+        "bytes": 5083
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/TASK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+        "sha256": "6c7af1d5ebae4dc2594460a813483248858d6a9d05745d5d2956a1730ca1cfe1",
+        "bytes": 1958
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/MINIMUM-BRANCH-SOURCE-REVIEW.json",
+        "sha256": "54c87a0439d8eb1240f75ae4a42626dd087af9a9e44cb05c2a8b3c0a980be40b",
+        "bytes": 12132
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/MINIMUM-BRANCH-SOURCE-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/NEXT-A220-READINESS.json",
+        "sha256": "531ca1a4169e1fc193e37e9511d7feb4897d1cdb3329c0e6f0dded8005a07763",
+        "bytes": 17339
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/NEXT-A220-READINESS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json",
+        "sha256": "e22fc384ef66e7c1baf5aed805d06498eab2b70a45271b7c2294fce5ef868f60",
+        "bytes": 12912
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/PREPARATION-BASELINE.json",
+        "sha256": "0dab19b9667af35187e75a85c052740e445d454af4f5787d0429e3d7b3998ed8",
+        "bytes": 10487
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/ROOT-SUPERVISOR-REVIEW.json",
+        "sha256": "572d3c24d643b7a55e4288bb6d5fe50a99f2f36941153ebba18efa9d323746a6",
+        "bytes": 4358
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/ROOT-SUPERVISOR-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+        "sha256": "318d05ab1a5dfa91fcd96d08b246703b42a935b3cc306cd3c265280ab802edc2",
+        "bytes": 12691
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/frozen-public-inputs/docs/09-交接清单.md.txt",
+        "sha256": "f0e846e7a01e83a726175355285296982478cdba0c867729da8a64e30c7e2f9d",
+        "bytes": 164061
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/frozen-public-inputs/docs/09-交接清单.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md.txt",
+        "sha256": "2b9bdf49683bc3bd47ed38093c2c9a10052f7575ff5aaa0883963609504b0f97",
+        "bytes": 29626
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "a8f18cda6857b397b0e73594fdb8de50e87626a694985ea9108dadf2686feacd",
+        "bytes": 75589
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/evidence/frozen-public-inputs/external/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/MINIMUM-BRANCH-SOURCE-REVIEW.json",
+        "sha256": "54c87a0439d8eb1240f75ae4a42626dd087af9a9e44cb05c2a8b3c0a980be40b",
+        "bytes": 12132
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/evidence/MINIMUM-BRANCH-SOURCE-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json",
+        "sha256": "e22fc384ef66e7c1baf5aed805d06498eab2b70a45271b7c2294fce5ef868f60",
+        "bytes": 12912
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/evidence/OWNER-PROJECTION-SOURCE-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/PREPARATION-BASELINE.json",
+        "sha256": "886eca699e91e3f11d6ec6fe761aaed1900801e84c9bb257e2c5a7d4c1230461",
+        "bytes": 10985
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/PRIOR-REVIEW-PRESERVATION.json",
+        "sha256": "2303a8bba534040e17cf4a57b32480d27d77085a3dd68f62f67d47b53c544b36",
+        "bytes": 1169
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/evidence/PRIOR-REVIEW-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/ROOT-SUPERVISOR-REVIEW.json",
+        "sha256": "526aed047d77b4c0b4da7037d13201b52d5f33eb9cd1e516b79e8b91f8b0f871",
+        "bytes": 6143
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/evidence/ROOT-SUPERVISOR-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+        "sha256": "f9e05faeb28ffce06d9ee730cd1df42399411d5c5b3f9cf3656a3df981bee99f",
+        "bytes": 6904
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/original/evidence/A105-MANIFEST.json",
+        "sha256": "75e8ce73641f4cff60b4c8373125ffe2b5a8a353b145be0ff62679bf5e2834d5",
+        "bytes": 24507
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/original/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/original/evidence/A105-PLAN.json",
+        "sha256": "47230d01f8ac6a72539f1d03815c94d0c74a0562199c9936db4cf6bdddbb0946",
+        "bytes": 387858
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/original/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/EXECUTION-SPEC.json",
+        "sha256": "b49a196c7d201cfef3be2648c13874aac2541844e7ed1c95860b8de66e4e15c8",
+        "bytes": 1666
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/SOURCE-FREEZE.json",
+        "sha256": "811a0e3c79a086f987ee88c9cbc39148909ba93f7435a2921091a4d0f99f9dcc",
+        "bytes": 577064
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-APPROVAL.json",
+        "sha256": "27691218ccce60f0611b4c4b84ad27b7a1241f89a21077bcff76a3d9f4adfbab",
+        "bytes": 1780
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "e31946ea1755a3e994e8fb1f077caa941b2a032220342f71e13176fb63b36394",
+        "bytes": 2882
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-EXECUTION-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-FIRST-FAILURE.json",
+        "sha256": "2089c91cd763465b1ffadacdff75d194150dc66f690436e7b7f9f4ede5b2b6ba",
+        "bytes": 150
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-FIRST-FAILURE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-MANIFEST.json",
+        "sha256": "7be44bf8608983675b97c7d6cdc9d51979f28c5139b4a7b070aed05f69a4a9fb",
+        "bytes": 24508
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "02c9f88ab1813634ab107db7ab06701f39c95bf11ac1bd155662bd990f2f5e67",
+        "bytes": 430
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "6456c82d750a60ff3766b4b50229944b22b1919b5b2a1bff0857cb401bfaa5a4",
+        "bytes": 4367
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-PLAN.json",
+        "sha256": "e416cc724ba1b58d42f0697aa643a949cffc7796154f2e34bbca79471c513ba1",
+        "bytes": 387797
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-READY.json",
+        "sha256": "963bb311ed2077b250b70b38c3669e5e01d4ed0e93ed2fcaf8369e11fec28ef5",
+        "bytes": 1001
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "a80004ae344a8cf9c02fd3e03a7a706011d4ca3d89e0c02f0899a7042f50cadc",
+        "bytes": 5805
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "2bba908e71b5035ae9d06310b5cb5d5e02e827d64295e049e090c0696fdf3e2e",
+        "bytes": 10810
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-ATTEMPT.json",
+        "sha256": "15fcd40e2c5ba8cae854af3a309f27261dfb4e662288948d2811faec98e4364b",
+        "bytes": 403
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-PROJECTION.json",
+        "sha256": "ed30003594e3b635de3f7bd52170a6e676ad213c578750657307efbe2af07409",
+        "bytes": 157
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-PROJECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-REVIEW.json",
+        "sha256": "100d563671afd605fe8a9423429a9690ceaea5fc9b15531231ae050a9603ae15",
+        "bytes": 2857
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-SCOPE-v1.json",
+        "sha256": "8d066c64dfcf9e22f5b4eb36236e57ca4bf21705fbd5563e9e7c338d0e3970f7",
+        "bytes": 6280
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-SCOPE-v1.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-SCOPE.json",
+        "sha256": "9e4f800a6a2bce26a287980f8942a4ea5e6544b2ece5656c6fcdd17771aed508",
+        "bytes": 7247
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-SCOPE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-SOURCE-v1.py",
+        "sha256": "2d3c95213a52c172fe9342cdd536955cdc1abd870fb253c4704c2104fefd5c55",
+        "bytes": 11345
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-SOURCE-v1.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "89cd537286644c5dbeeb4786ebc83cf6c92229e000c1a879e08159b5aa2911ba",
+        "bytes": 11036
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "6488a24c31e1a631be0de940eaeb3ba6d1522c67bb923f29b2a9e5d076768425",
+        "bytes": 526883
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/POSTFLIGHT.json",
+        "sha256": "1b2c4af92f4f006be00dec208963c1964d9b7365a17c6d5e6ddbae388893e769",
+        "bytes": 13598
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-ATTEMPT.json",
+        "sha256": "d0561f45d8fc86b06f07baa2fa1f193116a6ba0acf683cd62119d7327fb76f4f",
+        "bytes": 430
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-PROJECTION.json",
+        "sha256": "bb05ed1c155b75f4ec28ba39cc9be03e3756bf58e70d7bbe88d76e07e0fcd509",
+        "bytes": 1248
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-PROJECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-REVIEW.json",
+        "sha256": "82b7966d158fbe41a18e77a29c18b43eeaaf30b22d2f55229087540ff7690b8e",
+        "bytes": 2977
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SCOPE-v1.json",
+        "sha256": "8ea7a8d8b310cf0f570dbd82906bdec050eb9a244772dbf24bbc685c4ff0f61d",
+        "bytes": 4261
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SCOPE-v1.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SCOPE.json",
+        "sha256": "e33f4113fdb73cfe3235b7fadca5ce767de320ddc1fcc99636630505a6005293",
+        "bytes": 4876
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SCOPE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SOURCE-v1.py",
+        "sha256": "b51ee9492459dacde6589e5a6d97d44b39127c485ae04e10eb99efbd096822b6",
+        "bytes": 8584
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SOURCE-v1.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/RESULT-COLLECTION.json",
+        "sha256": "d22101a35be46188db24f92433fb6bbb960744fbb2f48d4b0d16789613fd30e6",
+        "bytes": 724
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/r2/short/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-2a92e898f9ea4ac597b507e0d6972cc6/project/verification/playwright/a105-lifecycle-danger-dialog-20261019185113.png",
+        "sha256": "ccbc283066fc0a1d6c83d8efa9697eaa05602c6edf8ef5507864dee3af0c55d3",
+        "bytes": 113603
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/screenshots/p1/a105-lifecycle-danger-dialog-20261019185113.png"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-3b2c0925b9444acda5ebaf7c102673a2/project/verification/playwright/a105-lifecycle-danger-dialog-20261019193632.png",
+        "sha256": "ccbc283066fc0a1d6c83d8efa9697eaa05602c6edf8ef5507864dee3af0c55d3",
+        "bytes": 113603
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/screenshots/r2/a105-lifecycle-danger-dialog-20261019193632.png"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/EXECUTION-SPEC.json",
+        "sha256": "f727d2337f14f2c2911a3508e1eca19ec76a147bff53d1055316a5ca3a223a68",
+        "bytes": 1648
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+        "sha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+        "bytes": 583543
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-APPROVAL.json",
+        "sha256": "8444728f66c0c2d1b845a4719c9f61fed19a7f6a6d4e33d3d54a0e81f16d37df",
+        "bytes": 1780
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/A105-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "14e664ed803354d5e0a40facbf803d05d5e3aa78f0d66748c3ce101eb68f684a",
+        "bytes": 2870
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/A105-EXECUTION-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-FIRST-FAILURE.json",
+        "sha256": "e7dcbca1d2eb64bfb83fb89f26c727758bcad3512637a5d7c087243abd0a440a",
+        "bytes": 148
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/A105-FIRST-FAILURE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-MANIFEST.json",
+        "sha256": "53e3a7eb161ad6cdd947942ce2e78dbeff1bbe60e9ddb6f4b27eb85d35ec2da1",
+        "bytes": 24508
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "260f52b47fd6e3149fd31586ae7d5fe8181caaaad348ef33cbc50aa96300088c",
+        "bytes": 427
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/A105-OUTER-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "547f99569039ffcb4e8a19d05996be74d469d321217bbb10800b21abb22e16ba",
+        "bytes": 4348
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/A105-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-PLAN.json",
+        "sha256": "fee10942b70e8e6b2855cdc48488bda9e2871e2b238770082c0ad9d5581e6552",
+        "bytes": 387794
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-READY.json",
+        "sha256": "1c5443aa01cd20260850f851d4a05772286c0e025d2429a02fb317581cb26e48",
+        "bytes": 1001
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/A105-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "344f3e65c7815504ca4577a13b065f74ee1182eb65775850ba8c3ed98119dba1",
+        "bytes": 8220
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-ATTEMPT.json",
+        "sha256": "a781ffe2d29ec2a3e2b151edfbf483a0ce219796bec2757eec611ae47e819743",
+        "bytes": 650
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-INPUTS.json",
+        "sha256": "f36384ae0e2e26bb52e1a277c93a812eaed2a38b380239f6600b9b6cb8757fdb",
+        "bytes": 7253
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-INPUTS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-RESULT.json",
+        "sha256": "fbe7f34ad30278f16ceea3dd6a07f4812638a4c9c02a944fdf362655406d580a",
+        "bytes": 1744
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-REVIEW.json",
+        "sha256": "2dcdddada7ce87841f16b653b5850b0383655a19bc5a6b763eb86122a50f4f80",
+        "bytes": 3721
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-SCOPE.json",
+        "sha256": "3cea8547c07be387d1de58b62586403dc0a143f580090cc97b69ad25407296fd",
+        "bytes": 6150
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-SCOPE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "ae34938c0228e480598bba98d58d588d1eead3e7433be59c0062fd5989a3e5e9",
+        "bytes": 12182
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "9815225359e63d3517d30c7ac1e92c04354ea016397ab6bf6d415ed3c64a0f8b",
+        "bytes": 10539
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "f0b8be8328ade4af04e5e68e80ed36dcfe1d332a0156be2dc73c849b9caf9e7b",
+        "bytes": 526877
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-ATTEMPT.json",
+        "sha256": "93114095a5455cc66dc3e7aad5ff9cbc6ba72e902acc56366e561f6730cc985c",
+        "bytes": 600
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-PREFLIGHT-PRESERVATION.json",
+        "sha256": "67dce8acd10949c13900956433d7d4d70140dbe067331ce9e301b5768f028358",
+        "bytes": 1262
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-PREFLIGHT-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-PREFLIGHT-V2-PRESERVATION.json",
+        "sha256": "35aee5883683df0c8e25eef94cc44a9d1e8aee96b548bc9354b3ba616b582fd7",
+        "bytes": 1262
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-PREFLIGHT-V2-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-PREFLIGHT-V3-PRESERVATION.json",
+        "sha256": "ad4bac383be6a0c9b2f29edd832b370b411455132db6e468a9e5a620690095bb",
+        "bytes": 1256
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-PREFLIGHT-V3-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-REVIEW.json",
+        "sha256": "584f76d985022e9211f853d1f520c7781e004f0d60e39c8c88e429fb3f2ee376",
+        "bytes": 6995
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V1.json",
+        "sha256": "a28a042ed61574a38bd41807caa968b655fa47a866774e30db839cd65bad861c",
+        "bytes": 4213
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V1.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V2.json",
+        "sha256": "6c4719b3c9681073020a82bb3df8fdf91650fb3ba0b9b3ad466bed4fe311d184",
+        "bytes": 4406
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V2.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V3.json",
+        "sha256": "afe1abcf36b5e5041d40d83eb031b6d2b132b1d2a6acc40d7d6c64de541beb5e",
+        "bytes": 4775
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE-V3.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE.json",
+        "sha256": "e9985a1563ff6cd18c969c3017eb934d7743b8336915dff665857f774e226558",
+        "bytes": 4970
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC-SCOPE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC.json",
+        "sha256": "feec3c54dd4c96ec67853102645eeee863a5cdaa16a66a95a68744fa78389bab",
+        "bytes": 2702
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-DIAGNOSTIC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-ATTEMPT.json",
+        "sha256": "21371898cb7b9563c5d628d2aed0654891068e39252198b3f287e04a8c18828b",
+        "bytes": 591
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-REVIEW.json",
+        "sha256": "66bbe5591721b8c0ea33802e638055f5c68a375e2d9e43651a70440d4e7dc56b",
+        "bytes": 4648
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-SCOPE.json",
+        "sha256": "7a6ca58ea6c01b7deccb6c0ac67f4155d2291fee9edb61b0f491c5fe5cf6391c",
+        "bytes": 6601
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-SCOPE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-SOURCE.json",
+        "sha256": "f1c43b891f68e979b5883a67ee83fcf282c449528a9e8d0cbf1a70e819f253c9",
+        "bytes": 16318
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-SOURCE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS.json",
+        "sha256": "3c4787389a94ab85a0b11bc987e9b9b2940fffecdf820dec38618afd1cec687d",
+        "bytes": 1806
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/POSTFLIGHT.json",
+        "sha256": "6eae6adcf24be05c427aa3552b463f04d4438da4bcac4c038fcec1a7567925ac",
+        "bytes": 13101
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PUBLIC-PG-ERROR-VOCABULARY.json",
+        "sha256": "f253386e8ad70aa4045ce9f2cdd4b206f358a47a8a5f13c19a57dbdaaa6f91df",
+        "bytes": 28958
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/PUBLIC-PG-ERROR-VOCABULARY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/RESTORE-FAILURE-DIAGNOSTIC-DESIGN.json",
+        "sha256": "b3e8fbd9e733542d6f7a4bf523bf41d4457b77bb51a745191ad68a1c654e19d3",
+        "bytes": 12575
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/RESTORE-FAILURE-DIAGNOSTIC-DESIGN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/RESULT-COLLECTION.json",
+        "sha256": "2fc7a02a0b4e666169d2e41faf4b72053abd26c5970daea9176df0caf45a480f",
+        "bytes": 721
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v1.py",
+        "sha256": "de4f5b0ebb3d2574c2fe05e88e7eee78400e023cf331a228588bdd6a48e9e60f",
+        "bytes": 8653
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v1.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v2.py",
+        "sha256": "7ded924bc31dbb6723eb878439935e1c2ee6dff8b32ad7d09b65869f2d852add",
+        "bytes": 8717
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v2.py"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v3.py",
+        "sha256": "c81f344592394562afb44a583174e2a3804a80bb3a4bb57ebbe81172ec3b9170",
+        "bytes": 9341
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-simple-execution-20261020-0228/short/evidence/pg-log-classifier-v3.py"
+    }
+  ]
+}

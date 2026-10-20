@@ -1,0 +1,116 @@
+{
+  "task": "A105",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "status": "SOURCE_ONLY_AWAITING_INDEPENDENT_REVIEW",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r2-logguard.py",
+    "sha256": "2d3c95213a52c172fe9342cdd536955cdc1abd870fb253c4704c2104fefd5c55",
+    "bytes": 11345
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/SOURCE-FREEZE.json",
+    "sha256": "811a0e3c79a086f987ee88c9cbc39148909ba93f7435a2921091a4d0f99f9dcc",
+    "bytes": 577064
+  },
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-RESULT.json",
+      "sha256": "6456c82d750a60ff3766b4b50229944b22b1919b5b2a1bff0857cb401bfaa5a4",
+      "bytes": 4367
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "e31946ea1755a3e994e8fb1f077caa941b2a032220342f71e13176fb63b36394",
+      "bytes": 2882
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/ACTUAL-REVIEW.json",
+      "sha256": "a80004ae344a8cf9c02fd3e03a7a706011d4ca3d89e0c02f0899a7042f50cadc",
+      "bytes": 5805
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/POSTFLIGHT.json",
+      "sha256": "1b2c4af92f4f006be00dec208963c1964d9b7365a17c6d5e6ddbae388893e769",
+      "bytes": 13598
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-PROJECTION.json",
+      "sha256": "bb05ed1c155b75f4ec28ba39cc9be03e3756bf58e70d7bbe88d76e07e0fcd509",
+      "bytes": 1248
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-initializer.mjs",
+      "sha256": "4a53f264c56a75ab6d8ab29c5ab8894a1917de93bf7d928fb0dd409b23b0d999",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "bbde791824c4e27f1fdb166e0704fe07172155d36392a8d447dc91de0053c551",
+      "bytes": 34313
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+      "bytes": 46531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+      "sha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "bytes": 8048
+    }
+  ],
+  "privateDirectory": "/private/tmp/a224-a105-3b2c0925b9444acda5ebaf7c102673a2/private",
+  "privateDirectorySource": "a105-initializer.mjs:12-13 ROOT derived from run; :49 privateDirectory=plan.runDir/private; native-driver:109 passes it to owner; owner:42 names six-digit plan-frozen; owner:88 persists {sha256,plan}.",
+  "fileRegex": "^[0-9]{6}-plan-frozen\\.json$",
+  "maxDirectoryEntries": 4096,
+  "maxPrivateBytes": 8388608,
+  "privateContentFiles": 1,
+  "otherPrivateContentFiles": 0,
+  "readMode": "One FD-anchored ROOT/private directory, list names+lstat only, require unique exact pattern; then one nofollow 0600 uid501 nlink1 file, exact st_size bytes via unbuffered os.read, full directory/file identity before/after and closed outer lifecycle mtime+ctime interval. No credential/native-journal content.",
+  "projectedClosedFields": [
+    "beforeNonemptyCount",
+    "afterRows",
+    "actorMismatchCount",
+    "baselineReappearedCount",
+    "currentAccountRows",
+    "platformNonLoginCount",
+    "platformLoginNonStateIdentityOrReceiptMismatchCount",
+    "platformLoginNullStatePairCount",
+    "platformLoginEmptyObjectPairCount",
+    "platformLoginOtherStateCount",
+    "originalRejectedRows",
+    "nullStateOnlyRejectedRows",
+    "loginRegistryMissingFromDeltaCount",
+    "originalGuardWouldReject",
+    "onlyFailureIsNullStatePair"
+  ],
+  "hypothesis": "Original LOGIN producer passes empty maps; OperationLogService serializes empty maps as SQL NULL while original helper platform LOGIN guard demands {}. This source-only hypothesis is not yet a private-plan observation. Normal logout writes no operation log; no LOGOUT event authorization is added.",
+  "guardPolicy": "Original predicates preserved; actual plan projected without SQL generation/execution. Login registry and MANUAL_LOGIN ADMIN/BLD-TEST/status200/publicIdentity bindings must hold. onlyFailureIsNullStatePair additionally requires every rejecting row has only null-pair state mismatch and no missing registry rows.",
+  "attemptPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-ATTEMPT.json",
+  "resultPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-PROJECTION.json",
+  "reviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/LOG-GUARD-REVIEW.json",
+  "requiredReviewFields": [
+    "actualDiagnosticApproved=true",
+    "sourcePin exact",
+    "scopePin exact",
+    "openP1=0",
+    "openP2=0"
+  ],
+  "actualDiagnosticApproved": false,
+  "SQL": 0,
+  "subprocesses": 0,
+  "nativeWrites": 0,
+  "browser": 0,
+  "rawValuesRowsIdsSqlMessagesHashesCredentialsExported": false,
+  "restorationCommitOutcome": "UNKNOWN",
+  "rollbackProven": false,
+  "sourceOnlyActualPrivateReads": 0,
+  "noTestsOrCandidateExecution": true
+}

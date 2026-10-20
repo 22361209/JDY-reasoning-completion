@@ -1,0 +1,114 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "kind": "R2_SOURCE_FIRSTCAUSE_AND_ORIGINAL_MAPPING_REVIEW",
+  "status": "ACCEPTED_SOURCE_ONLY",
+  "accepted": true,
+  "sourceAccepted": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-19T19:31:48.179075+00:00",
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/DELIVERY.json",
+    "sha256": "590851796bd25a6a07fbe5f7ed1702d93effdd80d22974412c2c986e8f56aebb",
+    "bytes": 18456
+  },
+  "sourcePinsFilePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/SOURCE-PINS.json",
+    "sha256": "b0e1574aa615449ab3eb6330f84d70776bb91197c8a14119862237b330c11403",
+    "bytes": 7358
+  },
+  "sourcePinsVerified": 25,
+  "runtimeFiles": 24,
+  "runtimeByteSame": 20,
+  "runtimeDeltaFiles": 4,
+  "fourMechanicalInverseExact": true,
+  "deltaPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "bbde791824c4e27f1fdb166e0704fe07172155d36392a8d447dc91de0053c551",
+      "bytes": 34313
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-initializer.mjs",
+      "sha256": "4a53f264c56a75ab6d8ab29c5ab8894a1917de93bf7d928fb0dd409b23b0d999",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-mode.mjs",
+      "sha256": "9fac13a5ea8f37b1706a48a91eda759c541d8abab6aec923c7356085441224d2",
+      "bytes": 18489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/local-runtime.mjs",
+      "sha256": "4bba75424c61440e80c6ad5d2bc4f39ac202a42a3dd52bb0ddb7c9aaceff4cc8",
+      "bytes": 45076
+    }
+  ],
+  "checks": {
+    "restore": "Only2 parentheses surround original CASE. All37 RAISE literals, arithmetic, full105 raw-row/metadata/number/stock CAS, once-COMMIT and postverify unchanged by exact inverse.",
+    "bindings": "Only two fresh runIds, /r2 mode artifact path and PG55205/Redis64205; formal TASK/Auth root stays unchanged; backend19105/frontend16105 unchanged.",
+    "failureReceipt": "Only failed exec/-i/cid/psql branch records original code/signal/closed/timedOut/out/err to existing private journal. unknown=true and primary DOCKER_OUTCOME_UNKNOWN are set first. Both persist calls are best-effort and cannot replace primary. Single dispatch; no retry or success-path change.",
+    "privacy": "Existing privateAtomicJournal enforces private nonsymlink directory, wx0600, file fsync, atomic link and directory fsync. Public finite projection remains byte unchanged except closed codeSet addition DOCKER_OUTCOME_UNKNOWN. No args/stdin/raw r exported publicly.",
+    "decoderAndLimits": "nativeAdapter is byte identical: complete Buffer UTF8 decode, original1MiB command cap and original10000ms timeout retained. Server45s unchanged.",
+    "originalAcceptance": "Leaf, owner, native driver, auth/operator/PGproof/manual form and cleanup source bytes unchanged. Full original13/normalUI1/VOID3/logout1/PNG1 and exact recovery/native/private conjunction retained; short UI-only boundary still cannot claim whole.",
+    "firstErrorSingleton": "Unchanged host mode import and VM SyntheticModule callback preserve one durable first failure; restoration and cleanup remain independent fields.",
+    "closure": "SOURCE-PINS25 all current P2 paths/hashes verified. No P1 literal in executable runtime sources. This builder reads no PROJECT-CLOSURE.json; it recursively derives projectCopies from current package leaf/helper and pinned historical dependencies, then binds actual generated MANIFEST. No missing PROJECT-CLOSURE artifact was assumed.",
+    "mapping": "All13 original labels and producer functions match inherited mapping and byte-identical leaf. Short executes original UI check only; other12 remain unclaimed."
+  },
+  "inheritedMappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/evidence/ORIGINAL-13-MAPPING.json",
+    "sha256": "d8cd81afd6281beb84eb5013200de49d49b5cf33ac46d635e1f17fc233363e5c",
+    "bytes": 7391
+  },
+  "priorSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/SOURCE-FIRSTCAUSE-AND-MAPPING-REVIEW.json",
+    "sha256": "318d05ab1a5dfa91fcd96d08b246703b42a935b3cc306cd3c265280ab802edc2",
+    "bytes": 12691
+  },
+  "rootSupervisorReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/ROOT-SUPERVISOR-REVIEW.json",
+    "sha256": "526aed047d77b4c0b4da7037d13201b52d5f33eb9cd1e516b79e8b91f8b0f871",
+    "bytes": 6143
+  },
+  "minimumParserResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/CONSTANT-CASE-PARSER-RESULT.json",
+    "sha256": "fbe7f34ad30278f16ceea3dd6a07f4812638a4c9c02a944fdf362655406d580a",
+    "bytes": 1744
+  },
+  "firstImpactedPureEvidence": {
+    "pin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/evidence/CURRENT-DELTA-FIRST.json",
+      "sha256": "aecf4660e58dc621421c28d999f511d6ef03cee38a42a43fede0b43657940c41",
+      "bytes": 2063
+    },
+    "testPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/tests/current-delta-first.mjs",
+      "sha256": "f31ebfa580aa8cd2addc24f6733422c5117b01d6e342241892658d44cb250b9c",
+      "bytes": 5841
+    },
+    "checks": 29,
+    "groups": 1,
+    "exitCode": 0,
+    "oldTestsRerun": false,
+    "reviewerReexecuted": false
+  },
+  "remaining": "Root actual mode-specific MANIFEST/PLAN, complete prepared owner1255 expected with exact row shapes/23metadata and dual1MiB, freeze/spec/approval/nativebaseline and final independent admission. Root fresh READY after short approval; full needs independently accepted short restoration+cleanup.",
+  "oldScene": {
+    "priorUnknownPreserved": true,
+    "originalCommitOutcome": "UNKNOWN",
+    "originalRollbackProven": false,
+    "oldRecoveryOrCleanupApproved": false
+  },
+  "reviewerOperations": {
+    "tests": 0,
+    "candidateImports": 0,
+    "builder": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "sourceChanges": 0
+  }
+}

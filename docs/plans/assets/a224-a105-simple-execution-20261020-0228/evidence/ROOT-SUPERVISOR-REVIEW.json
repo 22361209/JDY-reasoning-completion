@@ -1,0 +1,65 @@
+{
+  "task": "A105",
+  "kind": "ROOT_SUPERVISOR_SOURCE_REVIEW",
+  "at": "2026-10-19T18:38:22.299668+00:00",
+  "accepted": true,
+  "sourceAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-simple-launch.py",
+    "sha256": "af406e8ddbb6b516cbb41b07b2c27a9358780220cf5800fc64705df0336cbe51",
+    "bytes": 8691
+  },
+  "donorPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-execution-r5/launch.py",
+      "sha256": "fdec894861b44874d3eaba1f835e6a1f62f050dce1646770355535e92564813f",
+      "bytes": 18355
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+      "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+      "bytes": 32936
+    }
+  ],
+  "staticProcessReuse": {
+    "inverseByteExact": true,
+    "onlyReplacements": [
+      "A142_ error prefix to A105_",
+      ".private-a142- stream prefix to .private-a105-"
+    ],
+    "functionLinesExcludingTrailingSeparators": 50,
+    "normalizedFunctionSha256": "66d45384d3312a3b34ab2556ff7c4c4dc16e3aaa6e3ae2bc2cee0b31f0060455",
+    "oldAdmissionMainOrFiniteResultInvoked": false
+  },
+  "checks": {
+    "signalAndProcessIdentity": "Caller installs SIGINT/SIGTERM/SIGHUP→local CANCELLED+old.Refused. Copied run_process defers assignment-window signals, captures pid==pgid identity, uses original proof+Popen-handle TERM/KILL/wait fallback, then checks child/group/FD closure independently. Failure/signal/unknown closures cannot PASS.",
+    "pinBeforeSemantics": "Fresh0600/currentuid/nlink1 finite result is pinned with guarded canonical FD hashing; RESULT-COLLECTION is O_EXCL+fsync-written with lifecycle/pin before parse or acceptance.",
+    "firstFailurePartition": "Bound decoded dict retains firstFailure/restorationErrors/cleanupErrors separately; FAILED permits nonzero counts. Success requires no first failure, empty error arrays, retainData=false and closed clean exit0. Collection errors cannot turn into a pass.",
+    "malformedResultPathResolved": "Parsed result must be dict before task/run/mode checks; non-dict is cleared in catch so .get cannot suppress the final OUTER. retainData presence/type is checked in try before passed uses it.",
+    "modeAndOutputFixed": "Only short/full; CLI --mode equals spec mode, PLAN.executionMode and run bind. Output exact formalO/short or formalO/original; canonical0700/currentuid O/E checks precede once claim. READY task/mode/run/CODEX_OPERATOR_READY/age0..120s bind before claim and again pre-spawn.",
+    "pinAndOneUse": "Spec pins exact proposal/approval/freeze/entry; freeze rows use unchanged strict old.check_pin supporting canonical realpath metadata. Fixed entry path, final review actual flag/openP1P2/specPin, tools, O_EXCL claim and absent streams/results prevent silent retry.",
+    "environment": "Original minimal environment excludes inherited Node/Java/proxy/Python injection; parent requires isolated/no-site/no-bytecode flags.",
+    "scopeOfSuccess": "Short only driverUsable and whole=false; full success depends on the separately reviewed pinned producer original13+recovery/identity/exact-cleanup conjunction. This parent does not reintroduce old count receiver."
+  },
+  "finalAdmissionRequirements": [
+    "Final source freeze must bind this exact launcher plus imported Wr5/resume utilities, candidate source, public root preparation/protection/context and required source/runtime closure.",
+    "Final independent reviewer must verify the pinned entry emits only safe finite enums/bools/counts, keeps durable first error before cleanup and enforces unchanged full13/auth/105-table CAS/once-COMMIT/postverify/identity/native/private cleanup for full mode.",
+    "No proposal/source freeze or actual runtime approval is created by this source receipt; root final spec/review and freshREADY remain required."
+  ],
+  "operations": {
+    "reviewedScriptExecuted": false,
+    "reviewedModuleImported": false,
+    "oldAdmissionOrMainExecuted": false,
+    "tests": 0,
+    "nativeOperations": 0,
+    "dbOperations": 0,
+    "browserOperations": 0,
+    "privateReadsOrStats": 0,
+    "sourceChanges": 0,
+    "reviewFileOnly": true
+  },
+  "stopWriting": true
+}

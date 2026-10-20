@@ -1,0 +1,10 @@
+evalmachine.<anonymous>:4
+manualSessions = createManualApiSessions({ manual, baseUrl: apiBase });
+                                                            ^
+
+ReferenceError: apiBase is not defined
+    at Object.runPreparedA105 (evalmachine.<anonymous>:4:61)
+    at synthetic (file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/tests/focused.mjs:46:57)
+    at file:///private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/tests/focused.mjs:49:19
+
+Node.js v26.5.1

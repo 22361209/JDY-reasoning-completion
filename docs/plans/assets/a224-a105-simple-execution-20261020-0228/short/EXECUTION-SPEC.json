@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "status": "AUTHORIZED_SINGLE_ATTEMPT",
+  "task": "A105",
+  "mode": "short",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-PLAN.json",
+    "sha256": "fee10942b70e8e6b2855cdc48488bda9e2871e2b238770082c0ad9d5581e6552",
+    "bytes": 387794
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-APPROVAL.json",
+    "sha256": "8444728f66c0c2d1b845a4719c9f61fed19a7f6a6d4e33d3d54a0e81f16d37df",
+    "bytes": 1780
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/SOURCE-FREEZE.json",
+    "sha256": "063cb54b1488f6ff8ec5b83cd760ac31b17938e2ab05a32f9aa5888875ef37da",
+    "bytes": 583543
+  },
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/entry.mjs",
+    "sha256": "f792f1e3b008e43522652c2890d3782e2443b32aa774fa798c9896153b3f3030",
+    "bytes": 3148
+  },
+  "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-READY.json",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short",
+  "preflightReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+  "maximumSeconds": 1900
+}

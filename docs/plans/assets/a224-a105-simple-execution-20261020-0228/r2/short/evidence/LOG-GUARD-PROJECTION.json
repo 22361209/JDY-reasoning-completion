@@ -1,0 +1,8 @@
+{
+  "task": "A105",
+  "status": "A105_LOG_GUARD_REFUSED",
+  "rawExported": false,
+  "restorationCommitOutcome": "UNKNOWN",
+  "SQL": 0,
+  "nativeWrites": 0
+}

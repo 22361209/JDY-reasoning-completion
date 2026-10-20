@@ -1,0 +1,129 @@
+{
+  "task": "A105",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "kind": "CONSTANT_READONLY_PLPGSQL_CASE_PARSER_INPUTS",
+  "status": "SOURCE_ONLY_NOT_AUTHORIZED",
+  "createdAt": "2026-10-19T19:20:23.582835+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/helpers/a105-owned-restore.mjs",
+    "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+    "bytes": 34311
+  },
+  "sourceLine": 258,
+  "originalPublicCondition": "OR (observed->>'version')::bigint<>old_version+CASE WHEN quantity_changed THEN 1 ELSE 0 END",
+  "minimalCandidateCondition": "OR (observed->>'version')::bigint<>old_version+(CASE WHEN quantity_changed THEN 1 ELSE 0 END)",
+  "candidateWritten": false,
+  "guardOrArithmeticRemoved": false,
+  "sourceProof": {
+    "parserSource": "https://github.com/postgres/postgres/blob/REL_16_STABLE/src/pl/plpgsql/src/pl_gram.y",
+    "provenance": "Root reports agent1 verified PostgreSQL16 parser: expr_until_then reads expression to the first zero-parenthesis-depth THEN; a bare CASE WHEN...THEN can be treated as that delimiter. This action did not fetch/compile/execute server source.",
+    "reasonForConstantPair": "Same IF grammar and n+CASE arithmetic shape; replaces all private expressions with local public constants and changes only two parentheses in primary pair. Actual server outcome still requires the independently approved constant reader.",
+    "officialSourcePin": "Reference only; no invented local parser digest."
+  },
+  "primaryPair": [
+    {
+      "name": "BARE_CASE",
+      "sql": "BEGIN READ ONLY;\nSHOW transaction_read_only;\nSET LOCAL statement_timeout TO '2s';\nDO $m$ DECLARE n bigint:=0; q boolean:=false; BEGIN IF 0<>n+CASE WHEN q THEN 1 ELSE 0 END THEN NULL; END IF; END $m$;\nSELECT 'A105_BARE_CASE_UNEXPECTED_PASSED';\nROLLBACK;\n",
+      "sqlUtf8Sha256": "9449fda3a3ff26a227301ba51ac93713301ae469807cdcc7f70afef2db5c6401",
+      "bytes": 253,
+      "expected": {
+        "exitCode": 3,
+        "transactionReadOnlyOutput": "on",
+        "sqlstate": "42601",
+        "passedMarkerPresent": false,
+        "anyOtherState": "REFUSE_UNKNOWN"
+      },
+      "businessTablesOrViewsReferenced": [],
+      "persistentSchemaObjectsCreated": 0,
+      "businessRowsReadOrWritten": 0
+    },
+    {
+      "name": "PARENTHESIZED_CASE",
+      "sql": "BEGIN READ ONLY;\nSHOW transaction_read_only;\nSET LOCAL statement_timeout TO '2s';\nDO $m$ DECLARE n bigint:=0; q boolean:=false; BEGIN IF 0<>n+(CASE WHEN q THEN 1 ELSE 0 END) THEN NULL; END IF; END $m$;\nSELECT 'A105_PARENTHESIZED_CASE_PASSED';\nROLLBACK;\n",
+      "sqlUtf8Sha256": "7ef9052c2f16697ac4a1c7b0801ca5e3234ab1f1fe11ef265b9f7e615619bd25",
+      "bytes": 253,
+      "expected": {
+        "exitCode": 0,
+        "transactionReadOnlyOutput": "on",
+        "passedMarker": "A105_PARENTHESIZED_CASE_PASSED",
+        "unexpectedError": "REFUSE_UNKNOWN"
+      },
+      "businessTablesOrViewsReferenced": [],
+      "persistentSchemaObjectsCreated": 0,
+      "businessRowsReadOrWritten": 0
+    }
+  ],
+  "optionalThirdConstantOnlyArm": {
+    "name": "PARENTHESIZED_CONSTANT_FLAGS",
+    "sql": "BEGIN READ ONLY;\nSHOW transaction_read_only;\nSET LOCAL statement_timeout TO '2s';\nDO $m$ DECLARE n bigint:=0; q boolean:=false; BEGIN IF (0<>n+(CASE WHEN q THEN 1 ELSE 0 END)) IS DISTINCT FROM false THEN RAISE EXCEPTION 'A105_CONSTANT_FALSE_BRANCH'; END IF; q:=true; IF (0<>n+(CASE WHEN q THEN 1 ELSE 0 END)) IS DISTINCT FROM true THEN RAISE EXCEPTION 'A105_CONSTANT_TRUE_BRANCH'; END IF; END $m$;\nSELECT 'A105_CONSTANT_CASE_FLAGS_PASSED';\nROLLBACK;\n",
+    "sqlUtf8Sha256": "9033cf76a0b8d85f7045d501503449e61085fadb7995892225776eadeb449ec3",
+    "bytes": 450,
+    "expected": {
+      "exitCode": 0,
+      "transactionReadOnlyOutput": "on",
+      "passedMarker": "A105_CONSTANT_CASE_FLAGS_PASSED",
+      "meaning": "q=false gives n+0 and condition false; q=true gives n+1 and condition true; no database objects or data referenced."
+    },
+    "businessTablesOrViewsReferenced": [],
+    "persistentSchemaObjectsCreated": 0,
+    "businessRowsReadOrWritten": 0
+  },
+  "futureReaderContract": {
+    "independentlyApprovedScopeRequired": true,
+    "executor": "root only; same retained exactPG gated before and after by current daemon/container/image/start/created/mount/network identity",
+    "connections": "one independent connection/transaction per selected arm, at most3; no automatic retry",
+    "psqlFlags": [
+      "-X",
+      "-qAt",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-v",
+      "VERBOSITY=sqlstate"
+    ],
+    "stdinOnly": "Each sql string above is immutable public constant input; no actual rendered restoreSQL/plan/private before/journal loaded.",
+    "deadline": "server SET LOCAL statement_timeout2s; root outer child must have bounded complete close proof and enough margin; no original restore timeout change",
+    "outputWhitelist": [
+      "on",
+      "42601",
+      "A105_PARENTHESIZED_CASE_PASSED",
+      "A105_CONSTANT_CASE_FLAGS_PASSED",
+      "fixed exit/closed/timedOut counters"
+    ],
+    "badArmBoundary": "ON_ERROR_STOP stops at the expected parse error, so the trailing ROLLBACK text is not claimed executed for bad arm; root closes this exact readonly connection. No business or persistent-object operation exists in that arm.",
+    "badPassRule": "Accept only observed sqlstate42601 plus prior on and closed exit3; no other ERROR/string accepted as reproduction.",
+    "goodPassRule": "Prior on + exact marker + closed exit0 with ON_ERROR_STOP prove constant arm ran through trailing ROLLBACK.",
+    "noInference": "Constant reproduction diagnoses this syntax shape only; no claim about original restore rollback/COMMIT/current105rowstate, and no new write/retry/scene cleanup authorized."
+  },
+  "assumptionsAndLimits": [
+    "Original frozen helper/P105 remain byte unchanged.",
+    "Actual retained SQL was not read, reconstructed, edited or executed.",
+    "No private offset from server error is needed.",
+    "The host10s/server45s mismatch remains a separate unproven timing candidate; syntax-at-end does not prove truncation.",
+    "All105 raw/CAS/number/stock/onceCOMMIT/auth/identity/cleanup requirements remain; original attempt consumed/UNKNOWN retained.",
+    "Future source repair requires fresh independent review; this file grants no actual operation."
+  ],
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS.json",
+      "sha256": "3c4787389a94ab85a0b11bc987e9b9b2940fffecdf820dec38618afd1cec687d",
+      "bytes": 1806
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "14e664ed803354d5e0a40facbf803d05d5e3aa78f0d66748c3ce101eb68f684a",
+      "bytes": 2870
+    }
+  ],
+  "operations": {
+    "actual": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReads": 0,
+    "actualRestoreSqlReads": 0,
+    "sourceChanges": 0,
+    "tests": 0,
+    "constructionAssertionsOnly": true
+  },
+  "stopWriting": true
+}

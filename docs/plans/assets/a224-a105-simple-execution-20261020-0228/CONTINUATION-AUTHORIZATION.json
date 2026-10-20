@@ -1,0 +1,36 @@
+{
+  "task": "A105",
+  "status": "DIRECT_USER_CONTINUATION_AUTHORIZATION",
+  "operator": "codex",
+  "at": "2026-10-19T18:34:21.172706+00:00",
+  "sourceThreadId": "01a14f64-c52e-7d11-96f6-f733ca3e6453",
+  "quotes": [
+    {
+      "text": "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+      "contentSha256": "ed6e451d8c626005afc1d240bfa1e9c534cd7dc3daf731b2b944cec3f171cf18",
+      "idKind": "content-hash-not-server-message-id"
+    },
+    {
+      "text": "试点结束后，你自行判断是否值得推广，如果是的话接下来 a224 的未完成任务就按照这个方式去做。",
+      "contentSha256": "60ca785b29b79f472ca6ff240686d8c4f2668c1781be208516496316a5273c10",
+      "idKind": "content-hash-not-server-message-id"
+    }
+  ],
+  "scope": "A105 original thirteen acceptance checks; fixed short and full attempts on owned isolated resources; verified business and restore requirements unchanged.",
+  "normalUiPasswordByAgent": true,
+  "initialIsolatedProvisioning": true,
+  "initialNonBusinessFixtureAndStockAdjustment": true,
+  "normalSensitiveVoidForms": true,
+  "original105TableCompareAndSwapRestore": true,
+  "preciseOwnedCleanup": true,
+  "automaticApiPasswordLogin": false,
+  "sessionTokenExport": false,
+  "authenticationDisabled": false,
+  "formalProductWrites": false,
+  "projectFullRegressionRuns": 0,
+  "push": false,
+  "merge": false,
+  "deploy": false,
+  "humanReadinessClaim": false,
+  "historicalUnknownCleanupApproved": false
+}

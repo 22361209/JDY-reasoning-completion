@@ -1,0 +1,130 @@
+{
+  "contractVersion": 1,
+  "task": "A105",
+  "mode": "short",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "firstFailure": {
+    "stage": "BUSINESS_RESTORE",
+    "code": "A105_UNKNOWN_FAILURE"
+  },
+  "restorationErrors": [
+    {
+      "stage": "BUSINESS_RESTORE",
+      "code": "A105_UNKNOWN_FAILURE"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "A105_CLEANUP_RETAIN"
+    }
+  ],
+  "status": "A105_FAILED",
+  "beganAt": "2026-10-19T18:50:29.189Z",
+  "endedAt": "2026-10-19T18:53:05.397Z",
+  "bodyFailure": null,
+  "cleanupFailure": "A105_CLEANUP_RETAIN",
+  "retainData": true,
+  "outerClosedExitRequired": true,
+  "actualAcceptance": false,
+  "wholeOrdinalAccepted": false,
+  "formalWrites": 0,
+  "ok": false,
+  "driverUsable": false,
+  "original13Accepted": false,
+  "body": {
+    "ok": false,
+    "failure": "A105_UNKNOWN_FAILURE",
+    "firstFailure": {
+      "stage": "BUSINESS_RESTORE",
+      "code": "A105_UNKNOWN_FAILURE"
+    },
+    "assertions": [
+      "前端普通按钮和作废危险区二次确认可见"
+    ],
+    "assertionCount": 1,
+    "businessRestore": {
+      "ok": false,
+      "originalRowsProtected": null,
+      "numberingPreserved": null,
+      "commitAttempts": null
+    },
+    "cleanup": {
+      "clientsClosed": true,
+      "pendingRequests": null,
+      "errorCount": 0
+    },
+    "screenshots": 1,
+    "restorationErrors": [
+      {
+        "stage": "BUSINESS_RESTORE",
+        "code": "A105_UNKNOWN_FAILURE"
+      }
+    ],
+    "cleanupErrors": []
+  },
+  "evidence": {
+    "started": true,
+    "admitted": true,
+    "closed": false,
+    "bodyEntered": true,
+    "firstFailure": {
+      "stage": "BUSINESS_RESTORE",
+      "code": "A105_UNKNOWN_FAILURE"
+    },
+    "requests": {
+      "unknown": false,
+      "sealed": true,
+      "admissionSealed": true,
+      "active": 0,
+      "queued": 0,
+      "completing": 0,
+      "unresolved": 0,
+      "completed": 8,
+      "consumed": 8
+    },
+    "restoration": {
+      "unknown": true,
+      "commitAttempted": true,
+      "commitSucceeded": false,
+      "postVerified": false
+    },
+    "pgCredentialProof": {
+      "positiveCount": 1,
+      "negativeCount": 1,
+      "wrongPasswordRejected": true
+    },
+    "operator": {
+      "humanLoginCount": 0,
+      "agentLoginAttempts": 1,
+      "sensitiveVoidAttempts": 0,
+      "agentLoginSubmissions": 1,
+      "sensitiveVoidSubmissions": 0,
+      "failed": false
+    },
+    "native": {
+      "unknown": true,
+      "pending": 0,
+      "cleanupComplete": false
+    },
+    "fixture": {
+      "verified": true,
+      "unknown": false
+    },
+    "precloseProof": null,
+    "normalLogoutCount": 1
+  },
+  "cleanup": {
+    "closed": false,
+    "retainData": true,
+    "completed": [
+      "clients",
+      "backend",
+      "frontend"
+    ],
+    "failures": [
+      "gate"
+    ]
+  },
+  "privateCleanup": null
+}

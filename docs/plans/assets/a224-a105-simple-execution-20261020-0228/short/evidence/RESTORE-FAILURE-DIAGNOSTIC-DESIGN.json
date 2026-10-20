@@ -1,0 +1,224 @@
+{
+  "task": "A105",
+  "kind": "SHORT_RESTORE_FIRST_FAILURE_BOUNDED_READONLY_DESIGN",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "mode": "short",
+  "createdAt": "2026-10-19T18:57:58.942801+00:00",
+  "designOnly": true,
+  "actualDiagnosticApproved": false,
+  "projectorExecuted": false,
+  "publicResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "14e664ed803354d5e0a40facbf803d05d5e3aa78f0d66748c3ce101eb68f684a",
+    "bytes": 2870
+  },
+  "confirmedFinite": {
+    "firstFailure": {
+      "stage": "BUSINESS_RESTORE",
+      "code": "A105_UNKNOWN_FAILURE"
+    },
+    "assertionCount": 1,
+    "screenshots": 1,
+    "normalUi": 1,
+    "normalLogout": 1,
+    "requestsCompletedConsumed": 8,
+    "transportUnknown": false,
+    "restoration": {
+      "unknown": true,
+      "commitAttempted": true,
+      "commitSucceeded": false,
+      "postVerified": false
+    },
+    "nativeCleanupCompleted": false,
+    "backendFrontendClientsClosed": true,
+    "wholeOrdinalAccepted": false,
+    "driverUsable": false
+  },
+  "errorPlane": [
+    {
+      "source": "stage/scripts/a105-owner.mjs:90",
+      "meaning": "sqlPrivate freezes exact rendered SQL digest, requires closed fence and !attempted, persists sql-intent{sha256,attempts:1}, then calls pg once. sql-receipt/commitSucceeded only after parsed COMMIT105 receipt. attempted true is dispatch-intent evidence, not COMMIT or ROLLBACK."
+    },
+    {
+      "source": "stage/scripts/local-runtime.mjs:61",
+      "meaning": "pg.exec proves current native/PG identity and fixed registered SQL, then psql -X -qAt -v ON_ERROR_STOP=1 via docker exec. No replay authorized."
+    },
+    {
+      "source": "stage/scripts/local-runtime.mjs:35-39,49,95",
+      "meaning": "native command captures code/signal/out/err/timedOut/closed in memory. docker wrapper discards that result on nonzero/unclosed/timedOut, persists runtime state unknown and throws DOCKER_OUTCOME_UNKNOWN. IO command does not persist stderr/result or attach it to error."
+    },
+    {
+      "source": "stage/scripts/a105-mode.mjs:12",
+      "meaning": "DOCKER_OUTCOME_UNKNOWN is outside current fixed A105/MANUAL code whitelist, so its safe public form is A105_UNKNOWN_FAILURE. Unknown classification is faithful, but underlying command outcome is not recoverable from this error."
+    },
+    {
+      "source": "stage/project/scripts/helpers/a105-owned-restore.mjs:301-308",
+      "meaning": "cleanup-frozen and commit-intent precede once SQL; cleanup-unknown only{commitAttempted}. Full-row/number/stock/identity/restoration guards remain unchanged. Failed receipt leaves oldscene unknown; never infer rollback."
+    }
+  ],
+  "existingJournalReadsetAssessment": {
+    "privateRoot": "/private/tmp/a224-a105-2a92e898f9ea4ac597b507e0d6972cc6/private",
+    "ownerFormat": "%06d-kind.json wx0600/O_NOFOLLOW/file+dir fsync; fixed kinds plan-frozen,cleanup-frozen,commit-intent,sql-intent,sql-receipt,commit-receipt,cleanup-unknown,postverified",
+    "nativeRoot": "/private/tmp/a224-a105-2a92e898f9ea4ac597b507e0d6972cc6/journal",
+    "nativeFormat": "%08d.json from privateAtomicJournal; SQL failure stores runtime state unknown, not r.err/r.code",
+    "newPrivateContentReadRecommended": false,
+    "reason": "No source-defined durable SQL-error field. Do not scan private snapshots/journals for a nonpersisted stderr. Metadata can prove stage presence but cannot reveal the failed guard or command code."
+  },
+  "nextMinimalCandidate": {
+    "kind": "ONE_EXACT_OWNED_POSTGRES_DOCKER_LOG_FINITE_MATCH",
+    "sourceNotImplementedHere": true,
+    "requiresNewPinnedScopeAndIndependentReview": true,
+    "onlyRootMayExecuteOnce": true,
+    "target": "Root freezes exact retained PostgreSQL container from current public postflight; no new environment, no SQL or docker exec, no credentials",
+    "identityBeforeAfter": [
+      "pinned daemon/socket",
+      "exact ID/name/image/created/startedAt/running/paused",
+      "exact owned labels/mounts/networks/ports",
+      "all original protected resources and current root baseline remain unchanged"
+    ],
+    "forbiddenInspectFields": [
+      "Config.Env",
+      "private mount file contents"
+    ],
+    "fixedLogCommand": [
+      "PINNED_DOCKER",
+      "--host",
+      "PINNED_SOCKET",
+      "logs",
+      "--timestamps",
+      "--since",
+      "2026-10-19T18:50:29.189Z",
+      "--until",
+      "2026-10-19T18:53:05.397Z",
+      "ROOT_EXACT_PG_CONTAINER_ID"
+    ],
+    "noFollow": true,
+    "singleAttemptClaim": "fresh exact scope claim wx0600/O_EXCL/fsync; root approval binds source/scope/resultPin/identity proof; fail closed if already exists",
+    "processLimits": {
+      "deadlineMs": 10000,
+      "combinedRawBytes": 16777216,
+      "scope": "independent read-only log collector cap only; original command1MiB and all business limits unchanged",
+      "decode": "raw Buffer[] then one UTF8 decode on closed; no chunk concatenation; any cap/timeout/unclosed/nonzero/identity drift yields UNKNOWN",
+      "rawRetention": "in memory only; never write or emit stdout/stderr/raw line/context/statement; discard buffers after finite receipt"
+    },
+    "logFormatGate": "Require Docker RFC3339 timestamp plus recognized PostgreSQL default timestamp/[pid] prefix and severity ERROR/FATAL/PANIC. Unrecognized prefix is not parsed as an error; do not relax to substring matching. Discard timestamps/pids after correlation; emit no identity/user/row values.",
+    "matcher": "Only an independently parsed server severity message whose entire remaining payload equals exactly one source guard literal (optionally preceded by a structured five-uppercase-alnum SQLSTATE plus colon) may increment guard count. Ignore STATEMENT/QUERY/CONTEXT/DETAIL/HINT and all SQL continuation lines. Never search every log substring: the logged restore SQL contains all RAISE literals and would falsely match them.",
+    "sqlstate": "Only emit structured SQLSTATE from a recognized error record; default absence is null, not inferred P0001. No arbitrary five-character word scanning.",
+    "guardLiteralAllowlist": [
+      "A105_ACTOR_SESSION_DELTA_ONLY",
+      "A105_BALANCE_POSTIMAGE",
+      "A105_BALANCE_RESTORE_CAS",
+      "A105_BASELINE_BALANCE_BINDING",
+      "A105_BASELINE_DOCUMENT_CANNOT_BE_OWNED",
+      "A105_BASELINE_LOCK_BINDING",
+      "A105_BASELINE_ROW_CANNOT_BE_OWNED",
+      "A105_COMPLETE_TABLE_POSTIMAGE",
+      "A105_DELETED_DOCUMENT_REAPPEARED",
+      "A105_DOCUMENT_LINE_IDENTITY_MISMATCH",
+      "A105_EXACT_DELETE_COUNT",
+      "A105_EXACT_UNSETTLED_AR_SOURCE_REQUIRED",
+      "A105_EXPIRED_LOCK_RESTORE_COUNT",
+      "A105_EXTERNAL_FK_REFERENCE",
+      "A105_EXTERNAL_LOGICAL_REFERENCE",
+      "A105_FOREIGN_SESSION_SCOPE_DELTA",
+      "A105_FULL_TABLE_CAS_REFUSAL",
+      "A105_INVENTORY_DELTA_MISMATCH",
+      "A105_LOCK_POSTIMAGE",
+      "A105_LOGIN_LOG_DELTA_BINDING",
+      "A105_METADATA_CHANGED",
+      "A105_NEW_OWN_ACTOR_LOGS_ONLY",
+      "A105_NUMBERING_NATURAL_PROGRESS",
+      "A105_NUMBER_ALLOCATION_RECEIPT_MISMATCH",
+      "A105_ONLY_CURRENT_NUMBER_TYPES",
+      "A105_OTHER_BALANCE_CHANGED",
+      "A105_POSTING_FACT_MISMATCH",
+      "A105_PREPARED_SEALED_BASELINE_REQUIRED",
+      "A105_PRIVATE_DOCUMENT_CREATOR_PROOF_REQUIRED",
+      "A105_PROTECTED_DELTA_SNAPSHOT_BINDING",
+      "A105_RESERVATION_SOURCE_MISMATCH",
+      "A105_SEED_SOURCE_MISMATCH",
+      "A105_SHIPMENT_SOURCE_MISMATCH",
+      "A105_TARGET_IDENTITY_CHANGED",
+      "A105_TYPED_LOCK_DELETE_COUNT",
+      "A105_UNKNOWN_POSTING_KIND",
+      "A105_UNREGISTERED_TABLE_DELTA"
+    ],
+    "guardCount": 37,
+    "finiteOutput": [
+      "task/runId/publicResultPin/sourcePins/scopePin",
+      "logReadCommand code/timedOut/closed/overflow (this new read, never mislabel as old psql command)",
+      "identityStable bool",
+      "recognizedErrorCount/bySeverity fixed counts",
+      "fixed guard->bounded count map",
+      "structured SQLSTATE->bounded count map or null",
+      "category=SOURCE_GUARD_MATCH|STRUCTURED_SQLSTATE_ONLY|UNCLASSIFIED_ERROR|NO_RELEVANT_ERROR|LOGS_UNAVAILABLE|COMMAND_OR_IDENTITY_UNPROVEN",
+      "oldPsqlCommand code/timedOut/closed=null with reason NOT_DURABLE",
+      "commit/rollback/current-state/whole/reuse/cleanup all UNPROVEN or false"
+    ],
+    "negativeResult": "Missing/error-suppressed/rotated/inaccessible logs, unknown prefix, no exact guard or no structured SQLSTATE remain UNKNOWN. No broader private reads, log settings changes or retry implied.",
+    "correlationBoundary": "Time window includes initial positive/wrong-password PG proof; generic FATAL/error counts cannot be labelled restore primary. A sole exact restore guard is source-linked evidence; still no current-state/CAS/rollback proof. Never emit a log line or speculative primary from an arbitrary latest error."
+  },
+  "loggingPossibility": {
+    "officialSource": "https://www.postgresql.org/docs/16/runtime-config-logging.html",
+    "verifiedDocumentation": "PostgreSQL16 defaults log_destination stderr; default log_min_messages WARNING includes ERROR; default log_min_error_statement ERROR may also log the complete failed statement; default prefix %m [%p]. VERBOSE includes SQLSTATE, which DEFAULT need not expose.",
+    "inference": "The fresh official postgres16 owned container may therefore have retained a fixed RAISE in its server stderr captured by Docker logs. This is a possibility, not a verified current logging/driver/retention setting. No runtime setting was queried or changed.",
+    "sensitivity": "Failed statement may contain all raw restored rows/SQL; keep all raw logs entirely inside pinned sanitizer memory and match severity record only."
+  },
+  "recoveryBoundary": {
+    "restoreAttemptAlreadyConsumed": true,
+    "newRestoreWriteApproved": false,
+    "noRepeatShortOrFull": true,
+    "originalBeforeMayNotBeRebuiltOrEdited": true,
+    "oldUnknownCleared": false,
+    "commitOutcome": "UNPROVEN",
+    "neededBeforeAnyFutureRecoveryDecision": "Root must separately establish exact current state/identity and transaction outcome against immutable original frozen inputs under a new narrowly reviewed scope. Log evidence alone does not authorize retry, reset attempted, restore or delete retained scene."
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/entry.mjs",
+      "sha256": "f792f1e3b008e43522652c2890d3782e2443b32aa774fa798c9896153b3f3030",
+      "bytes": 3148
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-mode.mjs",
+      "sha256": "9814c200cd1e6a54e1cc6ad3bd83ba58d2e64ed704daa0c1e40b21bae8f2f65e",
+      "bytes": 18457
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/local-runtime.mjs",
+      "sha256": "310a835b463c60dc83189c118268bb20010748b0cbb4bb62dceff014a2acf7d6",
+      "bytes": 44700
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e5400c20ba5d006771da793a1f14102d2a58137ff6ca40f4b3e390717e585ec5",
+      "bytes": 33861
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "30dafd9eac6ce2c46238bcbe20d8fc86f902dc130cec369a9ae4183298e2212b",
+      "bytes": 35579
+    }
+  ],
+  "operations": {
+    "privateReads": 0,
+    "journalContentReads": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "tests": 0,
+    "sourceWrites": 0,
+    "designJsonOnly": true
+  },
+  "stopWriting": true
+}

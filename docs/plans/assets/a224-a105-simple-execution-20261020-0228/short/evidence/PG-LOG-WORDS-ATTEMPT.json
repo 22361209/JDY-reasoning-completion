@@ -1,0 +1,18 @@
+{
+  "task": "A105",
+  "runId": "2a92e898f9ea4ac597b507e0d6972cc6",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PG-LOG-WORDS-SCOPE.json",
+    "sha256": "7a6ca58ea6c01b7deccb6c0ac67f4155d2291fee9edb61b0f491c5fe5cf6391c",
+    "bytes": 6601
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-pg-log-words.py",
+    "sha256": "ded5c5c8288c7967a687511fe3b6d4f2f8c0fae2dff323b7199367f17d8c43af",
+    "bytes": 11405
+  },
+  "attempts": 1,
+  "SQL": 0,
+  "nativeWrites": 0,
+  "rawOutputExported": false
+}

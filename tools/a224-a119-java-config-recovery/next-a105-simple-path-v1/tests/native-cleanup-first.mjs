@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs/promises';
+import vm from 'node:vm';
+import {safeA105Failure} from '../stage/scripts/a105-mode.mjs';
+const source=await fs.readFile(new URL('../stage/scripts/a105-initializer.mjs',import.meta.url),'utf8');
+new vm.SourceTextModule(source);
+const block=source.slice(source.indexOf(' finally{if(driver)'),source.indexOf(' const evidence=driver?.evidence()')).trim().replace(/^finally/,'');
+const run=new (Object.getPrototypeOf(async function(){}).constructor)('driver','control','safeA105Failure','persistA105FirstFailure','publicError','initial',`let cleanup,privateCleanup,plan,fsIO,cleanupFailure,firstFailure=initial;const reportingErrors=[],body=null;try{}finally${block};return {firstFailure,cleanupFailure,reportingErrors};`);
+let writes=[];const driver={cleanup:async()=>{throw {code:'A105_CLEANUP_RETAIN',message:'synthetic-secret'};},evidence:()=>({})},control={mustRetain:()=>false,markRetain:()=>{}};
+const invoke=initial=>run(driver,control,safeA105Failure,async row=>writes.push(row),e=>safeA105Failure(e,'NATIVE_CLEANUP').code,initial);
+const a=await invoke(null);assert.equal(a.firstFailure.stage,'NATIVE_CLEANUP');assert.equal(a.firstFailure.code,'A105_CLEANUP_RETAIN');
+const primary={stage:'UI_LOCKS_AND_CANCEL',code:'A105_PUBLIC_HTTP_FAILURE'};const b=await invoke(primary);assert.equal(b.firstFailure,primary);assert.equal(writes.length,2);assert(!JSON.stringify(writes).includes('synthetic-secret'));
+console.log(JSON.stringify({status:'PASS',checks:6,groups:1,scope:'only final native-cleanup first-error catch',previousGroupsRerun:0,syntaxChangedModuleOnly:1,actual:0,native:0,DB:0,browser:0,privateReads:0}));

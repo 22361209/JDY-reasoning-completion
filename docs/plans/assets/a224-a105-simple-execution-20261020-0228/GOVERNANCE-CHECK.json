@@ -1,0 +1,18 @@
+{
+  "task": "A105",
+  "exitCode": 1,
+  "passed": false,
+  "elapsedSeconds": 0.2507963750977069,
+  "stdoutPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/GOVERNANCE-STDOUT.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "stderrPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/GOVERNANCE-STDERR.txt",
+    "sha256": "bfe6804152054e751550a3e6f262eb3aa68f04f9c2c9e0ee7e46c7f12494916c",
+    "bytes": 426506
+  },
+  "inheritedKnownErrors": 2236,
+  "classificationPendingIndependentReview": true
+}

@@ -1,0 +1,400 @@
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/entry.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/entry.mjs
+@@ -1,3 +1,4 @@
++import {A105_MODE,A105_RUN,A105_OUTPUT} from './stage/scripts/a105-mode.mjs';
+ import assert from 'node:assert/strict';
+ import * as fs from 'node:fs/promises';
+ import {createHash} from 'node:crypto';
+@@ -7,12 +8,12 @@
+ import {runA105NativePlan} from './stage/scripts/a105-initializer.mjs';
+ 
+ const root=path.dirname(fileURLToPath(import.meta.url));
+-const evidence='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r4-20261019-2335/evidence';
++const evidence=A105_OUTPUT+'/evidence';
+ const digest=b=>createHash('sha256').update(b).digest('hex');
+ 
+ // One fixed package entry. Import alone does not read credentials or create IO.
+ export async function runA105Entry(argv=process.argv.slice(2)) {
+-  assert.equal(argv.length,0,'A105_FIXED_ENTRY_NO_ARGUMENTS');
++  assert(argv.length===2&&argv[0]==='--mode'&&argv[1]===A105_MODE,'A105_MODE_ARGUMENTS');
+   const externalBytes=await fs.readFile(root+'/EXTERNAL-INPUTS.json');
+   assert.equal(digest(externalBytes),'5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5','A105_FIXED_EXTERNAL_INPUTS');
+   const external=JSON.parse(externalBytes);
+@@ -32,7 +33,7 @@
+   const timer=setTimeout(()=>{control.markRetain('A105_ATTEMPT_DEADLINE');controller.abort();},1800000);
+   try {
+     const result=await runA105NativePlan({planFile:evidence+'/A105-PLAN.json',approvalFile:evidence+'/A105-APPROVAL.json',readyFile:evidence+'/A105-READY.json',finalReviewFile:evidence+'/FINAL-PREFLIGHT-REVIEW.json',control,chromium});
+-    assert(result&&result.runId==='aebc983f4e3b4e65bd5bc0d4999fdfab'&&result.outerClosedExitRequired===true,'A105_ENTRY_RESULT_ENVELOPE');
++    assert(result&&result.runId===A105_RUN&&result.mode===A105_MODE&&result.outerClosedExitRequired===true,'A105_ENTRY_RESULT_ENVELOPE');
+     if(result.status!=='A105_PASS'||result.retainData!==false||control.mustRetain())process.exitCode=1;
+     return result;
+   } finally {
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/native-build-plan.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/native-build-plan.mjs
+@@ -1,3 +1,4 @@
++import {A105_MODE,A105_PACKAGE_OUTPUT} from './stage/scripts/a105-mode.mjs';
+ import assert from 'node:assert/strict';
+ import * as fs from 'node:fs/promises';
+ import path from 'node:path';
+@@ -23,10 +24,10 @@
+  const leaf=await fs.readFile(packageRoot+'/stage/project/scripts/a105-bill-lifecycle-regression.mjs','utf8');const staticReads=[...leaf.matchAll(/readFile\(path\.join\(rootDir,\s*"([^"]+)"\)/g)].map(x=>x[1]);assert.equal(staticReads.length,17,'A105_STATIC_PRODUCT_CLOSURE');for(const relative of staticReads)await copyClosure(relative);
+  const sourcePins=[];for(const f of await files(packageRoot))sourcePins.push(await pinA105File(f));
+  for(const p of [external.jar,...external.frontend,...external.runtimeFiles]){assert.equal(sha(await fs.readFile(p.path)),p.sha256);const actual=await pinA105File(p.path);assert.equal(actual.sha256,p.sha256);if(p.bytes!==undefined)assert.equal(actual.bytes,p.bytes);}
+- const manifest={contractVersion:1,runId:A105_RUN,packageRoot,files:sourcePins,projectCopies:[...project.values()],externalInputs:externalPin,staticProductCount:staticReads.length};
+- const manifestText=JSON.stringify(manifest,null,2)+'\n';const operatorAuthorization=await pinA105File(A105_OUTPUT+'/CONTINUATION-AUTHORIZATION.json');
++ const manifest={contractVersion:1,executionMode:A105_MODE,runId:A105_RUN,packageRoot,files:sourcePins,projectCopies:[...project.values()],externalInputs:externalPin,staticProductCount:staticReads.length};
++ const manifestText=JSON.stringify(manifest,null,2)+'\n';const operatorAuthorization=await pinA105File(A105_PACKAGE_OUTPUT+'/CONTINUATION-AUTHORIZATION.json');
+  const proposal=defineA105Proposal({manifestSha256:sha(manifestText),externalInputsSha256:externalPin.sha256,operatorAuthorization,inputPins:a105PublicInputPins({sourcePins,externalPin,operatorAuthorization,runtimeFiles:external.runtimeFiles})});
+  return {manifest,plan:proposal,planSha256:sha(JSON.stringify(proposal))};
+ }
+ export const buildPlan=buildNativeA105Plan;
+-if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){assert.equal(process.argv.length,2);const built=await buildNativeA105Plan();for(const [name,value]of [['A105-MANIFEST.json',built.manifest],['A105-PLAN.json',built.plan]])await writeA105Durable(A105_OUTPUT+'/evidence/'+name,value);console.log(JSON.stringify({runId:A105_RUN,planSha256:built.planSha256,sourceFiles:built.manifest.files.length,projectCopies:built.manifest.projectCopies.length,staticProductCount:17,actualRuns:0,claimsConsumed:0,credentialsGenerated:0}));}
++if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){assert.equal(process.argv.length,4);const built=await buildNativeA105Plan();for(const [name,value]of [['A105-MANIFEST.json',built.manifest],['A105-PLAN.json',built.plan]])await writeA105Durable(A105_OUTPUT+'/evidence/'+name,value);console.log(JSON.stringify({runId:A105_RUN,planSha256:built.planSha256,sourceFiles:built.manifest.files.length,projectCopies:built.manifest.projectCopies.length,staticProductCount:17,actualRuns:0,claimsConsumed:0,credentialsGenerated:0}));}
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/project/scripts/a105-bill-lifecycle-regression.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs
+@@ -1,3 +1,4 @@
++import {open} from 'node:fs/promises';
+ import { fileURLToPath } from "node:url";
+ import { createA105OwnedRecovery } from "./helpers/a105-owned-restore.mjs";
+ import { regressionTarget } from "./helpers/regression-target-binding.mjs";
+@@ -439,28 +440,45 @@
+ assert(!a105RunStarted, "A105_SINGLE_BATCH_ALREADY_STARTED");
+ a105RunStarted = true;
+ manualSessions = createManualApiSessions({ manual, baseUrl: apiBase });
+-const result = { batch, ok: false, actualAcceptance: false, failure: null, cleanup: null };
++const target = regressionTarget();
++assert(["short", "full"].includes(target.executionMode), "A105_MODE_ARGUMENTS");
++const result = { batch, ok: false, actualAcceptance: false, failure: null, firstFailure: null, restorationErrors: [], cleanupErrors: [], cleanup: null };
++let stage = "RECOVERY_INITIALIZE";
++const capture = async (error, at, bucket = null) => {
++  const row = target.safeFailure(error, at);
++  if (bucket) bucket.push(row);
++  result.firstFailure ??= row;
++  result.failure = result.firstFailure.code;
++  result.ok = false;
++  process.exitCode = 1;
++  try { await target.persistFirstFailure(result.firstFailure); }
++  catch { result.cleanupErrors.push(target.safeFailure({code:"A105_FIRST_FAILURE_PERSIST_FAILED"}, "RESULT_PERSIST")); }
++};
+ try {
+   await mkdir(screenshotDir, { recursive: true });
+   await mkdir(path.dirname(resultPath), { recursive: true });
+   if (owner) { a105ProductCode = owner.productCode; a105Recovery = createA105OwnedRecovery(owner); await a105Recovery.initialize(); }
++  stage = "CODE_CONTRACTS";
+   const codeContracts = await verifyLifecycleCodeContracts();
+   assertOwnedBusinessRecoveryReady();
++  stage = "NORMAL_UI_LOGIN";
+   adminSessionHandle = await a105Recovery.recordPublicBoundary({ kind: "MANUAL_LOGIN", roleCode: "ADMIN", accountSetCode: "BLD-TEST" }, () => manualSessions.open("admin", { roleCode: "ADMIN" }, "BLD-TEST"));
++  stage = "SEED_STOCK";
+   await seedStock();
+-  const lifecycle = await verifyLifecycleApi();
++  stage = "LIFECYCLE_API";
++  const lifecycle = target.executionMode === "full" ? await verifyLifecycleApi() : null;
++  stage = "UI_FIXTURES";
+   const uiFixtures = Object.freeze({
+     uiNo: await createSalesOrder("UI", [3]),
+     dangerDraftNo: await createSalesOrderDraft("UIDANGER", [1])
+   });
++  stage = "UI_LOCKS_AND_CANCEL";
+   const ui = await a105Recovery.recordPublicBoundary({ kind: "UI_LOCKS_AND_CANCEL" }, () => verifyUi(uiFixtures));
+-  const batchAuditUi = await verifyBatchAuditUi();
+-  const batchDeleteUi = await verifyBatchDeleteUi();
+-  
+-  Object.assign(result, {
+-    batch,
+-    generatedAt: new Date().toISOString(),
+-    assertions: [
++  stage = "BATCH_AUDIT_UI";
++  const batchAuditUi = target.executionMode === "full" ? await verifyBatchAuditUi() : null;
++  stage = "BATCH_DELETE_UI";
++  const batchDeleteUi = target.executionMode === "full" ? await verifyBatchDeleteUi() : null;
++  const originalAssertions = [
+       "销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用",
+       "冻结/解冻支持表头与行级并阻断执行",
+       "下推可选行跳过已冻结行",
+@@ -474,32 +492,38 @@
+       "新反审核逻辑不再转入 REVERSED",
+       "销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus",
+       "删除按钮弹出不可逆确认并接入真实 deleteDocument 提交"
+-    ],
+-    codeContracts,
+-    lifecycle,
+-    ui,
+-    batchAuditUi,
+-    batchDeleteUi
+-  });
+-  
++    ];
++  Object.assign(result, {batch, generatedAt: new Date().toISOString(), assertions: target.executionMode === "full" ? originalAssertions : [originalAssertions[5]], codeContracts, lifecycle, ui, batchAuditUi, batchDeleteUi});
++  stage = "COVERAGE";
+   manual.assertOriginalCoverage();
+   result.ok = true;
+- } catch (error) {
+-  result.failure = typeof error?.code === "string" && /^[A-Z][A-Z0-9_]{1,80}$/.test(error.code)
+-    ? error.code : "A105_CONTROLLED_OPERATION_FAILED";
+-  process.exitCode = 1;
++} catch (error) {
++  await capture(error, stage);
+ } finally {
+-  result.coverage = manual.coverage();
+-  result.cleanup = await manualSessions.closeAll();
++  try { result.coverage = manual.coverage(); }
++  catch (error) { await capture(error, "COVERAGE", result.cleanupErrors); }
++  try { result.cleanup = await manualSessions.closeAll(); }
++  catch (error) { await capture(error, "CLIENT_CLOSURE", result.cleanupErrors); }
+   if (a105Recovery) {
+-    try { result.businessRestore = await a105Recovery.cleanup(result.cleanup); }
+-    catch (error) { result.businessRestore = { ok: false, code: error.code ?? "A105_RESTORE_REFUSED" }; result.ok = false; process.exitCode = 1; }
+-  }
+-  if (!result.cleanup.clientsClosed || result.cleanup.errors.length) { result.ok = false; process.exitCode = 1; }
+-  await writeFile(resultPath, JSON.stringify(result, null, 2));
+-  console.log(JSON.stringify(result, null, 2));
+-}
+-
++    if (result.cleanup?.clientsClosed === true && result.cleanup.errors?.length === 0) {
++      try { result.businessRestore = await a105Recovery.cleanup(result.cleanup); }
++      catch (error) { result.businessRestore = {ok:false,code:target.safeFailure(error,"BUSINESS_RESTORE").code}; await capture(error, "BUSINESS_RESTORE", result.restorationErrors); }
++    } else {
++      result.businessRestore = {ok:false,code:"A105_RESTORE_REFUSED"};
++      await capture({code:"A105_RESTORE_REFUSED"}, "BUSINESS_RESTORE", result.restorationErrors);
++    }
++  }
++  if (result.cleanup?.clientsClosed !== true || result.cleanup.errors?.length !== 0) {
++    await capture({code:"A105_CLIENT_CLOSE_FAILED"}, "CLIENT_CLOSURE", result.cleanupErrors);
++  }
++  let file, directory;
++  try {
++    file = await open(resultPath, "wx", 0o600);
++    await file.writeFile(JSON.stringify(result, null, 2)); await file.sync(); await file.close(); file = null;
++    directory = await open(path.dirname(resultPath), "r"); await directory.sync();
++  } catch (error) { await capture({code:"A105_RESULT_PERSIST_FAILED"}, "RESULT_PERSIST", result.cleanupErrors); }
++  finally { for (const handle of [file, directory]) if (handle) try { await handle.close(); } catch { await capture({code:"A105_RESULT_PERSIST_FAILED"}, "RESULT_PERSIST", result.cleanupErrors); } }
++}
+ return result;
+ }
+ 
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/a105-initializer.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-initializer.mjs
+@@ -1,3 +1,4 @@
++import {A105_MODE,A105_RUN,A105_OUTPUT,A105_PACKAGE_OUTPUT,A105_SENSITIVE_COUNT,safeA105Failure,projectA105Execution,persistA105FirstFailure} from './a105-mode.mjs';
+ import assert from 'node:assert/strict';
+ import * as fs from 'node:fs/promises';
+ import {constants} from 'node:fs';
+@@ -7,23 +8,22 @@
+ import {assemblyReadinessPolicy} from './assembly-substrate-ready.mjs';
+ import {verifyInputPins} from './local-runtime.mjs';
+ import {createA105NativeDriver} from './a105-native-driver.mjs';
+-export const A105_RUN='aebc983f4e3b4e65bd5bc0d4999fdfab';
+-export const A105_OUTPUT='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r4-20261019-2335';
++export {A105_RUN,A105_OUTPUT};
+ export const A105_OWNER='a224-a105-'+A105_RUN;
+ export const A105_ROOT='/private/tmp/'+A105_OWNER;
+ export const packageRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+ export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+-export const a105Budget=Object.freeze({pgContainers:1,redisContainers:1,backendContainers:1,volumes:2,networks:1,frontendProxy:1,browsers:1,browserContexts:1,newOwnedAdmin:1,normalUiLogins:1,sensitiveVoidSubmissions:3,ownedSaleProduct:1,ownedInitialStockBalance:1,databaseCredentialPositiveProbes:1,databaseWrongPasswordProbes:1,migrationSeedUsers:3,inventoryAdjustmentRequests:1,normalLogouts:1,screenshots:1,fullRegressionRuns:0,automaticReruns:0,formalWrites:false});
++export const a105Budget=Object.freeze({pgContainers:1,redisContainers:1,backendContainers:1,volumes:2,networks:1,frontendProxy:1,browsers:1,browserContexts:1,newOwnedAdmin:1,normalUiLogins:1,sensitiveVoidSubmissions:A105_SENSITIVE_COUNT,ownedSaleProduct:1,ownedInitialStockBalance:1,databaseCredentialPositiveProbes:1,databaseWrongPasswordProbes:1,migrationSeedUsers:3,inventoryAdjustmentRequests:1,normalLogouts:1,screenshots:1,fullRegressionRuns:0,automaticReruns:0,formalWrites:false});
+ export function defineA105Proposal({manifestSha256,externalInputsSha256,operatorAuthorization,inputPins}){
+  for(const h of [manifestSha256,externalInputsSha256])assert.match(h,/^[a-f0-9]{64}$/);
+- assert(operatorAuthorization?.path===A105_OUTPUT+'/CONTINUATION-AUTHORIZATION.json');assert(Array.isArray(inputPins)&&inputPins.length);
+- return {version:1,task:'A105',runId:A105_RUN,owner:A105_OWNER,runDir:A105_ROOT,sourceRoot:A105_ROOT+'/project',privateRoot:A105_ROOT+'-credentials',claimDirectory:A105_ROOT+'-approval',ports:{pg:54905,redis:63905,backend:18905,frontend:15905},readiness:{...assemblyReadinessPolicy},operator:'codex',manifestPath:A105_OUTPUT+'/evidence/A105-MANIFEST.json',manifestSha256,externalInputsPath:packageRoot+'/EXTERNAL-INPUTS.json',externalInputsSha256,operatorAuthorization,inputPins,budget:{...a105Budget},manualOriginalClauses:['wrong-void-api-401','downstream-void-api-409'],approvedDriver:false,admission:{source:'A105',approved:false},mode:'PUBLIC_PROPOSAL_ONLY',maximumWallMs:1800000};
++ assert(operatorAuthorization?.path===A105_PACKAGE_OUTPUT+'/CONTINUATION-AUTHORIZATION.json');assert(Array.isArray(inputPins)&&inputPins.length);
++ return {version:1,task:'A105',executionMode:A105_MODE,runId:A105_RUN,owner:A105_OWNER,runDir:A105_ROOT,sourceRoot:A105_ROOT+'/project',privateRoot:A105_ROOT+'-credentials',claimDirectory:A105_ROOT+'-approval',ports:{pg:55105,redis:64105,backend:19105,frontend:16105},readiness:{...assemblyReadinessPolicy},operator:'codex',manifestPath:A105_OUTPUT+'/evidence/A105-MANIFEST.json',manifestSha256,externalInputsPath:packageRoot+'/EXTERNAL-INPUTS.json',externalInputsSha256,operatorAuthorization,inputPins,budget:{...a105Budget},manualOriginalClauses:A105_MODE==='full'?['wrong-void-api-401','downstream-void-api-409']:[],approvedDriver:false,admission:{source:'A105',approved:false},mode:'PUBLIC_PROPOSAL_ONLY',maximumWallMs:1800000};
+ }
+ export function admitA105Proposal(proposal,approval,ready){
+  assert.deepEqual(proposal,defineA105Proposal(proposal),'A105_PROPOSAL_CHANGED');
+  assert.equal(approval.status,'APPROVED');assert.equal(approval.task,'A105');assert.equal(approval.runId,A105_RUN);assert.equal(approval.scopeDigest,sha(JSON.stringify(proposal)));assert.equal(approval.manifestSha256,proposal.manifestSha256);assert.equal(approval.approvalId,'a105-codex-'+A105_RUN+'-one');assert.deepEqual(approval.budget,proposal.budget);assert.deepEqual(approval.manualOriginalClauses,proposal.manualOriginalClauses);assert.equal(approval.claimDirectory,proposal.claimDirectory);assert.equal(approval.authenticationOperator,'codex');assert.equal(approval.normalUiOnly,true);assert.equal(approval.automaticPasswordLogin,true);assert.equal(approval.passwordSubmissionByTool,true);assert.equal(approval.oneRun,true);assert.equal(approval.initialProvisioning,true);assert.equal(approval.formalWrites,false);assert.deepEqual(approval.authorizationSource,proposal.operatorAuthorization);
+  assert.equal(ready.status,'CODEX_OPERATOR_READY');assert.equal(ready.operator,'codex');assert.equal(ready.runId,A105_RUN);assert.equal(ready.authenticationMethod,'normal-ui-password');assert.equal(ready.userInstructionsSha256,proposal.operatorAuthorization.sha256);
+- return {...structuredClone(proposal),scopeDigest:approval.scopeDigest,approvedDriver:true,admission:{source:'A105',approved:true,futureApprovalId:approval.approvalId,operator:'codex',normalUiPassword:true,userCount:1,approvedUserLimit:1,backendCount:1,humanLoginCount:0,agentLoginCount:1,sensitiveVoidSubmissions:3}};
++ return {...structuredClone(proposal),scopeDigest:approval.scopeDigest,approvedDriver:true,admission:{source:'A105',approved:true,futureApprovalId:approval.approvalId,operator:'codex',normalUiPassword:true,userCount:1,approvedUserLimit:1,backendCount:1,humanLoginCount:0,agentLoginCount:1,sensitiveVoidSubmissions:A105_SENSITIVE_COUNT}};
+ }
+ export async function writeA105Durable(file,value,fsIO=fs){
+  const text=JSON.stringify(value,null,2)+'\n',tmp=file+'.pending';let fd;
+@@ -65,9 +65,9 @@
+  Object.assign(plan.scope,{runId:plan.runId,actorId:actor.userId,actorUsername:actor.username,accountSetId:actor.accountSetId,generation:0,tables:JSON.parse(await fsIO.readFile(packageRoot+'/evidence/A105-REVIEWED-TABLES.json','utf8')).tables});
+  plan.operatorConfig={runId:plan.runId,runDir:plan.runDir,privateRoot:plan.privateRoot,loginCredentialFile:plan.loginCredentialFile,apiOrigin:plan.scope.apiOrigin,frontendOrigin:plan.scope.frontendOrigin,actor};plan.leafRoot=plan.sourceRoot;plan.leafPath=plan.sourceRoot+'/scripts/a105-bill-lifecycle-regression.mjs';plan.restoreHelperPath=plan.sourceRoot+'/scripts/helpers/a105-owned-restore.mjs';plan.leafPins=copies.filter(p=>p.path.startsWith(plan.sourceRoot+'/'));plan.requestAllowlist=['inventory/adjustments','sales-orders/draft','delivery-notices/draft','sales-outs/draft'].map(p=>({path:'/api/'+p,method:'POST'}));plan.requestAllowlist.push({path:'/api/sales-orders/selectable-lines',method:'GET'});control.assertActive();return plan;
+ }
+-function publicError(error,fallback){const c=error?.code??error?.message;return typeof c==='string'&&/^[A-Z][A-Z0-9_]{1,100}$/.test(c)?c:fallback;}
++function publicError(error,fallback){const row=safeA105Failure(error,'NATIVE_CLEANUP');return row.code==='A105_UNKNOWN_FAILURE'?fallback:row.code;}
+ export async function runA105NativePlan({planFile,approvalFile,readyFile,finalReviewFile,control,chromium,fsIO=fs,driverFactory=createA105NativeDriver}={}){
+- let plan,driver,body=null,cleanup=null,privateCleanup=null,bodyFailure=null,cleanupFailure=null;const beganAt=new Date().toISOString();
++ let plan,driver,body=null,cleanup=null,privateCleanup=null,bodyFailure=null,cleanupFailure=null,firstFailure=null;const reportingErrors=[];const beganAt=new Date().toISOString();
+  try{
+   for(const [file,name]of [[planFile,'A105-PLAN.json'],[approvalFile,'A105-APPROVAL.json'],[readyFile,'A105-READY.json']])assert.equal(file,A105_OUTPUT+'/evidence/'+name);
+   assert.equal(finalReviewFile,A105_OUTPUT+'/evidence/FINAL-PREFLIGHT-REVIEW.json');control.assertActive();
+@@ -77,11 +77,11 @@
+   const manifestRaw=await fsIO.readFile(proposal.manifestPath),externalRaw=await fsIO.readFile(proposal.externalInputsPath);assert.equal(sha(manifestRaw),proposal.manifestSha256);assert.equal(sha(externalRaw),proposal.externalInputsSha256);const manifest=JSON.parse(manifestRaw),external=JSON.parse(externalRaw);assert.equal(manifest.runId,A105_RUN);assert.equal(manifest.packageRoot,packageRoot);await verifyInputPins([...manifest.files,...manifest.projectCopies,external.jar,...external.runtimeFiles,...external.frontend],fsIO);
+   for(const alias of external.runtimeAliases){assert((await fsIO.lstat(alias.path)).isSymbolicLink());assert.equal(await fsIO.readlink(alias.path),alias.target);assert.equal(await fsIO.realpath(alias.path),alias.realpath);}
+   plan=admitA105Proposal(proposal,approval,ready);plan.approvalFile=approvalFile;plan.approvalSha256=sha(await fsIO.readFile(approvalFile));await claimA105Once(plan,approval,control,fsIO);await initializeA105Private(plan,external,manifest,{control,fsIO});driver=driverFactory(plan,{control,signal:control.signal,chromium,fsIO});body=await driver.run();if(body?.ok!==true)control.markRetain('A105_BUSINESS_NOT_ACCEPTED');else await driver.sealPreclose();
+- }catch(error){bodyFailure=publicError(error,'A105_BODY_FAILED');control.markRetain('A105_BODY_FAILED');}
+- finally{if(driver)try{cleanup=await driver.cleanup();if(cleanup.closed===true&&!control.mustRetain())privateCleanup=await cleanupA105Private(plan,{control,fsIO});}catch(error){cleanupFailure=publicError(error,'A105_CLEANUP_FAILED');control.markRetain('A105_CLEANUP_FAILED');}}
++ }catch(error){const row=safeA105Failure(error,'INITIALIZATION');bodyFailure=row.code;firstFailure=driver?.evidence()?.firstFailure??row;try{await persistA105FirstFailure(firstFailure,fsIO);}catch{reportingErrors.push(safeA105Failure({code:'A105_FIRST_FAILURE_PERSIST_FAILED'},'RESULT_PERSIST'));}control.markRetain('A105_BODY_FAILED');}
++ finally{if(driver)try{cleanup=await driver.cleanup();if(cleanup.closed===true&&!control.mustRetain())privateCleanup=await cleanupA105Private(plan,{control,fsIO});}catch(error){cleanupFailure=publicError(error,'A105_CLEANUP_FAILED');firstFailure??=body?.firstFailure??driver?.evidence()?.firstFailure??safeA105Failure(error,'NATIVE_CLEANUP');try{await persistA105FirstFailure(firstFailure,fsIO);}catch{reportingErrors.push(safeA105Failure({code:'A105_FIRST_FAILURE_PERSIST_FAILED'},'RESULT_PERSIST'));}control.markRetain('A105_CLEANUP_FAILED');}}
+  const evidence=driver?.evidence()??null,retainData=control.mustRetain()||bodyFailure!==null||cleanupFailure!==null||cleanup?.closed!==true;
+- const result={contractVersion:1,runId:A105_RUN,status:control.signal.aborted?'A105_CANCELLED':!retainData&&body?.ok===true?'A105_PASS':'A105_FAILED',beganAt,endedAt:new Date().toISOString(),bodyFailure,cleanupFailure,body,cleanup,privateCleanup,evidence,retainData,outerClosedExitRequired:true,actualAcceptance:false,wholeOrdinalAccepted:false,formalWrites:0};
+- await writeA105Durable(A105_OUTPUT+'/evidence/A105-EXECUTION-RESULT.json',result,fsIO);return result;
++ const rawResult={contractVersion:1,task:'A105',mode:A105_MODE,runId:A105_RUN,firstFailure:firstFailure??body?.firstFailure??evidence?.firstFailure??null,restorationErrors:body?.restorationErrors??[],cleanupErrors:[...(body?.cleanupErrors??[]),...reportingErrors,...(cleanupFailure?[safeA105Failure({code:cleanupFailure},'NATIVE_CLEANUP')]:[])],status:control.signal.aborted?'A105_CANCELLED':!retainData&&body?.ok===true?'A105_PASS':'A105_FAILED',beganAt,endedAt:new Date().toISOString(),bodyFailure,cleanupFailure,body,cleanup,privateCleanup,evidence,retainData,outerClosedExitRequired:true,actualAcceptance:false,wholeOrdinalAccepted:false,formalWrites:0};
++ const result=projectA105Execution({...rawResult,ok:rawResult.status==='A105_PASS',driverUsable:A105_MODE==='short'&&rawResult.status==='A105_PASS',original13Accepted:A105_MODE==='full'&&rawResult.status==='A105_PASS'});await writeA105Durable(A105_OUTPUT+'/evidence/A105-EXECUTION-RESULT.json',result,fsIO);return result;
+ }
+ 
+ export async function cleanupA105Private(plan,{control,fsIO=fs}){
+--- /dev/null
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-mode.mjs
+@@ -0,0 +1,33 @@
++import * as fs from 'node:fs/promises';
++import {constants} from 'node:fs';
++import assert from 'node:assert/strict';
++export const A105_PACKAGE_OUTPUT="/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228";
++export const A105_MODE=process.argv[2]==='--mode'&&process.argv.length===4&&['short','full'].includes(process.argv[3])?process.argv[3]:null;
++assert(A105_MODE,'A105_MODE_ARGUMENTS');
++export const A105_RUN=A105_MODE==='short'?'2a92e898f9ea4ac597b507e0d6972cc6':'46fb915555c743999067138cc350a97d';
++export const A105_OUTPUT=A105_PACKAGE_OUTPUT+(A105_MODE==='short'?'/short':'/original');
++export const A105_SENSITIVE_COUNT=A105_MODE==='short'?0:3;
++export const A105_FAILURE_STAGES=Object.freeze(['INITIALIZATION','RECOVERY_INITIALIZE','CODE_CONTRACTS','NORMAL_UI_LOGIN','SEED_STOCK','LIFECYCLE_API','UI_FIXTURES','UI_LOCKS_AND_CANCEL','BATCH_AUDIT_UI','BATCH_DELETE_UI','COVERAGE','CLIENT_CLOSURE','BUSINESS_RESTORE','RESULT_PERSIST','PRECLOSE','NATIVE_CLEANUP','ENTRY','UNCLASSIFIED']);
++const codes=new Set(["A105_ACCEPTED_HISTORICAL_MANIFEST", "A105_ACTOR_SESSION_DELTA_ONLY", "A105_ADMISSION_REQUIRED", "A105_ADMISSION_SEALED", "A105_AGGREGATE_FINAL_SNAPSHOT", "A105_AGGREGATE_SNAPSHOT_CHAIN", "A105_API_BODY_INCOMPLETE", "A105_API_JSON_BODY", "A105_APPROVAL_CHANGED", "A105_APPROVAL_SCOPE", "A105_APPROVED_PRIVATE_HASH", "A105_AR_SOURCE", "A105_ASSERTION_FAILED", "A105_ATTEMPT_DEADLINE", "A105_AUTH_ACTOR_ONLY", "A105_BALANCE_MISSING", "A105_BALANCE_MONOTONIC_VERSION", "A105_BALANCE_POSTIMAGE", "A105_BALANCE_RESTORE_CAS", "A105_BALANCE_STABLE_FIELDS", "A105_BALANCE_UPDATED_AT", "A105_BARRIER_UNRESOLVED", "A105_BASELINE_BALANCE_BINDING", "A105_BASELINE_DOCUMENT_CANNOT_BE_OWNED", "A105_BASELINE_LOCK_BINDING", "A105_BASELINE_ROW_CANNOT_BE_OWNED", "A105_BODY_FAILED", "A105_BOOTSTRAP_RECEIPT", "A105_BOOTSTRAP_UUID", "A105_BOUND_CONTEXT_REQUIRED", "A105_BOUND_OWNER_REQUIRED", "A105_BRIDGE_ENDPOINT_REQUIRED", "A105_BROWSER_BODY_INCOMPLETE", "A105_BROWSER_CLOSE_FAILED", "A105_BROWSER_DRAIN_UNPROVEN", "A105_BROWSER_JSON_BODY", "A105_BROWSER_ORIGIN", "A105_BROWSER_REQUEST_FAILED", "A105_BUSINESS_NOT_ACCEPTED", "A105_CANCELLED", "A105_CANCELLED_RETAINED", "A105_CANONICAL_ARRAY", "A105_CLEANUP_FAILED", "A105_CLEANUP_RETAIN", "A105_CLIENT_CLOSE_FAILED", "A105_CLIENT_CLOSE_UNKNOWN", "A105_CLIENT_OR_REQUEST_CLOSURE_UNPROVEN", "A105_COMMIT_RECEIPT", "A105_COMMIT_RECEIPT_REQUIRED", "A105_COMPLETED_INTENT_RECEIPT_MAP_REQUIRED", "A105_COMPLETE_BODY_REQUIRED", "A105_COMPLETE_REQUEST_EVIDENCE_REQUIRED", "A105_COMPLETE_TABLE_POSTIMAGE", "A105_CONCURRENT_EVIDENCE_CONSUMER", "A105_CONFIGURATION_JAR", "A105_CONFIG_DUPLICATE", "A105_CONFLICTING_PUBLIC_PIN", "A105_CONTEXT_ALREADY_CLOSED", "A105_CONTEXT_CLOSED_PENDING", "A105_CONTRADICTORY_RESPONSE", "A105_CONTROLLED_OPERATION_FAILED", "A105_COVERAGE_FAILED", "A105_CREATE_RECEIPT_TARGET_REQUIRED", "A105_CURRENT_HOST_IDENTITY_CHANGED", "A105_DATABASE_CREDENTIALS_VERIFIED", "A105_DATABASE_PROOF_DRIFT", "A105_DELETED_DOCUMENT_REAPPEARED", "A105_DELETED_TOMBSTONE_RECEIPT_REQUIRED", "A105_DISPATCH_NOT_SETTLED", "A105_DISPATCH_REFUSED", "A105_DOCUMENT_CREATION_RECEIPT_REQUIRED", "A105_DOCUMENT_CREATOR", "A105_DOCUMENT_LINES", "A105_DOCUMENT_LINE_IDENTITY_MISMATCH", "A105_DOCUMENT_REGISTRY_REQUIRED", "A105_DRAIN_SCOPE", "A105_DRIVER_FRONTEND_IDENTITIES_REQUIRED", "A105_DRIVER_NOT_ACTIVE", "A105_DRIVER_ONCE", "A105_DUPLICATE_OWNED_ID", "A105_DUPLICATE_POSTING_ID", "A105_ENTRY_FAILED", "A105_ENTRY_RESULT_ENVELOPE", "A105_EXACT_BUDGET_REQUIRED", "A105_EXACT_DELETE_COUNT", "A105_EXACT_FUTURE_ADMISSION", "A105_EXACT_ONCE_SQL", "A105_EXACT_SEED_SCOPE", "A105_EXACT_UNSETTLED_AR_SOURCE_REQUIRED", "A105_EXPIRED_LOCK_RECEIPT_REQUIRED", "A105_EXPIRED_LOCK_RESTORE_COUNT", "A105_EXTERNAL_FK_REFERENCE", "A105_EXTERNAL_LOGICAL_REFERENCE", "A105_FAILED", "A105_FENCE_ALREADY_CLOSED", "A105_FENCE_PRINCIPAL", "A105_FENCE_RECEIPT", "A105_FIRST_FAILURE_PERSIST_FAILED", "A105_FIXED_ENTRY_NO_ARGUMENTS", "A105_FIXED_EXTERNAL_INPUTS", "A105_FIXED_EXTERNAL_MANIFEST", "A105_FIXTURE_ACCOUNT", "A105_FIXTURE_ACTOR", "A105_FIXTURE_BASELINE_BINDING", "A105_FIXTURE_CANONICAL_ROWS", "A105_FIXTURE_COLUMN_DRIFT", "A105_FIXTURE_COMMIT_RECEIPT", "A105_FIXTURE_DATABASE", "A105_FIXTURE_DATABASE_DRIFT", "A105_FIXTURE_DATABASE_TEXT_IDS", "A105_FIXTURE_DUPLICATE_ROWS", "A105_FIXTURE_EXACT_POSTIMAGE", "A105_FIXTURE_EXACT_ROW", "A105_FIXTURE_EXECUTORS", "A105_FIXTURE_FULL_ROW_CAS", "A105_FIXTURE_FULL_ROW_COLUMNS", "A105_FIXTURE_IDS", "A105_FIXTURE_INCOMPLETE", "A105_FIXTURE_INVENTORY_EXISTS", "A105_FIXTURE_METADATA", "A105_FIXTURE_NAMESPACE", "A105_FIXTURE_NOT_VERIFIED", "A105_FIXTURE_OBSERVE", "A105_FIXTURE_ORIGINAL_PRODUCT_REQUIRED", "A105_FIXTURE_ORIGINAL_ROWS_CHANGED", "A105_FIXTURE_OWNER", "A105_FIXTURE_POST_COUNT", "A105_FIXTURE_PREPARE_ONCE", "A105_FIXTURE_PRODUCT_EXISTS", "A105_FIXTURE_PROTECTED_DRIFT", "A105_FIXTURE_RAW_COMMIT", "A105_FIXTURE_RAW_RESULT", "A105_FIXTURE_RECEIPT_REQUIRED", "A105_FIXTURE_RECEIPT_ROW_BINDING", "A105_FIXTURE_REFERENCE_COUNT", "A105_FIXTURE_REFERENCE_NAMES", "A105_FIXTURE_REFERENCE_READY", "A105_FIXTURE_RESERVED_SQL_DELIMITER", "A105_FIXTURE_RETAIN", "A105_FIXTURE_SAME_TRANSACTION_TIME", "A105_FIXTURE_SCOPE_CAS", "A105_FIXTURE_SETUP", "A105_FIXTURE_SYSTEM_NO", "A105_FIXTURE_TIMESTAMP", "A105_FOREIGN_LOCK", "A105_FOREIGN_SESSION_SCOPE_DELTA", "A105_FREEZE_RECEIPTS", "A105_FRESH_ACTOR_SCOPE_REFUSED", "A105_FRONTEND_NOT_DRAINED", "A105_FRONTEND_PORT_BUSY", "A105_FRONTEND_PORT_REMAINS", "A105_FROZEN", "A105_FULL105_REQUIRED", "A105_FULL_TABLE_CAS_REFUSAL", "A105_HASH_CHANGED", "A105_HASH_PIN", "A105_HISTORICAL_DEPENDENCY_PIN", "A105_HISTORICAL_SOURCE_CHANGED", "A105_HOST_BACKEND_REFUSED", "A105_HUMAN_VOID_INCOMPLETE", "A105_HUMAN_VOID_JSON_STATUS", "A105_HUMAN_VOID_RECEIPT", "A105_HUMAN_WAIT_UNDRAINED", "A105_IDENTIFIER_INVALID", "A105_INCOMPLETE_REQUEST_RECEIPTS", "A105_INITIALIZATION_CANONICAL_PATH", "A105_INITIALIZATION_OWNED_PATH", "A105_INITIALIZATION_PARTIAL", "A105_INVENTORY_DELTA_MISMATCH", "A105_INVENTORY_POSTING_MAP_REQUIRED", "A105_ISOLATED_FROZEN_FRONTEND", "A105_LEAF_RECEIPT_MAPPING", "A105_LEASE_IDENTITY", "A105_LOCK_ARRAY_REQUIRED", "A105_LOCK_OWNERSHIP_RECEIPT_REQUIRED", "A105_LOCK_POSTIMAGE", "A105_LOGIN_FAILED", "A105_LOGIN_LOG_DELTA_BINDING", "A105_LOGIN_LOG_RECEIPT_BINDING_REQUIRED", "A105_LOGIN_LOG_REGISTRY_REQUIRED", "A105_LOGIN_PUBLIC_SESSION_SCOPE", "A105_LOGIN_RECEIPT", "A105_LOGOUT_CLOSE_TIMEOUT", "A105_LOGOUT_FAILED", "A105_LOGOUT_ONCE", "A105_LOGOUT_PENDING_BUSINESS", "A105_LOGOUT_STATUS", "A105_LOG_ACTOR", "A105_MANUAL_BROWSER_SINGLE_OWNER", "A105_METADATA_CHANGED", "A105_METADATA_DRIFT", "A105_METADATA_RAW_REQUIRED", "A105_METHOD_GETTER_REFUSED", "A105_MIGRATION_HEALTH_TIMEOUT", "A105_NATIVE_8080_FENCE_SCOPE", "A105_NATIVE_CLEANUP_RETAIN", "A105_NATIVE_CONTROL", "A105_NATIVE_DAEMON", "A105_NATIVE_DISPATCH_RETAIN", "A105_NATIVE_FENCE_COMMAND_UNKNOWN", "A105_NATIVE_FENCE_HTTP_RECEIPT", "A105_NATIVE_FENCE_NOT_CLOSED", "A105_NATIVE_FENCE_RECEIPT", "A105_NATIVE_FENCE_STATE", "A105_NATIVE_OWNER_DIRECTORY", "A105_NATIVE_OWNER_FORMAT", "A105_NATIVE_OWNER_PROCESS", "A105_NATIVE_RUNTIME_REQUIRED", "A105_NATIVE_SCOPE", "A105_NEW_OWN_ACTOR_LOGS_ONLY", "A105_NODE_VM_MODULES_FLAG_REQUIRED", "A105_NONEXPIRED_FOREIGN_LOCK", "A105_NO_CLIENT_OWNER_AFTER_BODY", "A105_NO_REAL_RECEIPT", "A105_NUMBERING_NATURAL_PROGRESS", "A105_NUMBER_ALLOCATION_RECEIPT_MISMATCH", "A105_NUMBER_SCOPE", "A105_OBSERVER_SCOPE_DRIFT", "A105_ONE_BROWSER", "A105_ONE_CONTEXT_REQUIRED", "A105_ONE_LOGIN_REQUIRED", "A105_ONLY_CURRENT_NUMBER_TYPES", "A105_OPAQUE_GETTER_REFUSED", "A105_OPAQUE_ORIGIN", "A105_OPAQUE_SENSITIVE_API_REFUSED", "A105_OPERATOR_ACTOR", "A105_OPERATOR_ARGUMENTS", "A105_OPERATOR_CANCELLED", "A105_OPERATOR_CONFIG_CHANGED", "A105_OPERATOR_CONTROL", "A105_OPERATOR_CREDENTIAL_CHANGED", "A105_OPERATOR_CREDENTIAL_FORMAT", "A105_OPERATOR_DIRECTORY_CHANGED", "A105_OPERATOR_DIRECTORY_REALPATH", "A105_OPERATOR_DOCUMENT_CHANGED", "A105_OPERATOR_DOCUMENT_SCOPE", "A105_OPERATOR_DOM_BINDING", "A105_OPERATOR_DOM_DIAGNOSTIC", "A105_OPERATOR_FAILED", "A105_OPERATOR_FILE_CHANGED", "A105_OPERATOR_FILE_REALPATH", "A105_OPERATOR_FILE_SIZE_CHANGED", "A105_OPERATOR_HANDLE_CLOSE_FAILED", "A105_OPERATOR_INPUT_CHANGED", "A105_OPERATOR_LANE_ORDER", "A105_OPERATOR_LOGIN_BINDING", "A105_OPERATOR_LOGIN_FIRST", "A105_OPERATOR_OPERATION_FAILED", "A105_OPERATOR_OPTIONS", "A105_OPERATOR_ORIGINAL_BINDING", "A105_OPERATOR_ORIGINAL_URL", "A105_OPERATOR_PAGE_CHANGED", "A105_OPERATOR_PLATFORM", "A105_OPERATOR_PRIVATE_CLOSE_FAILED", "A105_OPERATOR_PRIVATE_DIRECTORY", "A105_OPERATOR_PRIVATE_FILE", "A105_OPERATOR_RECEIPT_FAILED", "A105_OPERATOR_RETAIN_REQUIRED", "A105_OPERATOR_SCOPE", "A105_OPERATOR_SINGLE_PROVIDER", "A105_OPERATOR_TIMEOUT", "A105_OPERATOR_VOID_PATH", "A105_OPERATOR_WAIT_BINDING", "A105_OPTIONS_GETTER_REFUSED", "A105_ORIGINAL_BODY_REQUIRED", "A105_ORIGINAL_HEADER_CHANGED", "A105_ORIGINAL_LEAF_EXPORT", "A105_ORIGINAL_LINE_CHANGED", "A105_ORIGINAL_MANUAL_SCOPE_REQUIRED", "A105_ORIGINAL_NEGATIVE_SCOPE", "A105_OTHER_BALANCE_CHANGED", "A105_OTHER_POST_BALANCE", "A105_OUTCOME_RETAIN", "A105_OUTER_SIGNAL", "A105_OUT_TYPE", "A105_OWNED_BUSINESS_RECOVERY_REQUIRED", "A105_OWNED_VOID_DOCUMENT_REQUIRED", "A105_OWNER_EXECUTORS_REQUIRED", "A105_OWNER_PAYLOAD_LIMIT", "A105_OWNER_SCOPE_REQUIRED", "A105_OWNER_SQL_PIN", "A105_PASS", "A105_PG_BRIDGE_BINDING", "A105_PG_BRIDGE_DRIFT", "A105_PG_BRIDGE_OBSERVATION", "A105_PG_BRIDGE_PROJECTION", "A105_PG_BRIDGE_ROUTE", "A105_PG_CANONICAL_REQUIRED", "A105_PG_COMMAND_SHAPE", "A105_PG_COMMAND_UNKNOWN", "A105_PG_CONTAINER_BINDING", "A105_PG_CREATION_BINDING", "A105_PG_CREDENTIAL_PROOF_REJECTED", "A105_PG_CREDENTIAL_PROOF_RETAIN", "A105_PG_DAEMON_DRIFT", "A105_PG_DATABASE_IDENTITY_DRIFT", "A105_PG_DECIMAL_REQUIRED", "A105_PG_FRESH_SUBSTRATE", "A105_PG_INITIAL_PASSWORD_BINDING", "A105_PG_NEGATIVE_AUTH", "A105_PG_NEGATIVE_PASSWORD", "A105_PG_NETWORK_BINDING", "A105_PG_NETWORK_DRIFT", "A105_PG_POSITIVE_AUTH", "A105_PG_POSITIVE_METADATA", "A105_PG_PRIVATE_CHANGED", "A105_PG_PRIVATE_CLOSE_UNKNOWN", "A105_PG_PRIVATE_DIRECTORY", "A105_PG_PRIVATE_FILE", "A105_PG_PRIVATE_FORMAT", "A105_PG_PRIVATE_SCOPE", "A105_PG_PROOF_ONCE", "A105_PG_RAW_REQUIRED", "A105_PG_READY_BINDING", "A105_PG_UNVERIFIED", "A105_PLAYWRIGHT_FILE_CHANGED", "A105_PLAYWRIGHT_FILE_IDENTITY", "A105_PLAYWRIGHT_FILE_RACE", "A105_PLAYWRIGHT_MODULE_PIN_REQUIRED", "A105_POSTING_FACT_MISMATCH", "A105_POSTING_LINE", "A105_POST_BALANCE", "A105_POST_LOCKS", "A105_POST_TABLE_MISMATCH", "A105_POST_VERIFY_PLAN", "A105_PRECLOSE_ACTOR_PIN", "A105_PRECLOSE_BODY_CHANGED", "A105_PRECLOSE_BROWSER_CLOSED", "A105_PRECLOSE_FILE_CHANGED", "A105_PRECLOSE_FILE_IDENTITY", "A105_PRECLOSE_FILE_SCOPE", "A105_PRECLOSE_LOGOUT", "A105_PRECLOSE_NOT_DURABLE", "A105_PRECLOSE_OPERATOR_COVERAGE", "A105_PRECLOSE_PG_PROOF", "A105_PRECLOSE_RESTORE_REQUIRED", "A105_PREPARED_SEALED_BASELINE_REQUIRED", "A105_PRIVATE_0700", "A105_PRIVATE_CANONICAL", "A105_PRIVATE_CONTEXT_REQUIRED", "A105_PRIVATE_DOCUMENT_CREATOR_PROOF_REQUIRED", "A105_PRIVATE_KIND", "A105_PROPOSAL_CHANGED", "A105_PROTECTED_DELTA_RECEIPT_REQUIRED", "A105_PROTECTED_DELTA_SNAPSHOT_BINDING", "A105_PUBLIC_BODY_REFUSED", "A105_PUBLIC_HTTP_FAILURE", "A105_QUEUE_WAIT_TIMEOUT", "A105_RAW_OBJECT_ARRAY", "A105_RECEIPT_FAILED", "A105_RECEIPT_INTENT_MISMATCH", "A105_RECEIPT_REQUIRED", "A105_RECEIPT_SCOPE", "A105_REQUESTS_NOT_QUIET", "A105_REQUEST_FENCE_CLOSURE_UNPROVEN", "A105_REQUEST_FOREIGN_LOG", "A105_REQUEST_FOREIGN_SESSION", "A105_REQUEST_FOREIGN_USER", "A105_REQUEST_NUMBER_DELTA", "A105_REQUEST_STATE_REQUIRED", "A105_REQUEST_UNKNOWN", "A105_REQUEST_UNKNOWN_STICKY", "A105_RESERVATION_SOURCE_MISMATCH", "A105_RESERVED_SQL_DELIMITER_REFUSED", "A105_RESERVE_TYPE", "A105_RESET_17_FIELDS", "A105_RESTORE_HELPER_PIN", "A105_RESTORE_REFUSED", "A105_RESULT_PERSIST_FAILED", "A105_RETAIN_UNKNOWN_NATIVE_ALLOCATION", "A105_RETAIN_UNVERIFIED_RESTORE", "A105_REVIEWABLE_APPROVAL_PIN", "A105_SCREENSHOT_PNG", "A105_SCREENSHOT_REQUIRED", "A105_SCRIPT", "A105_SEED_IN", "A105_SEED_RECEIPT", "A105_SEED_SOURCE_MISMATCH", "A105_SELF_OWNED_ACTOR_PROOF", "A105_SESSION_ACTOR_ONLY", "A105_SESSION_NAMESPACE", "A105_SHARED_CONTROL_REQUIRED", "A105_SHIPMENT_SOURCE_MISMATCH", "A105_SIDE_EFFECT_RECEIPT_REQUIRED", "A105_SINGLE_BALANCE", "A105_SINGLE_BATCH_ALREADY_STARTED", "A105_SINGLE_MAIN_REQUIRED", "A105_SNAPSHOT_RECEIPT_CUT", "A105_SQL_ALREADY_ATTEMPTED", "A105_SQL_HTTP_PENDING", "A105_SQL_HTTP_UNKNOWN", "A105_SQL_RAW_RECEIPT", "A105_STATIC_PRODUCT_CLOSURE", "A105_SUBSTRATE_CLOSE_FAILED", "A105_SUBSTRATE_MISSING", "A105_TABLE_NAME", "A105_TARGET_IDENTITY_CHANGED", "A105_TRANSPORT_INCOMPLETE", "A105_TXN_DOCUMENT_RECEIPT", "A105_TXN_SCOPE", "A105_TYPED_LOCK_DELETE_COUNT", "A105_UI_RESPONSE_BODY_INCOMPLETE", "A105_UNADMITTED_MUTATION", "A105_UNCONSUMED_NONCLEANUP_REQUEST", "A105_UNEXPECTED_DOCUMENT_CREATE", "A105_UNIQUE_RECEIPT_IDS_REQUIRED", "A105_UNKNOWN_FAILURE", "A105_UNKNOWN_POSTING_KIND", "A105_UNOWNED_DELETE", "A105_UNPINNED_MODULE_IMPORT", "A105_UNREGISTERED_TABLE_DELTA", "A105_VM_BUILTIN_REFUSED", "A105_VM_EXTERNAL_MODULE_REFUSED", "A105_VM_ISOLATED_CLOSURE", "A105_VM_SOURCE_CHANGED", "A105_VM_TRANSITIVE_PIN_REQUIRED", "A105_VOID_CANCELLED", "A105_VOID_OPERATION_FAILED", "A105_VOID_SCOPE", "MANUAL_ACCOUNT_SET_ID_MISMATCH", "MANUAL_ACTOR_NOT_UNIQUE", "MANUAL_ALLOWANCE_SCOPE_REQUIRED", "MANUAL_ASYNC_HOOK_REQUIRED", "MANUAL_CANCELLED", "MANUAL_CLOSE_FAILED", "MANUAL_COMPLETED_CREATE_RECEIPT_REQUIRED", "MANUAL_CONTEXT_FOREIGN", "MANUAL_DOWNSTREAM_VOID", "MANUAL_ENDPOINT_NOT_ALLOWLISTED", "MANUAL_ENDPOINT_REFUSED", "MANUAL_EXACT_RESPONSE_REQUIRED", "MANUAL_EXACT_SENSITIVE_OBSERVER_REFUSED", "MANUAL_FIXED_ORIGINAL_FORM_REFUSED", "MANUAL_HANDLE_FOREIGN", "MANUAL_HOOK_SCOPE_REQUIRED", "MANUAL_IDENTITY_MISMATCH", "MANUAL_LOGIN", "MANUAL_LOGIN_RESPONSE_INCOMPLETE", "MANUAL_LOGIN_WAIT_LIMIT", "MANUAL_LOGOUT_SESSION_ALIVE", "MANUAL_OBSERVER_ID_REQUIRED", "MANUAL_OBSERVER_QUERY_REFUSED", "MANUAL_OBSERVER_SCOPE_REQUIRED", "MANUAL_OPERATION_REFUSED", "MANUAL_OPTIONS_GETTER_REFUSED", "MANUAL_ORIGINAL_ASSERTIONS_NOT_EXECUTED", "MANUAL_ORIGINAL_REQUEST", "MANUAL_PUBLIC_OBSERVER_SPEC_REQUIRED", "MANUAL_PUBLIC_SESSION_REQUIRED", "MANUAL_RESPONSE_DISPOSE_REQUIRED", "MANUAL_SENSITIVE_BODY_REFUSED", "MANUAL_SENSITIVE_REQUEST_REFUSED", "MANUAL_SESSION_CHANGED", "MANUAL_SESSION_STATUS", "MANUAL_TENANT_SQL_PIN_REQUIRED", "MANUAL_VOID", "MANUAL_WAIT_HOOK_SCOPE_REQUIRED", "MANUAL_WRONG_VOID"]);
++export function safeA105Failure(error,stage){const raw=error?.code??error?.message;return {stage:A105_FAILURE_STAGES.includes(stage)?stage:'UNCLASSIFIED',code:raw==='ERR_ASSERTION'?'A105_ASSERTION_FAILED':codes.has(raw)?raw:'A105_UNKNOWN_FAILURE'};}
++export function projectA105Execution({body,evidence,cleanup,privateCleanup,...base}){
++ const bool=x=>typeof x==='boolean'?x:null,count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
++ const pick=(x,keys)=>Object.fromEntries(keys.map(k=>[k,typeof x?.[k]==='boolean'?x[k]:count(x?.[k])]));
++ const row=x=>x&&A105_FAILURE_STAGES.includes(x.stage)&&codes.has(x.code)?{stage:x.stage,code:x.code}:null;
++ const errors=xs=>Array.isArray(xs)?xs.map(row).filter(Boolean):[];
++ const firstFailure=row(base.firstFailure??body?.firstFailure??evidence?.firstFailure);
++ return {...base,task:'A105',mode:A105_MODE,runId:A105_RUN,firstFailure,restorationErrors:errors(base.restorationErrors??body?.restorationErrors),cleanupErrors:errors(base.cleanupErrors??body?.cleanupErrors),
++  body:body?{ok:bool(body.ok),failure:row(body.firstFailure)?.code??null,firstFailure:row(body.firstFailure),assertions:Array.isArray(body.assertions)?body.assertions:[],assertionCount:count(body.assertions?.length),businessRestore:pick(body.businessRestore,['ok','originalRowsProtected','numberingPreserved','commitAttempts']),cleanup:{clientsClosed:bool(body.cleanup?.clientsClosed),pendingRequests:count(body.cleanup?.pendingRequests),errorCount:count(body.cleanup?.errors?.length)},screenshots:count(body.ui?.screenshots?.length),restorationErrors:errors(body.restorationErrors),cleanupErrors:errors(body.cleanupErrors)}:null,
++  evidence:evidence?{...pick(evidence,['started','admitted','closed','bodyEntered']),firstFailure:row(evidence.firstFailure),requests:pick(evidence.requests,['unknown','sealed','admissionSealed','active','queued','completing','unresolved','completed','consumed']),restoration:pick(evidence.restoration,['unknown','commitAttempted','commitSucceeded','postVerified']),pgCredentialProof:pick(evidence.pgCredentialProof,['positiveCount','negativeCount','wrongPasswordRejected']),operator:pick(evidence.operator,['humanLoginCount','agentLoginAttempts','sensitiveVoidAttempts','agentLoginSubmissions','sensitiveVoidSubmissions','failed']),native:pick(evidence.native,['unknown','pending','cleanupComplete']),fixture:pick(evidence.fixture,['verified','unknown']),precloseProof:evidence.precloseProof?{durable:bool(evidence.precloseProof.durable),pin:evidence.precloseProof.pin,files:evidence.precloseProof.files}:null,normalLogoutCount:count(evidence.publicReceipts?.filter(x=>['API_LOGOUT','UI_LOGOUT'].includes(x.kind)&&x.status===200&&x.bodyFinished===true&&x.authenticated===false).length)}:null,
++  cleanup:(cleanup??=evidence?.cleanupReport)?{closed:bool(cleanup.closed),retainData:bool(cleanup.retainData),completed:cleanup.completed??[],failures:cleanup.failures??[]}:null,
++  privateCleanup:privateCleanup?pick(privateCleanup,['closed','filesRemoved','credentialDirectoryRemoved','configurationDirectoryRemoved','privateSnapshotsRetained','journalsRetained','claimRetained']):null};
++}
++
++let firstReceipt=null,firstReceiptPromise=null;
++export async function persistA105FirstFailure(row,fsIO=fs){
++ if(firstReceiptPromise)return firstReceiptPromise;
++ const safe=safeA105Failure({code:row?.code},row?.stage);
++ firstReceipt={task:'A105',runId:A105_RUN,mode:A105_MODE,firstFailure:safe};
++ firstReceiptPromise=(async()=>{const file=A105_OUTPUT+'/evidence/A105-FIRST-FAILURE.json';const fd=await fsIO.open(file,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);try{await fd.writeFile(JSON.stringify(firstReceipt)+'\n');await fd.sync();}finally{await fd.close();}const dir=await fsIO.open(A105_OUTPUT+'/evidence',constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await dir.sync();}finally{await dir.close();}return firstReceipt;})();
++ return firstReceiptPromise;
++}
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/a105-native-driver.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-native-driver.mjs
+@@ -1,3 +1,4 @@
++import {A105_MODE,A105_OUTPUT,A105_SENSITIVE_COUNT,safeA105Failure,persistA105FirstFailure} from './a105-mode.mjs';
+ import * as fs from 'node:fs/promises';
+ import {constants} from 'node:fs';
+ import {verifyA105DatabaseCredentials} from './a105-pg-credential-proof.mjs';
+@@ -57,7 +58,7 @@
+ // Importing this module neither allocates nor reads approval/private credentials.
+ export function createA105NativeDriver(plan,{mockExec,fsIO=fs,chromium,signal,control=plan.a105Control}={}){
+  check(control&&control===plan.a105Control&&signal===control.signal,'A105_SHARED_CONTROL_REQUIRED');
+- let io,runtime,phases,adapter,manual,operator,fixture,frontendServer,started=false,admitted=false,closed=false,ownerRevision=0,bodyEntered=false,runResult=null,pgCredentialProof=null,actorPin=null,precloseProof=null,cleanupReport=null;const publicReceipts=[],creationAllowances=new Map(),humanWaits=new Set();
++ let io,runtime,phases,adapter,manual,operator,fixture,frontendServer,started=false,admitted=false,closed=false,ownerRevision=0,bodyEntered=false,runResult=null,pgCredentialProof=null,actorPin=null,precloseProof=null,cleanupReport=null;let firstFailure=null;const rememberFailure=async(error,stage)=>{firstFailure??=safeA105Failure(error,stage);await persistA105FirstFailure(firstFailure,fsIO);return firstFailure;};const publicReceipts=[],creationAllowances=new Map(),humanWaits=new Set();
+  const admission=async()=>{control.assertActive();check(!admitted&&plan.task==='A105'&&plan.admission?.source==='A105'&&plan.admission?.approved===true&&plan.admission.futureApprovalId,'A105_EXACT_FUTURE_ADMISSION');check(plan.approvalFile&&plan.approvalSha256,'A105_REVIEWABLE_APPROVAL_PIN');const raw=await fsIO.readFile(plan.approvalFile);check(hash(raw)===plan.approvalSha256,'A105_APPROVAL_CHANGED');const a=JSON.parse(raw);check(a.status==='APPROVED'&&a.task==='A105'&&a.runId===plan.runId&&a.approvalId===plan.admission.futureApprovalId&&a.scopeDigest===plan.scopeDigest&&a.authenticationOperator==='codex'&&a.normalUiOnly===true&&a.automaticPasswordLogin===true&&a.passwordSubmissionByTool===true&&JSON.stringify(a.manualOriginalClauses)===JSON.stringify(plan.manualOriginalClauses),'A105_APPROVAL_SCOPE');admitted=true;};
+  const cid=role=>{const c=runtime.state.containers.find(c=>c.role===role);check(c,'A105_SUBSTRATE_MISSING');return c.id;};
+  const assertScope=async()=>{control.assertActive();check(admitted&&started&&!closed&&!signal?.aborted,'A105_DRIVER_NOT_ACTIVE');await runtime.assertCurrentIdentity();await phases.observeBackendContainer();check(plan.frontendIdentity&&plan.driverIdentity,'A105_DRIVER_FRONTEND_IDENTITIES_REQUIRED');for(const pinned of [plan.driverIdentity,plan.frontendIdentity]){const observed=await io.observeHost(pinned);check(io.exactHost(pinned,observed),'A105_CURRENT_HOST_IDENTITY_CHANGED');}await verifyInputPins(plan.inputPins,fsIO);control.assertActive();};
+@@ -67,7 +68,8 @@
+   const root=plan.backend.tmpPath+'/jdy-erp-regression-suite.lock';if(ownerRevision===0)await fsIO.mkdir(root,{mode:0o700});const st=await fsIO.lstat(root);check(st.isDirectory()&&!st.isSymbolicLink()&&(st.mode&0o777)===0o700&&st.uid===plan.backend.hostUid,'A105_NATIVE_OWNER_DIRECTORY');if(ownerRevision===0)await fsIO.mkdir(root+'/private',{mode:0o700});
+   const p=await io.command('/bin/ps',['-p',String(plan.driverIdentity.pid),'-o','lstart=','-o','command='],{env:{PATH:plan.toolPath},timeout:10000});check(p.closed&&!p.timedOut&&p.code===0,'A105_NATIVE_OWNER_PROCESS');const fingerprint=hash(p.out.trim());
+   const o={acquiredAt:plan.createdAt,artifactBaseline:null,childDetachedSpawnLedger:null,childPid:plan.driverIdentity.pid,childProcessFingerprint:fingerprint,childProcessGuardToken:'',childProcessLedger:[],diagnosticError:'',childScript:plan.leafPath,executionBaseline:plan.inputPins,latestPublication:null,ownerRevision:++ownerRevision,parentProcessFingerprint:fingerprint,pid:plan.driverIdentity.pid,requestFenceControlDigest:hash(plan.privateFenceCapability),requestFenceGeneration:plan.scope.generation,runId:plan.runId,secretDir:'/tmp/jdy-erp-regression-suite.lock/private',state:'running-child',tier:'a105-first-batch',updatedAt:new Date().toISOString(),userId:plan.scope.actorId,username:plan.scope.actorUsername};
+-  const temporary=root+'/owner-'+ownerRevision+'.pending';const fd=await fsIO.open(temporary,'wx',0o600);try{await fd.writeFile(JSON.stringify(o)+'\n');await fd.sync();}finally{await fd.close();}await fsIO.rename(temporary,root+'/owner.json');const dir=await fsIO.open(root,'r');try{await dir.sync();}finally{await dir.close();}
++  const ownerText=JSON.stringify(o)+'\n';check(Buffer.byteLength(ownerText,'utf8')<=1048576&&ownerText.length<=1048576,'A105_OWNER_PAYLOAD_LIMIT');
++  const temporary=root+'/owner-'+ownerRevision+'.pending';const fd=await fsIO.open(temporary,'wx',0o600);try{await fd.writeFile(ownerText);await fd.sync();}finally{await fd.close();}await fsIO.rename(temporary,root+'/owner.json');const dir=await fsIO.open(root,'r');try{await dir.sync();}finally{await dir.close();}
+  }
+  const fence=async(value)=>{await assertScope();check(value.runId===plan.runId&&value.userId===plan.scope.actorId&&value.username===plan.scope.actorUsername&&value.generation===plan.scope.generation&&['OPEN','CLOSE_AND_DRAIN'].includes(value.action),'A105_FENCE_PRINCIPAL');await writeNativeOwner();const backend=phases.evidence().current;const payload=plan.privateFenceCapability+'\n'+JSON.stringify({action:value.action,userId:value.userId,username:value.username,generation:value.generation})+'\n';control.assertActive();const r=await io.command('docker',['--host',plan.docker.socket,'exec','-i',backend.id,'java','-cp','/app/control','FenceControl'],{stdin:payload,env:{PATH:plan.toolPath},timeout:40000});check(r.closed&&!r.timedOut&&r.code===0,'A105_NATIVE_FENCE_COMMAND_UNKNOWN');const e=JSON.parse(r.out);check(e.status===200&&e.bodyFinished===true&&typeof e.bodyBase64==='string','A105_NATIVE_FENCE_RECEIPT');const body=Buffer.from(e.bodyBase64,'base64').toString();const b=JSON.parse(body);check(b.state===(value.action==='OPEN'?'OPEN':'CLOSED')&&b.activeCount===0,'A105_NATIVE_FENCE_STATE');await io.persist({kind:'a105-native-fence',runId:plan.runId,status:e.status,bodyFinished:true,body:b});return {status:e.status,bodyFinished:true,body};};
+  async function readPublicSession(context){if(manual?.readPublicSession)return manual.readPublicSession(context);const r=await context.request.get(plan.scope.apiOrigin+'/api/system/session',{timeout:10000});try{const d=await r.json();return {status:r.status(),bodyFinished:true,data:{authenticated:d.authenticated,user:{username:d.user?.username,roleCode:d.user?.roleCode},tenant:{id:d.tenant?.id,code:d.tenant?.code}}};}finally{await r.dispose();}}
+@@ -88,7 +90,7 @@
+   check(typeof vm.SourceTextModule==='function','A105_NODE_VM_MODULES_FLAG_REQUIRED');
+   const context=vm.createContext({console,process,Buffer,URL,Date,setTimeout,clearTimeout,Promise});const cache=new Map();
+   async function synthetic(key,exports){if(cache.has(key))return cache.get(key);const m=new vm.SyntheticModule(Object.keys(exports),function(){for(const [k,v]of Object.entries(exports))this.setExport(k,v);},{context,identifier:key});cache.set(key,m);return m;}
+-  async function load(file){if(cache.has(file))return cache.get(file);check(path.isAbsolute(plan.leafRoot)&&file.startsWith(plan.leafRoot+path.sep)&&plan.leafRoot!==plan.formalProject,'A105_VM_ISOLATED_CLOSURE');const pin=plan.leafPins?.find(p=>p.path===file);check(pin,'A105_VM_TRANSITIVE_PIN_REQUIRED');await verifyInputPins([pin],fsIO);const source=await fsIO.readFile(file,'utf8');check(hash(source)===pin.sha256,'A105_VM_SOURCE_CHANGED');const m=new vm.SourceTextModule(source,{context,identifier:file,initializeImportMeta:meta=>{meta.url=pathToFileURL(file).href;meta.dirname=path.dirname(file);}});cache.set(file,m);await m.link(async(spec,parent)=>{if(spec==='./helpers/regression-target-binding.mjs')return synthetic('a105-target',{regressionTarget:()=>({apiOrigin:plan.scope.apiOrigin,frontendOrigin:plan.scope.frontendOrigin,runId:plan.runId})});if(spec==='./helpers/regression-manual-continuation.mjs')return synthetic('a105-manual',{createManualContinuation:()=>continuation(),isManualSensitiveRequest:r=>r.method()!=='GET'&&(/\/api\/system\/login$/.test(new URL(r.url()).pathname)||/\/void$/.test(new URL(r.url()).pathname))});if(spec.startsWith('node:')){check(['node:url','node:fs/promises','node:path','node:assert/strict'].includes(spec),'A105_VM_BUILTIN_REFUSED');return synthetic(spec,await import(spec));}check(spec.startsWith('./')||spec.startsWith('../'),'A105_VM_EXTERNAL_MODULE_REFUSED');return load(path.resolve(path.dirname(parent.identifier),spec));});return m;}
++  async function load(file){if(cache.has(file))return cache.get(file);check(path.isAbsolute(plan.leafRoot)&&file.startsWith(plan.leafRoot+path.sep)&&plan.leafRoot!==plan.formalProject,'A105_VM_ISOLATED_CLOSURE');const pin=plan.leafPins?.find(p=>p.path===file);check(pin,'A105_VM_TRANSITIVE_PIN_REQUIRED');await verifyInputPins([pin],fsIO);const source=await fsIO.readFile(file,'utf8');check(hash(source)===pin.sha256,'A105_VM_SOURCE_CHANGED');const m=new vm.SourceTextModule(source,{context,identifier:file,initializeImportMeta:meta=>{meta.url=pathToFileURL(file).href;meta.dirname=path.dirname(file);}});cache.set(file,m);await m.link(async(spec,parent)=>{if(spec==='./helpers/regression-target-binding.mjs')return synthetic('a105-target',{regressionTarget:()=>({apiOrigin:plan.scope.apiOrigin,frontendOrigin:plan.scope.frontendOrigin,runId:plan.runId,executionMode:plan.executionMode,safeFailure:safeA105Failure,persistFirstFailure:async row=>rememberFailure({code:row.code},row.stage)})});if(spec==='./helpers/regression-manual-continuation.mjs')return synthetic('a105-manual',{createManualContinuation:()=>continuation(),isManualSensitiveRequest:r=>r.method()!=='GET'&&(/\/api\/system\/login$/.test(new URL(r.url()).pathname)||/\/void$/.test(new URL(r.url()).pathname))});if(spec.startsWith('node:')){check(['node:url','node:fs/promises','node:path','node:assert/strict'].includes(spec),'A105_VM_BUILTIN_REFUSED');return synthetic(spec,await import(spec));}check(spec.startsWith('./')||spec.startsWith('../'),'A105_VM_EXTERNAL_MODULE_REFUSED');return load(path.resolve(path.dirname(parent.identifier),spec));});return m;}
+   const m=await load(plan.leafPath);await m.evaluate();return {runPreparedA105:async owner=>{bodyEntered=true;runResult=await m.namespace.runPreparedA105(owner);return runResult;}};
+  }
+  async function startFrontend(){
+@@ -132,14 +134,14 @@
+   try{const receipt=await closeA105Independently(operations,control);closed=receipt.closed;cleanupReport={...receipt,formalWrites:0};return cleanupReport;}catch(error){cleanupReport=projectA105CleanupFailure(error);throw error;}
+  }
+ 
+- const evidence=()=>({started,admitted,closed,requests:adapter?.state(),backend:phases?.evidence(),restoration:adapter?.owner.restorationState(),bodyEntered,pgCredentialProof,actorPin,publicReceipts,precloseProof,cleanupReport,fixture:fixture?.state(),operator:operator?.coverage(),native:runtime?{unknown:runtime.state.unknown,pending:runtime.state.pending.length,cleanupComplete:runtime.state.cleanupComplete,cleanupReceipt:runtime.state.cleanupReceipt}:null,originalResult:runResult?{ok:runResult.ok,businessRestore:runResult.businessRestore}:null,actualAcceptance:false,formalWrites:0});
++ const evidence=()=>({firstFailure,started,admitted,closed,requests:adapter?.state(),backend:phases?.evidence(),restoration:adapter?.owner.restorationState(),bodyEntered,pgCredentialProof,actorPin,publicReceipts,precloseProof,cleanupReport,fixture:fixture?.state(),operator:operator?.coverage(),native:runtime?{unknown:runtime.state.unknown,pending:runtime.state.pending.length,cleanupComplete:runtime.state.cleanupComplete,cleanupReceipt:runtime.state.cleanupReceipt}:null,originalResult:runResult?{ok:runResult.ok,businessRestore:runResult.businessRestore}:null,actualAcceptance:false,formalWrites:0});
+  async function sealPreclose(){
+-  control.assertActive();assertA105RequestQuiet(adapter?.state());check(runResult?.ok===true&&runResult.assertions?.length===13,'A105_ORIGINAL_BODY_REQUIRED');check(runResult.businessRestore?.ok===true&&runResult.businessRestore.commitAttempts===1,'A105_PRECLOSE_RESTORE_REQUIRED');
+-  check(pgCredentialProof?.positiveCount===1&&pgCredentialProof.negativeCount===1&&pgCredentialProof.wrongPasswordRejected===true,'A105_PRECLOSE_PG_PROOF');check(actorPin?.id===plan.scope.actorId,'A105_PRECLOSE_ACTOR_PIN');const logout=publicReceipts.filter(r=>['API_LOGOUT','UI_LOGOUT'].includes(r.kind));check(logout.length===1&&logout[0].status===200&&logout[0].bodyFinished===true&&logout[0].authenticated===false,'A105_PRECLOSE_LOGOUT');const close=publicReceipts.filter(r=>r.kind==='BROWSER_CLEANUP').at(-1);check(close?.resourcesRemaining===0&&close.errors?.length===0&&close.contextsStarted===1,'A105_PRECLOSE_BROWSER_CLOSED');const coverage=operator.coverage();check(coverage.agentLoginSubmissions===1&&coverage.sensitiveVoidSubmissions===3&&!coverage.failed,'A105_PRECLOSE_OPERATOR_COVERAGE');
++  control.assertActive();assertA105RequestQuiet(adapter?.state());if(A105_MODE==='full')check(runResult?.ok===true&&runResult.assertions?.length===13,'A105_ORIGINAL_BODY_REQUIRED');else check(runResult?.ok===true&&runResult.assertions?.length===1&&runResult.assertions[0]==='前端普通按钮和作废危险区二次确认可见','A105_ORIGINAL_BODY_REQUIRED');check(runResult.businessRestore?.ok===true&&runResult.businessRestore.commitAttempts===1,'A105_PRECLOSE_RESTORE_REQUIRED');
++  check(pgCredentialProof?.positiveCount===1&&pgCredentialProof.negativeCount===1&&pgCredentialProof.wrongPasswordRejected===true,'A105_PRECLOSE_PG_PROOF');check(actorPin?.id===plan.scope.actorId,'A105_PRECLOSE_ACTOR_PIN');const logout=publicReceipts.filter(r=>['API_LOGOUT','UI_LOGOUT'].includes(r.kind));check(logout.length===1&&logout[0].status===200&&logout[0].bodyFinished===true&&logout[0].authenticated===false,'A105_PRECLOSE_LOGOUT');const close=publicReceipts.filter(r=>r.kind==='BROWSER_CLEANUP').at(-1);check(close?.resourcesRemaining===0&&close.errors?.length===0&&close.contextsStarted===1,'A105_PRECLOSE_BROWSER_CLOSED');const coverage=operator.coverage();if(A105_MODE==='full')check(coverage.agentLoginSubmissions===1&&coverage.sensitiveVoidSubmissions===3&&!coverage.failed,'A105_PRECLOSE_OPERATOR_COVERAGE');else check(coverage.agentLoginSubmissions===1&&coverage.sensitiveVoidSubmissions===0&&!coverage.failed,'A105_PRECLOSE_OPERATOR_COVERAGE');
+   const screenshots=runResult.ui?.screenshots;check(Array.isArray(screenshots)&&screenshots.length===1,'A105_SCREENSHOT_REQUIRED');const pins=[];
+   for(const relative of ['verification/a105-bill-lifecycle-regression.json',...screenshots]){check(relative==='verification/a105-bill-lifecycle-regression.json'||/^verification\/playwright\/a105-[A-Za-z0-9_.-]+\.png$/.test(relative),'A105_PRECLOSE_FILE_SCOPE');const file=plan.sourceRoot+'/'+relative;const st=await fsIO.lstat(file);check(st.isFile()&&!st.isSymbolicLink()&&st.nlink===1&&st.uid===process.getuid()&&st.size>0&&st.size<32*1024*1024&&await fsIO.realpath(file)===file,'A105_PRECLOSE_FILE_IDENTITY');const bytes=await fsIO.readFile(file);const after=await fsIO.lstat(file);check(['dev','ino','size','mtimeMs','ctimeMs'].every(k=>st[k]===after[k]),'A105_PRECLOSE_FILE_CHANGED');if(relative.endsWith('.json'))check(JSON.stringify(JSON.parse(bytes))===JSON.stringify(runResult),'A105_PRECLOSE_BODY_CHANGED');else check(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&bytes.readUInt32BE(16)>0&&bytes.readUInt32BE(20)>0,'A105_SCREENSHOT_PNG');const fd=await fsIO.open(file,constants.O_RDONLY|constants.O_NOFOLLOW);try{await fd.sync();}finally{await fd.close();}const dir=await fsIO.open(path.dirname(file),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await dir.sync();}finally{await dir.close();}pins.push({path:file,realpath:file,sha256:hash(bytes),bytes:bytes.length,...(relative.endsWith('.png')?{width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)}:{})});}
+   control.assertActive();assertA105RequestQuiet(adapter?.state());
+-  const file='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a105-r4-20261019-2335/evidence/A105-PRECLOSE-PROOF.json',text=JSON.stringify({contractVersion:1,runId:plan.runId,body:runResult,evidence:evidence(),files:pins,actualAcceptance:false,substrateDeletionNotYetAttempted:true},null,2)+'\n';control.assertActive();assertA105RequestQuiet(adapter?.state());const fd=await fsIO.open(file,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);try{control.assertActive();assertA105RequestQuiet(adapter?.state());await fd.writeFile(text);await fd.sync();}finally{await fd.close();}const dir=await fsIO.open(path.dirname(file),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await dir.sync();}finally{await dir.close();}control.assertActive();assertA105RequestQuiet(adapter?.state());precloseProof={durable:true,pin:{path:file,realpath:file,sha256:hash(text)},files:pins};return precloseProof;
++  const file=A105_OUTPUT+'/evidence/A105-PRECLOSE-PROOF.json',text=JSON.stringify({contractVersion:1,runId:plan.runId,mode:A105_MODE,bodyAccepted:true,assertionCount:runResult.assertions.length,businessRestoreVerified:true,files:pins,actualAcceptance:false,substrateDeletionNotYetAttempted:true},null,2)+'\n';control.assertActive();assertA105RequestQuiet(adapter?.state());const fd=await fsIO.open(file,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);try{control.assertActive();assertA105RequestQuiet(adapter?.state());await fd.writeFile(text);await fd.sync();}finally{await fd.close();}const dir=await fsIO.open(path.dirname(file),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await dir.sync();}finally{await dir.close();}control.assertActive();assertA105RequestQuiet(adapter?.state());precloseProof={durable:true,pin:{path:file,realpath:file,sha256:hash(text)},files:pins};return precloseProof;
+  }
+  return Object.freeze({inspectLeafClosure:async()=>{await loadLeaf();return {linked:true,leafPath:plan.leafPath,executed:false};},run,sealPreclose,cleanup,evidence});
+ }
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/a105-pg-credential-proof.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/a105-pg-credential-proof.mjs
+@@ -1,10 +1,11 @@
++import {A105_RUN} from './a105-mode.mjs';
+ import * as nativeFS from 'node:fs/promises';
+ import { constants } from 'node:fs';
+ import { randomBytes } from 'node:crypto';
+ import { types } from 'node:util';
+ import { validatePlan, assertA105DispatchReady } from './local-runtime.mjs';
+ 
+-const RUN='aebc983f4e3b4e65bd5bc0d4999fdfab',OWNER='a224-a105-'+RUN,ROOT='/private/tmp/'+OWNER;
++const RUN=A105_RUN,OWNER='a224-a105-'+RUN,ROOT='/private/tmp/'+OWNER;
+ const attempted=new WeakSet(),errors=new WeakMap();
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const hex=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/helpers/a105-owned-fixture.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/helpers/a105-owned-fixture.mjs
+@@ -1,7 +1,8 @@
++import {A105_RUN} from '../a105-mode.mjs';
+ import assert from 'node:assert/strict';
+ import {createHash,randomUUID} from 'node:crypto';
+ 
+-const RUN='aebc983f4e3b4e65bd5bc0d4999fdfab';
++const RUN=A105_RUN;
+ const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+ const hash=x=>createHash('sha256').update(x).digest('hex');
+ const lit=x=>{const text=String(x);assert(!text.includes('\0')&&!/\$a105_fixture_(?:before|after)\$/.test(text),'A105_FIXTURE_RESERVED_SQL_DELIMITER');return "'"+text.replaceAll("'","''")+"'";};
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/helpers/agent-ui-login.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/helpers/agent-ui-login.mjs
+@@ -1,13 +1,14 @@
++import {A105_RUN,A105_SENSITIVE_COUNT} from '../a105-mode.mjs';
+ import * as fs from 'node:fs/promises';
+ import {constants} from 'node:fs';
+ import {inspectLoginDom, publicDomDiagnostic} from './login-dom-contract.mjs';
+ 
+-const RUN='aebc983f4e3b4e65bd5bc0d4999fdfab';
+-const FRONT='http://127.0.0.1:15905', API='http://127.0.0.1:18905';
++const RUN=A105_RUN;
++const FRONT='http://127.0.0.1:16105', API='http://127.0.0.1:19105';
+ const ROOT='/private/tmp/a224-a105-'+RUN;
+ const TENANT='00000000-0000-0000-0000-000000000001';
+ const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+-const lanes=Object.freeze(['ADMIN_UI','VOID_401','VOID_200','VOID_409']);
++const lanes=Object.freeze(A105_SENSITIVE_COUNT===0?['ADMIN_UI']:['ADMIN_UI','VOID_401','VOID_200','VOID_409']);
+ const claims=new WeakSet(), ownErrors=new WeakSet();
+ const failure=code=>{const e=Object.assign(new Error(code),{code});ownErrors.add(e);return e;};
+ const check=(ok,code)=>{if(!ok)throw failure(code);};
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/local-runtime.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/scripts/local-runtime.mjs
+@@ -1,10 +1,11 @@
++import {A105_RUN,A105_SENSITIVE_COUNT} from './a105-mode.mjs';
+ import { spawn, execFileSync } from 'node:child_process';
+ import { createHash } from 'node:crypto';
+ import * as nativeFS from 'node:fs/promises';
+ import { openSync, closeSync } from 'node:fs';
+ import { readFile, writeFile, mkdir } from 'node:fs/promises';
+ const check=(v,c)=>{if(!v)throw Object.assign(new Error(c),{code:c});};
+-const A105_SCOPE='A105',A105_RUN='aebc983f4e3b4e65bd5bc0d4999fdfab',A105_OWNER='a224-a105-'+A105_RUN;
++const A105_SCOPE='A105',A105_OWNER='a224-a105-'+A105_RUN;
+ function a105Control(plan){
+  check(plan?.task===A105_SCOPE&&plan.runId===A105_RUN&&plan.owner===A105_OWNER&&plan.runDir==='/private/tmp/'+A105_OWNER,'A105_NATIVE_SCOPE');
+  const control=plan.a105Control,descriptors=control&&Object.getOwnPropertyDescriptors(control);
+@@ -24,7 +25,7 @@
+ }
+ export function validatePlan(p){
+  check(p?.approvedDriver===true&&p.admission?.approved===true,'ADMISSION_REQUIRED');
+- a105Control(p);check(p.admission.source===A105_SCOPE&&p.admission.futureApprovalId&&p.operator==='codex'&&p.admission.operator==='codex'&&p.admission.normalUiPassword===true&&p.admission.userCount===1&&p.admission.approvedUserLimit===1&&p.admission.backendCount===1&&p.admission.humanLoginCount===0&&p.admission.agentLoginCount===1&&p.admission.sensitiveVoidSubmissions===3,'A105_EXACT_BUDGET_REQUIRED');
++ a105Control(p);check(p.admission.source===A105_SCOPE&&p.admission.futureApprovalId&&p.operator==='codex'&&p.admission.operator==='codex'&&p.admission.normalUiPassword===true&&p.admission.userCount===1&&p.admission.approvedUserLimit===1&&p.admission.backendCount===1&&p.admission.humanLoginCount===0&&p.admission.agentLoginCount===1&&p.admission.sensitiveVoidSubmissions===A105_SENSITIVE_COUNT,'A105_EXACT_BUDGET_REQUIRED');
+  check(/^unix:\/\//.test(p.docker.socket)&&p.docker.daemonId,'PINNED_DAEMON_REQUIRED');
+  check(p.containers.length===2&&p.volumes.length===2&&p.network.name,'SUBSTRATE_SCOPE_REQUIRED');
+  for(const c of p.containers){check(/^sha256:[a-f0-9]{64}$/.test(c.image),'IMMUTABLE_IMAGE_REQUIRED');check(c.ports.every(x=>x.host==='127.0.0.1'&&Number.isInteger(x.port)&&x.port>1024),'LOOPBACK_REQUIRED');}

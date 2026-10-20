@@ -1,0 +1,40 @@
+{
+  "task": "A105",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "status": "CLOSED_RECEIPT_PROJECTED",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SCOPE.json",
+    "sha256": "e33f4113fdb73cfe3235b7fadca5ce767de320ddc1fcc99636630505a6005293",
+    "bytes": 4876
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r2-psql-receipt.py",
+    "sha256": "c7eba1275cc15172cfee56104205b6dce124ebe5775f23015de663fd3823bc4b",
+    "bytes": 8885
+  },
+  "journalEntries": 49,
+  "prefixBytesRead": 1755,
+  "matchingFailureReceipts": 1,
+  "psqlCode": 3,
+  "psqlSignal": null,
+  "psqlClosed": true,
+  "psqlTimedOut": false,
+  "stdoutUtf8Bytes": 0,
+  "stderrUtf8Bytes": 101,
+  "errorEntries": 1,
+  "category": "ORIGINAL_RESTORE_GUARD",
+  "originalGuard": "A105_NEW_OWN_ACTOR_LOGS_ONLY",
+  "structuredSqlstate": null,
+  "tokens": [
+    "a105_new_own_actor_logs_only"
+  ],
+  "truncated": false,
+  "redactedRuns": 0,
+  "restorationCommitOutcome": "UNKNOWN",
+  "restorationSuccessProven": false,
+  "rollbackProven": false,
+  "SQL": 0,
+  "nativeWrites": 0,
+  "rawRowsMessagesSqlCredentialsAndJournalsExported": false,
+  "lastClassificationRound": true
+}

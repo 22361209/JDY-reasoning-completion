@@ -1,0 +1,170 @@
+{
+  "task": "A105",
+  "kind": "MINIMUM_UI_BOUNDARY_BRANCH_SOURCE_DESIGN_REVIEW",
+  "at": "2026-10-19T18:32:36.394509+00:00",
+  "acceptedAsSourceDesignRecord": true,
+  "candidateSourceAccepted": false,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "rootCauseProvenFromThisReview": false,
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/TASK.json",
+    "sha256": "4a31007f47669eba4e703df0d856097e726eba941de8be7582e59085ba0d07c0",
+    "bytes": 5083
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-simple.json",
+    "sha256": "afbfaa5a5edf3186845ba790fc4cba5ba4c899d7563caeab691384b6f9a3c459",
+    "bytes": 1176
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/DELIVERY.json",
+      "sha256": "38ebde0ac98097e3f03a7a827e38f2f7c21825a5904aa167fa34248e69f5f3d0",
+      "bytes": 52588
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/entry.mjs",
+      "sha256": "0fd9b09ceba3cb51b78a32e3869bfdd9734608f67a541cc990857e39a2b96a80",
+      "bytes": 3113
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "740f2cacdf17e7bba1e2ffe3e083fa0f6118ef123d59f195451bb3da94211639",
+      "bytes": 33563
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "72965319329b5c1ddc792ac1f97a7e8df2d8329844da86d292579cf493058655",
+      "bytes": 34311
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/stage/scripts/a105-native-driver.mjs",
+      "sha256": "735cf4c72815cd304f7173636dca434d7847cac3248950f85585d065bef11fd0",
+      "bytes": 32918
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-fresh-r3/PROJECT-CLOSURE.json",
+      "sha256": "3a8205ef7391e184d66a3215f2c6c39baaecd26dca38dade0b82c5f2fc3e417d",
+      "bytes": 17007
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/entry/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597
+    }
+  ],
+  "minimumInvocationSequence": [
+    {
+      "order": 1,
+      "source": "leaf:439-448; owned-restore:269-274",
+      "calls": "Keep once-only guard; createManualApiSessions; create directories; bind approved original owner, assign owned productCode, createA105OwnedRecovery(owner), await initialize and assertReady.",
+      "preserves": "Initialize captures the original105-table canonical before after approved fixture creation and before login/business. Never recapture current as original before."
+    },
+    {
+      "order": 2,
+      "source": "leaf:449",
+      "calls": "Await unchanged recordPublicBoundary(MANUAL_LOGIN, ()=>manualSessions.open(admin,ADMIN,BLD-TEST)).",
+      "preserves": "One normalUI credential flow through existing opaque session provider and source-bound user/account identity; no API login/token export."
+    },
+    {
+      "order": 3,
+      "source": "leaf:172-181,450",
+      "calls": "Await original seedStock.",
+      "preserves": "Exactly original controlled1000 adjustment/trace and original owner request delta accounting. Keeps real stock restoration nontrivial; no extra adjustment or SQL seed shortcut."
+    },
+    {
+      "order": 4,
+      "source": "leaf:184-201,452-455",
+      "calls": "Await createSalesOrder(UI,[3]) (draft then audit); await createSalesOrderDraft(UIDANGER,[1]); freeze the resulting uiFixtures.",
+      "preserves": "The three existing HTTP operations draft/audit/draft finish individually before outer intent, and bill arguments are frozen. No additional operation or relaxed number delta."
+    },
+    {
+      "order": 5,
+      "source": "leaf:329-369,456; owned-restore:275-291",
+      "calls": "Await unchanged recordPublicBoundary(UI_LOCKS_AND_CANCEL, ()=>verifyUi(uiFixtures)).",
+      "preserves": "Original105-table before/after and receipt-chain assertions surround actual UI work; no nested creation inside the outer boundary. Original aggregate chain/final snapshot predicates remain unchanged."
+    },
+    {
+      "order": 6,
+      "source": "leaf:491-498; manual-api-sessions:57-99; owned-restore:293-307",
+      "calls": "Run original normal logout/client close, then original recovery.cleanup only with proven closure, then exact driver identity/fence/native/private cleanup.",
+      "preserves": "No write restore when closure/pending/unknown guard fails. Successful branch requires once COMMIT and postverify plus complete exact cleanup."
+    }
+  ],
+  "shortSelectionBoundary": {
+    "canOmitOnlyInShort": [
+      "verifyLifecycleApi before the UI fixture creation",
+      "verifyBatchAuditUi",
+      "verifyBatchDeleteUi",
+      "full13 success assignment and original coverage assertion"
+    ],
+    "cheapStaticChecks": "verifyLifecycleCodeContracts may remain as the original source-provenance precondition; it performs source reads only and does not supply missing real business coverage.",
+    "fullMode": "Keep the original lifecycle/UI/batch audit/batch delete sequence, original13 literal assertions, normal1UI/3sensitiveforms/normal logout/screenshot and originalCoverage. Short skipping is mode-bound and must never set those full fields true.",
+    "shortMeaning": "Only real UI boundary+normal auth/logout+original recovery/identity/exact cleanup usability; wholeOrdinalAccepted=false.",
+    "modeBinding": "Mode must come from the reviewed and signed plan/spec/entry binding, not environment or an unbound fallback. This file does not review the authoring candidate."
+  },
+  "originalUiChecksKeptExactly": {
+    "source": "verifyUi:329-369",
+    "checks": [
+      "Use existing provider-bound admin page and original1366x768 viewport.",
+      "Navigate original sales-order list; open exact audited uiNo and wait exact bill input plus AUDITED text.",
+      "Assert original close and freeze controls enabled.",
+      "Open exact dangerDraftNo and assert original VOID control enabled.",
+      "Open original lifecycle dialog; wait original dangerous-action explanatory text and username/password fields visible.",
+      "Take original masked screenshot; password value is never read/filled/submitted in this branch.",
+      "Await original cancel click then return same UI result; no new business assertion is invented."
+    ],
+    "passwordForms": "This branch performs0 credential submissions to VOID; visibility/cancel does not count as any of the original3 sensitive form submissions.",
+    "unprovenBeyondOriginal": "The original function does not add an independent post-cancel hidden-dialog assertion; do not claim that extra assertion was observed or add it merely to increase a gate."
+  },
+  "fullRestoreInvariants": {
+    "source": "a105-owned-restore:14-264,293-307; a105-owner:88-97; native-driver:115-129",
+    "invariants": [
+      "All105 reviewed canonical tables and original metadata/database/account identity remain mandatory.",
+      "Complete current raw-row CAS is checked under ACCESS EXCLUSIVE locks before typed exact owned document/line/AR/stock deletion and balance restore.",
+      "Original receipts complete/bodyFinished, number delta/current postimage/stock posting ownership and allowed protected deltas remain exact.",
+      "Do not reset public numbering or force all fields to pre-run bytes; retain original monotonic version/time and protected-delta rules.",
+      "Original before persists; freezeRestorePlan uses original before and verified current receipt/fence chain.",
+      "Restore commitAttempts exactly1, COMMIT/protectedTables105/numberingPreserved receipt and observeCanonical+verifyRestored postcheck required.",
+      "Driver preclose/owner restoration state, quiet request set, identity/fence, native and exact private input cleanup remain mandatory.",
+      "A105 uses no A136 pg_depend/backupDigestSql dependency classification; do not transplant TOAST exclusion."
+    ]
+  },
+  "sameLayerFirstFailureDesign": {
+    "source": "leaf:487-500; entry:44-48",
+    "existingGap": "Main catch only stores a safe code in memory. Finally executes coverage(), await closeAll(), restore and final write in sequence. closeAll normally catches its internal phases and returns finite errors, but an unexpected throw there or in coverage/final persistence can prevent the first result from becoming durable. The entry then only prints its own fallback code. This is a source preservation gap, not a newly proven historical first cause.",
+    "minimalPlan": [
+      "Maintain one fixed checkpoint variable for BASELINE, NORMAL_LOGIN, STOCK_SEED, UI_FIXTURE_DRAFT, UI_FIXTURE_AUDIT, UI_DANGER_DRAFT, UI_LOCKS_AND_CANCEL and the original full branches; no dynamic URL/bill/username in it.",
+      "In the same leaf main catch, set firstFailure only if empty, from that fixed checkpoint plus an allowed safe error.code or fixed A105_CONTROLLED_OPERATION_FAILED fallback. Never export error.message/stack/rawresponse/SQL/row/id/hash.",
+      "Before entering cleanup, persist that finite first failure once to a fixed owned receipt path (wx0600, file and parent fsync), or the already approved same-layer durable equivalent. If persistence fails, preserve the original in memory, record a separate fixed persistence failure and fail/retain; never claim durability.",
+      "Guard coverage collection, closeAll, restore and result persistence independently so one error cannot suppress later safe physical closure or replace the first. Preserve original guards: no fabricated clientsClosed/empty errors, no restore writes if closure or request outcome unproven.",
+      "Append fixed-stage/code restorationErrors and cleanupErrors separately; the first overall failure is immutable (use null-coalescing assignment). If main passed and cleanup is the first failure, classify its actual phase without pretending it was a business failure.",
+      "Entry/parent should collect the already durable finite first failure and the public result pin before semantic validation. Entry/collection/lifecycle errors remain separate, and FAILED errors do not face PASS zero-count rejection.",
+      "Keep the first failure receipt immutable; later completion/final error receipts are separate. No general error framework or historical private read is needed."
+    ]
+  },
+  "A105LogoutDifference": {
+    "source": "a105-owner:247-250,348-362",
+    "requirement": "Normal logout seals request admission before final drain. Do not copy the A142 additional relogin step or reopen/increment a terminal fence generation. Current A105 task calls for normal logout, not postlogout business."
+  },
+  "nextOwnerBoundary": "New55105/64105/19105/16105 and current41C39V20N baseline are planning context only; no live port/state proof by this review. All prior retained owners/UNKNOWN stay immutable. Root alone prepares/adopts the new signed package, independent source/final review, freshREADY and serial actual execution.",
+  "operations": {
+    "privateReads": 0,
+    "privateStats": 0,
+    "nativeOperations": 0,
+    "dbOperations": 0,
+    "browserOperations": 0,
+    "tests": 0,
+    "candidateSourceWrites": 0,
+    "originalSourceWrites": 0,
+    "sharedDocsWrites": 0,
+    "reviewFileOnly": true
+  },
+  "stopWriting": true
+}
