@@ -1,0 +1,24 @@
+{
+  "task": "A220",
+  "runId": "ab6151fe32f745f40e49c18de44dbada",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/A220-RESULT.json",
+    "sha256": "13c7f756462f5199475e4b86b7ceb84e240238ca5dcd38062e4aeb7bbf293aea",
+    "bytes": 1274
+  },
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792507897758975000,
+    "endedNs": 1792508126582455000
+  },
+  "collectionErrors": [],
+  "firstFailureNotReplaced": true
+}

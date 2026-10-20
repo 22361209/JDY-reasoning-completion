@@ -1,0 +1,17 @@
+{
+  "candidatePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/terminal-wire-trace.mjs",
+    "sha256": "0a483c6b3c2b11acfafe83333e857287bc588630885d199d90e65115b0f29d2a",
+    "bytes": 28474
+  },
+  "priorUnexecutedPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/terminal-wire-trace-r1-unexecuted.txt",
+    "sha256": "62f2a673b0b30304e9d49f8af451ed4258b1c21995412dc6bb5acf86efa3220b",
+    "bytes": 28117
+  },
+  "syntaxPassed": true,
+  "syntaxStdoutBytes": 0,
+  "syntaxStderrBytes": 0,
+  "budgetFixOnly": true,
+  "nativeRuns": 0
+}

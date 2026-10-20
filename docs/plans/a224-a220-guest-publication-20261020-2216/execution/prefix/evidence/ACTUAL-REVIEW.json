@@ -1,0 +1,76 @@
+{
+  "task": "A220",
+  "runId": "ab6151fe32f745f40e49c18de44dbada",
+  "reviewer": "/root/a126_a220_readiness",
+  "recordedBy": "root",
+  "reviewCompletedAt": "2026-10-20T15:07:01.328416+00:00",
+  "recordAccepted": true,
+  "prefixAccepted": true,
+  "prefixRestorationAccepted": true,
+  "identityCleanupAccepted": true,
+  "resourceCleanupAccepted": true,
+  "normalLogoutClosureAccepted": true,
+  "nextFullPreparationApproved": true,
+  "fullActualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "driverUsable": false,
+  "openP1": 0,
+  "openP2": 0,
+  "verified": {
+    "twoOriginalAnonymous401ZeroWrites": true,
+    "firstROpenBeforeRLogin": true,
+    "registeredDrainedClosed": 3,
+    "numberedIdentities": 0,
+    "inventoryExactlyBaseline": {
+      "containers": 65,
+      "volumes": 59,
+      "networks": 30
+    },
+    "oldUnknownsPreserved": true,
+    "privateInputsRemoved": 4,
+    "fixedPortsClosed": 4,
+    "testBrowserProcesses": 0,
+    "originalFilesUnchanged": 6343,
+    "sourceFreezePinsUnchanged": 3486,
+    "runtimePinsMatched": 8
+  },
+  "resultPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/A220-RESULT.json",
+      "sha256": "13c7f756462f5199475e4b86b7ceb84e240238ca5dcd38062e4aeb7bbf293aea",
+      "bytes": 1274
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/A220-OUTER-RESULT.json",
+      "sha256": "82d2f3e199b309d8b7d37f5bd54d40a73818f32ddc437987f91b4e2f86ce6590",
+      "bytes": 2438
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/RESULT-COLLECTION.json",
+      "sha256": "96dec8b95f375e421f5dcc31c311c7aa4722221bc5c7265f04e968ba236c94fc",
+      "bytes": 723
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/POSTFLIGHT.json",
+      "sha256": "c54cdd4e98a38030e1c8b6379cdcc87ad9a431bd72b3bc1f6fd058b7b65a1ecc",
+      "bytes": 16951
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/VISUAL-REVIEW.json",
+      "sha256": "fcf8db7763ab3d15ba9a2b01f0cf7fbf46737ee1f9597fdb760dbc2e0fae6b23",
+      "bytes": 800
+    }
+  ],
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/SOURCE-FREEZE.json",
+    "sha256": "9e4dc5a977b816ff5518f61d20b6240382ae36340ea607da86b90ff24f72df36",
+    "bytes": 1400075
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/EXECUTION-SPEC.json",
+    "sha256": "a727d8b8adf8d76fe6de28fed373dea324aa7f704533cf99ab9cb80d6a2f0f1d",
+    "bytes": 1832
+  },
+  "historicalRootCauseClaim": false
+}

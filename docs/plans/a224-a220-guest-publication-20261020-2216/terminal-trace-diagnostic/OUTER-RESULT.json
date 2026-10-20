@@ -1,0 +1,32 @@
+{
+  "task": "A119_SAME_REQUEST_INTERNAL_TRACE_DIAGNOSTIC",
+  "status": "DIAGNOSTIC_COMPLETE",
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792510962235905000,
+    "endedNs": 1792510979643614000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/RESULT.json",
+    "sha256": "802c6921e03659e562f04915a4e1142e7c4d49e05bcef4f97003ce1ee64df171",
+    "bytes": 3332
+  },
+  "firstFailure": null,
+  "cleanupErrors": [],
+  "collectionErrors": [],
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/POSTFLIGHT.json",
+    "sha256": "cf3f80a7c37645d877a3d806f166e767118f4409fd4531f10e34e95485e5837c",
+    "bytes": 15707
+  },
+  "ERPBusinessRuns": 0,
+  "wholeOrdinalAccepted": false
+}

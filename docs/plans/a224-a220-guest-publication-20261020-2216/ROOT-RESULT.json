@@ -1,0 +1,75 @@
+{
+  "task": "A224_A220_GUEST_PUBLICATION_AND_A119_MINIMUM_TRACE_CHECKPOINT",
+  "at": "2026-10-20T15:52:46.662512+00:00",
+  "baseCommit": "dd35641c9c32034ce5b0fd1479dbda5b3766f995",
+  "accepted": 12,
+  "total": 14,
+  "newWholeAcceptances": [
+    172
+  ],
+  "pending": [
+    105,
+    136
+  ],
+  "sourceChanges": {
+    "productFiles": 0,
+    "A220": "23field owner publication moved into verified guest with unchanged1MiB/CAS/fsync/auth/recovery; collect stdinEPIPE while retaining originalchildclosure",
+    "A119": "isolated synthetic original-wire fixture adds bounded browser trace only; no ERP changed"
+  },
+  "nativeRunsThisStage": {
+    "firstROpenPrefix": 1,
+    "original28": 1,
+    "syntheticTrace": 1,
+    "A119ERP": 0,
+    "formalA153": 0,
+    "projectFull": 0
+  },
+  "nativeElapsedSeconds": {
+    "firstROpenPrefix": 228.82348,
+    "original28": 1528.188974,
+    "syntheticTrace": 17.407709
+  },
+  "targetedGate": "one affected Java/input/403 plus stdinEPIPE native-adapter child and6mjs syntax gate, build reused; trace R1 read-budget rejected before runtime and R2 corrected",
+  "gatePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/TARGETED-GATE-RESULT.json",
+    "sha256": "d1f8e0bd0f0fe97b8f648ff20eb3bbeed5f84d23fddcc7e901e8b94fcd7c75d0",
+    "bytes": 5117
+  },
+  "A220RootAcceptancePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/ROOT-A220-ACCEPTANCE.json",
+    "sha256": "9ec3e8b7baf08d8cff3360bebae4183659504c1e2a913b1b7d5c3efbd6e774c1",
+    "bytes": 2981
+  },
+  "A119TraceActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/ACTUAL-REVIEW.json",
+    "sha256": "13d08bc17949501c4f9388ce628a10d344e9bed2a3b8554af037675467c4ea56",
+    "bytes": 1867
+  },
+  "currentLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/CURRENT-14-STATUS.json",
+    "sha256": "1eec42301fc558e0d692700694e85e8e35680981d98cd1c92774d9c976a19ca4",
+    "bytes": 176694
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/POSTFLIGHT.json",
+    "sha256": "fc2385469740541afe51286fdd8b8960f687b4d9a0c09bbd1784430aadb5c5e5",
+    "bytes": 15625
+  },
+  "A153QualifiedReceipts": 12,
+  "A153FinalFreezeBound": false,
+  "oldUnknownsPreserved": true,
+  "privateInputsCurrentRunRemoved": true,
+  "originalProjectWritten": false,
+  "sharedDbTestsParallel": false,
+  "wallStrategy": "unbounded;phase checkpoint once;no unchangedfailedreruns",
+  "goalTokenBudget": "unbounded",
+  "maxCommits": 10,
+  "commitsBeforeCheckpoint": 0,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "scopeExpansion": false,
+  "pushMergeDeploy": false,
+  "A225A226Started": false,
+  "next": "A119 has internalfailure but no explicit terminalcode. Only bounded official-source fix search remains;no ungroundedERP/trace retry or browser upgrade."
+}

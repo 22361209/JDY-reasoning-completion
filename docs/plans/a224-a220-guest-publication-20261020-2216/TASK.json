@@ -1,0 +1,65 @@
+{
+  "task": "A224_A220_GUEST_ATOMIC_PUBLICATION_CANDIDATE",
+  "startedAt": "2026-10-20T14:16:25.871127+00:00",
+  "baseCommit": "dd35641c9c32034ce5b0fd1479dbda5b3766f995",
+  "goal": "Remove an uncertain host-to-guest publication boundary with an equivalent fixed guest atomic writer; prove no acceptance/security/recovery reduction. Root cause remains unproven.",
+  "timeStrategy": "About20minutes source/minimum-readiness assessment; about30minutes without new evidence report and change method. No global wall limit.",
+  "goalTokenBudget": "unbounded",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "initialNativeRuns": 0,
+  "candidateFuturePrefixRuns": 1,
+  "nativeApprovalRequires": "Source independent review, targeted affected gate, exact fresh proposal/source/class/resource freeze and preflight. No automatic second run.",
+  "oldSource": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix",
+  "candidateSource": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7",
+  "semanticChanges": [
+    "document-native-driver.mjs writeOwner publication only",
+    "FenceControl.java unique fixed publication mode; zero-args HTTP body unchanged"
+  ],
+  "necessaryWiringChanges": [
+    "builder fixed isolated candidate root",
+    "forecast exact driver hash",
+    "compiled unique FenceControl.class and proposal/source/class pins"
+  ],
+  "contractsPreserved": [
+    "all23 owner fields/full executionBaseline pins/UTF8 serialization including LF",
+    "1MiB bytes and UTF16 limits",
+    "private0700 directories and0600 single-link nofollow files",
+    "current backend/resource identity; file/directory CAS; file+directory fsync; no non-atomic fallback",
+    "same original auth/permissions/HTTP zero-arg OPEN/CLOSE path",
+    "first failure durable and restoration/cleanup errors separate",
+    "original28,8actors,26UIlogins,3VOID,all recovery/identity/precisecleanup required for whole",
+    "firstR-OPEN prefix proves driver only and must fully restore/clean before complete28"
+  ],
+  "notDoing": [
+    "change product",
+    "generic framework",
+    "old consumed/UNKNOWN reuse or cleanup",
+    "accepted-item reruns",
+    "A119 no-source ERP retry",
+    "formal A153 before predecessors",
+    "A225",
+    "A226",
+    "auth bypass",
+    "role elevation",
+    "session export",
+    "limit relaxation",
+    "project full",
+    "push",
+    "merge",
+    "deploy"
+  ],
+  "baselineAccepted": 11,
+  "pending": [
+    105,
+    172,
+    136
+  ],
+  "priorLedger": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/CURRENT-14-STATUS.json",
+    "sha256": "e99beaa0a97c28f51f06e04ddfd1c34dc55cbfddbfc779132af9754cd8e311f3",
+    "bytes": 149363
+  }
+}

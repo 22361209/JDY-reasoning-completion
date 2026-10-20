@@ -1,0 +1,726 @@
+{
+  "task": "A224_12_OF_14_LOCAL_CHECKPOINT",
+  "publicDocumentCopies": [
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/TASK.json",
+        "sha256": "914e22dabca4a105e16b75a08c9aa3fcacb48638eccfcf40334024a6d2b18653",
+        "bytes": 2920
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/TASK.json",
+        "sha256": "914e22dabca4a105e16b75a08c9aa3fcacb48638eccfcf40334024a6d2b18653",
+        "bytes": 2920
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/NATIVE-PREFIX-SCOPE.json",
+        "sha256": "5dc9974556cb5cc4b3361ddd50bb308993ad3578389b75632183546fd362d96c",
+        "bytes": 1660
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/NATIVE-PREFIX-SCOPE.json",
+        "sha256": "5dc9974556cb5cc4b3361ddd50bb308993ad3578389b75632183546fd362d96c",
+        "bytes": 1660
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/ORIGINAL28-SCOPE-ADDENDUM.json",
+        "sha256": "4f6ef2cf73c4f696e7abb167f16063b8329ddfb1d8bbb59baa35f15101ef3266",
+        "bytes": 1928
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/ORIGINAL28-SCOPE-ADDENDUM.json",
+        "sha256": "4f6ef2cf73c4f696e7abb167f16063b8329ddfb1d8bbb59baa35f15101ef3266",
+        "bytes": 1928
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/CURRENT-14-STATUS.json",
+        "sha256": "1eec42301fc558e0d692700694e85e8e35680981d98cd1c92774d9c976a19ca4",
+        "bytes": 176694
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/CURRENT-14-STATUS.json",
+        "sha256": "1eec42301fc558e0d692700694e85e8e35680981d98cd1c92774d9c976a19ca4",
+        "bytes": 176694
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/ROOT-A220-ACCEPTANCE.json",
+        "sha256": "9ec3e8b7baf08d8cff3360bebae4183659504c1e2a913b1b7d5c3efbd6e774c1",
+        "bytes": 2981
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/ROOT-A220-ACCEPTANCE.json",
+        "sha256": "9ec3e8b7baf08d8cff3360bebae4183659504c1e2a913b1b7d5c3efbd6e774c1",
+        "bytes": 2981
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/ROOT-RESULT.json",
+        "sha256": "3cd220f3e82f96c26a56cae03042e8c923507406a6456b135a26285e3f0bf49c",
+        "bytes": 3138
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/ROOT-RESULT.json",
+        "sha256": "3cd220f3e82f96c26a56cae03042e8c923507406a6456b135a26285e3f0bf49c",
+        "bytes": 3138
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/README.md",
+        "sha256": "ae461e637cd34246be68cbd846c54232197ec5aa149ac05eaf57a34935874ffb",
+        "bytes": 1872
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/README.md",
+        "sha256": "ae461e637cd34246be68cbd846c54232197ec5aa149ac05eaf57a34935874ffb",
+        "bytes": 1872
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/a153-receipts/ORDINAL-172.json",
+        "sha256": "07efbafb71587769a36076fa4f5e61c80f65e20d4d335d232cb9518fce7dcbd2",
+        "bytes": 3570
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/a153-receipts/ORDINAL-172.json",
+        "sha256": "07efbafb71587769a36076fa4f5e61c80f65e20d4d335d232cb9518fce7dcbd2",
+        "bytes": 3570
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/SOURCE-CANDIDATE-R5.json",
+        "sha256": "1bb66c501ae081eadd9fd729f742d213d8421f9a306d6109089c8f02b89d15ea",
+        "bytes": 22371
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/SOURCE-CANDIDATE-R5.json",
+        "sha256": "1bb66c501ae081eadd9fd729f742d213d8421f9a306d6109089c8f02b89d15ea",
+        "bytes": 22371
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/TARGETED-GATE-RESULT.json",
+        "sha256": "d1f8e0bd0f0fe97b8f648ff20eb3bbeed5f84d23fddcc7e901e8b94fcd7c75d0",
+        "bytes": 5117
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/TARGETED-GATE-RESULT.json",
+        "sha256": "d1f8e0bd0f0fe97b8f648ff20eb3bbeed5f84d23fddcc7e901e8b94fcd7c75d0",
+        "bytes": 5117
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/COMPILED-CONTROL-PIN.json",
+        "sha256": "606f0a8521d02a4b566a3fae888380fed016e0ff861a40a4673bbbeee5bcd5a8",
+        "bytes": 696
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/COMPILED-CONTROL-PIN.json",
+        "sha256": "606f0a8521d02a4b566a3fae888380fed016e0ff861a40a4673bbbeee5bcd5a8",
+        "bytes": 696
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/BUILDER-RESULT.json",
+        "sha256": "5c6b7515c26265885bc1f66dc1d668088b9083e674204f9b78f5c01b60333c00",
+        "bytes": 600
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/BUILDER-RESULT.json",
+        "sha256": "5c6b7515c26265885bc1f66dc1d668088b9083e674204f9b78f5c01b60333c00",
+        "bytes": 600
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/POSTFLIGHT.json",
+        "sha256": "fc2385469740541afe51286fdd8b8960f687b4d9a0c09bbd1784430aadb5c5e5",
+        "bytes": 15625
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/POSTFLIGHT.json",
+        "sha256": "fc2385469740541afe51286fdd8b8960f687b4d9a0c09bbd1784430aadb5c5e5",
+        "bytes": 15625
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/PUBLIC-RUNTIME-ARCHIVE-MANIFEST.json",
+        "sha256": "efa9b654aba528f1d242f8bdeaf441130a11bc14aea1dd50a30d23b5559a387c",
+        "bytes": 66428
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/PUBLIC-RUNTIME-ARCHIVE-MANIFEST.json",
+        "sha256": "efa9b654aba528f1d242f8bdeaf441130a11bc14aea1dd50a30d23b5559a387c",
+        "bytes": 66428
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/LEDGER-AND-A153-CURRENT-REVIEW.json",
+        "sha256": "5ccb115cd8279925865def8be8cc6c4d15d5d2c85ef36f1c72cb922cf4d7b630",
+        "bytes": 1267
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/LEDGER-AND-A153-CURRENT-REVIEW.json",
+        "sha256": "5ccb115cd8279925865def8be8cc6c4d15d5d2c85ef36f1c72cb922cf4d7b630",
+        "bytes": 1267
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/A153-CURRENT-A220-FORMAT-VALIDATION.json",
+        "sha256": "0b259f44cf52b40ee9e038103293aaf24b1b12ea24d212eea2b7c5b58fbc896e",
+        "bytes": 379
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/A153-CURRENT-A220-FORMAT-VALIDATION.json",
+        "sha256": "0b259f44cf52b40ee9e038103293aaf24b1b12ea24d212eea2b7c5b58fbc896e",
+        "bytes": 379
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/A119-PROTOCOL-BOUNDARY-SOURCE-CONCLUSION.json",
+        "sha256": "15b1044b9728eb9762c79c9d222d339c3bd6a23bdc19d8d87f48d60ca0beb28e",
+        "bytes": 1367
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/A119-PROTOCOL-BOUNDARY-SOURCE-CONCLUSION.json",
+        "sha256": "15b1044b9728eb9762c79c9d222d339c3bd6a23bdc19d8d87f48d60ca0beb28e",
+        "bytes": 1367
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/A119-FETCH-INTERCEPTION-REFUSAL.json",
+        "sha256": "aa4e2b076d8c7274ccf26213928db3741397e6bbff70201aeee238bfa6a2c008",
+        "bytes": 832
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/A119-FETCH-INTERCEPTION-REFUSAL.json",
+        "sha256": "aa4e2b076d8c7274ccf26213928db3741397e6bbff70201aeee238bfa6a2c008",
+        "bytes": 832
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/A119-HEADER-NETLOG-TERMINAL-SOURCE-REVIEW.json",
+        "sha256": "79f9efb24673e9a64b2dbcd4ddba866831d3b1ebd5c61370243585db72c02076",
+        "bytes": 1630
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/evidence/A119-HEADER-NETLOG-TERMINAL-SOURCE-REVIEW.json",
+        "sha256": "79f9efb24673e9a64b2dbcd4ddba866831d3b1ebd5c61370243585db72c02076",
+        "bytes": 1630
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/A220-RESULT.json",
+        "sha256": "13c7f756462f5199475e4b86b7ceb84e240238ca5dcd38062e4aeb7bbf293aea",
+        "bytes": 1274
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/A220-RESULT.json",
+        "sha256": "13c7f756462f5199475e4b86b7ceb84e240238ca5dcd38062e4aeb7bbf293aea",
+        "bytes": 1274
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/A220-OUTER-RESULT.json",
+        "sha256": "82d2f3e199b309d8b7d37f5bd54d40a73818f32ddc437987f91b4e2f86ce6590",
+        "bytes": 2438
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/A220-OUTER-RESULT.json",
+        "sha256": "82d2f3e199b309d8b7d37f5bd54d40a73818f32ddc437987f91b4e2f86ce6590",
+        "bytes": 2438
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/RESULT-COLLECTION.json",
+        "sha256": "96dec8b95f375e421f5dcc31c311c7aa4722221bc5c7265f04e968ba236c94fc",
+        "bytes": 723
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/RESULT-COLLECTION.json",
+        "sha256": "96dec8b95f375e421f5dcc31c311c7aa4722221bc5c7265f04e968ba236c94fc",
+        "bytes": 723
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/POSTFLIGHT.json",
+        "sha256": "c54cdd4e98a38030e1c8b6379cdcc87ad9a431bd72b3bc1f6fd058b7b65a1ecc",
+        "bytes": 16951
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/POSTFLIGHT.json",
+        "sha256": "c54cdd4e98a38030e1c8b6379cdcc87ad9a431bd72b3bc1f6fd058b7b65a1ecc",
+        "bytes": 16951
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/ACTUAL-REVIEW.json",
+        "sha256": "b37f477d4319873dcdd5df8cb47c57ffbfe3a9435fead3dc701d861d7097033c",
+        "bytes": 3038
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/ACTUAL-REVIEW.json",
+        "sha256": "b37f477d4319873dcdd5df8cb47c57ffbfe3a9435fead3dc701d861d7097033c",
+        "bytes": 3038
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/VISUAL-REVIEW.json",
+        "sha256": "fcf8db7763ab3d15ba9a2b01f0cf7fbf46737ee1f9597fdb760dbc2e0fae6b23",
+        "bytes": 800
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/VISUAL-REVIEW.json",
+        "sha256": "fcf8db7763ab3d15ba9a2b01f0cf7fbf46737ee1f9597fdb760dbc2e0fae6b23",
+        "bytes": 800
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-RESULT.json",
+        "sha256": "d8523577793fb51456fb6b0835609d059b06ab88dae4bbccb7beacf5909f5d57",
+        "bytes": 1110
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-RESULT.json",
+        "sha256": "d8523577793fb51456fb6b0835609d059b06ab88dae4bbccb7beacf5909f5d57",
+        "bytes": 1110
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-OUTER-RESULT.json",
+        "sha256": "448e1a17068271ed8d482c3d5cebc1fc4d39de61c94c33f108c02e2b32d30443",
+        "bytes": 2236
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-OUTER-RESULT.json",
+        "sha256": "448e1a17068271ed8d482c3d5cebc1fc4d39de61c94c33f108c02e2b32d30443",
+        "bytes": 2236
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/RESULT-COLLECTION.json",
+        "sha256": "3025792cbfb26a70ad42c2c2033bb5d9a880a993fbfa464698d21bcdb2ed425c",
+        "bytes": 728
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/RESULT-COLLECTION.json",
+        "sha256": "3025792cbfb26a70ad42c2c2033bb5d9a880a993fbfa464698d21bcdb2ed425c",
+        "bytes": 728
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/POSTFLIGHT.json",
+        "sha256": "fdfe7c49b48cf06664b41f6b4b4897e38c634ad9101ad46ac77401780f64756a",
+        "bytes": 16949
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/POSTFLIGHT.json",
+        "sha256": "fdfe7c49b48cf06664b41f6b4b4897e38c634ad9101ad46ac77401780f64756a",
+        "bytes": 16949
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/ACTUAL-REVIEW.json",
+        "sha256": "d6c3190327f68e67d29a8bc0e6660647990cad5ba09039a5823f16d64340b69a",
+        "bytes": 5033
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/ACTUAL-REVIEW.json",
+        "sha256": "d6c3190327f68e67d29a8bc0e6660647990cad5ba09039a5823f16d64340b69a",
+        "bytes": 5033
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/VISUAL-REVIEW.json",
+        "sha256": "600680dcd385c5f49ba5ad6a9863b457af31fbff7f222c839b1e5e5659d2af09",
+        "bytes": 888
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/VISUAL-REVIEW.json",
+        "sha256": "600680dcd385c5f49ba5ad6a9863b457af31fbff7f222c839b1e5e5659d2af09",
+        "bytes": 888
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/PREPARATION-SCOPE.json",
+        "sha256": "b54f0c429dedbf636b384e4f49a9158bf893e320afdbb354a12fcb7bc996f9f5",
+        "bytes": 1713
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/PREPARATION-SCOPE.json",
+        "sha256": "b54f0c429dedbf636b384e4f49a9158bf893e320afdbb354a12fcb7bc996f9f5",
+        "bytes": 1713
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-PINS.json",
+        "sha256": "df53f1b654d655b5a06795151dc5fd5538e406eb157e082a39c12cf7d4ddcd10",
+        "bytes": 1284
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-PINS.json",
+        "sha256": "df53f1b654d655b5a06795151dc5fd5538e406eb157e082a39c12cf7d4ddcd10",
+        "bytes": 1284
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-PINS-R2.json",
+        "sha256": "aa9ef375a9b8c0c0132ba50a3dfb376a8eebb52ea9d344c4d4a422c4922aacc6",
+        "bytes": 721
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-PINS-R2.json",
+        "sha256": "aa9ef375a9b8c0c0132ba50a3dfb376a8eebb52ea9d344c4d4a422c4922aacc6",
+        "bytes": 721
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SYNTAX-RESULT.json",
+        "sha256": "ac653da68b82e59aa7977872e8197bc326d1f22bbaa89a72043f895889dbd4de",
+        "bytes": 361
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SYNTAX-RESULT.json",
+        "sha256": "ac653da68b82e59aa7977872e8197bc326d1f22bbaa89a72043f895889dbd4de",
+        "bytes": 361
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-REVIEW-R1-REFUSAL.json",
+        "sha256": "0698d11dc21c7a9b89cae61abbeb53e7479b64de19946a6f3555c85fa2afb870",
+        "bytes": 817
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-REVIEW-R1-REFUSAL.json",
+        "sha256": "0698d11dc21c7a9b89cae61abbeb53e7479b64de19946a6f3555c85fa2afb870",
+        "bytes": 817
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-REVIEW-R2-ACCEPTED.json",
+        "sha256": "43309045cf5e4eccc929ed107f7f117b4121439034ceb4028fb99a89c82ec3b4",
+        "bytes": 969
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-REVIEW-R2-ACCEPTED.json",
+        "sha256": "43309045cf5e4eccc929ed107f7f117b4121439034ceb4028fb99a89c82ec3b4",
+        "bytes": 969
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/EXECUTION-AUTHORIZATION.json",
+        "sha256": "a074eed2e5209bebf9e267e05570f503eb8880e47cd10afa6aeead5b8fa1dae6",
+        "bytes": 2053
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/EXECUTION-AUTHORIZATION.json",
+        "sha256": "a074eed2e5209bebf9e267e05570f503eb8880e47cd10afa6aeead5b8fa1dae6",
+        "bytes": 2053
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/FINAL-EXECUTION-REVIEW.json",
+        "sha256": "24b909ffa4e35a8801a3e68bd308e6ba5da1d10aedc3c674648f7c3593ea6e3d",
+        "bytes": 1082
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/FINAL-EXECUTION-REVIEW.json",
+        "sha256": "24b909ffa4e35a8801a3e68bd308e6ba5da1d10aedc3c674648f7c3593ea6e3d",
+        "bytes": 1082
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/ATTEMPT.json",
+        "sha256": "5a2f085ebf6f13459aad69609a82a84f7956add36f6080db6be3b46cba87960a",
+        "bytes": 438
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/ATTEMPT.json",
+        "sha256": "5a2f085ebf6f13459aad69609a82a84f7956add36f6080db6be3b46cba87960a",
+        "bytes": 438
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/RESULT.json",
+        "sha256": "802c6921e03659e562f04915a4e1142e7c4d49e05bcef4f97003ce1ee64df171",
+        "bytes": 3332
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/RESULT.json",
+        "sha256": "802c6921e03659e562f04915a4e1142e7c4d49e05bcef4f97003ce1ee64df171",
+        "bytes": 3332
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/OUTER-RESULT.json",
+        "sha256": "9a194a7777aeb206358f82d878f803d49aeaf5f697bade8348a81ba1e114bb02",
+        "bytes": 1090
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/OUTER-RESULT.json",
+        "sha256": "9a194a7777aeb206358f82d878f803d49aeaf5f697bade8348a81ba1e114bb02",
+        "bytes": 1090
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/PROCESS-CLOSURE.json",
+        "sha256": "9fa5ea75165cf794ebb6a63c9f8b3cedabb20a4ff6a5e717285557e74e70465e",
+        "bytes": 282
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/PROCESS-CLOSURE.json",
+        "sha256": "9fa5ea75165cf794ebb6a63c9f8b3cedabb20a4ff6a5e717285557e74e70465e",
+        "bytes": 282
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/POSTFLIGHT.json",
+        "sha256": "cf3f80a7c37645d877a3d806f166e767118f4409fd4531f10e34e95485e5837c",
+        "bytes": 15707
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/POSTFLIGHT.json",
+        "sha256": "cf3f80a7c37645d877a3d806f166e767118f4409fd4531f10e34e95485e5837c",
+        "bytes": 15707
+      }
+    },
+    {
+      "external": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/ACTUAL-REVIEW.json",
+        "sha256": "13d08bc17949501c4f9388ce628a10d344e9bed2a3b8554af037675467c4ea56",
+        "bytes": 1867
+      },
+      "repository": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/ACTUAL-REVIEW.json",
+        "sha256": "13d08bc17949501c4f9388ce628a10d344e9bed2a3b8554af037675467c4ea56",
+        "bytes": 1867
+      }
+    }
+  ],
+  "isolatedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/PREFIX-CHECKPOINT-MAPPING.json",
+      "sha256": "485e385c921fa72cda0ba22230445068146e6f65095606674a3da10573969318",
+      "bytes": 2897
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "34602e3907f3ea1ed743ed4aa62a1c3add8c5c26a18c71579998edb6f81de5b1",
+      "bytes": 143287
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "8c33cbfdd060b8fbd42aea595af8121b7bd69b2d9d0c694e0fe2124c5e6a6908",
+      "bytes": 95051
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "4a2594465fc36ae148dcdf0f74b3f5d66da9b62e990b2f08a90f88151a617a16",
+      "bytes": 7392
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+      "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+      "bytes": 5787
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/control/FenceControl.java",
+      "sha256": "d4622f6a9f2840b2323d5f98faac02d3443bc0ac4ba3d6a588e949036a06811b",
+      "bytes": 18219
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/forecast/complete-owner.mjs",
+      "sha256": "2fcf685d9754454df1714af01d6aef5a5e5dedeb316de789ee23f60425712efb",
+      "bytes": 13633
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/prefix-entry.mjs",
+      "sha256": "b086ded75abfe5cbf5d98cca799367ce9479dfc9016b9d2a7bb06ab2408abcdd",
+      "bytes": 6423
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/build-document-proposals.mjs",
+      "sha256": "db2dd36acec0a135ba9f35507382fb45ff78ec87d2f3b165533b03c77fbfa5c4",
+      "bytes": 8577
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/document-manual-sessions.mjs",
+      "sha256": "6a0c1e3e869a87d06c7caabe72abd0471bec8ac1eddf71618454d7d72ace66a4",
+      "bytes": 16245
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/document-native-driver.mjs",
+      "sha256": "c1d17496a33c8d21d58481e8a058a9c18c49ef434fde5dea3fd7d4e40ecf3355",
+      "bytes": 38445
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/document-normal-ui-operator.mjs",
+      "sha256": "64646b2057ad70e204dea79bd1d8d9eabfb52b0d2e5d2b479a068690160a7f48",
+      "bytes": 6621
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/document-owner-publication.mjs",
+      "sha256": "7d51517b66df8737c8ad1d473df6e5c1949532725cf065c39628f31ae2071f9e",
+      "bytes": 1663
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/document-proposal.mjs",
+      "sha256": "ab19b30de35ea6b394da57f0a2556c9695f475335fedbf0988fe2466b2f234e3",
+      "bytes": 10101
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/initialize-document-run.mjs",
+      "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+      "bytes": 6944
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/local-runtime.mjs",
+      "sha256": "d7dfab651f0f4c0cd92cc631638f6b756c64a1ca1cd9c0c402481d8110df29c6",
+      "bytes": 34988
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/offline-preflight.mjs",
+      "sha256": "2eac9e28e858ae15b45b5bf978ad8b5a0584e4ceb0a99bd44e97a18f7ca47333",
+      "bytes": 2370
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/prepare-document-inputs.mjs",
+      "sha256": "1b196f792c0a51a73239fdb55feda9c37b0ee471cc9ad47bab4b7e1242ce0349",
+      "bytes": 6457
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/run-approved-document.mjs",
+      "sha256": "76febee0688e78db5fa5279577b76cebbd213c29e1bc4674d4f6bc19948fec97",
+      "bytes": 4542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/scripts/run-document-native.mjs",
+      "sha256": "5f3099a9ac6b5c37cf41d9bb62c9bb61cd4d544e1327bf0ace28286f944111f7",
+      "bytes": 2321
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/simple-entry.mjs",
+      "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+      "bytes": 6755
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/tests/403-observation-delta.java",
+      "sha256": "a2a9bd29d2010c1149df5afddd610a204a0a3980445c197a8c31933f9e1e16f1",
+      "bytes": 5808
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/tests/403-observation-delta.mjs",
+      "sha256": "95b060205517ec426251f027735831ae4ff396847aca2f35bf210955fcca51a2",
+      "bytes": 12539
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/tests/FenceControlFailureTest.java",
+      "sha256": "74dde6ba1a316372abee1856cb7424e0ba65c112e64454a94863abf833b4742c",
+      "bytes": 3724
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/tests/OwnerPublicationInputTest.java",
+      "sha256": "9158157cc869b7d6ffe3411c0bcecdc9ecbd34791e7a36ee6d3444cfc1c4b81c",
+      "bytes": 1185
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/tests/TEST-SOURCE-DELIVERY.json",
+      "sha256": "0e975f6aebc99447111383178523510bcbb2ab8a7d717a5eed509cbb6c2d3231",
+      "bytes": 8611
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/tests/TEST-SOURCE-PINS.json",
+      "sha256": "a3ee98d5a49960c48c521755b4119190bde5730ccbbe7f54b209a302f51462e7",
+      "bytes": 5363
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/tests/fence-owner-prefix-finite.mjs",
+      "sha256": "4f71ecf17c2641ad6155e528033dc5a48b57c5cfec6f4f7b717f9bb02dadf173",
+      "bytes": 19308
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/tests/owner-stdin-closure.mjs",
+      "sha256": "f68f10e1a0e837ab2ca4a63188f480f1b3c699fdac1a33b9e6c9e3c49c79f8c9",
+      "bytes": 742
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/control/FenceControl.class",
+      "sha256": "c0cfffffad4a578c609965ab7c136fb9cbf1cea85a9bd2fa52c2ce9a62bdbc68",
+      "bytes": 23437
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/SOURCE-DELTA.patch",
+      "sha256": "4ae96460930d9f8759edf857e69e48055060d4ac2b7ca57cef349f26e6914761",
+      "bytes": 14442
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/terminal-wire-trace-r1-unexecuted.txt",
+      "sha256": "62f2a673b0b30304e9d49f8af451ed4258b1c21995412dc6bb5acf86efa3220b",
+      "bytes": 28117
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/terminal-wire-trace.mjs",
+      "sha256": "0a483c6b3c2b11acfafe83333e857287bc588630885d199d90e65115b0f29d2a",
+      "bytes": 28474
+    }
+  ],
+  "originalProjectProtected": true,
+  "unknownUntrackedNotStaged": true,
+  "allRuntimeArchivesExternal": true,
+  "newProductFiles": 0
+}

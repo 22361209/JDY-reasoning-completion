@@ -1,0 +1,72 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 172,
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+  "completedAt": "2026-10-20T15:37:53.331571+00:00",
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-RESULT.json",
+    "sha256": "d8523577793fb51456fb6b0835609d059b06ab88dae4bbccb7beacf5909f5d57",
+    "size": 1110
+  },
+  "actualReceiver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/simple-entry.mjs",
+    "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+    "size": 6755
+  },
+  "actualLauncher": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/roothelpers/full-launch.py",
+    "sha256": "fbd95b3090e50a8521d5e93e03a4a7e435b5797903844fdb6e15c00f2829b3d4",
+    "size": 9144
+  },
+  "actualSourceClosure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/SOURCE-FREEZE.json",
+    "sha256": "9e6888aa80226bd2b7fa11602319f0550b18b6aa1c03a71b1cbf52dbe5189df0",
+    "size": 1401838
+  },
+  "rootAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/ROOT-A220-ACCEPTANCE.json",
+    "sha256": "9ec3e8b7baf08d8cff3360bebae4183659504c1e2a913b1b7d5c3efbd6e774c1",
+    "size": 2981
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/ACTUAL-REVIEW.json",
+    "sha256": "d6c3190327f68e67d29a8bc0e6660647990cad5ba09039a5823f16d64340b69a",
+    "size": 5033
+  },
+  "actualOuter": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-OUTER-RESULT.json",
+    "sha256": "448e1a17068271ed8d482c3d5cebc1fc4d39de61c94c33f108c02e2b32d30443",
+    "size": 2236
+  },
+  "rawLeafArchive": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/result.json",
+    "sha256": "3291f67b92df1061d969cd6ed609568936c8c7d2a6dc41929f768adbc90e3b7e",
+    "size": 74987
+  },
+  "completionTimeBasis": "CURRENT_FULL_OUTER_ENDED_NS",
+  "completionTimeEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-OUTER-RESULT.json",
+    "sha256": "448e1a17068271ed8d482c3d5cebc1fc4d39de61c94c33f108c02e2b32d30443",
+    "size": 2236
+  },
+  "acceptedScope": "Original28, all original auth/permissions, recovery,8identityclosure,6roles,precisebusiness/schema/nativecleanup",
+  "rawFlagsPreserved": {
+    "wholeOrdinalAccepted": false,
+    "original28Accepted": true,
+    "ok": true
+  },
+  "formatProjectionOnly": true,
+  "newBusinessRuns": 0,
+  "finalFreezeEntryMustEqual": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/simple-entry.mjs",
+    "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+    "size": 6755
+  },
+  "oldResultsRewritten": false
+}

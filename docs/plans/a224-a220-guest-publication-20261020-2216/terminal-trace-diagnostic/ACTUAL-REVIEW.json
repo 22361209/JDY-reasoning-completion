@@ -1,0 +1,43 @@
+{
+  "task": "A119_SAME_REQUEST_INTERNAL_TRACE_DIAGNOSTIC",
+  "reviewers": [
+    "/root/a119_startup_review",
+    "/root/a136_a142_readiness"
+  ],
+  "recordedBy": "root",
+  "at": "2026-10-20T15:50:05.827520+00:00",
+  "recordAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/RESULT.json",
+    "sha256": "802c6921e03659e562f04915a4e1142e7c4d49e05bcef4f97003ce1ee64df171",
+    "bytes": 3332
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/OUTER-RESULT.json",
+    "sha256": "9a194a7777aeb206358f82d878f803d49aeaf5f697bade8348a81ba1e114bb02",
+    "bytes": 1090
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/POSTFLIGHT.json",
+    "sha256": "cf3f80a7c37645d877a3d806f166e767118f4409fd4531f10e34e95485e5837c",
+    "bytes": 15707
+  },
+  "processClosurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/PROCESS-CLOSURE.json",
+    "sha256": "9fa5ea75165cf794ebb6a63c9f8b3cedabb20a4ff6a5e717285557e74e70465e",
+    "bytes": 282
+  },
+  "elapsedSeconds": 17.407709,
+  "strictSameRequestBindingAccepted": true,
+  "browserInternalFailureOccurred": true,
+  "rawAndPageAndContextTerminal": "NONE",
+  "soleSdkMappingLossCompleteExplanationSupported": false,
+  "explicitErrAbortedProven": false,
+  "wholeOrdinalAccepted": false,
+  "businessRuns": 0,
+  "resourceClosureAccepted": true,
+  "oldUnknownsPreserved": true,
+  "limits": "Fixture only; does not prove actualERP root cause, specific-3, business consumption or old-tenant nonleak."
+}

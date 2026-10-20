@@ -1,0 +1,23 @@
+{
+  "reviewer": "root",
+  "actuallyViewed": true,
+  "images": [
+    {
+      "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-ADMIN.png",
+      "sha256": "eb903edcc38a7ad35a91191b65040715ff351e0ceed8333a7c92b8ddfe53d991",
+      "bytes": 113136
+    },
+    {
+      "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RV.png",
+      "sha256": "f7f59c2faadf7785f5620a60da4b0d8bea5e5e061b13485ece91ca0840312db3",
+      "bytes": 100212
+    }
+  ],
+  "observations": [
+    "Production ADMIN owned A220 fixture and persisted material issue visible",
+    "Sales RV owned A220 document audited; reverse-audit enabled and create/save/audit/void/delete disabled"
+  ],
+  "all46VisualInspected": false,
+  "sampleOnly": true,
+  "businessAssertionCountsUnchanged": true
+}

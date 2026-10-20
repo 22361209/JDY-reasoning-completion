@@ -1,0 +1,49 @@
+{
+  "task": "A119_SAME_REQUEST_INTERNAL_TRACE_DIAGNOSTIC",
+  "at": "2026-10-20T15:39:59.151452+00:00",
+  "source": "DIRECT_USER_TWO_BLOCKER_MINIMAL_DIAGNOSIS_AUTHORIZATION",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/PREPARATION-SCOPE.json",
+    "sha256": "b54f0c429dedbf636b384e4f49a9158bf893e320afdbb354a12fcb7bc996f9f5",
+    "bytes": 1713
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/SOURCE-REVIEW-R2-ACCEPTED.json",
+    "sha256": "43309045cf5e4eccc929ed107f7f117b4121439034ceb4028fb99a89c82ec3b4",
+    "bytes": 969
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/NATIVE-SOURCE-FREEZE.json",
+    "sha256": "e17e8e65191230010470fa1453cd2d22e0bd71b141cddac6d7f938e493b96e94",
+    "bytes": 171606
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/BASELINE.json",
+    "sha256": "433d2d46898c0f5fce866b7a407d0addb8b1ebd97b1817681c4a53dd1f3217f1",
+    "bytes": 16252
+  },
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/terminal-wire-trace.mjs"
+  ],
+  "maximumAttempts": 1,
+  "diagnosticSeconds": 25,
+  "terminalWindowSeconds": 15,
+  "cleanupSeconds": 5,
+  "outerSeconds": 40,
+  "protocolAndTraceByteCapEach": 2097152,
+  "originalRawPageContextBindingPreserved": true,
+  "fixedNonMultipartJsonOnly": true,
+  "browserStarts": 1,
+  "contexts": 1,
+  "pages": 1,
+  "browserCdpSessions": 1,
+  "serverPort": 19440,
+  "ERPBusinessRuns": 0,
+  "DB": 0,
+  "credentials": 0,
+  "nativeDockerMutations": 0,
+  "automaticRetries": 0,
+  "wholeOrdinalAccepted": false,
+  "rawTraceExport": false
+}

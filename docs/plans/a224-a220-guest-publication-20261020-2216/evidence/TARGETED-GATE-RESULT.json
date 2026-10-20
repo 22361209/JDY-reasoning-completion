@@ -1,0 +1,146 @@
+{
+  "status": "TARGETED_GATE_PASSED_NATIVE_NOT_APPROVED",
+  "firstFailure": null,
+  "compile": {
+    "exitCode": 0,
+    "stdoutBytes": 0,
+    "stderrBytes": 0,
+    "classes": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/FenceControl.class",
+        "sha256": "c0cfffffad4a578c609965ab7c136fb9cbf1cea85a9bd2fa52c2ce9a62bdbc68",
+        "bytes": 23437
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/FenceControlFailureTest$1.class",
+        "sha256": "bf264b3a14b8526a93ff1c42400f42ec7d98d08de1ecb3c04f9ff5de15086273",
+        "bytes": 542
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/FenceControlFailureTest$2.class",
+        "sha256": "096e99f4c43274e3fbead08db5f2bbbccf53e927be451998bc7eb7f397531eda",
+        "bytes": 540
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/FenceControlFailureTest$Stage.class",
+        "sha256": "79191a64fb245412095751f3948dab0447a583b87e249ccd86456e3372185bb0",
+        "bytes": 1762
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/FenceControlFailureTest.class",
+        "sha256": "60f2a8f38cf406f32bb13ce0500dec75a076b74b9ef13a8bcfbf3f7efc7bf8cc",
+        "bytes": 3841
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/Observation403DeltaTest$BlockedStream.class",
+        "sha256": "6844fa85c6a4bf8169f6ba4d3e620b42079da68772af54b88b1200651b3fc551",
+        "bytes": 753
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/Observation403DeltaTest$FailedStream.class",
+        "sha256": "5030df75c899c6dc21fbd5c5d8c8911ac5ac7077b1a8169556fe2f69ea48f8e7",
+        "bytes": 585
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/Observation403DeltaTest$MemoryStream.class",
+        "sha256": "28a8e10d05e01d9275eca06470166d00996d4e5c9afd367a92b3b1b51f6a436a",
+        "bytes": 660
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/Observation403DeltaTest.class",
+        "sha256": "3a23efe4e255e9e02ae97f063fce15f5057a9dc6b9fff9ce2f5ebca4f53a8f2c",
+        "bytes": 6706
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/OwnerPublicationInputTest.class",
+        "sha256": "7056db3037963939854870677d50d7473542c22991e265bb5ceddac1835c935d",
+        "bytes": 1962
+      }
+    ]
+  },
+  "syntax": [
+    {
+      "file": "scripts/document-native-driver.mjs",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "file": "scripts/local-runtime.mjs",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "file": "scripts/document-proposal.mjs",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "file": "scripts/build-document-proposals.mjs",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "file": "forecast/complete-owner.mjs",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "file": "prefix-entry.mjs",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    }
+  ],
+  "pureJava": [
+    {
+      "class": "FenceControlFailureTest",
+      "exitCode": 0,
+      "stdoutBytes": 42,
+      "stderrBytes": 0,
+      "finiteResult": "A220_FENCE_CLASSIFIER_TEST PASS checks=12"
+    },
+    {
+      "class": "Observation403DeltaTest",
+      "exitCode": 0,
+      "stdoutBytes": 59,
+      "stderrBytes": 0,
+      "finiteResult": "{\"kind\":\"A220_403_JAVA_DELTA\",\"status\":\"PASS\",\"checks\":26}"
+    },
+    {
+      "class": "OwnerPublicationInputTest",
+      "exitCode": 0,
+      "stdoutBytes": 46,
+      "stderrBytes": 0,
+      "finiteResult": "OWNER_PUBLICATION_INPUT PASS cases=7 native=0"
+    }
+  ],
+  "transport": {
+    "exitCode": 0,
+    "stdoutBytes": 121,
+    "stderrBytes": 0,
+    "finiteResult": {
+      "kind": "OWNER_STDIN_CLOSURE",
+      "status": "PASS",
+      "stdinErrorObserved": true,
+      "childClosed": true,
+      "businessRuns": 0,
+      "network": 0
+    }
+  },
+  "newBusinessRuns": 0,
+  "nativeResources": 0,
+  "databaseCalls": 0,
+  "browserStarts": 0,
+  "network": 0,
+  "elapsedSeconds": 1.157765833195299,
+  "sourceManifest": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/SOURCE-CANDIDATE-R5.json",
+    "sha256": "1bb66c501ae081eadd9fd729f742d213d8421f9a306d6109089c8f02b89d15ea",
+    "bytes": 22371
+  }
+}

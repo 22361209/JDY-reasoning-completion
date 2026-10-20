@@ -1,0 +1,171 @@
+{
+  "task": "A220_FULL_PRE_R_PREFIX_FINITE_TEST_SOURCE",
+  "sourceStopped": true,
+  "sourceOnly": true,
+  "nativeExecutionApproved": false,
+  "testSourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/TEST-SOURCE-PINS.json",
+    "sha256": "a3ee98d5a49960c48c521755b4119190bde5730ccbbe7f54b209a302f51462e7",
+    "bytes": 5363
+  },
+  "nodeGatePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/fence-owner-prefix-finite.mjs",
+    "sha256": "4f71ecf17c2641ad6155e528033dc5a48b57c5cfec6f4f7b717f9bb02dadf173",
+    "bytes": 19308
+  },
+  "javaTestSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/FenceControlFailureTest.java",
+    "sha256": "74dde6ba1a316372abee1856cb7424e0ba65c112e64454a94863abf833b4742c",
+    "bytes": 3724
+  },
+  "runtimeDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-DELIVERY.json",
+    "sha256": "828c8aef43e5984ecd8a2f3d74418c2e4f4002e9f3d1dbe7a9faaaea8298ab3b",
+    "bytes": 11268
+  },
+  "runtimeSourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/SOURCE-PINS.json",
+    "sha256": "8b533c3cd48026c7ba2bd06fe695c34f7399c0ebb4b2798ba466047e13f9dd7f",
+    "bytes": 17774
+  },
+  "scope": "Only affected owner-read failure classification, strict finite receiver, first-error preservation, prefix acceptance; no runtime invocation.",
+  "method": "Reuse source-bound lexical extraction from prior reviewed fence-finite-failure test; no candidate imports/constructors or generic framework.",
+  "gate": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/fence-owner-prefix-finite.mjs"
+    ],
+    "expectedCompleteGroups": 7,
+    "expectedScalarChecks": 95,
+    "groups": [
+      {
+        "stage": "STATIC_PREFIX_AND_ORIGINAL_CONTRACTS",
+        "meaning": "Original4 PASS predicate lines, full28 branch, roles and all8 labels equal donor; source-bound prefix/production/anonymous/RA/stop-before-login wiring and unchanged limits."
+      },
+      {
+        "stage": "OWNER_FAILURE_STRICT_DTO",
+        "checks": 16,
+        "meaning": "7 new owner refusals accepted with exact6-key envelope; 9 unknown/extra/missing/type/getter shapes rejected, no getters invoked."
+      },
+      {
+        "stage": "FIRST_FAILURE_AND_OWNER_OUTCOME",
+        "checks": 1,
+        "meaning": "Actual fence command failure from fake io; primary exact caught identity recorded first; persist secondary kept separate with bool and no raw."
+      },
+      {
+        "stage": "FIRST_LATCH_AND_PRIMARY_IDENTITY",
+        "checks": 1,
+        "meaning": "Existing first ACTOR_CREATE remains; later fake command rejection exact originalError identity survives secondary persist failure."
+      },
+      {
+        "stage": "PRECHECK_NO_FAKE_OUTCOME",
+        "checks": 1,
+        "meaning": "Scope precheck abort creates no command/journal/diagnostic receipt."
+      },
+      {
+        "stage": "PREFIX_ACCEPTANCE_AND_NEGATIVE_GATES",
+        "checks": 64,
+        "meaning": "Exact 3 actors/2 normalUI/0VOID/5 prefix proofs/2 original anonymous records and all original restoration/cleanup conditions; 31 critical mutations,7 record mutations,missing records,21 missing required paths plus first/restoration/cleanup separation. Original28/whole/driverUsable/publication flags always false."
+      },
+      {
+        "stage": "JAVA_SYNTHETIC_CLASSIFIER",
+        "checks": 12,
+        "meaning": "Actual package-visible refusal(Exception,String,String),7 IOException subtypes+fallback/guard priority/other phase/unknown/null, synthetic sensitive getters must remain unread."
+      }
+    ],
+    "stdoutPass": {
+      "status": "PASS",
+      "sourceBound": true,
+      "groups": 7,
+      "checks": 95,
+      "javaSyntheticProcesses": 1,
+      "runtimeImports": 0,
+      "realDriverCommands": 0,
+      "nativeResources": 0,
+      "DB": 0,
+      "browser": 0,
+      "network": 0,
+      "privateReads": 0,
+      "allRuntimeIOInMemory": true,
+      "oldSuites": 0,
+      "original28Executed": false
+    },
+    "stdoutFail": "Single fixed JSON status FAIL/code A220_OWNER_PREFIX_FINITE_TEST_FAILED/phase + groups/checks and zero resource counters; no raw error/message/stack.",
+    "errorExport": "No stdout/stderr/error text from child reaches public result; only exact fixed PASS marker is accepted."
+  },
+  "javaGate": {
+    "compileArgv": [
+      "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "--release",
+      "21",
+      "-proc:none",
+      "-encoding",
+      "UTF-8",
+      "-d",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control/FenceControl.java",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/tests/FenceControlFailureTest.java"
+    ],
+    "spawnArgv": [
+      "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "-XX:-UsePerfData",
+      "-cp",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-owner-read-r4/prefix/control",
+      "FenceControlFailureTest"
+    ],
+    "spawnBoundMilliseconds": 5000,
+    "combinedOutputMaxBytes": 4096,
+    "stdoutExpected": "A220_FENCE_CLASSIFIER_TEST PASS checks=12\n",
+    "stderrExpected": "",
+    "javaPin": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "sha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+      "bytes": 69568
+    },
+    "javacPin": {
+      "path": "/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/bin/javac",
+      "sha256": "f41eb6fe1261bd92ef06604ba2765ee35171e822f79efa54dbd150028b93219f",
+      "bytes": 69504
+    },
+    "onlyRealChild": "One synthetic Java test. Never FenceControl.main. No shell, Docker, HTTP, filesystem/owner APIs in Java test. Classloading/JDK standard startup is inherent.",
+    "classInitialization": "FenceControl has only static URI literal; HttpClient/Files owner read are solely in uncalled main."
+  },
+  "sandbox": {
+    "hostReadset": "10 fixed hard-pinned public source files plus fixed pinned java executable; no private inputs or runtime plans. Root alone compiles tests.",
+    "vm": "Only exact selected safe/projector/state/recordFailure/fence/projectPrefix lexical slices; no imports/constructors/evaluate/admit/provision/runtime native API.",
+    "inMemory": [
+      "plan",
+      "io.command (explicit stub; no mockExec reliance)",
+      "io.persist",
+      "syncfs open/write/fsync/close",
+      "actors",
+      "phases.evidence",
+      "scope",
+      "writeOwner",
+      "journal",
+      "firstFailure receipt and diagnostic rows"
+    ],
+    "allowedHostProcess": "Fixed java executable/testclass/cp, bounded5s+4KiB, no shell or inherited env; standard PATH/LANG/LC_ALL/TMPDIR only.",
+    "noSensitivePublicValues": true,
+    "noActualPrefix": true,
+    "noWhole28": true
+  },
+  "validationByTestAuthor": {
+    "javaCompiles": 0,
+    "syntaxRuns": 0,
+    "pureRuns": 0,
+    "candidateImports": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0,
+    "status": "SOURCE_ONLY_ROOT_COMPILE_SYNTAX_AND_ONE_PURE_PENDING"
+  },
+  "semanticLimits": [
+    "Synthetic PASS is only helper/receiver correctness; it does not prove owner read at historical failure-time, HTTP403 root cause, or original28 business.",
+    "Positive finite rows are explicit synthetic fixtures. Actual prefix still requires full frozen source/proposal/admission/native proof and independent result review.",
+    "Original historical UNKNOWN/first failure and whole28 quota unchanged."
+  ],
+  "next": "Independent test privacy/source review; root single javac+syntax batch+one Node affected gate; no test author execution."
+}

@@ -1,0 +1,23 @@
+{
+  "status": "INTERNAL_FAILURE_OBSERVED_PROTOCOL_GENERATION_OR_QUEUE_SEND_STATE_UNPROVEN",
+  "reviewer": "/root/a119_startup_review",
+  "observedDiagnosticPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/ACTUAL-REVIEW.json",
+    "sha256": "13d08bc17949501c4f9388ce628a10d344e9bed2a3b8554af037675467c4ea56",
+    "bytes": 1867
+  },
+  "didFailHasNoOldFrameOrMissingResourceSkipGuard": true,
+  "trustTokenCacheHitWouldSendFinishedNotSilent": true,
+  "ordinaryFetchIdSourceSame": true,
+  "currentAgentRegistrationEnqueueFlushSendStatesObserved": false,
+  "existingDevtoolsCategoriesProvideNotificationPayloadHook": false,
+  "broadCategoryRetryApproved": false,
+  "nativeRuns": 0,
+  "standardsChanged": false,
+  "primarySources": [
+    "https://github.com/chromium/chromium/blob/151.0.7922.34/third_party/blink/renderer/core/inspector/inspector_network_agent.cc#L1702-L1733",
+    "https://github.com/chromium/chromium/blob/151.0.7922.34/third_party/blink/renderer/core/inspector/devtools_session.cc#L357-L401",
+    "https://github.com/chromium/chromium/blob/151.0.7922.34/content/browser/devtools/devtools_session.cc#L532-L564"
+  ],
+  "next": "No unchangedERP or trace rerun. One final source-only Fetch response-interception equivalence assessment pending; no probe authorized."
+}

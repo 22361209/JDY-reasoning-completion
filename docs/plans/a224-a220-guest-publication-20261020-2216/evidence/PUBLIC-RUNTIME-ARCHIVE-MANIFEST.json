@@ -1,0 +1,1355 @@
+{
+  "task": "A220_CURRENT_RUN_PUBLIC_RUNTIME_ARCHIVE",
+  "at": "2026-10-20T15:41:33.358506+00:00",
+  "files": [
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-ADMIN.png",
+        "sha256": "42ec9d23a42cf9a0aa99725acc1230ada67fc36461120990718cc007e2fefe2c",
+        "bytes": 93555
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-ADMIN.png",
+        "sha256": "42ec9d23a42cf9a0aa99725acc1230ada67fc36461120990718cc007e2fefe2c",
+        "bytes": 93555
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-ADMIN.txt",
+        "sha256": "88936d122d149d92acd94551c60c880a1d1175cd7c8113df24fd2e1f317600e1",
+        "bytes": 3413
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-ADMIN.txt",
+        "sha256": "88936d122d149d92acd94551c60c880a1d1175cd7c8113df24fd2e1f317600e1",
+        "bytes": 3413
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-EMPTY.png",
+        "sha256": "5c0c5f6dc454a7bc2e7baab7a94979a372278f6182758d3f42e7ceb1fcf33750",
+        "bytes": 47738
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-EMPTY.png",
+        "sha256": "5c0c5f6dc454a7bc2e7baab7a94979a372278f6182758d3f42e7ceb1fcf33750",
+        "bytes": 47738
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-EMPTY.txt",
+        "sha256": "1448684f8b5f84a1e962922e1543601412be619acf52a773b4e7988456139662",
+        "bytes": 184
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-EMPTY.txt",
+        "sha256": "1448684f8b5f84a1e962922e1543601412be619acf52a773b4e7988456139662",
+        "bytes": 184
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-R.png",
+        "sha256": "7e3117b71c547b98193aef2d6cf6ef7c20d102097897f338e4cdc9e00e7c8f0d",
+        "bytes": 93860
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-R.png",
+        "sha256": "7e3117b71c547b98193aef2d6cf6ef7c20d102097897f338e4cdc9e00e7c8f0d",
+        "bytes": 93860
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-R.txt",
+        "sha256": "cc58d17acb211575f20c29adfb38fb83127be7bc8272dc87028d673a555b1d16",
+        "bytes": 3339
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-R.txt",
+        "sha256": "cc58d17acb211575f20c29adfb38fb83127be7bc8272dc87028d673a555b1d16",
+        "bytes": 3339
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-RA.png",
+        "sha256": "cdc81a721b4badd1da0580bd3e58acbc1c27b953afc7362367640db9ac639016",
+        "bytes": 93792
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-RA.png",
+        "sha256": "cdc81a721b4badd1da0580bd3e58acbc1c27b953afc7362367640db9ac639016",
+        "bytes": 93792
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-RA.txt",
+        "sha256": "73576b4d43eaa3b782d44523415685a9dac092da9602f531b84d999d7e4dcb7f",
+        "bytes": 3284
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-RA.txt",
+        "sha256": "73576b4d43eaa3b782d44523415685a9dac092da9602f531b84d999d7e4dcb7f",
+        "bytes": 3284
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-RC.png",
+        "sha256": "7e4dc8a120a630e8532b0fc5b53383f52e2221f7ca33e110d20d4b2de2d6ee5d",
+        "bytes": 93695
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-RC.png",
+        "sha256": "7e4dc8a120a630e8532b0fc5b53383f52e2221f7ca33e110d20d4b2de2d6ee5d",
+        "bytes": 93695
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-RC.txt",
+        "sha256": "9b6979c17ac42c41501bbffd5b28d026b84b34c2f46427d81f0695987225a65b",
+        "bytes": 3430
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-RC.txt",
+        "sha256": "9b6979c17ac42c41501bbffd5b28d026b84b34c2f46427d81f0695987225a65b",
+        "bytes": 3430
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-RD.png",
+        "sha256": "11d7b0fda239ac2a76236ab8f1cbc8de48b68a01c3942594d37500a66023507f",
+        "bytes": 94681
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-RD.png",
+        "sha256": "11d7b0fda239ac2a76236ab8f1cbc8de48b68a01c3942594d37500a66023507f",
+        "bytes": 94681
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-RD.txt",
+        "sha256": "89c671877f530d887ab01e642a1d0b114c80522adb3676600ad486a6add17e22",
+        "bytes": 3321
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-RD.txt",
+        "sha256": "89c671877f530d887ab01e642a1d0b114c80522adb3676600ad486a6add17e22",
+        "bytes": 3321
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-RV.png",
+        "sha256": "2bada9adae6227679601d7e170d93cb71067606c78ddc8471f2220d980fe4ab6",
+        "bytes": 94154
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-RV.png",
+        "sha256": "2bada9adae6227679601d7e170d93cb71067606c78ddc8471f2220d980fe4ab6",
+        "bytes": 94154
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/inventory-RV.txt",
+        "sha256": "21787e1c52040fe5153d95276ad8ed4bb018a93c704f0adc083a10511327b70d",
+        "bytes": 3287
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/inventory-RV.txt",
+        "sha256": "21787e1c52040fe5153d95276ad8ed4bb018a93c704f0adc083a10511327b70d",
+        "bytes": 3287
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-ADMIN-document-download.png",
+        "sha256": "f6701d3c404efa242b9c6d8ed2fb80854021a755b6bde0d9fde686f5863a2402",
+        "bytes": 111750
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-ADMIN-document-download.png",
+        "sha256": "f6701d3c404efa242b9c6d8ed2fb80854021a755b6bde0d9fde686f5863a2402",
+        "bytes": 111750
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-ADMIN-document-download.txt",
+        "sha256": "0145348d03194e72e4854934398b3de7469fad27b19bc7286a32ab970bdd1aa6",
+        "bytes": 4121
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-ADMIN-document-download.txt",
+        "sha256": "0145348d03194e72e4854934398b3de7469fad27b19bc7286a32ab970bdd1aa6",
+        "bytes": 4121
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-ADMIN-document.csv",
+        "sha256": "553ad9acdf376e267263b19fcb1c189b13633b8fa5f531c3cb7f2a31be0b5c3d",
+        "bytes": 392
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-ADMIN-document.csv",
+        "sha256": "553ad9acdf376e267263b19fcb1c189b13633b8fa5f531c3cb7f2a31be0b5c3d",
+        "bytes": 392
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-ADMIN-list.csv",
+        "sha256": "bfd24454b3e52e1e6e3d4b2189602ea19bb7f0e90064e6038d93d94ba06a23f1",
+        "bytes": 236
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-ADMIN-list.csv",
+        "sha256": "bfd24454b3e52e1e6e3d4b2189602ea19bb7f0e90064e6038d93d94ba06a23f1",
+        "bytes": 236
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-R-document-download.png",
+        "sha256": "b925ba8011e1bdd6401853f1c78400368ba1b9421c4f7808f9443af2eb5f2693",
+        "bytes": 112224
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-R-document-download.png",
+        "sha256": "b925ba8011e1bdd6401853f1c78400368ba1b9421c4f7808f9443af2eb5f2693",
+        "bytes": 112224
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-R-document-download.txt",
+        "sha256": "3b2c70dd799efd81696e0d494fc263fbdd99870ac5bd70120b376b76ede558dd",
+        "bytes": 3989
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-R-document-download.txt",
+        "sha256": "3b2c70dd799efd81696e0d494fc263fbdd99870ac5bd70120b376b76ede558dd",
+        "bytes": 3989
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-R-document.csv",
+        "sha256": "5085f6b11e6a0f092f3fefeaccf07b8480c2f0d62d58fc82320cd18904d12721",
+        "bytes": 399
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-R-document.csv",
+        "sha256": "5085f6b11e6a0f092f3fefeaccf07b8480c2f0d62d58fc82320cd18904d12721",
+        "bytes": 399
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-R-list.csv",
+        "sha256": "2dbe4dfbc3e1406a7ff89af48d9fce58c93d7742b762c4a4fd596bd756a276bb",
+        "bytes": 236
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-R-list.csv",
+        "sha256": "2dbe4dfbc3e1406a7ff89af48d9fce58c93d7742b762c4a4fd596bd756a276bb",
+        "bytes": 236
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-RC-revoked.png",
+        "sha256": "08adfd24d16f018cd623d9e4fb62411bcfaab6b29f589867715666b6e016f6d7",
+        "bytes": 46362
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-RC-revoked.png",
+        "sha256": "08adfd24d16f018cd623d9e4fb62411bcfaab6b29f589867715666b6e016f6d7",
+        "bytes": 46362
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/materialIssue-RC-revoked.txt",
+        "sha256": "5ea30172ad0cf376d985258b642bc753a829ace1bd133b7b5d2fdcb4022180c8",
+        "bytes": 94
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/materialIssue-RC-revoked.txt",
+        "sha256": "5ea30172ad0cf376d985258b642bc753a829ace1bd133b7b5d2fdcb4022180c8",
+        "bytes": 94
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/matrix-materialIssue-RA.png",
+        "sha256": "27574a2396113918f90835bfaa619a751e55e1d61f1b54ec0ce57fc767f82d62",
+        "bytes": 176352
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/matrix-materialIssue-RA.png",
+        "sha256": "27574a2396113918f90835bfaa619a751e55e1d61f1b54ec0ce57fc767f82d62",
+        "bytes": 176352
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/matrix-materialIssue-RA.txt",
+        "sha256": "f5f6ba5d144293aa6414aeb39a8d2eb2d7aff1f06762dd6c9e763f50dad71555",
+        "bytes": 12205
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/matrix-materialIssue-RA.txt",
+        "sha256": "f5f6ba5d144293aa6414aeb39a8d2eb2d7aff1f06762dd6c9e763f50dad71555",
+        "bytes": 12205
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/matrix-otherStockIn-RA.png",
+        "sha256": "27574a2396113918f90835bfaa619a751e55e1d61f1b54ec0ce57fc767f82d62",
+        "bytes": 176352
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/matrix-otherStockIn-RA.png",
+        "sha256": "27574a2396113918f90835bfaa619a751e55e1d61f1b54ec0ce57fc767f82d62",
+        "bytes": 176352
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/matrix-otherStockIn-RA.txt",
+        "sha256": "b153fff94968a88090f484bfadc5ba3bdb12e5e141f0d8901b8f01d94bd1549d",
+        "bytes": 12205
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/matrix-otherStockIn-RA.txt",
+        "sha256": "b153fff94968a88090f484bfadc5ba3bdb12e5e141f0d8901b8f01d94bd1549d",
+        "bytes": 12205
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/matrix-purchaseOrder-RA.png",
+        "sha256": "14246a73ef8eed18242b9c6a82f0fd6c0348e3e0127679c21ffb27bf06782131",
+        "bytes": 176556
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/matrix-purchaseOrder-RA.png",
+        "sha256": "14246a73ef8eed18242b9c6a82f0fd6c0348e3e0127679c21ffb27bf06782131",
+        "bytes": 176556
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/matrix-purchaseOrder-RA.txt",
+        "sha256": "21e577ec5921ba4068f3ae2bc59c7ffefebf9280b6b38b4472acfcc4c0cf5b45",
+        "bytes": 12205
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/matrix-purchaseOrder-RA.txt",
+        "sha256": "21e577ec5921ba4068f3ae2bc59c7ffefebf9280b6b38b4472acfcc4c0cf5b45",
+        "bytes": 12205
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/matrix-salesOrder-RA.png",
+        "sha256": "485e76028b73d154ddf2238228049de6a1716d338a2c9285f00ed280269faf22",
+        "bytes": 176760
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/matrix-salesOrder-RA.png",
+        "sha256": "485e76028b73d154ddf2238228049de6a1716d338a2c9285f00ed280269faf22",
+        "bytes": 176760
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/matrix-salesOrder-RA.txt",
+        "sha256": "c6519ddebf9118044abd2992a19403cda00b842aefedc497913d040f65a96b11",
+        "bytes": 12205
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/matrix-salesOrder-RA.txt",
+        "sha256": "c6519ddebf9118044abd2992a19403cda00b842aefedc497913d040f65a96b11",
+        "bytes": 12205
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-ADMIN-document-download.png",
+        "sha256": "7f5edd333034d815e34693b4c58244f10a51125390e0389cb60d8d3c69fea2b5",
+        "bytes": 91930
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-ADMIN-document-download.png",
+        "sha256": "7f5edd333034d815e34693b4c58244f10a51125390e0389cb60d8d3c69fea2b5",
+        "bytes": 91930
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-ADMIN-document-download.txt",
+        "sha256": "acbc6292e0c5b869ab7b143df86d98420e5b150e938f87ad6278d66aca0a0af4",
+        "bytes": 3399
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-ADMIN-document-download.txt",
+        "sha256": "acbc6292e0c5b869ab7b143df86d98420e5b150e938f87ad6278d66aca0a0af4",
+        "bytes": 3399
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-ADMIN-document.csv",
+        "sha256": "a46a3d5868f22c9848bda4f9c6810967d96274523d37a70cab752a7fb5489495",
+        "bytes": 378
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-ADMIN-document.csv",
+        "sha256": "a46a3d5868f22c9848bda4f9c6810967d96274523d37a70cab752a7fb5489495",
+        "bytes": 378
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-ADMIN-list.csv",
+        "sha256": "676c0d0d02551b2941bd1b7e44e15014e2d47568349eb4c475c83439b38a9bc6",
+        "bytes": 381
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-ADMIN-list.csv",
+        "sha256": "676c0d0d02551b2941bd1b7e44e15014e2d47568349eb4c475c83439b38a9bc6",
+        "bytes": 381
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-R-document-download.png",
+        "sha256": "4fba1b2789e7b0271f71f53a8f1829a2175fe3540ee25a36f0db1da9835135b1",
+        "bytes": 92087
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-R-document-download.png",
+        "sha256": "4fba1b2789e7b0271f71f53a8f1829a2175fe3540ee25a36f0db1da9835135b1",
+        "bytes": 92087
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-R-document-download.txt",
+        "sha256": "8d1e87cf203706cc31ad57368687e722288ae483fdd87a16b38f879ba8baa478",
+        "bytes": 3318
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-R-document-download.txt",
+        "sha256": "8d1e87cf203706cc31ad57368687e722288ae483fdd87a16b38f879ba8baa478",
+        "bytes": 3318
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-R-document.csv",
+        "sha256": "8f580e3e587db0e977e8fa875da211c411ac1cc78ec9d93d1cfda1ba644956a6",
+        "bytes": 385
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-R-document.csv",
+        "sha256": "8f580e3e587db0e977e8fa875da211c411ac1cc78ec9d93d1cfda1ba644956a6",
+        "bytes": 385
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-R-list.csv",
+        "sha256": "ec02bef0432fbe5b810982f223c3ef329f09384ea28ca0e95613ae34dc651ce5",
+        "bytes": 381
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-R-list.csv",
+        "sha256": "ec02bef0432fbe5b810982f223c3ef329f09384ea28ca0e95613ae34dc651ce5",
+        "bytes": 381
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-RC-revoked.png",
+        "sha256": "4486394a489dc939b03d82654a571f22f444750092bf77e1e5be11abf78350c2",
+        "bytes": 46405
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-RC-revoked.png",
+        "sha256": "4486394a489dc939b03d82654a571f22f444750092bf77e1e5be11abf78350c2",
+        "bytes": 46405
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/otherStockIn-RC-revoked.txt",
+        "sha256": "5ea30172ad0cf376d985258b642bc753a829ace1bd133b7b5d2fdcb4022180c8",
+        "bytes": 94
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/otherStockIn-RC-revoked.txt",
+        "sha256": "5ea30172ad0cf376d985258b642bc753a829ace1bd133b7b5d2fdcb4022180c8",
+        "bytes": 94
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-ADMIN.png",
+        "sha256": "eb903edcc38a7ad35a91191b65040715ff351e0ceed8333a7c92b8ddfe53d991",
+        "bytes": 113136
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-ADMIN.png",
+        "sha256": "eb903edcc38a7ad35a91191b65040715ff351e0ceed8333a7c92b8ddfe53d991",
+        "bytes": 113136
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-ADMIN.txt",
+        "sha256": "130d5fcdb21453753ea0f903909a4be92273a79ca7b943cdda254a6f6d2a04ba",
+        "bytes": 4135
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-ADMIN.txt",
+        "sha256": "130d5fcdb21453753ea0f903909a4be92273a79ca7b943cdda254a6f6d2a04ba",
+        "bytes": 4135
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-EMPTY.png",
+        "sha256": "5c0c5f6dc454a7bc2e7baab7a94979a372278f6182758d3f42e7ceb1fcf33750",
+        "bytes": 47738
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-EMPTY.png",
+        "sha256": "5c0c5f6dc454a7bc2e7baab7a94979a372278f6182758d3f42e7ceb1fcf33750",
+        "bytes": 47738
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-EMPTY.txt",
+        "sha256": "1448684f8b5f84a1e962922e1543601412be619acf52a773b4e7988456139662",
+        "bytes": 184
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-EMPTY.txt",
+        "sha256": "1448684f8b5f84a1e962922e1543601412be619acf52a773b4e7988456139662",
+        "bytes": 184
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-R.png",
+        "sha256": "212a45ed7e8f87c281f179aa60ae7abf96b2f0174f1a50ea9ea6ceab7f6a0d2a",
+        "bytes": 114003
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-R.png",
+        "sha256": "212a45ed7e8f87c281f179aa60ae7abf96b2f0174f1a50ea9ea6ceab7f6a0d2a",
+        "bytes": 114003
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-R.txt",
+        "sha256": "16f0d11d88f65d1f44bce7b5f84e2bb3f37e3364b7cdfbb89065c3ed15b41872",
+        "bytes": 4010
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-R.txt",
+        "sha256": "16f0d11d88f65d1f44bce7b5f84e2bb3f37e3364b7cdfbb89065c3ed15b41872",
+        "bytes": 4010
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RA.png",
+        "sha256": "671a4d81d867eaff3ef45ddd25162259e6d72f3f10ac1249113745c944817b81",
+        "bytes": 115234
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RA.png",
+        "sha256": "671a4d81d867eaff3ef45ddd25162259e6d72f3f10ac1249113745c944817b81",
+        "bytes": 115234
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RA.txt",
+        "sha256": "54a4b1343d1aa5269559c9ba2d91f52fc54e2e7591893d606a63cafb9c87c4c8",
+        "bytes": 3968
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RA.txt",
+        "sha256": "54a4b1343d1aa5269559c9ba2d91f52fc54e2e7591893d606a63cafb9c87c4c8",
+        "bytes": 3968
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RC-minimal-source-only.png",
+        "sha256": "1df09e26e1e599a348aab8ccb5ce94b1860c60ab0028c4274f1aee31daf93c14",
+        "bytes": 62038
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RC-minimal-source-only.png",
+        "sha256": "1df09e26e1e599a348aab8ccb5ce94b1860c60ab0028c4274f1aee31daf93c14",
+        "bytes": 62038
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RC-minimal-source-only.txt",
+        "sha256": "7b79f1fc723a2ac9df1eea3679218c41621a6be1dde1408a242a5dad5a408b43",
+        "bytes": 8050
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RC-minimal-source-only.txt",
+        "sha256": "7b79f1fc723a2ac9df1eea3679218c41621a6be1dde1408a242a5dad5a408b43",
+        "bytes": 8050
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RC-source-confirmed.png",
+        "sha256": "98177f456afbbf47a2d3c5ef79b108fcb2bc608f0614b16085dd8d8e167aa59d",
+        "bytes": 116716
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RC-source-confirmed.png",
+        "sha256": "98177f456afbbf47a2d3c5ef79b108fcb2bc608f0614b16085dd8d8e167aa59d",
+        "bytes": 116716
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RC-source-confirmed.txt",
+        "sha256": "557241b6a62b8dc9fe0ac69bcddd243d5226a55216f76806dea3a001eb8a7870",
+        "bytes": 4067
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RC-source-confirmed.txt",
+        "sha256": "557241b6a62b8dc9fe0ac69bcddd243d5226a55216f76806dea3a001eb8a7870",
+        "bytes": 4067
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RC.png",
+        "sha256": "ce6a2d43a853ac997dd2d1bd28fd87d788cd3aa3db661919d7fac9b099d02628",
+        "bytes": 113663
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RC.png",
+        "sha256": "ce6a2d43a853ac997dd2d1bd28fd87d788cd3aa3db661919d7fac9b099d02628",
+        "bytes": 113663
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RC.txt",
+        "sha256": "c986cb262556224379783ce6c796dfb1be9f3873b32686dec861bd58dc3a1367",
+        "bytes": 4152
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RC.txt",
+        "sha256": "c986cb262556224379783ce6c796dfb1be9f3873b32686dec861bd58dc3a1367",
+        "bytes": 4152
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RD.png",
+        "sha256": "906be927e79f4b69e4185b09c1505212468a0fd4472b25471d3748e6fd061027",
+        "bytes": 114590
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RD.png",
+        "sha256": "906be927e79f4b69e4185b09c1505212468a0fd4472b25471d3748e6fd061027",
+        "bytes": 114590
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RD.txt",
+        "sha256": "caa5a74e64c37e732bfa49c0779978c1bd298931ae6c14f4b842341201c46634",
+        "bytes": 3992
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RD.txt",
+        "sha256": "caa5a74e64c37e732bfa49c0779978c1bd298931ae6c14f4b842341201c46634",
+        "bytes": 3992
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RV.png",
+        "sha256": "7a84694a4e24960f1e7489bc73ede56acabd292bf0fd45f26d6e2395fe113bbc",
+        "bytes": 116746
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RV.png",
+        "sha256": "7a84694a4e24960f1e7489bc73ede56acabd292bf0fd45f26d6e2395fe113bbc",
+        "bytes": 116746
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/production-RV.txt",
+        "sha256": "c3abdb93e692a6f523423ab86d0096a1409a17fd7e05ab33492a291e63ca5492",
+        "bytes": 3987
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/production-RV.txt",
+        "sha256": "c3abdb93e692a6f523423ab86d0096a1409a17fd7e05ab33492a291e63ca5492",
+        "bytes": 3987
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-ADMIN.png",
+        "sha256": "f54d2c9b3d260418398365eced68a84c195c8d6c0a2345f931277788fc6e5026",
+        "bytes": 123473
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-ADMIN.png",
+        "sha256": "f54d2c9b3d260418398365eced68a84c195c8d6c0a2345f931277788fc6e5026",
+        "bytes": 123473
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-ADMIN.txt",
+        "sha256": "c88a6fca18be5a063e347b50a99f7eb310e899931a32fc5a65853273ad24c0ec",
+        "bytes": 5377
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-ADMIN.txt",
+        "sha256": "c88a6fca18be5a063e347b50a99f7eb310e899931a32fc5a65853273ad24c0ec",
+        "bytes": 5377
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-EMPTY.png",
+        "sha256": "5c0c5f6dc454a7bc2e7baab7a94979a372278f6182758d3f42e7ceb1fcf33750",
+        "bytes": 47738
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-EMPTY.png",
+        "sha256": "5c0c5f6dc454a7bc2e7baab7a94979a372278f6182758d3f42e7ceb1fcf33750",
+        "bytes": 47738
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-EMPTY.txt",
+        "sha256": "1448684f8b5f84a1e962922e1543601412be619acf52a773b4e7988456139662",
+        "bytes": 184
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-EMPTY.txt",
+        "sha256": "1448684f8b5f84a1e962922e1543601412be619acf52a773b4e7988456139662",
+        "bytes": 184
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-R.png",
+        "sha256": "934fba9bdcfa8a0c0b8d8672c7b7424cc8639744022f53d94f36c5ff0a1ea89b",
+        "bytes": 123522
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-R.png",
+        "sha256": "934fba9bdcfa8a0c0b8d8672c7b7424cc8639744022f53d94f36c5ff0a1ea89b",
+        "bytes": 123522
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-R.txt",
+        "sha256": "3baf1aae103796c90117d41c35799f1068e3a3340b4f3e8dd698431f7e652729",
+        "bytes": 5347
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-R.txt",
+        "sha256": "3baf1aae103796c90117d41c35799f1068e3a3340b4f3e8dd698431f7e652729",
+        "bytes": 5347
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-RA.png",
+        "sha256": "ecb31d2e34c288e34c1743f5d72696caed534c559c73f661f9eb34ef734116f1",
+        "bytes": 123641
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-RA.png",
+        "sha256": "ecb31d2e34c288e34c1743f5d72696caed534c559c73f661f9eb34ef734116f1",
+        "bytes": 123641
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-RA.txt",
+        "sha256": "abc52e0cd67b3d310fd2017e53b54fccaeb2183e25a4bf6567e000dda3b5ddc0",
+        "bytes": 5293
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-RA.txt",
+        "sha256": "abc52e0cd67b3d310fd2017e53b54fccaeb2183e25a4bf6567e000dda3b5ddc0",
+        "bytes": 5293
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-RC.png",
+        "sha256": "152588b7328753d527b1c578068eafd6e1cde02944a6ae7e8e1887d836aa98af",
+        "bytes": 123486
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-RC.png",
+        "sha256": "152588b7328753d527b1c578068eafd6e1cde02944a6ae7e8e1887d836aa98af",
+        "bytes": 123486
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-RC.txt",
+        "sha256": "c5cbe39b3fa02113febd39fe6abcbca10b7e8e1a29603004ddb332046159cc52",
+        "bytes": 5394
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-RC.txt",
+        "sha256": "c5cbe39b3fa02113febd39fe6abcbca10b7e8e1a29603004ddb332046159cc52",
+        "bytes": 5394
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-RD.png",
+        "sha256": "5a3484cf894183ffd6599925d202a4465557701d7dd0f652af4606d62935875f",
+        "bytes": 123749
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-RD.png",
+        "sha256": "5a3484cf894183ffd6599925d202a4465557701d7dd0f652af4606d62935875f",
+        "bytes": 123749
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-RD.txt",
+        "sha256": "57d22d4371c57295fbea282550b1796f2df018d45031d5318098d7f4cf7a9fe2",
+        "bytes": 5305
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-RD.txt",
+        "sha256": "57d22d4371c57295fbea282550b1796f2df018d45031d5318098d7f4cf7a9fe2",
+        "bytes": 5305
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-RV.png",
+        "sha256": "5ceb7fca800eaed0d420edd95d8053cc9eaae9368e8356331acdc503ae01f33e",
+        "bytes": 124211
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-RV.png",
+        "sha256": "5ceb7fca800eaed0d420edd95d8053cc9eaae9368e8356331acdc503ae01f33e",
+        "bytes": 124211
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchase-RV.txt",
+        "sha256": "cf9bd19474414d91ac407eead28d5b52453b1de9c47ae59f7262a7e5de9ff1a5",
+        "bytes": 5296
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchase-RV.txt",
+        "sha256": "cf9bd19474414d91ac407eead28d5b52453b1de9c47ae59f7262a7e5de9ff1a5",
+        "bytes": 5296
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-ADMIN-document-download.png",
+        "sha256": "6b479bd28ab3a592b43aef796b2751962eac0ab64cee54ff7b7a61e51d08d851",
+        "bytes": 121764
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-ADMIN-document-download.png",
+        "sha256": "6b479bd28ab3a592b43aef796b2751962eac0ab64cee54ff7b7a61e51d08d851",
+        "bytes": 121764
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-ADMIN-document-download.txt",
+        "sha256": "07beef1ef985875ea6001341622197490e0d19c38302df8cbae96fe102c3be0a",
+        "bytes": 5366
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-ADMIN-document-download.txt",
+        "sha256": "07beef1ef985875ea6001341622197490e0d19c38302df8cbae96fe102c3be0a",
+        "bytes": 5366
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-ADMIN-document.csv",
+        "sha256": "be71c3fda03c1e9d9f5207ba171084e4583a8653a43d7fbf5c963f521975c18a",
+        "bytes": 392
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-ADMIN-document.csv",
+        "sha256": "be71c3fda03c1e9d9f5207ba171084e4583a8653a43d7fbf5c963f521975c18a",
+        "bytes": 392
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-ADMIN-list.csv",
+        "sha256": "9b27bf4d04f8dcb2f0c5b846e34fec6e469a4be80dc11a1e217311cfa2a52dd9",
+        "bytes": 482
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-ADMIN-list.csv",
+        "sha256": "9b27bf4d04f8dcb2f0c5b846e34fec6e469a4be80dc11a1e217311cfa2a52dd9",
+        "bytes": 482
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-R-document-download.png",
+        "sha256": "283f9329e9d64a289e4e25635668e2251e44d09dd4becfab8f27f642c6238537",
+        "bytes": 121936
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-R-document-download.png",
+        "sha256": "283f9329e9d64a289e4e25635668e2251e44d09dd4becfab8f27f642c6238537",
+        "bytes": 121936
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-R-document-download.txt",
+        "sha256": "61c4f56d200c4cd7ed412744ac8fd3a5aa5b4e0d560190cf11d5b240b85b5a68",
+        "bytes": 5329
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-R-document-download.txt",
+        "sha256": "61c4f56d200c4cd7ed412744ac8fd3a5aa5b4e0d560190cf11d5b240b85b5a68",
+        "bytes": 5329
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-R-document.csv",
+        "sha256": "1873fc22960f51344ac4d7605c2c3aa4f65f73ac9c893dd2ac7cda008ba17741",
+        "bytes": 399
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-R-document.csv",
+        "sha256": "1873fc22960f51344ac4d7605c2c3aa4f65f73ac9c893dd2ac7cda008ba17741",
+        "bytes": 399
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-R-list.csv",
+        "sha256": "fb5800171346249a7b2e86d2f5a7495087aba9a214121299fa4109f8539a16bf",
+        "bytes": 482
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-R-list.csv",
+        "sha256": "fb5800171346249a7b2e86d2f5a7495087aba9a214121299fa4109f8539a16bf",
+        "bytes": 482
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-RC-revoked.png",
+        "sha256": "d8f8210689d8e9ee8b89b7c77e08a101b162e7a159588e3df82b5f077a968554",
+        "bytes": 45786
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-RC-revoked.png",
+        "sha256": "d8f8210689d8e9ee8b89b7c77e08a101b162e7a159588e3df82b5f077a968554",
+        "bytes": 45786
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/purchaseOrder-RC-revoked.txt",
+        "sha256": "5ea30172ad0cf376d985258b642bc753a829ace1bd133b7b5d2fdcb4022180c8",
+        "bytes": 94
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/purchaseOrder-RC-revoked.txt",
+        "sha256": "5ea30172ad0cf376d985258b642bc753a829ace1bd133b7b5d2fdcb4022180c8",
+        "bytes": 94
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/result.json",
+        "sha256": "3291f67b92df1061d969cd6ed609568936c8c7d2a6dc41929f768adbc90e3b7e",
+        "bytes": 74987
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/result.json",
+        "sha256": "3291f67b92df1061d969cd6ed609568936c8c7d2a6dc41929f768adbc90e3b7e",
+        "bytes": 74987
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-ADMIN.png",
+        "sha256": "7a6d324ab2e1e1f6fd0ea31826fdf29c988fe508ab1970db901c0c9ac7733235",
+        "bytes": 97815
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-ADMIN.png",
+        "sha256": "7a6d324ab2e1e1f6fd0ea31826fdf29c988fe508ab1970db901c0c9ac7733235",
+        "bytes": 97815
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-ADMIN.txt",
+        "sha256": "5a637a78a289daf7f228e03a01d444dbebcacb735c897f6a2f885d6de0cdc578",
+        "bytes": 6497
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-ADMIN.txt",
+        "sha256": "5a637a78a289daf7f228e03a01d444dbebcacb735c897f6a2f885d6de0cdc578",
+        "bytes": 6497
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-EMPTY.png",
+        "sha256": "5c0c5f6dc454a7bc2e7baab7a94979a372278f6182758d3f42e7ceb1fcf33750",
+        "bytes": 47738
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-EMPTY.png",
+        "sha256": "5c0c5f6dc454a7bc2e7baab7a94979a372278f6182758d3f42e7ceb1fcf33750",
+        "bytes": 47738
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-EMPTY.txt",
+        "sha256": "1448684f8b5f84a1e962922e1543601412be619acf52a773b4e7988456139662",
+        "bytes": 184
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-EMPTY.txt",
+        "sha256": "1448684f8b5f84a1e962922e1543601412be619acf52a773b4e7988456139662",
+        "bytes": 184
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-R.png",
+        "sha256": "f7d28f5b0ddb3428a8c12ad3d0af88ae2476417db4111a5fcf0e218bbec12f91",
+        "bytes": 97829
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-R.png",
+        "sha256": "f7d28f5b0ddb3428a8c12ad3d0af88ae2476417db4111a5fcf0e218bbec12f91",
+        "bytes": 97829
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-R.txt",
+        "sha256": "9f61f0865e8b2affac4bd92135add57461d5167b88d4b606aaa8ea1aa42b339a",
+        "bytes": 6341
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-R.txt",
+        "sha256": "9f61f0865e8b2affac4bd92135add57461d5167b88d4b606aaa8ea1aa42b339a",
+        "bytes": 6341
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RA.png",
+        "sha256": "0e5089947e620467cb5010333d2fdb00a145267011eec3986a45e4aad0c72a7e",
+        "bytes": 98417
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-RA.png",
+        "sha256": "0e5089947e620467cb5010333d2fdb00a145267011eec3986a45e4aad0c72a7e",
+        "bytes": 98417
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RA.txt",
+        "sha256": "8b9e3f3ee87614238ce386afa809d7ed8835b4d43aaace38a5ca7bdb475f3dc5",
+        "bytes": 6288
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-RA.txt",
+        "sha256": "8b9e3f3ee87614238ce386afa809d7ed8835b4d43aaace38a5ca7bdb475f3dc5",
+        "bytes": 6288
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RC.png",
+        "sha256": "ca69ea387edd3dbef210764497c266055bea3c6002834d2e231eb89a5846bbdd",
+        "bytes": 97914
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-RC.png",
+        "sha256": "ca69ea387edd3dbef210764497c266055bea3c6002834d2e231eb89a5846bbdd",
+        "bytes": 97914
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RC.txt",
+        "sha256": "0d7c6f21255b0b4906bc87816120218f484964c6aba4b7bfe5115bc365412c73",
+        "bytes": 6523
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-RC.txt",
+        "sha256": "0d7c6f21255b0b4906bc87816120218f484964c6aba4b7bfe5115bc365412c73",
+        "bytes": 6523
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RD.png",
+        "sha256": "b3c55e9981476ff4e179a22dffbd4444caae3a48192e1238164404ebe01b84fd",
+        "bytes": 98732
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-RD.png",
+        "sha256": "b3c55e9981476ff4e179a22dffbd4444caae3a48192e1238164404ebe01b84fd",
+        "bytes": 98732
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RD.txt",
+        "sha256": "2f1dda6bff90e3d1a267173bd46edb26515f6d1ccbbb7ef0466a043bb6c93cd2",
+        "bytes": 6289
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-RD.txt",
+        "sha256": "2f1dda6bff90e3d1a267173bd46edb26515f6d1ccbbb7ef0466a043bb6c93cd2",
+        "bytes": 6289
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RV.png",
+        "sha256": "f7f59c2faadf7785f5620a60da4b0d8bea5e5e061b13485ece91ca0840312db3",
+        "bytes": 100212
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-RV.png",
+        "sha256": "f7f59c2faadf7785f5620a60da4b0d8bea5e5e061b13485ece91ca0840312db3",
+        "bytes": 100212
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/sales-RV.txt",
+        "sha256": "7571fd7ac96615b98266643a6e4da760595edec9e654b53597e5939b6a22c6cf",
+        "bytes": 6332
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/sales-RV.txt",
+        "sha256": "7571fd7ac96615b98266643a6e4da760595edec9e654b53597e5939b6a22c6cf",
+        "bytes": 6332
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-ADMIN-document-download.png",
+        "sha256": "d076223f3777d8022ae29450a59cebfadfc9c6268eb33f74cbf3211d8e5131a4",
+        "bytes": 96372
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-ADMIN-document-download.png",
+        "sha256": "d076223f3777d8022ae29450a59cebfadfc9c6268eb33f74cbf3211d8e5131a4",
+        "bytes": 96372
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-ADMIN-document-download.txt",
+        "sha256": "cca632dbf249ea7253b13fc64076d62042fb3e7c649eba21a228d1ab908535e6",
+        "bytes": 6486
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-ADMIN-document-download.txt",
+        "sha256": "cca632dbf249ea7253b13fc64076d62042fb3e7c649eba21a228d1ab908535e6",
+        "bytes": 6486
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-ADMIN-document.csv",
+        "sha256": "870ebff6a68c13fe6aeb8f13635288f70777fc2edc03cac3b50e28a4edc4e599",
+        "bytes": 386
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-ADMIN-document.csv",
+        "sha256": "870ebff6a68c13fe6aeb8f13635288f70777fc2edc03cac3b50e28a4edc4e599",
+        "bytes": 386
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-ADMIN-list.csv",
+        "sha256": "f84c81de8dab2e56625c7bc499b5090aca342df32685c6a6517b0c8d6f7c557d",
+        "bytes": 478
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-ADMIN-list.csv",
+        "sha256": "f84c81de8dab2e56625c7bc499b5090aca342df32685c6a6517b0c8d6f7c557d",
+        "bytes": 478
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-R-document-download.png",
+        "sha256": "4566e69052d3d950457d341d2c501f6d50e394471f098587ecbf2d49eba5b5fb",
+        "bytes": 96419
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-R-document-download.png",
+        "sha256": "4566e69052d3d950457d341d2c501f6d50e394471f098587ecbf2d49eba5b5fb",
+        "bytes": 96419
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-R-document-download.txt",
+        "sha256": "92ecf6a03bdc583bd2a4d8b62b75658984bd5ee4aac344630558c35faa69ee13",
+        "bytes": 6323
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-R-document-download.txt",
+        "sha256": "92ecf6a03bdc583bd2a4d8b62b75658984bd5ee4aac344630558c35faa69ee13",
+        "bytes": 6323
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-R-document.csv",
+        "sha256": "91384728eae6d371e3d87c7b5a905711242a146687fac6a85525a8314fcdfdad",
+        "bytes": 393
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-R-document.csv",
+        "sha256": "91384728eae6d371e3d87c7b5a905711242a146687fac6a85525a8314fcdfdad",
+        "bytes": 393
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-R-list.csv",
+        "sha256": "5585ecccd6ac207931f8d0483ab227db086fa9e78e064999fa87a72c41bc44a5",
+        "bytes": 485
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-R-list.csv",
+        "sha256": "5585ecccd6ac207931f8d0483ab227db086fa9e78e064999fa87a72c41bc44a5",
+        "bytes": 485
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-RC-revoked.png",
+        "sha256": "9af6f82604a63ef750cd8fe6656f5812da56e14e2652b43382be97e497443aa4",
+        "bytes": 45687
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-RC-revoked.png",
+        "sha256": "9af6f82604a63ef750cd8fe6656f5812da56e14e2652b43382be97e497443aa4",
+        "bytes": 45687
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/salesOrder-RC-revoked.txt",
+        "sha256": "5ea30172ad0cf376d985258b642bc753a829ace1bd133b7b5d2fdcb4022180c8",
+        "bytes": 94
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-full28/salesOrder-RC-revoked.txt",
+        "sha256": "5ea30172ad0cf376d985258b642bc753a829ace1bd133b7b5d2fdcb4022180c8",
+        "bytes": 94
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-ab6151fe32f745f40e49c18de44dbada/project/verification/a220/roles/ab6151fe32f745f4/matrix-salesOrder-RA.png",
+        "sha256": "5cda162faa9fcf7702be2d5a8f38b87c4063a3baad3c056f02fb280e17ab1736",
+        "bytes": 176000
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-prefix/matrix-salesOrder-RA.png",
+        "sha256": "5cda162faa9fcf7702be2d5a8f38b87c4063a3baad3c056f02fb280e17ab1736",
+        "bytes": 176000
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-ab6151fe32f745f40e49c18de44dbada/project/verification/a220/roles/ab6151fe32f745f4/matrix-salesOrder-RA.txt",
+        "sha256": "59b36af6fbaa322f195bc9fc40ba5e735fbb3ecf55c5fcc80bb676dc942fdaf8",
+        "bytes": 12205
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-prefix/matrix-salesOrder-RA.txt",
+        "sha256": "59b36af6fbaa322f195bc9fc40ba5e735fbb3ecf55c5fcc80bb676dc942fdaf8",
+        "bytes": 12205
+      }
+    },
+    {
+      "original": {
+        "path": "/private/tmp/a220-ab6151fe32f745f40e49c18de44dbada/project/verification/a220/roles/ab6151fe32f745f4/result.json",
+        "sha256": "8b04784951a0a202934ba23236ab09c5cf12a2101d2d6349bfec89975987f8e8",
+        "bytes": 11744
+      },
+      "archive": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/public-runtime/a220-prefix/result.json",
+        "sha256": "8b04784951a0a202934ba23236ab09c5cf12a2101d2d6349bfec89975987f8e8",
+        "bytes": 11744
+      }
+    }
+  ],
+  "originalResultsRewritten": false,
+  "privateFilesCopied": 0,
+  "roleRunTokenIsNonSecretRunIdPrefix": true,
+  "businessAcceptanceUnchanged": true,
+  "noNewRuntime": true
+}

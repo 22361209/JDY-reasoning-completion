@@ -1,0 +1,25 @@
+{
+  "reviewer": "/root/a136_a142_readiness",
+  "at": "2026-10-20T15:42:39.737719+00:00",
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/EXECUTION-AUTHORIZATION.json",
+    "sha256": "a074eed2e5209bebf9e267e05570f503eb8880e47cd10afa6aeead5b8fa1dae6",
+    "bytes": 2053
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/NATIVE-SOURCE-FREEZE.json",
+    "sha256": "e17e8e65191230010470fa1453cd2d22e0bd71b141cddac6d7f938e493b96e94",
+    "bytes": 171606
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/terminal-trace-diagnostic/BASELINE.json",
+    "sha256": "433d2d46898c0f5fce866b7a407d0addb8b1ebd97b1817681c4a53dd1f3217f1",
+    "bytes": 16252
+  },
+  "maximumAttempts": 1,
+  "ERPBusinessRuns": 0,
+  "wholeOrdinalAccepted": false
+}

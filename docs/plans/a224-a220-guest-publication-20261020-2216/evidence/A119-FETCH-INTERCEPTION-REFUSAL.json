@@ -1,0 +1,15 @@
+{
+  "reviewer": "/root/a119_startup_review",
+  "status": "NOT_EQUIVALENT_DO_NOT_PROBE",
+  "findings": [
+    "OnComplete can pause an error includingAborted/networkId, but old clientdisconnect directlyShutdown and destroysjob without errornotification",
+    "Response interception pauses receiver/body and requirescontinue; it is not passive observation"
+  ],
+  "sourceUrls": [
+    "https://github.com/chromium/chromium/blob/151.0.7922.34/content/browser/devtools/devtools_url_loader_interceptor.cc#L959-L961",
+    "https://github.com/chromium/chromium/blob/151.0.7922.34/content/browser/devtools/devtools_url_loader_interceptor.cc#L1666-L1669",
+    "https://github.com/chromium/chromium/blob/151.0.7922.34/content/browser/devtools/devtools_url_loader_interceptor.cc#L1748-L1773"
+  ],
+  "probeRuns": 0,
+  "standardsChanged": false
+}

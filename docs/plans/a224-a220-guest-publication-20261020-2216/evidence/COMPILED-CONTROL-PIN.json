@@ -1,0 +1,16 @@
+{
+  "compilerOutput": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/gate/classes/FenceControl.class",
+    "sha256": "c0cfffffad4a578c609965ab7c136fb9cbf1cea85a9bd2fa52c2ce9a62bdbc68",
+    "bytes": 23437
+  },
+  "runtimeControl": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/control/FenceControl.class",
+    "sha256": "c0cfffffad4a578c609965ab7c136fb9cbf1cea85a9bd2fa52c2ce9a62bdbc68",
+    "bytes": 23437
+  },
+  "runtimeControlClassCount": 1,
+  "javaMainZeroArgsOriginalPreserved": true,
+  "newBusinessRuns": 0,
+  "nativeApproved": false
+}

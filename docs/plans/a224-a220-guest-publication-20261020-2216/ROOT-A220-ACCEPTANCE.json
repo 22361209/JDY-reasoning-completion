@@ -1,0 +1,70 @@
+{
+  "schema": "A224_ROOT_WHOLE_ACCEPTANCE_V1",
+  "ordinal": 172,
+  "task": "A220",
+  "reviewer": "root",
+  "accepted": true,
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "completedAt": "2026-10-20T15:43:51.891908+00:00",
+  "runId": "41d0d4189c1747b2f303ac2fa6500577",
+  "scope": "Original28 groups plus unchanged auth/permissions/recovery/identity/precise cleanup",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-guest-publication-r7/simple-entry.mjs",
+    "sha256": "6f1aaec1eb6c69b9bfbb836958d719541cfc23bb5991542c0bbfb10e18036bbf",
+    "bytes": 6755
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/SOURCE-FREEZE.json",
+    "sha256": "9e6888aa80226bd2b7fa11602319f0550b18b6aa1c03a71b1cbf52dbe5189df0",
+    "bytes": 1401838
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-RESULT.json",
+    "sha256": "d8523577793fb51456fb6b0835609d059b06ab88dae4bbccb7beacf5909f5d57",
+    "bytes": 1110
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/A220-OUTER-RESULT.json",
+    "sha256": "448e1a17068271ed8d482c3d5cebc1fc4d39de61c94c33f108c02e2b32d30443",
+    "bytes": 2236
+  },
+  "rawLeafPin": {
+    "path": "/private/tmp/a220-41d0d4189c1747b2f303ac2fa6500577/project/verification/a220/roles/41d0d4189c1747b2/result.json",
+    "sha256": "3291f67b92df1061d969cd6ed609568936c8c7d2a6dc41929f768adbc90e3b7e",
+    "bytes": 74987
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/POSTFLIGHT.json",
+    "sha256": "fdfe7c49b48cf06664b41f6b4b4897e38c634ad9101ad46ac77401780f64756a",
+    "bytes": 16949
+  },
+  "independentActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/full28-execution/full/evidence/ACTUAL-REVIEW.json",
+    "sha256": "d6c3190327f68e67d29a8bc0e6660647990cad5ba09039a5823f16d64340b69a",
+    "bytes": 5033
+  },
+  "publicRuntimeArchiveManifest": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/PUBLIC-RUNTIME-ARCHIVE-MANIFEST.json",
+    "sha256": "efa9b654aba528f1d242f8bdeaf441130a11bc14aea1dd50a30d23b5559a387c",
+    "bytes": 66428
+  },
+  "countsAfter": {
+    "accepted": 12,
+    "total": 14,
+    "pending": [
+      105,
+      136
+    ]
+  },
+  "rawFlagsPreserved": {
+    "wholeOrdinalAccepted": false,
+    "original28Accepted": true
+  },
+  "oldUnknownsPreserved": true,
+  "historicalFailureRootCauseClaim": false,
+  "projectFullRuns": 0,
+  "push": false,
+  "merge": false,
+  "deploy": false
+}

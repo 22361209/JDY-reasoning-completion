@@ -1,0 +1,35 @@
+{
+  "reviewer": "/root/a136_a142_readiness",
+  "at": "2026-10-20T15:50:05.828689+00:00",
+  "recordAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "ledgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/CURRENT-14-STATUS.json",
+    "sha256": "1eec42301fc558e0d692700694e85e8e35680981d98cd1c92774d9c976a19ca4",
+    "bytes": 176694
+  },
+  "dtoPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/a153-receipts/ORDINAL-172.json",
+    "sha256": "07efbafb71587769a36076fa4f5e61c80f65e20d4d335d232cb9518fce7dcbd2",
+    "bytes": 3570
+  },
+  "validationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/evidence/A153-CURRENT-A220-FORMAT-VALIDATION.json",
+    "sha256": "0b259f44cf52b40ee9e038103293aaf24b1b12ea24d212eea2b7c5b58fbc896e",
+    "bytes": 379
+  },
+  "elevenPriorAcceptedObjectsUnchanged": true,
+  "onlyNewWholeAcceptance": 172,
+  "accepted": 12,
+  "pending": [
+    105,
+    136
+  ],
+  "businessInvocations": 57,
+  "qualifiedReceipts": 12,
+  "sourceBindingAndEndTimeAccepted": true,
+  "rawWholeFalsePreserved": true,
+  "finalFreezeBound": false,
+  "formalA153Approved": false
+}

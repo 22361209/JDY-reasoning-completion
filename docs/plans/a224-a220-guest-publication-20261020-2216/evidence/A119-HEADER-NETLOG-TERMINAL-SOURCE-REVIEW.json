@@ -1,0 +1,36 @@
+{
+  "task": "A119_NETLOG_HEADER_TERMINAL_SOURCE_REVIEW",
+  "reviewer": "/root/a119_startup_review",
+  "recordedBy": "root",
+  "at": "2026-10-20T15:14:34.038913+00:00",
+  "chromiumVersion": "151.0.7922.34",
+  "status": "HEADER_BINDING_POSSIBLE_TERMINAL_EQUIVALENCE_REFUSED",
+  "headerUniqueToUrlRequestSourceChain": true,
+  "requestAliveEndSuccessProven": false,
+  "requestAliveEndExplicitErrAbortedProven": false,
+  "bodyReadEndEofProven": false,
+  "nativeRuns": 0,
+  "browserStarts": 0,
+  "productChanges": 0,
+  "standardsChanged": false,
+  "probeApproved": false,
+  "wholeAccepted": false,
+  "findings": [
+    {
+      "claim": "URLRequest destructor maps ERR_ABORTED to OK before REQUEST_ALIVE END; missing net_error cannot prove successful completion",
+      "url": "https://github.com/chromium/chromium/blob/151.0.7922.34/net/url_request/url_request.cc#L197-L218"
+    },
+    {
+      "claim": "Positive byte count and zero EOF omit net_error; body-read END alone does not prove EOF",
+      "url": "https://github.com/chromium/chromium/blob/151.0.7922.34/net/log/net_log_with_source.cc#L107-L123"
+    },
+    {
+      "claim": "HTTP1 marker header can bind same URL_REQUEST net_log source; this is binding only",
+      "urls": [
+        "https://github.com/chromium/chromium/blob/151.0.7922.34/net/url_request/url_request_http_job.cc#L711-L715",
+        "https://github.com/chromium/chromium/blob/151.0.7922.34/net/http/http_stream_parser.cc#L195-L207"
+      ]
+    }
+  ],
+  "next": "Do not run this NetLog probe or replace strict terminal requirement with socket closure; preserve original old-tenant-leak business assertions."
+}

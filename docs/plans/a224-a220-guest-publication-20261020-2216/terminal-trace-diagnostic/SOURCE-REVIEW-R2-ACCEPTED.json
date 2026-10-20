@@ -1,0 +1,29 @@
+{
+  "reviewer": "/root/a119_startup_review",
+  "at": "2026-10-20T15:26:16.568685+00:00",
+  "sourceAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "candidatePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-terminal-trace-r8/terminal-wire-trace.mjs",
+    "sha256": "0a483c6b3c2b11acfafe83333e857287bc588630885d199d90e65115b0f29d2a",
+    "bytes": 28474
+  },
+  "readBudgetPreDispatchFixed": true,
+  "originalSameRequestBindingPreserved": true,
+  "sourceOnlyApproval": true,
+  "nativeApproved": false,
+  "requires": [
+    "A220 naturalchild/group/FDclosed",
+    "CFT0",
+    "freshbaseline",
+    "exactexecutionreview"
+  ],
+  "maximumSyntheticRuns": 1,
+  "businessRuns": 0,
+  "negativeTraceNoTerminalProof": true,
+  "didFailTrueDoesNotProveErrAborted": true,
+  "didFailFalseFixedNonMultipartOnly": true,
+  "browserMayUseTemporaryTraceFile": true,
+  "originalAcceptanceStandardsUnchanged": true
+}

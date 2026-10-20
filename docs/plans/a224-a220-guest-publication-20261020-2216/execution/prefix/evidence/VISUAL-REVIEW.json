@@ -1,0 +1,17 @@
+{
+  "reviewer": "root",
+  "actualImageViewed": true,
+  "imagePin": {
+    "path": "/private/tmp/a220-ab6151fe32f745f40e49c18de44dbada/project/verification/a220/roles/ab6151fe32f745f4/matrix-salesOrder-RA.png",
+    "sha256": "5cda162faa9fcf7702be2d5a8f38b87c4063a3baad3c056f02fb280e17ab1736",
+    "bytes": 176000
+  },
+  "dimensions": {
+    "width": 1366,
+    "height": 768
+  },
+  "observed": "Owned A220 ab6151fe32f745f4 RA role selected on actual permission-matrix page under admin session; sales.order.read and sales.order.audit checked, create/delete/reverse unchecked; no password or session secret visible.",
+  "proofMeaning": "Original admin preparation screenshot only; not RA business execution or any matrix coverage.",
+  "additionalMatrixGroupsAccepted": 0,
+  "wholeOrdinalAccepted": false
+}

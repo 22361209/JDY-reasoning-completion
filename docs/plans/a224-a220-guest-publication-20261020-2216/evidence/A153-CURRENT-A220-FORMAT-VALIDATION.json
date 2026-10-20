@@ -1,0 +1,12 @@
+{
+  "status": "CURRENT_A220_EXISTING_DECODER_PREDICATES_PASSED",
+  "ordinal": 172,
+  "decoderSha256": "cf718a41f856d9abaee463b74b804184a83daf2c08d4da69532e32cef4360bf5",
+  "pinCount": 10,
+  "qualifiedStandardReceipts": 12,
+  "formalFreezeVerifierInvoked": false,
+  "formalA153Runs": 0,
+  "newBusinessRuns": 0,
+  "newWholeAcceptances": 0,
+  "entryPriorDtoSourceMustAgree": true
+}

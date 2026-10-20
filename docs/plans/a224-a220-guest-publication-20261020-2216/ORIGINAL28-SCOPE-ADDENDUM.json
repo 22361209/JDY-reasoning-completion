@@ -1,0 +1,48 @@
+{
+  "task": "A220_GUEST_PUBLICATION_ORIGINAL28",
+  "createdAt": "2026-10-20T15:07:01.328416+00:00",
+  "source": "DIRECT_USER_AUTHORIZATION_CONDITIONAL_CONTINUATION_AFTER_ACCEPTED_PREFIX",
+  "authorizedHumanRequest": "此前置流程及恢复、清理通过后，再跑完整28组；不降低业务、权限、身份、恢复和清理标准。Codex操作正常登录和密码。",
+  "qualifiedPrefixReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/execution/prefix/evidence/ACTUAL-REVIEW.json",
+    "sha256": "b37f477d4319873dcdd5df8cb47c57ffbfe3a9435fead3dc701d861d7097033c",
+    "bytes": 3038
+  },
+  "maxAttempts": 1,
+  "maximumSeconds": 1800,
+  "automaticRetries": 0,
+  "projectFullRuns": 0,
+  "original28Runs": 1,
+  "newOwnedResources": {
+    "containers": 3,
+    "volumes": 2,
+    "networks": 1
+  },
+  "createdActors": 8,
+  "customRoles": 6,
+  "ownedTenants": 1,
+  "normalUiLogins": 26,
+  "normalUiVoidConfirmations": 3,
+  "privateInputs": 4,
+  "stockAdjustmentRequests": 0,
+  "buildReuse": true,
+  "productChanges": 0,
+  "authenticationBypass": false,
+  "roleElevation": false,
+  "sessionExport": false,
+  "oldUnknownReuseOrCleanup": false,
+  "discriminatingQuestion": "Does the unchanged complete28 business/permission path complete with guest atomic owner publication and original restoration, identity checks and precise cleanup? Preserve publication, server403 and clientread failures separately.",
+  "exclusionMeaning": "A success applies only to this current run; cannot establish historical failure root cause.",
+  "stop": "After exactly one attempt including failure/unknown; retain primary failure and independent restoration/cleanup errors. No automatic retry/recreation.",
+  "notDoing": [
+    "A119 unchanged retry",
+    "formalA153",
+    "A225",
+    "A226",
+    "projectfull",
+    "push",
+    "merge",
+    "deploy",
+    "newframework"
+  ]
+}
