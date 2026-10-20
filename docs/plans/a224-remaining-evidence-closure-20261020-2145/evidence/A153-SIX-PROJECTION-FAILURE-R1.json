@@ -1,0 +1,14 @@
+{
+  "firstFailure": {
+    "ordinal": 106,
+    "stage": "COMPLETION_TIMESTAMP_PROJECTION",
+    "category": "KEY_ERROR_MAVEN_FULL_CONTAINER"
+  },
+  "sourceSha256": "4ce6ee31ad0cc0ef61342a7d9cb69a31e2ddd46095e2a5d7a32625fa1946ef88",
+  "preparedButNotQualified": [
+    93
+  ],
+  "newBusinessRuns": 0,
+  "formalA153Runs": 0,
+  "oldEvidenceChanged": false
+}

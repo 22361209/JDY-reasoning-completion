@@ -1,0 +1,67 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 106,
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+  "completedAt": "2026-10-19T07:49:49.408092+00:00",
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+    "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+    "size": 3329
+  },
+  "actualReceiver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+    "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+    "size": 27983
+  },
+  "actualLauncher": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/resume/runner.py",
+    "sha256": "f76f69ea2f1d26e8c5d191001df436b5fe0f36dd7135717867d70d84691c8c36",
+    "size": 32936
+  },
+  "actualSourceClosure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-MANIFEST.json",
+    "sha256": "2249f1275cb06bf40a01c63a547f7eba8a5ff3e49a293e2a037ce9aff61f828c",
+    "size": 6891
+  },
+  "rootAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/A119-JAVA-ROOT-ACCEPTANCE.json",
+    "sha256": "9aab30003ec81a6f6a80d68b1fd3898fa55bb23dfc12d61dfd359bccd9856b87",
+    "size": 7945
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ACTUAL-REVIEW.json",
+    "sha256": "75540298be121a1e25931a8d84e616d79a2530e748f6001bd71bf66d177ae5ad",
+    "size": 14697
+  },
+  "actualOuter": null,
+  "completionTimeBasis": "ORIGINAL_MAVEN_FULL_ENDED_NS",
+  "completionTimeEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/maven-recovery-FULL-RESULT.json",
+    "sha256": "683c1f8be5e7080c3a685fd4ab83c75242b2523713d8219832f4bb66bd327b5e",
+    "size": 3329
+  },
+  "acceptedScope": "Original8 suites34 methods; original internal-auth fixture exceptions; exactcleanup, not pristine reuse",
+  "rawFlagsPreserved": {
+    "status": "PASSED",
+    "wholeOrdinalAccepted": false
+  },
+  "formatProjectionOnly": true,
+  "newBusinessRuns": 0,
+  "priorQualification": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-EVIDENCE-GAP-RESULT.json",
+    "sha256": "c278e25e4dc4fd428b1e6cb431f4795ee2480c3aaf334554abe957363b553c1c",
+    "size": 25724
+  },
+  "finalFreezeEntryMustEqual": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+    "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+    "size": 27983
+  },
+  "oldResultsRewritten": false
+}

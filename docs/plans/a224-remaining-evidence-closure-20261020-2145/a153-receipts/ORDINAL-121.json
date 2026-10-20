@@ -1,0 +1,72 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 121,
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+  "completedAt": "2026-10-19T18:17:11.174282+00:00",
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-RESULT.json",
+    "sha256": "798a7e59938d9e87f5722377a2a587e85af374486f308bd17a72ff14bcb190b3",
+    "size": 7241
+  },
+  "actualReceiver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-report.mjs",
+    "sha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+    "size": 17614
+  },
+  "actualLauncher": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/pilot-entry.mjs",
+    "sha256": "a3d5c9507f465e030c08ceb890dec57e0aa2c9c62f49f4a9f19abe3281db7ae1",
+    "size": 4162
+  },
+  "actualSourceClosure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/SOURCE-FREEZE.json",
+    "sha256": "0f772a9926c8c351e9a4fd43ab5643a6bbe01aef4d3f3a9845d96c1750ae4411",
+    "size": 435811
+  },
+  "rootAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ROOT-ACCEPTANCE.json",
+    "sha256": "fd9087e651a625703431bafec41eec12132b034e63d4b65da5d7180ecb3290ed",
+    "size": 4170
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/ACTUAL-REVIEW.json",
+    "sha256": "313b23c2a45001debef668a711b23f9a28c619129eb613ac599bae6c1080ae7b",
+    "size": 8839
+  },
+  "actualOuter": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-OUTER-RESULT.json",
+    "sha256": "3b0a38a35c1a634303a51573a2e335c53bc894c999b78b79d8a8ec1d3738ec7c",
+    "size": 8695
+  },
+  "completionTimeBasis": "ORIGINAL_FULL_OUTER_ENDED_NS",
+  "completionTimeEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/A142-OUTER-RESULT.json",
+    "sha256": "3b0a38a35c1a634303a51573a2e335c53bc894c999b78b79d8a8ec1d3738ec7c",
+    "size": 8695
+  },
+  "acceptedScope": "Original20 +5raw finance/stock/numbering/tenant/identity/exactcleanup",
+  "rawFlagsPreserved": {
+    "status": "ORIGINAL_BUSINESS_ACCEPTED",
+    "ok": true,
+    "wholeOrdinalAccepted": false
+  },
+  "formatProjectionOnly": true,
+  "newBusinessRuns": 0,
+  "priorQualification": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-EVIDENCE-GAP-RESULT.json",
+    "sha256": "c278e25e4dc4fd428b1e6cb431f4795ee2480c3aaf334554abe957363b553c1c",
+    "size": 25724
+  },
+  "finalFreezeEntryMustEqual": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-report.mjs",
+    "sha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+    "size": 17614
+  },
+  "oldResultsRewritten": false
+}

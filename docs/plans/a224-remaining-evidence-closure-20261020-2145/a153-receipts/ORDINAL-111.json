@@ -1,0 +1,80 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 111,
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+  "completedAt": "2026-10-19T01:32:08.056829+00:00",
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-EXECUTION-RESULT.json",
+    "sha256": "349456a1123821cf6e620091b1f44d3179ae55e0a1ffb56d689d2b2b59dcd198",
+    "size": 23997
+  },
+  "actualReceiver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+    "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+    "size": 3396
+  },
+  "actualLauncher": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+    "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+    "size": 3396
+  },
+  "actualSourceClosure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/SOURCE-FREEZE.json",
+    "sha256": "04b3738b1f4ef9b56da581597b50b7a2c22b6520d212712823e6b79e7abdbd0d",
+    "size": 9105
+  },
+  "rootAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/A135-ROOT-ACCEPTANCE.json",
+    "sha256": "c4251cfe4df08f948daa9fef08b384b2d1c5e348b4276f8738be47054523dbcb",
+    "size": 4831
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/ACTUAL-REVIEW.json",
+    "sha256": "8c1da9e79a1e3544601843f24e08a131410a1c9b1fe5a12c988667942553b355",
+    "size": 21050
+  },
+  "actualOuter": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/A135-OUTER-EXECUTION.json",
+    "sha256": "db6df2353032655d8a091b4a046b0ee70923f8e00f950c9a158c02102759c889",
+    "size": 1244
+  },
+  "completionTimeBasis": "CUMULATIVE_ACCEPTANCE_COMPLETION_NOT_PROCESS_EXIT",
+  "completionTimeEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/A135-ROOT-ACCEPTANCE.json",
+    "sha256": "c4251cfe4df08f948daa9fef08b384b2d1c5e348b4276f8738be47054523dbcb",
+    "size": 4831
+  },
+  "acceptedScope": "Current original22 sites/72calls plus adopted167reset+3profile guards; cumulative",
+  "rawFlagsPreserved": {
+    "status": "HUMAN_ONLY_PASS"
+  },
+  "formatProjectionOnly": true,
+  "newBusinessRuns": 0,
+  "priorQualification": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-EVIDENCE-GAP-RESULT.json",
+    "sha256": "c278e25e4dc4fd428b1e6cb431f4795ee2480c3aaf334554abe957363b553c1c",
+    "size": 25724
+  },
+  "finalFreezeEntryMustEqual": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+    "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+    "size": 3396
+  },
+  "oldResultsRewritten": false,
+  "acceptanceMode": "CUMULATIVE",
+  "singleRunFullPass": false,
+  "currentAssertionSites": 22,
+  "currentAssertionCalls": 72,
+  "adoptedHistoricalResetResponses": 167,
+  "adoptedHistoricalProfileGuards": 3,
+  "newResetRequests": 0,
+  "newProfileGuardRuns": 0,
+  "oldWholeA135Accepted": false,
+  "historicalProvenance": "Original raw priorAdoption and root historical evidence remain immutable and are referenced through pinned originals."
+}

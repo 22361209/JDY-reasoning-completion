@@ -1,0 +1,53 @@
+{
+  "at": "2026-10-20T14:11:49.980679+00:00",
+  "readonlySourceReviews": {
+    "A220": {
+      "reviewer": "/root/a136_a142_readiness",
+      "actualRoleChain": "creator/admin then R then RC then RA serial awaited publication/OPEN, closeContext/drain/logout before next actor; normal leaf/finally/outer cleanup awaited; no reachable second publisher or owner unlink found",
+      "concurrentPublisherProven": false,
+      "mutexFixJustified": false,
+      "backendOwnerMutatorFound": false
+    },
+    "A119": {
+      "reviewer": "/root/a119_startup_review",
+      "rawHookBeforeSdkDispatch": true,
+      "rawRequestIdSessionMismatchRejectedRatherThanIgnored": true,
+      "parseOrCapFailureRejectedRatherThanNone": true,
+      "bodyFinishedIndependentFromTerminal": false,
+      "currentFrontendSavesAcrossReloadOldBodyCompletion": false,
+      "newErpProbeApproved": false
+    }
+  },
+  "A119PrimarySourceFollowup": {
+    "version": "151.0.7922.34",
+    "sameIdSuccessCandidate": true,
+    "explicitErrAbortedTraceBridge": false,
+    "underlyingObserverIndependent": false,
+    "actualPositiveTraceEvidence": false,
+    "probeApproved": false,
+    "sources": [
+      "https://github.com/chromium/chromium/blob/151.0.7922.34/third_party/blink/renderer/core/inspector/inspector_trace_events.cc#L191-L208",
+      "https://github.com/chromium/chromium/blob/151.0.7922.34/third_party/blink/renderer/core/inspector/identifiers_factory.cc#L64-L70",
+      "https://github.com/chromium/chromium/blob/151.0.7922.34/third_party/blink/renderer/platform/loader/fetch/resource_fetcher.cc#L2161-L2188"
+    ],
+    "limits": "Only exact original requestId+sameSend/frame+ResourceFinish didFail=false could cover FINISHED. didFail=true lacks explicit cancellation; shared loader observer can disappear on navigation, so absence remains UNKNOWN. No new runtime probe or acceptance."
+  },
+  "A220NarrowCandidate": {
+    "guestAtomicOwnerPublicationWorthPreparing": true,
+    "rootCauseClaim": false,
+    "guestStillUsesOriginalBindMount": true,
+    "semanticSourcesRequired": 2,
+    "productChangesRequired": false,
+    "newFrameworkRequired": false,
+    "nextBusinessRunApproved": false,
+    "protectionRequirements": [
+      "identical23-field owner serialization and full original source/resource pins",
+      "fixed guest path and verified current backend identity",
+      "strictUTF8/byte and UTF16 1MiB limits",
+      "0700/0600 NOFOLLOW nlink1 file and directory identity CAS",
+      "CREATE_NEW pending, file fsync, ATOMIC_MOVE with no fallback, directory fsync",
+      "bounded digest receipt; failure or unknown preserved with original first phase",
+      "unchanged HTTP zero-argument path/auth/permissions/business/recovery/cleanup; old UNKNOWN untouched"
+    ]
+  }
+}

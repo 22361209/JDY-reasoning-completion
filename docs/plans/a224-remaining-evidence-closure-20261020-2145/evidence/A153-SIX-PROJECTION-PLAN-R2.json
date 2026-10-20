@@ -1,0 +1,33 @@
+{
+  "task": "A153_SIX_EXISTING_ACCEPTANCES_FORMAT_ONLY",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-evidence-closure-r6/prepare-six-receipts.py",
+    "sha256": "e048470abb4153700d244b0be42a1db9ed30954968078c29d6eb2ce025bfe7ec",
+    "size": 8153
+  },
+  "gapPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-EVIDENCE-GAP-RESULT.json",
+    "sha256": "c278e25e4dc4fd428b1e6cb431f4795ee2480c3aaf334554abe957363b553c1c",
+    "size": 25724
+  },
+  "precheckPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-RECEIPT-QUALIFICATION-PRECHECK.json",
+    "sha256": "d5a410b8fcd248c48a4b671bfd5f5fdc752dc7111b63280ab547d777f3c4c093",
+    "size": 54135
+  },
+  "ordinals": [
+    93,
+    106,
+    107,
+    111,
+    112,
+    121
+  ],
+  "newBusinessRuns": 0,
+  "formalA153Runs": 0,
+  "ledgerChanges": 0,
+  "historicalFileChanges": 0,
+  "newWholeAcceptances": 0,
+  "sourceBinding": "Actual receiver in new DTO and proposed final entry; preserve actual launcher and complete historical source closure.",
+  "stop": "Do not run formal A153; independent qualification and missing A119 UI/A220 acceptance remain required."
+}

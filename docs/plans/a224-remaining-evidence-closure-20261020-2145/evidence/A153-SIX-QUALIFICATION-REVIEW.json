@@ -1,0 +1,72 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "sixStandardFormatReceiptsQualified": true,
+  "ordinals": [
+    93,
+    106,
+    107,
+    111,
+    112,
+    121
+  ],
+  "publicReferencedPinsVerified": 49,
+  "proposedEntryPriorDtoSourceBindingsMatch": true,
+  "finalFreezeBindingCompleted": false,
+  "historicalRawAndScopePreserved": true,
+  "existingStandardReceipts": 5,
+  "newFormatReceipts": 6,
+  "acceptedLedgerItems": 11,
+  "newBusinessRuns": 0,
+  "newWholeAcceptances": 0,
+  "formalA153Runs": 0,
+  "A153RunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "projectionResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-RESULT.json",
+    "sha256": "b58dc5faf2ebfb3ae0edb00f5eddea1aaee62e25f249e5f434d467be2cc3c311",
+    "bytes": 7143
+  },
+  "formatValidationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-FORMAT-VALIDATION.json",
+    "sha256": "8e3160a17cb62b097511114b67643ee160a2939c4bd5f30ad8261f46ef8540e6",
+    "bytes": 1338
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-evidence-closure-r6/prepare-six-receipts.py",
+    "sha256": "e048470abb4153700d244b0be42a1db9ed30954968078c29d6eb2ce025bfe7ec",
+    "bytes": 8153
+  },
+  "receiptPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-106.json",
+      "sha256": "50c831a4686c1212824f02899e97d4fc5627f20a07c80cebfe42f86a3f508f0e",
+      "bytes": 3189
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-107.json",
+      "sha256": "fe148701df3b1f9756ca1bfebbae91dadd0e51e28df89b7782c7ac000a2d9040",
+      "bytes": 4360
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-111.json",
+      "sha256": "0f8bee8cb432c234d5a9a7050600122ec922c62b39f0559008edfc93593dd37b",
+      "bytes": 3709
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-112.json",
+      "sha256": "d6db6530d0073505217da4e8b21005912cf9f2e02acd595a38fd72b6c7bba014",
+      "bytes": 3556
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-121.json",
+      "sha256": "d326e2f8ce6c2d6ded9f5ae48ccc97982a7b9eedd45085ec1ca51c523ad51e0f",
+      "bytes": 3454
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-93.json",
+      "sha256": "dbd5cd71aed9d2f747ef6afeae112a57f2b91844f2c47a6c24c714f7acdedcdd",
+      "bytes": 3535
+    }
+  ]
+}

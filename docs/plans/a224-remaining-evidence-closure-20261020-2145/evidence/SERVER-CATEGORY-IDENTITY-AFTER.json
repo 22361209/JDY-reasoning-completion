@@ -1,0 +1,57 @@
+{
+  "id": "164883b84b35200ade75b6be2c0afba978edda98bc27ad1a5893c26eb0fa0306",
+  "running": true,
+  "startedAt": "2026-10-20T12:34:42.953512218Z",
+  "restartCount": 0,
+  "name": "/a220-d6e7178761497d2259ba4f63f7fd7a07-a220",
+  "user": "501",
+  "labels": {
+    "a224.owner": "a220-d6e7178761497d2259ba4f63f7fd7a07",
+    "org.opencontainers.image.created": "2026-09-27T10:29:55.694692+00:00",
+    "org.opencontainers.image.description": "The Ubuntu container image maintained by Canonical\n\nUbuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.\nIt is the world's most popular operating system across public clouds and OpenStack clouds.\nIt is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.\nFast, secure and simple, Ubuntu powers millions of PCs worldwide.\n",
+    "org.opencontainers.image.title": "ubuntu",
+    "org.opencontainers.image.version": "26.04"
+  },
+  "mounts": [
+    {
+      "Destination": "/app/app.jar",
+      "Mode": "",
+      "Propagation": "rprivate",
+      "RW": false,
+      "Source": "/private/tmp/a220-d6e7178761497d2259ba4f63f7fd7a07/app.jar",
+      "Type": "bind"
+    },
+    {
+      "Destination": "/app/backend.properties",
+      "Mode": "",
+      "Propagation": "rprivate",
+      "RW": false,
+      "Source": "/private/tmp/a220-d6e7178761497d2259ba4f63f7fd7a07/main/backend.properties",
+      "Type": "bind"
+    },
+    {
+      "Destination": "/app/control",
+      "Mode": "",
+      "Propagation": "rprivate",
+      "RW": false,
+      "Source": "/private/tmp/a220-d6e7178761497d2259ba4f63f7fd7a07/control",
+      "Type": "bind"
+    },
+    {
+      "Destination": "/run/a112",
+      "Mode": "",
+      "Propagation": "rprivate",
+      "RW": true,
+      "Source": "/private/tmp/a220-d6e7178761497d2259ba4f63f7fd7a07/backend-tmp",
+      "Type": "bind"
+    },
+    {
+      "Destination": "/tmp",
+      "Mode": "",
+      "Propagation": "rprivate",
+      "RW": true,
+      "Source": "/private/tmp/a220-d6e7178761497d2259ba4f63f7fd7a07/backend-tmp",
+      "Type": "bind"
+    }
+  ]
+}

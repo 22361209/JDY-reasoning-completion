@@ -1,0 +1,71 @@
+{
+  "task": "A224_REMAINING_EVIDENCE_CLOSURE",
+  "at": "2026-10-20T14:11:49.980679+00:00",
+  "status": "EVIDENCE_GAPS_REDUCED_BUSINESS_STILL_11_OF_14",
+  "baseCommit": "730542bb37b42752dacf52da4f0d06402935c63d",
+  "A224Accepted": 11,
+  "pendingOrdinals": [
+    105,
+    172,
+    136
+  ],
+  "newWholeAcceptances": 0,
+  "newBusinessRuns": 0,
+  "A220": {
+    "result": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-RESULT.json",
+      "sha256": "9d045c413adad32afb2ea1161af02b1f95d7c259d02e413acfc90c09ca4eca9c",
+      "bytes": 1469
+    },
+    "actualReview": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-ACTUAL-REVIEW.json",
+      "sha256": "12ff6148dd8b4b7f4fcc29954d78acaee15d78db9f6176d015242c1cfb22282b",
+      "bytes": 1701
+    },
+    "category": "OWNER_PATH_IO_CLASS_UNEXPOSED",
+    "windowWarningCount": 1,
+    "exactJavaExceptionClassProven": false,
+    "sameHttpCallIndependentlyBound": false,
+    "serverClientCommonCauseProven": false,
+    "oldFailedResultAndUnknownRetained": true,
+    "businessRetryApproved": false
+  },
+  "A119": {
+    "originalBoundRequestTerminalStillMissing": true,
+    "newErpOrSyntheticRuns": 0,
+    "sourceFindings": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/SOURCE-DIAGNOSIS.json",
+      "sha256": "bff3f7ea645966005641dcaf46aef0e58acc77082174a3af3d2b5e915216ddb8",
+      "bytes": 2760
+    },
+    "alternativeCancellationEquivalenceEstablished": false
+  },
+  "A153": {
+    "qualification": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-QUALIFICATION-REVIEW.json",
+      "sha256": "5b4626b51d88de8cde1dd5afa8adf8aaf67d38d89c4951dd2c1a81dd69210799",
+      "bytes": 2996
+    },
+    "existingStandardReceipts": 5,
+    "newQualifiedFormatReceipts": 6,
+    "totalQualifiedStandardReceipts": 11,
+    "newBusinessOrWholeAcceptance": 0,
+    "finalFreezeBindingCompleted": false,
+    "formalRunApproved": false
+  },
+  "postflight": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/POSTFLIGHT.json",
+    "sha256": "85860fc83d8e8a07477a62d51e25a758f3e45110f24886d6038d58d2e9546a50",
+    "bytes": 15597
+  },
+  "originalProjectWritten": false,
+  "nativeMutations": 0,
+  "newResources": 0,
+  "oldPrivateReads": 0,
+  "scopeChanged": false,
+  "projectFullRuns": 0,
+  "A225Started": false,
+  "A226Started": false,
+  "pushMergeDeploy": false,
+  "next": "Activate one narrow A220 guest-publication candidate package after this checkpoint; source+minimum verification first. No unchanged ERP reruns; A119 remains evidence-blocked, formal A153 last."
+}

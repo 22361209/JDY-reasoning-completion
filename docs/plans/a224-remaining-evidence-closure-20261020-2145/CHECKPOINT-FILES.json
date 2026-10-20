@@ -1,0 +1,187 @@
+{
+  "baseCommit": "730542bb37b42752dacf52da4f0d06402935c63d",
+  "files": [
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/CURRENT-14-STATUS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/CURRENT-14-STATUS.json",
+      "sha256": "e99beaa0a97c28f51f06e04ddfd1c34dc55cbfddbfc779132af9754cd8e311f3",
+      "bytes": 149363
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/README.md",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/README.md",
+      "sha256": "17225a5c7451538013f3cdc117d4f26508b097a9c55f6aa3bf5fe48aac21e15b",
+      "bytes": 1088
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/ROOT-RESULT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/ROOT-RESULT.json",
+      "sha256": "b08b6cdb70a89caef10327d6dea90125a5c23eaabe5f4d8d73eae9e4b8f34d7e",
+      "bytes": 2888
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/TASK.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/TASK.json",
+      "sha256": "4f19944506d8af0047d6a8c9cfa2430bf2f45be31298444e1d734d7710125366",
+      "bytes": 3987
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-106.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-106.json",
+      "sha256": "50c831a4686c1212824f02899e97d4fc5627f20a07c80cebfe42f86a3f508f0e",
+      "bytes": 3189
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-107.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-107.json",
+      "sha256": "fe148701df3b1f9756ca1bfebbae91dadd0e51e28df89b7782c7ac000a2d9040",
+      "bytes": 4360
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-111.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-111.json",
+      "sha256": "0f8bee8cb432c234d5a9a7050600122ec922c62b39f0559008edfc93593dd37b",
+      "bytes": 3709
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-112.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-112.json",
+      "sha256": "d6db6530d0073505217da4e8b21005912cf9f2e02acd595a38fd72b6c7bba014",
+      "bytes": 3556
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-121.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-121.json",
+      "sha256": "d326e2f8ce6c2d6ded9f5ae48ccc97982a7b9eedd45085ec1ca51c523ad51e0f",
+      "bytes": 3454
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-93.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-93.json",
+      "sha256": "dbd5cd71aed9d2f747ef6afeae112a57f2b91844f2c47a6c24c714f7acdedcdd",
+      "bytes": 3535
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-FORMAT-VALIDATION.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-FORMAT-VALIDATION.json",
+      "sha256": "8e3160a17cb62b097511114b67643ee160a2939c4bd5f30ad8261f46ef8540e6",
+      "bytes": 1338
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-FAILURE-R1.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-FAILURE-R1.json",
+      "sha256": "02c127bd49247476e96f3eab1b484f85dbf363c37fb5a6bfa65435ecee73ca2e",
+      "bytes": 352
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-PLAN-R2.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-PLAN-R2.json",
+      "sha256": "7192439bc8b84ab21d6fc1a654e5beb05a16d3c56abd056be1bc9abadb41fcff",
+      "bytes": 1349
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-PLAN.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-PLAN.json",
+      "sha256": "a8d756d5004a734a9bb4ff60eb3b55938cfe2aa3b15c21dde7f0fa5a9c0d95fc",
+      "bytes": 1349
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-RESULT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-PROJECTION-RESULT.json",
+      "sha256": "b58dc5faf2ebfb3ae0edb00f5eddea1aaee62e25f249e5f434d467be2cc3c311",
+      "bytes": 7143
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-QUALIFICATION-REVIEW.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/A153-SIX-QUALIFICATION-REVIEW.json",
+      "sha256": "5b4626b51d88de8cde1dd5afa8adf8aaf67d38d89c4951dd2c1a81dd69210799",
+      "bytes": 2996
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/POSTFLIGHT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/POSTFLIGHT.json",
+      "sha256": "85860fc83d8e8a07477a62d51e25a758f3e45110f24886d6038d58d2e9546a50",
+      "bytes": 15597
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/PREPARE-SIX-FAILED-R1.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/PREPARE-SIX-FAILED-R1.py",
+      "sha256": "4ce6ee31ad0cc0ef61342a7d9cb69a31e2ddd46095e2a5d7a32625fa1946ef88",
+      "bytes": 7904
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-ACTUAL-REVIEW.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-ACTUAL-REVIEW.json",
+      "sha256": "12ff6148dd8b4b7f4fcc29954d78acaee15d78db9f6176d015242c1cfb22282b",
+      "bytes": 1701
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-ATTEMPT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-ATTEMPT.json",
+      "sha256": "170c79afc29868b0d922c68c5e9db062a1470f75e83fd9a94af66ade2127d950",
+      "bytes": 339
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-IDENTITY-AFTER.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-IDENTITY-AFTER.json",
+      "sha256": "4284a15cadc61a087da2a9ce25c17c5a3918a83f5c7c219d4f8bdabb0c125c76",
+      "bytes": 2139
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-IDENTITY-BEFORE.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-IDENTITY-BEFORE.json",
+      "sha256": "4284a15cadc61a087da2a9ce25c17c5a3918a83f5c7c219d4f8bdabb0c125c76",
+      "bytes": 2139
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-PLAN-R2.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-PLAN-R2.json",
+      "sha256": "e5ad303305e095cf566e572eb7624bfe6c5534a931f443fd15b3afa61e6aa736",
+      "bytes": 2675
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-PLAN.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-PLAN.json",
+      "sha256": "ecf87cc137dfec1b7809d37f9198fe06c86979baee7cd3db6a11ca8f6276a029",
+      "bytes": 2402
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-PROJECTION-UNQUALIFIED.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-PROJECTION-UNQUALIFIED.json",
+      "sha256": "1aee1c0d5d3808d1cfa594ce6b5c3a12012ace19a0e8fd2684507240b7a57234",
+      "bytes": 1414
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-RESULT.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-RESULT.json",
+      "sha256": "9d045c413adad32afb2ea1161af02b1f95d7c259d02e413acfc90c09ca4eca9c",
+      "bytes": 1469
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-SOURCE-REVIEW.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-SOURCE-REVIEW.json",
+      "sha256": "44da4d7a91b1e7a4736acfd2d98656b6b59147f07f940dbbb56928b1d30c48b1",
+      "bytes": 1079
+    },
+    {
+      "relative": "docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SOURCE-DIAGNOSIS.json",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-remaining-evidence-closure-20261020-2145/evidence/SOURCE-DIAGNOSIS.json",
+      "sha256": "bff3f7ea645966005641dcaf46aef0e58acc77082174a3af3d2b5e915216ddb8",
+      "bytes": 2760
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-evidence-closure-r6/collect-guard-warning.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-evidence-closure-r6/collect-guard-warning.py",
+      "sha256": "4921640796b8a6a99d26b81ed762d249ea4cf163a5b452c71d69e82bf636d395",
+      "bytes": 8156
+    },
+    {
+      "relative": "tools/a224-a119-java-config-recovery/next-evidence-closure-r6/prepare-six-receipts.py",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-evidence-closure-r6/prepare-six-receipts.py",
+      "sha256": "e048470abb4153700d244b0be42a1db9ed30954968078c29d6eb2ce025bfe7ec",
+      "bytes": 8153
+    }
+  ],
+  "originalProjectWritten": false,
+  "unrelatedUntrackedMustBePreserved": true
+}

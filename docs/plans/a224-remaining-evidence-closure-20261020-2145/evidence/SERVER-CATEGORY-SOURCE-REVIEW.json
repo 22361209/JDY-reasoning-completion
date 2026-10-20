@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-20T14:00:48.155849+00:00",
+  "reviewer": "/root/a136_a142_readiness",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-evidence-closure-r6/collect-guard-warning.py",
+    "sha256": "4921640796b8a6a99d26b81ed762d249ea4cf163a5b452c71d69e82bf636d395",
+    "bytes": 8156
+  },
+  "planPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-PLAN-R2.json",
+    "sha256": "e5ad303305e095cf566e572eb7624bfe6c5534a931f443fd15b3afa61e6aa736",
+    "bytes": 2675
+  },
+  "openP1": 0,
+  "openP2": 0,
+  "oneReadOnlyCollectionApproved": true,
+  "businessRunApproved": false,
+  "rawLogsExportApproved": false,
+  "reviewSummary": "Bounded streaming65536+1sentinel/10s plus1s ownCLI closure; at most3Docker calls/1logread; finite projection persisted before full mount-normalized post-identity; separate firstFailure/postIdentityError; run-window category never independentlysameHttpCall orJavaexceptionclass."
+}

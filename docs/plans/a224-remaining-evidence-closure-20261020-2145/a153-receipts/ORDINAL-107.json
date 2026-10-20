@@ -1,0 +1,89 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 107,
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+  "completedAt": "2026-10-19T10:51:58.833120+00:00",
+  "outcome": "SCOPED_BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-RESULT.json",
+    "sha256": "b5264ce85c6a9f194c7b7f3b85c4c4527bd88663429f0de9d18abe774d63fac9",
+    "size": 3039
+  },
+  "actualReceiver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+    "sha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+    "size": 46285
+  },
+  "actualLauncher": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126-execution-r2/launch.py",
+    "sha256": "feb091a5d092275824745fa7229925fdffe9c636bbd86c18b1bf34f644791204",
+    "size": 19699
+  },
+  "actualSourceClosure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/SOURCE-FREEZE.json",
+    "sha256": "51f7c717c296345038eb96da7a0b70d4bc3573d26834206b9e665ed37e9d10aa",
+    "size": 434234
+  },
+  "rootAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-ACCEPTANCE.json",
+    "sha256": "ef06d87008273125f064bc3a2c7185648b22f9b0dc6742b2f795a254ecab19ca",
+    "size": 3164
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/ACTUAL-REVIEW.json",
+    "sha256": "3e1796c1ceae66b71891fb8f17a7b9058f845580f54d208dc041307837dceb29",
+    "size": 13607
+  },
+  "actualOuter": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-OUTER-RESULT.json",
+    "sha256": "bd28ca63a16ba7a3d97fc4101cb1bde865e14708ab4a7a3b28d8b790c2ce742c",
+    "size": 5702
+  },
+  "completionTimeBasis": "ORIGINAL_FULL_OUTER_ENDED_NS",
+  "completionTimeEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-OUTER-RESULT.json",
+    "sha256": "bd28ca63a16ba7a3d97fc4101cb1bde865e14708ab4a7a3b28d8b790c2ce742c",
+    "size": 5702
+  },
+  "acceptedScope": "Current10 groups159assertions; F021 only excluded; originalWholeAccepted false",
+  "rawFlagsPreserved": {
+    "status": "SCOPED_BUSINESS_ACCEPTED",
+    "ok": true
+  },
+  "formatProjectionOnly": true,
+  "newBusinessRuns": 0,
+  "priorQualification": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-EVIDENCE-GAP-RESULT.json",
+    "sha256": "c278e25e4dc4fd428b1e6cb431f4795ee2480c3aaf334554abe957363b553c1c",
+    "size": 25724
+  },
+  "finalFreezeEntryMustEqual": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+    "sha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+    "size": 46285
+  },
+  "oldResultsRewritten": false,
+  "policyExceptionId": "A126_F021_DEFERRED",
+  "excludedFeatureIds": [
+    "F021"
+  ],
+  "originalWholeAccepted": false,
+  "scopeApplicabilitySha256": "17a801066a35518ae0743e7da6de8c094ca2edb59bf2f51e7c0db47d5e3799d3",
+  "scopeApplicability": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/evidence/EXISTING_APPROVED_SCOPE_APPLICABILITY.json",
+    "sha256": "17a801066a35518ae0743e7da6de8c094ca2edb59bf2f51e7c0db47d5e3799d3",
+    "size": 7065
+  },
+  "runtimeApprovalEntry": "A126",
+  "runtimeApprovalReusedFromA112": false,
+  "runtimeApprovalEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/revision-r2/evidence/A126-APPROVAL.json",
+    "sha256": "496d8d241e99d8b2d28324619e7158013bd8045fe7c1591f0c123b82ddd6a334",
+    "size": 1837
+  }
+}

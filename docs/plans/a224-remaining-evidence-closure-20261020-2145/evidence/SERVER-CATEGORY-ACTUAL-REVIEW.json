@@ -1,0 +1,38 @@
+{
+  "reviewer": "/root/a136_a142_readiness",
+  "recordAccepted": true,
+  "boundedWindowObservationAccepted": true,
+  "diagnosticProcessClosureAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "observedGuardWarningCount": 1,
+  "acceptedFiniteCategory": "OWNER_PATH_IO_CLASS_UNEXPOSED",
+  "exactJavaExceptionClassProven": false,
+  "sameHttpCallIndependentlyBound": false,
+  "serverClientCommonCauseProven": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "restoreAccepted": false,
+  "oldSceneCleanupAccepted": false,
+  "nextBusinessRunApproved": false,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-RESULT.json",
+    "sha256": "9d045c413adad32afb2ea1161af02b1f95d7c259d02e413acfc90c09ca4eca9c",
+    "bytes": 1469
+  },
+  "unqualifiedProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-PROJECTION-UNQUALIFIED.json",
+    "sha256": "1aee1c0d5d3808d1cfa594ce6b5c3a12012ace19a0e8fd2684507240b7a57234",
+    "bytes": 1414
+  },
+  "beforePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-IDENTITY-BEFORE.json",
+    "sha256": "4284a15cadc61a087da2a9ce25c17c5a3918a83f5c7c219d4f8bdabb0c125c76",
+    "bytes": 2139
+  },
+  "afterPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/evidence/SERVER-CATEGORY-IDENTITY-AFTER.json",
+    "sha256": "4284a15cadc61a087da2a9ce25c17c5a3918a83f5c7c219d4f8bdabb0c125c76",
+    "bytes": 2139
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 112,
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "45d57f143df327b1f5528152cf8319e2ac067123c7eefafadc7a9645b2ede9f0",
+  "completedAt": "2026-10-19T17:28:51.090704+00:00",
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-RESULT.json",
+    "sha256": "2fe7f60220e7da2159c9a6a925562d42ce86d563f781ad0858edf7ab7f919cf4",
+    "size": 4085
+  },
+  "actualReceiver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/bootstrap.mjs",
+    "sha256": "45d57f143df327b1f5528152cf8319e2ac067123c7eefafadc7a9645b2ede9f0",
+    "size": 14511
+  },
+  "actualLauncher": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/launch.py",
+    "sha256": "f2d5525dc450bb298ab659acf732c84ef4ca98a790d645411ee1128c830e8772",
+    "size": 21654
+  },
+  "actualSourceClosure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/SOURCE-FREEZE.json",
+    "sha256": "37bc250591ae9d0215620b02d9b75f7455dca2711838b0f5a9b06bf9be6560d9",
+    "size": 366154
+  },
+  "rootAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/ROOT-ACCEPTANCE.json",
+    "sha256": "732e92d68f6b338136cc9d9fec261e59a1c94896f76fdb796849168647bc4976",
+    "size": 3081
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/ACTUAL-REVIEW.json",
+    "sha256": "c64bae1d13ab5e9d3bf0b589b529f88276ae80ec5e64c68085c731bcb20016cb",
+    "size": 8445
+  },
+  "actualOuter": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-OUTER-RESULT.json",
+    "sha256": "62493d28d0fa5efc92db35311ab02be575e41cd6a4e5b27a6560eca0483b8dfb",
+    "size": 6734
+  },
+  "completionTimeBasis": "ORIGINAL_FULL_OUTER_ENDED_NS",
+  "completionTimeEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/A136-OUTER-RESULT.json",
+    "sha256": "62493d28d0fa5efc92db35311ab02be575e41cd6a4e5b27a6560eca0483b8dfb",
+    "size": 6734
+  },
+  "acceptedScope": "Current9 cases+original7 clauses/fullCAS/identity/exactcleanup",
+  "rawFlagsPreserved": {
+    "status": "CURRENT_NINE_PLUS_SEVEN_PASSED",
+    "ok": true,
+    "originalWholeAccepted": false
+  },
+  "formatProjectionOnly": true,
+  "newBusinessRuns": 0,
+  "priorQualification": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/evidence/A153-EVIDENCE-GAP-RESULT.json",
+    "sha256": "c278e25e4dc4fd428b1e6cb431f4795ee2480c3aaf334554abe957363b553c1c",
+    "size": 25724
+  },
+  "finalFreezeEntryMustEqual": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/bootstrap.mjs",
+    "sha256": "45d57f143df327b1f5528152cf8319e2ac067123c7eefafadc7a9645b2ede9f0",
+    "size": 14511
+  },
+  "oldResultsRewritten": false,
+  "currentCases": 9,
+  "originalTechnicalClauses": 7,
+  "originalScriptPass": false,
+  "fullPass": false,
+  "originalCoverageComplete": false,
+  "originalWholeAccepted": false
+}

@@ -1,0 +1,54 @@
+{
+  "status": "SIX_EXISTING_DECODER_RECEIPT_PREDICATES_PASSED",
+  "decoderSha256": "cf718a41f856d9abaee463b74b804184a83daf2c08d4da69532e32cef4360bf5",
+  "results": [
+    {
+      "ordinal": 93,
+      "formatPredicatePassed": true,
+      "receiverPinned": true,
+      "originalRawPinned": true,
+      "provenancePinned": true
+    },
+    {
+      "ordinal": 106,
+      "formatPredicatePassed": true,
+      "receiverPinned": true,
+      "originalRawPinned": true,
+      "provenancePinned": true
+    },
+    {
+      "ordinal": 107,
+      "formatPredicatePassed": true,
+      "receiverPinned": true,
+      "originalRawPinned": true,
+      "provenancePinned": true
+    },
+    {
+      "ordinal": 111,
+      "formatPredicatePassed": true,
+      "receiverPinned": true,
+      "originalRawPinned": true,
+      "provenancePinned": true
+    },
+    {
+      "ordinal": 112,
+      "formatPredicatePassed": true,
+      "receiverPinned": true,
+      "originalRawPinned": true,
+      "provenancePinned": true
+    },
+    {
+      "ordinal": 121,
+      "formatPredicatePassed": true,
+      "receiverPinned": true,
+      "originalRawPinned": true,
+      "provenancePinned": true
+    }
+  ],
+  "formalFreezeVerifierInvoked": false,
+  "formalA153Runs": 0,
+  "newBusinessRuns": 0,
+  "newWholeAcceptances": 0,
+  "acceptedLedgerItems": 11,
+  "A153RunApproved": false
+}

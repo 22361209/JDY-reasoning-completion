@@ -1,0 +1,39 @@
+{
+  "task": "A220_EXISTING_RUN_LOG_CATEGORY_R2",
+  "at": "2026-10-20T13:56:20.133782+00:00",
+  "collectorPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-evidence-closure-r6/collect-guard-warning.py",
+    "sha256": "56a0cd0debaa8c1f6e39a448018964341f1e210d69065cd6afaa6dd2ec3d72e2",
+    "bytes": 6491
+  },
+  "failedOuterPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/A220-OUTER-RESULT.json",
+    "sha256": "0ac58638c9422365762422ca3252873e8f6457ee06f4ee7077daf789282af4bb",
+    "bytes": 4714
+  },
+  "priorUnknownProjectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-owner-read-diagnostic-20261020-1820/original28-execution/full/evidence/CURRENT-SERVER-REJECTION-RESULT.json",
+    "sha256": "6747d763298b6ce82882b60de88438898dd327080e3b79218351a10abb4a26a8",
+    "bytes": 1175
+  },
+  "maxLogReads": 1,
+  "maxDockerCalls": 3,
+  "maxLogBytes": 65536,
+  "maxLogLines": 201,
+  "timeoutPerCommandSeconds": 10,
+  "nativeMutations": 0,
+  "ownerReads": 0,
+  "databaseCalls": 0,
+  "browserStarts": 0,
+  "newResources": 0,
+  "businessRuns": 0,
+  "question": "Within the existing failed run window, was a metadata validation warning emitted, and which finite category? This does not independently correlate a warning to one HTTP request.",
+  "hypotheses": {
+    "recognizedWarning": "Excludes no metadata-validation catch in the observed run window; exact Java class may remain unexposed.",
+    "zeroWarnings": "Does not prove precondition rejection: tail/window retention or other loss remains possible.",
+    "multipleOrUnclassified": "No unique cause attribution; stop without retry."
+  },
+  "relevantCollectorFix": "Persist sanitized projection before postflight; preserve first read/parse error separately from post-identity error; compare complete mount objects with destination ordering normalized and duplicate destinations refused. Prior UNKNOWN remains immutable; its actual failure is not guessed.",
+  "stop": "After this one bounded read, even if UNKNOWN. No ERP run, owner read, new filesystem sample, timeout extension, permission change or cleanup follows automatically.",
+  "successMeaning": "Qualified finite log category only; no business acceptance, no automatic native retry."
+}

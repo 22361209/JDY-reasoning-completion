@@ -1,0 +1,149 @@
+{
+  "status": "FORMAT_PROJECTIONS_PREPARED_PENDING_QUALIFICATION",
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-evidence-closure-r6/prepare-six-receipts.py",
+    "sha256": "e048470abb4153700d244b0be42a1db9ed30954968078c29d6eb2ce025bfe7ec",
+    "size": 8153
+  },
+  "outputs": [
+    {
+      "ordinal": 93,
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-93.json",
+        "sha256": "dbd5cd71aed9d2f747ef6afeae112a57f2b91844f2c47a6c24c714f7acdedcdd",
+        "size": 3535
+      },
+      "proposedFreezeEntry": {
+        "ordinal": 93,
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r5/stage/scripts/a105-mode.mjs",
+        "sha256": "a17773d342f45ee38311cdb484b4708dfc17819f6b716d74e26f80b8ea5d4013",
+        "size": 18625
+      },
+      "proposedPriorExecution": {
+        "ordinal": 93,
+        "sourceSha256": "a17773d342f45ee38311cdb484b4708dfc17819f6b716d74e26f80b8ea5d4013",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-93.json",
+        "sha256": "dbd5cd71aed9d2f747ef6afeae112a57f2b91844f2c47a6c24c714f7acdedcdd",
+        "size": 3535
+      }
+    },
+    {
+      "ordinal": 106,
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-106.json",
+        "sha256": "50c831a4686c1212824f02899e97d4fc5627f20a07c80cebfe42f86a3f508f0e",
+        "size": 3189
+      },
+      "proposedFreezeEntry": {
+        "ordinal": 106,
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+        "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+        "size": 27983
+      },
+      "proposedPriorExecution": {
+        "ordinal": 106,
+        "sourceSha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-106.json",
+        "sha256": "50c831a4686c1212824f02899e97d4fc5627f20a07c80cebfe42f86a3f508f0e",
+        "size": 3189
+      }
+    },
+    {
+      "ordinal": 107,
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-107.json",
+        "sha256": "fe148701df3b1f9756ca1bfebbae91dadd0e51e28df89b7782c7ac000a2d9040",
+        "size": 4360
+      },
+      "proposedFreezeEntry": {
+        "ordinal": 107,
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+        "sha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+        "size": 46285
+      },
+      "proposedPriorExecution": {
+        "ordinal": 107,
+        "sourceSha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-107.json",
+        "sha256": "fe148701df3b1f9756ca1bfebbae91dadd0e51e28df89b7782c7ac000a2d9040",
+        "size": 4360
+      }
+    },
+    {
+      "ordinal": 111,
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-111.json",
+        "sha256": "0f8bee8cb432c234d5a9a7050600122ec922c62b39f0559008edfc93593dd37b",
+        "size": 3709
+      },
+      "proposedFreezeEntry": {
+        "ordinal": 111,
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+        "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+        "size": 3396
+      },
+      "proposedPriorExecution": {
+        "ordinal": 111,
+        "sourceSha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-111.json",
+        "sha256": "0f8bee8cb432c234d5a9a7050600122ec922c62b39f0559008edfc93593dd37b",
+        "size": 3709
+      }
+    },
+    {
+      "ordinal": 112,
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-112.json",
+        "sha256": "d6db6530d0073505217da4e8b21005912cf9f2e02acd595a38fd72b6c7bba014",
+        "size": 3556
+      },
+      "proposedFreezeEntry": {
+        "ordinal": 112,
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/bootstrap.mjs",
+        "sha256": "45d57f143df327b1f5528152cf8319e2ac067123c7eefafadc7a9645b2ede9f0",
+        "size": 14511
+      },
+      "proposedPriorExecution": {
+        "ordinal": 112,
+        "sourceSha256": "45d57f143df327b1f5528152cf8319e2ac067123c7eefafadc7a9645b2ede9f0",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-112.json",
+        "sha256": "d6db6530d0073505217da4e8b21005912cf9f2e02acd595a38fd72b6c7bba014",
+        "size": 3556
+      }
+    },
+    {
+      "ordinal": 121,
+      "receipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-121.json",
+        "sha256": "d326e2f8ce6c2d6ded9f5ae48ccc97982a7b9eedd45085ec1ca51c523ad51e0f",
+        "size": 3454
+      },
+      "proposedFreezeEntry": {
+        "ordinal": 121,
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-report.mjs",
+        "sha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+        "size": 17614
+      },
+      "proposedPriorExecution": {
+        "ordinal": 121,
+        "sourceSha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-remaining-evidence-closure-20261020-2145/a153-receipts/ORDINAL-121.json",
+        "sha256": "d326e2f8ce6c2d6ded9f5ae48ccc97982a7b9eedd45085ec1ca51c523ad51e0f",
+        "size": 3454
+      }
+    }
+  ],
+  "acceptedLedgerItems": 11,
+  "existingStandardReceipts": 5,
+  "newFormatProjections": 6,
+  "newBusinessRuns": 0,
+  "newWholeAcceptances": 0,
+  "formalA153Runs": 0,
+  "A153RunApproved": false,
+  "requiredBeforeFormal": [
+    "Independently qualify these six DTOs",
+    "Bind entries and priorExecutions to the same source pins in final freeze",
+    "A119 UI whole acceptance",
+    "A220 original28 and recovery/cleanup whole acceptance"
+  ]
+}
