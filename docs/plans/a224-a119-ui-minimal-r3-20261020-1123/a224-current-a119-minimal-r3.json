@@ -1,0 +1,21 @@
+{
+  "task": "A119_UI_MINIMAL_R3",
+  "ordinal": 105,
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-ui-minimal-r3-20261020-1123",
+  "diagnosticId": "c1153d396ba4b790911ef2d285b6813d",
+  "protocol": {
+    "frontendOrigin": "http://127.0.0.1:37153",
+    "apiOrigin": "http://127.0.0.1:37154",
+    "guardOrigin": "http://127.0.0.1:37155",
+    "nonce": "24c9c51a983347ce61d6c32f3d3df39830a14553127a4faa"
+  },
+  "previousOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full",
+  "previousStageOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031",
+  "baseCommit": "9d6314640eb03fef6095c958ac45ab88d5da6a1d",
+  "expectedNativeCounts": {
+    "containers": 48,
+    "volumes": 45,
+    "networks": 23
+  }
+}

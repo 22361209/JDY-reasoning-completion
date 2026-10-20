@@ -1,0 +1,70 @@
+{
+  "task": "A224_A119_UI_MINIMAL_R3",
+  "ordinal": 105,
+  "startedAt": "2026-10-20T03:23:08.533745+00:00",
+  "phaseOneReviewAt": "2026-10-20T04:23:08.533745+00:00",
+  "goal": "One existing r3 two-arm synthetic real-browser diagnostic: observe original request before cleanup and closed refusal categories. Diagnostic only, never whole business acceptance.",
+  "timeStrategy": {
+    "wallClockLimit": null,
+    "phaseOneMinutesApprox": 60,
+    "noProgress": "Stop this diagnostic attempt and independently diagnose; do not grow a framework or repeat original business suite."
+  },
+  "goalTokenBudget": null,
+  "goalTokenAuthorization": "User explicitly removed count/range limits for A207-A224 continuation; scope and all business/security standards remain frozen. No independent token meter is invented.",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": null,
+  "maxFullGateRuns": 0,
+  "baseCommit": "9d6314640eb03fef6095c958ac45ab88d5da6a1d",
+  "sourceCore": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3",
+  "sourceWrapper": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3",
+  "originalProjectReadOnly": true,
+  "existingSourceReviewBasis": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/NEXT-A119-READINESS.json",
+    "sha256": "cac2f27944e9b29ee30f475add098678d76d73b975cf8b8c9e9958ca61b1d69e",
+    "bytes": 17130
+  },
+  "priorDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/DELIVERY-RECEIPT.json",
+    "sha256": "590ac9067abe633e9f8d2ce7fbf40df54343681213e55333c81970ca2f8a600c",
+    "bytes": 3099
+  },
+  "budgets": {
+    "arms": 2,
+    "browserPeak": 1,
+    "contextPeak": 1,
+    "browsersCumulative": 2,
+    "syntheticServerPeak": 3,
+    "maximumSeconds": 240,
+    "originalRequestOperationMs": 15000,
+    "credentials": 0,
+    "databaseRedis": 0,
+    "businessRuns": 0,
+    "fullRuns": 0,
+    "automaticRetries": 0
+  },
+  "ownership": {
+    "sharedDocsConfigNative": "root",
+    "helpers": "root reviewed isolated candidates; authors stopped",
+    "agents": "read-only independent review/preparation"
+  },
+  "assertionsPreserved": [
+    "Original Page/Context/CDP original Request identity and terminal observation before cleanup",
+    "Seven setup/target flags, zero scope violations and all existing refusal checks",
+    "Second arm only if first valid; nine owned closures then root child/group/FD/CFT/ports/inventory",
+    "Exact 14-key scope and 120-second proof/READY; normal proxy/canonical request scope remain; hostGuardRequired=false and noDirectBypassProven=false kept explicit"
+  ],
+  "retainedState": "Previous A220 full failed. Baseline48C45V23N includes UNKNOWN scenes. No cleanup/reuse/clear is authorized or claimed.",
+  "explicitlyNotDoing": [
+    "No product/core/wrapper changes",
+    "No DB/Redis/credentials/password/API login/business run",
+    "No full regression/new build/push/merge/deploy",
+    "No A153 formal or A225",
+    "No new framework; no rerun66 offline checks"
+  ],
+  "inheritedDocumentaryDependency": {
+    "lastObservedMissingLinks": 2236,
+    "lastObservedErrorsMentioningA220Stage": 0,
+    "stillFailing": true
+  }
+}

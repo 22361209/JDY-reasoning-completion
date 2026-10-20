@@ -1,0 +1,15 @@
+{
+  "task": "A119",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "operator": "codex",
+  "userProvided": false,
+  "authorization": "User requested A119 UI minimal reproduction in parallel preparation and continued A224 with simplified execution; root executes one existing source-reviewed diagnostic after prior operation naturally closed.",
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "hostGuardRequired": false,
+  "noDirectBypassProven": false,
+  "historicalUnknownCleared": false,
+  "credentials": 0,
+  "databaseRedis": 0,
+  "automaticRetries": 0
+}

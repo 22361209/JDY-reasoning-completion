@@ -1,0 +1,71 @@
+{
+  "task": "A119_UI_MINIMAL_R3",
+  "ordinal": 105,
+  "status": "INCOMPLETE_DIAGNOSTIC_INTERMEDIATE_CHECKPOINT",
+  "recordAccepted": true,
+  "closureAccepted": true,
+  "driverUsable": false,
+  "pairObserved": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "nextBusinessRunApproved": false,
+  "diagnosticInvocations": 1,
+  "armsAttempted": 1,
+  "secondArmRun": false,
+  "elapsedSeconds": 17.645588,
+  "operationDeadlineMs": 15000,
+  "observationFailure": "A119_MINIMAL_OPERATION_TIMEOUT",
+  "originalCaptured": true,
+  "originalTerminalProven": false,
+  "guardRejectionReasons": {
+    "METHOD": 0,
+    "BODY": 0,
+    "PRIVATE_HEADERS": 0,
+    "HOST": 1,
+    "ABSOLUTE_ORIGIN": 0,
+    "PHASE_PATH_QUERY": 0,
+    "BUDGET": 0,
+    "CONNECT": 12,
+    "UPGRADE": 0,
+    "CHECK_CONTINUE": 0
+  },
+  "guardRejectionProvenanceOrCausalityProven": false,
+  "sourceClosureVerified": 539,
+  "original6343Preserved": true,
+  "inventoryExactlyBaseline": true,
+  "nativeCounts": {
+    "containers": 48,
+    "volumes": 45,
+    "networks": 23
+  },
+  "newRetainedResources": 0,
+  "businessInvocationsUnchanged": 44,
+  "a224AcceptedItems": 10,
+  "pendingItems": 4,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/A119-MINIMAL-RESULT.json",
+    "sha256": "253900dee4aea1e592c1b25f482d34407c46052d5cf9366ef012cb2d9667ce9a",
+    "bytes": 2978
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/A119-MINIMAL-OUTER-RESULT.json",
+    "sha256": "3264939d126213fe5712c29ce2e2cd0635be91880c9a987088a3b8edf8dcc113",
+    "bytes": 2756
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/POSTFLIGHT.json",
+    "sha256": "3abd240c241c2f7a6b91560d8be5a570ecb72421e6e3d07a1159afe6cb25a4e5",
+    "bytes": 12479
+  },
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/ACTUAL-REVIEW.json",
+    "sha256": "c41ee343ef89e5488e038a590ffa245d01788824f0e0851172aca4fa47334dbb",
+    "bytes": 6980
+  },
+  "oldUnknownCleared": false,
+  "privateRawContentExported": false,
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "fullBundleAndRestoreDeferredToStageDelivery": true,
+  "reasonForDeferral": "Intermediate small diagnostic only. Preserve evidence and commit once; do not repeat full packaging/restoration for each small failure."
+}

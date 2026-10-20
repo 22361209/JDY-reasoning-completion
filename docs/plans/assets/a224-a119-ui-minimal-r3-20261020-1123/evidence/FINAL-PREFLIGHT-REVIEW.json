@@ -1,0 +1,102 @@
+{
+  "task": "A119",
+  "ordinal": 105,
+  "diagnosticId": "c1153d396ba4b790911ef2d285b6813d",
+  "status": "ACCEPTED_ONE_TWO_ARM_DIAGNOSTIC",
+  "accepted": true,
+  "sourceAccepted": true,
+  "independentReview": true,
+  "actualDiagnosticApproved": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/EXECUTION-SCOPE.json",
+    "sha256": "e05571a397386398214ebc5fc002684ccddc13411b3a30869bdce9c507655d37",
+    "bytes": 1747
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/SOURCE-FREEZE.json",
+    "sha256": "9cbadb80297e2bcfcd3205db8e14537c906934dd984dcc2e2043fba680e03cee",
+    "bytes": 174140
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/APPROVAL.json",
+    "sha256": "4fecd95e95da431486320ce2bd344a0f2f7192f93690e76edd2ab0339347e29e",
+    "bytes": 1122
+  },
+  "rootPreflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/READONLY-PREFLIGHT.json",
+    "sha256": "ea1d440e601b2808f6f392fa7ca128bc3f17167662704524766fdd9d637ad59b",
+    "bytes": 13916
+  },
+  "sourceExecutionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/SOURCE-EXECUTION-REVIEW.json",
+    "sha256": "aa5e050d267daf0f6f925ec449d60ea69211ea7f3fdb7eea6da4f033e77ed8a2",
+    "bytes": 11343
+  },
+  "reviewedAt": "2026-10-20T03:29:06.372782+00:00",
+  "freshProofObservedAt": "2026-10-20T03:28:05.854631+00:00",
+  "proofAgeSecondsAtReview": 60.518151,
+  "maximumProofAgeSecondsAtActualAdmission": 120,
+  "readyRequirement": "Root must newly write exact CODEX_READY for this scope/approval, DIRECT_USER_AUTHORIZATION/codex/userProvided=false; both READY and proof must remain age0..120s at launcher admission.",
+  "verified": {
+    "exact14KeyScopeProtocolBudgetAndPins": true,
+    "bulkSourceClosureUnchangedByPin": true,
+    "bulk539NotRerun": true,
+    "rootFreshOriginalFilesVerified": 6343,
+    "rootFreshFrozenFilesVerified": 539,
+    "nativeCounts": {
+      "containers": 48,
+      "volumes": 45,
+      "networks": 23
+    },
+    "threeFixedPortsFree": [
+      37153,
+      37154,
+      37155
+    ],
+    "nativeTestBrowserProcesses": 0,
+    "previousA220FailedClosedProofPinsExact": true,
+    "noConcurrentBrowserOrPermissionOperation": true,
+    "freshClaimResults": true
+  },
+  "budget": {
+    "arms": 2,
+    "browsersCumulative": 2,
+    "browserPeak": 1,
+    "contextsCumulative": 2,
+    "contextPeak": 1,
+    "syntheticServerPeak": 3,
+    "operationMs": 15000,
+    "credentials": 0,
+    "databaseRedis": 0,
+    "businessRuns": 0,
+    "fullRuns": 0,
+    "automaticRetries": 0
+  },
+  "constraints": {
+    "secondArmOnlyAfterOriginalFullyValidFirst": true,
+    "originalRequestObservation15000msBeforeCleanup": true,
+    "allOriginalScopeAndZeroRefusalGatesRetained": true,
+    "hostGuardRequired": false,
+    "noDirectBypassProven": false,
+    "businessAccepted": false,
+    "wholeOrdinalAccepted": false,
+    "cleanupOfRetainedA220Authorized": false,
+    "reuseApproved": false,
+    "historicalUnknownCleared": false,
+    "automaticRetries": 0
+  },
+  "reviewerOperations": {
+    "narrowFreshPublicPinProtocolBudgetProofDeltaOnly": true,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "HTTP": 0,
+    "privateReadsOrStats": 0,
+    "tests": 0,
+    "scopeApprovalREADYClaimsCreated": 0,
+    "newReviewFileOnly": true
+  }
+}

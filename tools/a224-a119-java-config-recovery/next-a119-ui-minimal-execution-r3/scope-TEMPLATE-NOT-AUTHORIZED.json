@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "status": "NOT_AUTHORIZED",
+  "task": "A119",
+  "kind": "A119_TWO_ARM_MINIMAL_DIAGNOSTIC",
+  "diagnosticId": "ROOT_FRESH_32_HEX",
+  "protocol": {
+    "frontendOrigin": "http://127.0.0.1:ROOT_FIXED_FREE_PORT",
+    "apiOrigin": "http://127.0.0.1:ROOT_DIFFERENT_FREE_PORT",
+    "guardOrigin": "http://127.0.0.1:ROOT_THIRD_FREE_PORT",
+    "nonce": "ROOT_FROZEN_48_LOWERCASE_HEX"
+  },
+  "outputRoot": "/ROOT_PRECREATED_0700_TASK_WITH_0700_evidence",
+  "browserManifestPin": {"path": "/ROOT_ACCEPTED_A135_505_MANIFEST", "sha256": "ROOT_SHA", "bytes": 0},
+  "sourceFreezePin": {"path": "/ROOT_FINAL_FREEZE", "sha256": "ROOT_SHA", "bytes": 0},
+  "approvalPath": "/ROOT_APPROVAL_BINDS_SCOPE_PIN_AND_FREEZE_PIN",
+  "readyPath": "/ROOT_FRESH_CODEX_READY_LAST",
+  "preflightReviewPath": "/ROOT_INDEPENDENT_FINAL_REVIEW",
+  "rootPreflightPin": {"path": "/ROOT_FRESH_THREE_PORTS_AND_PREDECESSOR_CLOSURE", "sha256": "ROOT_SHA", "bytes": 0},
+  "maximumSeconds": 240
+}

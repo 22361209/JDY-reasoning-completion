@@ -1,0 +1,29 @@
+import datetime,hashlib,importlib.util,json,os,pathlib,sys,time
+from urllib.parse import urlsplit
+sys.dont_write_bytecode=True
+R=pathlib.Path('/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository');C=json.loads(pathlib.Path('/private/tmp/a224-current-a119-minimal-r3.json').read_text());O=pathlib.Path(C['outputRoot']);E=O/'evidence';s=importlib.util.spec_from_file_location('fixed_original_protection',R/'tools/a224-a119-java-fresh/protection.py');p=importlib.util.module_from_spec(s);s.loader.exec_module(p);start=time.monotonic()
+def pin(q):return {k:p.pin(pathlib.Path(q))[k] for k in ['path','sha256','bytes']}
+def frozen():
+ v=p.read(O/'SOURCE-FREEZE.json')
+ for row in v['files']:p.require(pin(row['path'])==row,'FROZEN_DRIFT')
+ return len(v['files'])
+def ports():
+ out=[]
+ for k in ['frontendOrigin','apiOrigin','guardOrigin']:
+  n=urlsplit(C['protocol'][k]).port;q=p.command(['/usr/sbin/lsof','-nP','-iTCP:'+str(n),'-sTCP:LISTEN','-Fp']);p.require(q.returncode in [0,1],'PORT_UNKNOWN');out.append({'port':n,'closed':q.returncode==1 and not q.stdout.strip()})
+ return out
+mode=sys.argv[1];p.require(mode in ['proof','ready','postflight'],'MODE');original=p.original();count=frozen();inventory=p.inventory();portstate=ports();cft=sum(x.strip().startswith('/Users/linzhenyue/Library/Caches/ms-playwright/chromium-1234/') for x in p.checked(['/bin/ps','-axo','comm=']).splitlines());p.require(all(x['closed'] for x in portstate) and cft==0,'OWNED_PORT_OR_BROWSER_BUSY')
+if mode=='proof':
+ previous=pathlib.Path(C['previousOutputRoot']);previousStage=pathlib.Path(C['previousStageOutputRoot']);p.require(previous==previousStage/'full','PREVIOUS_A220_FULL_SCOPE');post=p.read(previous/'evidence/POSTFLIGHT.json');outer=p.read(previous/'evidence/A220-OUTER-RESULT.json');review=p.read(previous/'evidence/ACTUAL-REVIEW.json');life=outer['lifecycle']
+ p.require(outer['task']=='A220' and outer['mode']=='full' and outer['status']=='FAILED_RETAIN' and all(life[k] is True for k in ['closed','childClosed','processGroupEmpty','outputDescriptorsClosed']) and post['nativeTestBrowserProcesses']==0,'PREVIOUS_OPERATION_NOT_CLOSED')
+ p.require(review['recordAccepted'] is True and review['wholeOrdinalAccepted'] is False and review['businessAccepted'] is False and review['cleanupAccepted'] is False and post['ownedResourcesAndCredentialsRemoved'] is False and post['oldUnknownCleared'] is False,'PREVIOUS_FAILED_RETAIN_RECORD')
+ p.require(post['preexistingResourcesPreserved'] is True and post['counts']=={'containers':48,'volumes':45,'networks':23} and inventory==post['inventory'],'PREVIOUS_INVENTORY_DRIFT')
+ for name in ['READONLY-PREFLIGHT.json','APPROVAL.json','READY.json','A119-MINIMAL-ATTEMPT.json','A119-MINIMAL-RESULT.json','A119-MINIMAL-OUTER-RESULT.json']:p.require(not os.path.lexists(E/name),'PREVIOUS_DIAGNOSTIC_PATH_EXISTS')
+ out={'task':'A119','diagnosticId':C['diagnosticId'],'protocol':C['protocol'],'observedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'allThreePortsFree':True,'previousOperationClosed':True,'noConcurrentBrowserOrPermissionOperation':True,'previousPostflightPin':pin(previous/'evidence/POSTFLIGHT.json'),'previousOuterPin':pin(previous/'evidence/A220-OUTER-RESULT.json'),'previousActualReviewPin':pin(previous/'evidence/ACTUAL-REVIEW.json'),'previousStageDeliveryPin':pin(previousStage/'DELIVERY-RECEIPT.json'),'previousRecordAccepted':True,'previousWholeOrdinalAccepted':False,'previousBusinessAccepted':False,'previousCleanupAccepted':False,'previousRetainedResourcesPreserved':True,'historicalUnknownCleared':False,'inventory':inventory,'counts':{k:len(v) for k,v in inventory.items()},'ports':portstate,'nativeTestBrowserProcesses':cft,'sourceFreezeFilesVerified':count,**original,'sourcePin':pin(pathlib.Path(__file__).resolve()),'nativeMutations':0,'databaseContentsRead':False,'privateContentsRead':False,'actualRuns':0,'wholeOrdinalAccepted':False,'elapsedSeconds':time.monotonic()-start};p.write(E/'READONLY-PREFLIGHT.json',out)
+elif mode=='ready':
+ proof=p.read(E/'READONLY-PREFLIGHT.json');p.require(inventory==proof['inventory'],'PROOF_INVENTORY_DRIFT');review=p.read(E/'FINAL-PREFLIGHT-REVIEW.json');p.require(review['actualDiagnosticApproved'] and review['openP1']==review['openP2']==0,'FINAL_REVIEW')
+ out={'task':'A119','diagnosticId':C['diagnosticId'],'status':'CODEX_READY','operator':'codex','source':'DIRECT_USER_AUTHORIZATION','userProvided':False,'observedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scopePin':pin(O/'EXECUTION-SCOPE.json'),'approvalPin':pin(E/'APPROVAL.json'),'previousOperationClosed':True,'sourceFreezeFilesVerified':count,'nativeMutations':0};p.write(E/'READY.json',out)
+else:
+ proof=p.read(E/'READONLY-PREFLIGHT.json');outer=p.read(E/'A119-MINIMAL-OUTER-RESULT.json');life=outer['lifecycle'];p.require(life['childClosed'] and life['processGroupEmpty'] and life['outputDescriptorsClosed'],'PROCESS_CLOSURE_UNKNOWN');p.require(inventory==proof['inventory'],'ENDING_INVENTORY_DRIFT')
+ out={'task':'A119','diagnosticId':C['diagnosticId'],'status':'MINIMAL_NATIVE_CLOSURE_PROVEN','at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'inventory':inventory,'counts':{k:len(v) for k,v in inventory.items()},'inventoryExactlyBaseline':True,'ports':portstate,'nativeTestBrowserProcesses':cft,'sourceFreezeFilesVerified':count,**original,'outerPin':pin(E/'A119-MINIMAL-OUTER-RESULT.json'),'childProcessGroupAndOutputClosed':True,'privateContentsRead':False,'databaseContentsRead':False,'nativeMutations':0,'historicalUnknownCleared':False,'wholeOrdinalAccepted':False,'elapsedSeconds':time.monotonic()-start};p.write(E/'POSTFLIGHT.json',out)
+print(json.dumps({k:out[k] for k in ['task','diagnosticId','status','observedAt','counts','sourceFreezeFilesVerified','elapsedSeconds'] if k in out}))

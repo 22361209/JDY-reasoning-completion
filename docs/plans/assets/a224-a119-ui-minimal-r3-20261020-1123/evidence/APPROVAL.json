@@ -1,0 +1,31 @@
+{
+  "task": "A119",
+  "diagnosticId": "c1153d396ba4b790911ef2d285b6813d",
+  "approved": true,
+  "oneRun": true,
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/EXECUTION-SCOPE.json",
+    "sha256": "e05571a397386398214ebc5fc002684ccddc13411b3a30869bdce9c507655d37",
+    "bytes": 1747
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/SOURCE-FREEZE.json",
+    "sha256": "9cbadb80297e2bcfcd3205db8e14537c906934dd984dcc2e2043fba680e03cee",
+    "bytes": 174140
+  },
+  "budget": {
+    "arms": 2,
+    "browsersCumulative": 2,
+    "browserPeak": 1,
+    "contextsCumulative": 2,
+    "contextPeak": 1,
+    "syntheticServerPeak": 3,
+    "operationMs": 15000,
+    "credentials": 0,
+    "databaseRedis": 0,
+    "businessRuns": 0,
+    "fullRuns": 0,
+    "automaticRetries": 0
+  },
+  "authorizationBasis": "Direct user instruction for A119 UI minimal reproduction; two source-reviewed serial synthetic arms only. No credentials, DB, Redis or business acceptance; old UNKNOWN unchanged."
+}

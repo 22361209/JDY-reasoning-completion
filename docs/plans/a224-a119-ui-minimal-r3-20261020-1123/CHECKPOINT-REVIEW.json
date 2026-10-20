@@ -1,0 +1,42 @@
+{
+  "task": "A119_UI_MINIMAL_R3",
+  "accepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/CHECKPOINT-FILES.json",
+    "sha256": "00e1f54484c19520a5ebded4ff97f4bf362eb35bee2632ec8aa31e0b280d6c1f",
+    "bytes": 15368
+  },
+  "scopeLimit": "Archive integrity of this intermediate diagnostic only: one local exact-file checkpoint. No A119 whole/business/driver acceptance, retry, new capture, retained-owner cleanup/reuse, UNKNOWN clearance, full bundle or bare restore approval. Stage delivery remains deferred.",
+  "verified": {
+    "exactFiles": 39,
+    "exactArchiveOrigins": 19,
+    "currentFrozenFilesUnchanged": 539,
+    "deliverySourcePinsUnchanged": 9,
+    "otherLedgerItemsUnchanged": 13,
+    "acceptedItems": 10,
+    "businessInvocationsUnchanged": 44,
+    "diagnosticBusinessInvocations": 0,
+    "docTaskAndResultTargetsExist": true,
+    "noPrivateOrOtherCandidateFilesInManifest": true
+  },
+  "actualRecord": {
+    "recordAndClosureAccepted": true,
+    "pairObserved": false,
+    "wholeOrdinalAccepted": false,
+    "businessAccepted": false,
+    "driverUsable": false,
+    "armsAttempted": 1,
+    "elapsedSeconds": 17.645588,
+    "originalRequestTerminalBeforeCleanup": "NONE_AT_PAGE_CONTEXT_CDP",
+    "guardReasons": {
+      "HOST": 1,
+      "CONNECT": 12
+    },
+    "guardProvenanceAndCausalityProven": false,
+    "historicalUnknownCleared": false
+  },
+  "governance": "No fresh run; 2236 is the explicitly attributed prior A220 observation, not a current PASS.",
+  "reviewedAt": "2026-10-20T03:37:24.163039+00:00"
+}

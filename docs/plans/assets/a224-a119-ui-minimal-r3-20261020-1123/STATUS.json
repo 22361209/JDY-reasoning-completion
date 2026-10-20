@@ -1,0 +1,11 @@
+{
+  "task": "A119_UI_MINIMAL_R3",
+  "status": "INCOMPLETE_DIAGNOSTIC_INTERMEDIATE_CHECKPOINT",
+  "a224AcceptedItems": 10,
+  "pendingItems": 4,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "actualRecordAccepted": true,
+  "closureAccepted": true,
+  "fullBundleDeferred": true
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "kind": "A119_TWO_ARM_MINIMAL_OBSERVATION",
+  "task": "A119",
+  "diagnosticId": "c1153d396ba4b790911ef2d285b6813d",
+  "status": "INCOMPLETE_RETAIN",
+  "classification": "INCONCLUSIVE_INVALID",
+  "cells": [
+    {
+      "arm": "NATIVE_NO_FETCH",
+      "deadlineMs": 15000,
+      "flags": {
+        "oldSession": true,
+        "upstreamReady": true,
+        "switchMarked": true,
+        "reloaded": true,
+        "targetSession": true,
+        "released": true,
+        "targetEmpty": true
+      },
+      "originalCaptured": true,
+      "observerFailed": false,
+      "observerFailureCode": "NONE",
+      "originalResourceType": "FETCH",
+      "pageTerminal": {
+        "failedCount": 0,
+        "finishedCount": 0,
+        "terminal": "NONE",
+        "failed": false,
+        "failureCode": "NONE",
+        "proven": false
+      },
+      "contextTerminal": {
+        "failedCount": 0,
+        "finishedCount": 0,
+        "terminal": "NONE",
+        "failed": false,
+        "failureCode": "NONE",
+        "proven": false
+      },
+      "cdpTerminal": "NONE",
+      "cdpCandidateProven": false,
+      "scopeObservedRequests": 8,
+      "scopeViolations": 0,
+      "scopeInScope": true,
+      "normalProxyConfigured": true,
+      "loopbackProxyConfigured": true,
+      "noDirectBypassProven": false,
+      "originalTerminalProven": false,
+      "closure": {
+        "observer": true,
+        "scopeObserver": true,
+        "context": true,
+        "browser": true,
+        "gate": true,
+        "frontend": true,
+        "guard": true,
+        "upstream": true,
+        "portsFree": true
+      },
+      "allClosed": true,
+      "networkValid": false,
+      "requestCounts": {
+        "accepted": 8,
+        "rejected": 13,
+        "invalidUpstream": 0,
+        "errors": 0,
+        "apiAccepted": 6,
+        "apiRejected": 0
+      },
+      "routeRefused": 0,
+      "guardRejectionReasons": {
+        "METHOD": 0,
+        "BODY": 0,
+        "PRIVATE_HEADERS": 0,
+        "HOST": 1,
+        "ABSOLUTE_ORIGIN": 0,
+        "PHASE_PATH_QUERY": 0,
+        "BUDGET": 0,
+        "CONNECT": 12,
+        "UPGRADE": 0,
+        "CHECK_CONTINUE": 0
+      },
+      "apiRejectionReasons": {
+        "METHOD": 0,
+        "HOST": 0,
+        "PATH": 0
+      },
+      "guardRejectionSumMatches": true,
+      "apiRejectionSumMatches": true,
+      "code": "A119_MINIMAL_OPERATION_TIMEOUT",
+      "validContrastCell": false,
+      "proxyTerminalNeverAccepted": true,
+      "businessAcceptance": false,
+      "historicalUnknownCleared": false,
+      "reuseApproved": false
+    }
+  ],
+  "armsAttempted": 1,
+  "observationsComplete": false,
+  "allOwnedClosuresProven": true,
+  "noDirectBypassProven": false,
+  "hostGuardRequired": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "historicalUnknownCleared": false,
+  "credentials": 0,
+  "databaseRedis": 0,
+  "businessRuns": 0,
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

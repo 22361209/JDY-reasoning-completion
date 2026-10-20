@@ -1,0 +1,256 @@
+{
+  "task": "A119",
+  "ordinal": 105,
+  "diagnosticId": "c1153d396ba4b790911ef2d285b6813d",
+  "status": "SOURCE_EXECUTION_READY_FRESH_ADMISSION_REQUIRED",
+  "accepted": true,
+  "sourceAccepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "actualDiagnosticApproved": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "reuseApproved": false,
+  "historicalUnknownCleared": false,
+  "reviewedAt": "2026-10-20T03:27:40.029189+00:00",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a119-minimal-r3.json",
+    "sha256": "b0c79e2278eb381c3cffce32f1df27e3e94f16f3258ba6f549b617b475602908",
+    "bytes": 958
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/TASK.json",
+    "sha256": "072ebd339e255a25f55f141dc2ea774129171e5a96ec85889df4dd6552055ff9",
+    "bytes": 3388
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "a343cfe00cce6f82a92ac18037a63ec0894f008ed4bfacc8fffc3f7e27d451d0",
+    "bytes": 569
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/SOURCE-FREEZE.json",
+    "sha256": "9cbadb80297e2bcfcd3205db8e14537c906934dd984dcc2e2043fba680e03cee",
+    "bytes": 174140
+  },
+  "publicPreparationPin": {
+    "path": "/private/tmp/a224-a119-minimal-r3-public-preparation.py",
+    "sha256": "192d9a6987b2298e50b8740e6711430d7e69e8243d7b796c8014deeac7245a56",
+    "bytes": 5238
+  },
+  "protectionPin": {
+    "path": "/private/tmp/a224-a119-minimal-r3-protection.py",
+    "sha256": "12125757a9b403e95720bd59a81e8eb5e9166fcae671636c401538071d196f2b",
+    "bytes": 5808
+  },
+  "priorPublicPreparationPin": {
+    "path": "/private/tmp/a224-a119-minimal-public-preparation.py",
+    "sha256": "fffe17418d809c9c0b8dc03d5a605482af4be453facf909ddffdae27ff7bbdd7",
+    "bytes": 4465
+  },
+  "priorProtectionPin": {
+    "path": "/private/tmp/a224-a119-minimal-protection.py",
+    "sha256": "d3d691836670169b0554c78a13785c364cdd2d9fe85d3988042d4e2cf1346dc0",
+    "bytes": 4748
+  },
+  "existingReadinessPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/NEXT-A119-READINESS.json",
+    "sha256": "cac2f27944e9b29ee30f475add098678d76d73b975cf8b8c9e9958ca61b1d69e",
+    "bytes": 17130
+  },
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/DELIVERY.json",
+    "sha256": "beb3a388524a19351d98f70b319c86c2a205fdb97d7ee93130217d064a4e86bd",
+    "bytes": 37298
+  },
+  "independentSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-20261019-2235/evidence/GUARD-R3-INDEPENDENT-REVIEW.json",
+    "sha256": "cdf1910a3ae801a467321dd68599bb59dc649457476d69737ea565c89e7f64ae",
+    "bytes": 18143
+  },
+  "existingFirstSeamPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/evidence/rejection-reasons-FIRST.json",
+    "sha256": "590ccc88ac1d86c5d74cbcb44f5286e24e0c00c845c0674d99373db0b26e302c",
+    "bytes": 1234
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/bound-request-observer.mjs",
+      "sha256": "e6f21e60381264f87337d931aa79f3875fa84ffa7fc46aefb09a39e63cdecf73",
+      "bytes": 16517
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/fixed-response-gate.mjs",
+      "sha256": "adfb34957f91c43ea4752d4a68a27df26ab240ea10cf4b822c45eeb36db3d041",
+      "bytes": 10637
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/focused.test.mjs",
+      "sha256": "c7e38032be88803aabf91010f34cd4005f33c0b2529256c4e87046269a4239b1",
+      "bytes": 6862
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/two-arm-candidate.mjs",
+      "sha256": "9db9147e0f1facde1dd66fd7ad3c0655b81bd7087d886c7fc945d615fad46bd9",
+      "bytes": 20935
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/tests/rejection-reasons-first.mjs",
+      "sha256": "1397d2f9e68dcb43b122f43f3db1afeda884da713c8944cc26c488462126a10e",
+      "bytes": 6531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/bootstrap.mjs",
+      "sha256": "5edb43751773a1a2f1f4487295111a5c87fba0d85115312ddbd41235ce6a0b1c",
+      "bytes": 10112
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/launch.py",
+      "sha256": "dbbf2fc315a2aa43c026da9b1753c9e8dda48d9a427dce8b938a29351d05d638",
+      "bytes": 14043
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/scope-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "8a204ef46f895d43d853ddd348c020a2bc2d5dc3ee1455e3180115c14bd492d0",
+      "bytes": 978
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/tests/wrapper-focused.mjs",
+      "sha256": "a85e932785bf3edb2cac7676a82de3b3039481576e5986ea0c3c806e2728b7f9",
+      "bytes": 4742
+    }
+  ],
+  "bulkVerification": {
+    "frozenPinsRehashed": 539,
+    "exactProducerClosureReconstructed": true,
+    "browserManifestPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/browser-pin-diagnostic-A135-BROWSER-PINS.json",
+      "sha256": "157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8",
+      "bytes": 264244
+    },
+    "browserInputs": 505,
+    "nineAcceptedR3SourcePinsUnchanged": true,
+    "priorIndependentSourceAcceptedZeroP1P2": true,
+    "existingFirstPureChecks": 66,
+    "checksRerun": 0,
+    "fixedNodePythonPsPgrepLsofAndLifecyclePinsMatch": true,
+    "unchangedHelperFunctionBodies": {
+      "public-preparation": [
+        "require",
+        "pin",
+        "put"
+      ],
+      "protection": [
+        "pin",
+        "frozen",
+        "ports"
+      ]
+    },
+    "authorizeBudgetScopeBodyUnchanged": true,
+    "readyAndPostflightBranchesUnchanged": true,
+    "newOutputAndEvidenceCanonical0700": true,
+    "freshScopeApprovalProofReadyClaimAndResultNotCreated": true
+  },
+  "rootHelperDelta": {
+    "bindings": "New context/output/diagnosticId and reviewed r3 package/wrapper; exact previous A220 full result/outer/collection/post/review/saved receipt included in public freeze. No core or wrapper change.",
+    "previousOperation": "Requires A220 FAILED_RETAIN with closed child/group/output and CFT0, accurate recordAccepted plus business/whole/cleanup false, exact48/45/23 inventory preserved.",
+    "noInapplicableNextPhaseGate": true,
+    "notAuthorizingCleanupOrReuseOfA220RetainedState": true,
+    "normalPathReadyWriter": "p.write receives pathlib.Path E/READY.json and donor file+directory fsync is unchanged."
+  },
+  "predecessorEvidence": {
+    "outerPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/A220-OUTER-RESULT.json",
+      "sha256": "82c5eb5dc2907b389eeb86f639dc40fe9aa3a1262abf6fd44110952c95054a46",
+      "bytes": 3838
+    },
+    "postflightPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/POSTFLIGHT.json",
+      "sha256": "569da86c6f582bde4f663b09ae05e6a24e79d8c776b1717815fa7714d3b89feb",
+      "bytes": 14219
+    },
+    "actualReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/ACTUAL-REVIEW.json",
+      "sha256": "94f90f5e57188c524e8b66c274a354b2c2d8fe7763767f77555f0f997db889e9",
+      "bytes": 7232
+    },
+    "deliveryPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/DELIVERY-RECEIPT.json",
+      "sha256": "590ac9067abe633e9f8d2ce7fbf40df54343681213e55333c81970ca2f8a600c",
+      "bytes": 3099
+    },
+    "recordAccepted": true,
+    "operationClosed": true,
+    "businessAccepted": false,
+    "wholeOrdinalAccepted": false,
+    "cleanupAccepted": false,
+    "nextPhaseApproved": false,
+    "nextPhaseFlagMeaning": "A220 next business mode only; not used to gate this separate credential-free diagnostic.",
+    "counts": {
+      "containers": 48,
+      "volumes": 45,
+      "networks": 23
+    },
+    "oldUnknownCleared": false,
+    "currentNativeStateNotProbedByReviewer": true
+  },
+  "retainedDiagnosticContract": {
+    "scopeKeys": 14,
+    "maximumChildSeconds": 240,
+    "arms": 2,
+    "browserPeak": 1,
+    "contextPeak": 1,
+    "browsersCumulative": 2,
+    "contextsCumulative": 2,
+    "syntheticServerPeak": 3,
+    "originalRequestObservationMsBeforeCleanup": 15000,
+    "secondArmRequiresFullyValidFirst": true,
+    "zeroRefusalAndAllOriginalFlagsNotRelaxed": true,
+    "fixedReasonCountersDoNotExcuseRejections": true,
+    "proofMaximumAgeSeconds": 120,
+    "readyMaximumAgeSeconds": 120,
+    "normalProxyDnsCspPreserved": true,
+    "hostGuardRequired": false,
+    "noDirectBypassProven": false,
+    "credentials": 0,
+    "databaseRedis": 0,
+    "businessRuns": 0,
+    "fullRuns": 0,
+    "automaticRetries": 0
+  },
+  "pendingFinalAdmission": {
+    "rootFreshProofRequired": true,
+    "fixedOrigins": {
+      "frontendOrigin": "http://127.0.0.1:37153",
+      "apiOrigin": "http://127.0.0.1:37154",
+      "guardOrigin": "http://127.0.0.1:37155",
+      "nonce": "24c9c51a983347ce61d6c32f3d3df39830a14553127a4faa"
+    },
+    "portsNotProbedInThisReview": true,
+    "exactScopeApprovalAndReadyStillRequired": true,
+    "finalReviewExactPins": [
+      "scopePin",
+      "sourceFreezePin",
+      "approvalPin"
+    ],
+    "freshProofAndReadyMustBothBeAge0To120SecondsAtActualAdmission": true,
+    "doNotReinterpretHistoricalReadinessLedgerObservationAsCurrentBaseline": true,
+    "onlyFreshScopeProofApprovalDeltaNeedsNextReview": true
+  },
+  "reviewValidationNote": "Initial public comparator incorrectly compared raw browser {path,realpath,sha256} rows with freeze {path,sha256,bytes} rows, after all539 actual hashes passed. Only that comparator and remaining checks were completed using the unchanged wrapper-normalized pin semantics; no candidate test or actual run occurred.",
+  "operations": {
+    "publicSourceReceiptsAndHashesOnly": true,
+    "privateReadsOrStats": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "HTTP": 0,
+    "testsRun": 0,
+    "candidateImports": 0,
+    "proofApprovalREADYClaimsCreated": 0,
+    "newSourceOrWrapper": 0,
+    "newReviewFileOnly": true
+  }
+}

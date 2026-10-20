@@ -1,0 +1,367 @@
+{
+  "contractVersion": 1,
+  "task": "A119",
+  "kind": "GUARD_REJECTION_REASON_MINIMAL_R3_SOURCE_DELIVERY",
+  "createdAt": "2026-10-19T15:21:38.746975+00:00",
+  "status": "SOURCE_ONLY_NOT_AUTHORIZED_PENDING_INDEPENDENT_REVIEW",
+  "sourceCandidateReady": true,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "historicalUnknownCleared": false,
+  "sourceRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3",
+  "wrapperRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3",
+  "priorR2DeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r2/DELIVERY.json",
+    "sha256": "81e1aa2c9fddb2f1a02f545f7280cc006cec71de1d1a8c879ac356abc38bec7d",
+    "bytes": 20388
+  },
+  "historicalActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-20261019-2235/evidence/ACTUAL-REVIEW.json",
+    "sha256": "901712b32801474173bdf73df5e54eec078b981b42d2c198f4030d4d042b9a3f",
+    "bytes": 14620
+  },
+  "historicalFirstCellPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-20261019-2235/evidence/A119-MINIMAL-CELL-NATIVE_NO_FETCH.json",
+    "sha256": "a9daeca3a0074cf799136ce057f9a5075ccda99cee6f8ce368b3d87782f04aa3",
+    "bytes": 1623
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/bound-request-observer.mjs",
+      "sha256": "e6f21e60381264f87337d931aa79f3875fa84ffa7fc46aefb09a39e63cdecf73",
+      "bytes": 16517
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/fixed-response-gate.mjs",
+      "sha256": "adfb34957f91c43ea4752d4a68a27df26ab240ea10cf4b822c45eeb36db3d041",
+      "bytes": 10637
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/focused.test.mjs",
+      "sha256": "c7e38032be88803aabf91010f34cd4005f33c0b2529256c4e87046269a4239b1",
+      "bytes": 6862
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/two-arm-candidate.mjs",
+      "sha256": "9db9147e0f1facde1dd66fd7ad3c0655b81bd7087d886c7fc945d615fad46bd9",
+      "bytes": 20935
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/tests/rejection-reasons-first.mjs",
+      "sha256": "1397d2f9e68dcb43b122f43f3db1afeda884da713c8944cc26c488462126a10e",
+      "bytes": 6531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/bootstrap.mjs",
+      "sha256": "5edb43751773a1a2f1f4487295111a5c87fba0d85115312ddbd41235ce6a0b1c",
+      "bytes": 10112
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/launch.py",
+      "sha256": "dbbf2fc315a2aa43c026da9b1753c9e8dda48d9a427dce8b938a29351d05d638",
+      "bytes": 14043
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/scope-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "8a204ef46f895d43d853ddd348c020a2bc2d5dc3ee1455e3180115c14bd492d0",
+      "bytes": 978
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/tests/wrapper-focused.mjs",
+      "sha256": "a85e932785bf3edb2cac7676a82de3b3039481576e5986ea0c3c806e2728b7f9",
+      "bytes": 4742
+    }
+  ],
+  "exactRelations": [
+    {
+      "relative": "bound-request-observer.mjs",
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r2/bound-request-observer.mjs",
+        "sha256": "e6f21e60381264f87337d931aa79f3875fa84ffa7fc46aefb09a39e63cdecf73",
+        "bytes": 16517
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/bound-request-observer.mjs",
+        "sha256": "e6f21e60381264f87337d931aa79f3875fa84ffa7fc46aefb09a39e63cdecf73",
+        "bytes": 16517
+      },
+      "byteIdentical": true,
+      "inverseByteExact": true,
+      "diff": ""
+    },
+    {
+      "relative": "fixed-response-gate.mjs",
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r2/fixed-response-gate.mjs",
+        "sha256": "adfb34957f91c43ea4752d4a68a27df26ab240ea10cf4b822c45eeb36db3d041",
+        "bytes": 10637
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/fixed-response-gate.mjs",
+        "sha256": "adfb34957f91c43ea4752d4a68a27df26ab240ea10cf4b822c45eeb36db3d041",
+        "bytes": 10637
+      },
+      "byteIdentical": true,
+      "inverseByteExact": true,
+      "diff": ""
+    },
+    {
+      "relative": "focused.test.mjs",
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r2/focused.test.mjs",
+        "sha256": "c7e38032be88803aabf91010f34cd4005f33c0b2529256c4e87046269a4239b1",
+        "bytes": 6862
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/focused.test.mjs",
+        "sha256": "c7e38032be88803aabf91010f34cd4005f33c0b2529256c4e87046269a4239b1",
+        "bytes": 6862
+      },
+      "byteIdentical": true,
+      "inverseByteExact": true,
+      "diff": ""
+    },
+    {
+      "relative": "two-arm-candidate.mjs",
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r2/two-arm-candidate.mjs",
+        "sha256": "107345b53464663a8734167c29fb8ceb5a0c9283656f36d363d7e86421e5339b",
+        "bytes": 18079
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/two-arm-candidate.mjs",
+        "sha256": "9db9147e0f1facde1dd66fd7ad3c0655b81bd7087d886c7fc945d615fad46bd9",
+        "bytes": 20935
+      },
+      "byteIdentical": false,
+      "inverseByteExact": true,
+      "diff": "--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r2/two-arm-candidate.mjs\n+++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/two-arm-candidate.mjs\n@@ -12,6 +12,13 @@\n const SESSION='/api/synthetic/session';\n const BILL='SYNTHETIC-A119-OWNED-ONE';\n const BROWSER_ARGS=Object.freeze(['--disable-background-networking','--disable-quic','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']);\n+export const GUARD_REJECTION_REASONS=Object.freeze(['METHOD','BODY','PRIVATE_HEADERS','HOST','ABSOLUTE_ORIGIN','PHASE_PATH_QUERY','BUDGET','CONNECT','UPGRADE','CHECK_CONTINUE']);\n+export const API_REJECTION_REASONS=Object.freeze(['METHOD','HOST','PATH']);\n+const reasonCounts=names=>Object.fromEntries(names.map(name=>[name,0]));\n+// Mutually exclusive public reason labels only. The original rejection counter\n+// and transport response remain authoritative; no refusal is discounted.\n+export function countGuardRejection(counts,reasons,reason){need(GUARD_REJECTION_REASONS.includes(reason),'A119_MINIMAL_CONTRACT');counts.rejected++;reasons[reason]++;}\n+export function countApiRejection(counts,reasons,reason){need(API_REJECTION_REASONS.includes(reason),'A119_MINIMAL_CONTRACT');counts.apiRejected++;reasons[reason]++;}\n const failures=new WeakMap();\n function fail(code){const e=new Error(code);failures.set(e,code);return e;}\n function need(value,code='A119_MINIMAL_CONTRACT'){if(!value)throw fail(code);}\n@@ -39,11 +46,27 @@\n  const prefix=protocol.frontendOrigin;\n  return url.startsWith(prefix+'/')&&allowedFixturePath(protocol,url.slice(prefix.length),phase)&&url===prefix+url.slice(prefix.length);\n }\n-export function makeForwardHandler(protocol,{request=http.request,phase,track=()=>{},counts}){\n+export function classifyGuardRejection(protocol,{method,url,host,hasBody=false,hasPrivateHeaders=false},phase){\n+ if(method!=='GET')return 'METHOD';\n+ if(hasBody)return 'BODY';\n+ if(hasPrivateHeaders)return 'PRIVATE_HEADERS';\n+ if(host!==new URL(protocol.frontendOrigin).host)return 'HOST';\n+ const prefix=protocol.frontendOrigin;\n+ if(typeof url!=='string'||!url.startsWith(prefix+'/'))return 'ABSOLUTE_ORIGIN';\n+ if(!allowedFixturePath(protocol,url.slice(prefix.length),phase)||url!==prefix+url.slice(prefix.length))return 'PHASE_PATH_QUERY';\n+ return null;\n+}\n+export function classifyApiRejection(protocol,{method,url,host}){\n+ if(method!=='GET')return 'METHOD';\n+ if(host!==new URL(protocol.apiOrigin).host)return 'HOST';\n+ return [SESSION,LIST].includes(url)?null:'PATH';\n+}\n+export function makeForwardHandler(protocol,{request=http.request,phase,track=()=>{},counts,rejectionReasons=reasonCounts(GUARD_REJECTION_REASONS)}){\n  need(typeof request==='function'&&typeof phase==='function'&&counts,'A119_MINIMAL_GUARD_INPUT');\n  return (req,res)=>{\n-  const accepted=forwardDecision(protocol,{method:req.method,url:req.url,host:req.headers.host,hasBody:!!req.headers['transfer-encoding']||!!req.headers['content-length']&&req.headers['content-length']!=='0',hasPrivateHeaders:!!req.headers.authorization||!!req.headers.cookie||!!req.headers['proxy-authorization']},phase());\n-  if(!accepted||counts.accepted>=64){counts.rejected++;res.writeHead(403);res.end();return;}\n+  const input={method:req.method,url:req.url,host:req.headers.host,hasBody:!!req.headers['transfer-encoding']||!!req.headers['content-length']&&req.headers['content-length']!=='0',hasPrivateHeaders:!!req.headers.authorization||!!req.headers.cookie||!!req.headers['proxy-authorization']},currentPhase=phase();\n+  const accepted=forwardDecision(protocol,input,currentPhase);\n+  if(!accepted||counts.accepted>=64){countGuardRejection(counts,rejectionReasons,!accepted?classifyGuardRejection(protocol,input,currentPhase):'BUDGET');res.writeHead(403);res.end();return;}\n   counts.accepted++;let up;\n   try{\n    up=request(req.url,{method:'GET',agent:false,headers:{host:new URL(protocol.frontendOrigin).host,connection:'close'},maxHeaderSize:16384},incoming=>{\n@@ -74,22 +97,24 @@\n  let phase='OLD',upstream,guard,frontend,gate,opened,started=false;\n  const apiObjects=trackObjects(),guardObjects=trackObjects();\n  const counts={accepted:0,rejected:0,invalidUpstream:0,errors:0,apiAccepted:0,apiRejected:0};\n+ const guardRejectionReasons=reasonCounts(GUARD_REJECTION_REASONS),apiRejectionReasons=reasonCounts(API_REJECTION_REASONS);\n  const script=`fetch(${JSON.stringify(SESSION)}).then(r=>r.json()).then(s=>{document.querySelector('#phase').dataset.phase=s.phase;});document.querySelector('#read').onclick=()=>{void fetch(${JSON.stringify(protocol.boundUrl)}).then(r=>r.json()).then(()=>{},()=>{});};document.querySelector('#reload').onclick=()=>location.reload();`;\n  const csp=\"default-src 'none'; script-src 'sha256-\"+createHash('sha256').update(script).digest('base64')+\"'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'\";\n  const html=Buffer.from(`<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"${csp}\"><link rel=\"icon\" href=\"data:,\"><title>A119 minimal contrast</title><div id=\"phase\" data-phase=\"pending\"></div><button id=\"read\">Read held list</button><button id=\"reload\">Reload</button><script>${script}</script>`);\n  const file='/__a119_minimal_synthetic__/index.html';\n  return {\n-  protocol,counts,get gate(){return gate;},get frontend(){return frontend;},\n+  protocol,counts,guardRejectionReasons,apiRejectionReasons,get gate(){return gate;},get frontend(){return frontend;},\n   async start(){\n    need(!started,'A119_MINIMAL_START_ONCE');started=true;\n    upstream=http.createServer({maxHeaderSize:16384},(req,res)=>{\n-    if(req.method!=='GET'||req.headers.host!==new URL(protocol.apiOrigin).host||![SESSION,LIST].includes(req.url)){counts.apiRejected++;res.writeHead(403);res.end();return;}\n+    const reason=classifyApiRejection(protocol,{method:req.method,url:req.url,host:req.headers.host});\n+    if(reason!==null){countApiRejection(counts,apiRejectionReasons,reason);res.writeHead(403);res.end();return;}\n     counts.apiAccepted++;res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(req.url===SESSION?{ready:true,phase:phase==='OLD'?'old':'target',sessionMarker:protocol.nonce}:{total:phase==='OLD'?1:0,rows:phase==='OLD'?[{billNo:BILL}]:[]}));\n    });upstream.on('connection',apiObjects.track);await listen(upstream,protocol.apiOrigin);\n    gate=createA119LateResponseGate({frontendOrigin:protocol.frontendOrigin,apiOrigin:protocol.apiOrigin,diagnosticNonce:protocol.nonce});\n    frontend=createFrontend({frontendOrigin:protocol.frontendOrigin,apiOrigin:protocol.apiOrigin,distDirectory:'/__a119_minimal_synthetic__',pins:[{path:file,sha256:sha(html)}],lateReadGate:gate,fsIO:{async readFile(p){need(p===file,'A119_MINIMAL_HTML_ONLY');return Buffer.from(html);}}});await frontend.start();\n-   guard=http.createServer({maxHeaderSize:16384},makeForwardHandler(protocol,{phase:()=>phase,track:guardObjects.track,counts}));\n-   const refuseSocket=(_req,socket)=>{counts.rejected++;socket.destroy();};guard.on('connect',refuseSocket);guard.on('upgrade',refuseSocket);guard.on('checkContinue',(_req,res)=>{counts.rejected++;res.writeHead(403);res.end();});guard.on('connection',guardObjects.track);await listen(guard,protocol.guardOrigin);\n+   guard=http.createServer({maxHeaderSize:16384},makeForwardHandler(protocol,{phase:()=>phase,track:guardObjects.track,counts,rejectionReasons:guardRejectionReasons}));\n+   const refuseSocket=reason=>(_req,socket)=>{countGuardRejection(counts,guardRejectionReasons,reason);socket.destroy();};guard.on('connect',refuseSocket('CONNECT'));guard.on('upgrade',refuseSocket('UPGRADE'));guard.on('checkContinue',(_req,res)=>{countGuardRejection(counts,guardRejectionReasons,'CHECK_CONTINUE');res.writeHead(403);res.end();});guard.on('connection',guardObjects.track);await listen(guard,protocol.guardOrigin);\n   },\n   openHeld(){need(gate&&!opened&&phase==='OLD','A119_MINIMAL_OPEN_ONCE');opened=gate.open({expectedBillNumbers:[BILL]});need(opened.bindRequest({url:protocol.frontendOrigin+LIST,method:'GET'})===protocol.boundUrl,'A119_MINIMAL_BOUND_URL');return opened;},\n   switchTarget(){need(opened?.state().ready===true&&phase==='OLD','A119_MINIMAL_SWITCH');phase='TARGET';},\n@@ -168,8 +193,11 @@\n   await safeClose('portsFree',async()=>need(await service.portsFree(),'A119_MINIMAL_PORTS'));\n  }\n  const allClosed=Object.values(closure).every(x=>x===true),networkValid=scopeSealed?.inScope===true&&Object.entries(service.counts).every(([k,v])=>!['rejected','apiRejected','errors','invalidUpstream'].includes(k)||v===0);\n- const cellReady=Object.values(flags).every(x=>x===true)&&allClosed&&networkValid&&routeRefused===0&&!signal?.aborted;\n+ const guardRejectionReasons={...service.guardRejectionReasons},apiRejectionReasons={...service.apiRejectionReasons};\n+ const guardRejectionSumMatches=GUARD_REJECTION_REASONS.every(k=>Number.isSafeInteger(guardRejectionReasons[k])&&guardRejectionReasons[k]>=0)&&Object.values(guardRejectionReasons).reduce((a,b)=>a+b,0)===service.counts.rejected;\n+ const apiRejectionSumMatches=API_REJECTION_REASONS.every(k=>Number.isSafeInteger(apiRejectionReasons[k])&&apiRejectionReasons[k]>=0)&&Object.values(apiRejectionReasons).reduce((a,b)=>a+b,0)===service.counts.apiRejected;\n+ const cellReady=Object.values(flags).every(x=>x===true)&&allClosed&&networkValid&&routeRefused===0&&!signal?.aborted&&guardRejectionSumMatches&&apiRejectionSumMatches;\n  const originalTerminalProven=sealed?.page.proven===true;\n  const terminalMissingOnly=code==='A119_MINIMAL_OPERATION_TIMEOUT'&&cellReady&&!originalTerminalProven;\n- return {arm,deadlineMs:OPERATION_MS,flags,preCleanupObserver:sealed,preCleanupScopeObservation:scopeSealed,normalProxyConfigured:proxyConfigured,loopbackProxyConfigured:proxyConfigured,noDirectBypassProven:false,originalTerminalProven,closure,allClosed,networkValid,requestCounts:{...service.counts},routeRefused,code,validContrastCell:cellReady&&(code===null||terminalMissingOnly)&&sealed?.originalCaptured===true&&sealed?.failed===false,proxyTerminalNeverAccepted:releaseProof?.browserRequestTerminalProven===false,businessAcceptance:false,historicalUnknownCleared:false,reuseApproved:false};\n-}\n+ return {arm,deadlineMs:OPERATION_MS,flags,preCleanupObserver:sealed,preCleanupScopeObservation:scopeSealed,normalProxyConfigured:proxyConfigured,loopbackProxyConfigured:proxyConfigured,noDirectBypassProven:false,originalTerminalProven,closure,allClosed,networkValid,requestCounts:{...service.counts},guardRejectionReasons,apiRejectionReasons,guardRejectionSumMatches,apiRejectionSumMatches,routeRefused,code,validContrastCell:cellReady&&(code===null||terminalMissingOnly)&&sealed?.originalCaptured===true&&sealed?.failed===false,proxyTerminalNeverAccepted:releaseProof?.browserRequestTerminalProven===false,businessAcceptance:false,historicalUnknownCleared:false,reuseApproved:false};\n+}\n"
+    },
+    {
+      "relative": "bootstrap.mjs",
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r2/bootstrap.mjs",
+        "sha256": "ae5b1c44cb9d8185366eb0e6c76edab225e4f7aa61f8e1d62e1925ee8be7fea2",
+        "bytes": 9297
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/bootstrap.mjs",
+        "sha256": "5edb43751773a1a2f1f4487295111a5c87fba0d85115312ddbd41235ce6a0b1c",
+        "bytes": 10112
+      },
+      "byteIdentical": false,
+      "inverseByteExact": true,
+      "diff": "--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r2/bootstrap.mjs\n+++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/bootstrap.mjs\n@@ -4,7 +4,7 @@\n import {createHash} from 'node:crypto';\n import path from 'node:path';\n import {fileURLToPath,pathToFileURL} from 'node:url';\n-import {ARMS,fixedProtocol,createSyntheticService,runArm,classifyPair} from '../next-a119-ui-minimal-r2/two-arm-candidate.mjs';\n+import {ARMS,GUARD_REJECTION_REASONS,API_REJECTION_REASONS,fixedProtocol,createSyntheticService,runArm,classifyPair} from '../next-a119-ui-minimal-r3/two-arm-candidate.mjs';\n import {createOwnedFrontend} from '../../a224-a119-browser-handoff/stage/scripts/helpers/owned-frontend.mjs';\n \n const need=x=>{if(!x)throw Error('A119_MINIMAL_BOOTSTRAP_REFUSED');};\n@@ -35,6 +35,9 @@\n   noDirectBypassProven:false,originalTerminalProven:b(own(raw,'originalTerminalProven')),\n   closure:Object.fromEntries(CLOSURE.map(k=>[k,b(own(own(raw,'closure'),k))])),allClosed:b(own(raw,'allClosed')),networkValid:b(own(raw,'networkValid')),\n   requestCounts:Object.fromEntries(COUNTS.map(k=>[k,n(own(own(raw,'requestCounts'),k))])),routeRefused:n(own(raw,'routeRefused')),\n+  guardRejectionReasons:Object.fromEntries(GUARD_REJECTION_REASONS.map(k=>[k,n(own(own(raw,'guardRejectionReasons'),k))])),\n+  apiRejectionReasons:Object.fromEntries(API_REJECTION_REASONS.map(k=>[k,n(own(own(raw,'apiRejectionReasons'),k))])),\n+  guardRejectionSumMatches:b(own(raw,'guardRejectionSumMatches')),apiRejectionSumMatches:b(own(raw,'apiRejectionSumMatches')),\n   code:code(own(raw,'code'),CODE),validContrastCell:b(own(raw,'validContrastCell')),proxyTerminalNeverAccepted:b(own(raw,'proxyTerminalNeverAccepted')),\n   businessAcceptance:false,historicalUnknownCleared:false,reuseApproved:false};\n }\n@@ -43,6 +46,9 @@\n   &&c.allClosed===true&&c.networkValid===true&&c.originalCaptured===true&&c.observerFailed===false&&c.normalProxyConfigured===true&&c.loopbackProxyConfigured===true\n   &&c.scopeInScope===true&&c.scopeViolations===0&&c.scopeObservedRequests>0&&c.routeRefused===0&&c.proxyTerminalNeverAccepted===true\n   &&Object.values(c.requestCounts).every(x=>Number.isSafeInteger(x))&&['rejected','invalidUpstream','errors','apiRejected'].every(k=>c.requestCounts[k]===0)\n+  &&c.guardRejectionSumMatches===true&&c.apiRejectionSumMatches===true\n+  &&Object.values(c.guardRejectionReasons).every(x=>Number.isSafeInteger(x))&&Object.values(c.apiRejectionReasons).every(x=>Number.isSafeInteger(x))\n+  &&Object.values(c.guardRejectionReasons).reduce((a,b)=>a+b,0)===c.requestCounts.rejected&&Object.values(c.apiRejectionReasons).reduce((a,b)=>a+b,0)===c.requestCounts.apiRejected\n   &&(c.code===null||c.code==='A119_MINIMAL_OPERATION_TIMEOUT'&&c.originalTerminalProven===false);\n }\n export async function dispatchPair(scope,{chromium,createService=createSyntheticService,executeArm=runArm,signal,onCell=async()=>{}}={}){\n"
+    },
+    {
+      "relative": "launch.py",
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r2/launch.py",
+        "sha256": "31a3bb005453c473b2895cef3d24b96331e738198f8ca73a1e418c98ca2ae6d7",
+        "bytes": 13345
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/launch.py",
+        "sha256": "dbbf2fc315a2aa43c026da9b1753c9e8dda48d9a427dce8b938a29351d05d638",
+        "bytes": 14043
+      },
+      "byteIdentical": false,
+      "inverseByteExact": true,
+      "diff": "--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r2/launch.py\n+++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/launch.py\n@@ -58,7 +58,7 @@\n     frozen={}\n     for p in f['files']:require(p['path'] not in frozen);frozen[p['path']]=h.check_pin(p)\n     required={str(q) for q in HERE.rglob('*') if q.is_file() and q.suffix in ('.py','.mjs','.json')}\n-    core=T/'next-a119-ui-minimal-r2';required.update(str(core/n) for n in ('two-arm-candidate.mjs','bound-request-observer.mjs','fixed-response-gate.mjs','focused.test.mjs','DELIVERY.json'))\n+    core=T/'next-a119-ui-minimal-r3';required.update(str(core/n) for n in ('two-arm-candidate.mjs','bound-request-observer.mjs','fixed-response-gate.mjs','focused.test.mjs','DELIVERY.json'))\n     required.update(p['path'] for p in FIXED[:2]);required.add(str(T.parent/'a224-a119-browser-handoff/stage/scripts/helpers/owned-frontend.mjs'))\n     require(required<=set(frozen))\n     mp=h.check_pin(s['browserManifestPin']);m=h.json_read(mp['path']);require(len(m['files'])==505)\n@@ -86,14 +86,17 @@\n     require(value.get('status') in ('PAIR_OBSERVED','INCOMPLETE_RETAIN') and value.get('classification') in ('CONTEXT_INTERCEPTION_INVOLVEMENT','BOTH_TERMINALS_PRESENT','COMMON_PATH_UNRESOLVED','INCONCLUSIVE_REVERSED','INCONCLUSIVE_INVALID'))\n     cells=value.get('cells');require(type(cells) is list and 1<=len(cells)<=2 and value.get('armsAttempted')==len(cells))\n     for name,row in zip(('NATIVE_NO_FETCH','CONTEXT_CONTINUE'),cells):\n-        fields=set('arm deadlineMs flags originalCaptured observerFailed observerFailureCode originalResourceType pageTerminal contextTerminal cdpTerminal cdpCandidateProven scopeObservedRequests scopeViolations scopeInScope normalProxyConfigured loopbackProxyConfigured noDirectBypassProven originalTerminalProven closure allClosed networkValid requestCounts routeRefused code validContrastCell proxyTerminalNeverAccepted businessAcceptance historicalUnknownCleared reuseApproved'.split())\n+        fields=set('arm deadlineMs flags originalCaptured observerFailed observerFailureCode originalResourceType pageTerminal contextTerminal cdpTerminal cdpCandidateProven scopeObservedRequests scopeViolations scopeInScope normalProxyConfigured loopbackProxyConfigured noDirectBypassProven originalTerminalProven closure allClosed networkValid requestCounts guardRejectionReasons apiRejectionReasons guardRejectionSumMatches apiRejectionSumMatches routeRefused code validContrastCell proxyTerminalNeverAccepted businessAcceptance historicalUnknownCleared reuseApproved'.split())\n         require(type(row) is dict and set(row)==fields)\n         for field,names in [('flags','oldSession upstreamReady switchMarked reloaded targetSession released targetEmpty'),('closure','observer scopeObserver context browser gate frontend guard upstream portsFree')]:\n             require(type(row[field]) is dict and set(row[field])==set(names.split()) and all(x is None or type(x) is bool for x in row[field].values()))\n         require(type(row['requestCounts']) is dict and set(row['requestCounts'])==set('accepted rejected invalidUpstream errors apiAccepted apiRejected'.split()) and all(x is None or type(x) is int and 0<=x<=65 for x in row['requestCounts'].values()))\n+        for reasonField,names in [('guardRejectionReasons','METHOD BODY PRIVATE_HEADERS HOST ABSOLUTE_ORIGIN PHASE_PATH_QUERY BUDGET CONNECT UPGRADE CHECK_CONTINUE'),('apiRejectionReasons','METHOD HOST PATH')]:\n+            require(type(row[reasonField]) is dict and set(row[reasonField])==set(names.split()) and all(x is None or type(x) is int and 0<=x<=65 for x in row[reasonField].values()))\n+        require(all(row[k] is None or type(row[k]) is bool for k in ('guardRejectionSumMatches','apiRejectionSumMatches')))\n         require(row.get('arm')==name and row.get('noDirectBypassProven') is False and row.get('businessAcceptance') is False and row.get('historicalUnknownCleared') is False and row.get('reuseApproved') is False)\n     require(all(type(value.get(k)) is int and value[k]==0 for k in ('credentials','databaseRedis','businessRuns','fullRuns','automaticRetries')))\n-    return value.get('observationsComplete') is True and len(cells)==2 and all(c.get('validContrastCell') is True and c.get('allClosed') is True and all(v is True for v in c['closure'].values()) and all(v is True for v in c['flags'].values()) for c in cells) and value.get('allOwnedClosuresProven') is True\n+    return value.get('observationsComplete') is True and len(cells)==2 and all(c.get('validContrastCell') is True and c.get('allClosed') is True and all(v is True for v in c['closure'].values()) and all(v is True for v in c['flags'].values()) and c.get('guardRejectionSumMatches') is True and c.get('apiRejectionSumMatches') is True for c in cells) and value.get('allOwnedClosuresProven') is True\n \n def main(args):\n     require(len(args)==3 and args[0]=='--execute');os.umask(0o077);h=helpers();file=h.path(args[1]);s,snapshot=admit(h,file,args[2],new=True);root=h.path(s['outputRoot']);h.PACKAGE=root\n"
+    },
+    {
+      "relative": "scope-TEMPLATE-NOT-AUTHORIZED.json",
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r2/scope-TEMPLATE-NOT-AUTHORIZED.json",
+        "sha256": "8a204ef46f895d43d853ddd348c020a2bc2d5dc3ee1455e3180115c14bd492d0",
+        "bytes": 978
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/scope-TEMPLATE-NOT-AUTHORIZED.json",
+        "sha256": "8a204ef46f895d43d853ddd348c020a2bc2d5dc3ee1455e3180115c14bd492d0",
+        "bytes": 978
+      },
+      "byteIdentical": true,
+      "inverseByteExact": true,
+      "diff": ""
+    },
+    {
+      "relative": "tests/wrapper-focused.mjs",
+      "originalPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r2/tests/wrapper-focused.mjs",
+        "sha256": "a85e932785bf3edb2cac7676a82de3b3039481576e5986ea0c3c806e2728b7f9",
+        "bytes": 4742
+      },
+      "candidatePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/tests/wrapper-focused.mjs",
+        "sha256": "a85e932785bf3edb2cac7676a82de3b3039481576e5986ea0c3c806e2728b7f9",
+        "bytes": 4742
+      },
+      "byteIdentical": true,
+      "inverseByteExact": true,
+      "diff": ""
+    }
+  ],
+  "deltaSummary": {
+    "oldSources": 8,
+    "byteIdentical": 5,
+    "changed": 3,
+    "inverseByteExact": true,
+    "newSources": 1,
+    "core": "Adds fixed guard/API reason classifiers and counters; reports reason maps plus exact-sum flags. Original forwardDecision bytes, response forwarding, cookie/private-header refusal, body/method/Host/path checks and accepted64 budget are preserved.",
+    "bootstrap": "Imports new core/enum lists, projects only13 fixed int counters and two bool sum flags, requires exact sums for a valid cell.",
+    "outer": "New core freeze-required path plus exact finite schema for the same four fields; no lifecycle/tool/source admission changes.",
+    "r2Preserved": "Both phase marker attached fixes remain byte-identical; r2 source/DELIVERY/review/12check first evidence unchanged."
+  },
+  "guardReasonContract": {
+    "enumPriorityForForwardRequest": [
+      "METHOD",
+      "BODY",
+      "PRIVATE_HEADERS",
+      "HOST",
+      "ABSOLUTE_ORIGIN",
+      "PHASE_PATH_QUERY",
+      "BUDGET"
+    ],
+    "priorityMeaning": "All input violations are mutually exclusive by first match. BUDGET is used only for an otherwise accepted request at accepted>=64. No input value is returned.",
+    "eventReasons": [
+      "CONNECT",
+      "UPGRADE",
+      "CHECK_CONTINUE"
+    ],
+    "eventMeaning": "A single matching server event increments the same original rejected counter plus exactly one fixed event counter. These labels do not identify a destination or prove expected browser background traffic.",
+    "sumInvariant": "sum10 guard reasons === original requestCounts.rejected.",
+    "originalTransportActions": "Forward rejection and checkContinue return403/end; CONNECT and upgrade destroy socket. Original rejected++ occurs exactly once in the counter helper. No refusal is ignored or forwarded.",
+    "acceptedRequests": "Still use original unchanged forwardDecision; all original accepted paths/phase/nonces and response handling unchanged."
+  },
+  "apiReasonContract": {
+    "enumPriority": [
+      "METHOD",
+      "HOST",
+      "PATH"
+    ],
+    "sumInvariant": "sum3 API reasons === original requestCounts.apiRejected.",
+    "transport": "Same original GET/Host/session-or-list predicate, apiRejected++ once and403/end. Kept separate from guard reasons; no backend request values leave."
+  },
+  "finiteResultDelta": {
+    "newFields": {
+      "guardRejectionReasons": "10 fixed enum keys -> bounded int or null when malformed/unrepresentable, never arbitrary names or values.",
+      "apiRejectionReasons": "3 fixed enum keys -> bounded int or null.",
+      "guardRejectionSumMatches": "bool or null",
+      "apiRejectionSumMatches": "bool or null"
+    },
+    "sumCheck": "Core computes finite integer sums; bootstrap recomputes from the projected maps and existing rejected counters, so malformed/missing counters cannot yield a valid contrast. Outer preserves valid failure records and still requires both sum flags for success.",
+    "counterTiming": "As in the original requestCounts, totals are captured after all owned closes; they can include guard traffic outside Page/Context observation, including during cleanup. They are not falsely labelled pre-cleanup-only.",
+    "valuesNeverExported": [
+      "URL",
+      "Host",
+      "headers",
+      "requestbody",
+      "password",
+      "credential",
+      "cookie",
+      "token",
+      "externaldestination",
+      "exceptiontext"
+    ],
+    "rawRowsOrPrivateStreamsRead": false
+  },
+  "originalValidityGate": {
+    "unchangedExpression": "scopeSealed?.inScope===true&&Object.entries(service.counts).every(([k,v])=>!['rejected','apiRejected','errors','invalidUpstream'].includes(k)||v===0)",
+    "anyRefusalStillInvalid": true,
+    "unknownReasonOrSumMismatchStillInvalid": true,
+    "backgroundExceptionAdded": false,
+    "scopeProofNoDirectBypassClaim": false,
+    "sourceReasonLabelsAloneDoNotProveBackgroundTraffic": true
+  },
+  "unchangedAcceptanceAndSafety": {
+    "operationMs": 15000,
+    "trueOriginalPageRequestTerminal": true,
+    "terminalBeforeCleanupSeal": true,
+    "normalProxyLoopback": true,
+    "CSP": true,
+    "DNSRestrictions": true,
+    "canonicalHostPathQueryAndNonce": true,
+    "allGateBufferStreamClosureLimits": true,
+    "browser505Pin": true,
+    "twoArmsSerialMaximum": true,
+    "invalidFirstStopsSecond": true,
+    "independentBrowserNativeClosureRootProof": true,
+    "automaticRetries": 0,
+    "credentials": 0,
+    "databaseRedis": 0,
+    "businessRuns": 0,
+    "fullRuns": 0
+  },
+  "newPureBranchFirst": {
+    "pin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/evidence/rejection-reasons-FIRST.json",
+      "sha256": "590ccc88ac1d86c5d74cbcb44f5286e24e0c00c845c0674d99373db0b26e302c",
+      "bytes": 1234
+    },
+    "checks": 66,
+    "exitCode": 0,
+    "elapsedSeconds": 0.05980995879508555,
+    "stderrBytes": 0,
+    "oldTestsRun": 0,
+    "pythonAstOnly": "New outer parsed; no main/admission executed.",
+    "covered": [
+      "All6 prioritized forward rejection families, including simultaneous violations.",
+      "Unchanged403/no upstream and exactly one reason per rejection.",
+      "Accepted64 BUDGET; unchanged root/session/oldbound/targetlist acceptance via memory transport.",
+      "CONNECT/UPGRADE/CHECK_CONTINUE counter branches; unknown reason rejects without discounting a refusal.",
+      "Independent API method/Host/path priority and sums.",
+      "Finite bootstrap projects only known counter keys and marks missing reason null.",
+      "Exact old forwardDecision source and zero-refusal networkValid expression retained; both attached marker checks and15s true Request oracle retained."
+    ],
+    "limits": "No real HTTP/listener/browser/background diagnosis; synthetic event counter checks do not observe Chromium actual event behavior."
+  },
+  "futureReadiness": {
+    "status": "SOURCE_READY_FOR_OTHER_AGENT_REVIEW_THEN_ROOT_ONE_SCOPED_DIAGNOSTIC",
+    "newFormalScopeRequired": true,
+    "noScopeApprovalReadyOrClaimCreated": true,
+    "scopeSchemaUnchanged": true,
+    "budgetUnchanged": {
+      "armsMaximum": 2,
+      "browserPeak": 1,
+      "contextPeak": 1,
+      "syntheticServerPeak": 3,
+      "maximumChildSeconds": 240,
+      "operationMs": 15000
+    },
+    "purpose": "A future first-arm finite failed record can classify refusal counters even when it remains invalid as a contrast. It cannot convert historical rejected11 or a new refused cell to PASS.",
+    "futureArgv": [
+      "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "-I",
+      "-B",
+      "-S",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/launch.py",
+      "--execute",
+      "/ROOT_FRESH_TASK/EXECUTION-SCOPE.json",
+      "ROOT_EXACT_SCOPE_SHA256"
+    ],
+    "freeze": "Root binds new9 source pins, this delivery/new first evidence, unchanged lifecycle/owned frontend/505browser and fixedtools into fresh scope/freeze/independentreview/freshREADY. Old frozen inputs/results remain immutable.",
+    "secondArm": "Only after all original first-arm validity conditions, plus exact classifier sums, pass; no retry/third arm."
+  },
+  "operations": {
+    "newPureBranchSeamRuns": 1,
+    "oldMarkerSeamRuns": 0,
+    "oldCoreTestsRun": 0,
+    "oldWrapperTestsRun": 0,
+    "originalPairRuns": 0,
+    "browserStarts": 0,
+    "serverListens": 0,
+    "httpRequests": 0,
+    "nativeCommands": 0,
+    "databaseCommands": 0,
+    "privateReads": 0,
+    "builds": 0,
+    "approvals": 0,
+    "readyGenerated": 0,
+    "claims": 0,
+    "frozenSourceMutations": 0,
+    "sharedDocsConfigWrites": 0
+  },
+  "stopWriting": true
+}

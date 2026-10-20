@@ -1,0 +1,23 @@
+// One new wrapper seam only. No core test rerun, listener, network or browser.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {dispatchPair,projectCell} from '../bootstrap.mjs';
+const protocol={frontendOrigin:'http://127.0.0.1:51947',apiOrigin:'http://127.0.0.1:51948',guardOrigin:'http://127.0.0.1:51949',nonce:'ab'.repeat(24)};
+const scope={protocol,diagnosticId:'1'.repeat(32),browserExecutable:'/SYNTHETIC/PINNED/browser'};
+function raw(arm,terminal=true){const t={failedCount:0,finishedCount:terminal?1:0,terminal:terminal?'FINISHED':'NONE',failed:false,failureCode:'NONE',proven:terminal};return {arm,deadlineMs:15000,flags:Object.fromEntries(['oldSession','upstreamReady','switchMarked','reloaded','targetSession','released','targetEmpty'].map(k=>[k,true])),preCleanupObserver:{originalCaptured:true,failed:false,failureCode:'NONE',originalResourceType:'FETCH',page:t,context:t,cdp:{candidateTerminal:terminal?'FINISHED':'NONE',candidateProven:terminal}},preCleanupScopeObservation:{observedRequests:8,violations:0,inScope:true},normalProxyConfigured:true,loopbackProxyConfigured:true,originalTerminalProven:terminal,closure:Object.fromEntries(['observer','scopeObserver','context','browser','gate','frontend','guard','upstream','portsFree'].map(k=>[k,true])),allClosed:true,networkValid:true,requestCounts:{accepted:8,rejected:0,invalidUpstream:0,errors:0,apiAccepted:5,apiRejected:0},routeRefused:0,code:terminal?null:'A119_MINIMAL_OPERATION_TIMEOUT',validContrastCell:true,proxyTerminalNeverAccepted:true,businessAcceptance:false,historicalUnknownCleared:false,reuseApproved:false,body:'SYNTHETIC_SECRET_BODY_MUST_NOT_EXPORT',url:'SYNTHETIC_URL_MUST_NOT_EXPORT',token:'SYNTHETIC_TOKEN_MUST_NOT_EXPORT'};}
+let checks=0;
+try{
+ let active=0,peak=0,made=0;const order=[],persisted=[];
+ const result=await dispatchPair(scope,{createService:()=>({sequence:++made}),executeArm:async({arm,service})=>{active++;peak=Math.max(peak,active);order.push(arm);assert.equal(service.sequence,order.length);await Promise.resolve();active--;return raw(arm,arm==='NATIVE_NO_FETCH');},onCell:async c=>{persisted.push(c.arm);}});
+ assert.deepEqual(order,['NATIVE_NO_FETCH','CONTEXT_CONTINUE']);assert.deepEqual(order,persisted);assert.equal(peak,1);assert.equal(made,2);assert.equal(result.classification,'CONTEXT_INTERCEPTION_INVOLVEMENT');assert.equal(result.observationsComplete,true);assert.equal(result.businessAccepted,false);assert.equal(result.noDirectBypassProven,false);checks++;
+ assert(!JSON.stringify(result).includes('MUST_NOT_EXPORT'));checks++;
+ const stopped=[];const bad=await dispatchPair(scope,{createService:()=>({}),executeArm:async({arm})=>{stopped.push(arm);const r=raw(arm);r.closure.guard=false;return r;}});assert.equal(stopped.length,1);assert.equal(bad.status,'INCOMPLETE_RETAIN');assert.equal(bad.classification,'INCONCLUSIVE_INVALID');checks++;
+ const missing=raw('NATIVE_NO_FETCH');delete missing.requestCounts;const projected=projectCell(missing,'NATIVE_NO_FETCH');assert.equal(projected.requestCounts.accepted,null);checks++;
+ const source=fileURLToPath(new URL('../launch.py',import.meta.url));const python='/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11';
+ const program=`import ast,pathlib\np=pathlib.Path(${JSON.stringify(source)})\ns=p.read_text();ast.parse(s)\nn={'__file__':str(p),'__name__':'synthetic_import_only'}\nexec(compile(s,str(p),'exec'),n)\nx=${JSON.stringify(JSON.stringify(result))}\nimport json\nv=json.loads(x)\nassert n['finite'](v,v['diagnosticId']) is True\nv['noDirectBypassProven']=True\ntry:n['finite'](v,v['diagnosticId'])\nexcept RuntimeError:pass\nelse:raise AssertionError('FALSE_HOST_PROOF_ACCEPTED')\nprint('PYTHON_FINITE_AND_SYNTAX_OK')`;
+ assert.equal(execFileSync(python,['-I','-B','-S','-c',program],{encoding:'utf8',env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'}}).trim(),'PYTHON_FINITE_AND_SYNTAX_OK');checks++;
+ const launcher=await readFile(source,'utf8');assert(launcher.includes('h.run_process(')&&!launcher.includes('subprocess.Popen')&&!launcher.includes('killpg(')&&!launcher.includes('runA126'));checks++;
+ process.stdout.write(JSON.stringify({task:'A119',kind:'MINIMAL_WRAPPER_FOCUSED_FIRST',status:'PASS',checks,coreTestsRerun:0,oldFailedRunsRerun:0,browserLaunches:0,serverListens:0,httpRequests:0,DB:0,nativeCommands:0,privateReads:0,businessRuns:0})+'\n');
+}catch{process.stdout.write(JSON.stringify({task:'A119',kind:'MINIMAL_WRAPPER_FOCUSED_FIRST',status:'FAIL',checksCompleted:checks,code:'A119_MINIMAL_WRAPPER_SYNTHETIC_FAILURE',coreTestsRerun:0,businessRuns:0})+'\n');process.exitCode=1;}

@@ -1,0 +1,41 @@
+{
+  "task": "A119",
+  "diagnosticId": "c1153d396ba4b790911ef2d285b6813d",
+  "attempts": 1,
+  "automaticRetry": false,
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/EXECUTION-SCOPE.json",
+    "sha256": "e05571a397386398214ebc5fc002684ccddc13411b3a30869bdce9c507655d37",
+    "bytes": 1747
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/SOURCE-FREEZE.json",
+    "sha256": "9cbadb80297e2bcfcd3205db8e14537c906934dd984dcc2e2043fba680e03cee",
+    "bytes": 174140
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/APPROVAL.json",
+    "sha256": "4fecd95e95da431486320ce2bd344a0f2f7192f93690e76edd2ab0339347e29e",
+    "bytes": 1122
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "063b95920dc657933c27314eb0eed469239f865a794dc33e168723e7e64aeff5",
+    "bytes": 3636
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/READY.json",
+    "sha256": "b59963962d7480aa2bbf81e510af07bb0cfbb28ecc54b3e9fcf28ea7467ec3b4",
+    "bytes": 833
+  },
+  "rootPreflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/READONLY-PREFLIGHT.json",
+    "sha256": "ea1d440e601b2808f6f392fa7ca128bc3f17167662704524766fdd9d637ad59b",
+    "bytes": 13916
+  },
+  "browserManifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a220-20261019-1628/evidence/browser-pin-diagnostic-A135-BROWSER-PINS.json",
+    "sha256": "157e1b597d24ea24c3395f62f09d0ba4cd4c0c2b9e7455db04e4c9f9a4a910f8",
+    "bytes": 264244
+  }
+}

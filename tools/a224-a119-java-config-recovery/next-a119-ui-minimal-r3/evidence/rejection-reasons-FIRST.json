@@ -1,0 +1,36 @@
+{
+  "kind": "A119_R3_NEW_REASON_BRANCHES_FIRST",
+  "at": "2026-10-19T15:19:27.477584+00:00",
+  "attempts": 1,
+  "exitCode": 0,
+  "elapsedSeconds": 0.05980995879508555,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/tests/rejection-reasons-first.mjs",
+    "sha256": "1397d2f9e68dcb43b122f43f3db1afeda884da713c8944cc26c488462126a10e",
+    "bytes": 6531
+  },
+  "stdoutBytes": 331,
+  "stderrBytes": 0,
+  "stdoutSha256": "397f2b0f34d20626bddbc11e1943ce9814f5709c18bac4c1530867430eb684a4",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finite": {
+    "kind": "A119_R3_REJECTION_REASON_NEW_BRANCH_SEAM",
+    "status": "PASS",
+    "checks": 66,
+    "mutuallyExclusive": true,
+    "reasonSumsMatchOriginalCounters": true,
+    "originalAcceptRejectPredicateRetained": true,
+    "zeroRejectionValidityGateRetained": true,
+    "unknownReasonDiscounted": false,
+    "oldTestsRun": 0,
+    "browserStarts": 0,
+    "serverListens": 0,
+    "httpRequests": 0
+  },
+  "pythonAstParse": "PASS",
+  "oldTestsRun": 0,
+  "actualPairRuns": 0,
+  "nativeCommands": 0,
+  "databaseRequests": 0,
+  "browserStarts": 0
+}

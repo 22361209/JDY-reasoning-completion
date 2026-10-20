@@ -1,0 +1,22 @@
+{
+  "task": "A119",
+  "diagnosticId": "c1153d396ba4b790911ef2d285b6813d",
+  "status": "CODEX_READY",
+  "operator": "codex",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "userProvided": false,
+  "observedAt": "2026-10-20T03:29:22.727911+00:00",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/EXECUTION-SCOPE.json",
+    "sha256": "e05571a397386398214ebc5fc002684ccddc13411b3a30869bdce9c507655d37",
+    "bytes": 1747
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/APPROVAL.json",
+    "sha256": "4fecd95e95da431486320ce2bd344a0f2f7192f93690e76edd2ab0339347e29e",
+    "bytes": 1122
+  },
+  "previousOperationClosed": true,
+  "sourceFreezeFilesVerified": 539,
+  "nativeMutations": 0
+}
