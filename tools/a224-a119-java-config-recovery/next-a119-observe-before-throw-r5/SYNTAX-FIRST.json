@@ -1,0 +1,25 @@
+{
+  "kind": "A119_AB_SOURCE_SYNTAX_FIRST",
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab.mjs",
+    "sha256": "8fed530f69721973b5cf7024ed7277c052bba8119f23dd562a242b316eb39892",
+    "bytes": 7123
+  },
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--check",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.045846,
+  "stdout": "",
+  "stderr": "",
+  "importsExecuted": false,
+  "ABInvocations": 0,
+  "ABChildren": 0
+}

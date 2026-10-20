@@ -1,0 +1,19 @@
+{
+  "task": "A224_A119_OBSERVE_BEFORE_LATCHED_THROW",
+  "status": "EXISTING_USER_AUTHORITY_MINIMAL_SOURCE_AND_PURE_PROOF_ONLY",
+  "directUserAuthority": [
+    "A136后选尚未完成驱动阻塞项做小范围简化路径试点",
+    "第一阶段约60分钟评估；有证据再决定继续投入，不扩大型重构",
+    "小修先最小复现，再对应条目；真实资源冲突协调",
+    "Codex操作正常登录/密码，现阶段native批准0"
+  ],
+  "sourceApproved": true,
+  "pureExecutionApproved": false,
+  "nativeApproved": false,
+  "privateReadsApproved": false,
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/TASK.json",
+    "sha256": "0c842a67dc4d6a162f5d47d2a219cc646f23eb436613b16e24ab4807cbe6d31d",
+    "bytes": 5764
+  }
+}

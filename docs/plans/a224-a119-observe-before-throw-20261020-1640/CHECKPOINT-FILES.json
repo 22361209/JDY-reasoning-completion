@@ -1,0 +1,670 @@
+{
+  "task": "A119_UI",
+  "status": "PUBLIC_FAILED_STAGE_FOR_INDEPENDENT_ARCHIVE_REVIEW",
+  "files": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+      "sha256": "d7099936b73454b77217a9b9ebd2f310a57a3455eaa4b93f9c09f28546145f68",
+      "bytes": 166655,
+      "relative": "docs/09-交接清单.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+      "sha256": "e90d1fa83e6f53ec5247316097677cd99c62e25648f6d1a676ddc7bea7211d4f",
+      "bytes": 38888,
+      "relative": "docs/12-当前批次验收清单.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "abbc22cf769e1e11ec9a389c564eb6fca9d10b0d36f9c88b17bb129e0ac71569",
+      "bytes": 823,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/CURRENT-14-STATUS.json",
+      "sha256": "74e8709a3959c9da0bf5a16e2b6b93614213e69b0af55d690b11574d94aa930a",
+      "bytes": 132143,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/CURRENT-14-STATUS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/NATIVE-SHORT-AUTHORIZATION.json",
+      "sha256": "2a6017867768fcdef4fbb81a7bca4264a982d8752ef135c99d90092ce1970725",
+      "bytes": 3187,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/NATIVE-SHORT-AUTHORIZATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/RESULT.md",
+      "sha256": "8697a9d10568582f4d342710748925803f8ced66080ab8f54b8b07c56cf9ba80",
+      "bytes": 2664,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/RESULT.md"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/ROOT-FAILURE.json",
+      "sha256": "f819fc6696567a28889cd615017270b504fede490ae80eb037f9d31f7ab12063",
+      "bytes": 5881,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/ROOT-FAILURE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/TASK.json",
+      "sha256": "0c842a67dc4d6a162f5d47d2a219cc646f23eb436613b16e24ab4807cbe6d31d",
+      "bytes": 5764,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/TASK.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/PURE-AB-ATTEMPT.json",
+      "sha256": "eb6702d8b9a996e6335343eacc7d2760dddf9075b7e85602b3e63f808990c984",
+      "bytes": 1118,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/PURE-AB-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/PURE-AB-RESULT.json",
+      "sha256": "e6a58093168de8e1986aaa374a75b0766025c0cd9ff10fe5dab0a3bdfca000b0",
+      "bytes": 2402,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/PURE-AB-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/PURE-AB-REVIEW.json",
+      "sha256": "75540f5d5b0de3bca7b15829f9dc5d25b9484585eb564473ddaddce49bbea6c9",
+      "bytes": 4119,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/PURE-AB-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/ROOT-CONTROLLER-ADAPTATION.json",
+      "sha256": "42af2e87a5f0c53a6b9589424ff5752c756274b0e6688e423e17df7569074e17",
+      "bytes": 3399,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/ROOT-CONTROLLER-ADAPTATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/ROOT-CONTROLLER-REVIEW.json",
+      "sha256": "5a332f6098caa1c802bcf5c6d3967caf54e14b22398b572055b49cbdeb9cd42f",
+      "bytes": 4601,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/ROOT-CONTROLLER-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/SOURCE-REVIEW.json",
+      "sha256": "8a67edeb109115299722ca0580161a666915aefefb3b6b17799f43b3fbe69281",
+      "bytes": 5263,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/evidence/SOURCE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/CURRENT-DOCUMENTS-PRESERVATION.json",
+      "sha256": "6c3226b8d4a7eb57ebc1d7925c383538afe9f83e8d1cbeb206ad2919ee37f4db",
+      "bytes": 977,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/CURRENT-DOCUMENTS-PRESERVATION.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/09-交接清单.md.txt",
+      "sha256": "5149a8b5712177b6ef39c0817aff09c26c9a1a52cc1b5ce8c718c41ee169ca50",
+      "bytes": 166251,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/09-交接清单.md.txt"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/12-当前批次验收清单.md.txt",
+      "sha256": "92ecf4a30d55c64939063c9e5f5fbb705155d8f14c12d10a40b6642d8bc7d82e",
+      "bytes": 38484,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/PRE-STAGE-CURRENT-DOCUMENTS/12-当前批次验收清单.md.txt"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/PREPARATION-BASELINE.json",
+      "sha256": "6f3b4ee5c7ee56b177dc6817adb2f8805e57bfe0c4bf2a694ae5bef8742f759e",
+      "bytes": 14757,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/RUNTIME-SOURCE-REVIEW.json",
+      "sha256": "56d1b2796539fbf764c1240e63dcee25327afcb1fddd482d9d50729d9c0ffc6a",
+      "bytes": 6026,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/evidence/RUNTIME-SOURCE-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/EXECUTION-SPEC.json",
+      "sha256": "33d84a4c929eaad9d786897468807267b7aee384ee46af5ecbb9e4026f78d2be",
+      "bytes": 1738,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/EXECUTION-SPEC.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/SOURCE-FREEZE.json",
+      "sha256": "60089d11f0697da0f1080c4878f978d837ce2b4bce686af94d322742e2a9b2c9",
+      "bytes": 571680,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/SOURCE-FREEZE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/ACTUAL-REVIEW.json",
+      "sha256": "a47f21d9ff30fcb21e69b02b0e181fe4bfaafad7b022f752210e715ce24ac0bf",
+      "bytes": 5152,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/ACTUAL-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/APPROVAL.json",
+      "sha256": "6dd334a5a5b933fbcf2991f476fc3f63f08ca55c1530d9839c7c48d4703b4682",
+      "bytes": 2474,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/APPROVAL.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "69b4b6810ed697969295dc86c529e40b65601ba503db3509e518f255cb661d3c",
+      "bytes": 4316,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/NATIVE-BASELINE.json",
+      "sha256": "5a3868532f4f5977c5abe168c7d5c3575c0913c8b15dd3bf37b72766640c7580",
+      "bytes": 14220,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/NATIVE-BASELINE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/OUTER-ATTEMPT.json",
+      "sha256": "d6703dcdb8c1b8e0fb4617d7b430aee242877db64515699c6fea449ad9c83844",
+      "bytes": 444,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/OUTER-ATTEMPT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/OUTER-RESULT.json",
+      "sha256": "386c82110a3334c6cc6acc88e3532142f15ac95cb83c7b561f00cb9cc866ca87",
+      "bytes": 1800,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/OUTER-RESULT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/OWNER-PAYLOAD-FORECAST.json",
+      "sha256": "431249ed093ff475397b76a15b359cc55cb659211c94a1fb5530d0a8a73979dc",
+      "bytes": 1252,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/OWNER-PAYLOAD-FORECAST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/POSTFLIGHT.json",
+      "sha256": "d860b2639311963f6426abf5447f49dd2b9b7a62bd6ed6a2f191d2af5ebed486",
+      "bytes": 16247,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/POSTFLIGHT.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/PROCESS-CLOSURE.json",
+      "sha256": "887e892868508b522b69433ccbfb12a8e107dae019b1c104610cf568c82cab41",
+      "bytes": 447,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/PROCESS-CLOSURE.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/PROPOSAL.json",
+      "sha256": "f5af8f8d8f62bde566e7c225c1837479a6ce80200977d7274f02695bb1bfdc99",
+      "bytes": 2474,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/PROPOSAL.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/READY.json",
+      "sha256": "d8f1a3474ef9c3ba4251197b09f03ddaebedf1f56b573d3b18c2e97624ac038f",
+      "bytes": 344,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/READY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/business-result.json",
+      "sha256": "bccacc260ae8cf941990df2f712d883347124f94304b6d6c554dacf29ad382a0",
+      "bytes": 2545,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/business-result.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/closeout.json",
+      "sha256": "84c2bd4dd2974213406f6b68f39b9bf29bd63404519a58f71906816618978664",
+      "bytes": 641,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/closeout.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/first-failure.json",
+      "sha256": "2fad854a434d3287d32fc7e458f4a0dcecc407d7f989c218b8077477ae017456",
+      "bytes": 73,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/first-failure.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/machine-preflight.json",
+      "sha256": "5cd80f88bc940bbc1b599a75dbfcadffbfe78742eae494e9d7e81d61e7a2a139",
+      "bytes": 423,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/machine-preflight.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0001.json",
+      "sha256": "871872b017e95a7d617f06e0deef63aee69779ef0a937c8ce24426467caee537",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0001.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0002.json",
+      "sha256": "b504e03e76612c3877a2d56ac3d8e3c863d278c9b221a2327ecdbc79931e37e0",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0002.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0003.json",
+      "sha256": "b990d754532b97ca65f53bf9005bb3ed53872597a0d2d02d39159415f0eec6ea",
+      "bytes": 379,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0003.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0004.json",
+      "sha256": "fdabf9d79662f0cded6ca2483b29fdec514a7782d47afc48249bd7eaf67ab767",
+      "bytes": 378,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0004.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0005.json",
+      "sha256": "f74106447d13c4215d80fb6d5fa103bc4431a1b70fe101324f9655efa26966b8",
+      "bytes": 372,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0005.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0006.json",
+      "sha256": "89af0c829a046b9dd874dd544703a551a0ff5c0f4b1616daf415932d3a259048",
+      "bytes": 540,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0006.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0007.json",
+      "sha256": "9fb6c82f4483eafbd0fcbfc60c77e152ff3ccf8b8e5932b590c4650f2d818f98",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0007.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0008.json",
+      "sha256": "ee8c67b2788fb916ebcd0dbab2a41404e3ce6c51f46f1b0e67a391b1c82f1688",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0008.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0009.json",
+      "sha256": "b4c36b6f4e45e31a72e683f0a463e12848def91bb7493c1c3f688218768e5c7d",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0009.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0010.json",
+      "sha256": "74bab469917b2303b0177c7f3a1f9537737d29dfd7e79799f9afdfc71a837372",
+      "bytes": 198,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0010.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0011.json",
+      "sha256": "c4816571ff1c60f3cad41019e874691dc141a4df6fc95a870b0c297dab434bf4",
+      "bytes": 198,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0011.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0012.json",
+      "sha256": "c20eb83d8b371c270dc0bd5060ba968ce609f825bbf87c03cc2e6370c3e34e7d",
+      "bytes": 197,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0012.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0013.json",
+      "sha256": "b951119b3a5b5947a4aec2b938f7e45de16699ed72b83470c7f983e4c4f03d21",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0013.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0014.json",
+      "sha256": "1eccaf22770c97a3576de2ab527d1a1cad50b4a1484ac45026c9d0a62308fe75",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0014.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0015.json",
+      "sha256": "6c3fb6c43c902cfbf72d0e9b9b22108aa7bde11245b1de523627833c37d63a9f",
+      "bytes": 544,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0015.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0016.json",
+      "sha256": "86044d0d7b1ce1620ec8710d59a808e02fa250c903809c98eff57a71a26cd64d",
+      "bytes": 550,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0016.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0017.json",
+      "sha256": "e3d98f21b5f5593921d5f097b3329a15d534c42e5404c7042b398f75d045d2ec",
+      "bytes": 548,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0017.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0018.json",
+      "sha256": "45a07ce311f872c83ca5219120ade3acc562229e1df8352aff589689a9075b17",
+      "bytes": 546,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0018.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0019.json",
+      "sha256": "52846aab78b2c374339346a3b7351f219587dcdd7e6e1b239d1fe288a7b188a6",
+      "bytes": 200,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0019.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0020.json",
+      "sha256": "dd74bdf0327ba907eb36817304db8c8b67dc48e3a6e69780d9863433f1f89a86",
+      "bytes": 199,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0020.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0021.json",
+      "sha256": "f92eb3d4403905ca34580dd0b64c44b183d0e1afddc9acd8cc6a43bafad749ee",
+      "bytes": 553,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0021.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0022.json",
+      "sha256": "f5a699e6ef3e6240b8a3991ce0b322264a1d1870d079220d4fa421c3febd2dee",
+      "bytes": 549,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0022.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0023.json",
+      "sha256": "8c3b38b3d69b5a86eeab4378fee7ea7ad4aba63662895b904db61d67ebe4632f",
+      "bytes": 555,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0023.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0024.json",
+      "sha256": "16edefba6d9109c67723e00b2334611d041263ce6b42dfb3ac546db5b5100f53",
+      "bytes": 544,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0024.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0025.json",
+      "sha256": "720dd1ef377c552ac4ab7685e2f7d68a3b21205fac68ddc066cc47b0cc1c341e",
+      "bytes": 545,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0025.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0026.json",
+      "sha256": "c89e7d7d3fdc9285c27dae7862e55d0800423bbda2cfbde1f2373af7fe80f1d5",
+      "bytes": 344,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0026.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0027.json",
+      "sha256": "a30e5c0be6c93321ca67649ffbc874f5c3b0ed2affd1cdd27013405dbe8697c7",
+      "bytes": 159,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0027.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0028.json",
+      "sha256": "a30e5c0be6c93321ca67649ffbc874f5c3b0ed2affd1cdd27013405dbe8697c7",
+      "bytes": 159,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0028.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0029.json",
+      "sha256": "6ea3205214896f25bd17f23a82f9e09079e91bc64b5575f355c24e485ec1ca79",
+      "bytes": 165,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0029.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0030.json",
+      "sha256": "1bfe05016d63b6dfe664da8fb7e37580266dbee7fc3cfcbd989db2c00e139b9b",
+      "bytes": 179,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/operator-0030.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/result.json",
+      "sha256": "bf6fa889e51709bafb56e92860b471ea87506ed424370af1d4f2723b1a9e53c1",
+      "bytes": 5295,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/result.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/roothelpers/a224-a119-observe-control.py",
+      "sha256": "55222504b57379d62d8c061a6649e6554051bb1a4761c508f6a50c881b2d1b1d",
+      "bytes": 16714,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/roothelpers/a224-a119-observe-control.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/roothelpers/a224-a119-observe-stage-archive.py",
+      "sha256": "e320abfa277760801d33007424158eb7e7e9419e253f65cea2aee1b1bd72bda1",
+      "bytes": 13227,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/roothelpers/a224-a119-observe-stage-archive.py"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/roothelpers/a224-current-a119-observe-execution.json",
+      "sha256": "4ae4bf7439727d89147160783cabf961305ddb67b9caab5e105488b70d9b874c",
+      "bytes": 3211,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/roothelpers/a224-current-a119-observe-execution.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a119-observe-before-throw-20261020-1640/roothelpers/a224-current-a119-observe.json",
+      "sha256": "d1e9f0ef6c6bfc9c4913b9f719b3206b30a39a5dfaa7ddf3300be59fe4f4062c",
+      "bytes": 846,
+      "relative": "docs/plans/a224-a119-observe-before-throw-20261020-1640/roothelpers/a224-current-a119-observe.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/DELIVERY-R2.json",
+      "sha256": "2861c3c393ff2a01f315920540b1a7c3569fe0a340648c59a30c222bd408e0bc",
+      "bytes": 3209,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/DELIVERY-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/DELIVERY.json",
+      "sha256": "4e07de07d1f750a91a28f0a1028aee0ef8baac7498a9f0441be4f7c3bd395eb2",
+      "bytes": 7142,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/EXTERNAL-INPUTS.json",
+      "sha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+      "bytes": 550436,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/EXTERNAL-INPUTS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-DELIVERY.json",
+      "sha256": "2fb1b71b3e248ea2661995e0cad133aa864591ca9d2ee7362bd09b7508d22abb",
+      "bytes": 6374,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-DELIVERY.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-PINS.json",
+      "sha256": "1f58b30a12cf2c07b33a7d74871cd871f829e058a976d70a9b20744dcd710d91",
+      "bytes": 12228,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-SOURCE-DELTA.json",
+      "sha256": "8b83d5edf4cdd60314a0441e826a74b1db1e377792fcf5919ad62a1bba593298",
+      "bytes": 20004,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-SOURCE-DELTA.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-SOURCE-DELTA.patch",
+      "sha256": "021ba09f76f98b1380ad90b1bde3f307f7a703e4ed302aa2e9465ef6b68e6f44",
+      "bytes": 5589,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-SOURCE-DELTA.patch"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-SOURCE-PINS.json",
+      "sha256": "fc52e3a516f04c95185564b130a94a9dec99ad2da1662d88deded751932c275e",
+      "bytes": 27097,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-SOURCE-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-SYNTAX-FIRST.json",
+      "sha256": "d0b0482c88c6dd392e2f03f6643659cc897638719eef7e81cd1d806a3848ede2",
+      "bytes": 2443,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-SYNTAX-FIRST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SOURCE-PINS-R2.json",
+      "sha256": "39452b6024ba01aee3dffccbd32352bd84f1d74ce056ae1b7823dafa8fb56cca",
+      "bytes": 3846,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SOURCE-PINS-R2.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SOURCE-PINS.json",
+      "sha256": "cc0af174190f5db5c6fcf6547d2870eb2ae9cbf1ef61b6eb1d90323b5ac87212",
+      "bytes": 2776,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SOURCE-PINS.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SYNTAX-FIRST.json",
+      "sha256": "433a7802fbbd91d506abb97d6f6565436e3fea53b6fb3734d17c03489deaf10a",
+      "bytes": 894,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SYNTAX-FIRST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SYNTAX-R2-FIRST.json",
+      "sha256": "7fa2967b1f3b30cef42d5a1bc45ccd549610cfa19e25c6e55948edd497f517b3",
+      "bytes": 720,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SYNTAX-R2-FIRST.json"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab-r2.mjs",
+      "sha256": "bc8f47f0df296882e5a3cc1d03cbe554bc3b0db62493c04bd039844f8007366a",
+      "bytes": 7188,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab-r2.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab.mjs",
+      "sha256": "8fed530f69721973b5cf7024ed7277c052bba8119f23dd562a242b316eb39892",
+      "bytes": 7123,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/control/classes/FenceControl.class",
+      "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+      "bytes": 7111,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/control/classes/FenceControl.class"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "3b8ba364c1ddbd851add08e61784ebda69d8523a28b0854be7be5ed99007efa9",
+      "bytes": 33264,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/a119-account-set-switch-ui-regression.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-late-read-transport.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "1b42e3cb210d359a641d8c8bf365b8bab96c653f679c44a356c2fa6492ba52ad",
+      "bytes": 9152,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-late-read.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "fd475baec83b6dfd3071e7329f2e623fc92ae83064ab25a660dd2bf333e11e56",
+      "bytes": 7145,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/manual-api-sessions.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-native-owner.mjs",
+      "sha256": "2ee01fff58ca2a3876c84f79298824c33381d64fa0cf81d068e693e130793dcc",
+      "bytes": 26489,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-native-owner.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-owned-old-order.mjs",
+      "sha256": "18f33ce3203f5577f931c5c199481af49b6c9b540b1ee649f52a6cd2c2c78314",
+      "bytes": 8696,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-owned-old-order.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-private-redis-proof.mjs",
+      "sha256": "079ee15143e5caf174b40988347fd7925a8c985921c63fe7972911b418d76f81",
+      "bytes": 1778,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-private-redis-proof.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-proxy-owner.mjs",
+      "sha256": "48a10309378d216588561afc7fc04310c3eaf81c5ffbe4905c051e167788cd75",
+      "bytes": 2153,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-proxy-owner.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-public-receipt.mjs",
+      "sha256": "75cd09474add613c5b8f22ee85f05cc0fa226a06ab8c4c082777811e47e4cd77",
+      "bytes": 3908,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a119-public-receipt.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a136-native-http.mjs",
+      "sha256": "6493e197695c38f0c710675323b223751afebbbb64d3fc9d7dc06b570825dff1",
+      "bytes": 3853,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/a136-native-http.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/assembled-entry.mjs",
+      "sha256": "49a87181488705dd0d45030332785b2cb44d70db252f477a97231c4fc15b77fe",
+      "bytes": 17302,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/assembled-entry.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/assembly-substrate-ready.mjs",
+      "sha256": "4f80753d3e99114f8b695d0757a88194f9fb216665414cec9ffbc74d65195241",
+      "bytes": 5849,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/assembly-substrate-ready.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/future-initializer.mjs",
+      "sha256": "f58486389ba5e399edc14ef99e51f464ec312697c74feb45457ef8c863eead86",
+      "bytes": 22019,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/future-initializer.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "8d6f2e42ba32bc7677de80f2f0d57dbd6e54b40eaf6a89652cd659f764490ea6",
+      "bytes": 11667,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/a119-late-response-gate.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "23793891d0f93cfa2518330527918cb496aabc35d4d8de2ad39c425d5125d290",
+      "bytes": 16465,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/agent-ui-login.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/login-dom-contract.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "9103806ddfba0e3479390d27cffb4e765ec6fd70f26416f9545afd42da5d3b8a",
+      "bytes": 18779,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/manual-browser-runtime.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/owned-frontend.mjs",
+      "sha256": "d0c38ce9bbb810b31bc6818e35ea95daf6fbe452eb657b78e7878a00ba3d027f",
+      "bytes": 5534,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/owned-frontend.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/owned-sale-product.mjs",
+      "sha256": "00ce0518e1a854e5478db0700b89282289bf297181755849c9df9395347b0b70",
+      "bytes": 17057,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/owned-sale-product.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/local-runtime.mjs",
+      "sha256": "13015d8270c37b43b485d7fbf4373b72b5e3ccc0d3be4e89644646ab4fc25e9b",
+      "bytes": 45075,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/local-runtime.mjs"
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/owned-account-grant.mjs",
+      "sha256": "936fee9d6650167f3ff237ac5d23e9b65b02e548e4a61aab9782a613efc20d28",
+      "bytes": 6179,
+      "relative": "tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/owned-account-grant.mjs"
+    }
+  ],
+  "privateArtifactsCopied": 0,
+  "sourceRuntime24UnchangedFromActual": true,
+  "wholeOrdinalAccepted": false,
+  "firstFailureNowPreserved": true
+}

@@ -1,0 +1,46 @@
+{
+  "task": "A119_UI",
+  "ordinal": 105,
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution",
+  "taskRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640",
+  "baseCommit": "9c81565e50876058af985ce0753bd360dbed7d4c",
+  "ports": {
+    "pg": 55129,
+    "redis": 64129,
+    "backend": 19329,
+    "frontend": 16329
+  },
+  "expectedNativeCounts": {
+    "containers": 58,
+    "volumes": 53,
+    "networks": 27
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/TASK.json",
+    "sha256": "0c842a67dc4d6a162f5d47d2a219cc646f23eb436613b16e24ab4807cbe6d31d",
+    "bytes": 5764
+  },
+  "modes": {
+    "short": {
+      "runId": "16bebb9e477649fa94bc63d9a99ed4e2",
+      "root": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short",
+      "admission": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission",
+      "proposalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/PROPOSAL.json",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/APPROVAL.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/EXECUTION-SPEC.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/OWNER-PAYLOAD-FORECAST.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/READY.json"
+    },
+    "full": {
+      "runId": "466ee1ef298f4d5f9d3ff30f74cbfdb3",
+      "root": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/full",
+      "admission": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/full/admission",
+      "proposalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/full/admission/PROPOSAL.json",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/full/admission/APPROVAL.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/full/EXECUTION-SPEC.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/full/admission/OWNER-PAYLOAD-FORECAST.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/full/admission/READY.json"
+    }
+  }
+}

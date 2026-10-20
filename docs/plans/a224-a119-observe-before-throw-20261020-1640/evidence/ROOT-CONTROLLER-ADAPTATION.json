@@ -1,0 +1,60 @@
+{
+  "task": "A119_UI",
+  "at": "2026-10-20T09:01:54.725390+00:00",
+  "status": "SOURCE_ONLY_FIXED_CONTROLLER_ADAPTATION",
+  "oldPin": {
+    "path": "/private/tmp/a224-a119-ordinary-control.py",
+    "sha256": "ad4d26ceb75420ad55954ec732778a7ec66c7c648448240b047105357dfd3a35",
+    "bytes": 16674
+  },
+  "newPin": {
+    "path": "/private/tmp/a224-a119-observe-control.py",
+    "sha256": "55222504b57379d62d8c061a6649e6554051bb1a4761c508f6a50c881b2d1b1d",
+    "bytes": 16714
+  },
+  "changes": [
+    {
+      "old": "Fixed A119 ordinary-GET stage control",
+      "new": "Fixed A119 observe-first stage control",
+      "count": 1
+    },
+    {
+      "allConfigPathOccurrences": 2
+    },
+    {
+      "old": "src=read(O/'evidence/SOURCE-REVIEW.json');gate=read(O/'evidence/PURE-GATE-QUALIFICATION.json')",
+      "new": "src=read(O/'evidence/RUNTIME-SOURCE-REVIEW.json');gate=read(F/'evidence/PURE-AB-REVIEW.json')",
+      "count": 1
+    },
+    {
+      "old": "require(src['sourceAccepted'] is True and src['openP1']==src['openP2']==0 and gate['accepted'] is True,'SOURCE_GATE_REQUIRED')",
+      "new": "require(src['sourceAccepted'] is True and src['shortPreparationApproved'] is True and src['openP1']==src['openP2']==0 and all(gate[k] is True for k in ['recordAccepted','orderingDefectProven','minimumRuntimeCorrectionApproved']) and gate['openP1']==gate['openP2']==0,'SOURCE_GATE_REQUIRED')",
+      "count": 1
+    },
+    {
+      "old": "auth=read(F/'NATIVE-CONTINUATION-AUTHORIZATION.json');require(auth['nativeApproved'] is True and auth['normalUiPasswordApproved'] is True and auth['automaticApiLogin'] is False,'NATIVE_AUTH_REQUIRED')",
+      "new": "authority=F/('NATIVE-'+mode.upper()+'-AUTHORIZATION.json');auth=read(authority);require(auth['mode']==mode and auth['nativeApproved'] is True and auth['normalUiPasswordApproved'] is True and auth['automaticApiLogin'] is False,'NATIVE_AUTH_REQUIRED')",
+      "count": 1
+    },
+    {
+      "old": "'approvalId':'a119-ordinary-'+mode+'-'",
+      "new": "'approvalId':'a119-observe-'+mode+'-'",
+      "count": 1
+    },
+    {
+      "old": "'authorizationReference':pin(F/'NATIVE-CONTINUATION-AUTHORIZATION.json')",
+      "new": "'authorizationReference':pin(authority)",
+      "count": 1
+    },
+    {
+      "old": "paths.update(q for q in P.rglob('*') if q.is_file());paths.update(F/n for n in ['TASK.json','SOURCE-FACT-ADDENDUM.json','FIXTURE-DEPENDENCY-ADDENDUM.json','PURE-FIXTURE-REPAIR-ADDENDUM.json','CONTINUATION-AUTHORIZATION.json','NATIVE-CONTINUATION-AUTHORIZATION.json']);paths.update(O/'evidence'/n for n in ['SOURCE-REVIEW.json','PURE-GATE.json','PURE-GATE-QUALIFICATION.json','PURE-RESUME-REVIEW.json','PURE-MINIMAL.json','PURE-REMAINING.json','PREPARATION-BASELINE.json']);paths.update(pathlib.Path(M[n]) for n in ['proposalPath','approvalPath','forecastPath'])",
+      "new": "paths.update(q for q in P.rglob('*') if q.is_file());paths.update(F/n for n in ['TASK.json','CONTINUATION-AUTHORIZATION.json']);paths.add(authority);paths.update(q for q in (F/'evidence').glob('*.json') if q.is_file());paths.update(O/'evidence'/n for n in ['RUNTIME-SOURCE-REVIEW.json','PREPARATION-BASELINE.json']);paths.update(pathlib.Path(M[n]) for n in ['proposalPath','approvalPath','forecastPath'])",
+      "count": 1
+    }
+  ],
+  "oldUnchanged": true,
+  "syntaxAstParsed": true,
+  "nativeOperations": 0,
+  "privateReads": 0,
+  "actualRunApproved": false
+}

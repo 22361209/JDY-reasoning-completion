@@ -1,0 +1,8 @@
+{
+  "kind": "A119_FIXTURE_CLEANUP",
+  "runId": "16bebb9e477649fa94bc63d9a99ed4e2",
+  "caseLabel": "normal",
+  "phase": "CLIENTS",
+  "status": "FAILED",
+  "grantRejected": false
+}

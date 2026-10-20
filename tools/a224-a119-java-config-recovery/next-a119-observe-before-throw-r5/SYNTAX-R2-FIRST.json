@@ -1,0 +1,20 @@
+{
+  "kind": "A119_AB_R2_AFFECTED_SYNTAX_FIRST",
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab-r2.mjs",
+    "sha256": "bc8f47f0df296882e5a3cc1d03cbe554bc3b0db62493c04bd039844f8007366a",
+    "bytes": 7188
+  },
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "--check",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab-r2.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.043107,
+  "stdout": "",
+  "stderr": "",
+  "importsExecuted": false,
+  "ABGate": 0,
+  "ABChildren": 0
+}

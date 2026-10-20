@@ -1,0 +1,83 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "at": "2026-10-20T09:03:08.064114+00:00",
+  "status": "EXISTING_USER_AUTHORITY_SCOPED_ONE_SHORT",
+  "nativeApproved": true,
+  "normalUiPasswordApproved": true,
+  "normalSensitiveUiSubmissionApproved": true,
+  "automaticApiLogin": false,
+  "humanReadyClaim": false,
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "references": [
+    "用户要求登录或者输入密码由你操作。",
+    "用户要求A136完成后在未完成且驱动阻塞项目中试点简化路径，真实短闭环通过后才跑原全部检查。",
+    "用户要求保留业务、权限、数据一致性、恢复、身份和精确清理，不靠删断言通过。"
+  ],
+  "scope": {
+    "ordinal": 105,
+    "isolatedPackage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5",
+    "acceptedLedger": 11,
+    "pendingLedger": 3,
+    "chosenReason": "A136、A142与A105全部原检查已完成保存；A119 UI仍受驱动阻塞。",
+    "runId": "16bebb9e477649fa94bc63d9a99ed4e2",
+    "cases": [
+      "normal"
+    ],
+    "fixtureActors": 1,
+    "normalUiLogins": 1,
+    "normalLogouts": 1,
+    "independentSnapshots": 2,
+    "snapshotPsqlCalls": 4,
+    "originalScreenshots": 2,
+    "shortIsNotWholeAcceptance": true,
+    "maximumActualAttempts": 1,
+    "perModeNewResources": {
+      "pgContainers": 1,
+      "redisContainers": 1,
+      "backendContainers": 1,
+      "volumes": 2,
+      "networks": 1,
+      "frontendProxy": 1,
+      "peakNativeBrowser": 1
+    },
+    "ports": {
+      "pg": 55129,
+      "redis": 64129,
+      "backend": 19329,
+      "frontend": 16329
+    },
+    "normalFixtureRequests": {
+      "ownedProductCreate": 1,
+      "ownedProductAudit": 1,
+      "ownedSalesOrderDraft": 1
+    },
+    "oldScenesReadOnly": true,
+    "originalRequirementsPreserved": true,
+    "automaticRetries": 0,
+    "projectFullRuns": 0,
+    "originalFullRuns": 0,
+    "formalWrites": false,
+    "productBuilds": 0,
+    "push": false,
+    "merge": false,
+    "deploy": false,
+    "unrelatedResourceCleanup": false
+  },
+  "technicalAdmission": "Not readiness proof. Independent exact runtime/controller review, complete owner forecast, fresh original6343/native58C53V27N/free ports, all pins and separate exact spec approval required. No old scene cleanup or reuse; full not approved.",
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/TASK.json",
+    "sha256": "0c842a67dc4d6a162f5d47d2a219cc646f23eb436613b16e24ab4807cbe6d31d",
+    "bytes": 5764
+  },
+  "pureABReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/evidence/PURE-AB-REVIEW.json",
+    "sha256": "75540f5d5b0de3bca7b15829f9dc5d25b9484585eb564473ddaddce49bbea6c9",
+    "bytes": 4119
+  },
+  "runtimeDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/RUNTIME-DELIVERY.json",
+    "sha256": "2fb1b71b3e248ea2661995e0cad133aa864591ca9d2ee7362bd09b7508d22abb",
+    "bytes": 6374
+  }
+}

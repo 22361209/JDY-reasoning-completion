@@ -1,0 +1,13 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "runId": "16bebb9e477649fa94bc63d9a99ed4e2",
+  "at": "2026-10-20T09:07:48.703001+00:00",
+  "attempts": 1,
+  "automaticRetry": false,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/EXECUTION-SPEC.json",
+    "sha256": "33d84a4c929eaad9d786897468807267b7aee384ee46af5ecbb9e4026f78d2be",
+    "bytes": 1738
+  }
+}

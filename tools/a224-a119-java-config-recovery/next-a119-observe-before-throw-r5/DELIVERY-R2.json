@@ -1,0 +1,65 @@
+{
+  "task": "A119_OBSERVE_BEFORE_THROW_AB_SOURCE_R2",
+  "createdAt": "2026-10-20T08:49:33.676703+00:00",
+  "status": "SOURCE_ONLY_STOPPED_FOR_DELTA_REVIEW",
+  "stopWriting": true,
+  "actualABApproved": false,
+  "ABExecuted": false,
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab-r2.mjs",
+    "sha256": "bc8f47f0df296882e5a3cc1d03cbe554bc3b0db62493c04bd039844f8007366a",
+    "bytes": 7188
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SOURCE-PINS-R2.json",
+    "sha256": "39452b6024ba01aee3dffccbd32352bd84f1d74ce056ae1b7823dafa8fb56cca",
+    "bytes": 3846
+  },
+  "syntaxPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SYNTAX-R2-FIRST.json",
+    "sha256": "7fa2967b1f3b30cef42d5a1bc45ccd549610cfa19e25c6e55948edd497f517b3",
+    "bytes": 720
+  },
+  "priorPins": {
+    "source-bound-ab.mjs": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab.mjs",
+      "sha256": "8fed530f69721973b5cf7024ed7277c052bba8119f23dd562a242b316eb39892",
+      "bytes": 7123
+    },
+    "DELIVERY.json": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/DELIVERY.json",
+      "sha256": "4e07de07d1f750a91a28f0a1028aee0ef8baac7498a9f0441be4f7c3bd395eb2",
+      "bytes": 7142
+    },
+    "SOURCE-PINS.json": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SOURCE-PINS.json",
+      "sha256": "cc0af174190f5db5c6fcf6547d2870eb2ae9cbf1ef61b6eb1d90323b5ac87212",
+      "bytes": 2776
+    },
+    "SYNTAX-FIRST.json": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/SYNTAX-FIRST.json",
+      "sha256": "433a7802fbbd91d506abb97d6f6565436e3fea53b6fb3734d17c03489deaf10a",
+      "bytes": 894
+    }
+  },
+  "soleChange": "stop(row) returns before signalling if child.exitCode or child.signalCode is already non-null; the previous kill logic and every other byte are unchanged.",
+  "inverseExact": true,
+  "preserved": "Original unexecuted 8fed source/DEL/SOURCE/SYNTAX remain exact original bytes; A/B bodies, lexical hard pins, expected observations, timeout/output bounds, permissions and closure/output checks unchanged.",
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab-r2.mjs"
+  ],
+  "operations": {
+    "affectedSyntax": 1,
+    "syntaxExitCode": 0,
+    "ABGate": 0,
+    "ABChildren": 0,
+    "imports": 0,
+    "runtimeCopies": 0,
+    "private": 0,
+    "native": 0,
+    "network": 0,
+    "DB": 0,
+    "browser": 0
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "A119_OBSERVE_FIRST_RUNTIME_AFFECTED_SYNTAX",
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "checks": [
+    {
+      "relative": "stage/project/scripts/helpers/a119-late-read.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/project/scripts/helpers/a119-late-read.mjs",
+        "sha256": "1b42e3cb210d359a641d8c8bf365b8bab96c653f679c44a356c2fa6492ba52ad",
+        "bytes": 9152
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.043253,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    },
+    {
+      "relative": "stage/scripts/assembled-entry.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/assembled-entry.mjs",
+        "sha256": "49a87181488705dd0d45030332785b2cb44d70db252f477a97231c4fc15b77fe",
+        "bytes": 17302
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.035736,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/future-initializer.mjs",
+        "sha256": "f58486389ba5e399edc14ef99e51f464ec312697c74feb45457ef8c863eead86",
+        "bytes": 22019
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.03383,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    },
+    {
+      "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "23793891d0f93cfa2518330527918cb496aabc35d4d8de2ad39c425d5125d290",
+        "bytes": 16465
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.033848,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    }
+  ],
+  "oldPureReruns": 0,
+  "runtimeImports": 0,
+  "native": 0,
+  "private": 0
+}

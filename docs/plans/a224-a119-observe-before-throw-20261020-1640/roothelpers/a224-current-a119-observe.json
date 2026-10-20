@@ -1,0 +1,21 @@
+{
+  "task": "A224_A119_OBSERVE_BEFORE_LATCHED_THROW",
+  "taskRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640",
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5",
+  "baseCommit": "9c81565e50876058af985ce0753bd360dbed7d4c",
+  "phase": "TWO_CHILD_PURE_AB_SOURCE_ONLY",
+  "nativeApproved": false,
+  "privateReadApproved": false,
+  "sourcePackageAuthor": "/root/a119_startup_review",
+  "independentReviewer": "/root/a126_a220_readiness",
+  "lexicalAuditor": "/root/a136_a142_readiness",
+  "lastVerifiedNativeCounts": {
+    "containers": 58,
+    "volumes": 53,
+    "networks": 27
+  },
+  "acceptedItems": 11,
+  "pendingItems": 3,
+  "businessCalls": 51,
+  "lastHourlyReportUtc": "2026-10-20T08:22:40Z"
+}

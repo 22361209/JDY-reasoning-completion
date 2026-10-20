@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "status": "NOT_APPROVED",
+  "task": "A119_UI",
+  "runId": "16bebb9e477649fa94bc63d9a99ed4e2",
+  "mode": "short",
+  "caseLabels": [
+    "normal"
+  ],
+  "runDir": "/private/tmp/a224-a119_ui-16bebb9e477649fa94bc63d9a99ed4e2",
+  "sourceRoot": "/private/tmp/a224-a119_ui-16bebb9e477649fa94bc63d9a99ed4e2/project",
+  "assemblyManifestSha256": "1f58b30a12cf2c07b33a7d74871cd871f829e058a976d70a9b20744dcd710d91",
+  "externalInputsSha256": "143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089",
+  "ports": {
+    "pg": 55129,
+    "redis": 64129,
+    "backend": 19329,
+    "frontend": 16329
+  },
+  "readiness": {
+    "pgDeadlineMs": 60000,
+    "redisDeadlineMs": 30000,
+    "probeTimeoutMs": 2000,
+    "intervalMs": 250
+  },
+  "approvedDriver": false,
+  "executionMode": "CODEX_NORMAL_UI_AUTH",
+  "operator": "codex",
+  "humanReadyClaim": false,
+  "admission": {
+    "approved": false,
+    "source": "A119_UI",
+    "futureApprovalId": null
+  },
+  "originalClauses": false,
+  "manualOriginalClauses": [],
+  "budget": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "backendContainers": 1,
+    "backendPeak": 1,
+    "fixtureUsers": 1,
+    "migrationSeedUsers": 3,
+    "browserLaunches": 1,
+    "browserPeak": 1,
+    "browserContexts": 1,
+    "contextPeak": 1,
+    "agentSuccessfulLogins": 1,
+    "humanSuccessfulLogins": 0,
+    "humanAdditionalSensitiveSubmissions": 0,
+    "agentNormalLogouts": 1,
+    "independentSnapshots": 2,
+    "snapshotPsqlCalls": 4,
+    "originalScreenshots": 2,
+    "originalCases": [
+      "normal"
+    ],
+    "a119OwnedSaleProducts": 1,
+    "a119OwnedSaleProductAudits": 1,
+    "a119OwnedOldSalesOrders": 1,
+    "a119OwnedOldSalesOrderLines": 1,
+    "a119OrderCleanup": "exact-full-row-CAS-after-client-and-fence-drain",
+    "a119NumberingSequenceRewind": false,
+    "initialCredentialGeneration": true,
+    "automaticPasswordLogin": true,
+    "passwordSubmissionByTool": true,
+    "formalWrites": false,
+    "fullRegressionRuns": 0,
+    "commits": 0,
+    "automaticReruns": 0,
+    "temporaryRequestFenceCapability": {
+      "activeProfile": "local",
+      "inventoryTestAdjustmentEnabled": true,
+      "allowedAccountSetCodes": [
+        "BLD-TEST"
+      ],
+      "inventoryAdjustmentRequests": 0
+    }
+  },
+  "claimDirectory": "/private/tmp/a224-a119_ui-16bebb9e477649fa94bc63d9a99ed4e2-approval",
+  "authorizationStatus": "PROPOSAL_ONLY_NOT_AUTHORIZED"
+}

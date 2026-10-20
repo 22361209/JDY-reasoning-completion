@@ -1,0 +1,30 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "runId": "16bebb9e477649fa94bc63d9a99ed4e2",
+  "status": "AUTHORIZED_SINGLE_ATTEMPT",
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/PROPOSAL.json",
+    "sha256": "f5af8f8d8f62bde566e7c225c1837479a6ce80200977d7274f02695bb1bfdc99",
+    "bytes": 2474
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/APPROVAL.json",
+    "sha256": "6dd334a5a5b933fbcf2991f476fc3f63f08ca55c1530d9839c7c48d4703b4682",
+    "bytes": 2474
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/SOURCE-FREEZE.json",
+    "sha256": "60089d11f0697da0f1080c4878f978d837ce2b4bce686af94d322742e2a9b2c9",
+    "bytes": 571680
+  },
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/stage/scripts/assembled-entry.mjs",
+    "sha256": "49a87181488705dd0d45030332785b2cb44d70db252f477a97231c4fc15b77fe",
+    "bytes": 17302
+  },
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short",
+  "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/READY.json",
+  "preflightReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json",
+  "maximumSeconds": 1800
+}

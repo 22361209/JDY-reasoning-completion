@@ -1,0 +1,83 @@
+{
+  "task": "A224_A119_OBSERVE_BEFORE_LATCHED_THROW",
+  "status": "SYNTHETIC_ORDERING_DEFECT_PROVEN",
+  "accepted": true,
+  "elapsedSeconds": 0.17709312494844198,
+  "parentExitCode": 0,
+  "parentStdoutBytes": 849,
+  "parentStderrBytes": 0,
+  "parseError": null,
+  "finiteResult": {
+    "kind": "A119_SYNTHETIC_OBSERVE_BEFORE_THROW_AB",
+    "sourceBound": true,
+    "cancelled": false,
+    "children": [
+      {
+        "arm": "A",
+        "exitCode": 1,
+        "signal": null,
+        "childClosed": true,
+        "groupClosed": true,
+        "outputClosed": true,
+        "spawnFailed": false,
+        "timedOut": false,
+        "overflow": false,
+        "stdoutShape": true,
+        "order": [
+          "PRIMARY_CAUGHT",
+          "CLEANUP_STARTED"
+        ],
+        "syntheticSecondaryFatal": true,
+        "stderrEmpty": false
+      },
+      {
+        "arm": "B",
+        "exitCode": 0,
+        "signal": null,
+        "childClosed": true,
+        "groupClosed": true,
+        "outputClosed": true,
+        "spawnFailed": false,
+        "timedOut": false,
+        "overflow": false,
+        "stdoutShape": true,
+        "order": [
+          "PRIMARY_CAUGHT",
+          "CLEANUP_STARTED",
+          "CLEANUP_FINISHED",
+          "TURN_FINISHED",
+          "DONE"
+        ],
+        "syntheticSecondaryFatal": false,
+        "stderrEmpty": true
+      }
+    ],
+    "originalFatalObserved": true,
+    "observedFirstCompleted": true,
+    "allChildrenAndOutputsClosed": true,
+    "abExpectationsMet": true,
+    "productRootCauseProven": false,
+    "businessAccepted": false
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/evidence/SOURCE-REVIEW.json",
+    "sha256": "8a67edeb109115299722ca0580161a666915aefefb3b6b17799f43b3fbe69281",
+    "bytes": 5263
+  },
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5/source-bound-ab-r2.mjs",
+    "sha256": "bc8f47f0df296882e5a3cc1d03cbe554bc3b0db62493c04bd039844f8007366a",
+    "bytes": 7188
+  },
+  "nodeChildren": 2,
+  "native": 0,
+  "DB": 0,
+  "browser": 0,
+  "network": 0,
+  "privateReads": 0,
+  "runtimeModulesImported": 0,
+  "businessInvocations": 0,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "actualBusinessFirstCauseProven": false
+}

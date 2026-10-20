@@ -1,0 +1,48 @@
+{
+  "task": "A119_UI",
+  "mode": "short",
+  "runId": "16bebb9e477649fa94bc63d9a99ed4e2",
+  "status": "PROCESS_CLOSED_AWAITING_INDEPENDENT_ORIGINAL_ASSERTION_REVIEW",
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792487268703571000,
+    "endedNs": 1792487335161957000
+  },
+  "publicResultPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/first-failure.json",
+      "sha256": "2fad854a434d3287d32fc7e458f4a0dcecc407d7f989c218b8077477ae017456",
+      "bytes": 73
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/result.json",
+      "sha256": "bf6fa889e51709bafb56e92860b471ea87506ed424370af1d4f2723b1a9e53c1",
+      "bytes": 5295
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/closeout.json",
+      "sha256": "84c2bd4dd2974213406f6b68f39b9bf29bd63404519a58f71906816618978664",
+      "bytes": 641
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution/short/evidence/business-result.json",
+      "sha256": "bccacc260ae8cf941990df2f712d883347124f94304b6d6c554dacf29ad382a0",
+      "bytes": 2545
+    }
+  ],
+  "collectionErrors": [],
+  "originalWholeAccepted": false,
+  "driverUsable": false,
+  "privateContentsRead": false,
+  "privateRawContentExported": false,
+  "automaticRetries": 0,
+  "projectFullRuns": 0
+}
