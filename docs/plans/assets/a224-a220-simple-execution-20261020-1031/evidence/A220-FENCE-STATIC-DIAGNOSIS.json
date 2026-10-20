@@ -1,0 +1,139 @@
+{
+  "task": "A220",
+  "kind": "BOUNDED_FENCE_STATIC_DIAGNOSIS",
+  "status": "SOURCE_BOUND_FAILURE_WINDOW_IDENTIFIED_ACTUAL_CHILD_CAUSE_UNKNOWN",
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "sourceChanged": false,
+  "createdAt": "2026-10-20T03:17:25.169581+00:00",
+  "publicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/ACTUAL-REVIEW.json",
+      "sha256": "94f90f5e57188c524e8b66c274a354b2c2d8fe7763767f77555f0f997db889e9",
+      "bytes": 7232
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-full/A220-PROPOSAL.json",
+      "sha256": "342d1a52306c4ecca61ca2dd80b60ce85c777cb87764b83e143a8dc5fc22c427",
+      "bytes": 2021186
+    }
+  ],
+  "reviewedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-native-driver.mjs",
+      "sha256": "308118a97b48aaaf0d1806dce04dbf719df267ab204583c1052ad457382642b0",
+      "bytes": 32118
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "e3fb9acd2e76451aa7bb64ba630ab5740f5dee90d890f16d83a7b05bc55759c4",
+      "bytes": 92276
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+      "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+      "bytes": 5787
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-runtime-bindings-completion-20261014-01/return_roles_archive/control/FenceControl.java",
+      "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+      "bytes": 3023
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionActiveRequestTracker.java",
+      "sha256": "9552a3af2d67a21d5374f5c6f4dc220094de4fddee7d8a1150a9c2c7300f6a7c",
+      "bytes": 11286
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+      "sha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+      "bytes": 21961
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/api/RegressionFixtureController.java",
+      "sha256": "1ff4a19a0784f591ca3b8405e192519bf3c3739b0e62d612b13f69a2a382e732",
+      "bytes": 6924
+    }
+  ],
+  "acceptedBackendSourceMatch": {
+    "selectedPublicProductSources": 3,
+    "allMatchProposalAccepted447": true,
+    "controlMatchesProposalPin": true
+  },
+  "actualFiniteFacts": {
+    "recordAccepted": true,
+    "businessAccepted": false,
+    "restorationAccepted": false,
+    "cleanupAccepted": false,
+    "firstFailure": {
+      "stage": "domain-sales",
+      "code": "DOCUMENT_FENCE_UNKNOWN"
+    },
+    "counts": {
+      "createdActors": 3,
+      "actorsRemaining": 3,
+      "normalUiLogins": 2,
+      "normalUiVoidSubmissions": 0,
+      "matrix": 0,
+      "assertionRecords": 2,
+      "screenshots": 1
+    },
+    "sourceOnlyDoesNotRestoreOldScene": true
+  },
+  "earliestFullDelta": {
+    "sharedPrefix": "Original creator owned-tenant creation/OPEN/login then owned ADMIN registration/OPEN/UI login/masters; short succeeded on its distinct run, not proof of full current state.",
+    "fullOnlyBeforeFirstRole": "productionPrerequisites; create six roles; ADMIN park via retained context; first sales domain anonymous401, original DRAFT and AUDITED denial fixtures, RA permission controls, ADMIN park.",
+    "failedWindow": "exerciseDomain(sales) starts first role R, sets its permissions then creates third actor a220_roles_r with original actor SQL; immediately controller.registerActor stores/journals actor then awaits actor.openRequestFence. Only after that would openActorSession and third normal UI login run. created3/UI2/matrix0 and source domain-sales FENCE_UNKNOWN put the current failure at that first low-role OPEN before its login/matrix, not an original permission assertion failure.",
+    "adminSwitch": "closeContext ADMIN uses adminReuse.park (about:blank, drain, releaseLocks, session proof), not terminal fence CLOSE or normal logout. Third R is a different frozen UUID with generation0. No source evidence of same-generation closed ADMIN re-OPEN explains this path."
+  },
+  "exactFailurePredicate": {
+    "node": "document-native-driver:50 raises DOCUMENT_FENCE_UNKNOWN only when command !closed || timedOut || code!==0, after scope/writeOwner. The actual r is never persisted. Completed code0 HTTP non200 would instead reach status assertion, not directly this code.",
+    "java": "Pinned FenceControl:35s HTTP request/5s connect, outer command40s; status header receipt only after send returns and after owner text/revision checks, before body read. Java catches every exception into fixed A112_NATIVE_CONTROL_FAILED/exit1. A send error, owner/read/receipt IO error, body/size failure, or CLI/close/timeout failure can collapse here.",
+    "metadataReportedByRoot": "Only revision1/2 header metadata, 36B each. Current low owner776010B below1MiB; container running/noOOM/noRestart is not a child/HTTP proof. No header content or private owner read here.",
+    "notProven": "No closed/timedOut/code/signal/stdout/stderr or third HTTP status/body/header result was persisted, so historical exact low-level failure cannot be recovered from existing journal. Missing revision3 receipt alone cannot distinguish pre-headers network from post-headers owner/receipt failure."
+  },
+  "backendContract": {
+    "capability": "Loopback/internal8080, allowed dev/test capability+BLD-TEST, exact owner23keys/pins metadata/control digest; OWNER authorization uses capability, not roleCode permission. Source does not prohibit low role R OPEN merely because non-ADMIN.",
+    "fixture": "FixtureController requires canonical fixture username, exact existing self-created/self-updated user, enabled, requested generation==DB generation for OPEN; factory inserts self ownership/enabled/gen0. No actual row read, so their current truth is unknown.",
+    "tracker": "Tracker OPEN keyed by UUID; same generation OPEN is idempotent while open; closed same generation rejects409; new generation only with active0. Different R UUID starts its own entry; do not reopen terminal generation or bypass guard.",
+    "ownerSize": "Compact owner byte limits and23fields remain in force. Reported owner below cap rejects an automatic current payload-overlimit diagnosis, not every possible schema/IO failure."
+  },
+  "minimumEquivalentFailureBranchSuggestion": {
+    "scope": "Future explicitly authorized new source revision only, at existing fence command-failure if branch; no new wrapper or product change. Current consumed source stays immutable.",
+    "captureBeforeUnknownThrow": [
+      "source-fixed action OPEN|CLOSE_AND_DRAIN",
+      "source-fixed actor label enum + phase enum; no username/userId",
+      "owner revision ordinal only",
+      "command closed:boolean, timedOut:boolean, exit code integer|null, signal fixed known enum|null",
+      "stdout/stderr byte counts only",
+      "stdout finite-result parseable:boolean and status integer100..599|null/bodyFinished:boolean|null if validated; never bodyBase64/body text",
+      "stderrExactA112NativeControlFailed:boolean; unknown content remains unclassified",
+      "fixed metadata-only header-exists boolean if already scoped; do not read raw receipt without separate approval"
+    ],
+    "retain": "Persist this small finite observation before original unknown=true/throw DOCUMENT_FENCE_UNKNOWN. Preserve first latch and separate cleanup/restoration errors. No retry, no status acceptance or generation increment, no widening auth/CAS/1MiB/timeout.",
+    "historicalNarrowReadLimit": "At most an independently approved two existing exact header receipts projected status/bodyFinished could confirm previous header statuses; it cannot identify absent third header cause, so no such read is requested as a cure here."
+  },
+  "decision": "No concrete product/actor/transport first cause proved within bounded static review. Stop this branch; no blind full/short repeat and no retained cleanup/reuse inferred. Main may advance to already prepared A119 minimal under its own authorization.",
+  "operations": {
+    "publicReadsOnly": true,
+    "privateReads": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "http": 0,
+    "tests": 0,
+    "sourceWrites": 0,
+    "newWrapper": 0,
+    "filesWritten": 1
+  }
+}

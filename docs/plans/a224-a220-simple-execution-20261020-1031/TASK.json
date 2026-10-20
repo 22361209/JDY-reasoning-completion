@@ -1,0 +1,83 @@
+{
+  "task": "A224_A220_SIMPLIFIED_EXECUTION",
+  "ordinal": 172,
+  "startedAt": "2026-10-20T02:31:28.420441+00:00",
+  "phaseOneReviewAt": "2026-10-20T03:31:28.420441+00:00",
+  "phaseOneMinutesApprox": 60,
+  "phaseOneStop": "Assess concrete publication/short closure by about60min. Two attempts without substantive progress become independent diagnosis; do not expand wrappers or block ready items. Let running test finish safely.",
+  "baseCommit": "3eaa97fbb7b293e124f6b8072511a485da7ad381",
+  "project": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "originalProjectReadOnly": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "timeBudgetMinutes": "unbounded",
+  "goalTokenBudget": "unbounded",
+  "goalTokenAuthorization": "user_authorized_20261003_unbounded_tokens_agents",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded",
+  "maxFullGateRuns": 0,
+  "outOfScopePolicy": "record-and-package",
+  "priorDelivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/DELIVERY-RECEIPT.json",
+    "sha256": "a3ab97f2ff727babd8a50c17da4e974be48870f2490a7946ef57c8297e3c5fe0",
+    "bytes": 2817
+  },
+  "selectionReason": "A136 and A142 accepted. A105 failed two short restoration loops and is saved as independent diagnosis. A220 original28 pending, ready source simplifies only invocation/collection and complete owner compact representation; no business test running.",
+  "goal": "Publication OPEN/CLOSE/owner identity/cleanup prefix first, then shortest real sales ADMIN audit, normal logout, full original restore/CAS/identity/precise cleanup; then all original28. Never equate prefix or short with whole acceptance.",
+  "allowedPaths": [
+    "tools/a224-a119-java-config-recovery/next-a220-simple-path-r2",
+    "tools/a224-a119-java-config-recovery/next-a220-simple-path-v1",
+    "docs/plans/a224-a220-simple-execution-20261020-1031",
+    "docs/plans/assets/a224-a220-simple-execution-20261020-1031",
+    "docs/09-交接清单.md",
+    "docs/12-当前批次验收清单.md"
+  ],
+  "ownership": {
+    "root": "shared docs/ledger, public planning, admission, actual DB/permissions/browser writes and archive",
+    "a136_a142_readiness": "isolated candidate source",
+    "a119_startup_review": "independent source review",
+    "a126_a220_readiness": "independent admission/result/checkpoint review"
+  },
+  "baseline": {
+    "accepted": 10,
+    "pending": 4,
+    "originalBusinessInvocations": 39,
+    "shortBusinessInvocations": 3,
+    "totalBusinessInvocations": 42,
+    "nativeCounts": {
+      "containers": 45,
+      "volumes": 43,
+      "networks": 22
+    }
+  },
+  "assertionsPreserved": [
+    "Original4domains7roles28 checks and original PASS",
+    "8planned actor/hash slots/full8created26UI3VOID; short2created2UI0VOID; publication1created0UI",
+    "All role/tenant/data/financial/stock/number/grant/CAS/restore/identity protections",
+    "Complete23field owner/preparedN+251 array/13same duplicate rows; only proven redundant realpath omitted; original dual1MiB limit unchanged",
+    "Normal auth/logout, exact full private/native cleanup and first/restoration/cleanup error partitions"
+  ],
+  "resourcePolicy": "Actual DB/permissions/browser serial. Reuse verified build and source clean closure. Preserve all45C43V22N and original6343. Unknown restoration scenes retained; no blind new environment. Fixed54920/63920/18920/15920 require free before each fresh mode.",
+  "failureContract": "First original phase/code before best-effort cleanup; restoration and cleanup errors separately retained, result pin before semantic acceptance; no raw secrets/logs/SQL/rows export.",
+  "explicitlyNotDoing": [
+    "generic testing framework",
+    "product changes",
+    "unverified global driver replacement",
+    "repeat completed items",
+    "project full",
+    "push",
+    "merge",
+    "deploy",
+    "clear historical UNKNOWN",
+    "A153 formal before prerequisites",
+    "A225"
+  ],
+  "inheritedDocumentaryDependency": {
+    "governancePassed": false,
+    "inheritedLinkErrors": 2236,
+    "priorReceipt": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/DELIVERY-RECEIPT.json",
+      "sha256": "a3ab97f2ff727babd8a50c17da4e974be48870f2490a7946ef57c8297e3c5fe0",
+      "bytes": 2817
+    }
+  }
+}

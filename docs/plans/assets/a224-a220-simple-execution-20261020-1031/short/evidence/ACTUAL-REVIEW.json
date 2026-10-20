@@ -1,0 +1,116 @@
+{
+  "task": "A220",
+  "ordinal": 172,
+  "mode": "short",
+  "runId": "8121902bcd8125f7bb99fd60594b4d13",
+  "status": "SHORT_DRIVER_USABLE_ACCEPTED",
+  "recordAccepted": true,
+  "driverUsableAccepted": true,
+  "shortBusinessAccepted": true,
+  "normalLogoutClosureAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "restorationAcceptanceScope": "All original restore/CAS/identity predicates for this exercised short scene; original28 role/tenant matrix remains unexecuted.",
+  "cleanupAccepted": true,
+  "resourceCleanupAccepted": true,
+  "nextPhaseApproved": true,
+  "nextPhase": "Root may prepare full; separate final admission, fresh READY and once claim required.",
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "fullPhaseActualApproved": false,
+  "oldSceneReuseApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-20T03:04:18.535508+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/A220-RESULT.json",
+    "sha256": "de0e1ed11bda5e1b0b340766c2414ab8e5b00422d14e07cc1fc460d3ce896ef5",
+    "bytes": 989
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/A220-OUTER-RESULT.json",
+    "sha256": "8b576ecbcdf109d345ba11470054c8fdc83314aaedf681d0f215efbe1f03a5ab",
+    "bytes": 2082
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/RESULT-COLLECTION.json",
+    "sha256": "82c4b160c3225e9a92fc909ee4fe63ea97783238f387662a01a6af3e1b547206",
+    "bytes": 710
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/POSTFLIGHT.json",
+    "sha256": "e2da2048ff562ddcd5ddeffabb2227097a18e2b4a7853b3a39a0164f2ffff253",
+    "bytes": 12493
+  },
+  "finalPreflightReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "2e7e53e19554dc977cb3c745e76738154cb1e1446266a3de6bab3e08d7090705",
+    "bytes": 4956
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/SOURCE-REVIEW.json",
+    "sha256": "ab0e81dd921401168bb0fbd3268565f32ce8a52b6887cd55e00bcac986ffef8d",
+    "bytes": 6363
+  },
+  "verified": {
+    "originalShortSalesAdminAuditAndNormalLogoutSourceConjunctionPassed": true,
+    "normalLogoutCountNotInventedFromMissingFiniteField": true,
+    "createdActors": 2,
+    "actorsRemaining": 0,
+    "normalUiLogins": 2,
+    "normalUiVoidSubmissions": 0,
+    "originalShortAssertionRecords": 1,
+    "screenshots": 1,
+    "original28Matrix": 0,
+    "restoration": {
+      "clientsClosed": true,
+      "unknownWrite": false,
+      "recoveryFailed": false,
+      "ownedRolesRemoved": true,
+      "sourcePinsUnchanged": true,
+      "fixtureCleanupCount": 1,
+      "fixtureCleanupOk": true
+    },
+    "preciseNativeAndFourPrivateCleanup": true,
+    "firstFailure": null,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "resultPinBeforeSemanticAcceptance": true,
+    "collectionErrors": [],
+    "naturalExitCode": 0,
+    "elapsedSeconds": 138.736771,
+    "childGroupAndOutputFdClosed": true,
+    "cancelledOrWatchdog": false,
+    "rootPostOriginal6343AndFrozen3486Preserved": true,
+    "inventoryExactlyBaseline": true,
+    "nativeCounts": {
+      "containers": 45,
+      "volumes": 43,
+      "networks": 22
+    },
+    "addedNativeResources": 0,
+    "portsClosed": [
+      54920,
+      63920,
+      18920,
+      15920
+    ],
+    "fourPrivateInputsAbsent": true,
+    "nativeTestBrowsers": 0,
+    "actualPublishedOwnerBytes": 776017,
+    "ownerWithinOriginal1MiBAndForecast": true,
+    "oldUnknownCleared": false
+  },
+  "scopeLimit": "Short is accepted as driver usable with complete restoration and precise cleanup. It does not accept original28 or ordinal172, does not preapprove full actual, and does not clear historical retained UNKNOWN scenes.",
+  "reviewerOperations": {
+    "sourceReaudit": false,
+    "tests": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "frozenRehashRepeated": false,
+    "sourceChanges": 0,
+    "newReviewFileOnly": true
+  }
+}

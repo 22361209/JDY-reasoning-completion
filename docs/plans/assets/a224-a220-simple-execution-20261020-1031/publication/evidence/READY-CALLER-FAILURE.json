@@ -1,0 +1,26 @@
+{
+  "task": "A220",
+  "mode": "publication",
+  "runId": "d409c9eda68926bc293fd7b6dad50012",
+  "stage": "READY_PUBLIC_DIRECTORY_FSYNC",
+  "code": "CALLER_STR_INSTEAD_OF_PATH",
+  "firstFailureRetained": true,
+  "sourcePin": {
+    "path": "/private/tmp/a224-a220-simple-protection.py",
+    "realpath": "/private/tmp/a224-a220-simple-protection.py",
+    "sha256": "b1baee69998ccdf9f1824b3141a935324ff29a4e1e838b204c319a8e9411df38",
+    "bytes": 5718
+  },
+  "priorReadyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-READY-v1-UNDURABLE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-READY-v1-UNDURABLE.json",
+    "sha256": "989f9e099524baad4298499c5a000b6a14f32413e6202f4fa9869f1b4974ae88",
+    "bytes": 620
+  },
+  "priorFileFsyncCompleted": true,
+  "priorDirectoryFsyncNotCompleted": true,
+  "actualRuns": 0,
+  "privateContentsRead": false,
+  "nativeMutations": 0,
+  "sourceAndSpecAndForecastUnchanged": true
+}

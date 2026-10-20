@@ -1,0 +1,73 @@
+{
+  "task": "A220",
+  "runId": "a7cf94df8abea91577dc371aba0186e7",
+  "status": "READONLY_METADATA_OBSERVED_FIRST_CAUSE_UNRESOLVED",
+  "headerObservationAt": "2026-10-20T03:13:44.080645+00:00",
+  "controlHeaderFileMetadata": [
+    {
+      "revision": 1,
+      "bytes": 36,
+      "regular": true,
+      "symlink": false,
+      "mode": 384,
+      "uidMatches": true,
+      "links": 1,
+      "contentRead": false
+    },
+    {
+      "revision": 2,
+      "bytes": 36,
+      "regular": true,
+      "symlink": false,
+      "mode": 384,
+      "uidMatches": true,
+      "links": 1,
+      "contentRead": false
+    }
+  ],
+  "containerObservationAt": "2026-10-20T03:14:18.255907+00:00",
+  "currentOwnedContainerStateMetadata": [
+    {
+      "role": "backend",
+      "running": true,
+      "paused": false,
+      "oomKilled": false,
+      "exitCode": 0,
+      "restartCount": 0,
+      "errorPresent": false
+    },
+    {
+      "role": "redis",
+      "running": true,
+      "paused": false,
+      "oomKilled": false,
+      "exitCode": 0,
+      "restartCount": 0,
+      "errorPresent": false
+    },
+    {
+      "role": "pg",
+      "running": true,
+      "paused": false,
+      "oomKilled": false,
+      "exitCode": 0,
+      "restartCount": 0,
+      "errorPresent": false
+    }
+  ],
+  "firstFailure": {
+    "stage": "domain-sales",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "historicalFenceCommandDetailedResultPersisted": false,
+  "detailedResultUnavailabilityBasis": "Pinned document-native-driver fence() does not persist r before setting unknown and throwing; no retrospective r is invented.",
+  "ownerObservedBytes": 776010,
+  "originalOwnerLimitBytes": 1048576,
+  "sizeViolationObservedInThisFailure": false,
+  "nativeMutations": 0,
+  "privateContentsRead": false,
+  "ownerOrHeaderContentsRead": false,
+  "oldUnknownCleared": false,
+  "wholeOrdinalAccepted": false,
+  "observationsDoNotProveHistoricalEarliestCause": true
+}

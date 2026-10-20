@@ -1,0 +1,77 @@
+{
+  "task": "A220",
+  "runId": "d409c9eda68926bc293fd7b6dad50012",
+  "mode": "publication",
+  "status": "PUBLICATION_BOUNDARY_ACCEPTED",
+  "ok": true,
+  "driverUsable": false,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792464537063558000,
+    "endedNs": 1792464567480949000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-RESULT.json",
+    "sha256": "4f5f71ac315a718572ca9ceb7f516c00f9444d64141b0244bab88816fcc90678",
+    "bytes": 1002
+  },
+  "finiteResult": {
+    "task": "A220",
+    "runId": "d409c9eda68926bc293fd7b6dad50012",
+    "mode": "publication",
+    "status": "SCOPED_PASS",
+    "ok": true,
+    "driverUsable": false,
+    "publicationOpenProven": true,
+    "original28Accepted": false,
+    "wholeOrdinalAccepted": false,
+    "firstFailure": null,
+    "firstFailurePersisted": false,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "retainData": false,
+    "counts": {
+      "createdActors": 1,
+      "actorsRemaining": 0,
+      "normalUiLogins": 0,
+      "normalUiVoidSubmissions": 0,
+      "matrix": 0,
+      "assertionRecords": null,
+      "screenshots": null
+    },
+    "restoration": {
+      "clientsClosed": true,
+      "unknownWrite": null,
+      "recoveryFailed": null,
+      "ownedRolesRemoved": null,
+      "sourcePinsUnchanged": null,
+      "fixtureCleanupCount": null,
+      "fixtureCleanupOk": null
+    },
+    "cleanup": {
+      "nativeClosed": true,
+      "privateInputsRemoved": true,
+      "nativeContainers": 2,
+      "nativeVolumes": 2,
+      "nativeNetworkRemoved": true
+    },
+    "formalWrites": 0
+  },
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "collectionErrors": [],
+  "projectFullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

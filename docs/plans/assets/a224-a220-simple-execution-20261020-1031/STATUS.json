@@ -1,0 +1,13 @@
+{
+  "task": "A220",
+  "status": "FAILED_FULL_AFTER_ACCEPTED_PUBLICATION_AND_USABLE_SHORT_STAGE_SAVE_PENDING",
+  "wholeOrdinalAccepted": false,
+  "acceptedItems": 10,
+  "pendingItems": 4,
+  "rootReceipt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/ROOT-FAILURE.json",
+    "sha256": "bf30d26b450da045df25adb81cd2a348cd96d0a4cd7c69cb4b80dad96b6dc8a3",
+    "bytes": 13083
+  },
+  "historicalUnknownsPreserved": true
+}

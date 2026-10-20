@@ -1,0 +1,63 @@
+{
+  "task": "A220",
+  "kind": "PRE_NATIVE_DUAL_ERROR_SINGLE_FAILED_CASE_RECHECK",
+  "originalFirstPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/PRE-NATIVE-DUAL-ERROR-FIRST.json",
+    "sha256": "e3b4105e33a53e60fbc24865dfd3a0636cb81d241c124d96989b9f90a4199abe",
+    "bytes": 2619
+  },
+  "preservedFirstHarnessSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/tests/pre-native-dual-error-FIRST-SOURCE.txt",
+    "sha256": "9891eb70db4b1684b63ce4fec2cd6317798c0050bb98d1e780c8384e1a6a7bfa",
+    "bytes": 5071
+  },
+  "harnessCorrection": "Same VM realm initializer identity; observe unchanged AggregateError members without exposing their messages. Candidate3 runtime sources unchanged.",
+  "command": [
+    "node",
+    "--experimental-vm-modules",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/tests/pre-native-dual-error-first.mjs"
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/run-approved-document.mjs",
+      "sha256": "76febee0688e78db5fa5279577b76cebbd213c29e1bc4674d4f6bc19948fec97",
+      "bytes": 4542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/simple-entry.mjs",
+      "sha256": "ba5b13b9fcab50315739067c125d5ed6f2a148049ebb1cfb210303ea972d7e4e",
+      "bytes": 6269
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs",
+      "sha256": "a48fbdc330b9e292a443bd52ba3179e28b487a724e858952ca68c2ab7adb18d1",
+      "bytes": 8497
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-native-driver.mjs",
+      "sha256": "308118a97b48aaaf0d1806dce04dbf719df267ab204583c1052ad457382642b0",
+      "bytes": 32118
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/tests/pre-native-dual-error-first.mjs",
+      "sha256": "8a7a2a11f9090a1c4c7d7cfdcb34143c0daedd6516f17599ee0616449b7be325",
+      "bytes": 5553
+    }
+  ],
+  "exitCode": 0,
+  "stdout": "{\"status\":\"PASS\",\"groups\":1,\"vectors\":1,\"currentEntryAndApprovedRunSource\":true,\"firstBeforeCleanup\":true,\"primaryRetained\":true,\"secondaryCleanupRetained\":true,\"originalAggregateMembersRetained\":true,\"rawExcluded\":true,\"actual\":0,\"native\":0,\"DB\":0,\"browser\":0,\"privateReads\":0,\"oldSuites\":0}\n",
+  "stderr": "(node:52141) ExperimentalWarning: VM Modules is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+  "syntaxFirstAlreadyCompletedPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/SYNTAX-FIRST.json",
+    "sha256": "b75ded3f1dc9374227de008f94e195b2f3388e2e6e16acb5cead3349fb620cbe",
+    "bytes": 1284
+  },
+  "syntaxChecksRerun": 0,
+  "actual": 0,
+  "native": 0,
+  "DB": 0,
+  "browser": 0,
+  "privateReads": 0,
+  "oldSuites": 0,
+  "createdAt": "2026-10-20T02:32:42.957476+00:00"
+}

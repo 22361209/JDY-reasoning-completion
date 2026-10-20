@@ -1,0 +1,232 @@
+{
+  "task": "A220",
+  "ordinal": 172,
+  "mode": "full",
+  "runId": "a7cf94df8abea91577dc371aba0186e7",
+  "status": "FAILED_RETAIN_ACCURATELY_RECORDED",
+  "recordAccepted": true,
+  "accuratelyRecorded": true,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "cleanupAccepted": false,
+  "driverUsableAccepted": false,
+  "reuseApproved": false,
+  "nextPhaseApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-20T03:12:46.902190+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/A220-RESULT.json",
+    "sha256": "2409c67fed23649df41865b7a59e6d8dd816ef45de860430deffcb3bbf11a888",
+    "bytes": 1830
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/A220-OUTER-RESULT.json",
+    "sha256": "82c5eb5dc2907b389eeb86f639dc40fe9aa3a1262abf6fd44110952c95054a46",
+    "bytes": 3838
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/RESULT-COLLECTION.json",
+    "sha256": "884c2f79fa0880ea2e10a6193c3815b1bc3db3e2b9da0fb1b436f1e2eb34532d",
+    "bytes": 710
+  },
+  "firstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/A220-FIRST-FAILURE.json",
+    "sha256": "378ebfffe3c787d891185991405112e0702f1dae78efa926b70a71190007e186",
+    "bytes": 145
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/POSTFLIGHT.json",
+    "sha256": "569da86c6f582bde4f663b09ae05e6a24e79d8c776b1717815fa7714d3b89feb",
+    "bytes": 14219
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "604a8a79f01c0adff23e0d45c3f2aba67a72d86b2da3e212e3d8f61f714efba3",
+    "bytes": 4953
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/EXECUTION-SPEC.json",
+    "sha256": "edd1f6535fb75afac80882cccffd4de66a580bdd014257ee1a7f8a960131883e",
+    "bytes": 1692
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/SOURCE-FREEZE.json",
+    "sha256": "207465e168ba39da3e236299b718249673a545c58c1e50754f1120c914ddc24d",
+    "bytes": 1398633
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/NATIVE-BASELINE.json",
+    "sha256": "68824c5248d2cbbf3f81ae92c6a14e1f2d9e7427ac967a64165a3ec80a753e71",
+    "bytes": 11401
+  },
+  "firstFailure": {
+    "stage": "domain-sales",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "firstFailureDurablyPreservedAndNotReplaced": true,
+  "restorationErrors": [
+    {
+      "stage": "cleanup/release-locks",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/drain",
+      "code": "A220_SIMPLE_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/logout",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/identities",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "ERR_ASSERTION"
+    }
+  ],
+  "abortObservation": "No separate abort field is emitted in this finite result; no absent field is treated as successful cleanup.",
+  "counts": {
+    "createdActors": 3,
+    "actorsRemaining": 3,
+    "normalUiLogins": 2,
+    "normalUiVoidSubmissions": 0,
+    "matrix": 0,
+    "assertionRecords": 2,
+    "screenshots": 1
+  },
+  "restoration": {
+    "clientsClosed": false,
+    "unknownWrite": true,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": false,
+    "sourcePinsUnchanged": null,
+    "fixtureCleanupCount": 1,
+    "fixtureCleanupOk": false
+  },
+  "cleanup": {
+    "nativeClosed": null,
+    "privateInputsRemoved": false,
+    "nativeContainers": null,
+    "nativeVolumes": null,
+    "nativeNetworkRemoved": false
+  },
+  "lifecycle": {
+    "naturalChildExitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "processFailureCode": null,
+    "elapsedSeconds": 168.254772,
+    "childClosed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "collectionErrors": 0,
+    "resultPinnedBeforeDecision": true
+  },
+  "postflight": {
+    "rootPublicProtectionVerifiedOriginalFiles": 6343,
+    "rootPublicProtectionVerifiedFrozenFiles": 3486,
+    "originalHeadStatusAndPreexistingResourcesPreserved": true,
+    "baselineCounts": {
+      "containers": 45,
+      "volumes": 43,
+      "networks": 22
+    },
+    "currentCounts": {
+      "containers": 48,
+      "volumes": 45,
+      "networks": 23
+    },
+    "addedContainers": 3,
+    "addedVolumes": 2,
+    "addedNetworks": 1,
+    "additionsExactlyCurrentRun": true,
+    "inventoryExactlyBaseline": false,
+    "ports": [
+      {
+        "port": 54920,
+        "closed": false
+      },
+      {
+        "port": 63920,
+        "closed": false
+      },
+      {
+        "port": 18920,
+        "closed": false
+      },
+      {
+        "port": 15920,
+        "closed": true
+      }
+    ],
+    "privateInputsRetained": 4,
+    "privateMetadataRegular0600Uid501Nlink1": true,
+    "nativeTestBrowserProcesses": 0,
+    "ownerObservedBytes": 776010,
+    "ownerUtf8ForecastUpper": 776061,
+    "ownerWithinOriginal1MiBAndForecast": true,
+    "ownerContentRead": false
+  },
+  "knownRuntimeFailure": {
+    "unresolved": true,
+    "fixedStage": "domain-sales",
+    "fixedCode": "DOCUMENT_FENCE_UNKNOWN",
+    "unknownWrite": true,
+    "clientsClosed": false,
+    "actorsRemaining": 3,
+    "fixtureCleanupAccepted": false,
+    "fullRowCasOrRestorationProven": false,
+    "nativeCleanupProven": false,
+    "currentFailureIsOwnerSizeLimit": false,
+    "explanation": "Observed owner byte size is below the unchanged 1MiB limit and the admitted forecast; the fixed fence code does not establish its underlying cause. Later restoration/cleanup errors remain separate."
+  },
+  "scopeLimits": {
+    "original28Completed": false,
+    "matrixCompleted": 0,
+    "noOriginal28RetryApproved": true,
+    "noCleanupOrRetainedReuseApproved": true,
+    "oldUnknownCleared": false,
+    "oldUnknownEvidencePreserved": true,
+    "formalWritesObserved": 0,
+    "projectFullRuns": 0,
+    "automaticRetries": 0
+  },
+  "reviewerOperations": {
+    "publicFiniteEvidenceOnly": true,
+    "repeatedSourceOrFullRuntimeAudit": false,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "tests": 0,
+    "privateReadsOrStats": 0,
+    "rawPrivateContentExported": false
+  }
+}

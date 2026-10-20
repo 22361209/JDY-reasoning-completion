@@ -1,0 +1,42 @@
+{
+  "task": "A220",
+  "runId": "8121902bcd8125f7bb99fd60594b4d13",
+  "mode": "short",
+  "status": "SCOPED_PASS",
+  "ok": true,
+  "driverUsable": true,
+  "publicationOpenProven": false,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "firstFailure": null,
+  "firstFailurePersisted": false,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "retainData": false,
+  "counts": {
+    "createdActors": 2,
+    "actorsRemaining": 0,
+    "normalUiLogins": 2,
+    "normalUiVoidSubmissions": 0,
+    "matrix": 0,
+    "assertionRecords": 1,
+    "screenshots": 1
+  },
+  "restoration": {
+    "clientsClosed": true,
+    "unknownWrite": false,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": true,
+    "sourcePinsUnchanged": true,
+    "fixtureCleanupCount": 1,
+    "fixtureCleanupOk": true
+  },
+  "cleanup": {
+    "nativeClosed": true,
+    "privateInputsRemoved": true,
+    "nativeContainers": 2,
+    "nativeVolumes": 2,
+    "nativeNetworkRemoved": true
+  },
+  "formalWrites": 0
+}

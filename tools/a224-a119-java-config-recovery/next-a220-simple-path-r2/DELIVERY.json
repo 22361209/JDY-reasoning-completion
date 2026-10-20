@@ -1,0 +1,300 @@
+{
+  "task": "A220",
+  "kind": "SIMPLE_PATH_SECONDARY_CLEANUP_REPORTING_REPAIR",
+  "status": "SOURCE_FROZEN_FOR_INDEPENDENT_DELTA_REVIEW",
+  "authorStoppedWriting": true,
+  "sourceAccepted": null,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2",
+  "baseRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-v1",
+  "baseDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-v1/DELIVERY-r2.json",
+    "sha256": "22b42102ab51f7687932d55f1b569c3f6ecdc92efc5befef9e785fa147644b68",
+    "bytes": 23538
+  },
+  "priorIndependentReviewPin": {
+    "path": "/private/tmp/a224-a220-simple-source-review.json",
+    "sha256": "a39b778037bb47f55ddddb99c0ac21319ad9a1b39af5d1cd26edc93d0fb097ac",
+    "bytes": 9127
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/SOURCE-PINS.json",
+    "sha256": "c9dbc3dc432e5df45f27c9c1ebe591b3a6cca8b9a9a3e199076161fcfcde221f",
+    "bytes": 15364
+  },
+  "runtimeSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/a142-sales-return-regression.mjs",
+      "sha256": "34602e3907f3ea1ed743ed4aa62a1c3add8c5c26a18c71579998edb6f81de5b1",
+      "bytes": 143287
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/a220-document-role-regression.mjs",
+      "sha256": "e3fb9acd2e76451aa7bb64ba630ab5740f5dee90d890f16d83a7b05bc55759c4",
+      "bytes": 92276
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/helpers/a142-financial-restore.mjs",
+      "sha256": "4a2594465fc36ae148dcdf0f74b3f5d66da9b62e990b2f08a90f88151a617a16",
+      "bytes": 7392
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/helpers/a220-admin-context-reuse.mjs",
+      "sha256": "79c5bf6f350436d4af40232f5ac1e9151fa5d24274db1456eafc862aa9e8ebb1",
+      "bytes": 5787
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/candidate/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "1184bee2d92a6b86ea36447b985dd4306fb29040e6857733c8a6b753d5220fbc",
+      "bytes": 39107
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/forecast/complete-owner.mjs",
+      "sha256": "ffb66018a9f0e9f12c02ddfba9222b1a25802b087c6b75ce31c2165a5f7fdfea",
+      "bytes": 13375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs",
+      "sha256": "a48fbdc330b9e292a443bd52ba3179e28b487a724e858952ca68c2ab7adb18d1",
+      "bytes": 8497
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-manual-sessions.mjs",
+      "sha256": "6a0c1e3e869a87d06c7caabe72abd0471bec8ac1eddf71618454d7d72ace66a4",
+      "bytes": 16245
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-native-driver.mjs",
+      "sha256": "308118a97b48aaaf0d1806dce04dbf719df267ab204583c1052ad457382642b0",
+      "bytes": 32118
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-normal-ui-operator.mjs",
+      "sha256": "894fcef2836de72d59e5c80f622dcc91325d897131a7d5db9f652f52bb9b3856",
+      "bytes": 6589
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-owned-actors.mjs",
+      "sha256": "b05ba8ff214e5e17344d31f75242ee8939a8314f869ce2b1642a3d6808dd9f24",
+      "bytes": 10502
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-owner-publication.mjs",
+      "sha256": "7d51517b66df8737c8ad1d473df6e5c1949532725cf065c39628f31ae2071f9e",
+      "bytes": 1663
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/document-proposal.mjs",
+      "sha256": "f05e15d4fd3daf8008483d3eb6b36e251b5489fe40428dccaeb924a5988e9d85",
+      "bytes": 9892
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/initialize-document-run.mjs",
+      "sha256": "833f3b1687949b8d2fbd3fdbf280559470672b0c1e7262fee4fd099eb473bfa1",
+      "bytes": 6944
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/local-runtime.mjs",
+      "sha256": "3a6321b41cb9ae130032fbb2c1c0070b1df696c4705d00402e167015cc03bd55",
+      "bytes": 34911
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/offline-preflight.mjs",
+      "sha256": "2eac9e28e858ae15b45b5bf978ad8b5a0584e4ceb0a99bd44e97a18f7ca47333",
+      "bytes": 2370
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/prepare-document-inputs.mjs",
+      "sha256": "1b196f792c0a51a73239fdb55feda9c37b0ee471cc9ad47bab4b7e1242ce0349",
+      "bytes": 6457
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/run-approved-document.mjs",
+      "sha256": "76febee0688e78db5fa5279577b76cebbd213c29e1bc4674d4f6bc19948fec97",
+      "bytes": 4542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/run-document-native.mjs",
+      "sha256": "5f3099a9ac6b5c37cf41d9bb62c9bb61cd4d544e1327bf0ace28286f944111f7",
+      "bytes": 2321
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/simple-entry.mjs",
+      "sha256": "ba5b13b9fcab50315739067c125d5ed6f2a148049ebb1cfb210303ea972d7e4e",
+      "bytes": 6269
+    }
+  ],
+  "runtimeSources": 20,
+  "unchangedFromP1": 17,
+  "modifiedFromP1": 3,
+  "exactReversalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/EXACT-RUNTIME-DELTA.patch",
+    "sha256": "660f3021bcd16951fdcc002112f402de84e07b9fe3bcb907e8663197c7fb1c6d",
+    "bytes": 5935
+  },
+  "delta": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/run-approved-document.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/run-approved-document.mjs",
+        "sha256": "76febee0688e78db5fa5279577b76cebbd213c29e1bc4674d4f6bc19948fec97",
+        "bytes": 4542
+      },
+      "change": "Within existing pre-native private cleanup catch, best-effort await onFailure(cleanupError,NATIVE_CLEANUP), then throw unchanged AggregateError([original,cleanupError],fixed literal). Original primary onFailure remains before cleanup. Callback failure cannot replace either original Aggregate member.",
+      "exactInverseToP1": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/simple-entry.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/simple-entry.mjs",
+        "sha256": "ba5b13b9fcab50315739067c125d5ed6f2a148049ebb1cfb210303ea972d7e4e",
+        "bytes": 6269
+      },
+      "change": "Add independent entryCleanupErrors array; callback safely classifies each error, latches first with ??= as before, appends NATIVE_CLEANUP regardless of first stage, preserves original durable-first write; thrown-result envelope takes this array. A native-primary cleanup event is also appended exactly once per callback. Existing evidence.failureEvents projection unchanged.",
+      "exactInverseToP1": true
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs",
+        "sha256": "a48fbdc330b9e292a443bd52ba3179e28b487a724e858952ca68c2ab7adb18d1",
+        "bytes": 8497
+      },
+      "change": "Only strict candidate-root literal next-a220-simple-path-v1→next-a220-simple-path-r2. All CLI/mode/runId/ports/owner and budget logic unchanged.",
+      "exactInverseToP1": true
+    }
+  ],
+  "contractsUnchanged": {
+    "original28LeafAndAllBusinessRecoveryFunctionsByteExactP1": true,
+    "allSuccessProjectionFunctionByteExactP1": true,
+    "nativeEvidenceFailureEventsRestorationCleanupProjectionByteExactP1": true,
+    "noNewStagesOrCodes": true,
+    "firstFailureLatchAndPersistenceSemanticsUnchanged": true,
+    "compactCanonicalHelperFullPinsDuplicatesAnd23FieldDual1MiBLimitsUnchanged": true,
+    "asyncUtf8FixInheritedByteExact": true,
+    "sqlSyncByteExact": true,
+    "normalAuthBudgetsAndOriginalRolePermissions": true,
+    "identityFencesCASNativeAndPrivateCleanupGuards": true,
+    "threeModes": {
+      "publication": "1created/0UI/0VOID, eight planned slots; publication proof only",
+      "short": "2created/2UI/0VOID, eight planned slots; driverUsable only",
+      "full": "8created/26UI/3positiveVOID/full28 original PASS; root ordinal acceptance separate"
+    },
+    "ports": {
+      "pg": 54920,
+      "redis": 63920,
+      "backend": 18920,
+      "frontend": 15920,
+      "notProbed": true
+    }
+  },
+  "hardPins": {
+    "forecastByteExactP1": true,
+    "forecastFiveProducerPinsStillMatchActualSources": true,
+    "forecastHardPinChanges": [],
+    "newRunApprovedAndEntryHashes": "Only enclosing fresh proposal/sourceFreeze pins change when root rebuilds; no hardcoded five-producer forecast hash references these changed modules.",
+    "sourceClosure": "Same20runtime/sorted13 scripts plus candidate sources/root entry/forecast; builder strict root mechanically relocated."
+  },
+  "inheritedProofPins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/ORIGINAL-28-MAPPING.json",
+      "sha256": "41891375920452ad7fd3c3dfe9c62c739e5c4daf15d6ae6f38a30d498f7f2a29",
+      "bytes": 10375
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/MODE-BINDING.json",
+      "sha256": "98bb6b4f9d5629c8f34d1015834390a64b5a4d43082dfc6a9e8070318530d468",
+      "bytes": 2281
+    }
+  ],
+  "inheritedProofInterpretation": "Copied existing mapping and interface proof bytes. Their P1 source paths remain historical provenance; candidate original leaf and projection are byte-equal. Actual commands use new r2 root.",
+  "interface": {
+    "builder": [
+      "node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs",
+      "--evidence-root",
+      "/Users/linzhenyue/Documents/Codex/2026-10-05/task",
+      "--project-root",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+      "--output-dir",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-ROOT_FRESH_MODE_REVISION",
+      "--frontend-variant-sha",
+      "ROOT_VERIFIED_EXACT_206_MANIFEST_SHA256",
+      "--execution-mode",
+      "publication|short|full",
+      "--reporting-root",
+      "ROOT_FORMAL_MODE_OUTPUT"
+    ],
+    "entry": [
+      "node",
+      "--experimental-vm-modules",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/simple-entry.mjs",
+      "--approved-run",
+      "ROOT_PROPOSAL_JSON",
+      "ROOT_APPROVAL_JSON",
+      "ROOT_READY_JSON"
+    ],
+    "forecast": [
+      "node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/forecast/complete-owner.mjs",
+      "--proposal",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-ROOT_FRESH_MODE_REVISION/A220-PROPOSAL.json",
+      "--output",
+      "ROOT_PUBLIC_0700_DIR/COMPLETE_OWNER_FORECAST.json"
+    ],
+    "modeBinding": "Each mode still needs unique fresh proposal revision/path→original hash-derived runId→independent once-claim; explicit mode/reportingRoot bound in proposal inputs/plan, own exact approval/auth/READY and fresh fixed-port/native admission. No env/config override.",
+    "finite": "proposal.reportingRoot/evidence/A220-RESULT.json; primary FIRST separately durable wx0600/file+dir fsync"
+  },
+  "verification": {
+    "firstFailurePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/PRE-NATIVE-DUAL-ERROR-FIRST.json",
+      "sha256": "e3b4105e33a53e60fbc24865dfd3a0636cb81d241c124d96989b9f90a4199abe",
+      "bytes": 2619
+    },
+    "preservedFirstHarnessSourcePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/tests/pre-native-dual-error-FIRST-SOURCE.txt",
+      "sha256": "9891eb70db4b1684b63ce4fec2cd6317798c0050bb98d1e780c8384e1a6a7bfa",
+      "bytes": 5071
+    },
+    "firstFailureCause": "Mock initializer returned host-realm identity while actual cleanup Object.fromEntries produced VM-realm object; strict prototype comparison failed before injected unlink. No candidate source changed for this harness correction.",
+    "oneFailedVectorRecheckPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/PRE-NATIVE-DUAL-ERROR-RECHECK.json",
+      "sha256": "b3f5dfcd37c4b6b3e989eb4931818e09ea4e6e3f5a20e3feff7bcbb4bcab6996",
+      "bytes": 3606
+    },
+    "oneFailedVectorRecheckStatus": "PASS",
+    "proof": "Actual current entry and runApprovedDocument source executed under in-memory fixed mocks; first INITIALIZATION code persists before failed unlink; secondary NATIVE_CLEANUP row retained; unchanged Aggregate holds original+secondary in order; raw synthetic secret absent from public writes; no native call.",
+    "syntaxFirstPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/SYNTAX-FIRST.json",
+      "sha256": "b75ded3f1dc9374227de008f94e195b2f3388e2e6e16acb5cead3349fb620cbe",
+      "bytes": 1284
+    },
+    "syntaxChecks": 3,
+    "syntaxPass": 3,
+    "syntaxReruns": 0,
+    "currentTestPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/tests/pre-native-dual-error-first.mjs",
+      "sha256": "8a7a2a11f9090a1c4c7d7cfdcb34143c0daedd6516f17599ee0616449b7be325",
+      "bytes": 5553
+    },
+    "old30ChecksRerun": 0,
+    "oldUtf8SeamRerun": 0,
+    "oldSuites": 0,
+    "businessRuns": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "http": 0,
+    "privateReads": 0,
+    "actual": 0,
+    "builderRuns": 0,
+    "proposalApprovalREADYClaimCredentialCreated": 0
+  },
+  "remaining": [
+    "Independent reviewer verifies only this3file delta and affected fault injection; prior source review sole P2 remains pending acceptance until reviewer signs.",
+    "Root new formal TASK/spec/scope + fresh per-mode proposal + complete23field owner dual1MiB forecast with actualN+251 before any claim/entropy/native.",
+    "Fresh native/ports/protection/auth/READY and actual source freeze admission remain root-only; no approval inferred from source readiness."
+  ],
+  "frozenAt": "2026-10-20T02:33:38.835069+00:00"
+}

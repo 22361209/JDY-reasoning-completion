@@ -1,0 +1,58 @@
+{
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a220-simple-execution-20261020-1031",
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2",
+  "basePackage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-v1",
+  "baseCommit": "3eaa97fbb7b293e124f6b8072511a485da7ad381",
+  "priorStage": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228",
+  "priorPostflight": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/POSTFLIGHT.json",
+  "expectedNativeCounts": {
+    "containers": 45,
+    "volumes": 43,
+    "networks": 22
+  },
+  "ports": {
+    "pg": 54920,
+    "redis": 63920,
+    "backend": 18920,
+    "frontend": 15920
+  },
+  "phaseOneReviewAt": "2026-10-20T03:31:28.420441+00:00",
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "d24fdce7277dcb1eb7b82681ff43a889990f5b6e21d71a0ad757e0e01bbc9ab2",
+    "bytes": 1152
+  },
+  "modes": {
+    "publication": {
+      "proposalDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-publication",
+      "proposalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-publication/A220-PROPOSAL.json",
+      "runId": "d409c9eda68926bc293fd7b6dad50012",
+      "reportingRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-APPROVAL.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-READY.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/EXECUTION-SPEC.json"
+    },
+    "short": {
+      "proposalDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-short",
+      "proposalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-short/A220-PROPOSAL.json",
+      "runId": "8121902bcd8125f7bb99fd60594b4d13",
+      "reportingRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/A220-APPROVAL.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/A220-READY.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/EXECUTION-SPEC.json"
+    },
+    "full": {
+      "proposalDirectory": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-full",
+      "proposalPath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-full/A220-PROPOSAL.json",
+      "runId": "a7cf94df8abea91577dc371aba0186e7",
+      "reportingRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full",
+      "approvalPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/A220-APPROVAL.json",
+      "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/A220-READY.json",
+      "forecastPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+      "specPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/EXECUTION-SPEC.json"
+    }
+  }
+}

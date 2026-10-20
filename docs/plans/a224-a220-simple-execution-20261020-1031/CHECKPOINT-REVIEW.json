@@ -1,0 +1,204 @@
+{
+  "task": "A220",
+  "ordinal": 172,
+  "status": "FAILED_STAGE_CHECKPOINT_ACCEPTED",
+  "accepted": true,
+  "archiveAccepted": true,
+  "recordAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-20T03:21:01.411673+00:00",
+  "checkpointFilesPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/CHECKPOINT-FILES.json",
+    "sha256": "9764a9bd04a44c8d2d490bdced888259a9dff05c870a9178acd3bba20fcb1870",
+    "bytes": 51330
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/ARCHIVE-ORIGINS.json",
+    "sha256": "98b14c938d3e8cf07f9e8ab24e635bca905f12bf4695f38d4481e3e0a8805a94",
+    "bytes": 28284
+  },
+  "rootReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/ROOT-FAILURE.json",
+    "sha256": "bf30d26b450da045df25adb81cd2a348cd96d0a4cd7c69cb4b80dad96b6dc8a3",
+    "bytes": 13083
+  },
+  "collectorSourcePin": {
+    "path": "/private/tmp/a224-a220-simple-stage-collect.py",
+    "sha256": "9b0112fcdf3da0735c337486386c37228dd71ed61b01871ca14a58a92c02e24d",
+    "bytes": 19828
+  },
+  "saveSourcePin": {
+    "path": "/private/tmp/a224-a220-simple-checkpoint-save.py",
+    "sha256": "114554f7359dcab96666401486881512257154573107e3281e599ada990849ba",
+    "bytes": 7086
+  },
+  "fullActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/full/evidence/ACTUAL-REVIEW.json",
+    "sha256": "94f90f5e57188c524e8b66c274a354b2c2d8fe7763767f77555f0f997db889e9",
+    "bytes": 7232
+  },
+  "frozenPublicPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "03b3cf107a803d04f33fe9fbd8a8da09d800290451a4ab4feeb60f76ab90399f",
+    "bytes": 1998
+  },
+  "staticDiagnosticPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/A220-FENCE-STATIC-DIAGNOSIS.json",
+    "sha256": "23a736f252a38e36f937729d351d95bc9c0a6db6bbc21f0015bc3affd36dee78",
+    "bytes": 9628
+  },
+  "metadataObservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/A220-FAILED-FENCE-METADATA.json",
+    "sha256": "12409c0aa162cdc3eae7c375bf1d7238197fd545d4fd0a7570db346581fd55f5",
+    "bytes": 1914
+  },
+  "governanceCheckPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/GOVERNANCE-CHECK.json",
+    "sha256": "9757a2f256e9f25302855058792e6b984f8f3dd1e50272090db6c65463ac3bc2",
+    "bytes": 1015
+  },
+  "verified": {
+    "exactStageFiles": 122,
+    "publicArchiveOrigins": 67,
+    "allStageAndOriginHashesExact": true,
+    "stagePartitions": {
+      "currentDocs": 2,
+      "taskDocsAndRootHelpers": 11,
+      "publicArchive": 67,
+      "isolatedCandidatePublicSourceAndProposalFiles": 42
+    },
+    "threeModesFrozenInputProtection": [
+      {
+        "mode": "publication",
+        "pins": 3482,
+        "unchangedPins": 3479,
+        "exactPreservedMutablePins": 3
+      },
+      {
+        "mode": "short",
+        "pins": 3486,
+        "unchangedPins": 3483,
+        "exactPreservedMutablePins": 3
+      },
+      {
+        "mode": "full",
+        "pins": 3486,
+        "unchangedPins": 3483,
+        "exactPreservedMutablePins": 3
+      }
+    ],
+    "frozenMutablePaths": "docs09, docs12 and task ledger; original hashes/sizes match all three freezes and .md.txt/JSON preservation-map copies byte exactly",
+    "otherThirteenLedgerItemsByteValueExact": true,
+    "previousA220AttemptAndHistoryPreserved": true,
+    "baseHeadExactAndIndexEmpty": true,
+    "rootObservedOriginal6343PreservedAtAllThreePostflights": true,
+    "firstFailureAndSeparateRestorationCleanupErrorsPreserved": true,
+    "finiteResultsOutersCollectionsActualReviewsAndPostsPinned": true,
+    "all122TextFilesScannedForTrailingSpaceOrTab": true,
+    "trailingWhitespaceFiles": 0,
+    "publicArtifactsDeclaredByFiniteResults": 0,
+    "publicImagesArchived": 0,
+    "missingDeclaredImageEvidenceNotInvented": true,
+    "futureCandidatesPrivateStreamsCredentialsNativePlansJournalsSqlRowsExcluded": true,
+    "staticDiagnosticIsFailureWindowOnly": true,
+    "historicalFenceChildResultNotInvented": true,
+    "metadataOnlyObservationsDoNotProveEarliestHistoricalCauseOrClearUnknown": true
+  },
+  "accounting": {
+    "acceptedItems": 10,
+    "pendingItems": 4,
+    "originalBusinessCalls": 40,
+    "pilotShortBusinessCalls": 4,
+    "totalActualBusinessCalls": 44,
+    "currentStageOriginalCalls": 1,
+    "currentStageShortCalls": 1,
+    "currentStageBusinessCalls": 2,
+    "currentStagePublicationDiagnosticCalls": 1,
+    "publicationNotCountedAsBusinessOrWhole": true
+  },
+  "failedActualState": {
+    "wholeOrdinalAccepted": false,
+    "businessAccepted": false,
+    "fullBusinessRestorationAccepted": false,
+    "resourceCleanupAccepted": false,
+    "reuseApproved": false,
+    "nextPhaseApproved": false,
+    "publicationAccepted": true,
+    "shortDriverUsableAccepted": true,
+    "firstFailure": {
+      "stage": "domain-sales",
+      "code": "DOCUMENT_FENCE_UNKNOWN"
+    },
+    "restorationErrorRecords": 2,
+    "cleanupErrorRecords": 8,
+    "matrixCompleted": 0,
+    "createdActors": 3,
+    "actorsRemaining": 3,
+    "unknownWrite": true,
+    "clientsClosed": false,
+    "retainedContainers": 3,
+    "retainedVolumes": 2,
+    "retainedNetworks": 1,
+    "retainedPrivateInputs": 4,
+    "currentNativeCounts": {
+      "containers": 48,
+      "volumes": 45,
+      "networks": 23
+    },
+    "historicalNativeCountsPreserved": {
+      "containers": 45,
+      "volumes": 43,
+      "networks": 22
+    },
+    "ownerObservedBytes": 776010,
+    "ownerWithinOriginal1MiBAndForecast": true,
+    "historicalLowLevelFenceCause": "UNKNOWN; compact current owner size does not establish any other fence cause",
+    "oldUnknownCleared": false
+  },
+  "governance": {
+    "documentationGovernancePassed": false,
+    "allStageChecksPassed": false,
+    "overallGatesAllGreen": false,
+    "knownInheritedMissingLinksHistoricalBaseline": 2236,
+    "currentSingleCheckerObservedMissingLinkErrors": 2236,
+    "currentSingleCheckerObservedGovernanceErrors": 2236,
+    "currentCheckerBulletsMentioningThisStagePaths": 0,
+    "classification": "Historical baseline and this run are separately recorded. Equal counts and zero current-stage-path mentions do not claim a causal diff or a green gate. No governance rerun by reviewer."
+  },
+  "whitespacePreservationExceptions": [],
+  "saveApproval": {
+    "kind": "FAILED_STAGE_SAVE_ONLY",
+    "exactManifestStageFiles": 122,
+    "exactAdditionalMetadataFiles": [
+      "CHECKPOINT-FILES.json",
+      "ARCHIVE-ORIGINS.json",
+      "CHECKPOINT-REVIEW.json"
+    ],
+    "expectedTotalStagedFiles": 125,
+    "sourceVerifiesReviewCheckpointPinAndEveryStagePin": true,
+    "sourceRequiresBaseHeadAndEmptyIndex": true,
+    "sourceStagesExplicitExactListAndVerifiesIndexSet": true,
+    "sourceRejectsUnclassifiedWhitespace": true,
+    "localCommits": 1,
+    "bundleCreations": 1,
+    "bundleVerifyRequired": true,
+    "bareFetchAndExactTreeComparisonRequired": true,
+    "pushMergeDeploy": 0,
+    "noBusinessRetryCleanupOrRetainedSceneReuseAuthorization": true
+  },
+  "reviewerOperations": {
+    "publicReadHashAndSourceReviewOnly": true,
+    "publicPathsHashedWithCache": 3633,
+    "publicBytesHashed": 670208399,
+    "newReviewFileOnly": true,
+    "tests": 0,
+    "candidateExecution": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "governanceReruns": 0,
+    "artifactBytesChanged": false
+  }
+}

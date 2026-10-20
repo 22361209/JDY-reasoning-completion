@@ -1,0 +1,20 @@
+{
+  "task": "A220",
+  "mode": "publication",
+  "runId": "d409c9eda68926bc293fd7b6dad50012",
+  "status": "CODEX_READY",
+  "operator": "codex",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "userProvided": false,
+  "authorizationReference": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "d24fdce7277dcb1eb7b82681ff43a889990f5b6e21d71a0ad757e0e01bbc9ab2",
+    "bytes": 1152
+  },
+  "observedAt": "2026-10-20T02:48:56.537749+00:00",
+  "humanReadinessClaim": false,
+  "normalUiOnly": true,
+  "baselineReverified": true,
+  "readyWriter": "direct-reviewed-Path-call",
+  "fileAndDirectoryFsyncCompleted": true
+}

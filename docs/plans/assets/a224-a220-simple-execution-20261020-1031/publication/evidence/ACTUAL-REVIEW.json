@@ -1,0 +1,124 @@
+{
+  "task": "A220",
+  "ordinal": 172,
+  "mode": "publication",
+  "runId": "d409c9eda68926bc293fd7b6dad50012",
+  "status": "PUBLICATION_BOUNDARY_ACCEPTED",
+  "recordAccepted": true,
+  "publicationAccepted": true,
+  "cleanupAccepted": true,
+  "resourceCleanupAccepted": true,
+  "nextPhaseApproved": true,
+  "nextPhase": "short only; separate fresh admission/READY/claim required",
+  "driverUsableAccepted": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "original28Accepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "fullPhaseApproved": false,
+  "oldSceneReuseApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-20T02:52:17.942487+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-RESULT.json",
+    "sha256": "4f5f71ac315a718572ca9ceb7f516c00f9444d64141b0244bab88816fcc90678",
+    "bytes": 1002
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-OUTER-RESULT.json",
+    "sha256": "c5ab2a5cbf29bf72f4f2683d66de66902c91ee2259967aa57a52018a371dbe51",
+    "bytes": 2119
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/RESULT-COLLECTION.json",
+    "sha256": "098bf7e666c45d45b9d83ebc450704c1b43b1fa4c1fd1ed68efe7699b18c7675",
+    "bytes": 717
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/POSTFLIGHT.json",
+    "sha256": "61abb2fdb7f3bb78ed07a9db86b40a893614b9937a72d12e88b6cf35e7ec5684",
+    "bytes": 12499
+  },
+  "finalPreflightReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "2af953243561e374033238f3fce7e0f1952b02d9e67a8a4f91314250a40dea99",
+    "bytes": 5500
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-READY.json",
+    "sha256": "44dced4ad4d10219fa30c50f4506d17002b4372d0f0a41202c597aad77057600",
+    "bytes": 708
+  },
+  "verified": {
+    "scopedSourcePublicationOpenCloseAndActorIdentityConjunction": true,
+    "createdActors": 1,
+    "remainingActors": 0,
+    "normalUiLogins": 0,
+    "voidSubmissions": 0,
+    "matrix": 0,
+    "leafAssertionsAndScreenshotsNotExercised": true,
+    "primary": null,
+    "restorationErrors": [],
+    "cleanupErrors": [],
+    "nativeAndFourPrivateInputsRemoved": true,
+    "clientsClosed": true,
+    "resultPinCollectedBeforeSemantics": true,
+    "collectionErrors": [],
+    "naturalExitCode": 0,
+    "elapsedSeconds": 30.417391,
+    "childGroupAndOutputFdClosed": true,
+    "cancelledOrWatchdog": false,
+    "rootPostOriginal6343AndFrozen3482Preserved": true,
+    "inventoryExactlyBaseline": true,
+    "nativeCounts": {
+      "containers": 45,
+      "volumes": 43,
+      "networks": 22
+    },
+    "addedNativeResources": 0,
+    "fourPortsClosed": [
+      54920,
+      63920,
+      18920,
+      15920
+    ],
+    "privateInputsAbsent": 4,
+    "nativeTestBrowsers": 0,
+    "actualPublishedOwnerBytes": 776029,
+    "originalLimit": 1048576,
+    "forecastUpperBound": 776075,
+    "owner600Uid501Nlink1MetadataOnly": true,
+    "oldUnknownCleared": false
+  },
+  "readyCallerErratum": {
+    "failurePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/READY-CALLER-FAILURE.json",
+      "sha256": "4573fe97d5bb9f3e969dbaf61e58d7d93de17549eadeea28f9b36fdc52d2961b",
+      "bytes": 1091
+    },
+    "preservedPriorReadyPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-READY-v1-UNDURABLE.json",
+      "sha256": "989f9e099524baad4298499c5a000b6a14f32413e6202f4fa9869f1b4974ae88",
+      "bytes": 620
+    },
+    "code": "CALLER_STR_INSTEAD_OF_PATH",
+    "fileOnlyBeforeLaunch": true,
+    "correctedOperatorPathCallThenFileAndDirectoryFsync": true,
+    "readyAgeSecondsAtChildStart": 0.5258088111877441,
+    "frozenSourceForecastSpecAndFinalReviewUnchanged": true,
+    "frozenHelperReadyBranchNotReused": "Later modes must use the exact reviewed operator Path call; no business or product change inferred."
+  },
+  "scopeLimit": "This proves the compact complete owner publication/fence and owned actor/native/private closure prefix only. No original28 role/tenant/financial/stock business restoration or short UI closure is claimed.",
+  "reviewerOperations": {
+    "candidateImports": 0,
+    "tests": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "ownerReforecastOrFrozenRehashRepeated": false,
+    "sourceChanges": 0,
+    "newReviewFileOnly": true
+  }
+}

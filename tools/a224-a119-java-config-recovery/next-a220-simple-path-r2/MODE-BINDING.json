@@ -1,0 +1,47 @@
+{
+  "task": "A220",
+  "formalTaskCreatedByThisCandidate": false,
+  "configFileNeeded": false,
+  "binding": "Explicit builder CLI, then existing canonical proposal/approval rebuild and source-pinned native plan; no env switch",
+  "modes": [
+    "publication",
+    "short",
+    "full"
+  ],
+  "eachMode": {
+    "proposalOutputDirectory": "P/evidence/codex-ui-<root-selected-fresh-unique-revision>",
+    "builderArgs": [
+      "--execution-mode <one exact mode>",
+      "--reporting-root <root allocated formal output/mode>"
+    ],
+    "runIdAlgorithm": "SHA256('A224:20261018:admin-context-reuse:A220:'+absoluteFreshProposalPath).slice(0,32)",
+    "claimDirectory": "/private/tmp/a220-<runId>-approval",
+    "runDirectory": "/private/tmp/a220-<runId>",
+    "onceClaim": "Each proposal path/runId has its own original O_EXCL once claim. Never reuse one mode claim for another.",
+    "approval": "Root separately freezes exact proposalSHA/runId/budget/oneRun/auth reference under its new formal TASK/spec/scope; a prior mode approval/READY cannot approve another proposal. Existing exact canonical comparison preserved.",
+    "ready": "Root creates fresh exact mode-run READY only after independent formal admission",
+    "output": "Mode-bound reportingRoot/evidence/A220-RESULT.json and A220-FIRST-FAILURE.json"
+  },
+  "ports": {
+    "pg": 54920,
+    "redis": 63920,
+    "backend": 18920,
+    "frontend": 15920,
+    "binding": "Fixed source literals retained from accepted fresh donor; no CLI/config override. Run modes serially and require fresh ports free/native-original baseline before each mode. If retained resources occupy them, do not start next mode or silently repoint. A separate mechanical candidate revision is required for any later port change."
+  },
+  "actorBudgets": {
+    "plannedFrozenActorSlots": 8,
+    "privateHashSlots": 8,
+    "publicationCreatedExact": 1,
+    "shortCreatedExact": 2,
+    "fullCreatedExact": 8,
+    "originalFullUiLogins": 26,
+    "originalFullPositiveVoid": 3,
+    "publicationUiLogins": 0,
+    "shortUiLogins": 2,
+    "publicationPositiveVoid": 0,
+    "shortPositiveVoid": 0
+  },
+  "scope": "This note adds no runtime source delta, task activation, proposal, approval, READY, claim, credential, native operation or full run",
+  "actual": 0
+}

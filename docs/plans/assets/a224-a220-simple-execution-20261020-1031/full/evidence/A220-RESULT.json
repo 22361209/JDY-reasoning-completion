@@ -1,0 +1,87 @@
+{
+  "task": "A220",
+  "runId": "a7cf94df8abea91577dc371aba0186e7",
+  "mode": "full",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "driverUsable": false,
+  "publicationOpenProven": false,
+  "original28Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "firstFailure": {
+    "stage": "domain-sales",
+    "code": "DOCUMENT_FENCE_UNKNOWN"
+  },
+  "firstFailurePersisted": true,
+  "restorationErrors": [
+    {
+      "stage": "cleanup/release-locks",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/drain",
+      "code": "A220_SIMPLE_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/logout",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup/identities",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "cleanup",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "stage": "cleanup",
+      "code": "A220_SIMPLE_UNKNOWN"
+    },
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "ERR_ASSERTION"
+    }
+  ],
+  "retainData": true,
+  "counts": {
+    "createdActors": 3,
+    "actorsRemaining": 3,
+    "normalUiLogins": 2,
+    "normalUiVoidSubmissions": 0,
+    "matrix": 0,
+    "assertionRecords": 2,
+    "screenshots": 1
+  },
+  "restoration": {
+    "clientsClosed": false,
+    "unknownWrite": true,
+    "recoveryFailed": false,
+    "ownedRolesRemoved": false,
+    "sourcePinsUnchanged": null,
+    "fixtureCleanupCount": 1,
+    "fixtureCleanupOk": false
+  },
+  "cleanup": {
+    "nativeClosed": null,
+    "privateInputsRemoved": false,
+    "nativeContainers": null,
+    "nativeVolumes": null,
+    "nativeNetworkRemoved": false
+  },
+  "formalWrites": 0
+}

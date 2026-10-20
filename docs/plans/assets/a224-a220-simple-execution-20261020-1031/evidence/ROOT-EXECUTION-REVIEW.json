@@ -1,0 +1,106 @@
+{
+  "task": "A220",
+  "ordinal": 172,
+  "kind": "ROOT_THIN_EXECUTION_SOURCE_REVIEW",
+  "status": "ACCEPTED_SOURCE_ONLY",
+  "accepted": true,
+  "sourceAccepted": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-20T02:40:26.240936+00:00",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a220-simple.json",
+    "sha256": "753d1fbd6cecc3f15975b1f2a2948ab178fe50e156b17621ccc9662fe43dd5ec",
+    "bytes": 4990
+  },
+  "formalTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/TASK.json",
+    "sha256": "7b14084671b27047b64ef5cb74b1a61e021b6b511b808da5b42b9216efa61ce6",
+    "bytes": 4360
+  },
+  "sourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/SOURCE-REVIEW.json",
+    "sha256": "ab0e81dd921401168bb0fbd3268565f32ce8a52b6887cd55e00bcac986ffef8d",
+    "bytes": 6363
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/a224-a220-simple-baseline.py",
+      "sha256": "1499747355b0665b46f11e992a9a72994e7ef8a77e6a52db4f2aee0393b193a4",
+      "bytes": 2083
+    },
+    {
+      "path": "/private/tmp/a224-a220-simple-prepare.py",
+      "sha256": "64d035294bc7483140eb81c1b91c34925b78247c5cffb9876db8d06ccbdaf618",
+      "bytes": 4592
+    },
+    {
+      "path": "/private/tmp/a224-a220-simple-protection.py",
+      "sha256": "b1baee69998ccdf9f1824b3141a935324ff29a4e1e838b204c319a8e9411df38",
+      "bytes": 5718
+    },
+    {
+      "path": "/private/tmp/a224-a220-simple-launch.py",
+      "sha256": "fe2f0e2fade9516f99992bc47d7a8660c64f3412606d9cb9c7da7305831f145c",
+      "bytes": 9157
+    }
+  ],
+  "supervisorReuse": {
+    "donorSourcePin": {
+      "path": "/private/tmp/a224-a105-simple-r2-launch.py",
+      "sha256": "6b95f59bb531e72ee41ae32d5de7c88dff0b1409f8a87aa0a15edf7c297f2bfa",
+      "bytes": 8694
+    },
+    "donorReviewPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/evidence/ROOT-SUPERVISOR-REVIEW.json",
+      "sha256": "526aed047d77b4c0b4da7037d13201b52d5f33eb9cd1e516b79e8b91f8b0f871",
+      "bytes": 6143
+    },
+    "runProcessMechanicalInverseByteExact": true,
+    "onlyRunProcessReplacements": [
+      "A105_ closed error labels to A220_",
+      ".private-a105- to .private-a220-"
+    ],
+    "pinnedWr5AndResumeImportedWithoutCallingOldMain": true,
+    "signalAssignmentWindowDeferAndPopenFallbackTermKillUnchanged": true,
+    "childGroupFdChecksIndependentAndUnchanged": true,
+    "private0600ExclusiveStreamsAndSanitizedExecutionEnvironment": true
+  },
+  "checks": {
+    "modeBinding": "Only publication/short/full; source-pinned P2 simple-entry --approved-run proposal approval READY; proposal/run/mode/reportingRoot and fixed C.modes path binding; each mode has independent once claim and absent result/streams.",
+    "ready": "Exact task/run/mode/CODEX_READY/codex/direct authorization/nonhuman and age0..120s; checked again immediately pre-spawn. Root creates only after final independent mode admission.",
+    "collection": "Pin fresh uid/nlink1/0600 result and persist collection/lifecycle before semantic parse. First/restoration/cleanup fields remain separate; collection error never PASS. Publication/short/full flags are distinct; whole can only derive from original28Accepted in full.",
+    "prepare": "Forecast must match actual proposal pin/status, complete N+251 and original23 fields/dual1MiB before approval. Compact proposal digest computed by fixed Node JSON.stringify script; no Python float canonicalization. Approval uses exact source scope/run/budget/claim and normal UI flags; API password login/humanREADY/formal writes/full disabled.",
+    "sourceFreeze": "All proposal input paths plus full stopped P2 package excluding other proposal revisions, exact current proposal/approval/forecast, formal task/ledger/auth, source/root reviews, four helpers/context and pinned utilities. Later modes also freeze previous result/outer/post/review.",
+    "protection": "Original6343 and exact45C43V22N/preparation baseline, fixed ports54920/63920/18920/15920, CFT0, fresh target/claim/streams/results, baseHEAD and emptyindex. Later modes require previous ACTUAL.nextPhaseApproved plus exact clean postflight; no silent retained-scene reuse.",
+    "privateMetadataOnly": "Exactly privateRoot/native-input.json, login-credentials.txt, actor-hashes.json and runDir/main/backend.properties agree with initializer. Only lstat existence/type/mode/uid/nlink; no content. Owner only stat size/original1MiB/forecast bound. Postflight preserves prior inventory and separately reports additions.",
+    "failureAndSuccess": "Existing P2 finite original success/recovery/identity/CAS/native/private predicates are inherited from independent SOURCE-REVIEW; failed nonzero observations and pre-native cleanup secondary do not replace primary."
+  },
+  "ownerRecipeRetained": {
+    "preparedPins": "N+251",
+    "uniquePaths": "N+238",
+    "sameDuplicateModuleRows": 13,
+    "targetCopies": 233,
+    "allActorForecasts": 8,
+    "ownerMetadataFields": 23,
+    "originalUtf8AndJavaUtf16Limits": 1048576,
+    "publicationOmitsOnlyEqualCanonicalRealpath": true,
+    "noRowsOrDuplicateOccurrencesDropped": true
+  },
+  "remainingBeforeActual": "Mode-specific formal spec/freeze/approval/complete forecast and fresh baseline must receive FINAL-PREFLIGHT-REVIEW; fresh root READY afterwards. This receipt approves no real mode.",
+  "oldUnknownsCleared": false,
+  "wholeOrdinalAccepted": false,
+  "reviewerOperations": {
+    "candidateOrHelpersExecuted": false,
+    "candidateModulesImported": false,
+    "tests": 0,
+    "builderOrForecast": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "sourceChanges": 0,
+    "reviewFileOnly": true
+  }
+}

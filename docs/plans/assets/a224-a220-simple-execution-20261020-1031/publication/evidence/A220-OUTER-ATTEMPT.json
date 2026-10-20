@@ -1,0 +1,13 @@
+{
+  "task": "A220",
+  "runId": "d409c9eda68926bc293fd7b6dad50012",
+  "mode": "publication",
+  "at": "2026-10-20T02:48:57.063081+00:00",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/EXECUTION-SPEC.json",
+    "sha256": "350ec079cdc22fa97e2f45941be51c91ea7e8729156d2ebee33b8f1a943d4c19",
+    "bytes": 1741
+  },
+  "attempts": 1,
+  "automaticRetry": false
+}

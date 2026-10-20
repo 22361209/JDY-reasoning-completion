@@ -1,0 +1,39 @@
+{
+  "task": "A220",
+  "mode": "publication",
+  "observedAt": "2026-10-20T02:39:22.018557+00:00",
+  "status": "FILE_ONLY_PROPOSAL_AND_COMPLETE_FORECAST_READY",
+  "builderPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs",
+    "sha256": "a48fbdc330b9e292a443bd52ba3179e28b487a724e858952ca68c2ab7adb18d1",
+    "bytes": 8497
+  },
+  "sourceDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/DELIVERY.json",
+    "sha256": "42c74dc9860212144b8b1ce103a02e76609df3860d5672bdc45e98fc52fb7327",
+    "bytes": 17479
+  },
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-publication/A220-PROPOSAL.json",
+    "sha256": "78a5dc1a0f323187d3b13889ac32c5d3f5f325758105f9cdb141e04b9902fce6",
+    "bytes": 2021234
+  },
+  "forecastPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+    "sha256": "d19fded0002cefbebcdb87c4f0cd75dc104a4ea69b2f5b602ae7513d8ba25313",
+    "bytes": 2309162
+  },
+  "proposalInputCount": 3456,
+  "preparedOwnerPins": 3707,
+  "preparedUniquePaths": 3694,
+  "duplicateRowsPreserved": 13,
+  "all8ActorBoundsFit": true,
+  "limitUnchanged": 1048576,
+  "builderExitCode": 0,
+  "forecastExitCode": 0,
+  "actualRuns": 0,
+  "credentialsGenerated": 0,
+  "claimsConsumed": 0,
+  "nativeCommands": 0,
+  "wholeOrdinalAccepted": false
+}

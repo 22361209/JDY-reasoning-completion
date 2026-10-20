@@ -1,0 +1,30 @@
+{
+  "task": "A220",
+  "mode": "publication",
+  "runId": "d409c9eda68926bc293fd7b6dad50012",
+  "status": "AUTHORIZED_SINGLE_ATTEMPT",
+  "proposalPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/codex-ui-simple-20261020-1031-publication/A220-PROPOSAL.json",
+    "sha256": "78a5dc1a0f323187d3b13889ac32c5d3f5f325758105f9cdb141e04b9902fce6",
+    "bytes": 2021234
+  },
+  "approvalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-APPROVAL.json",
+    "sha256": "98d94e77f3e75be2cf4d55372f603ef220653c26159b925216b561959888a2d0",
+    "bytes": 1710
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/SOURCE-FREEZE.json",
+    "sha256": "aaf2080c1a4a14508074b43c06c844e132dd022ef1bc6562342babee7f7558de",
+    "bytes": 1397078
+  },
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/simple-entry.mjs",
+    "sha256": "ba5b13b9fcab50315739067c125d5ed6f2a148049ebb1cfb210303ea972d7e4e",
+    "bytes": 6269
+  },
+  "readyPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/A220-READY.json",
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication",
+  "preflightReviewPath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/FINAL-PREFLIGHT-REVIEW.json",
+  "maximumSeconds": 1900
+}

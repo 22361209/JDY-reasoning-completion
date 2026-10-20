@@ -1,0 +1,22 @@
+{
+  "task": "A220",
+  "authenticationOperator": "codex",
+  "authorizationSource": "DIRECT_USER_AUTHORIZATION",
+  "sourceThreadId": "01a14f64-c52e-7d11-96f6-f733ca3e6453",
+  "authorizationQuotes": [
+    "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+    "试点结束后，你自行判断是否值得推广，如果是的话接下来 a224 的未完成任务就按照这个方式去做。"
+  ],
+  "scope": "Original A220 28 checks via publication prefix, short, then full original; original owned resources/actors/roles/tenant setup/restore and precise cleanup. Separate modes and admission; no auth bypass.",
+  "normalUiOnly": true,
+  "automaticApiPasswordLogin": false,
+  "humanReadinessClaim": false,
+  "initialOwnedProvisioningWithinOriginalBudget": true,
+  "projectFullPushMergeDeployAuthorized": false,
+  "oldUnknownCleanupAuthorized": false,
+  "priorAuthorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "e90add08a5ada477bea0ca844b1d2615ac5b6be1ff14cc5bd2d2281de9969d18",
+    "bytes": 1492
+  }
+}

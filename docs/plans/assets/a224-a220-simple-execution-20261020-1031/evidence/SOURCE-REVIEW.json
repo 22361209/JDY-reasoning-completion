@@ -1,0 +1,105 @@
+{
+  "task": "A220",
+  "reviewKind": "INDEPENDENT_NARROW_SOURCE_DELTA",
+  "accepted": true,
+  "sourceAccepted": true,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "openP1": 0,
+  "openP2": 0,
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/DELIVERY.json",
+    "sha256": "42c74dc9860212144b8b1ce103a02e76609df3860d5672bdc45e98fc52fb7327",
+    "bytes": 17479
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/SOURCE-PINS.json",
+    "sha256": "c9dbc3dc432e5df45f27c9c1ebe591b3a6cca8b9a9a3e199076161fcfcde221f",
+    "bytes": 15364
+  },
+  "priorSourceReviewPin": {
+    "path": "/private/tmp/a224-a220-simple-source-review.json",
+    "sha256": "a39b778037bb47f55ddddb99c0ac21319ad9a1b39af5d1cd26edc93d0fb097ac",
+    "bytes": 9127
+  },
+  "patchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/EXACT-RUNTIME-DELTA.patch",
+    "sha256": "660f3021bcd16951fdcc002112f402de84e07b9fe3bcb907e8663197c7fb1c6d",
+    "bytes": 5935
+  },
+  "changedSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/run-approved-document.mjs",
+      "sha256": "76febee0688e78db5fa5279577b76cebbd213c29e1bc4674d4f6bc19948fec97",
+      "bytes": 4542
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/simple-entry.mjs",
+      "sha256": "ba5b13b9fcab50315739067c125d5ed6f2a148049ebb1cfb210303ea972d7e4e",
+      "bytes": 6269
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs",
+      "sha256": "a48fbdc330b9e292a443bd52ba3179e28b487a724e858952ca68c2ab7adb18d1",
+      "bytes": 8497
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/PRE-NATIVE-DUAL-ERROR-FIRST.json",
+      "sha256": "e3b4105e33a53e60fbc24865dfd3a0636cb81d241c124d96989b9f90a4199abe",
+      "bytes": 2619
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/tests/pre-native-dual-error-FIRST-SOURCE.txt",
+      "sha256": "9891eb70db4b1684b63ce4fec2cd6317798c0050bb98d1e780c8384e1a6a7bfa",
+      "bytes": 5071
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/PRE-NATIVE-DUAL-ERROR-RECHECK.json",
+      "sha256": "b3f5dfcd37c4b6b3e989eb4931818e09ea4e6e3f5a20e3feff7bcbb4bcab6996",
+      "bytes": 3606
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/evidence/SYNTAX-FIRST.json",
+      "sha256": "b75ded3f1dc9374227de008f94e195b2f3388e2e6e16acb5cead3349fb620cbe",
+      "bytes": 1284
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/tests/pre-native-dual-error-first.mjs",
+      "sha256": "8a7a2a11f9090a1c4c7d7cfdcb34143c0daedd6516f17599ee0616449b7be325",
+      "bytes": 5553
+    }
+  ],
+  "sourceVerification": {
+    "runtimePinsMatched": 20,
+    "unchangedFromPreviouslyReviewedP1": 17,
+    "changedRuntimeSources": 3,
+    "recomputedThreeFilePatchExact": true,
+    "recheckFiveSourcePinsMatched": true,
+    "noSourceExecutionsOrTestsByReviewer": true
+  },
+  "resolvedFinding": {
+    "code": "PRE_NATIVE_CLEANUP_SECONDARY_ERROR_DROPPED",
+    "resolution": "The existing pre-native cleanup catch now best-effort reports its cleanupError at the existing NATIVE_CLEANUP stage, then throws the unchanged AggregateError([original,cleanupError]). Entry latches the original first failure as before and independently collects each cleanup event into entryCleanupErrors for the thrown-result finite envelope. Callback failure cannot replace either Aggregate member.",
+    "evidence": "The retained first harness failure exposed a host/VM prototype mismatch before injected unlink. The preserved original harness bytes and failure receipt remain. Only that one vector was corrected to create initializer identity in the same VM realm and rerun: the actual current approved-run+entry source preserved INITIALIZATION first before unlink, retained one NATIVE_CLEANUP secondary, kept both Aggregate members in order, produced FAILED_RETAIN/exit1, and excluded the synthetic raw marker. This is a synthetic seam, not an actual native run."
+  },
+  "rationale": [
+    "Only the reported P2 and the exact builder root literal change are reviewed here. The 17 byte-identical runtime sources inherit the prior independent review; no second original28 audit or old30/UTF8 suite was run.",
+    "The builder literal changes next-a220-simple-path-v1 to next-a220-simple-path-r2. Canonical mode/run/proposal path/approval/once/ports/output binding logic is unchanged.",
+    "projectA220Simple success and native evidence.failureEvents/restoration/cleanup projections are byte-identical. Original leaf/full28, normal UI budgets, full CAS/identity/native/private cleanup, UTF8 command fix, five forecast producer hardpins,23 owner fields, both original1MiB limits and complete N+251 recipe are unchanged.",
+    "Publication and short remain scoped proofs and cannot accept original28 or the ordinal. Historical UNKNOWNs remain. Actual N and complete fresh owner forecast, current source freeze, original/native/port/prior-process closure proof, exact formal spec/approval/independent admission/READY are still root-only prerequisites. This receipt grants source readiness only."
+  ],
+  "reviewerOperations": {
+    "publicReadsOnly": true,
+    "candidateSourceChanges": 0,
+    "testsRun": 0,
+    "candidateImports": 0,
+    "builderRuns": 0,
+    "privateReads": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "approvalREADYClaimsCreated": 0
+  }
+}

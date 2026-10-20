@@ -1,0 +1,262 @@
+{
+  "task": "A119_UI",
+  "ordinal": 105,
+  "kind": "NEXT_ITEM_READINESS_SOURCE_ONLY",
+  "status": "R3_SOURCE_CLASSIFICATION_READY_FRESH_FORMAL_SCOPE_REQUIRED",
+  "sourceAcceptedFromExistingIndependentReview": true,
+  "eligibleForFutureScopedClassificationReview": true,
+  "pairReady": false,
+  "actualRunApproved": false,
+  "actualDiagnosticApproved": false,
+  "businessAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "historicalUnknownCleared": false,
+  "reuseApproved": false,
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/DELIVERY.json",
+    "sha256": "beb3a388524a19351d98f70b319c86c2a205fdb97d7ee93130217d064a4e86bd",
+    "bytes": 37298
+  },
+  "independentSourceReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-20261019-2235/evidence/GUARD-R3-INDEPENDENT-REVIEW.json",
+    "sha256": "cdf1910a3ae801a467321dd68599bb59dc649457476d69737ea565c89e7f64ae",
+    "bytes": 18143
+  },
+  "sourcePinsCurrentMatched": 9,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/bound-request-observer.mjs",
+      "sha256": "e6f21e60381264f87337d931aa79f3875fa84ffa7fc46aefb09a39e63cdecf73",
+      "bytes": 16517
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/fixed-response-gate.mjs",
+      "sha256": "adfb34957f91c43ea4752d4a68a27df26ab240ea10cf4b822c45eeb36db3d041",
+      "bytes": 10637
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/focused.test.mjs",
+      "sha256": "c7e38032be88803aabf91010f34cd4005f33c0b2529256c4e87046269a4239b1",
+      "bytes": 6862
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/two-arm-candidate.mjs",
+      "sha256": "9db9147e0f1facde1dd66fd7ad3c0655b81bd7087d886c7fc945d615fad46bd9",
+      "bytes": 20935
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/tests/rejection-reasons-first.mjs",
+      "sha256": "1397d2f9e68dcb43b122f43f3db1afeda884da713c8944cc26c488462126a10e",
+      "bytes": 6531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/bootstrap.mjs",
+      "sha256": "5edb43751773a1a2f1f4487295111a5c87fba0d85115312ddbd41235ce6a0b1c",
+      "bytes": 10112
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/launch.py",
+      "sha256": "dbbf2fc315a2aa43c026da9b1753c9e8dda48d9a427dce8b938a29351d05d638",
+      "bytes": 14043
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/scope-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "8a204ef46f895d43d853ddd348c020a2bc2d5dc3ee1455e3180115c14bd492d0",
+      "bytes": 978
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/tests/wrapper-focused.mjs",
+      "sha256": "a85e932785bf3edb2cac7676a82de3b3039481576e5986ea0c3c806e2728b7f9",
+      "bytes": 4742
+    }
+  ],
+  "newSeamReceiptPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-r3/evidence/rejection-reasons-FIRST.json",
+    "sha256": "590ccc88ac1d86c5d74cbcb44f5286e24e0c00c845c0674d99373db0b26e302c",
+    "bytes": 1234
+  },
+  "currentLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/CURRENT-14-STATUS.json",
+    "sha256": "118a7eca86e060946d07fd3ec8ce25e1ddda84ecce0f18cbef3751dcbfb5ccca",
+    "bytes": 85826
+  },
+  "ledgerObservation": {
+    "acceptedItems": 10,
+    "pendingItems": 4,
+    "ordinal105Status": "FAILED_LATE_READ_TIMEOUT_RETAINED_RECOVERY_SUBSTRATE",
+    "ordinal105WholeAccepted": false,
+    "separateJavaOrdinal106Accepted": true
+  },
+  "minimumFutureInvocation": {
+    "status": "NOT_AUTHORIZED_TEMPLATE_ONLY",
+    "argv": [
+      "/Users/linzhenyue/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/bin/python3.11",
+      "-I",
+      "-B",
+      "-S",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/launch.py",
+      "--execute",
+      "/ROOT_FRESH_TASK/EXECUTION-SCOPE.json",
+      "ROOT_EXACT_SCOPE_SHA256"
+    ],
+    "scopeShaMustBeActualFreshSha": true,
+    "nodeChild": [
+      "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/bootstrap.mjs",
+      "--scope",
+      "ROOT_FRESH_SCOPE_PATH",
+      "ROOT_EXACT_SCOPE_SHA256"
+    ],
+    "arms": [
+      "NATIVE_NO_FETCH",
+      "CONTEXT_CONTINUE"
+    ],
+    "meaning": "First arm has no request routing interception. Second uses the same fixed synthetic protocol and normal proxy, with context.route continuing allowed requests. Both use actual browser fetch GET; NO_FETCH names the absence of interception fetch, not absence of page fetch. New browser/context per arm, serial peak1.",
+    "maximums": {
+      "arms": 2,
+      "browsersCumulative": 2,
+      "browserPeak": 1,
+      "contextsCumulative": 2,
+      "contextPeak": 1,
+      "syntheticServerPeak": 3,
+      "maximumChildSeconds": 240,
+      "originalRequestOperationMs": 15000,
+      "credentials": 0,
+      "databaseRedis": 0,
+      "businessRuns": 0,
+      "fullRuns": 0,
+      "automaticRetries": 0
+    },
+    "secondArmGate": "A fully valid first cell, including all setup/session/target/closure flags, exact original request capture, zero scope violations and every zero-refusal condition, is required. Otherwise retain one failed cell and stop; no retry/third arm. Terminal absence alone may be observed as the controlled15s contrast, never filled in by cleanup."
+  },
+  "freshScopeTemplate": {
+    "pin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-ui-minimal-execution-r3/scope-TEMPLATE-NOT-AUTHORIZED.json",
+      "sha256": "8a204ef46f895d43d853ddd348c020a2bc2d5dc3ee1455e3180115c14bd492d0",
+      "bytes": 978
+    },
+    "keepBeforeFormalApproval": {
+      "schemaVersion": 1,
+      "status": "NOT_AUTHORIZED",
+      "task": "A119",
+      "kind": "A119_TWO_ARM_MINIMAL_DIAGNOSTIC",
+      "diagnosticId": "ROOT_FRESH_32_LOWERCASE_HEX",
+      "protocol": {
+        "frontendOrigin": "http://127.0.0.1:ROOT_FREE_PORT_1",
+        "apiOrigin": "http://127.0.0.1:ROOT_FREE_PORT_2",
+        "guardOrigin": "http://127.0.0.1:ROOT_FREE_PORT_3",
+        "nonce": "ROOT_FROZEN_48_LOWERCASE_HEX"
+      },
+      "outputRoot": "ROOT_NEW_CANONICAL_0700_OUTPUT_WITH_0700_evidence",
+      "browserManifestPin": "ROOT_EXACT_ACCEPTED_505_BROWSER_MANIFEST_PIN",
+      "sourceFreezePin": "ROOT_NEW_EXACT_PUBLIC_SOURCE_FREEZE_PIN",
+      "approvalPath": "ROOT_NEW_APPROVAL_PATH",
+      "readyPath": "ROOT_NEW_READY_PATH",
+      "preflightReviewPath": "ROOT_NEW_FINAL_REVIEW_PATH",
+      "rootPreflightPin": "ROOT_NEW_FRESH_PROOF_PIN",
+      "maximumSeconds": 240
+    },
+    "runtimeShape": "launch.SCOPE_KEYS is exact: no extra source/authorization fields may be inserted into the scope. Source dependencies and task/authorization context instead belong in the root-frozen public closure and independently bound proof/approval. Only root final authorization replaces NOT_AUTHORIZED with AUTHORIZED_SINGLE_ATTEMPT.",
+    "protocolContract": "Three distinct exact http://127.0.0.1:port origins, ports>1024, no userinfo/path/query/fragment; exclude fixed retained ports in core fixedProtocol. No port or nonce is allocated or probed here. Each future origin needs an independent fresh free-port proof after A220 closure.",
+    "fixedTargets": {
+      "oldListPath": "/api/lists/sales-order-form-list?view=header",
+      "boundPath": "/api/lists/sales-order-form-list?view=header&__a119_hold=ROOT_FROZEN_48_HEX",
+      "targetListPath": "/api/lists/sales-order-form-list?view=header",
+      "sessionPath": "/api/synthetic/session",
+      "normalProxyHostGate": "exact frontend Host and canonical absolute URL/path/query/nonce; GET only, no body/private headers; guard→owned frontend→owned dummy API",
+      "dummyBill": "SYNTHETIC-A119-OWNED-ONE"
+    },
+    "sourceClosureRequired": [
+      "All9 current DELIVERY source pins, r3DELIVERY, existing independent review and66-check first evidence.",
+      "Unchanged owned-frontend.mjs, lifecycle next-a126-execution-r2/launch.py and resume/runner.py; exact pinned Python, Node, ps, pgrep and lsof dependencies from wrapper FIXED.",
+      "Accepted browser manifest and all505 browser inputs, including exact module and executable; include them in unique sourceFreeze rows.",
+      "Root TASK/context/protection/preparation/launcher helpers and original-worktree protection references as chosen by the new formal package; preserve all old frozen inputs/results."
+    ],
+    "freshProofAndApproval": "Root proof binds new diagnosticId+protocol and exact current sources, allThreePortsFree=true/noConcurrentBrowserOrPermissionOperation=true/previousOperationClosed=true. It must verify the latest completed A220 child/group/FD+CFT0/native inventory and retained resources truthfully, rather than reuse an old A105 proof. Approval binds exact scope/sourceFreeze pins, oneRun=true and exact wrapper BUDGET. Final independent review binds scopePin/sourceFreezePin/approvalPin; CODEX_READY binds scope+approval/operator/source/userProvided=false. Both proof and READY ages0..120s at admission.",
+    "criticalPath": "Do the file-only source closure and bulk source review before collecting the fresh proof; then only a narrow fresh delta/final review+READY+launch within120s. Existing preclaim stale refusal remains history, never bypass the age check.",
+    "authorizationFlagsToKeepFalseUntilRootAdmission": [
+      "actualRunApproved",
+      "actualDiagnosticApproved",
+      "businessAccepted",
+      "wholeOrdinalAccepted",
+      "historicalUnknownCleared",
+      "reuseApproved"
+    ],
+    "hostGuardBoundary": "hostGuardRequired=false and noDirectBypassProven=false remain explicit. Existing normal proxy/DNS/CSP and finite observed network scope remain; do not add host-level proof as a new acceptance gate."
+  },
+  "resultAndRootClosure": {
+    "files": [
+      "evidence/A119-MINIMAL-ATTEMPT.json",
+      "evidence/A119-MINIMAL-CELL-NATIVE_NO_FETCH.json",
+      "evidence/A119-MINIMAL-CELL-CONTEXT_CONTINUE.json only if second admitted",
+      "evidence/A119-MINIMAL-RESULT.json",
+      "evidence/A119-MINIMAL-OUTER-RESULT.json"
+    ],
+    "fixedProjection": "Original Page/Context/CDP terminal observations, seven setup/target flags, pre-cleanup sealed observations, nine closure flags, bounded counts,10 fixed guard rejection categories/3 API categories and exact sums; no URL/header/body/cookie/credential/exception raw export.",
+    "successMeaning": "PAIR_OBSERVED/PAIR_RECORDED_ROOT_BROWSER_CLOSURE_PENDING means diagnostic observations only. Root separately proves browser/CFT/group/FD/three ports/current native inventory/original-worktree/source closure after completion. Known reason does not excuse a refusal; CONNECT alone is not proof of harmless background traffic.",
+    "history": "Historical first arm remained INCOMPLETE_RETAIN with flags false/rejected11 and no second arm; r3 pure66checks classified source branches only, not actual Chromium behavior. All old UNKNOWNs/retained owners stay unchanged."
+  },
+  "originalTwoCaseBoundary": {
+    "existingEntryPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/scripts/assembled-entry.mjs",
+      "sha256": "768d114c3d668b4fbebc4df2929ea4c4b642be949f842c5995ad69420b0903b8",
+      "bytes": 22431
+    },
+    "existingLeafPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "fb7bc19023045950f01f89198324ff7f9f1411271a5d7c1b04aa583d0d296d67",
+      "bytes": 22448
+    },
+    "snapshotHelperPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-fresh-sale-fixture/stage/project/scripts/helpers/a119-owned-account-snapshot.mjs",
+      "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+      "bytes": 10070
+    },
+    "handoffReadmePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/README.md",
+      "sha256": "fc53878458d4b29648e19a829adbe1aa8a711207c44fb26ef0701ad1a4f57dde",
+      "bytes": 2399
+    },
+    "overlayNativeOwnerPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-native-owner.mjs",
+      "sha256": "c3a4cdb5a933560122c27d0794085459e0114ef77bdb59e2dd60111de626853f",
+      "bytes": 26191
+    },
+    "overlayProxyPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/scripts/a119-proxy-owner.mjs",
+      "sha256": "65bffb76ee45a58630f15923baea6ea3f98938faaf57c25a46a7a6e02aa28116",
+      "bytes": 1555
+    },
+    "overlayLateReadPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "8d472d9aa79c25bd5f32937aa27371e782f22cb3fe293e37b7c956b8097e9ed2",
+      "bytes": 7322
+    },
+    "alreadyExists": "Original runPreparedA119(owner) runs normal then controlled-after-create fault; exact8 psql snapshot calls: four independent owned snapshots, each metadata+aggregate in two calls, across the two cases. Two normal UI logins and normal logout200+session anonymous/context closure, complete account/grant/role/namespace/data CAS and exact identity/native/private cleanup remain required. Existing full driver and assertions must be reused.",
+    "minimalPairDoesNotCover": [
+      "Real ERP dirty sales tab cancel then accept account switch, actual target account/home/session/list DOM and screenshots.",
+      "Owned old sales document/request provenance, actual target list zero and old bill absence after original browser terminal.",
+      "Normal/fault fixture lifecycle, four independent snapshots/exact8psql, normal2UI/logout and exact CAS recovery.",
+      "Native DB/Redis/backend/frontend identity, actor/grant/fence/auth closure and exact resource/private input cleanup."
+    ],
+    "remainingWiring": [
+      "After minimal result is valid and understood, root needs a separate fresh original UI package; do not reuse old claims, credentials, private baseline or retained failed owner.",
+      "Existing fresh-sale full assembly still imports its original startAssemblyProxy and original late-read transport. Handoff overlay explicitly supplies startA119AssemblyProxy, native owner,late-read/transport/diagnostics and grant validator as a future overlay, not a directly executable new whole candidate. Bind these coherently in one isolated source candidate only after a scoped transport decision; no business rewrite.",
+      "Native owner and leaf must share the exact same Page and transport/diagnostics module instances/WeakMap registrations. Freeze/copy the matching helpers, not one helper into a second module universe; retain original15s true Request oracle and do not treat proxy finish, cleanup abort or frontend-consumption inference as terminal proof.",
+      "Future root must freeze exact accepted JAR/product/migration/frontend/browser/tool/source/ports/auth inputs, preserve original normal/fault assertions and fresh owner CAS baseline, and independently admit the original entry. The current minimal scope cannot authorize these writes."
+    ],
+    "wholeCandidateIntegratedNow": false
+  },
+  "recommendation": "After A220 actual completes and is saved, the smallest A119 step is one fresh root-scoped r3 diagnostic attempt using the existing launcher. Treat it as refusal-category/original-request observation, not an ordinal retry or whole pass. If the first cell is invalid, stop with that finite evidence; do not open a new generic framework or blindly re-run original normal/fault.",
+  "operations": {
+    "publicSourcesReceiptsAndLedgerOnly": true,
+    "sourceMutations": 0,
+    "privateReads": 0,
+    "DB": 0,
+    "native": 0,
+    "browser": 0,
+    "testsRun": 0,
+    "builder": 0,
+    "scopeApprovalREADYClaimsCreated": 0
+  }
+}

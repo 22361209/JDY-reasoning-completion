@@ -1,0 +1,23 @@
+{
+  "task": "A220",
+  "exitCode": 1,
+  "passed": false,
+  "elapsedSeconds": 0.29178104107268155,
+  "knownInheritedMissingLinks": 2236,
+  "knownInheritedMissingLinksIsHistoricalBaseline": true,
+  "observedMissingLinkErrors": 2236,
+  "observedGovernanceErrors": 2236,
+  "observedErrorsMentioningNewStagePaths": 0,
+  "newStageCountMeaning": "Fixed checker bullets mentioning this stage docs/assets path; not a baseline-diff or causal attribution. Null means unrecognized report.",
+  "stdoutPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/GOVERNANCE-STDOUT.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "stderrPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/GOVERNANCE-STDERR.txt",
+    "sha256": "bfe6804152054e751550a3e6f262eb3aa68f04f9c2c9e0ee7e46c7f12494916c",
+    "bytes": 426506
+  },
+  "notAProductOrBusinessGate": true
+}

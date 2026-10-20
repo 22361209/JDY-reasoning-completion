@@ -1,0 +1,460 @@
+{
+  "task": "A153",
+  "kind": "READ_ONLY_EVIDENCE_GAP_PRECHECK",
+  "status": "NOT_READY_WAITING_PREDECESSORS_AND_FINAL_BINDING",
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "ledgerChanged": false,
+  "createdAt": "2026-10-20T03:10:15.581875+00:00",
+  "snapshot": {
+    "current14StatusPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/CURRENT-14-STATUS.json",
+      "sha256": "118a7eca86e060946d07fd3ec8ce25e1ddda84ecce0f18cbef3751dcbfb5ccca",
+      "bytes": 85826
+    },
+    "inheritedOriginal14IndexPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-unattended-contract-closure-20261014-01/CURRENT-14-INDEX.json",
+      "sha256": "71b20bf6bf29719af96dbda7f96e02bee5f6cb3ee3ba31470b2e9711f047b883",
+      "bytes": 50399
+    },
+    "ledgerWholeAccepted": 10,
+    "pendingIncludingA153": 4,
+    "missingPredecessors": [
+      {
+        "ordinal": 93,
+        "task": "A105",
+        "state": "Two short attempts retained; original13 not whole accepted; COMMIT/restoration UNKNOWN unchanged. Source NULL-state contract not a proof of onlyFailure or restored state."
+      },
+      {
+        "ordinal": 105,
+        "task": "A119 UI",
+        "state": "Pending; Java106 accepted is a different ordinal and cannot substitute for UI105."
+      },
+      {
+        "ordinal": 172,
+        "task": "A220",
+        "state": "Parent reports current full naturally running session68741. Not polled/read/credited. Publication and short closure cannot substitute original28 full + independent acceptance/cleanup."
+      }
+    ],
+    "a153Ordinal": 136,
+    "a153State": "Final only; not activated/executed by this precheck"
+  },
+  "exactContract": {
+    "manifestMemberships": [
+      "areas.security[23]",
+      "areas.system[24]",
+      "areas.reports[5]",
+      "full[135]"
+    ],
+    "manifestMeaning": "Scheduling membership, not a complete runtime acceptance schema. Exact evidence gates located in pinned A153 source receiver/native owner/runner.",
+    "requiredOrdinals": [
+      93,
+      105,
+      106,
+      107,
+      111,
+      112,
+      119,
+      121,
+      122,
+      124,
+      129,
+      134,
+      136,
+      172
+    ],
+    "predecessors": 13,
+    "currentSourceFreeze": "A224_CURRENT_SOURCE_FREEZE_V1; exact14 entry sources, full imported dependency tree/source files, gitHead+backendFingerprint; executing A153 runner path/hash and actual accepted447 backend+375 frontend artifact applicability pinned. Existing A220 inspection206 output is not an automatic replacement for A153375 contract.",
+    "priorReceipt": "A224_PRE_A153_ACCEPTANCE_V1; each other ordinal uniquely bound to final entry.sourceSha256, reviewer root, accepted true, actualRuntimeExecuted true, rawEvidenceKind REAL_RUNTIME, genuine non-synthetic rawResult pin and completedAt<=A153startedAt; ordinary outcome BUSINESS_ACCEPTED/businessAccepted true.",
+    "a126Exception": "Only ordinal107 SCOPED_BUSINESS_ACCEPTED with existing F021-deferred applicability, exact excludedFeatureIds [F021], originalWholeAccepted false and its separate actual A126 runtime approval evidence. No F022/F023 exclusion or A112 approval reuse. Current accepted A126 evidence can supply this basis; exact source/applicability/receipt binding must be refreshed honestly.",
+    "staticA143": "Pinned A143 MAIN-GATE-RESULT:569 assertions/static-source-contract/dynamicCoverage false required separately; not a runtime migration receipt.",
+    "executionOrder": "runCurrentClosure→prepareA153Plan→validate exact fresh A153 approval→loadSourceFreeze(requirePriorExecutions:true)→13 receipts→only then permanent wx claim/private/native allocation.",
+    "ownCombinedRun": "One final current fault then formal fresh phase; original verifyCurrentSemantics/fault/cleanup/publication checks unchanged. Formal11 entries×2viewport22routes/22real PNG,28 monetary report runs/downloads,2tenant runs,24role checks,6browser contexts,normal logout/sessionfalse,zero forbidden adjustment/proxy errors,identity before/after.",
+    "publication": "Original locked crash-safe formal/fault JSON+22screenshots bundle promotion, marker hash/readback/absent-lock consumer contract and final deliver readback; not replaced by individual predecessor screenshots."
+  },
+  "reusableEvidence": {
+    "acceptedPredecessorBasis": [
+      {
+        "ordinal": 106,
+        "name": "A119 Java 完整隔离",
+        "ledgerStatus": "ACCEPTED_ORIGINAL_34_EXACT_OWNER_CLEANUP",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/A119-JAVA-ROOT-ACCEPTANCE.json",
+          "sha256": "9aab30003ec81a6f6a80d68b1fd3898fa55bb23dfc12d61dfd359bccd9856b87",
+          "bytes": 7945
+        },
+        "independentReviewReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/evidence/ACTUAL-REVIEW.json",
+          "sha256": "75540298be121a1e25931a8d84e616d79a2530e748f6001bd71bf66d177ae5ad",
+          "bytes": 14697
+        },
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-fresh/scripts/java106-fresh.py",
+          "sha256": "4f5a03cb73f31b70ba6712a908dc44f9a762de989f78a27957c5eaac4c9d9dbe",
+          "bytes": 27983
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 107,
+        "name": "A126 日常销售",
+        "ledgerStatus": "ACCEPTED_CURRENT_APPROVED_SCOPE_F021_EXCLUDED",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a126-20261019-1801/evidence/ROOT-ACCEPTANCE.json",
+          "sha256": "ef06d87008273125f064bc3a2c7185648b22f9b0dc6742b2f795a254ecab19ca",
+          "bytes": 3164
+        },
+        "independentReviewReference": null,
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a126/runtime-v4/candidate/scripts/a126-sales-daily-usability-regression.mjs",
+          "sha256": "1d91b03e428c832f90838e16bfbc80bf6a678a23ff24a8bc99a05abbf02b77c3",
+          "bytes": 46285
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 111,
+        "name": "A135 公共安全边界续验",
+        "ledgerStatus": "ACCEPTED_WITH_VERIFIED_HISTORICAL_RESET_AND_PROFILE_SECTIONS",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/A135-ROOT-ACCEPTANCE.json",
+          "sha256": "c4251cfe4df08f948daa9fef08b384b2d1c5e348b4276f8738be47054523dbcb",
+          "bytes": 4831
+        },
+        "independentReviewReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a135-20261019-0900/evidence/ACTUAL-REVIEW.json",
+          "sha256": "8c1da9e79a1e3544601843f24e08a131410a1c9b1fe5a12c988667942553b355",
+          "bytes": 21050
+        },
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a135/stage/scripts/human-only-run.mjs",
+          "sha256": "1567c3be3ba93a300e68228f0fb9b9402743a14c4c99b7bff8c9baada6dfa656",
+          "bytes": 3396
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 112,
+        "name": "A136 操作人日志",
+        "ledgerStatus": "ACCEPTED_CURRENT_NINE_PLUS_ORIGINAL_SEVEN",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/ROOT-ACCEPTANCE.json",
+          "sha256": "732e92d68f6b338136cc9d9fec261e59a1c94896f76fdb796849168647bc4976",
+          "bytes": 3081
+        },
+        "independentReviewReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/evidence/ACTUAL-REVIEW.json",
+          "sha256": "c64bae1d13ab5e9d3bf0b589b529f88276ae80ec5e64c68085c731bcb20016cb",
+          "bytes": 8445
+        },
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a136-execution-r8/bootstrap.mjs",
+          "sha256": "45d57f143df327b1f5528152cf8319e2ac067123c7eefafadc7a9645b2ede9f0",
+          "bytes": 14511
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 119,
+        "name": "A141 结算迁移恢复续验",
+        "ledgerStatus": "ACCEPTED_CUMULATIVE_REAL_RUNTIME",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-ROOT-ACCEPTANCE.json",
+          "sha256": "e4e6306fd25d3b672db9a2dd5dec7f54956c98c7dd4ed9dc050a71c2c7d61d16",
+          "size": 5938
+        },
+        "independentReviewReference": null,
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a141/stage/scripts/a141-restore-only.mjs",
+          "sha256": "bf8bc1c6c2b1d8303c57faa7fab28bcefd5ccbace0c693b344fee2dad69f09ce",
+          "size": 25811
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 121,
+        "name": "A142 退货业务",
+        "ledgerStatus": "ACCEPTED_ORIGINAL20_AND_COMPLETE_RECOVERY",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ROOT-ACCEPTANCE.json",
+          "sha256": "fd9087e651a625703431bafec41eec12132b034e63d4b65da5d7180ecb3290ed",
+          "bytes": 4170
+        },
+        "independentReviewReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136-full/evidence/ACTUAL-REVIEW.json",
+          "sha256": "313b23c2a45001debef668a711b23f9a28c619129eb613ac599bae6c1080ae7b",
+          "bytes": 8839
+        },
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a142-simple-pilot-v1/scripts/pilot-report.mjs",
+          "sha256": "f1b19be3d2135b90c8085ecbdc82e6d122bffb7be8b065d3a52aa03168891e32",
+          "bytes": 17614
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 122,
+        "name": "A142 退货迁移",
+        "ledgerStatus": "ACCEPTED_REAL_RUNTIME",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/A142-ROOT-ACCEPTANCE.json",
+          "sha256": "79bbdbd65a6247a25648773e30cef70abe659bafc52d075af619ad123f7ec57d",
+          "size": 4787
+        },
+        "independentReviewReference": null,
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a142-r2/scripts/a142-case.mjs",
+          "sha256": "12b8b984313064f3343fd4d81174356ea9e5c76273f38ec2120b650fdd7ce17d",
+          "size": 36968
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 124,
+        "name": "A143 导入迁移",
+        "ledgerStatus": "ACCEPTED_REAL_RUNTIME",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/A143-ROOT-ACCEPTANCE.json",
+          "sha256": "546f84a4f82bce556164d0014726e696e869987d8a8caa781df4a962105a9a64",
+          "size": 4392
+        },
+        "independentReviewReference": null,
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a143/scripts/a143-case.mjs",
+          "sha256": "2aa3bc3a638f5a0d0c843abbdadb794c5ba46105b0f065813bff070ed1aa7531",
+          "size": 21031
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 129,
+        "name": "A147 库存来源恢复",
+        "ledgerStatus": "ACCEPTED_REAL_RUNTIME",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-ROOT-ACCEPTANCE.json",
+          "sha256": "bf7ab6a1efea01d8a8ce3e5db903b4a211fd27e1585bfac35b98cd069ba4abd4",
+          "size": 4753
+        },
+        "independentReviewReference": null,
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a147-r3/stage/scripts/a147-native-case.mjs",
+          "sha256": "66a4cdf737ec1c87a61b109ca3dac4e2eaca2bbe728281471dd5d59215bab1f2",
+          "size": 17647
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      },
+      {
+        "ordinal": 134,
+        "name": "A151 报废历史备份恢复",
+        "ledgerStatus": "ACCEPTED_REAL_RUNTIME",
+        "ledgerAccepted": true,
+        "acceptanceReceiptReference": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/A151-ROOT-ACCEPTANCE.json",
+          "sha256": "13be05abe0d0935defcad4463f090426bb2d782542e75b7509329c2bb197d327",
+          "size": 5007
+        },
+        "independentReviewReference": null,
+        "sourceReceiverReference": {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-real-a151/stage/scripts/a151-native-case.mjs",
+          "sha256": "3008f910a4fd20125e6cf2421887ad758cd602ff8e5d1cd9418f312d966dbd9d",
+          "size": 16690
+        },
+        "reuseMeaning": "Existing real accepted evidence basis; final A153 current-source/raw-result/root-receipt shape binding still needs assembly and verification, not rerun by this precheck."
+      }
+    ],
+    "a153OfflineBasis": {
+      "deliveryPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/FINAL-RESULT.json",
+        "sha256": "d0c865b2cc08bb7733d402195a54aba1c186a332964b63caac25aa9d37764dca",
+        "bytes": 5568
+      },
+      "scopeReceiverPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/SCOPE-RECEIVER.md",
+        "sha256": "2a88a74ad4397c79301c3199af2be24828b5ddf07ae8e9c6f907243b63fed468",
+        "bytes": 3198
+      },
+      "independentReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/reviews/a141/INDEPENDENT-REVIEW-A153.json",
+        "sha256": "0c81260ebc6d5aa16811901b930a40b6995f059e9f9407f7f52481edf7ec1899",
+        "bytes": 19403
+      },
+      "meaning": "Narrow offline contract17checks and unchanged473 original assertion callsites/dependency and scope mapping available as source-preparation basis only, real A153 acceptance still absent."
+    },
+    "a220ClosedModes": [
+      {
+        "mode": "publication",
+        "pin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/publication/evidence/ACTUAL-REVIEW.json",
+          "sha256": "81e8144625f442017b8f843baf30e467b997fa0e5f59dffcd68d80e0a5b361a5",
+          "bytes": 4996
+        },
+        "finiteFields": {
+          "task": "A220",
+          "mode": "publication",
+          "recordAccepted": true,
+          "wholeOrdinalAccepted": false,
+          "original28Accepted": false,
+          "cleanupAccepted": true,
+          "openP1": 0,
+          "openP2": 0
+        },
+        "countsAsA153A220Predecessor": false
+      },
+      {
+        "mode": "short",
+        "pin": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/short/evidence/ACTUAL-REVIEW.json",
+          "sha256": "7a23dcefb86789be81442df4da1d0c4054c8bf98eca1dd959582a3d1a73844f4",
+          "bytes": 4438
+        },
+        "finiteFields": {
+          "task": "A220",
+          "mode": "short",
+          "recordAccepted": true,
+          "wholeOrdinalAccepted": false,
+          "original28Accepted": false,
+          "cleanupAccepted": true,
+          "openP1": 0,
+          "openP2": 0
+        },
+        "countsAsA153A220Predecessor": false
+      }
+    ],
+    "noAlreadyAcceptedBusinessRerunsRequested": true
+  },
+  "remainingSpecificPreparation": [
+    {
+      "id": "G1",
+      "need": "A10593, A119UI105 and A220172 genuine current original-scope whole acceptance, restoration/identity/exact-cleanup proof; do not promote pilot/diagnostic/Java106 into these."
+    },
+    {
+      "id": "G2",
+      "need": "Assemble/verify final current14 source freeze +13 exact receiver-compatible root receipts with genuine result pins/timestamps; existing10 root acceptances may be reused after exact source/scope/raw binding, but this precheck has not proven13 receipt DTOs exist."
+    },
+    {
+      "id": "G3",
+      "need": "Reconcile actual A126107 accepted current source and exact F021-only applicability/own approval into its specialized receipt. Preserve all historical failures and exclusions."
+    },
+    {
+      "id": "G4",
+      "need": "Fresh A153-only run/proposal/output/once-claim authorization binding final sourceFreeze/buildApplicability/immutable images/JAR/browser/closure before any resource initialization. Old false proposal remains unauthorized."
+    },
+    {
+      "id": "G5",
+      "need": "Normal Codex UI authorization/session handling must be explicitly compatible with existing manual provider contract. Current pinned provider comment still says person supplies/submits login fields and approval manualLogin=true; do not claim human action or infer this old lane is already adapted. This is an evidence/interface readiness gap, no implementation or new standard here."
+    },
+    {
+      "id": "G6",
+      "need": "Future root fresh resource identity/inventory/declared-port baseline and child/group/FD/CFT closure; original A153 code has fixed54281/63281/19280/16280/16281, not observed free here. No shared actual start while A220 is running."
+    },
+    {
+      "id": "G7",
+      "need": "A153 own fault/formal runtime+all original combined assertions/22PNG+publication/independent cleanup and root acceptance remain entirely pending; inherited offline PASS cannot satisfy them."
+    }
+  ],
+  "retainedResources": {
+    "unknownCleared": false,
+    "reuseOrRestoreOrDeleteAuthorized": false,
+    "historicalA105CommitStillUnknown": true,
+    "sourceContract": "A153 owner drops only exact new marked databases when no unknown and requires exact own native cleanup + inventory equals captured baseline. No source rule found here requiring deletion of every historical retained scene before isolated A153.",
+    "futureRequirement": "Explicitly preserve all retained identities in fresh baseline, prove no fixed-port/resource/path conflict, keep old UNKNOWN isolated and recorded. Any disposal/reuse/recovery needs its own exact authorization/proof; A153 must not clean old owners or infer restoration from new acceptance.",
+    "currentNativeOrPortObservationPerformed": false
+  },
+  "documentaryClosure": {
+    "inheritedMissingLinks": 2236,
+    "newStageFailures": 0,
+    "passed": false,
+    "reference": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/GOVERNANCE-CHECK-CURRENT.json",
+      "sha256": "65d84fbc7e3b9ca04e07b8c9b7862f8662e5cf9d52d84fe8902ddc406598321d",
+      "bytes": 429272
+    },
+    "meaning": "2236 inherited missing-link gate remains separate documentary closure dependency, current stage introduced0; not a new business failure or silently waived final gate. Exact final disposition must be recorded before claiming overall documentary closure."
+  },
+  "limitsAndUnknowns": [
+    "No final current13 receipt set was assembled/read in this precheck; accepted10 ledger basis is not a claim that all strict DTO/source bindings already pass.",
+    "No actual A153 native approval, port availability, fresh artifact compatibility or normal UI adaptation was verified.",
+    "No A220 full result read or predicted; parent must independently accept any eventual result."
+  ],
+  "reviewedPublicSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/config/regression-manifest.json",
+      "sha256": "d1b5c8d4886bef6a6d9a91d3bc9ad9e51913e09bd6541a4cdeb86a86e43f3395",
+      "bytes": 29609
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/TASK.json",
+      "sha256": "77efe9e1244e91edaf84161e6d9e6341e1af178e4a46b17cde87a44a2f461a54",
+      "bytes": 656
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/SCOPE-RECEIVER.md",
+      "sha256": "2a88a74ad4397c79301c3199af2be24828b5ddf07ae8e9c6f907243b63fed468",
+      "bytes": 3198
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/FINAL-RESULT.json",
+      "sha256": "d0c865b2cc08bb7733d402195a54aba1c186a332964b63caac25aa9d37764dca",
+      "bytes": 5568
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-source-freeze.mjs",
+      "sha256": "cf718a41f856d9abaee463b74b804184a83daf2c08d4da69532e32cef4360bf5",
+      "bytes": 17733
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-native-owner.mjs",
+      "sha256": "f802caa2cd8b71649ef3ef85028c07e71ee447965979dfc0e4e7b63b4dd18c8b",
+      "bytes": 26148
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-6e-closure-regression.mjs",
+      "sha256": "d65943e551fa3ef1cc5a448ddb713390faf8bd5454e201b1ef15e834f461d12a",
+      "bytes": 93050
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-proposal.mjs",
+      "sha256": "8419363422564dee9255af717cb09e1f3ca67bf051340be41bf8dd6cadd4fd8b",
+      "bytes": 2434
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/scripts/a153-manual-provider.mjs",
+      "sha256": "64e114b3f4346b492393951c8d88378ce0c0335540f64c4d122e4ad0d2b6306f",
+      "bytes": 4692
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/evidence/ACTUAL-CALL-CHAIN.json",
+      "sha256": "b96fcd411e9a3aec6ce8ecec97753c5850722d383109635a8775eee18514bcdc",
+      "bytes": 1551
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/reviews/a141/INDEPENDENT-REVIEW-A153.json",
+      "sha256": "0c81260ebc6d5aa16811901b930a40b6995f059e9f9407f7f52481edf7ec1899",
+      "bytes": 19403
+    }
+  ],
+  "operations": {
+    "sourceChanges": 0,
+    "docsConfigChanges": 0,
+    "ledgerChanges": 0,
+    "privateReads": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "http": 0,
+    "businessRuns": 0,
+    "formalCombinedAcceptance": 0,
+    "newSourceOrWrapper": 0,
+    "filesWritten": 1,
+    "soleOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/evidence/A153-EVIDENCE-GAP-PRECHECK.json"
+  }
+}

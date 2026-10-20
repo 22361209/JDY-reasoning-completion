@@ -1,0 +1,36 @@
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-v1/scripts/build-document-proposals.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/build-document-proposals.mjs
+@@ -7,7 +7,7 @@
+ // A relocated candidate must name its read-only evidence and product roots.
+ const args=process.argv.slice(2);assert(args.length===12&&args[8]==='--execution-mode'&&['publication','short','full'].includes(args[9])&&args[10]==='--reporting-root'&&path.isAbsolute(args[11])&&args[0]==='--evidence-root'&&args[2]==='--project-root'&&args[4]==='--output-dir'&&args[6]==='--frontend-variant-sha'&&/^[a-f0-9]{64}$/.test(args[7]),'Usage: --evidence-root <archive task root> --project-root <isolated repository> --output-dir <new revision directory> --frontend-variant-sha <exact manifest SHA256>');
+ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),workspace=path.resolve(args[1]),formal=path.resolve(args[3]),prior=workspace+'/a224-runtime-bindings-completion-20261014-01/return_roles_archive';
+-assert(path.isAbsolute(args[1])&&path.isAbsolute(args[3])&&root===formal+'/tools/a224-a119-java-config-recovery/next-a220-simple-path-v1','DOCUMENT_ISOLATED_BUILDER_ROOT_REQUIRED');
++assert(path.isAbsolute(args[1])&&path.isAbsolute(args[3])&&root===formal+'/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2','DOCUMENT_ISOLATED_BUILDER_ROOT_REQUIRED');
+ // A fresh revision is required: never replace a frozen proposal or receipt.
+ const output=path.resolve(args[5]);assert(path.isAbsolute(args[5])&&path.dirname(output)===root+'/evidence'&&/^codex-ui-[A-Za-z0-9_-]+$/.test(path.basename(output)),'DOCUMENT_NEW_REVISION_OUTPUT_REQUIRED');
+ await fs.mkdir(output,{recursive:false,mode:0o700});
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-v1/scripts/run-approved-document.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/scripts/run-approved-document.mjs
+@@ -25,7 +25,7 @@
+   return result;
+  }catch(error){
+   try{await onFailure(error,nativeEntered?'NATIVE_CLEANUP':'INITIALIZATION');}catch{}
+-  if(initialized&&!nativeEntered){try{await cleanupBeforeDocumentNative(initialized.plan);}catch(cleanupError){throw new AggregateError([error,cleanupError],'DOCUMENT_PRE_NATIVE_PRIVATE_CLEANUP_FAILED');}}
++  if(initialized&&!nativeEntered){try{await cleanupBeforeDocumentNative(initialized.plan);}catch(cleanupError){try{await onFailure(cleanupError,'NATIVE_CLEANUP');}catch{}throw new AggregateError([error,cleanupError],'DOCUMENT_PRE_NATIVE_PRIVATE_CLEANUP_FAILED');}}
+   throw error;
+  }finally{for(const[name,handler]of signals)process.removeListener(name,handler);if(initialized)for(const key of Object.keys(initialized.privateInput)){if(typeof initialized.privateInput[key]==='object')for(const k of Object.keys(initialized.privateInput[key]))initialized.privateInput[key][k]='';else initialized.privateInput[key]='';}}
+ }
+--- /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-v1/simple-entry.mjs
++++ /private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a220-simple-path-r2/simple-entry.mjs
+@@ -27,9 +27,9 @@
+  assert(argv.length===4&&argv[0]==='--approved-run','A220_SIMPLE_ENTRY_ARGUMENTS');
+  const [proposal,approval,ready]=await Promise.all(argv.slice(1).map(async f=>JSON.parse(await fs.readFile(f,'utf8'))));assert.equal(proposal.task,'A220');
+  assert(['publication','short','full'].includes(proposal.executionMode));assert(path.isAbsolute(proposal.reportingRoot)&&path.normalize(proposal.reportingRoot)===proposal.reportingRoot&&proposal.reportingRoot.startsWith('/Users/linzhenyue/Documents/Codex/2026-10-05/task/'));
+- let finite,entryFirst=null,entryFirstPersisted=false;const onFailure=async(error,stage)=>{entryFirst??=safeSimpleFailure(error,stage);try{await put(proposal.reportingRoot+'/evidence/A220-FIRST-FAILURE.json',{task:'A220',runId:proposal.runId,mode:proposal.executionMode,firstFailure:entryFirst});entryFirstPersisted=true;}catch{}};
++ let finite,entryFirst=null,entryFirstPersisted=false;const entryCleanupErrors=[];const onFailure=async(error,stage)=>{const row=safeSimpleFailure(error,stage);entryFirst??=row;if(row.stage==='NATIVE_CLEANUP')entryCleanupErrors.push(row);try{await put(proposal.reportingRoot+'/evidence/A220-FIRST-FAILURE.json',{task:'A220',runId:proposal.runId,mode:proposal.executionMode,firstFailure:entryFirst});entryFirstPersisted=true;}catch{}};
+  try{finite=projectA220Simple(proposal,await runApprovedDocument({proposal,approval,ready,approvalFile:argv[2],onFailure}));}
+- catch(error){if(!entryFirst)await onFailure(error,'INITIALIZATION');finite={task:'A220',runId:proposal.runId,mode:proposal.executionMode,status:'FAILED_RETAIN',ok:false,driverUsable:false,publicationOpenProven:false,original28Accepted:false,wholeOrdinalAccepted:false,firstFailure:entryFirst,firstFailurePersisted:entryFirstPersisted,restorationErrors:[],restorationOutcome:'UNKNOWN',cleanupErrors:entryFirst?.stage==='NATIVE_CLEANUP'?[entryFirst]:[],retainData:true,formalWrites:0};}
++ catch(error){if(!entryFirst)await onFailure(error,'INITIALIZATION');finite={task:'A220',runId:proposal.runId,mode:proposal.executionMode,status:'FAILED_RETAIN',ok:false,driverUsable:false,publicationOpenProven:false,original28Accepted:false,wholeOrdinalAccepted:false,firstFailure:entryFirst,firstFailurePersisted:entryFirstPersisted,restorationErrors:[],restorationOutcome:'UNKNOWN',cleanupErrors:entryCleanupErrors,retainData:true,formalWrites:0};}
+  await put(proposal.reportingRoot+'/evidence/A220-RESULT.json',finite);
+  if(!finite.ok)process.exitCode=1;return finite;
+ }
