@@ -1,0 +1,53 @@
+{
+  "status": "APPROVED",
+  "task": "A105",
+  "mode": "full",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "scopeDigest": "bacb52cf1432188dbd7e6d26d4e9cc16cad8a6041eaf72cc7a4ed9edf8c770e7",
+  "manifestSha256": "5098d8ad3f4138a6e4ab135121d6491f733aa3d3c26347fd51016bb1e9822235",
+  "approvalId": "a105-codex-6578f93929b54dbb8884d9b6dd047867-one",
+  "budget": {
+    "pgContainers": 1,
+    "redisContainers": 1,
+    "backendContainers": 1,
+    "volumes": 2,
+    "networks": 1,
+    "frontendProxy": 1,
+    "browsers": 1,
+    "browserContexts": 1,
+    "newOwnedAdmin": 1,
+    "normalUiLogins": 1,
+    "sensitiveVoidSubmissions": 3,
+    "ownedSaleProduct": 1,
+    "ownedInitialStockBalance": 1,
+    "databaseCredentialPositiveProbes": 1,
+    "databaseWrongPasswordProbes": 1,
+    "migrationSeedUsers": 3,
+    "inventoryAdjustmentRequests": 1,
+    "normalLogouts": 1,
+    "screenshots": 1,
+    "fullRegressionRuns": 0,
+    "automaticReruns": 0,
+    "formalWrites": false
+  },
+  "manualOriginalClauses": [
+    "wrong-void-api-401",
+    "downstream-void-api-409"
+  ],
+  "claimDirectory": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867-approval",
+  "authenticationOperator": "codex",
+  "normalUiOnly": true,
+  "automaticPasswordLogin": true,
+  "passwordSubmissionByTool": true,
+  "oneRun": true,
+  "initialProvisioning": true,
+  "formalWrites": false,
+  "authorizationSource": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/CONTINUATION-AUTHORIZATION.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "ced7299afcf4510570e9506ff3226b2e6e55f20bfb61f3860101b3631bc6fbae",
+    "bytes": 1677
+  },
+  "automaticApiPasswordLogin": false,
+  "humanReadinessClaim": false
+}

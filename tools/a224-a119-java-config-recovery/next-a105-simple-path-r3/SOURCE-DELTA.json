@@ -1,0 +1,161 @@
+{
+  "task": "A105",
+  "scope": "Exact platform LOGIN producer JSON-null correction plus frozen new run/output/ports constants only",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution.json",
+    "sha256": "bf1f076b41d311b1950cb6051e870f64fae88ab4aa7fe16eb85e73091ce08b01",
+    "bytes": 2755
+  },
+  "runtimeFiles": 24,
+  "same21": [
+    "EXTERNAL-INPUTS.json",
+    "entry.mjs",
+    "evidence/A105-REVIEWED-TABLES.json",
+    "native-build-plan.mjs",
+    "stage/control/FenceControl.java",
+    "stage/control/classes/FenceControl.class",
+    "stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+    "stage/scripts/a105-control.mjs",
+    "stage/scripts/a105-human-void.mjs",
+    "stage/scripts/a105-native-driver.mjs",
+    "stage/scripts/a105-operator.mjs",
+    "stage/scripts/a105-owner.mjs",
+    "stage/scripts/a105-pg-credential-proof.mjs",
+    "stage/scripts/assembly-substrate-ready.mjs",
+    "stage/scripts/helpers/a105-owned-fixture.mjs",
+    "stage/scripts/helpers/agent-ui-login.mjs",
+    "stage/scripts/helpers/login-dom-contract.mjs",
+    "stage/scripts/helpers/manual-browser-runtime.mjs",
+    "stage/scripts/helpers/manual-original-form.mjs",
+    "stage/scripts/helpers/owned-frontend.mjs",
+    "stage/scripts/local-runtime.mjs"
+  ],
+  "changed3": [
+    {
+      "relative": "stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "a2ee425f676fda7fb44e774b5efe4a4809ab568d31490ef02c9ae2901a5c04a9",
+        "bytes": 34317
+      },
+      "basePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "bbde791824c4e27f1fdb166e0704fe07172155d36392a8d447dc91de0053c551",
+        "bytes": 34313
+      },
+      "unchanged": false,
+      "exactInverseToP2": true
+    },
+    {
+      "relative": "stage/scripts/a105-initializer.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-initializer.mjs",
+        "sha256": "8ab7514bb414a468fb3620c84fe710cf228b9f52b152dd37ef41097efc60aeec",
+        "bytes": 22489
+      },
+      "basePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-initializer.mjs",
+        "sha256": "4a53f264c56a75ab6d8ab29c5ab8894a1917de93bf7d928fb0dd409b23b0d999",
+        "bytes": 22489
+      },
+      "unchanged": false,
+      "exactInverseToP2": true
+    },
+    {
+      "relative": "stage/scripts/a105-mode.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-mode.mjs",
+        "sha256": "38a8d891af32492ff630b46a9718ea479814a7d3c4ed7ae7012e4bb9c20c6abd",
+        "bytes": 18494
+      },
+      "basePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-mode.mjs",
+        "sha256": "9fac13a5ea8f37b1706a48a91eda759c541d8abab6aec923c7356085441224d2",
+        "bytes": 18489
+      },
+      "unchanged": false,
+      "exactInverseToP2": true
+    }
+  ],
+  "allThreeExactInverseToP2": true,
+  "patchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-DELTA.patch",
+    "sha256": "aaafdf264b0a8792780f2d8ddc43dc2673ba122f545e0eee3e748432e0db64b6",
+    "bytes": 21961
+  },
+  "helperContract": {
+    "exactEntirePlatformLoginAndSpanMatchedOnce": true,
+    "twoComparisonsOnly": {
+      "before": "v->'before_state'='{}'::jsonb AND v->'after_state'='{}'::jsonb",
+      "after": "v->'before_state'='null'::jsonb AND v->'after_state'='null'::jsonb"
+    },
+    "noOrAdded": true,
+    "noLogoutAdded": true,
+    "actorIdentityAccountScopeModuleActionTargetSuccessAndLoginRegistryAllRemainConjunctive": true,
+    "guards37ExactNamesOrderCount": [
+      "A105_PROTECTED_DELTA_SNAPSHOT_BINDING",
+      "A105_ACTOR_SESSION_DELTA_ONLY",
+      "A105_FOREIGN_SESSION_SCOPE_DELTA",
+      "A105_NEW_OWN_ACTOR_LOGS_ONLY",
+      "A105_LOGIN_LOG_DELTA_BINDING",
+      "A105_ONLY_CURRENT_NUMBER_TYPES",
+      "A105_UNREGISTERED_TABLE_DELTA",
+      "A105_OTHER_BALANCE_CHANGED",
+      "A105_LOCK_POSTIMAGE",
+      "A105_COMPLETE_TABLE_POSTIMAGE",
+      "A105_TARGET_IDENTITY_CHANGED",
+      "A105_METADATA_CHANGED",
+      "A105_FULL_TABLE_CAS_REFUSAL",
+      "A105_BASELINE_BALANCE_BINDING",
+      "A105_PREPARED_SEALED_BASELINE_REQUIRED",
+      "A105_BASELINE_LOCK_BINDING",
+      "A105_BASELINE_ROW_CANNOT_BE_OWNED",
+      "A105_PRIVATE_DOCUMENT_CREATOR_PROOF_REQUIRED",
+      "A105_DOCUMENT_LINE_IDENTITY_MISMATCH",
+      "A105_DELETED_DOCUMENT_REAPPEARED",
+      "A105_NUMBERING_NATURAL_PROGRESS",
+      "A105_NUMBER_ALLOCATION_RECEIPT_MISMATCH",
+      "A105_POSTING_FACT_MISMATCH",
+      "A105_RESERVATION_SOURCE_MISMATCH",
+      "A105_SHIPMENT_SOURCE_MISMATCH",
+      "A105_SEED_SOURCE_MISMATCH",
+      "A105_UNKNOWN_POSTING_KIND",
+      "A105_BASELINE_DOCUMENT_CANNOT_BE_OWNED",
+      "A105_EXTERNAL_FK_REFERENCE",
+      "A105_EXTERNAL_LOGICAL_REFERENCE",
+      "A105_INVENTORY_DELTA_MISMATCH",
+      "A105_EXACT_UNSETTLED_AR_SOURCE_REQUIRED",
+      "A105_EXACT_DELETE_COUNT",
+      "A105_TYPED_LOCK_DELETE_COUNT",
+      "A105_EXPIRED_LOCK_RESTORE_COUNT",
+      "A105_BALANCE_RESTORE_CAS",
+      "A105_BALANCE_POSTIMAGE"
+    ],
+    "allOtherHelperBytesExactByReverse": true,
+    "caseParenthesesFixInherited": true
+  },
+  "modeContract": {
+    "literalConstantsNotRuntimeContextImport": true,
+    "packageOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution",
+    "formalOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139",
+    "shortRunId": "6be271e82446d8c926f8b63dfed7e59e",
+    "shortOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short",
+    "fullRunId": "cba0befef17e769869fc49758a56a226",
+    "fullOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/original",
+    "shortSensitiveCount": 0,
+    "fullSensitiveCount": 3,
+    "normalUi1AndNormalLogout1PerOriginalMode": true,
+    "offlineAuthNotReused": "Initializer/builder unchanged now derives native authorization from execution/CONTINUATION-AUTHORIZATION.json; root owns that separate exact authorization."
+  },
+  "initializerContract": {
+    "newPorts": {
+      "pg": 55305,
+      "redis": 64305,
+      "backend": 19205,
+      "frontend": 16205
+    },
+    "packageRootImportMetaUnchanged": true,
+    "allOtherInitializerBytesExactByReverse": true
+  },
+  "actual": 0
+}

@@ -1,0 +1,12 @@
+{
+  "freshRun": false,
+  "passed": false,
+  "priorObservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/GOVERNANCE-CHECK.json",
+    "sha256": "9757a2f256e9f25302855058792e6b984f8f3dd1e50272090db6c65463ac3bc2",
+    "bytes": 1015
+  },
+  "priorObservedMissingLinkErrors": 2236,
+  "historicalKnownInheritedBaseline": 2236,
+  "notCurrentMeasurement": true
+}

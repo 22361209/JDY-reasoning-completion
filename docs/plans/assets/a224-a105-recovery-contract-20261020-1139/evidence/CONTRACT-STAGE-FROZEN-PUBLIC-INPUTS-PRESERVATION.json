@@ -1,0 +1,48 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "files": [
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/09-交接清单.md",
+        "sha256": "ff3e485f41098c1c45fad7473c2e310eac7975890487880ac158bf2da6b83843",
+        "bytes": 165060
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/docs/09-交接清单.md.txt",
+        "sha256": "ff3e485f41098c1c45fad7473c2e310eac7975890487880ac158bf2da6b83843",
+        "bytes": 165060
+      }
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/12-当前批次验收清单.md",
+        "sha256": "22260579fe136766f8db9e31b4a1a6f76be36753cb52bdc3bcafa52075a88a75",
+        "bytes": 35661
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/docs/12-当前批次验收清单.md.txt",
+        "sha256": "22260579fe136766f8db9e31b4a1a6f76be36753cb52bdc3bcafa52075a88a75",
+        "bytes": 35661
+      }
+    },
+    {
+      "originalFrozenPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/CURRENT-14-STATUS.json",
+        "sha256": "f5ef5f0b6dcaff9e78aa46db2ddbcf26bdaf66706253595431014295943d224c",
+        "bytes": 90882
+      },
+      "preservedPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "f5ef5f0b6dcaff9e78aa46db2ddbcf26bdaf66706253595431014295943d224c",
+        "bytes": 90882
+      }
+    }
+  ],
+  "priorPreservationMapsUnmodified": true,
+  "allOtherFrozenInputsUnchanged": true,
+  "freezeCounts": {
+    "P3_SHORT": 1292,
+    "R4_SHORT": 1299,
+    "R4_FULL": 1303
+  }
+}

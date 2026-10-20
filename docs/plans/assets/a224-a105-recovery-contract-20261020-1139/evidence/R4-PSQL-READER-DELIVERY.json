@@ -1,0 +1,69 @@
+{
+  "schema": "A105_R4_PSQL_READER_DELIVERY_V1",
+  "task": "A105",
+  "at": "2026-10-20T04:50:59.996162+00:00",
+  "status": "SOURCE_ONLY_STOPPED_PENDING_SCOPE_AND_INDEPENDENT_REVIEW",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r4-psql-receipt.py",
+    "sha256": "70416415f148cd8f623edf91329f5c46eceb54ced5c4dac7065be70164c6657f",
+    "bytes": 8899
+  },
+  "baseSourcePin": {
+    "path": "/private/tmp/a224-a105-r2-psql-receipt.py",
+    "sha256": "c7eba1275cc15172cfee56104205b6dce124ebe5775f23015de663fd3823bc4b",
+    "bytes": 8885
+  },
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "evidenceRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence",
+  "mechanicalDiff": "--- /private/tmp/a224-a105-r2-psql-receipt.py\n+++ /private/tmp/a224-a105-r4-psql-receipt.py\n@@ -1,7 +1,7 @@\n \"\"\"One A105 R2 closed private psql receipt projection. Offline; no subprocess, DB or raw export.\"\"\"\n import os,pathlib,stat,json,re,hashlib,datetime,sys\n-E=pathlib.Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence')\n-RUN='3b2c0925b9444acda5ebaf7c102673a2'\n+E=pathlib.Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence')\n+RUN='6578f93929b54dbb8884d9b6dd047867'\n J=pathlib.Path('/private/tmp/a224-a105-'+RUN+'/journal')\n MAX=8*1024*1024\n PREFIX=b'{\"kind\":\"a105-psql-command-failure\",'\n",
+  "deltaCount": 2,
+  "inverseByteExact": true,
+  "AST": {
+    "syntaxPassed": true,
+    "importOrExecution": false,
+    "allOtherAstNodesEqualAfterOnlyEAndRUNNormalization": true,
+    "parserWarnings": [
+      {
+        "category": "DeprecationWarning",
+        "line": 78,
+        "message": "invalid escape sequence '\\.'"
+      }
+    ]
+  },
+  "unchanged": [
+    "All functions and main scan/selection/FD/stat/CAS/directory invariance predicates",
+    "Exactly one failed psql receipt after bounded fixed prefix selection",
+    "8MiB selected receipt cap and4MiB combined decoded stdout/stderr cap",
+    "37 original restore guard allowlist requirement",
+    "Scope-pin/source-pin/review and current full source-freeze checks",
+    "Pinned public vocabulary and bounded lexer64tokens/64B each",
+    "No raw message,SQL,row,ID or credential output",
+    "UNKNOWN COMMIT and no rollback/success inference",
+    "Once-only O_EXCL attempt/projection files",
+    "No subprocess/native/DB/browser/restore execution"
+  ],
+  "futureScopeAdvice": {
+    "scopeFile": "PSQL-RECEIPT-SCOPE.json",
+    "reviewFile": "PSQL-RECEIPT-REVIEW.json",
+    "attemptFile": "PSQL-RECEIPT-ATTEMPT.json",
+    "projectionFile": "PSQL-RECEIPT-PROJECTION.json",
+    "reviewRequired": "actualDiagnosticApproved=true; exact sourcePin/scopePin",
+    "bindTo": "Completed full original run finite/outer/collection/post/ACTUAL review, current1303 source freeze, exact public helper guard37 allowlist and reviewed pinned public vocabulary",
+    "scopeGenerated": false,
+    "privateReadAuthorizedByThisDelivery": false,
+    "note": "The unchanged reader checks every frozen public input current byte-for-byte. Any later stage update must not be treated as compatible; root must decide scope timing before mutable documents change."
+  },
+  "operations": {
+    "ASTChecks": 1,
+    "readerImports": 0,
+    "readerExecutions": 0,
+    "pureOrBusinessTests": 0,
+    "privateBodyOrMetadataReads": 0,
+    "SQL": 0,
+    "native": 0,
+    "browser": 0,
+    "oldSourceOrEvidenceModified": 0
+  },
+  "actualDiagnosticApproved": false,
+  "stopWriting": true
+}

@@ -1,0 +1,173 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "status": "R4_ROOT_HELPER_SOURCE_ACCEPTED_PENDING_SOURCE_VECTOR_AND_MODE_ADMISSION",
+  "sourceAccepted": true,
+  "accepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "original13Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "oldUnknownCleared": false,
+  "reviewedAt": "2026-10-20T04:15:04.254410+00:00",
+  "deliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-ROOT-HELPER-DELIVERY.json",
+    "sha256": "a1c22c02bac20c3316eed45e6000dc85bcf53c682498f8e104ad90452ed379ee",
+    "bytes": 12843
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution-r4.json",
+    "sha256": "222d9f33eb5ef7740f3cb1179972e72eee69d18b164405d63889cccc10bb62f2",
+    "bytes": 3843
+  },
+  "priorRootExecutionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/ROOT-EXECUTION-REVIEW.json",
+    "sha256": "984a786a88e4d12db83fe164d0ff39d955d94cae7350eba18b5c7672d8cbc62a",
+    "bytes": 6180
+  },
+  "phasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/PORT-BINDING-CORRECTION-PHASE.json",
+    "sha256": "d582db4c05c91a0363941cd1fe8ee7faf7f95cde33c5c9de0b1e61ec77d7dfe2",
+    "bytes": 3841
+  },
+  "helperPins": [
+    {
+      "name": "baseline",
+      "beforePin": {
+        "path": "/private/tmp/a224-a105-contract-baseline.py",
+        "sha256": "965206195283d19ab4a8aadc1ed16bd440f36c4e1211b3406f281dcfd638921b",
+        "bytes": 2380
+      },
+      "afterPin": {
+        "path": "/private/tmp/a224-a105-contract-r4-baseline.py",
+        "sha256": "cbfbadb94895ad20af9e95fea516089306c5d98eca8c74e8dd3222fb31b58bfb",
+        "bytes": 2383
+      }
+    },
+    {
+      "name": "prepare",
+      "beforePin": {
+        "path": "/private/tmp/a224-a105-contract-prepare.py",
+        "sha256": "698852ec037b384ba5c595f17f8fb1527f4229e0e6067842267f94224fc677fd",
+        "bytes": 7399
+      },
+      "afterPin": {
+        "path": "/private/tmp/a224-a105-contract-r4-prepare.py",
+        "sha256": "e9da4ae5e7027f9de6358da79feb415d1333fde770305428dd25f992bcf6e900",
+        "bytes": 7563
+      }
+    },
+    {
+      "name": "protection",
+      "beforePin": {
+        "path": "/private/tmp/a224-a105-contract-protection.py",
+        "sha256": "27febf23f95c1a10871f2123c06741db679b7263e384299d673614c2f56362df",
+        "bytes": 6912
+      },
+      "afterPin": {
+        "path": "/private/tmp/a224-a105-contract-r4-protection.py",
+        "sha256": "cb1202beb749193c5f178fada966ae980073e50fb1d355612d7a3a82d7e7efda",
+        "bytes": 6915
+      }
+    },
+    {
+      "name": "launch",
+      "beforePin": {
+        "path": "/private/tmp/a224-a105-contract-launch.py",
+        "sha256": "a00a6e75db9c801707afa02cf21b77e315cdc07d318c2099d692e751641027f6",
+        "bytes": 8702
+      },
+      "afterPin": {
+        "path": "/private/tmp/a224-a105-contract-r4-launch.py",
+        "sha256": "2070166b85284fe49c9ec68cd9aee507749266b568c4ec62fe816d189f15e0b4",
+        "bytes": 8705
+      }
+    }
+  ],
+  "staticFunctionComparison": {
+    "baseline": {
+      "unchangedFunctions": [],
+      "mechanicalFunctionChanges": []
+    },
+    "prepare": {
+      "unchangedFunctions": [
+        "require",
+        "read",
+        "pin",
+        "pin4",
+        "put",
+        "compact",
+        "sha",
+        "copied"
+      ],
+      "mechanicalFunctionChanges": []
+    },
+    "protection": {
+      "unchangedFunctions": [
+        "public_pin"
+      ],
+      "mechanicalFunctionChanges": []
+    },
+    "launch": {
+      "unchangedFunctions": [
+        "require",
+        "pin",
+        "put",
+        "read",
+        "run_process",
+        "main"
+      ],
+      "mechanicalFunctionChanges": [
+        "check"
+      ]
+    }
+  },
+  "verified": {
+    "allFourBeforeAfterPinsAndExactDeltaTextMatch": true,
+    "runProcessMainResultPinCollectionPassUnchanged": true,
+    "ownerComplete23FieldArrayAndDualOriginal1MiBForecastBlockByteExact": true,
+    "fullRequiresOriginalShortFiveTrueAndPostTwoTrueGatesUnchanged": true,
+    "contextPackageOutputAndHelperNamesOnlyRebound": true,
+    "freezeKeepsPriorProofFormalOfflineAuthAndAddsNewPhaseReviewsAdditionalPublicPins": true,
+    "baselineAndPostBindP3ClosedFailedInventory50C47V24N": true,
+    "doesNotRequirePriorBusinessPassOrClaimOldCleanup": true,
+    "privateProtectionRemainsMetadataOnly": true,
+    "legacyApprovalReadyAndInitializerFieldCompatibilityUnchanged": true
+  },
+  "preservedFailedScene": {
+    "knownAllocation": true,
+    "databaseCurrentPostimageProven": false,
+    "cleanupAccepted": false,
+    "reuseApproved": false,
+    "nativeInventory": {
+      "containers": 50,
+      "volumes": 47,
+      "networks": 24
+    },
+    "noClaimReentryOrAdoptionPathAdded": true,
+    "newOwnerReason": "One-shot entry cannot adopt consumed claim/private lifecycle; the phase preserves the old known allocation rather than calling it contaminated or UNKNOWN.",
+    "newNativeStillNotApprovedByThisSourceReview": true
+  },
+  "pending": {
+    "P4SourceAndActualConfigVectorReceiptIndependentlyReviewed": true,
+    "meaning": "Required before mode admission; not completed by this helper-only review.",
+    "freshActualPlanManifestCompleteOwnerAndFreezeRequired": true,
+    "freshNative6343SourceAndPortsCftBaselineRequired": true,
+    "shortFinalApprovalAndFreshReadyRequired": true,
+    "fullNotPreauthorized": true
+  },
+  "operations": {
+    "publicSourcePinsAstAndMechanicalDeltaOnly": true,
+    "helpersImportedOrExecuted": 0,
+    "testsRun": 0,
+    "builderOrForecastExecuted": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "oldArtifactsChanged": false,
+    "newReviewFileOnly": true
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "task": "A105",
+  "mode": "short",
+  "kind": "FILE_ONLY_ORIGINAL_BUILDER_RECEIPT",
+  "at": "2026-10-20T03:50:08.867181+00:00",
+  "argv": [
+    "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/native-build-plan.mjs",
+    "--mode",
+    "short"
+  ],
+  "exitCode": 0,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/native-build-plan.mjs",
+    "sha256": "9f03caf4de16a0f8bb48307503f6afa5a4a8b05c56df9a2a62f4a0ece191feaa",
+    "bytes": 5842
+  },
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-MANIFEST.json",
+    "sha256": "95e9cc9429bad48f4a75a0676bffce83c549f97b771dfc5067020560ceb9518e",
+    "bytes": 24508
+  },
+  "planPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-PLAN.json",
+    "sha256": "ee035f60d994b72faf51a99057480dd2fe76729eb8c937bea81d222996835a23",
+    "bytes": 387849
+  },
+  "sourceFiles": 23,
+  "projectCopies": 21,
+  "staticProductCount": 17,
+  "runId": "6be271e82446d8c926f8b63dfed7e59e",
+  "actualRuns": 0,
+  "claimsConsumed": 0,
+  "credentialsGenerated": 0,
+  "nativeMutations": 0
+}

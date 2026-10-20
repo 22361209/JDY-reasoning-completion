@@ -1,0 +1,40 @@
+{
+  "task": "A105",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "at": "2026-10-20T04:55:09.892348+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r4-psql-receipt.py",
+    "sha256": "70416415f148cd8f623edf91329f5c46eceb54ced5c4dac7065be70164c6657f",
+    "bytes": 8899
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-SCOPE.json",
+    "sha256": "61f0caef469d78aa79ec67dca98a92328b93e2e3d85aa5c3a85d6d3618aaebc0",
+    "bytes": 5908
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-REVIEW.json",
+    "sha256": "369083890a6b311c20d623fcf91947fbe5e36d0b444cde6e2f6a29492bcf8f7b",
+    "bytes": 4766
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ATTEMPT.json",
+    "sha256": "91b45ef654b8185b602f52f60e45cfcd8bb1bb2df4a8a69dc8253233a0a841ce",
+    "bytes": 444
+  },
+  "projectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-PROJECTION.json",
+    "sha256": "298a7e17a381bbd3c513891d7ec2038930643f6c462cf1ea5a8c03f9c303c0bf",
+    "bytes": 1268
+  },
+  "closedExitCode": 0,
+  "toolWallSeconds": 0.688113334,
+  "actualExecutions": 1,
+  "SQL": 0,
+  "nativeWrites": 0,
+  "browser": 0,
+  "privateRawExported": false,
+  "wholeOrdinalAccepted": false,
+  "restorationCommitOutcome": "UNKNOWN",
+  "rollbackProven": false
+}

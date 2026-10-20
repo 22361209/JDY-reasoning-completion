@@ -1,0 +1,26 @@
+{
+  "contractVersion": 1,
+  "runId": "629ded9df20847f7bd2247b0b1bcd299",
+  "mode": "short",
+  "bodyAccepted": true,
+  "assertionCount": 1,
+  "businessRestoreVerified": true,
+  "files": [
+    {
+      "path": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/a105-bill-lifecycle-regression.json",
+      "realpath": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/a105-bill-lifecycle-regression.json",
+      "sha256": "30ec87f214e01585efcb010467b476f3e4e5900b01afa445c5d154edf4c63637",
+      "bytes": 3417
+    },
+    {
+      "path": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/playwright/a105-lifecycle-danger-dialog-20261020042238.png",
+      "realpath": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/playwright/a105-lifecycle-danger-dialog-20261020042238.png",
+      "sha256": "cf299da2207b4fb1e99d486cbf01fc6c7323a34ee998693255602cc6886766a3",
+      "bytes": 113581,
+      "width": 1366,
+      "height": 768
+    }
+  ],
+  "actualAcceptance": false,
+  "substrateDeletionNotYetAttempted": true
+}

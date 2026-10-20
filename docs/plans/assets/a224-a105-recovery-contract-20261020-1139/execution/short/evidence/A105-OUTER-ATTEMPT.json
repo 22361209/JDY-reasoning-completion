@@ -1,0 +1,13 @@
+{
+  "task": "A105",
+  "runId": "6be271e82446d8c926f8b63dfed7e59e",
+  "mode": "short",
+  "at": "2026-10-20T03:57:00.475735+00:00",
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/EXECUTION-SPEC.json",
+    "sha256": "3427e8e1a80e5a1ff93eb03835da3e3c5eee3d9cfc546910fb3a81b369ec7dd6",
+    "bytes": 1714
+  },
+  "attempts": 1,
+  "automaticRetry": false
+}

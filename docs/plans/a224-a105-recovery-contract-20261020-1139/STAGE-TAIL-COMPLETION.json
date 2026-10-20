@@ -1,0 +1,34 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "at": "2026-10-20T05:01:35.375041+00:00",
+  "status": "ONLY_PREDECLARED_ARCHIVE_TAIL_COMPLETED",
+  "firstFailureReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-COLLECT-FAILURE.json",
+    "sha256": "f844fa95b9b81de42f336c8e2b36741a2cc10c25c8fa0b21d50942e5760e4f03",
+    "bytes": 1605
+  },
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/ARCHIVE-ORIGINS.json",
+    "sha256": "dabe2f4fbab1cf0c1bc5968dc67c46dde8b1882d49a307354f065453c95a717f",
+    "bytes": 45020
+  },
+  "existingIdenticalDocuments": [
+    "TASK.json",
+    "CURRENT-14-STATUS.json",
+    "STATUS.json",
+    "RESULT.md"
+  ],
+  "newlyCopiedDocuments": [
+    "SOURCE-CORRECTION-ADDENDUM.json",
+    "NATIVE-PHASE-PLAN.json",
+    "PORT-BINDING-CORRECTION-PHASE.json"
+  ],
+  "preliminaryMissingCountErratum": "Initial failure receipt predicted four missing docs; exact inventory found three; only these three were copied.",
+  "publicArchiveFilesVerified": 102,
+  "helperCopiesVerified": 17,
+  "collectorRerun": false,
+  "ledgerOrHandoffMutationsRepeated": false,
+  "nativeOperations": 0,
+  "businessOperations": 0,
+  "oldFilesOverwritten": false
+}

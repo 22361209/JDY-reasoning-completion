@@ -1,0 +1,138 @@
+{
+  "task": "A105",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "status": "EXACT_OFFLINE_CLOSED_R4_FULL_PSQL_RECEIPT_SCOPE",
+  "journalDirectory": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/journal",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r4-psql-receipt.py",
+    "sha256": "70416415f148cd8f623edf91329f5c46eceb54ced5c4dac7065be70164c6657f",
+    "bytes": 8899
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json",
+    "sha256": "c0403b7a5e2b7c8107f33c22fca3b287aff45b557d59dbf3347cfd3c96cd05c6",
+    "bytes": 586805
+  },
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "c2c93d61eee2c8e5aee14400411f791fb991811e13e63175bc45ae58ff1bddb4",
+      "bytes": 3628
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-RESULT.json",
+      "sha256": "0118dd748e478e9708a0217f4e7171ba025b36280ee67fbc0e6c4b0f79277ff7",
+      "bytes": 5150
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/RESULT-COLLECTION.json",
+      "sha256": "f0685143b3b67aa588af131c6a306e744b44d2ff8086c99cdb4a46a950abf7b6",
+      "bytes": 738
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/POSTFLIGHT.json",
+      "sha256": "246e84f6fd0c0a66bfb1638dc6ed3832fe20e232822321e9a7f58127d166c865",
+      "bytes": 15188
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+      "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+      "bytes": 7779
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-FIRST-FAILURE.json",
+      "sha256": "e488250f0ca3bb98280c6e7ce7e096048b076b3a5339534103e644622b77c53d",
+      "bytes": 149
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-PSQL-READER-DELIVERY.json",
+      "sha256": "eeba59248672794571daa5a39356734609ddcb632000461c9cb53d2dda19d2c1",
+      "bytes": 3628
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-SCOPE.json",
+      "sha256": "e33f4113fdb73cfe3235b7fadca5ce767de320ddc1fcc99636630505a6005293",
+      "bytes": 4876
+    }
+  ],
+  "vocabularyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PUBLIC-PG-ERROR-VOCABULARY.json",
+    "sha256": "f253386e8ad70aa4045ce9f2cdd4b206f358a47a8a5f13c19a57dbdaaa6f91df",
+    "bytes": 28958
+  },
+  "lexerExactSourcePin": {
+    "path": "/private/tmp/a224-a105-pg-log-words.py",
+    "sha256": "ded5c5c8288c7967a687511fe3b6d4f2f8c0fae2dff323b7199367f17d8c43af",
+    "bytes": 11405
+  },
+  "guardLiteralAllowlist": [
+    "A105_ACTOR_SESSION_DELTA_ONLY",
+    "A105_BALANCE_POSTIMAGE",
+    "A105_BALANCE_RESTORE_CAS",
+    "A105_BASELINE_BALANCE_BINDING",
+    "A105_BASELINE_DOCUMENT_CANNOT_BE_OWNED",
+    "A105_BASELINE_LOCK_BINDING",
+    "A105_BASELINE_ROW_CANNOT_BE_OWNED",
+    "A105_COMPLETE_TABLE_POSTIMAGE",
+    "A105_DELETED_DOCUMENT_REAPPEARED",
+    "A105_DOCUMENT_LINE_IDENTITY_MISMATCH",
+    "A105_EXACT_DELETE_COUNT",
+    "A105_EXACT_UNSETTLED_AR_SOURCE_REQUIRED",
+    "A105_EXPIRED_LOCK_RESTORE_COUNT",
+    "A105_EXTERNAL_FK_REFERENCE",
+    "A105_EXTERNAL_LOGICAL_REFERENCE",
+    "A105_FOREIGN_SESSION_SCOPE_DELTA",
+    "A105_FULL_TABLE_CAS_REFUSAL",
+    "A105_INVENTORY_DELTA_MISMATCH",
+    "A105_LOCK_POSTIMAGE",
+    "A105_LOGIN_LOG_DELTA_BINDING",
+    "A105_METADATA_CHANGED",
+    "A105_NEW_OWN_ACTOR_LOGS_ONLY",
+    "A105_NUMBERING_NATURAL_PROGRESS",
+    "A105_NUMBER_ALLOCATION_RECEIPT_MISMATCH",
+    "A105_ONLY_CURRENT_NUMBER_TYPES",
+    "A105_OTHER_BALANCE_CHANGED",
+    "A105_POSTING_FACT_MISMATCH",
+    "A105_PREPARED_SEALED_BASELINE_REQUIRED",
+    "A105_PRIVATE_DOCUMENT_CREATOR_PROOF_REQUIRED",
+    "A105_PROTECTED_DELTA_SNAPSHOT_BINDING",
+    "A105_RESERVATION_SOURCE_MISMATCH",
+    "A105_SEED_SOURCE_MISMATCH",
+    "A105_SHIPMENT_SOURCE_MISMATCH",
+    "A105_TARGET_IDENTITY_CHANGED",
+    "A105_TYPED_LOCK_DELETE_COUNT",
+    "A105_UNKNOWN_POSTING_KIND",
+    "A105_UNREGISTERED_TABLE_DELTA"
+  ],
+  "maxEntries": 4096,
+  "prefixBytesPerEntry": 36,
+  "matchedMaxBytes": 8388608,
+  "maxTokens": 64,
+  "SQL": 0,
+  "subprocesses": 0,
+  "nativeWrites": 0,
+  "readPrivateCredentialsOrRows": false,
+  "journalAccess": "First scan only fixed36-byte prefixes; require exactly1 match before full read of that single anchored receipt",
+  "projectedClosedFields": [
+    "code",
+    "signal",
+    "closed",
+    "timedOut",
+    "boundedLengths",
+    "fixed37guard",
+    "fixedPGcategory",
+    "64 previously pinned public vocabulary tokens"
+  ],
+  "commitOutcomeRemains": "UNKNOWN",
+  "lastClassificationRound": true,
+  "actualDiagnosticApproved": false,
+  "version": 1,
+  "priorReaderPin": {
+    "path": "/private/tmp/a224-a105-r2-psql-receipt.py",
+    "sha256": "c7eba1275cc15172cfee56104205b6dce124ebe5775f23015de663fd3823bc4b",
+    "bytes": 8885
+  },
+  "createdAt": "2026-10-20T04:51:35.662574+00:00",
+  "purpose": "Classify one current closed failed psql receipt only; no SQL/native/browser/credentials reads, no COMMIT or rollback inference, no retry or environment creation.",
+  "sourceOnlyAdmissionPending": true
+}

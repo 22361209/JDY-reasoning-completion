@@ -1,0 +1,21 @@
+{
+  "task": "A105",
+  "kind": "SOURCE_ONLY_AFTER_ACTUAL_FINITE_PROOF",
+  "proofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json",
+    "sha256": "d24b64cd9c350f81077eb3322ec7f47a55e0a980f6b49baa39e36c1666d1631d",
+    "bytes": 1355
+  },
+  "proofReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ACTUAL-REVIEW.json",
+    "sha256": "a08eb1033cdfcb7cc6d804673208ee737d8cbade21a328534d9885a69f16b9af",
+    "bytes": 4241
+  },
+  "sourceChangeAllowed": "Exactly two platform LOGIN before_state/after_state expectations {}→null; producer identity/receipt/baseline predicates unchanged. Fresh mode run/output/ports mechanical binding only.",
+  "currentPhase": "CANDIDATE_SOURCE_REVIEW",
+  "actualRunApproved": false,
+  "laterSequence": "One genuine short closure under new strict approval; only after complete restoration and cleanup accepted, original13 under separate approval. No full project regression.",
+  "budgetUnchanged": true,
+  "oldCommitOutcome": "UNKNOWN",
+  "oldUnknownCleared": false
+}

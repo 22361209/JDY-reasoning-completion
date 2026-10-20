@@ -1,0 +1,36 @@
+{
+  "task": "A105",
+  "operator": "codex",
+  "source": "DIRECT_USER_AUTHORIZATION",
+  "userProvided": false,
+  "authorizationQuote": "有个要求，这些任务里，登陆或者输入密码由你来操作。",
+  "taskAuthorization": "User requests continuing A224 original A105 acceptance with minimum failing-case validation, original business/permissions/data consistency/recovery/precise cleanup preserved. The finite guard proof and independent review permit source correction; each actual mode still requires its own independent final approval and fresh Codex READY. R4 exact port binding correction after known prebody P3 failure; new isolated owner only because current immutable one-shot driver has no admissible cross-process adoption. Preserve P3 scene; no native UNKNOWN claim and no replaying its consumed claim. Reuse all validated JAR/frontend/runtime assets.",
+  "normalUiOnly": true,
+  "passwordSubmissionByTool": true,
+  "automaticApiPasswordLogin": false,
+  "humanReadinessClaim": false,
+  "isolatedInitialProvisioningAllowed": true,
+  "ownedFixtureAndRecoveryAllowed": true,
+  "formalProductionWrites": false,
+  "modes": {
+    "short": {
+      "maxRuns": 1,
+      "createdActors": 1,
+      "normalUiLogins": 1,
+      "sensitiveSubmissions": 0,
+      "meaning": "Driver closure only"
+    },
+    "full": {
+      "maxRuns": 1,
+      "originalGroupsRequired": 13,
+      "createdActors": 1,
+      "normalUiLogins": 1,
+      "sensitiveSubmissions": 3,
+      "requiresShortRestorationAndCleanupAccepted": true
+    }
+  },
+  "projectFullRegressions": 0,
+  "pushMergeDeploy": 0,
+  "oldUnknownCleared": false,
+  "newResourceIdentityAndRecoveryGuardsRequired": true
+}

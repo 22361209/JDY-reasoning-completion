@@ -1,0 +1,116 @@
+{
+  "task": "A105",
+  "mode": "full",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "status": "SINGLE_OFFLINE_RECEIPT_PROJECTION_APPROVED",
+  "reviewedAt": "2026-10-20T04:53:02.984156+00:00",
+  "independentReview": true,
+  "accepted": true,
+  "actualDiagnosticApproved": true,
+  "actualRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r4-psql-receipt.py",
+    "sha256": "70416415f148cd8f623edf91329f5c46eceb54ced5c4dac7065be70164c6657f",
+    "bytes": 8899
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-SCOPE.json",
+    "sha256": "61f0caef469d78aa79ec67dca98a92328b93e2e3d85aa5c3a85d6d3618aaebc0",
+    "bytes": 5908
+  },
+  "deliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-PSQL-READER-DELIVERY.json",
+    "sha256": "eeba59248672794571daa5a39356734609ddcb632000461c9cb53d2dda19d2c1",
+    "bytes": 3628
+  },
+  "baseSourcePin": {
+    "path": "/private/tmp/a224-a105-r2-psql-receipt.py",
+    "sha256": "c7eba1275cc15172cfee56104205b6dce124ebe5775f23015de663fd3823bc4b",
+    "bytes": 8885
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json",
+    "sha256": "c0403b7a5e2b7c8107f33c22fca3b287aff45b557d59dbf3347cfd3c96cd05c6",
+    "bytes": 586805
+  },
+  "vocabularyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/short/evidence/PUBLIC-PG-ERROR-VOCABULARY.json",
+    "sha256": "f253386e8ad70aa4045ce9f2cdd4b206f358a47a8a5f13c19a57dbdaaa6f91df",
+    "bytes": 28958
+  },
+  "lexerExactSourcePin": {
+    "path": "/private/tmp/a224-a105-pg-log-words.py",
+    "sha256": "ded5c5c8288c7967a687511fe3b6d4f2f8c0fae2dff323b7199367f17d8c43af",
+    "bytes": 11405
+  },
+  "currentActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+    "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+    "bytes": 7779
+  },
+  "verified": {
+    "sourceInverseOnlyEAndRunByteExactAcceptedReader": true,
+    "eightInputPinsAndScopeSourceFreezeVocabularyLexerPinsActualExact": true,
+    "currentRunNaturallyClosedFailedRetain": true,
+    "childGroupAndFdsClosed": true,
+    "original37GuardLiteralsExactlyR4RestoreSourceAndOldScope": true,
+    "lexerAstExactlyPinnedReviewedFunction": true,
+    "publicVocabularyUnchanged": true,
+    "sourceFreeze1303PreservationFromBoundPostflight": true,
+    "sameOnceClaimAndFiniteFailureOutputContract": true,
+    "canonicalOwned0700DirectoryAnd0600UidNlink1RegularFilesRequired": true,
+    "noFollowFdAndBeforeAfterFileAndDirectoryCasRequired": true,
+    "uniqueReceiptOnlyAfterPrefixScanAndStableDirectory": true,
+    "selectedReceiptMtimeInsideOriginalProcessWindowRequired": true
+  },
+  "approvedBounds": {
+    "onceOnly": true,
+    "entryNamesMaximum": 4096,
+    "prefixBytesPerEntry": 36,
+    "prefixTotalBytesMaximum": 147456,
+    "selectedFullReceiptMaximumBytes": 8388608,
+    "combinedDecodedStdoutStderrMaximumBytes": 4194304,
+    "tokensMaximum": 64,
+    "tokenUtf8BytesMaximum": 64,
+    "fullReceiptCountExactly": 1,
+    "fixedJournalDirectory": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/journal",
+    "allOtherJournalBodiesNotRead": true,
+    "credentialFilesNotRead": true,
+    "rawRowsMessagesSqlCredentialsAndJournalsNotExported": true,
+    "onlyOriginal37GuardsExistingPgCategoriesClosedSqlstateAndPinnedPublicTokens": true,
+    "subprocesses": 0,
+    "SQL": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "restorationWrites": 0,
+    "cleanup": 0,
+    "fullRetries": 0,
+    "newEnvironments": 0
+  },
+  "interpretation": {
+    "commitOutcomeRemains": "UNKNOWN",
+    "rollbackProven": false,
+    "restorationSuccessProven": false,
+    "wholeOrdinalAccepted": false,
+    "businessAccepted": false,
+    "fullBusinessRestorationAccepted": false,
+    "resourceCleanupAccepted": false,
+    "oldUnknownCleared": false,
+    "thisApprovalDoesNotGrantCurrentOrOldSceneReuse": true,
+    "nextStepLimitedTo": "Root may invoke exactly this source once using isolated no-site/no-bytecode Python; no diagnostic executed by reviewer."
+  },
+  "reviewerOperations": {
+    "onlyPublicSourceAndScopeBindingReads": true,
+    "privateMetadataOrContentReads": 0,
+    "candidateImportsOrExecution": 0,
+    "tests": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "existingSourceScopeOrEvidenceChanged": false,
+    "newReviewOnly": true
+  }
+}

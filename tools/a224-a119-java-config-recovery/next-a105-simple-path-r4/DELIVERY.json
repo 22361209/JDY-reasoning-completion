@@ -1,0 +1,188 @@
+{
+  "task": "A105",
+  "kind": "R4_FIXED_OPERATOR_PORT_ALIGNMENT_SOURCE",
+  "status": "SOURCE_FROZEN_FOR_INDEPENDENT_REVIEW",
+  "stoppedWriting": true,
+  "sourceAccepted": null,
+  "actualRunApproved": false,
+  "original13Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "candidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4",
+  "base": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution-r4.json",
+    "sha256": "222d9f33eb5ef7740f3cb1179972e72eee69d18b164405d63889cccc10bb62f2",
+    "bytes": 3843
+  },
+  "priorP3DeliveryPreservedPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/PRIOR-P3-DELIVERY.json",
+    "sha256": "4ebbc3f58b36a5415aa8d63ab3fb6e824b19d7cf8eda071b21e826c017582f74",
+    "bytes": 9207
+  },
+  "sourcePinsFile": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/SOURCE-PINS.json",
+    "sha256": "290117c462a274f4445962e9821fe8e3edd74e8308048c63330199bed1fc1c7e",
+    "bytes": 18696
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/SOURCE-DELTA.json",
+    "sha256": "c487847ffbde36bb5de6d630c293ca96322e5575ca50a725f62dedb5ec0c9f72",
+    "bytes": 4278
+  },
+  "runtimeFiles": 24,
+  "unchanged22": [
+    "EXTERNAL-INPUTS.json",
+    "entry.mjs",
+    "evidence/A105-REVIEWED-TABLES.json",
+    "native-build-plan.mjs",
+    "stage/control/FenceControl.java",
+    "stage/control/classes/FenceControl.class",
+    "stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+    "stage/project/scripts/helpers/a105-owned-restore.mjs",
+    "stage/scripts/a105-control.mjs",
+    "stage/scripts/a105-human-void.mjs",
+    "stage/scripts/a105-native-driver.mjs",
+    "stage/scripts/a105-operator.mjs",
+    "stage/scripts/a105-owner.mjs",
+    "stage/scripts/a105-pg-credential-proof.mjs",
+    "stage/scripts/assembly-substrate-ready.mjs",
+    "stage/scripts/helpers/a105-owned-fixture.mjs",
+    "stage/scripts/helpers/agent-ui-login.mjs",
+    "stage/scripts/helpers/login-dom-contract.mjs",
+    "stage/scripts/helpers/manual-browser-runtime.mjs",
+    "stage/scripts/helpers/manual-original-form.mjs",
+    "stage/scripts/helpers/owned-frontend.mjs",
+    "stage/scripts/local-runtime.mjs"
+  ],
+  "changed2": [
+    "stage/scripts/a105-initializer.mjs",
+    "stage/scripts/a105-mode.mjs"
+  ],
+  "exactPatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/SOURCE-DELTA.patch",
+    "sha256": "231d1971e8e7b61a0df800f049aece8c4ca0237490148159f7f5c7c0f3495056",
+    "bytes": 3924
+  },
+  "causeAndFix": "P3 changed backend/frontend to19205/16205 but inherited strict operator FRONT/API remained16105/19105. R4 restores plan host backend19105/frontend16105 to those original consumer literals, while moving isolated PG/Redis to55405/64405. UI helper equality guards unchanged; run/output literals are fresh mode-bound context values.",
+  "publicModeBindings": {
+    "contextPin": {
+      "path": "/private/tmp/a224-current-a105-contract-execution-r4.json",
+      "sha256": "222d9f33eb5ef7740f3cb1179972e72eee69d18b164405d63889cccc10bb62f2",
+      "bytes": 3843
+    },
+    "packageRoot": "Derived from existing initializer import.meta; no strict builder rewrite required.",
+    "mode": {
+      "packageOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4",
+      "shortRunId": "629ded9df20847f7bd2247b0b1bcd299",
+      "fullRunId": "6578f93929b54dbb8884d9b6dd047867",
+      "shortOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short",
+      "fullOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original",
+      "literalConstantsOnly": true,
+      "runtimeContextImport": false
+    },
+    "initializerPorts": {
+      "pg": 55405,
+      "redis": 64405,
+      "backend": 19105,
+      "frontend": 16105
+    },
+    "operatorStrictOrigins": {
+      "frontend": "http://127.0.0.1:16105",
+      "api": "http://127.0.0.1:19105",
+      "consumerByteExactP3": true,
+      "configProducer": "Original defineA105Proposal→plan.scope→operatorConfig; both modes directly checked by original assertA105OperatorConfig"
+    }
+  },
+  "configurationProof": {
+    "firstReceiptPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/evidence/OPERATOR-CONFIG-FIRST.json",
+      "sha256": "017fe5cd07a2eac15fcdb9cbed8c3baa7bc7d4b2ec7434a99133196ab8838e5d",
+      "bytes": 2564
+    },
+    "sourceTestPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/tests/operator-config-current-first.mjs",
+      "sha256": "b538862fbc4c8f01aa825cbc3d424824e4e1980e8aef72836510e9e4fbdc502e",
+      "bytes": 5844
+    },
+    "firstExecution": true,
+    "status": "PASS",
+    "groups": 1,
+    "vectors": 5,
+    "producer": "Actual full original initializer module and actual mode module loaded in memory with IO/native/entropy stubs. Original defineA105Proposal executes with explicit synthetic public-only manifest hashes/authorization path/inputPin placeholders and approvedDriver:false. Then original four pure initialize statements (plan.scope, loginCredentialFile, public actor assignment, operatorConfig) execute verbatim; no private initializer is called.",
+    "consumer": "Full byte-exact helper module exports original assertA105OperatorConfig, called on same-realm actual producer objects. No copied consumer predicate/replacement validator.",
+    "vectorsMeaning": [
+      "P3 actual short public producer configuration rejects with A105_OPERATOR_SCOPE",
+      "R4 actual short public producer configuration accepts",
+      "R4 actual full public producer configuration accepts",
+      "R4 single wrong frontend origin rejects same code",
+      "R4 single wrong API origin rejects same code"
+    ],
+    "closedBoundaries": "No claim/private credential/manifest/plan files, no secret entropy/DOM/UI/network/native call; forbidden IO call count0. Readiness policy is an explicit empty stub because this seam verifies bindings, not substrate readiness. Public actor UUID uses a fixed syntactically valid in-memory placeholder; no user is created.",
+    "notCovered": [
+      "Real private initialization and admitted plan/manifest/READY construction",
+      "Native allocation/PG auth/migration/bootstrap/fixture/fence/UI/HTTP/restore/COMMIT/postverify/cleanup",
+      "Current retained resource state, adoption or reuse approval",
+      "Original13 business pass or full gate"
+    ],
+    "syntax": "Actual VM parsing covers changed initializer/mode and unchanged strict helper; no separate old suite/old syntax group rerun."
+  },
+  "contractsUnchanged": [
+    "Original13 leaf and short/full branch functions byte-identical P3",
+    "P3 strict platform LOGIN two JSON-null guard correction and all37 guards byte-identical",
+    "Strict operator run/root/credential/actor/tenant/origin/page/form constraints byte-identical",
+    "Original normalUI1/logout1/PNG1 and full3 original sensitive forms; short0 sensitive submissions",
+    "105raw-row+metadata+number+stock CAS/once COMMIT/postverify/identity/fence/native/private cleanup",
+    "Owner1MiB and SQL8MiB caps, timeouts, auth and raw-private/public-safe logging",
+    "Builder/entry/nativeIO/owner/source closure/accepted artifacts all unchanged; no product code changes"
+  ],
+  "originalMappingReference": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/evidence/ORIGINAL-13-MAPPING.json",
+    "pin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/evidence/ORIGINAL-13-MAPPING.json",
+      "sha256": "d8cd81afd6281beb84eb5013200de49d49b5cf33ac46d635e1f17fc233363e5c",
+      "bytes": 7391
+    },
+    "meaning": "Historical original13 mapping retained in frozen P3, which is not modified. P4 leaf/helper bytes equal P3; no new whole acceptance."
+  },
+  "interfaces": {
+    "builder": [
+      "node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/native-build-plan.mjs",
+      "--mode",
+      "short|full"
+    ],
+    "entry": [
+      "node",
+      "--experimental-vm-modules",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/entry.mjs",
+      "--mode",
+      "short|full"
+    ],
+    "outputRule": "Root context outputRoot, then/short or/original; operator authorization at package-output CONTINUATION-AUTHORIZATION.json. Existing builder computes relative packageRoot, preserving exact source closure.",
+    "noOldGeneratedScopeReused": true
+  },
+  "operations": {
+    "runtimeCopies": 24,
+    "runtimeChanges": 2,
+    "newConfigTestGroups": 1,
+    "oldPureSuitesRerun": 0,
+    "oldBusinessOrFullRuns": 0,
+    "readerRuns": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "network": 0,
+    "privateReads": 0,
+    "claimCredentialCreated": 0,
+    "manifestPlanFilesGenerated": 0,
+    "docsConfigRootHelperWrites": 0
+  },
+  "stateBoundary": "Parent separately reports old resource metadata fresh/exact and native allocation known. This source proof neither clears business retain nor implements existing-scene adoption/resume. P3/old claim/evidence stay immutable; root separately decides cleanup/reuse/new exact admission.",
+  "futureRootGate": [
+    "Independent source/delta/configuration-test review",
+    "Root exact public plan/manifest/source/spec/current-owner complete forecast using fresh R4 bindings and explicit authorization",
+    "Root fresh current resource identity/ports/closure and state-disposition approval; no old consumed claim reset",
+    "Root separate actual admission; source acceptance does not imply original13 or restored state"
+  ],
+  "createdAt": "2026-10-20T04:16:58.556591+00:00"
+}

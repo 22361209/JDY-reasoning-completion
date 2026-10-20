@@ -1,0 +1,181 @@
+{
+  "task": "A105",
+  "kind": "FRESH_P3_PLATFORM_LOGIN_PRODUCER_CONTRACT_SOURCE",
+  "status": "SOURCE_FROZEN_FOR_INDEPENDENT_REVIEW",
+  "stoppedWriting": true,
+  "sourceAccepted": null,
+  "actualRunApproved": false,
+  "original13Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "candidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3",
+  "base": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2",
+  "priorR2DeliveryPreservedPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/PRIOR-R2-DELIVERY.json",
+    "sha256": "590851796bd25a6a07fbe5f7ed1702d93effdd80d22974412c2c986e8f56aebb",
+    "bytes": 18456
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution.json",
+    "sha256": "bf1f076b41d311b1950cb6051e870f64fae88ab4aa7fe16eb85e73091ce08b01",
+    "bytes": 2755
+  },
+  "sourcePinsFile": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-PINS.json",
+    "sha256": "bd9ba90e3d2da5fa0e060409c978af9c90b00ee45e785662be9158cca22b5a39",
+    "bytes": 18385
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-DELTA.json",
+    "sha256": "86ef0cc4c39892ca3d9e67d79ba5505529f6eb2444a149ccd8b34698dd3d5597",
+    "bytes": 7184
+  },
+  "sourcePatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-DELTA.patch",
+    "sha256": "aaafdf264b0a8792780f2d8ddc43dc2673ba122f545e0eee3e748432e0db64b6",
+    "bytes": 21961
+  },
+  "runtimeFiles": 24,
+  "same21": [
+    "EXTERNAL-INPUTS.json",
+    "entry.mjs",
+    "evidence/A105-REVIEWED-TABLES.json",
+    "native-build-plan.mjs",
+    "stage/control/FenceControl.java",
+    "stage/control/classes/FenceControl.class",
+    "stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+    "stage/scripts/a105-control.mjs",
+    "stage/scripts/a105-human-void.mjs",
+    "stage/scripts/a105-native-driver.mjs",
+    "stage/scripts/a105-operator.mjs",
+    "stage/scripts/a105-owner.mjs",
+    "stage/scripts/a105-pg-credential-proof.mjs",
+    "stage/scripts/assembly-substrate-ready.mjs",
+    "stage/scripts/helpers/a105-owned-fixture.mjs",
+    "stage/scripts/helpers/agent-ui-login.mjs",
+    "stage/scripts/helpers/login-dom-contract.mjs",
+    "stage/scripts/helpers/manual-browser-runtime.mjs",
+    "stage/scripts/helpers/manual-original-form.mjs",
+    "stage/scripts/helpers/owned-frontend.mjs",
+    "stage/scripts/local-runtime.mjs"
+  ],
+  "changed3": [
+    "stage/project/scripts/helpers/a105-owned-restore.mjs",
+    "stage/scripts/a105-initializer.mjs",
+    "stage/scripts/a105-mode.mjs"
+  ],
+  "actualProducerProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json",
+    "sha256": "d24b64cd9c350f81077eb3322ec7f47a55e0a980f6b49baa39e36c1666d1631d",
+    "bytes": 1355
+  },
+  "actualProducerProofIndependentReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ACTUAL-REVIEW.json",
+    "sha256": "a08eb1033cdfcb7cc6d804673208ee737d8cbade21a328534d9885a69f16b9af",
+    "bytes": 4241
+  },
+  "proofMeaning": "Prior exact finite projection independently accepted onlyFailureIsNullStatePair=true: baseline delta before0/after2, current-account1/platform LOGIN nullpair1, only rejecting row1; no other binding mismatch. This justifies strict matching of producer JSON null for the exact platform LOGIN branch; it is not restoration/COMMIT acceptance.",
+  "mappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/evidence/ORIGINAL-13-MAPPING.json",
+    "sha256": "d8cd81afd6281beb84eb5013200de49d49b5cf33ac46d635e1f17fc233363e5c",
+    "bytes": 7391
+  },
+  "mappingMeaning": "Copied original13 mapping verbatim from inherited P1 proof. P3 leaf/UI/owner/native driver byte-equal P2; only exact platform LOGIN JSON-null producer correction in restore helper, no OR/no LOGOUT/no removed predicate. Normal1UI/full3 original forms/logout1/PNG1/original13 all retained; short remains driverUsable only.",
+  "contractsUnchanged": [
+    "Original full13 business functions and conjoined full success condition",
+    "Original105 raw-row+metadata+number+stock CAS and all37 fixed SQL guards",
+    "Positive/wrong-password PG credential proof, once restoration COMMIT/postverify",
+    "Native/actor/fence/identity/original-worktree/private cleanup/unknown retention",
+    "Owner publication1MiB and restore SQL8MiB caps",
+    "10s command deadline plus45s SQL timeout, unchanged by this task",
+    "UTF8 decode and private original psql failure journal r.code/signal/closed/timedOut/out/err, original safe public code/no raw export",
+    "builder/entry/local-runtime/EXTERNAL/control Java+class all byte-identical toP2",
+    "Accepted447/JAR/frontend375/runtime833/17static/21 preparedcopy source contract reuse, no build"
+  ],
+  "interfaces": {
+    "builder": [
+      "node",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/native-build-plan.mjs",
+      "--mode",
+      "short|full"
+    ],
+    "entry": [
+      "node",
+      "--experimental-vm-modules",
+      "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/entry.mjs",
+      "--mode",
+      "short|full"
+    ],
+    "sourceSelection": "CLI mode is original fixed two modes; frozen literals match final context, no runtime context import or env override. Root performs separate manifest/plan/spec/source-freeze/approval/READY admission and forecast; no plans generated here.",
+    "modePaths": {
+      "literalConstantsNotRuntimeContextImport": true,
+      "packageOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution",
+      "formalOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139",
+      "shortRunId": "6be271e82446d8c926f8b63dfed7e59e",
+      "shortOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short",
+      "fullRunId": "cba0befef17e769869fc49758a56a226",
+      "fullOutput": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/original",
+      "shortSensitiveCount": 0,
+      "fullSensitiveCount": 3,
+      "normalUi1AndNormalLogout1PerOriginalMode": true,
+      "offlineAuthNotReused": "Initializer/builder unchanged now derives native authorization from execution/CONTINUATION-AUTHORIZATION.json; root owns that separate exact authorization."
+    }
+  },
+  "verification": {
+    "syntaxFirstPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/evidence/SYNTAX-FIRST.json",
+      "sha256": "f9ca023d1ad087145874866516852d0e1caf3220565c1c0283639bcf4866640a",
+      "bytes": 2148
+    },
+    "syntaxChangedJs": 3,
+    "syntaxExitCodes": [
+      0,
+      0,
+      0
+    ],
+    "oldSuitesOrPureReruns": 0,
+    "hostReadOnlyPortObservation": {
+      "ports": [
+        55305,
+        64305,
+        19205,
+        16205
+      ],
+      "allFourFreeBeforeSourceCopy": true,
+      "lsofReturnCodes": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stdoutEmpty": true,
+      "lsofQueries": 4,
+      "notFutureFreshAdmission": true
+    },
+    "staticReversalChecks": "24 files enumerated from exact P2 DELIVERY; 21same/3delta, each reverse restores exact P2 bytes; helper37 guard literal sequence exact. No module imported/executed."
+  },
+  "operations": {
+    "runtimeSourceCopy": 24,
+    "newRuntimeSourceDeltas": 3,
+    "readerRuns": 0,
+    "bodyPrivateReads": 0,
+    "nativeMutations": 0,
+    "DB": 0,
+    "browser": 0,
+    "businessRuns": 0,
+    "builds": 0,
+    "proposalsManifestsPlansGenerated": 0,
+    "approvalsREADYClaimsCredentialsCreated": 0,
+    "oldGeneratedPlansCopied": 0,
+    "oldTestsEvidenceCopiedAsNewAcceptance": 0,
+    "sharedDocsConfigWrites": 0
+  },
+  "futureRootGate": [
+    "Independent source/delta review",
+    "Root public builder manifest/plan and complete owner forecast for fresh short run",
+    "Root fresh fixed4ports/native48/45/23+original6343 baseline and closed previousA119 proof",
+    "Root exact native execution authorization under new execution output, no reuse of offline SQL0 authorization",
+    "Root source/spec/approval/READY/finalreview then one short; original13 only after safe short acceptance",
+    "Historical unknown scenes and prior attempts remain retained; no inferred restoration or reuse"
+  ],
+  "createdAt": "2026-10-20T03:47:40.078712+00:00"
+}

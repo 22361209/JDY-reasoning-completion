@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-20T04:18:02.573182+00:00",
+  "task": "A105",
+  "phase": "FILE_ONLY_BUILDER_PREPARATION",
+  "modes": [
+    "short",
+    "full"
+  ],
+  "firstFailure": "ENOENT_OUTPUT_EVIDENCE_DIRECTORY_NOT_CREATED",
+  "classification": "ROOT_PREPARATION_ERROR",
+  "closedExitCodes": [
+    1,
+    1
+  ],
+  "beforeAnyManifestWritten": true,
+  "sourceModified": false,
+  "nativeResourcesCreated": 0,
+  "claimsConsumed": 0,
+  "businessBodiesEntered": 0,
+  "correction": "Create exact predeclared mode output evidence directories, then repeat only file-only builder."
+}

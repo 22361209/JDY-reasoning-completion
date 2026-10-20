@@ -1,0 +1,240 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "mode": "short",
+  "runId": "6be271e82446d8c926f8b63dfed7e59e",
+  "status": "INITIALIZATION_SCOPE_FAILED_ACCURATELY_RECORDED_RETAINED",
+  "recordAccepted": true,
+  "accuratelyRecorded": true,
+  "driverUsableAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "reuseApproved": false,
+  "nextPhaseApproved": false,
+  "nextBusinessRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "knownRuntimeP2Count": 1,
+  "reviewedAt": "2026-10-20T04:02:32.088810+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "ff169cfdd889c0f2bfe9ffc4ed43c974c2995e1b803ff0d6c5c0267fe3b7fdd9",
+    "bytes": 2051
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-OUTER-RESULT.json",
+    "sha256": "fc21352139e950c85a9778773b7d3d28809a887cb78b2b6ad5de21536442af78",
+    "bytes": 3374
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/RESULT-COLLECTION.json",
+    "sha256": "b6ef1c70c8c7e6e7c7b011e46d6bdb82d940e66680117252e0497c5693dc54b3",
+    "bytes": 732
+  },
+  "firstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-FIRST-FAILURE.json",
+    "sha256": "d489268d5786ee143b0f4fd80a5a52cfc39a670facf280c213e939169c88338d",
+    "bytes": 145
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/POSTFLIGHT.json",
+    "sha256": "e0e5a709728c3fd5bed6ea6aeadc17bdc39c3e7a90385beec4716a2288485d2e",
+    "bytes": 14692
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/NATIVE-BASELINE.json",
+    "sha256": "aa5fb79e9a8cbc963b2e6a3910ba2d720e7b278e9ce171ad2346dd4b60bc9ab3",
+    "bytes": 12130
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "6253f4468ff77b02de2be25a1f5655d4036ce56b0330e7ac6f42f81cb896a2e5",
+    "bytes": 8592
+  },
+  "firstFailure": {
+    "stage": "INITIALIZATION",
+    "code": "A105_OPERATOR_SCOPE"
+  },
+  "firstFailureNotReplaced": true,
+  "restorationErrors": [],
+  "cleanupErrors": [
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "A105_CLEANUP_RETAIN"
+    }
+  ],
+  "execution": {
+    "naturalExitCode": 1,
+    "cancelled": false,
+    "signal": null,
+    "processFailureCode": null,
+    "elapsedSeconds": 46.571741,
+    "childClosed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "collectionErrors": 0,
+    "bodyPresent": false,
+    "bodyEntered": false,
+    "normalLogoutCountObserved": 0,
+    "operatorCounters": {
+      "humanLoginCount": null,
+      "agentLoginAttempts": null,
+      "sensitiveVoidAttempts": null,
+      "agentLoginSubmissions": null,
+      "sensitiveVoidSubmissions": null,
+      "failed": null
+    },
+    "requestCounters": {
+      "unknown": null,
+      "sealed": null,
+      "admissionSealed": null,
+      "active": null,
+      "queued": null,
+      "completing": null,
+      "unresolved": null,
+      "completed": null,
+      "consumed": null
+    },
+    "pgCredentialProof": {
+      "positiveCount": 1,
+      "negativeCount": 1,
+      "wrongPasswordRejected": true
+    },
+    "fixture": {
+      "verified": true,
+      "unknown": false
+    },
+    "native": {
+      "unknown": false,
+      "pending": 0,
+      "cleanupComplete": false
+    }
+  },
+  "restorationMeaning": {
+    "businessRestoreEntered": false,
+    "finiteRestorationFields": {
+      "unknown": null,
+      "commitAttempted": null,
+      "commitSucceeded": null,
+      "postVerified": null
+    },
+    "currentBusinessRestoreCommitOutcome": null,
+    "currentCommitSucceededProven": false,
+    "currentRollbackProven": false,
+    "nullGuardCorrectionExercisedInThisRun": false,
+    "oldRetainedSceneCommitOutcome": "UNKNOWN",
+    "oldUnknownCleared": false,
+    "emptyRestorationErrorsDoesNotMeanSuccessfulRestore": true
+  },
+  "cleanupMeaning": {
+    "completed": [
+      "clients",
+      "backend",
+      "frontend"
+    ],
+    "failures": [
+      "gate"
+    ],
+    "gateAccepted": false,
+    "privateCleanup": null,
+    "inventoryExactlyBaseline": false,
+    "currentNativeCounts": {
+      "containers": 50,
+      "volumes": 47,
+      "networks": 24
+    },
+    "previousNativeCounts": {
+      "containers": 48,
+      "volumes": 45,
+      "networks": 23
+    },
+    "preexistingInventoryExactlyPreserved": true,
+    "retainedContainers": 2,
+    "retainedVolumes": 2,
+    "retainedNetworks": 1,
+    "retainedPrivateInputs": 4,
+    "ports": [
+      {
+        "port": 55305,
+        "closed": false
+      },
+      {
+        "port": 64305,
+        "closed": false
+      },
+      {
+        "port": 19205,
+        "closed": true
+      },
+      {
+        "port": 16205,
+        "closed": true
+      }
+    ],
+    "CftProcesses": 0,
+    "rootVerifiedOriginal6343": true,
+    "rootVerifiedFrozen1292": true,
+    "ownerObservedBytes": 483766,
+    "ownerWithinOriginalLimitAndProjection": true,
+    "nativeUnknownFalseIsNotCleanupAuthorization": true
+  },
+  "sourceBoundKnownRuntimeIssue": {
+    "severity": "P2",
+    "classification": "TEST_DRIVER_CONFIGURATION_CONTRACT",
+    "helperPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "c8cd3a04736a841e6055e872c102492004b146a0b6faf7e434beeab9396064c4",
+      "bytes": 16032
+    },
+    "initializerPin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-initializer.mjs",
+      "sha256": "8ab7514bb414a468fb3620c84fe710cf228b9f52b152dd37ef41097efc60aeec",
+      "bytes": 22489
+    },
+    "helperLines": [
+      7,
+      21,
+      23
+    ],
+    "initializerLines": [
+      20,
+      51,
+      66
+    ],
+    "expectedFixedOrigins": {
+      "frontend": "http://127.0.0.1:16105",
+      "api": "http://127.0.0.1:19105"
+    },
+    "newInitializerProducedOrigins": {
+      "frontend": "http://127.0.0.1:16205",
+      "api": "http://127.0.0.1:19205"
+    },
+    "finding": "The frozen initializer necessarily produces origins different from the unchanged helper exact scope constants. Scope validation is before UI actions; the actual INITIALIZATION/A105_OPERATOR_SCOPE code is consistent with this deterministic contract mismatch. Prior preflight missed this unchanged dependency binding.",
+    "privateRuntimeConfigRead": false,
+    "productDefectClaimed": false,
+    "frozenP3Changed": false
+  },
+  "scopeLimits": {
+    "businessOnlySideEffectsNotObserved": true,
+    "observedInitializationIncludesOwnedFixtureAndPgAuthOnly": true,
+    "noFull13Ran": true,
+    "noNewEnvironmentApproved": true,
+    "noRetryOrResumeApproved": true,
+    "noNativeOrPrivateCleanupApproved": true,
+    "retainedStateNeedsSeparateBoundedAssessmentBeforeAnyContinuation": true,
+    "currentAndHistoricalUnknownsNotCleared": true
+  },
+  "reviewerOperations": {
+    "publicFiniteAndBoundedSourceOnly": true,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "tests": 0,
+    "privateReadsOrStats": 0,
+    "frozenRuntimeRehashRepeated": false,
+    "sourceChanges": 0,
+    "newReviewFileOnly": true
+  }
+}

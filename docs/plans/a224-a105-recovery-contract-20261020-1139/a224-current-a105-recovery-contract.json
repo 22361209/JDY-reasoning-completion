@@ -1,0 +1,20 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "ordinal": 93,
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-recovery-contract-20261020-1139",
+  "baseCommit": "6d90b89c1ee8c118416a633528445b82f07bdbd0",
+  "previousOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123",
+  "priorA105Root": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228",
+  "targetRunId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "reader": {
+    "path": "/private/tmp/a224-a105-r2-logguard-sized-candidate.py",
+    "sha256": "79b56f7c486be56e599da6c1c49f1452389422ac580ca995969bfe7542c7a17e",
+    "bytes": 15211
+  },
+  "expectedNativeCounts": {
+    "containers": 48,
+    "volumes": 45,
+    "networks": 23
+  }
+}

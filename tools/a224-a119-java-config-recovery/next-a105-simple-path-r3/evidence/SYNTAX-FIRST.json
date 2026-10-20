@@ -1,0 +1,60 @@
+{
+  "task": "A105",
+  "kind": "P3_CHANGED_SOURCE_SYNTAX_FIRST",
+  "firstExecution": true,
+  "checks": [
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "a2ee425f676fda7fb44e774b5efe4a4809ab568d31490ef02c9ae2901a5c04a9",
+        "bytes": 34317
+      },
+      "argv": [
+        "node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/project/scripts/helpers/a105-owned-restore.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-mode.mjs",
+        "sha256": "38a8d891af32492ff630b46a9718ea479814a7d3c4ed7ae7012e4bb9c20c6abd",
+        "bytes": 18494
+      },
+      "argv": [
+        "node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-mode.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-initializer.mjs",
+        "sha256": "8ab7514bb414a468fb3620c84fe710cf228b9f52b152dd37ef41097efc60aeec",
+        "bytes": 22489
+      },
+      "argv": [
+        "node",
+        "--check",
+        "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-initializer.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "importsExecuted": 0,
+  "businessRuns": 0,
+  "readerRuns": 0,
+  "native": 0,
+  "DB": 0,
+  "browser": 0,
+  "privateReads": 0,
+  "createdAt": "2026-10-20T03:46:28.588634+00:00"
+}

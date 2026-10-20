@@ -1,0 +1,189 @@
+{
+  "task": "A105",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "mode": "full",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "driverUsable": false,
+  "wholeOrdinalAccepted": false,
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792470863107005000,
+    "endedNs": 1792471625716372000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "c2c93d61eee2c8e5aee14400411f791fb991811e13e63175bc45ae58ff1bddb4",
+    "bytes": 3628
+  },
+  "finiteResult": {
+    "contractVersion": 1,
+    "task": "A105",
+    "mode": "full",
+    "runId": "6578f93929b54dbb8884d9b6dd047867",
+    "firstFailure": {
+      "stage": "BUSINESS_RESTORE",
+      "code": "DOCKER_OUTCOME_UNKNOWN"
+    },
+    "restorationErrors": [
+      {
+        "stage": "BUSINESS_RESTORE",
+        "code": "DOCKER_OUTCOME_UNKNOWN"
+      }
+    ],
+    "cleanupErrors": [
+      {
+        "stage": "NATIVE_CLEANUP",
+        "code": "A105_CLEANUP_RETAIN"
+      }
+    ],
+    "status": "A105_FAILED",
+    "beganAt": "2026-10-20T04:34:23.720Z",
+    "endedAt": "2026-10-20T04:47:05.269Z",
+    "bodyFailure": null,
+    "cleanupFailure": "A105_CLEANUP_RETAIN",
+    "retainData": true,
+    "outerClosedExitRequired": true,
+    "actualAcceptance": false,
+    "wholeOrdinalAccepted": false,
+    "formalWrites": 0,
+    "ok": false,
+    "driverUsable": false,
+    "original13Accepted": false,
+    "body": {
+      "ok": false,
+      "failure": "DOCKER_OUTCOME_UNKNOWN",
+      "firstFailure": {
+        "stage": "BUSINESS_RESTORE",
+        "code": "DOCKER_OUTCOME_UNKNOWN"
+      },
+      "assertions": [
+        "销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用",
+        "冻结/解冻支持表头与行级并阻断执行",
+        "下推可选行跳过已冻结行",
+        "作废需要账号密码且草稿作废成功",
+        "已有下游影响禁止作废",
+        "前端普通按钮和作废危险区二次确认可见",
+        "批量审核接入真实 auditDocument 提交",
+        "发货通知单列表返回 closeStatus/frozenStatus",
+        "下推按钮不再依赖 outStatus/inStatus 展示文案",
+        "后端作废入口强校验 voidAllowed",
+        "新反审核逻辑不再转入 REVERSED",
+        "销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus",
+        "删除按钮弹出不可逆确认并接入真实 deleteDocument 提交"
+      ],
+      "assertionCount": 13,
+      "businessRestore": {
+        "ok": false,
+        "originalRowsProtected": null,
+        "numberingPreserved": null,
+        "commitAttempts": null
+      },
+      "cleanup": {
+        "clientsClosed": true,
+        "pendingRequests": null,
+        "errorCount": 0
+      },
+      "screenshots": 1,
+      "restorationErrors": [
+        {
+          "stage": "BUSINESS_RESTORE",
+          "code": "DOCKER_OUTCOME_UNKNOWN"
+        }
+      ],
+      "cleanupErrors": []
+    },
+    "evidence": {
+      "started": true,
+      "admitted": true,
+      "closed": false,
+      "bodyEntered": true,
+      "firstFailure": {
+        "stage": "BUSINESS_RESTORE",
+        "code": "DOCKER_OUTCOME_UNKNOWN"
+      },
+      "requests": {
+        "unknown": false,
+        "sealed": true,
+        "admissionSealed": true,
+        "active": 0,
+        "queued": 0,
+        "completing": 0,
+        "unresolved": 0,
+        "completed": 51,
+        "consumed": 51
+      },
+      "restoration": {
+        "unknown": true,
+        "commitAttempted": true,
+        "commitSucceeded": false,
+        "postVerified": false
+      },
+      "pgCredentialProof": {
+        "positiveCount": 1,
+        "negativeCount": 1,
+        "wrongPasswordRejected": true
+      },
+      "operator": {
+        "humanLoginCount": 0,
+        "agentLoginAttempts": 1,
+        "sensitiveVoidAttempts": 3,
+        "agentLoginSubmissions": 1,
+        "sensitiveVoidSubmissions": 3,
+        "failed": false
+      },
+      "native": {
+        "unknown": true,
+        "pending": 0,
+        "cleanupComplete": false
+      },
+      "fixture": {
+        "verified": true,
+        "unknown": false
+      },
+      "precloseProof": null,
+      "normalLogoutCount": 1
+    },
+    "cleanup": {
+      "closed": false,
+      "retainData": true,
+      "completed": [
+        "clients",
+        "backend",
+        "frontend"
+      ],
+      "failures": [
+        "gate"
+      ]
+    },
+    "privateCleanup": null
+  },
+  "collectionErrors": [],
+  "firstFailure": {
+    "stage": "BUSINESS_RESTORE",
+    "code": "DOCKER_OUTCOME_UNKNOWN"
+  },
+  "restorationErrors": [
+    {
+      "stage": "BUSINESS_RESTORE",
+      "code": "DOCKER_OUTCOME_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "A105_CLEANUP_RETAIN"
+    }
+  ],
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

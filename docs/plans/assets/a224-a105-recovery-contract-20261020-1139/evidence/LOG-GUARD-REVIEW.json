@@ -1,0 +1,183 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "status": "ACCEPTED_ONE_OFFLINE_ORIGINAL_GUARD_PROJECTION",
+  "accepted": true,
+  "independentReview": true,
+  "actualDiagnosticApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r2-logguard-sized-candidate.py",
+    "sha256": "79b56f7c486be56e599da6c1c49f1452389422ac580ca995969bfe7542c7a17e",
+    "bytes": 15211
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-SCOPE.json",
+    "sha256": "2ec29079e89504ed8ad7e2064d10485f6ac556904d72951df58308cd9d283a86",
+    "bytes": 4731
+  },
+  "reviewedAt": "2026-10-20T03:41:25.530190+00:00",
+  "priorReaderPin": {
+    "path": "/private/tmp/a224-a105-r2-logguard.py",
+    "sha256": "71986c1488db2010e91839a56ecadc390e45fbad5ebeb0f5d7cc4161daba0ecb",
+    "bytes": 11376
+  },
+  "taskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/TASK.json",
+    "sha256": "0ff100c38b1a0f6d411c0d9a93c9a41ba40f14c564a003d34f1595b9b4705c7b",
+    "bytes": 3226
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/CONTINUATION-AUTHORIZATION.json",
+    "sha256": "f8daffcd77a1f71515d2fdfdf267dd30e7cacf12e61d42dafcd117327f105787",
+    "bytes": 482
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/SOURCE-FREEZE.json",
+    "sha256": "811a0e3c79a086f987ee88c9cbc39148909ba93f7435a2921091a4d0f99f9dcc",
+    "bytes": 577064
+  },
+  "frozenPublicInputPreservationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/evidence/FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+    "sha256": "6c7af1d5ebae4dc2594460a813483248858d6a9d05745d5d2956a1730ca1cfe1",
+    "bytes": 1958
+  },
+  "inputPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-OUTER-RESULT.json",
+      "sha256": "6456c82d750a60ff3766b4b50229944b22b1919b5b2a1bff0857cb401bfaa5a4",
+      "bytes": 4367
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "e31946ea1755a3e994e8fb1f077caa941b2a032220342f71e13176fb63b36394",
+      "bytes": 2882
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/ACTUAL-REVIEW.json",
+      "sha256": "a80004ae344a8cf9c02fd3e03a7a706011d4ca3d89e0c02f0899a7042f50cadc",
+      "bytes": 5805
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/POSTFLIGHT.json",
+      "sha256": "1b2c4af92f4f006be00dec208963c1964d9b7365a17c6d5e6ddbae388893e769",
+      "bytes": 13598
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/r2/short/evidence/PSQL-RECEIPT-PROJECTION.json",
+      "sha256": "bb05ed1c155b75f4ec28ba39cc9be03e3756bf58e70d7bbe88d76e07e0fcd509",
+      "bytes": 1248
+    }
+  ],
+  "producerSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-initializer.mjs",
+      "sha256": "4a53f264c56a75ab6d8ab29c5ab8894a1917de93bf7d928fb0dd409b23b0d999",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/scripts/a105-owner.mjs",
+      "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+      "bytes": 45019
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r2/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "bbde791824c4e27f1fdb166e0704fe07172155d36392a8d447dc91de0053c551",
+      "bytes": 34313
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+      "bytes": 46531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+      "sha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "bytes": 8048
+    }
+  ],
+  "verified": {
+    "unchangedOriginalGuardAndHelperFunctionBodies": [
+      "original_guard",
+      "rows",
+      "sql_and",
+      "sql_or",
+      "eq_text",
+      "need",
+      "same",
+      "public_pin",
+      "public_json",
+      "put",
+      "directory"
+    ],
+    "originalGuardBytesExact": true,
+    "oldPublicInputs": 5,
+    "producerSourcePins": 5,
+    "frozenPublicPins": 1280,
+    "currentPublicPinsExact": 1277,
+    "strictOriginalByteMapMatches": 3,
+    "largestPublicFrozenBytes": 237813488,
+    "publicPinCapBytes": 268435456,
+    "newCanonicalOutputOutsideOldA105Tree": true,
+    "ownedOutputAndEvidence0700": true,
+    "oldOuterChildGroupFdClosed": true,
+    "existingPsqlGuardProofExact": true,
+    "oneUseAttemptAndResultFresh": true,
+    "noCandidateImportOrExecution": true
+  },
+  "approvedReadBoundary": {
+    "fixedRetainedRunOnly": true,
+    "selectedPrivateFiles": 1,
+    "selection": "Unique six-digit plan-frozen basename plus exact frozen dev/inode/size/mtime/ctime/mode/uid/nlink tuple",
+    "exactTargetBytes": 10643952,
+    "hardDiagnosticCapBytes": 33554432,
+    "dirfdAnchoredCanonical0700Uid501": true,
+    "fileReadonlyNoFollow0600Uid501Nlink1": true,
+    "fileAndDirectoryFdBeforeAfterIdentityCas": true,
+    "readChunksAtMost65536AndNeverPastStatSize": true,
+    "directoryNamesMaximum": 4096,
+    "otherPrivateBodiesRead": 0,
+    "initialHashFilenameMetadataOnly": true,
+    "fdClosureRequiredBeforeResult": true
+  },
+  "outputBoundary": {
+    "fixedOriginalCountsAndBooleansOnly": true,
+    "rawRowsValuesIdsSqlMessagesHashesCredentialsExported": false,
+    "allExceptionsFixedRefusedOnly": true,
+    "scopeResultAndOneAttemptOnly": true,
+    "SQL": 0,
+    "nativeWrites": 0,
+    "subprocess": 0,
+    "browser": 0,
+    "credentials": 0,
+    "businessRuns": 0,
+    "automaticRetries": 0
+  },
+  "evidenceLimits": {
+    "oldEightMiBRefusalHistoricalStopPoint": "UNKNOWN; current exact target size exceeding the former cap does not retrospectively identify the first old rejection.",
+    "onlyFailureIsNullStatePair": "Pending actual finite projection; not presumed by this approval.",
+    "restorationCommitOutcome": "UNKNOWN",
+    "restorationSuccessProven": false,
+    "rollbackProven": false,
+    "oldUnknownCleared": false,
+    "businessAccepted": false,
+    "wholeOrdinalAccepted": false,
+    "reuseApproved": false,
+    "sourceGuardChangeApproved": false,
+    "laterShortFullActualApproved": false,
+    "ownerOneMiBAndOriginalSqlLimitsUnchanged": true
+  },
+  "operations": {
+    "publicSourceScopeReceiptAndFrozenPinReviewOnly": true,
+    "privateReadsOrStats": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "HTTP": 0,
+    "testsRun": 0,
+    "readerExecution": 0,
+    "newReviewFileOnly": true
+  }
+}

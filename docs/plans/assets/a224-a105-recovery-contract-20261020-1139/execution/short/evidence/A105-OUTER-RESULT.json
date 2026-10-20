@@ -1,0 +1,134 @@
+{
+  "task": "A105",
+  "runId": "6be271e82446d8c926f8b63dfed7e59e",
+  "mode": "short",
+  "status": "FAILED_RETAIN",
+  "ok": false,
+  "driverUsable": false,
+  "wholeOrdinalAccepted": false,
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792468620476190000,
+    "endedNs": 1792468667047931000
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "ff169cfdd889c0f2bfe9ffc4ed43c974c2995e1b803ff0d6c5c0267fe3b7fdd9",
+    "bytes": 2051
+  },
+  "finiteResult": {
+    "contractVersion": 1,
+    "task": "A105",
+    "mode": "short",
+    "runId": "6be271e82446d8c926f8b63dfed7e59e",
+    "firstFailure": {
+      "stage": "INITIALIZATION",
+      "code": "A105_OPERATOR_SCOPE"
+    },
+    "restorationErrors": [],
+    "cleanupErrors": [
+      {
+        "stage": "NATIVE_CLEANUP",
+        "code": "A105_CLEANUP_RETAIN"
+      }
+    ],
+    "status": "A105_FAILED",
+    "beganAt": "2026-10-20T03:57:01.090Z",
+    "endedAt": "2026-10-20T03:57:46.637Z",
+    "bodyFailure": "A105_OPERATOR_SCOPE",
+    "cleanupFailure": "A105_CLEANUP_RETAIN",
+    "retainData": true,
+    "outerClosedExitRequired": true,
+    "actualAcceptance": false,
+    "wholeOrdinalAccepted": false,
+    "formalWrites": 0,
+    "ok": false,
+    "driverUsable": false,
+    "original13Accepted": false,
+    "body": null,
+    "evidence": {
+      "started": true,
+      "admitted": true,
+      "closed": false,
+      "bodyEntered": false,
+      "firstFailure": null,
+      "requests": {
+        "unknown": null,
+        "sealed": null,
+        "admissionSealed": null,
+        "active": null,
+        "queued": null,
+        "completing": null,
+        "unresolved": null,
+        "completed": null,
+        "consumed": null
+      },
+      "restoration": {
+        "unknown": null,
+        "commitAttempted": null,
+        "commitSucceeded": null,
+        "postVerified": null
+      },
+      "pgCredentialProof": {
+        "positiveCount": 1,
+        "negativeCount": 1,
+        "wrongPasswordRejected": true
+      },
+      "operator": {
+        "humanLoginCount": null,
+        "agentLoginAttempts": null,
+        "sensitiveVoidAttempts": null,
+        "agentLoginSubmissions": null,
+        "sensitiveVoidSubmissions": null,
+        "failed": null
+      },
+      "native": {
+        "unknown": false,
+        "pending": 0,
+        "cleanupComplete": false
+      },
+      "fixture": {
+        "verified": true,
+        "unknown": false
+      },
+      "precloseProof": null,
+      "normalLogoutCount": 0
+    },
+    "cleanup": {
+      "closed": false,
+      "retainData": true,
+      "completed": [
+        "clients",
+        "backend",
+        "frontend"
+      ],
+      "failures": [
+        "gate"
+      ]
+    },
+    "privateCleanup": null
+  },
+  "collectionErrors": [],
+  "firstFailure": {
+    "stage": "INITIALIZATION",
+    "code": "A105_OPERATOR_SCOPE"
+  },
+  "restorationErrors": [],
+  "cleanupErrors": [
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "A105_CLEANUP_RETAIN"
+    }
+  ],
+  "fullRuns": 0,
+  "automaticRetries": 0,
+  "privateRawContentExported": false
+}

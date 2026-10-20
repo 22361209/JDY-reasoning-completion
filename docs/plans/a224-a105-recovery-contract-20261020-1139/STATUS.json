@@ -1,0 +1,14 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "status": "FAILED_OR_NOT_RUN_ORIGINAL13_PRESERVED_STAGE",
+  "wholeOrdinalAccepted": false,
+  "a224AcceptedItems": 10,
+  "pendingItems": 4,
+  "rootReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/ROOT-FAILURE.json",
+    "sha256": "02aa59b7a44ec7da862c7c614be6a02c8836bb6b7919f17bc76baded18a28435",
+    "bytes": 15538
+  },
+  "P3KnownAllocationRetained": true,
+  "oldUnknownCleared": false
+}

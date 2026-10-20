@@ -1,0 +1,109 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "status": "FROZEN_PLAN_ONLY_NULL_STATE_MISMATCH_VERIFIED",
+  "actualRecordAccepted": true,
+  "recordAccepted": true,
+  "onlyFailureIsNullStatePairVerified": true,
+  "openP1": 0,
+  "openP2": 0,
+  "reviewedAt": "2026-10-20T03:43:12.823833+00:00",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json",
+    "sha256": "d24b64cd9c350f81077eb3322ec7f47a55e0a980f6b49baa39e36c1666d1631d",
+    "bytes": 1355
+  },
+  "executionReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/OFFLINE-EXECUTION-RECEIPT.json",
+    "sha256": "cb492d36cb39b5e4cea13a8fc209831edef3c16f7efcab750e3c94d3a0294658",
+    "bytes": 1740
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ATTEMPT.json",
+    "sha256": "5086eef47a04f714e7a739613fcbe00b48e65a356ce5fed2619a2f58faf3c465",
+    "bytes": 395
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-REVIEW.json",
+    "sha256": "a8febfcf752bff863629c79545e334fd5aad38fe249fdb6669630a6e22c0f6a5",
+    "bytes": 7570
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r2-logguard-sized-candidate.py",
+    "sha256": "79b56f7c486be56e599da6c1c49f1452389422ac580ca995969bfe7542c7a17e",
+    "bytes": 15211
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-SCOPE.json",
+    "sha256": "2ec29079e89504ed8ad7e2064d10485f6ac556904d72951df58308cd9d283a86",
+    "bytes": 4731
+  },
+  "finitePredicates": {
+    "beforeNonemptyCount": 0,
+    "afterRows": 2,
+    "actorMismatchCount": 0,
+    "baselineReappearedCount": 0,
+    "currentAccountRows": 1,
+    "platformNonLoginCount": 0,
+    "platformLoginNonStateIdentityOrReceiptMismatchCount": 0,
+    "platformLoginNullStatePairCount": 1,
+    "platformLoginEmptyObjectPairCount": 0,
+    "platformLoginOtherStateCount": 0,
+    "originalRejectedRows": 1,
+    "nullStateOnlyRejectedRows": 1,
+    "loginRegistryMissingFromDeltaCount": 0
+  },
+  "originalGuardWouldReject": true,
+  "onlyFailureIsNullStatePair": true,
+  "execution": {
+    "processNaturallyClosed": true,
+    "exitCode": 0,
+    "observedToolWallSeconds": 0.553967458,
+    "singleAttempt": true,
+    "selectedFiles": 1,
+    "privateBytesRead": 10643952,
+    "SQL": 0,
+    "nativeWrites": 0,
+    "browser": 0,
+    "businessRuns": 0,
+    "rawPrivateContentExported": false
+  },
+  "sourceReviewBoundary": {
+    "twoLiteralProducerContractCorrectionSourceReviewEligible": true,
+    "scope": "Only the existing platform LOGIN before_state/after_state empty-object literals may be proposed for strict producer-null alignment and independently reviewed; no OR allowance, LOGOUT allowance, identity/receipt/field removal or other guard relaxation is authorized.",
+    "originalGuardFunctionWasUnchangedForThisProjection": true,
+    "allOriginalRestoreChecksAndLaterGatesRemainRequired": true,
+    "actualBusinessRerunApproved": false,
+    "shortActualApproved": false,
+    "full13ActualApproved": false,
+    "newEnvironmentApproved": false
+  },
+  "evidenceLimits": {
+    "appliesOnlyToExactClosedRunFrozenPlan": true,
+    "currentDatabaseStateObserved": false,
+    "currentDatabaseRestorationProven": false,
+    "wholeOrdinalAccepted": false,
+    "businessAccepted": false,
+    "restoreSuccess": false,
+    "fullBusinessRestorationAccepted": false,
+    "resourceCleanupAccepted": false,
+    "reuseApproved": false,
+    "oldCommitKnown": false,
+    "restorationCommitOutcome": "UNKNOWN",
+    "rollbackProven": false,
+    "oldUnknownCleared": false,
+    "doesNotProveAllLaterRestoreGuardsWouldPass": true
+  },
+  "reviewerOperations": {
+    "publicFiniteReceiptAndBindingsOnly": true,
+    "privateReadsOrStats": 0,
+    "readerRerun": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "tests": 0,
+    "frozen1280RehashRepeated": false,
+    "newReviewFileOnly": true
+  }
+}

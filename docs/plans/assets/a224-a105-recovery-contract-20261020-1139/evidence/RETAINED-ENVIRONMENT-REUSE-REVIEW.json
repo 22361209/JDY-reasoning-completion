@@ -1,0 +1,188 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "runId": "6be271e82446d8c926f8b63dfed7e59e",
+  "status": "SOURCE_AND_PUBLIC_FINITE_REUSE_ASSESSMENT_ONLY",
+  "accepted": true,
+  "actualRunApproved": false,
+  "resumeApproved": false,
+  "reuseApproved": false,
+  "cleanupApproved": false,
+  "newEnvironmentApproved": false,
+  "reviewedAt": "2026-10-20T04:02:55.205572+00:00",
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-EXECUTION-RESULT.json",
+      "sha256": "ff169cfdd889c0f2bfe9ffc4ed43c974c2995e1b803ff0d6c5c0267fe3b7fdd9",
+      "bytes": 2051
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-OUTER-RESULT.json",
+      "sha256": "fc21352139e950c85a9778773b7d3d28809a887cb78b2b6ad5de21536442af78",
+      "bytes": 3374
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/POSTFLIGHT.json",
+      "sha256": "e0e5a709728c3fd5bed6ea6aeadc17bdc39c3e7a90385beec4716a2288485d2e",
+      "bytes": 14692
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-initializer.mjs",
+      "sha256": "8ab7514bb414a468fb3620c84fe710cf228b9f52b152dd37ef41097efc60aeec",
+      "bytes": 22489
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-native-driver.mjs",
+      "sha256": "e5400c20ba5d006771da793a1f14102d2a58137ff6ca40f4b3e390717e585ec5",
+      "bytes": 33861
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/local-runtime.mjs",
+      "sha256": "4bba75424c61440e80c6ad5d2bc4f39ac202a42a3dd52bb0ddb7c9aaceff4cc8",
+      "bytes": 45076
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-control.mjs",
+      "sha256": "2f7f00218cead9ccb8ec84368e305712c599c3d483c3cb7c94928f1e1b09af50",
+      "bytes": 1061
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/a105-owned-fixture.mjs",
+      "sha256": "95a824326386748e9781e31970701d2cdd1d9d3b3757ffbc45f3546851c98aa4",
+      "bytes": 17450
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/agent-ui-login.mjs",
+      "sha256": "c8cd3a04736a841e6055e872c102492004b146a0b6faf7e434beeab9396064c4",
+      "bytes": 16032
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sha256": "a2ee425f676fda7fb44e774b5efe4a4809ab568d31490ef02c9ae2901a5c04a9",
+      "bytes": 34317
+    },
+    {
+      "path": "/private/tmp/a224-a105-contract-launch.py",
+      "sha256": "a00a6e75db9c801707afa02cf21b77e315cdc07d318c2099d692e751641027f6",
+      "bytes": 8702
+    }
+  ],
+  "observed": {
+    "firstFailure": {
+      "stage": "INITIALIZATION",
+      "code": "A105_OPERATOR_SCOPE"
+    },
+    "bodyEntered": false,
+    "body": null,
+    "nativeUnknown": false,
+    "nativePending": 0,
+    "fixtureVerified": true,
+    "fixtureUnknown": false,
+    "databaseCredentialPositiveCount": 1,
+    "databaseCredentialNegativeCount": 1,
+    "wrongPasswordRejected": true,
+    "normalLogoutCount": 0,
+    "operatorCounters": null,
+    "restorationCounters": null,
+    "outerChildGroupAndFDClosed": true,
+    "cleanupCompleted": [
+      "clients",
+      "backend",
+      "frontend"
+    ],
+    "cleanupFailed": [
+      "gate"
+    ],
+    "retained": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1,
+      "privateInputs": 4
+    },
+    "globalInventory": {
+      "containers": 50,
+      "volumes": 47,
+      "networks": 24
+    },
+    "oldUnknownCleared": false
+  },
+  "conclusion": {
+    "existingLegalResumeEntryFound": false,
+    "nativeAllocationUncertain": false,
+    "fixturePreparationUncertainAtReturn": false,
+    "currentDatabaseReuseEstablished": false,
+    "reason": "The public result establishes known native allocation and verified fixture setup at failure. It does not itself provide a supported cross-process adoption API or a fresh current-state proof. No database corruption is inferred. Existing entry replay would repeat initial provisioning, not resume this owner."
+  },
+  "strictNonReentry": [
+    {
+      "source": "a105-initializer.mjs:31-34,71-80",
+      "boundary": "claimA105Once mkdir is exclusive; consumed claim cannot be recreated. runA105NativePlan always claims, initializes private material and invokes full driver.run; no resume/adopt argument."
+    },
+    {
+      "source": "a105-initializer.mjs:42-66",
+      "boundary": "Directories, copies and secrets are exclusive; actor UUID, credentials and owner/fence capabilities are freshly generated in lexical plan. No durable-plan hydration function is exposed."
+    },
+    {
+      "source": "a105-native-driver.mjs:57-65,101-115",
+      "boundary": "Driver captures a new process identity and starts empty runtime/phases, always provisions PG/Redis, bootstraps actor, prepares fixture and opens fence. Existing allocations are not loaded/adopted; stale PID/owner/fence identity cannot be reused by merely changing source pins."
+    },
+    {
+      "source": "local-runtime.mjs:46,68,128-131,135-138",
+      "boundary": "createRuntime begins empty state; provision creates network/volumes/containers. createNativeRuntime is a new-state factory, not journal restore. Backend phase is single-main per instance."
+    },
+    {
+      "source": "helpers/a105-owned-fixture.mjs:43-44,99-108",
+      "boundary": "prepare is once per closure; new instance still rejects an already-present owned product code and cannot replay INSERTs over the committed fixture."
+    },
+    {
+      "source": "a105-control.mjs:7-14; a105-native-driver.mjs:120,152-156",
+      "boundary": "Retain is monotonic in the failed attempt. Cleanup gate needs durable preclose; here gate failed. Existing cleanup cannot be reused to dispose the substrate by asserting a false retain flag."
+    },
+    {
+      "source": "/private/tmp/a224-a105-contract-launch.py:81-82",
+      "boundary": "Existing streams/attempt/finite evidence refuse another launch; frozen source/approval/claim may not be overwritten."
+    }
+  ],
+  "fixtureStateLimits": {
+    "provenBySourceOrderAndVerifiedReceipt": [
+      "Bootstrap COMMIT precedes operator construction: one isolated ADMIN user, role and BLD-TEST grant; BLD-TEST opening lock is set true with timestamp/reason preserved or initialized.",
+      "Fixture COMMIT plus after-verification precede operator construction: one owned SALE+INVENTORY product, one zero balance, no fixture inventory posting; product system-number sequence is advanced by fixture insertion.",
+      "Fixture rows are designed to remain inside the eventual 105-table business baseline until verified owned substrate disposal. They are not yet business restoration failure.",
+      "Operator constructor rejects the origin constants before adapter/manual/leaf creation. The leaf business baseline, original stock adjustment and business requests have not been dispatched along this source path."
+    ],
+    "notFreshlyProven": [
+      "Current full 105-table rows, catalog, sequences, stock, actor generations/session/scope and fence state after process shutdown.",
+      "All user/session counters as measured zeros: operator counters are null, not zero. Absence of UI login follows the deterministic constructor/source order, not a populated operator counter.",
+      "Any original business restore COMMIT or postverification: corresponding fields are null and body never entered.",
+      "A complete durable capability/state reconstruction suitable for a new driver; no private material was inspected."
+    ]
+  },
+  "decisionOptions": [
+    {
+      "option": "Preserve first; smallest next proof",
+      "action": "Keep this 2C2V1N intact. Under a separate bounded read-only scope, bind exact current native identities, original durable actor/fixture receipts and check the expected post-setup actor/session/scope/fixture/stock/metadata state. Do not replace any original before image with current state.",
+      "authorization": "Not performed or approved by this review."
+    },
+    {
+      "option": "Explicit retained adoption only if independently scoped",
+      "action": "Physical reuse may be feasible, but requires a new narrowly reviewed admission path restoring exact plan/capabilities/native identities and restarting only the owned backend/frontend without provisioning, actor bootstrap or fixture INSERTs. Existing entry provides no such path; this is additional implementation, not an already-authorized retry. Avoid a generic resume framework.",
+      "authorization": "No existing source permits direct continuation; root must choose scope after state proof."
+    },
+    {
+      "option": "Use original entry after exact failed-owner disposal",
+      "action": "If a new adoption path is disproportionate, independently authorize exact-owner disposal after the current-state/ownership proof, preserving all receipts and private journals. This is disposal of a failed pre-body owner, not a successful business restore. Only then consider one new approved owner with corrected all-consumer port binding and reused pinned JAR/frontend/browser/control artifacts; do not accumulate another environment while this decision is pending.",
+      "authorization": "No cleanup, new environment, or original business attempt is authorized here."
+    }
+  ],
+  "operations": {
+    "publicSourceAndFiniteOnly": true,
+    "privateReadsOrStats": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "tests": 0,
+    "sourceChanges": 0,
+    "newReviewOnly": true
+  }
+}

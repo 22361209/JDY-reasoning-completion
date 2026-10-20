@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "task": "A105",
+  "at": "2026-10-20T04:11:01.531002+00:00",
+  "runId": "6be271e82446d8c926f8b63dfed7e59e",
+  "daemonIdentityExact": true,
+  "records": [
+    {
+      "role": "redis",
+      "id": "462ffa22547c3fc1962c2295d36d0b0fe827a5b853216444f4fc2fda40712aca",
+      "name": "a224-a105-6be271e82446d8c926f8b63dfed7e59e-redis",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "state": {
+        "status": "running",
+        "running": true,
+        "oom": false,
+        "exit": 0,
+        "restarts": 0
+      },
+      "ownerLabelsMatch": true,
+      "volumeExact": true,
+      "networkExact": true,
+      "loopbackPortExact": true
+    },
+    {
+      "role": "pg",
+      "id": "bf8abb33a737b73a54649326a870715db3ae98d1c911de99213dbc32ff2246be",
+      "name": "a224-a105-6be271e82446d8c926f8b63dfed7e59e-pg",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "state": {
+        "status": "running",
+        "running": true,
+        "oom": false,
+        "exit": 0,
+        "restarts": 0
+      },
+      "ownerLabelsMatch": true,
+      "volumeExact": true,
+      "networkExact": true,
+      "loopbackPortExact": true
+    }
+  ],
+  "candidatePorts": [
+    {
+      "port": 55405,
+      "notAcceptingTCP": true
+    },
+    {
+      "port": 64405,
+      "notAcceptingTCP": true
+    },
+    {
+      "port": 19105,
+      "notAcceptingTCP": true
+    },
+    {
+      "port": 16105,
+      "notAcceptingTCP": true
+    }
+  ],
+  "priorMetadataProbe": {
+    "failedBeforeInspect": true,
+    "noReceiptWritten": true,
+    "noNativeMutation": true,
+    "causeUnclassified": true,
+    "newFreshProbeSucceeded": true
+  },
+  "privateContentsRead": false,
+  "databaseContentsRead": false,
+  "nativeMutations": 0,
+  "allocationKnown": true,
+  "reuseApproved": false,
+  "newNativeApproved": false,
+  "restorationAccepted": false,
+  "cleanupAccepted": false
+}

@@ -1,0 +1,56 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "ordinal": 93,
+  "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution",
+  "docRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-recovery-contract-20261020-1139",
+  "baseCommit": "6d90b89c1ee8c118416a633528445b82f07bdbd0",
+  "previousOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123",
+  "priorA105Root": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228",
+  "targetRunId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "reader": {
+    "path": "/private/tmp/a224-a105-r2-logguard-sized-candidate.py",
+    "sha256": "79b56f7c486be56e599da6c1c49f1452389422ac580ca995969bfe7542c7a17e",
+    "bytes": 15211
+  },
+  "expectedNativeCounts": {
+    "containers": 48,
+    "volumes": 45,
+    "networks": 23
+  },
+  "package": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3",
+  "ports": {
+    "pg": 55305,
+    "redis": 64305,
+    "backend": 19205,
+    "frontend": 16205
+  },
+  "modes": {
+    "short": {
+      "runId": "6be271e82446d8c926f8b63dfed7e59e",
+      "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short"
+    },
+    "full": {
+      "runId": "cba0befef17e769869fc49758a56a226",
+      "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/original"
+    }
+  },
+  "proofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json",
+    "sha256": "d24b64cd9c350f81077eb3322ec7f47a55e0a980f6b49baa39e36c1666d1631d",
+    "bytes": 1355
+  },
+  "proofReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ACTUAL-REVIEW.json",
+    "sha256": "a08eb1033cdfcb7cc6d804673208ee737d8cbade21a328534d9885a69f16b9af",
+    "bytes": 4241
+  },
+  "currentSourceOnly": true,
+  "actualRunApproved": false,
+  "original13Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "formalOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139",
+  "shortRunId": "6be271e82446d8c926f8b63dfed7e59e",
+  "originalRunId": "cba0befef17e769869fc49758a56a226",
+  "priorPostflight": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/POSTFLIGHT.json",
+  "priorOuter": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/evidence/A119-MINIMAL-OUTER-RESULT.json"
+}

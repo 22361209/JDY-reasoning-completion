@@ -1,0 +1,167 @@
+{
+  "schema": "A105_STAGE_HELPER_INDEPENDENT_SOURCE_REVIEW_V1",
+  "task": "A105_RECOVERY_CONTRACT",
+  "at": "2026-10-20T04:34:27.005060+00:00",
+  "accepted": true,
+  "sourceAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualExecutionApproved": false,
+  "saveExecutionApproved": false,
+  "sourcePins": [
+    {
+      "path": "/private/tmp/a224-a105-contract-stage-collect.py",
+      "sha256": "b81caed61f82897cd7eb1d8bcf5a5a199f0c4589822682020606af62a1e52d72",
+      "bytes": 26301
+    },
+    {
+      "path": "/private/tmp/a224-a105-contract-checkpoint-save.py",
+      "sha256": "1d68cb4dfcb82408560feccaee983e13e2975ec3867610c2b2c4611ab2c1f32a",
+      "bytes": 7679
+    }
+  ],
+  "deliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-HELPER-DELIVERY.json",
+    "sha256": "61527802136ced452384e10a46f62c1f050532c512af36cf8aa2be576c444920",
+    "bytes": 65944
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution-r4.json",
+    "sha256": "222d9f33eb5ef7740f3cb1179972e72eee69d18b164405d63889cccc10bb62f2",
+    "bytes": 3843
+  },
+  "method": "Read public source and explicit pinned source metadata only; neither helper imported or executed; no current phase outcome inferred.",
+  "checks": [
+    {
+      "name": "Explicit public archive boundary",
+      "accepted": true,
+      "source": "stage-collect.py:124-176",
+      "detail": "Root/evidence/mode/helper names are literal allowlists. Candidate selection recursively walks only DELIVERY/SOURCE-PINS JSON values, not filesystem directories, and accepts exact local pins. No private, journal, credential, stream, SQL/row or node_modules directory collection. Canonical regular public files and before/after stat are enforced; final stage paths stay inside R and reject private/dot components."
+    },
+    {
+      "name": "Java and class closure",
+      "accepted": true,
+      "source": "stage-collect.py:150-156",
+      "detail": "Each P3/P4 explicit selection has31 matching public files, including the3023B Java source and7111B compiled class. No extension-only source omission."
+    },
+    {
+      "name": "Preserve originals before three mutable updates",
+      "accepted": true,
+      "source": "stage-collect.py:66-81,108-123",
+      "detail": "All attempted phase freezes and offline freeze are verified before mutation. Exactly docs09/docs12/F ledger are checked against each attempted freeze, copied to a new noncolliding preserved path, and recorded by original/preserved pins before any ledger/doc update. Prior maps and task/auth/source bytes are not rewritten."
+    },
+    {
+      "name": "Other13 ledger items",
+      "accepted": true,
+      "source": "stage-collect.py:70,100-107",
+      "detail": "Deep-copy prior items; only ordinal93 is modified; all other13 item objects must compare equal. Accepted count remains10 unless strict original13 full gates pass. Existing attempt history is retained."
+    },
+    {
+      "name": "Strict original full acceptance",
+      "accepted": true,
+      "source": "stage-collect.py:53-65",
+      "detail": "Full requires a previously accepted clean short, exact result/outer/collection/post actual-review bindings and natural child/group/FD closure. Only all four full acceptance flags plus open0, finite and outer whole success, original exact13 labels, restore ok/COMMIT1,1normalUI+3VOID/1logout,positive+wrong-password PG proof and exact current-owner cleanup/inventory can admit11. Short never replaces full."
+    },
+    {
+      "name": "P3 known setup remains retained",
+      "accepted": true,
+      "source": "stage-collect.py:47-51,87-98; checkpoint-save.py:37",
+      "detail": "P3 entry must be failed before body, native unknown=false/fixture verified=true with2C2V1N+4 inputs retained. Prebody entry does not increment business invocations. Both record and save receipt keep stageAllResourcesClean=false, P3KnownAllocationRetained=true, oldUnknownCleared=false, and actor count null."
+    },
+    {
+      "name": "NOT_RUN and unknown accounting",
+      "accepted": true,
+      "source": "stage-collect.py:35-37,83-98,148-149",
+      "detail": "Missing outer is NOT_RUN only when no consumed outer attempt exists. P3 original must remain unadmitted. Body unknown remains unknown and cumulative business totals become null; stageBodyEntries is a separately flagged observed lower bound. Frozen44 historical invocations are preserved as accounting history, not passes."
+    },
+    {
+      "name": "Public screenshots only by reviewed proof",
+      "accepted": true,
+      "source": "stage-collect.py:130-144",
+      "detail": "No raw leaf read. Only ACTUAL exact-bound accepted PRECLOSE proof PNGs beneath exact sourceRoot/verification/playwright may copy, with declared pin, signature and positive matching dimensions; absent/unbound proof copies none."
+    },
+    {
+      "name": "Single exact local checkpoint save",
+      "accepted": true,
+      "source": "checkpoint-save.py:16-39",
+      "detail": "Requires future independent exact manifest review/open0, unchanged HEAD/base and empty index. It stages only manifest plus three checkpoint metadata files, verifies exact index, performs one local commit, bundle verify and bare tree equality. No push/build/project full/native/business call. Any source-preserved whitespace exception must be exact and independently enumerated; inherited governance remains non-PASS."
+    }
+  ],
+  "packageSelections": [
+    {
+      "root": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3",
+      "metadataPins": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/DELIVERY.json",
+          "sha256": "4ebbc3f58b36a5415aa8d63ab3fb6e824b19d7cf8eda071b21e826c017582f74",
+          "bytes": 9207
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-PINS.json",
+          "sha256": "bd9ba90e3d2da5fa0e060409c978af9c90b00ee45e785662be9158cca22b5a39",
+          "bytes": 18385
+        }
+      ],
+      "explicitSelectedPublicFileCount": 31,
+      "classPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/control/classes/FenceControl.class",
+        "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+        "bytes": 7111
+      },
+      "javaPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/control/FenceControl.java",
+        "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+        "bytes": 3023
+      },
+      "allDeclaredLocalPinsMatchCurrentBytes": true,
+      "runtimeOrClassExecuted": false
+    },
+    {
+      "root": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4",
+      "metadataPins": [
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/DELIVERY.json",
+          "sha256": "cba73113efa552c3dab763b00ac1cbf9c6e480fa1cf58a5d0630e40d33565599",
+          "bytes": 10573
+        },
+        {
+          "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/SOURCE-PINS.json",
+          "sha256": "290117c462a274f4445962e9821fe8e3edd74e8308048c63330199bed1fc1c7e",
+          "bytes": 18696
+        }
+      ],
+      "explicitSelectedPublicFileCount": 31,
+      "classPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/control/classes/FenceControl.class",
+        "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+        "bytes": 7111
+      },
+      "javaPin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/stage/control/FenceControl.java",
+        "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+        "bytes": 3023
+      },
+      "allDeclaredLocalPinsMatchCurrentBytes": true,
+      "runtimeOrClassExecuted": false
+    }
+  ],
+  "limits": [
+    "This is helper source readiness, not actual save admission or a final checkpoint review.",
+    "Current R4 short/full outcome, new cumulative calls, screenshots and full success were not inferred from pending/unread phase results.",
+    "After root collection, exact CHECKPOINT-FILES/ARCHIVE-ORIGINS/root receipt, all selected pins and resulting diff require independent final review before save.",
+    "Known retained P3 owner and all older UNKNOWN scenes remain outside any latest-owner clean claim."
+  ],
+  "operations": {
+    "helperImportsOrExecutions": 0,
+    "testsOrSuites": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateBodyReads": 0,
+    "privateDirectoryMetadataReads": 0,
+    "builders": 0,
+    "gitCommands": 0,
+    "sharedDocsLedgerSourceChanges": 0
+  },
+  "stopWriting": true
+}

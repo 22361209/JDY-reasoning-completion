@@ -1,0 +1,163 @@
+{
+  "task": "A105",
+  "rows": [
+    {
+      "originalOrdinal": 1,
+      "label": "销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用",
+      "function": "verifyLifecycleApi",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 263
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 2,
+      "label": "冻结/解冻支持表头与行级并阻断执行",
+      "function": "verifyLifecycleApi",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 263
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 3,
+      "label": "下推可选行跳过已冻结行",
+      "function": "verifyLifecycleApi",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 263
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 4,
+      "label": "作废需要账号密码且草稿作废成功",
+      "function": "verifyLifecycleApi",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 263
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 5,
+      "label": "已有下游影响禁止作废",
+      "function": "verifyLifecycleApi",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 263
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 6,
+      "label": "前端普通按钮和作废危险区二次确认可见",
+      "function": "verifyUi",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 330
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "ORIGINAL_RUNTIME_UI_CHECK_ONLY",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 7,
+      "label": "批量审核接入真实 auditDocument 提交",
+      "function": "verifyBatchAuditUi",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 374
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 8,
+      "label": "发货通知单列表返回 closeStatus/frozenStatus",
+      "function": "verifyLifecycleCodeContracts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 89
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 9,
+      "label": "下推按钮不再依赖 outStatus/inStatus 展示文案",
+      "function": "verifyLifecycleCodeContracts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 89
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 10,
+      "label": "后端作废入口强校验 voidAllowed",
+      "function": "verifyLifecycleCodeContracts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 89
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 11,
+      "label": "新反审核逻辑不再转入 REVERSED",
+      "function": "verifyLifecycleCodeContracts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 89
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 12,
+      "label": "销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus",
+      "function": "verifyLifecycleCodeContracts",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 89
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    },
+    {
+      "originalOrdinal": 13,
+      "label": "删除按钮弹出不可逆确认并接入真实 deleteDocument 提交",
+      "function": "verifyBatchDeleteUi",
+      "source": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-v1/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "line": 403
+      },
+      "full": "ORIGINAL_UNCHANGED_REQUIRED",
+      "short": "NOT_EXECUTED_AS_COMPLETE_ORIGINAL_ASSERTION",
+      "businessFunctionBytesUnchanged": true
+    }
+  ],
+  "fullConjunction": "leaf.ok + exact original13 labels/count + original coverage + sealPreclose + original businessRestore commitAttempts1 + original native/private cleanup",
+  "shortNotWhole": true
+}

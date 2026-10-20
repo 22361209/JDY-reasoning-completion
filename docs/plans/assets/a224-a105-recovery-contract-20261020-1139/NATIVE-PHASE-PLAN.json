@@ -1,0 +1,35 @@
+{
+  "task": "A105",
+  "kind": "PREPARED_SOURCE_PHASE_NO_ACTUAL_ADMISSION",
+  "createdAt": "2026-10-20T03:46:21.274608+00:00",
+  "executionOutputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution",
+  "modes": {
+    "short": {
+      "runId": "6be271e82446d8c926f8b63dfed7e59e",
+      "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short"
+    },
+    "full": {
+      "runId": "cba0befef17e769869fc49758a56a226",
+      "outputRoot": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/original"
+    }
+  },
+  "ports": {
+    "pg": 55305,
+    "redis": 64305,
+    "backend": 19205,
+    "frontend": 16205
+  },
+  "strictProducerCorrection": "Two LOGIN-only state literals {}→null, with all other predicates and original13 preserved.",
+  "initialBaselineExpected": {
+    "containers": 48,
+    "volumes": 45,
+    "networks": 23
+  },
+  "newBuilds": 0,
+  "projectFullRuns": 0,
+  "fullBundleDeferredToStageDelivery": true,
+  "actualRunApproved": false,
+  "firstShortThenIndependentFull": true,
+  "oldCommitOutcome": "UNKNOWN",
+  "oldUnknownCleared": false
+}

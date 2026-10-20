@@ -1,0 +1,211 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "mode": "full",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "status": "FAILED_FULL_RESTORE_UNKNOWN_RETAINED_ACCURATELY_RECORDED",
+  "reviewedAt": "2026-10-20T04:50:54.702878+00:00",
+  "independentReview": true,
+  "recordAccepted": true,
+  "accuratelyRecorded": true,
+  "processClosureAccepted": true,
+  "driverUsableAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "original13Accepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "cleanupAccepted": false,
+  "reuseApproved": false,
+  "nextPhaseApproved": false,
+  "nextBusinessRunApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "c2c93d61eee2c8e5aee14400411f791fb991811e13e63175bc45ae58ff1bddb4",
+    "bytes": 3628
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-RESULT.json",
+    "sha256": "0118dd748e478e9708a0217f4e7171ba025b36280ee67fbc0e6c4b0f79277ff7",
+    "bytes": 5150
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/RESULT-COLLECTION.json",
+    "sha256": "f0685143b3b67aa588af131c6a306e744b44d2ff8086c99cdb4a46a950abf7b6",
+    "bytes": 738
+  },
+  "firstFailurePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-FIRST-FAILURE.json",
+    "sha256": "e488250f0ca3bb98280c6e7ce7e096048b076b3a5339534103e644622b77c53d",
+    "bytes": 149
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/POSTFLIGHT.json",
+    "sha256": "246e84f6fd0c0a66bfb1638dc6ed3832fe20e232822321e9a7f58127d166c865",
+    "bytes": 15188
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/NATIVE-BASELINE.json",
+    "sha256": "e1df3ac20f8b702853973d0faa7fc25ce7f82e4e1a6fcb4d3c2b02b26576593b",
+    "bytes": 12626
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/FINAL-PREFLIGHT-REVIEW.json",
+    "sha256": "097bddf4e97cb8c6d4533a09cf3dba68ab6975de3ab57eb6df3cff289760da35",
+    "bytes": 11973
+  },
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/EXECUTION-SPEC.json",
+    "sha256": "1ac08df43349f9afbd9cbc7b187d6a1d02f376ea0cb73f52b033fddcd5743b6b",
+    "bytes": 1749
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json",
+    "sha256": "c0403b7a5e2b7c8107f33c22fca3b287aff45b557d59dbf3347cfd3c96cd05c6",
+    "bytes": 586805
+  },
+  "publicFailureArtifacts": {
+    "publicLeafPin": {
+      "path": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/project/verification/a105-bill-lifecycle-regression.json",
+      "sha256": "ed25d018cb11006e44a84c7dd24b710b0ead7955c8cc308b5750e310a73f00f1",
+      "bytes": 6200
+    },
+    "publicPngPin": {
+      "path": "/private/tmp/a224-a105-6578f93929b54dbb8884d9b6dd047867/project/verification/playwright/a105-lifecycle-danger-dialog-20261020043506.png",
+      "sha256": "131922b2d26cbd844ab19b80f294f74bb5ab5f7e418c51a6e44db89ddb80e897",
+      "bytes": 113457
+    },
+    "pngWidth": 1366,
+    "pngHeight": 768,
+    "leafIdentityAndFdStatsStable": true,
+    "pngIdentityAndFdStatsStable": true,
+    "pngSignatureAndIhdrVerified": true,
+    "visualInspectionByReviewer": false,
+    "durablePrecloseProof": false,
+    "notPrecloseEvidence": true,
+    "meaning": "Public failed-run business observations and screenshot only; no assertion of successful restore, complete acceptance, or deletion eligibility."
+  },
+  "failurePartition": {
+    "firstFailure": {
+      "stage": "BUSINESS_RESTORE",
+      "code": "DOCKER_OUTCOME_UNKNOWN"
+    },
+    "firstFailurePersistedAndMatchesOuterAndLeaf": true,
+    "restorationErrors": [
+      {
+        "stage": "BUSINESS_RESTORE",
+        "code": "DOCKER_OUTCOME_UNKNOWN"
+      }
+    ],
+    "cleanupErrors": [
+      {
+        "stage": "NATIVE_CLEANUP",
+        "code": "A105_CLEANUP_RETAIN"
+      }
+    ],
+    "bodyFailureField": null,
+    "cleanupFailureField": "A105_CLEANUP_RETAIN",
+    "primaryNotReplacedByCleanupGate": true,
+    "concreteRestoreGuardSqlstateOrTimeoutCauseProven": false,
+    "sqlState": null
+  },
+  "observed": {
+    "naturalExitCode": 1,
+    "elapsedSeconds": 762.609367,
+    "cancelled": false,
+    "watchdogOrProcessFailureCode": null,
+    "childGroupAndOutputFdsClosed": true,
+    "collectionErrors": 0,
+    "bodyEntered": true,
+    "originalAssertionLabelsRecorded": 13,
+    "labelsMatchOriginalPublicLeaf": true,
+    "allRecordedLabelsDoNotConstituteWholeAcceptance": true,
+    "normalUiLogins": 1,
+    "sensitiveFormSubmissions": 3,
+    "operatorFailed": false,
+    "normalLogouts": 1,
+    "screenshots": 1,
+    "requestsCompleted": 51,
+    "requestsConsumed": 51,
+    "requestUnknown": false,
+    "activeQueuedCompletingUnresolved": 0,
+    "sealedAndAdmissionSealed": true,
+    "pgCredentialPositive": 1,
+    "pgWrongPasswordNegative": 1,
+    "wrongPasswordRejected": true,
+    "fixtureVerified": true,
+    "fixtureUnknown": false,
+    "precloseProof": null,
+    "restoreUnknown": true,
+    "restoreCommitAttemptObserved": true,
+    "restoreCommitAttempts": null,
+    "commitSucceededFlag": false,
+    "restorePostVerified": false,
+    "commitOutcome": "UNKNOWN",
+    "rollbackKnown": false,
+    "uncommittedProven": false,
+    "nativeUnknown": true,
+    "nativePending": 0,
+    "nativeCleanupComplete": false,
+    "clientsBackendFrontendCompleted": [
+      "clients",
+      "backend",
+      "frontend"
+    ],
+    "cleanupGateFailed": true
+  },
+  "postflight": {
+    "rootOriginalFilesVerified": 6343,
+    "frozenFilesVerified": 1303,
+    "originalHeadAndStatusPreserved": true,
+    "baselineCounts": {
+      "containers": 50,
+      "volumes": 47,
+      "networks": 24
+    },
+    "currentCounts": {
+      "containers": 52,
+      "volumes": 49,
+      "networks": 25
+    },
+    "preexistingResourcesPreserved": true,
+    "retainedAdditions": {
+      "containers": 2,
+      "volumes": 2,
+      "networks": 1
+    },
+    "backendAndFrontendPortsClosed": [
+      19105,
+      16105
+    ],
+    "retainedPgAndRedisPortsOpen": [
+      55405,
+      64405
+    ],
+    "fourSensitiveInputFilesRetained": true,
+    "privateContentsRead": false,
+    "CftProcesses": 0,
+    "inventoryExactlyBaseline": false,
+    "ownedResourcesAndCredentialsRemoved": false,
+    "oldUnknownCleared": false
+  },
+  "acceptanceLimits": {
+    "wholeA105RemainsFalse": true,
+    "oldKnownAllocationAndOldUnknownScenesPreserved": true,
+    "fullRetryNewEnvironmentOrCleanupAuthorized": false,
+    "onlyPossibleNextStep": "A separately source-reviewed bounded offline projection of the current psql failure receipt; this review grants no private read or actual operation.",
+    "projectFullRegressions": 0
+  },
+  "reviewerOperations": {
+    "publicFiniteOuterCollectionPostAndPublicLeafPngOnly": true,
+    "privateContentReadsOrStats": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "tests": 0,
+    "sourceOrFrozenEvidenceChanged": false,
+    "newReviewFileOnly": true
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "task": "A105",
+  "mode": "full",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "at": "2026-10-20T04:18:28.258977+00:00",
+  "closedExitCode": 0,
+  "planSha256": "bacb52cf1432188dbd7e6d26d4e9cc16cad8a6041eaf72cc7a4ed9edf8c770e7",
+  "manifestPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-MANIFEST.json",
+    "sha256": "5098d8ad3f4138a6e4ab135121d6491f733aa3d3c26347fd51016bb1e9822235",
+    "bytes": 24507
+  },
+  "planPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-PLAN.json",
+    "sha256": "83d65859e382ec1cb7c9bfbf6ae9e2bfd33a643915d060d600d34e8ae255af2c",
+    "bytes": 387925
+  },
+  "builderPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/native-build-plan.mjs",
+    "sha256": "9f03caf4de16a0f8bb48307503f6afa5a4a8b05c56df9a2a62f4a0ece191feaa",
+    "bytes": 5842
+  },
+  "sourceFiles": 23,
+  "projectCopies": 21,
+  "staticProductCount": 17,
+  "actualRuns": 0,
+  "claimsConsumed": 0,
+  "credentialsGenerated": 0,
+  "priorFileOnlyPreparationFailureRetained": true
+}

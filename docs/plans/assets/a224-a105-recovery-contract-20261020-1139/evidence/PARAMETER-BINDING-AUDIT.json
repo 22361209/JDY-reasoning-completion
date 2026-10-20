@@ -1,0 +1,489 @@
+{
+  "task": "A105",
+  "kind": "P3_STATIC_PARAMETER_BINDING_AUDIT",
+  "status": "DEFINITE_OPERATOR_ORIGIN_MISMATCH_NO_RUNTIME_RETRY_AUTHORIZED",
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "createdAt": "2026-10-20T04:04:13.176387+00:00",
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution.json",
+    "sha256": "bf1f076b41d311b1950cb6051e870f64fae88ab4aa7fe16eb85e73091ce08b01",
+    "bytes": 2755
+  },
+  "sourcePinsPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-PINS.json",
+    "sha256": "bd9ba90e3d2da5fa0e060409c978af9c90b00ee45e785662be9158cca22b5a39",
+    "bytes": 18385
+  },
+  "all24RuntimePinsMatched": true,
+  "runtimeSourcePins": [
+    {
+      "relative": "EXTERNAL-INPUTS.json",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/EXTERNAL-INPUTS.json",
+        "sha256": "5838f9f8c198f79e5a5d6e16c6f51deb93ad5985d1f4ce3fcd66c12465f599d5",
+        "bytes": 543398
+      },
+      "format": ".json",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "entry.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/entry.mjs",
+        "sha256": "f792f1e3b008e43522652c2890d3782e2443b32aa774fa798c9896153b3f3030",
+        "bytes": 3148
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "evidence/A105-REVIEWED-TABLES.json",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/evidence/A105-REVIEWED-TABLES.json",
+        "sha256": "49b197e2a6b7300618482dbaae75881e98e6880dff8d6d13b1b80ae939923394",
+        "bytes": 3037
+      },
+      "format": ".json",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "native-build-plan.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/native-build-plan.mjs",
+        "sha256": "9f03caf4de16a0f8bb48307503f6afa5a4a8b05c56df9a2a62f4a0ece191feaa",
+        "bytes": 5842
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/control/FenceControl.java",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/control/FenceControl.java",
+        "sha256": "116709f8214d85acf08c9a1695e32d8377c3c185b9f971440987a52b8b689439",
+        "bytes": 3023
+      },
+      "format": ".java",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/control/classes/FenceControl.class",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/control/classes/FenceControl.class",
+        "sha256": "2bf92c7cec75a813ca48dfa468cfe59c2d36ab555706bbc80ab10754a0ad75a2",
+        "bytes": 7111
+      },
+      "format": ".class",
+      "auditScope": "Accepted binary source pin; Java source companion audited, no execution/decompile"
+    },
+    {
+      "relative": "stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/project/scripts/a105-bill-lifecycle-regression.mjs",
+        "sha256": "30dafd9eac6ce2c46238bcbe20d8fc86f902dc130cec369a9ae4183298e2212b",
+        "bytes": 35579
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/project/scripts/helpers/a105-owned-restore.mjs",
+        "sha256": "a2ee425f676fda7fb44e774b5efe4a4809ab568d31490ef02c9ae2901a5c04a9",
+        "bytes": 34317
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/a105-control.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-control.mjs",
+        "sha256": "2f7f00218cead9ccb8ec84368e305712c599c3d483c3cb7c94928f1e1b09af50",
+        "bytes": 1061
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/a105-human-void.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-human-void.mjs",
+        "sha256": "44fcae484f16627d1927df3aa2ed7968d372032cf0aa6a5857162405516c72a8",
+        "bytes": 1591
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/a105-initializer.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-initializer.mjs",
+        "sha256": "8ab7514bb414a468fb3620c84fe710cf228b9f52b152dd37ef41097efc60aeec",
+        "bytes": 22489
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/a105-mode.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-mode.mjs",
+        "sha256": "38a8d891af32492ff630b46a9718ea479814a7d3c4ed7ae7012e4bb9c20c6abd",
+        "bytes": 18494
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/a105-native-driver.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-native-driver.mjs",
+        "sha256": "e5400c20ba5d006771da793a1f14102d2a58137ff6ca40f4b3e390717e585ec5",
+        "bytes": 33861
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/a105-operator.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-operator.mjs",
+        "sha256": "2e40703cef57f0f537e6aef4f76477a8ab56ecea216bca8e2f49cfa1a339ec4a",
+        "bytes": 318
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/a105-owner.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-owner.mjs",
+        "sha256": "348bbe19cac9c4e8a022cc5d1ec05ea4778359da8a400a483444fb1b25f565a5",
+        "bytes": 45019
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/a105-pg-credential-proof.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/a105-pg-credential-proof.mjs",
+        "sha256": "c139886314154a894775883cf2e109362fb129884333d1b0162db2bb5cea0b4e",
+        "bytes": 12669
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/assembly-substrate-ready.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/assembly-substrate-ready.mjs",
+        "sha256": "43f6e3463df0d1aaa9e57a609c331a9aad583f07b86b77901ec041fe84ce88dc",
+        "bytes": 5854
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/helpers/a105-owned-fixture.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/a105-owned-fixture.mjs",
+        "sha256": "95a824326386748e9781e31970701d2cdd1d9d3b3757ffbc45f3546851c98aa4",
+        "bytes": 17450
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "c8cd3a04736a841e6055e872c102492004b146a0b6faf7e434beeab9396064c4",
+        "bytes": 16032
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/helpers/login-dom-contract.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/login-dom-contract.mjs",
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+        "bytes": 5122
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "6d97332fb7d5b4845e2471457aab8ad3f5b81d0f11f31c2121e4da95b46b7eb5",
+        "bytes": 23216
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/helpers/manual-original-form.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/manual-original-form.mjs",
+        "sha256": "3a352d56fc639b08bd3572f1d469238b8590562d670f50ddda2bced32096e4f3",
+        "bytes": 5620
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/helpers/owned-frontend.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/owned-frontend.mjs",
+        "sha256": "bba45edc5f79b839ef7680557c6c6f4feed7944259ebdc7f23d455d33fc6dbd3",
+        "bytes": 5109
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    },
+    {
+      "relative": "stage/scripts/local-runtime.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/local-runtime.mjs",
+        "sha256": "4bba75424c61440e80c6ad5d2bc4f39ac202a42a3dd52bb0ddb7c9aaceff4cc8",
+        "bytes": 45076
+      },
+      "format": ".mjs",
+      "auditScope": "Text constants/consumer references"
+    }
+  ],
+  "observedFinitePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "ff169cfdd889c0f2bfe9ffc4ed43c974c2995e1b803ff0d6c5c0267fe3b7fdd9",
+    "bytes": 2051
+  },
+  "observedFiniteSubset": {
+    "firstFailure": {
+      "stage": "INITIALIZATION",
+      "code": "A105_OPERATOR_SCOPE"
+    },
+    "bodyEntered": false,
+    "operator": {
+      "humanLoginCount": null,
+      "agentLoginAttempts": null,
+      "sensitiveVoidAttempts": null,
+      "agentLoginSubmissions": null,
+      "sensitiveVoidSubmissions": null,
+      "failed": null
+    },
+    "body": null
+  },
+  "definiteFinding": {
+    "priority": "P2",
+    "code": "FIXED_OPERATOR_ORIGIN_NOT_REBOUND",
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/stage/scripts/helpers/agent-ui-login.mjs",
+    "line": 7,
+    "actualFront": "http://127.0.0.1:16105",
+    "actualAPI": "http://127.0.0.1:19105",
+    "requiredFront": "http://127.0.0.1:16205",
+    "requiredAPI": "http://127.0.0.1:19205",
+    "effect": "createA105SensitiveUiHelper→assertA105OperatorConfig rejects immediately before operator instance/credential read/submission. This exactly explains the source-supported A105_OPERATOR_SCOPE, independent of the LOGIN null-state guard.",
+    "necessaryFutureSourceCorrection": "A separate exact frozen source revision must bind both fixed FRONT/API to the admitted plan origins; preserve all current equality checks and later page/original-form URL checks. Do not accept arbitrary config origins or edit consumed P3."
+  },
+  "completeStaticBindingMap": [
+    {
+      "binding": "mode/runId",
+      "producer": "stage/scripts/a105-mode.mjs:4–9",
+      "consumers": [
+        "entry.mjs:1/36 result binding",
+        "native-build-plan.mjs:6/27 manifest/runId",
+        "a105-initializer.mjs:11–20 owner/runDir/claim/plan",
+        "a105-pg-credential-proof.mjs:1/8 owner/network/private path",
+        "agent-ui-login.mjs:1/6/8/139 credential run/username/root",
+        "a105-native-driver.mjs VM target/run/owner/fence"
+      ],
+      "mustEqual": "CLI short/full → fixed A105_RUN → proposal/approval/READY/manifest/freeze/result/private credential runId; username r_a105_RUN",
+      "staticStatus": "ALIGNED; only two fixed32hex literal runs in executable source are the current short/full mode literals"
+    },
+    {
+      "binding": "public output / authorization",
+      "producer": "a105-mode PACKAGE_OUTPUT=F/execution; OUTPUT=PACKAGE+short|original",
+      "consumers": [
+        "native-build-plan output MANIFEST/PLAN",
+        "initializer proposal.operatorAuthorization exact PACKAGE/CONTINUATION-AUTHORIZATION.json",
+        "initializer fixed plan/approval/READY/final review paths",
+        "mode durable FIRST",
+        "entry finite output and native-driver PRECLOSE"
+      ],
+      "mustEqual": "Root context mode output, spec paths and mode constants; no reuse of offline F authorization",
+      "staticStatus": "ALIGNED to current C; no oldR2 run/root/output strings in executable source"
+    },
+    {
+      "binding": "host resource ports",
+      "producer": "a105-initializer.mjs:20 pg55305/redis64305/backend19205/frontend16205",
+      "consumers": [
+        "initializer:50 container host port mappings",
+        "initializer:51 plan.scope origins",
+        "initializer:56 backend.port and phase configs",
+        "native-driver:97/122 frontend listener/free/closure",
+        "local-runtime validatePlan/native preflight/backend binding"
+      ],
+      "mustEqual": "context ports=plan.ports=host container mappings/proxy listener/backend host mapping",
+      "staticStatus": "ALIGNED among plan-derived consumers; two origin literals in agent-ui helper remain inconsistent"
+    },
+    {
+      "binding": "backend internal / PG / Redis",
+      "producer": "initializer:50–56 internal PG5432, Redis6379, backend8080 and owned network names",
+      "consumers": [
+        "renderA105Properties JDBC owner-pg:5432 +Redis owner-redis:6379 +server8080",
+        "PG proof OWNED bridge address and explicit5432",
+        "local-runtime docker pg.exec inherited exact user/db/CID",
+        "FenceControl.java:11 internal127.0.0.1:8080 fence path",
+        "native-driver adapter backendContainerPort8080/fenceEndpoint"
+      ],
+      "mustEqual": "Host ports do not replace internal container ports; DB names/user and run-derived owner/network identities remain exact",
+      "staticStatus": "ALIGNED; these are intentional fixed internal ports, not stale host endpoints"
+    },
+    {
+      "binding": "operator scope / page / sensitive forms",
+      "producer": "initializer:66 operatorConfig.apiOrigin/frontendOrigin=plan.scope",
+      "consumers": [
+        "a105-operator forwards unchanged",
+        "agent-ui-login:7 FRONT/API old literals",
+        "agent-ui-login:21–25 assert exact config identity+origins",
+        "agent-ui-login:61 recheck pinned config",
+        "agent-ui-login:87/101 expected root/original-form URL"
+      ],
+      "mustEqual": "operator FRONT must exactly equal http://127.0.0.1:16205; API must exactly equal http://127.0.0.1:19205; RUN/ROOT/actor/tenant/credential binding unchanged",
+      "staticStatus": "DEFINITE REACHABLE MISMATCH: frozen helper still FRONT16105/API19105; no password or network attempt needed to reject"
+    },
+    {
+      "binding": "manual UI session / managed frontend",
+      "producer": "native-driver:98/112 injects plan.scope to createOwnedFrontend/createManualBrowserRuntime",
+      "consumers": [
+        "owned-frontend exact Host/canonical URL, API proxy upstream and listener from origins",
+        "manual runtime:17–18 canonical origin assertion",
+        "manual runtime:118 page.goto(frontend)",
+        "manual runtime:132 login POST exact origins/path",
+        "manual runtime:158–159 opaque baseUrl equality",
+        "manual runtime:198 logout normal response/sessionfalse"
+      ],
+      "mustEqual": "Same plan.scope origins in page/proxy/operator/manual session; no arbitrary-origin acceptance",
+      "staticStatus": "Plan-derived manual/frontend align new ports; helper mismatch alone prevents this stage"
+    },
+    {
+      "binding": "VM leaf, routes and allowance receipts",
+      "producer": "native-driver:93 target has plan.scope origins/run/mode",
+      "consumers": [
+        "original leaf API/frontend target binding",
+        "initializer:66 fixed creation POST and selectable-lines GET allowlist",
+        "native-driver:109–111 receipt-derived exact bill routes after completed creation",
+        "a105-owner request adapter scope/api origin +fence/run identity",
+        "a105-human-void allowed origin list from plan scope",
+        "manual-original-form uses frontendOrigin and source-fixed route/spec"
+      ],
+      "mustEqual": "API origin=scope; exact method/path/bill provenance/owned receipt remains bound; route suffixes are fixed independent of host port",
+      "staticStatus": "ALIGNED by explicit passed scope; no other stale host-port literal found"
+    },
+    {
+      "binding": "metadata / source / binaries",
+      "producer": "EXTERNAL fixed accepted dependency/artifact manifest; builder/source hashes",
+      "consumers": [
+        "833runtime/375frontend/JAR/JDK and aliases",
+        "class/java control pair",
+        "17static product and21copied inputs source closure"
+      ],
+      "mustEqual": "Current hashes must satisfy unchanged source/freeze/admission; old accepted artifact paths/hashes are provenance, not current run endpoint literals",
+      "staticStatus": "One textual55205 hit exists only as substring of public runtimeFiles[513].sha256, not port value. No executable old55205/64205 literal; class retained accepted pin, not executed."
+    }
+  ],
+  "literalSweep": {
+    "runtimeFiles": 24,
+    "allExecutableOldBindingHits": [
+      {
+        "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+        "hits": [
+          {
+            "line": 7,
+            "tokens": [
+              "19105",
+              "16105"
+            ]
+          }
+        ]
+      }
+    ],
+    "allLiteralLoopbackOrigins": [
+      {
+        "relative": "stage/control/FenceControl.java",
+        "line": 11,
+        "literalOriginsOrPrefixes": [
+          "http://127.0.0.1:8080"
+        ]
+      },
+      {
+        "relative": "stage/scripts/a105-initializer.mjs",
+        "line": 51,
+        "literalOriginsOrPrefixes": [
+          "http://127.0.0.1",
+          "http://127.0.0.1"
+        ]
+      },
+      {
+        "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+        "line": 7,
+        "literalOriginsOrPrefixes": [
+          "http://127.0.0.1:16105",
+          "http://127.0.0.1:19105"
+        ]
+      }
+    ],
+    "literal32RunIDsOnlyCurrentModes": true,
+    "oldR2RunIdOrOutputRootOrCandidateRootInExecutableSource": false,
+    "oldPG55205OrRedis64205InExecutableSource": false,
+    "externalMetadataOldTokenHits": [
+      {
+        "fieldPath": "root.runtimeFiles[513].sha256",
+        "role": "Public immutable digest metadata; not endpoint/run output binding",
+        "matchedTokens": [
+          "55205"
+        ],
+        "isExactNumericPort": false
+      }
+    ],
+    "testsOrHistoricMapping": "Tests and mapping/provenance DELIVERY files are not runtime inputs; not treated as active bindings and not executed.",
+    "method": "Read source bytes as data; regex literal sweep plus explicit producer→consumer source inspection. No JS import/evaluation, no generated private/config/journal/body reads."
+  },
+  "stateAndContinuationBoundary": {
+    "bodyNotEnteredDoesNotMeanNoSideEffects": true,
+    "sourceOrderBeforeOperator": "driver.run admission→provision→PG credential proof→frontend/backend/health→owned actor bootstrap→actor SQL proof→owned SKU/zero-balance fixture→OPEN fence→restore helper import→create operator(assertscope)→request adapter/manual runtime→leaf body.",
+    "nullGuardNotRuntimeRefutedOrProved": "P3 leaf/recovery did not execute. Previous onlyFailure proof justifies source correction, but new correction has no current runtime restore/COMMIT proof.",
+    "noAutomaticResume": "Current entry has permanent consumed once-claim, fixed hashes/run, and run() allocates a new runtime/provisions rather than adopting existing resources. Editing helper or restarting same approved invocation is not a supported continuation. No new-environment decision or reuse authorization from this audit.",
+    "rootStateEvidenceNeededBeforeAnyDecision": [
+      "Public postflight/current identity and exactly captured allocated resources/actor/fence/fixture/private file stability for this consumed run",
+      "Closed child/group/FD and server session/fence state if any real continuation considered",
+      "Independent explicit exact reuse/adoption or cleanup scope matching current recorded state; cannot infer from operator0/bodyfalse",
+      "Any future source/manifest/spec/approval/current-state binding must be fresh and exact; retain existing first failure and UNKNOWN"
+    ]
+  },
+  "unknowns": [
+    "No private plan/credential/config/journal/rows or current DB/native state was read. This audit cannot certify reuse, deletion, rollback, COMMIT or restored state.",
+    "Static source comparison covers24 audited runtime inputs, not external launcher/generated plan runtime values beyond the public context and finite result.",
+    "The accepted control .class is hash-bound to preserved binary input; only its public Java source was inspected, not executed or decompiled.",
+    "No claim that fixing the single proven origin mismatch is sufficient for original13 or recovery success."
+  ],
+  "operations": {
+    "sourceWrites": 0,
+    "readerRuns": 0,
+    "tests": 0,
+    "imports": 0,
+    "nativeCommands": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReads": 0,
+    "newEnvironment": 0,
+    "filesWritten": 1
+  }
+}

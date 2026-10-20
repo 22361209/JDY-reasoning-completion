@@ -1,0 +1,43 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "kind": "OBSERVED_TOOL_OFFLINE_EXECUTION_RECEIPT",
+  "observedAt": "2026-10-20T03:42:11.263776+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r2-logguard-sized-candidate.py",
+    "sha256": "79b56f7c486be56e599da6c1c49f1452389422ac580ca995969bfe7542c7a17e",
+    "bytes": 15211
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-SCOPE.json",
+    "sha256": "2ec29079e89504ed8ad7e2064d10485f6ac556904d72951df58308cd9d283a86",
+    "bytes": 4731
+  },
+  "reviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-REVIEW.json",
+    "sha256": "a8febfcf752bff863629c79545e334fd5aad38fe249fdb6669630a6e22c0f6a5",
+    "bytes": 7570
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ATTEMPT.json",
+    "sha256": "5086eef47a04f714e7a739613fcbe00b48e65a356ce5fed2619a2f58faf3c465",
+    "bytes": 395
+  },
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json",
+    "sha256": "d24b64cd9c350f81077eb3322ec7f47a55e0a980f6b49baa39e36c1666d1631d",
+    "bytes": 1355
+  },
+  "exitCode": 0,
+  "processNaturallyClosed": true,
+  "observedToolWallSeconds": 0.553967458,
+  "sameReaderNotRepeated": true,
+  "selectedPrivateFiles": 1,
+  "privateBytesRead": 10643952,
+  "rawPrivateContentExported": false,
+  "SQL": 0,
+  "nativeWrites": 0,
+  "browser": 0,
+  "businessRuns": 0,
+  "wholeOrdinalAccepted": false,
+  "oldCommitOutcome": "UNKNOWN"
+}

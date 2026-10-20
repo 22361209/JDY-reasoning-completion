@@ -1,0 +1,416 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "ordinal": 93,
+  "status": "FAILED_OR_NOT_RUN_ORIGINAL13_PRESERVED_STAGE",
+  "recordAccepted": true,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "resourceCleanupScope": "Latest attempted owner only; P3 known retained owner remains separately listed.",
+  "stageAllResourcesClean": false,
+  "phaseReceipts": [
+    {
+      "label": "P3_SHORT",
+      "mode": "short",
+      "status": "FAILED",
+      "entryAttempted": true,
+      "bodyEntered": false,
+      "runId": "6be271e82446d8c926f8b63dfed7e59e",
+      "durationSeconds": 46.571741,
+      "reviewFlags": {
+        "driverUsableAccepted": false,
+        "wholeOrdinalAccepted": false,
+        "businessAccepted": false,
+        "fullBusinessRestorationAccepted": false,
+        "resourceCleanupAccepted": false,
+        "nextPhaseApproved": false
+      },
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "ff169cfdd889c0f2bfe9ffc4ed43c974c2995e1b803ff0d6c5c0267fe3b7fdd9",
+        "bytes": 2051
+      },
+      "outerPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "fc21352139e950c85a9778773b7d3d28809a887cb78b2b6ad5de21536442af78",
+        "bytes": 3374
+      },
+      "actualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "0704e9039ec505a8fe6697534698b58d1a17225b041ac8689e1c5879da8e4219",
+        "bytes": 7860
+      },
+      "postflightPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/POSTFLIGHT.json",
+        "sha256": "e0e5a709728c3fd5bed6ea6aeadc17bdc39c3e7a90385beec4716a2288485d2e",
+        "bytes": 14692
+      },
+      "specPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/EXECUTION-SPEC.json",
+        "sha256": "3427e8e1a80e5a1ff93eb03835da3e3c5eee3d9cfc546910fb3a81b369ec7dd6",
+        "bytes": 1714
+      },
+      "freezePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/SOURCE-FREEZE.json",
+        "sha256": "4eee674acefdd8db6907f994e35e4fda687e2fb09518911308cb7ee7739081a6",
+        "bytes": 581927
+      },
+      "frozenFiles": 1292,
+      "firstFailure": {
+        "stage": "INITIALIZATION",
+        "code": "A105_OPERATOR_SCOPE"
+      },
+      "restorationErrors": [],
+      "cleanupErrors": [
+        {
+          "stage": "NATIVE_CLEANUP",
+          "code": "A105_CLEANUP_RETAIN"
+        }
+      ],
+      "operatorCounters": {
+        "humanLoginCount": null,
+        "agentLoginAttempts": null,
+        "sensitiveVoidAttempts": null,
+        "agentLoginSubmissions": null,
+        "sensitiveVoidSubmissions": null,
+        "failed": null
+      },
+      "requestCounters": {
+        "unknown": null,
+        "sealed": null,
+        "admissionSealed": null,
+        "active": null,
+        "queued": null,
+        "completing": null,
+        "unresolved": null,
+        "completed": null,
+        "consumed": null
+      },
+      "restoration": {
+        "unknown": null,
+        "commitAttempted": null,
+        "commitSucceeded": null,
+        "postVerified": null
+      },
+      "native": {
+        "unknown": false,
+        "pending": 0,
+        "cleanupComplete": false
+      },
+      "fixture": {
+        "verified": true,
+        "unknown": false
+      },
+      "normalLogoutCount": 0,
+      "nativeCounts": {
+        "containers": 50,
+        "volumes": 47,
+        "networks": 24
+      },
+      "retainedNative": {
+        "containers": [
+          "462ffa22547c3fc1962c2295d36d0b0fe827a5b853216444f4fc2fda40712aca a224-a105-6be271e82446d8c926f8b63dfed7e59e-redis running",
+          "bf8abb33a737b73a54649326a870715db3ae98d1c911de99213dbc32ff2246be a224-a105-6be271e82446d8c926f8b63dfed7e59e-pg running"
+        ],
+        "volumes": [
+          "a224-a105-6be271e82446d8c926f8b63dfed7e59e-pg",
+          "a224-a105-6be271e82446d8c926f8b63dfed7e59e-redis"
+        ],
+        "networks": [
+          "842a7dd5f882c1d14b3875c58a8be9ed575a64c8ea8f53d194762fd6c3f20077 a224-a105-6be271e82446d8c926f8b63dfed7e59e-network"
+        ]
+      },
+      "retainedPrivateInputs": 4
+    },
+    {
+      "label": "R4_SHORT",
+      "mode": "short",
+      "status": "PASS",
+      "entryAttempted": true,
+      "bodyEntered": true,
+      "runId": "629ded9df20847f7bd2247b0b1bcd299",
+      "durationSeconds": 168.669243,
+      "reviewFlags": {
+        "driverUsableAccepted": true,
+        "wholeOrdinalAccepted": false,
+        "businessAccepted": false,
+        "fullBusinessRestorationAccepted": true,
+        "resourceCleanupAccepted": true,
+        "nextPhaseApproved": true
+      },
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "ca28d8bb0f9444aa62b8d88f00028c5d0cccc77e6dad6b0259513a0eb4d6873f",
+        "bytes": 3973
+      },
+      "outerPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "60383f23b35f224cc1d80dd4961d87221605cd43f47fb64fa22ff3391efca521",
+        "bytes": 5243
+      },
+      "actualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "b22301337431aa644fa010e81e59590614849297ce4ce169b4ba58483c03d1f4",
+        "bytes": 7086
+      },
+      "postflightPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/POSTFLIGHT.json",
+        "sha256": "a11eade55ab0aa1a619adbaed0775799868e3a7248e3fe15fcf473e236cdd060",
+        "bytes": 13663
+      },
+      "specPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/EXECUTION-SPEC.json",
+        "sha256": "da309e2c8bb1c94d85ece0927aefe7338d81d324177d21b2fcdd40721f6d7656",
+        "bytes": 1732
+      },
+      "freezePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/SOURCE-FREEZE.json",
+        "sha256": "2478caaafc196b5df267db241d30c8ea9c74e8d21babe90d8968720b6ea2d84e",
+        "bytes": 585031
+      },
+      "frozenFiles": 1299,
+      "firstFailure": null,
+      "restorationErrors": [],
+      "cleanupErrors": [],
+      "operatorCounters": {
+        "humanLoginCount": 0,
+        "agentLoginAttempts": 1,
+        "sensitiveVoidAttempts": 0,
+        "agentLoginSubmissions": 1,
+        "sensitiveVoidSubmissions": 0,
+        "failed": false
+      },
+      "requestCounters": {
+        "unknown": false,
+        "sealed": true,
+        "admissionSealed": true,
+        "active": 0,
+        "queued": 0,
+        "completing": 0,
+        "unresolved": 0,
+        "completed": 8,
+        "consumed": 8
+      },
+      "restoration": {
+        "unknown": false,
+        "commitAttempted": true,
+        "commitSucceeded": true,
+        "postVerified": true
+      },
+      "native": {
+        "unknown": false,
+        "pending": 0,
+        "cleanupComplete": true
+      },
+      "fixture": {
+        "verified": true,
+        "unknown": false
+      },
+      "normalLogoutCount": 1,
+      "nativeCounts": {
+        "containers": 50,
+        "volumes": 47,
+        "networks": 24
+      },
+      "retainedNative": {
+        "containers": [],
+        "volumes": [],
+        "networks": []
+      },
+      "retainedPrivateInputs": 0
+    },
+    {
+      "label": "R4_FULL",
+      "mode": "full",
+      "status": "FAILED",
+      "entryAttempted": true,
+      "bodyEntered": true,
+      "runId": "6578f93929b54dbb8884d9b6dd047867",
+      "durationSeconds": 762.609367,
+      "reviewFlags": {
+        "driverUsableAccepted": false,
+        "wholeOrdinalAccepted": false,
+        "businessAccepted": false,
+        "fullBusinessRestorationAccepted": false,
+        "resourceCleanupAccepted": false,
+        "nextPhaseApproved": false
+      },
+      "resultPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "c2c93d61eee2c8e5aee14400411f791fb991811e13e63175bc45ae58ff1bddb4",
+        "bytes": 3628
+      },
+      "outerPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-RESULT.json",
+        "sha256": "0118dd748e478e9708a0217f4e7171ba025b36280ee67fbc0e6c4b0f79277ff7",
+        "bytes": 5150
+      },
+      "actualReviewPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+        "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+        "bytes": 7779
+      },
+      "postflightPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/POSTFLIGHT.json",
+        "sha256": "246e84f6fd0c0a66bfb1638dc6ed3832fe20e232822321e9a7f58127d166c865",
+        "bytes": 15188
+      },
+      "specPin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/EXECUTION-SPEC.json",
+        "sha256": "1ac08df43349f9afbd9cbc7b187d6a1d02f376ea0cb73f52b033fddcd5743b6b",
+        "bytes": 1749
+      },
+      "freezePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json",
+        "sha256": "c0403b7a5e2b7c8107f33c22fca3b287aff45b557d59dbf3347cfd3c96cd05c6",
+        "bytes": 586805
+      },
+      "frozenFiles": 1303,
+      "firstFailure": {
+        "stage": "BUSINESS_RESTORE",
+        "code": "DOCKER_OUTCOME_UNKNOWN"
+      },
+      "restorationErrors": [
+        {
+          "stage": "BUSINESS_RESTORE",
+          "code": "DOCKER_OUTCOME_UNKNOWN"
+        }
+      ],
+      "cleanupErrors": [
+        {
+          "stage": "NATIVE_CLEANUP",
+          "code": "A105_CLEANUP_RETAIN"
+        }
+      ],
+      "operatorCounters": {
+        "humanLoginCount": 0,
+        "agentLoginAttempts": 1,
+        "sensitiveVoidAttempts": 3,
+        "agentLoginSubmissions": 1,
+        "sensitiveVoidSubmissions": 3,
+        "failed": false
+      },
+      "requestCounters": {
+        "unknown": false,
+        "sealed": true,
+        "admissionSealed": true,
+        "active": 0,
+        "queued": 0,
+        "completing": 0,
+        "unresolved": 0,
+        "completed": 51,
+        "consumed": 51
+      },
+      "restoration": {
+        "unknown": true,
+        "commitAttempted": true,
+        "commitSucceeded": false,
+        "postVerified": false
+      },
+      "native": {
+        "unknown": true,
+        "pending": 0,
+        "cleanupComplete": false
+      },
+      "fixture": {
+        "verified": true,
+        "unknown": false
+      },
+      "normalLogoutCount": 1,
+      "nativeCounts": {
+        "containers": 52,
+        "volumes": 49,
+        "networks": 25
+      },
+      "retainedNative": {
+        "containers": [
+          "3b2b557e0c41c8ad03ab31501a09248dff6f890f918bbc960d462905490ea448 a224-a105-6578f93929b54dbb8884d9b6dd047867-redis running",
+          "6f59eb4d5238fbcc1a8b03dfe0b0f3239912b76a385a00c27cf4d3a4a7ce4821 a224-a105-6578f93929b54dbb8884d9b6dd047867-pg running"
+        ],
+        "volumes": [
+          "a224-a105-6578f93929b54dbb8884d9b6dd047867-pg",
+          "a224-a105-6578f93929b54dbb8884d9b6dd047867-redis"
+        ],
+        "networks": [
+          "27ea2b61949e978695ffee20b71c86e7b0e4df74437761a34a5e686eda43dc62 a224-a105-6578f93929b54dbb8884d9b6dd047867-network"
+        ]
+      },
+      "retainedPrivateInputs": 4
+    }
+  ],
+  "currentAttemptLabel": "R4_FULL",
+  "plannedOnlyP3Original": true,
+  "stageEntryAttempts": 3,
+  "stagePrebodyEntryAttempts": 1,
+  "stageBodyEntries": 2,
+  "stageBodyEntryCountKnown": true,
+  "stageShortBusinessInvocations": 1,
+  "stageOriginalBusinessInvocations": 1,
+  "totalOriginalBusinessInvocations": 41,
+  "pilotShortBusinessInvocations": 5,
+  "totalActualBusinessInvocationsIncludingPilots": 46,
+  "priorBusinessInvocations": 44,
+  "offlineDiagnosticInvocations": 1,
+  "a224AcceptedItems": 10,
+  "a224PendingItems": 4,
+  "stageNativeSeconds": 977.850351,
+  "firstFailure": {
+    "stage": "BUSINESS_RESTORE",
+    "code": "DOCKER_OUTCOME_UNKNOWN"
+  },
+  "restorationErrors": [
+    {
+      "stage": "BUSINESS_RESTORE",
+      "code": "DOCKER_OUTCOME_UNKNOWN"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "NATIVE_CLEANUP",
+      "code": "A105_CLEANUP_RETAIN"
+    }
+  ],
+  "newRetainedNative": {
+    "containers": [
+      "3b2b557e0c41c8ad03ab31501a09248dff6f890f918bbc960d462905490ea448 a224-a105-6578f93929b54dbb8884d9b6dd047867-redis running",
+      "462ffa22547c3fc1962c2295d36d0b0fe827a5b853216444f4fc2fda40712aca a224-a105-6be271e82446d8c926f8b63dfed7e59e-redis running",
+      "6f59eb4d5238fbcc1a8b03dfe0b0f3239912b76a385a00c27cf4d3a4a7ce4821 a224-a105-6578f93929b54dbb8884d9b6dd047867-pg running",
+      "bf8abb33a737b73a54649326a870715db3ae98d1c911de99213dbc32ff2246be a224-a105-6be271e82446d8c926f8b63dfed7e59e-pg running"
+    ],
+    "volumes": [
+      "a224-a105-6578f93929b54dbb8884d9b6dd047867-pg",
+      "a224-a105-6578f93929b54dbb8884d9b6dd047867-redis",
+      "a224-a105-6be271e82446d8c926f8b63dfed7e59e-pg",
+      "a224-a105-6be271e82446d8c926f8b63dfed7e59e-redis"
+    ],
+    "networks": [
+      "27ea2b61949e978695ffee20b71c86e7b0e4df74437761a34a5e686eda43dc62 a224-a105-6578f93929b54dbb8884d9b6dd047867-network",
+      "842a7dd5f882c1d14b3875c58a8be9ed575a64c8ea8f53d194762fd6c3f20077 a224-a105-6be271e82446d8c926f8b63dfed7e59e-network"
+    ]
+  },
+  "retainedPrivateInputs": 8,
+  "retainedActorCount": null,
+  "retainedActorsNotReobserved": true,
+  "nativeCounts": {
+    "containers": 52,
+    "volumes": 49,
+    "networks": 25
+  },
+  "P3KnownAllocationRetained": true,
+  "P3NativeUnknown": false,
+  "original6343Preserved": true,
+  "oldUnknownCleared": false,
+  "fullRuns": 0,
+  "newBuilds": 0,
+  "pushMergeDeploy": 0,
+  "actualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+    "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+    "bytes": 7779
+  },
+  "nativeAcceptanceAttemptCount": 3,
+  "prebodyInitializationAttemptCount": 1,
+  "businessBodyInvocationCount": 2,
+  "legacyAccountingSource": "Frozen prior ledger:40 original targeted attempts +4 historical short business invocations =44; preserved as history, not a pass count. Only new explicit bodyEntered=true increments the legacy business totals."
+}

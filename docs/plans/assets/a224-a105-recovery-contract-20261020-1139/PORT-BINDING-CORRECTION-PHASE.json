@@ -1,0 +1,79 @@
+{
+  "task": "A105",
+  "phase": "MINIMUM_PORT_BINDING_CORRECTION_R4",
+  "createdAt": "2026-10-20T04:12:05.263856+00:00",
+  "formalTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/TASK.json",
+    "sha256": "0ff100c38b1a0f6d411c0d9a93c9a41ba40f14c564a003d34f1595b9b4705c7b",
+    "bytes": 3226
+  },
+  "phaseOneReviewAt": "2026-10-20T04:39:15.205202+00:00",
+  "priorAttempt": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "ff169cfdd889c0f2bfe9ffc4ed43c974c2995e1b803ff0d6c5c0267fe3b7fdd9",
+    "bytes": 2051
+  },
+  "priorReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/ACTUAL-REVIEW.json",
+    "sha256": "0704e9039ec505a8fe6697534698b58d1a17225b041ac8689e1c5879da8e4219",
+    "bytes": 7860
+  },
+  "diagnosticPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/PARAMETER-BINDING-AUDIT.json",
+      "sha256": "05f3c828f8951aba113ea801aebdd90a591830071026198a40053490618396f1",
+      "bytes": 24211
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/RETAINED-ENVIRONMENT-REUSE-REVIEW.json",
+      "sha256": "6eba1c57dfd6345d14727fa247600b84277fbf8c668ea7b0779fd63a8d5e2aed",
+      "bytes": 10330
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/CURRENT-PREBODY-METADATA.json",
+      "sha256": "d404ec6acd8425fadde592a8cfbb769ef120f02c0ca3e6aaef1976b929eece8c",
+      "bytes": 1950
+    }
+  ],
+  "classification": "TEST_DRIVER_PARAMETER_BINDING",
+  "firstFailure": "INITIALIZATION/A105_OPERATOR_SCOPE",
+  "businessBodyEntered": false,
+  "fixtureInitializationOccurred": true,
+  "nativeAllocationKnown": true,
+  "currentDbPostimageReverified": false,
+  "retainedScenePreserved": true,
+  "whyFreshOwner": "Existing cross-process entry always consumes one-shot claim and provisions fresh actor/fixture; no admissible resume/adoption path exists. Re-entering old entry or deleting claim would bypass guards. A new general adoption framework is outside this pilot. A single new owner is allowed after minimum source vector validation; old environment is retained as failed diagnostic scene, not reported clean.",
+  "sourceChangeOnly": [
+    "initializer PG/Redis to free candidate ports 55405/64405",
+    "initializer frontend/backend back to original strictly bound 16105/19105",
+    "mode new run IDs and output path"
+  ],
+  "unchanged": [
+    "UI auth helper and strict origin/actor checks",
+    "NULL state restore correction from proven producer contract",
+    "all original13 business/security/recovery/precise cleanup checks",
+    "one MiB complete owner bound and SQL bound",
+    "first failure partition and original entry/builder/driver/leaf"
+  ],
+  "minimumValidationRequired": [
+    "P3 actual parameter vector rejected at original assertA105OperatorConfig",
+    "R4 short/full actual vectors accepted at same original assertion",
+    "wrong frontend and API origin individually rejected",
+    "no UI/DB/native/credential access or claim during vector check"
+  ],
+  "budgets": {
+    "newNativeShortMax": 1,
+    "newNativeOriginal13Max": 1,
+    "fullRequiresAcceptedShortRestorationAndCleanup": true,
+    "maxCommits": 10,
+    "maxConcurrentSubagents": 3,
+    "projectFullRegressions": 0,
+    "phaseReviewClockNotReset": true
+  },
+  "buildReuse": true,
+  "stageBundleDeferredUntilDelivery": true,
+  "noNewGeneralFramework": true,
+  "actualRunApproved": false,
+  "wholeOrdinalAccepted": false,
+  "A225Started": false
+}

@@ -1,0 +1,24 @@
+{
+  "task": "A105",
+  "runId": "629ded9df20847f7bd2247b0b1bcd299",
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-EXECUTION-RESULT.json",
+    "sha256": "ca28d8bb0f9444aa62b8d88f00028c5d0cccc77e6dad6b0259513a0eb4d6873f",
+    "bytes": 3973
+  },
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 0,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792470115446695000,
+    "endedNs": 1792470284115938000
+  },
+  "collectionErrors": [],
+  "firstFailureNotReplaced": true
+}

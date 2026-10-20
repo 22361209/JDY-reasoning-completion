@@ -1,0 +1,63 @@
+{
+  "task": "A224_A105_RECOVERY_CONTRACT",
+  "ordinal": 93,
+  "startedAt": "2026-10-20T03:39:15.205202+00:00",
+  "phaseOneReviewAt": "2026-10-20T04:39:15.205202+00:00",
+  "baseCommit": "6d90b89c1ee8c118416a633528445b82f07bdbd0",
+  "goal": "First prove or reject onlyFailureIsNullStatePair using one exact bounded offline projection. If proved, align only the two restore LOGIN state values with actual producer contract, then original short/full13 under separate exact admission; never weaken business, safety, recovery or cleanup.",
+  "timeStrategy": {
+    "wallClockLimit": null,
+    "phaseOneMinutesApprox": 60,
+    "twoNoProgressAttempts": "Stop active branch; independent diagnosis and other ready items."
+  },
+  "goalTokenBudget": null,
+  "goalTokenAuthorization": "Direct user removed count/range limits; original A224 business/security/acceptance scope remains. No independently metered token claim.",
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": null,
+  "maxFullGateRuns": 0,
+  "currentPhase": "OFFLINE_PREDICATE_PROJECTION_ONLY",
+  "currentPhaseBudgets": {
+    "privateFiles": 1,
+    "maxPrivateBytes": 10643952,
+    "diagnosticHardCapBytes": 33554432,
+    "SQL": 0,
+    "nativeWrites": 0,
+    "browser": 0,
+    "credentials": 0,
+    "businessRuns": 0,
+    "automaticRetries": 0
+  },
+  "laterActualAdmissionRequired": true,
+  "originalProjectReadOnly": true,
+  "priorCheckpoint": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-ui-minimal-r3-20261020-1123/INTERMEDIATE-CHECKPOINT-RECEIPT.json",
+    "sha256": "60ec4699feb5fbafa54bb0984eaffb51bee6db53948d13640f3639f295e3c8e7",
+    "bytes": 1366
+  },
+  "priorA105Delivery": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-simple-execution-20261020-0228/DELIVERY-RECEIPT.json",
+    "sha256": "a3ab97f2ff727babd8a50c17da4e974be48870f2490a7946ef57c8297e3c5fe0",
+    "bytes": 2817
+  },
+  "sourceDiff": "Existing original_guard and finite output byte exact. Exact target metadata+size; old3 public inputs strictly verified through independently saved original byte map, all other1277 current pins exact. Fresh output only; old evidence immutable.",
+  "assertionsPreserved": [
+    "Original A105 13 groups, stock/aggregate/identity/permission/business restoration/backup-recovery and exact cleanup unchanged",
+    "No empty-object OR null broadening: only if finite proof identifies exact null pair as sole mismatch",
+    "Original owner1MiB and restoration SQL bounds unchanged",
+    "First failure retained separately from restoration and cleanup errors",
+    "Old COMMIT UNKNOWN cannot be cleared by offline projection or a new-run pass"
+  ],
+  "ownership": {
+    "docsConfigNative": "root",
+    "readerCandidate": "root reviewed isolated candidate; author stopped",
+    "agents": "read-only independent source/scope/actual review"
+  },
+  "explicitlyNotDoing": [
+    "No private values/rows/ids/sql/messages/hashes/credentials export",
+    "No SQL/container/browser/auth operation in current phase",
+    "No restore/product/source edits before proof and review",
+    "No blind whole rerun, new general framework, full regression, push, merge, deploy",
+    "No A153 formal or A225"
+  ]
+}

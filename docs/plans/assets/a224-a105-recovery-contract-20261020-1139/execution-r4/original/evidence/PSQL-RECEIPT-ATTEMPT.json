@@ -1,0 +1,14 @@
+{
+  "task": "A105",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-SCOPE.json",
+    "sha256": "61f0caef469d78aa79ec67dca98a92328b93e2e3d85aa5c3a85d6d3618aaebc0",
+    "bytes": 5908
+  },
+  "attempts": 1,
+  "offline": true,
+  "SQL": 0,
+  "nativeWrites": 0,
+  "rawExported": false
+}

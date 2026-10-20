@@ -1,0 +1,182 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "sourceAccepted": true,
+  "accepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "actualDiagnosticApproved": false,
+  "original13Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "oldUnknownCleared": false,
+  "reviewedAt": "2026-10-20T03:52:57.591309+00:00",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution.json",
+    "sha256": "bf1f076b41d311b1950cb6051e870f64fae88ab4aa7fe16eb85e73091ce08b01",
+    "bytes": 2755
+  },
+  "actualFiniteProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json",
+    "sha256": "d24b64cd9c350f81077eb3322ec7f47a55e0a980f6b49baa39e36c1666d1631d",
+    "bytes": 1355
+  },
+  "actualFiniteProofReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ACTUAL-REVIEW.json",
+    "sha256": "a08eb1033cdfcb7cc6d804673208ee737d8cbade21a328534d9885a69f16b9af",
+    "bytes": 4241
+  },
+  "status": "ROOT_FOUR_HELPER_SOURCE_ACCEPTED_PENDING_MODE_ADMISSION",
+  "helperPins": {
+    "baseline": {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-contract-baseline.py",
+        "sha256": "965206195283d19ab4a8aadc1ed16bd440f36c4e1211b3406f281dcfd638921b",
+        "bytes": 2380
+      },
+      "basePin": {
+        "path": "/private/tmp/a224-a105-simple-r2-baseline.py",
+        "sha256": "e180e45525ad8ebbca4fe273713d2a2e1ae465b1aab69df27af5a6d7d5362577",
+        "bytes": 2382
+      }
+    },
+    "prepare": {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-contract-prepare.py",
+        "sha256": "698852ec037b384ba5c595f17f8fb1527f4229e0e6067842267f94224fc677fd",
+        "bytes": 7399
+      },
+      "basePin": {
+        "path": "/private/tmp/a224-a105-simple-r2-prepare.py",
+        "sha256": "d5ce1ed25c49f04ff90b774c5b8df5750a728b46c0d1a119fd6dbfeadd9d74f5",
+        "bytes": 6967
+      }
+    },
+    "protection": {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-contract-protection.py",
+        "sha256": "27febf23f95c1a10871f2123c06741db679b7263e384299d673614c2f56362df",
+        "bytes": 6912
+      },
+      "basePin": {
+        "path": "/private/tmp/a224-a105-simple-r2-protection.py",
+        "sha256": "0a8a52d1c890aa6590783f9c3dcad31236b4632311a467ed92ff66063d3190ed",
+        "bytes": 6400
+      }
+    },
+    "launch": {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-contract-launch.py",
+        "sha256": "a00a6e75db9c801707afa02cf21b77e315cdc07d318c2099d692e751641027f6",
+        "bytes": 8702
+      },
+      "basePin": {
+        "path": "/private/tmp/a224-a105-simple-r2-launch.py",
+        "sha256": "6b95f59bb531e72ee41ae32d5de7c88dff0b1409f8a87aa0a15edf7c297f2bfa",
+        "bytes": 8694
+      }
+    }
+  },
+  "functionComparisonToReviewedR2": {
+    "baseline": {
+      "unchangedFunctions": [],
+      "changedFunctions": []
+    },
+    "prepare": {
+      "unchangedFunctions": [
+        "require",
+        "read",
+        "pin",
+        "pin4",
+        "put",
+        "compact",
+        "sha",
+        "copied"
+      ],
+      "changedFunctions": []
+    },
+    "protection": {
+      "unchangedFunctions": [
+        "public_pin"
+      ],
+      "changedFunctions": []
+    },
+    "launch": {
+      "unchangedFunctions": [
+        "require",
+        "pin",
+        "put",
+        "read",
+        "run_process",
+        "main"
+      ],
+      "changedFunctions": [
+        "check"
+      ]
+    }
+  },
+  "verified": {
+    "launcherRunProcessMainCollectionAndPassByteExact": true,
+    "launcherOnlyPackageAndOwnedOutputBindings": true,
+    "prepareOwnerCopiedThroughProjectionBlockByteExact": true,
+    "complete23FieldAllPreparedPinsAndDualOriginal1MiBRecipeRetained": true,
+    "ownerActualModeArrayCountsAndBoundsStillRequireFileOnlyPreparationAndFinalReview": true,
+    "newNativeAuthPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/CONTINUATION-AUTHORIZATION.json",
+      "sha256": "c06b58921ad7a417a1890bdd42dc607890fc667b2bde9b787472aba615315408",
+      "bytes": 1375
+    },
+    "offlineFormalTaskAuthorizationRemainReadOnly": true,
+    "formalAddonAndModePlanPin": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/SOURCE-CORRECTION-ADDENDUM.json",
+        "sha256": "43393f1cd056f341833fb7be06a46feddf3328cfcccc06d26631df61201a56ff",
+        "bytes": 1179
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/NATIVE-PHASE-PLAN.json",
+        "sha256": "4c464b30e063065fe781006ec350f53d8e8048eb640dce47ac5d38586c4fb1d1",
+        "bytes": 1224
+      }
+    ],
+    "freezeIncludesBothNewReviewsFiniteProofAndHistoricalOfflineFreezeContext": true,
+    "previousA119IncompleteClosedAllowedWithoutWholeBusinessPass": true,
+    "previousNativeCounts": {
+      "containers": 48,
+      "volumes": 45,
+      "networks": 23
+    },
+    "fullBaselineAndReadyRequireShortAcceptedFiveFieldsAndTwoPostCleanFields": true,
+    "fixedFreshPorts": {
+      "pg": 55305,
+      "redis": 64305,
+      "backend": 19205,
+      "frontend": 16205
+    },
+    "original6343AndExactCurrentInventoryProtectionUnchanged": true,
+    "readyNormalUiDirectUserNoHumanClaimAndAge120Unchanged": true,
+    "privateProtectionMetadataOnly": true,
+    "noSourceOrPassPredicateRelaxation": true
+  },
+  "futureGate": {
+    "fileOnlyBuilderAllowedByRootScopeButNotExecutedByReviewer": true,
+    "shortNeedsExactPlanManifestCompleteOwnerFreezeApprovalBaselineSpecFinalAndFreshReady": true,
+    "fullNotPreauthorized": true,
+    "currentActualRunApproved": false,
+    "oldCommitOutcome": "UNKNOWN",
+    "historicalUnknownCleared": false
+  },
+  "reviewerOperations": {
+    "publicSourceOnly": true,
+    "testsRun": 0,
+    "candidateImports": 0,
+    "builderOrForecastExecuted": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "newReviewFileOnly": true
+  }
+}

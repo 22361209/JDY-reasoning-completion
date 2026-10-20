@@ -1,0 +1,136 @@
+{
+  "schema": "A105_STAGE_ARCHIVE_ADDENDUM_INDEPENDENT_REVIEW_V1",
+  "task": "A105_RECOVERY_CONTRACT",
+  "at": "2026-10-20T04:58:11.097369+00:00",
+  "accepted": true,
+  "sourceAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualCollectionApproved": false,
+  "actualSaveApproved": false,
+  "addendumPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-ARCHIVE-ADDENDUM.json",
+    "sha256": "90131d8ae392b84ebcb8788480afdbe64879b7c0e0779d8dd36c461c9104e5f5",
+    "bytes": 4159
+  },
+  "priorHelperReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-HELPER-REVIEW.json",
+    "sha256": "62063ff8ca2255d43826c41b04c48751fdf20c39f09db4d1af0ef0277f7000a9",
+    "bytes": 9383
+  },
+  "baseCollectorPin": {
+    "path": "/private/tmp/a224-a105-contract-stage-collect.py",
+    "sha256": "b81caed61f82897cd7eb1d8bcf5a5a199f0c4589822682020606af62a1e52d72",
+    "bytes": 26301
+  },
+  "collectorPin": {
+    "path": "/private/tmp/a224-a105-contract-stage-collect-r2.py",
+    "sha256": "04fa2f1cf88b6bacdffa45a137f73ec556bed5107f089e32072ff55c47b8085a",
+    "bytes": 26688
+  },
+  "unchangedSavePin": {
+    "path": "/private/tmp/a224-a105-contract-checkpoint-save.py",
+    "sha256": "1d68cb4dfcb82408560feccaee983e13e2975ec3867610c2b2c4611ab2c1f32a",
+    "bytes": 7679
+  },
+  "mechanicalDelta": {
+    "onlyThreeLiteralAllowlistAppendLines": true,
+    "inverseByteExactPriorCollector": true,
+    "addedRootEvidenceNames": [
+      "R4-PSQL-READER-DELIVERY.json",
+      "STAGE-ARCHIVE-ADDENDUM.json",
+      "STAGE-ARCHIVE-ADDENDUM-REVIEW.json"
+    ],
+    "addedModeEvidenceNames": [
+      "PSQL-RECEIPT-SCOPE.json",
+      "PSQL-RECEIPT-REVIEW.json",
+      "PSQL-RECEIPT-ATTEMPT.json",
+      "PSQL-RECEIPT-PROJECTION.json",
+      "PSQL-RECEIPT-EXECUTION.json",
+      "PSQL-RECEIPT-ACTUAL-REVIEW.json"
+    ],
+    "addedHelperNames": [
+      "a224-a105-r4-psql-receipt.py",
+      "a224-a105-contract-stage-collect-r2.py"
+    ],
+    "newRecursiveFilesystemSelection": false
+  },
+  "newPublicEvidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-SCOPE.json",
+      "sha256": "61f0caef469d78aa79ec67dca98a92328b93e2e3d85aa5c3a85d6d3618aaebc0",
+      "bytes": 5908
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-REVIEW.json",
+      "sha256": "369083890a6b311c20d623fcf91947fbe5e36d0b444cde6e2f6a29492bcf8f7b",
+      "bytes": 4766
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ATTEMPT.json",
+      "sha256": "91b45ef654b8185b602f52f60e45cfcd8bb1bb2df4a8a69dc8253233a0a841ce",
+      "bytes": 444
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-PROJECTION.json",
+      "sha256": "298a7e17a381bbd3c513891d7ec2038930643f6c462cf1ea5a8c03f9c303c0bf",
+      "bytes": 1268
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-EXECUTION.json",
+      "sha256": "6a41951031d63745f2dfe3a463289c726552ce8177444a8f89e5e80f0cb18f60",
+      "bytes": 1701
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ACTUAL-REVIEW.json",
+      "sha256": "aeca7efbb026258a731828667e89de18629642ae57f543c11cbbfd7f1f41f311",
+      "bytes": 4166
+    }
+  ],
+  "r4ReaderPin": {
+    "path": "/private/tmp/a224-a105-r4-psql-receipt.py",
+    "sha256": "70416415f148cd8f623edf91329f5c46eceb54ced5c4dac7065be70164c6657f",
+    "bytes": 8899
+  },
+  "r4ReaderDeliveryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-PSQL-READER-DELIVERY.json",
+    "sha256": "eeba59248672794571daa5a39356734609ddcb632000461c9cb53d2dda19d2c1",
+    "bytes": 3628
+  },
+  "currentFullActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+    "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+    "bytes": 7779
+  },
+  "verified": {
+    "newSixDiagnosticFilesArePublicFiniteScopeReviewAndReceipts": true,
+    "newEvidenceDoesNotContainRawCommandStreamsJournalSqlRowsOrCredentials": true,
+    "publicScopePrivatePathMetadataDoesNotCauseCollectorToReadTargetBodies": true,
+    "currentFullRecordedFailureAndRestorationUnknownPreserved": true,
+    "currentLedgerAcceptedItems": 10,
+    "strictOriginal13FullConjunctionUnchanged": true,
+    "threeFrozenPublicBytesPreservedBeforeUpdateUnchanged": true,
+    "other13LedgerItemComparisonUnchanged": true,
+    "p3PrebodyExcludedFromBusinessUnchanged": true,
+    "p3Known2C2V1NAndFourInputsRetainedUnchanged": true,
+    "stageAllResourcesCleanFalseUnchanged": true,
+    "originalOnceOnlyCollectionAndExactIndexLocalCommitBundleBareTreeUnchanged": true,
+    "pushBuildFullOrBusinessCallsAdded": false
+  },
+  "limits": [
+    "Source-only archive selection readiness; no collection or save was performed or authorized by this review.",
+    "Failed full original13 execution remains unaccepted despite completed labels/auth/UI counts; COMMIT remains UNKNOWN.",
+    "Root must separately collect and obtain an independent exact CHECKPOINT-FILES/ARCHIVE-ORIGINS/root-receipt/diff review before actual checkpoint save."
+  ],
+  "operations": {
+    "helperImportedOrExecuted": 0,
+    "tests": 0,
+    "native": 0,
+    "database": 0,
+    "browser": 0,
+    "privateContentOrMetadataReads": 0,
+    "sourceChanges": 0,
+    "gitCommands": 0
+  },
+  "stopWriting": true
+}

@@ -1,0 +1,825 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "files": [
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "f8daffcd77a1f71515d2fdfdf267dd30e7cacf12e61d42dafcd117327f105787",
+        "bytes": 482
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/CURRENT-14-STATUS.json",
+        "sha256": "cc412dee3ad0b94788b21e18b70fd2ceec46689e72ef52eeb74877850ba93e49",
+        "bytes": 109008
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/GOVERNANCE-INHERITANCE.json",
+        "sha256": "c661cdc6d3975dc1a77fad448e057bceea0f1e9d3ebe8eba2c40d7efa8d00faf",
+        "bytes": 422
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/GOVERNANCE-INHERITANCE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/NATIVE-PHASE-PLAN.json",
+        "sha256": "4c464b30e063065fe781006ec350f53d8e8048eb640dce47ac5d38586c4fb1d1",
+        "bytes": 1224
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/NATIVE-PHASE-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/PORT-BINDING-CORRECTION-PHASE.json",
+        "sha256": "d582db4c05c91a0363941cd1fe8ee7faf7f95cde33c5c9de0b1e61ec77d7dfe2",
+        "bytes": 3841
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/PORT-BINDING-CORRECTION-PHASE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/RESULT.md",
+        "sha256": "86b0d5754825412380c48ba94ac5e0e95041d4e71d9e426a6d6425c2484e8d5f",
+        "bytes": 1862
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/RESULT.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/ROOT-FAILURE.json",
+        "sha256": "02aa59b7a44ec7da862c7c614be6a02c8836bb6b7919f17bc76baded18a28435",
+        "bytes": 15538
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/ROOT-FAILURE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/SOURCE-CORRECTION-ADDENDUM.json",
+        "sha256": "43393f1cd056f341833fb7be06a46feddf3328cfcccc06d26631df61201a56ff",
+        "bytes": 1179
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/SOURCE-CORRECTION-ADDENDUM.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/SOURCE-FREEZE.json",
+        "sha256": "a3c658367a9bed43608c18ccd1f051281ca3319be025b6eb14619c8c106c1262",
+        "bytes": 5009
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/STATUS.json",
+        "sha256": "8b1a1a09ef4b4659123f25afa505bd950630722a3ce0aeaab4e6dda788adefcd",
+        "bytes": 500
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/TASK.json",
+        "sha256": "0ff100c38b1a0f6d411c0d9a93c9a41ba40f14c564a003d34f1595b9b4705c7b",
+        "bytes": 3226
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/TASK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/CANDIDATE-PORT-PRECHECK.json",
+        "sha256": "39fc0f5d6752237b2858b4fbb6b990ae65b40116303cee340320ed322f62866f",
+        "bytes": 383
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/CANDIDATE-PORT-PRECHECK.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/CONTRACT-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json",
+        "sha256": "05b025fba469b7a2fce30f976592cbea482e3a2c4cfc2a4afec89f083899bd18",
+        "bytes": 2052
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/CONTRACT-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/CURRENT-PREBODY-METADATA.json",
+        "sha256": "d404ec6acd8425fadde592a8cfbb769ef120f02c0ca3e6aaef1976b929eece8c",
+        "bytes": 1950
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/CURRENT-PREBODY-METADATA.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ACTUAL-REVIEW.json",
+        "sha256": "a08eb1033cdfcb7cc6d804673208ee737d8cbade21a328534d9885a69f16b9af",
+        "bytes": 4241
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ATTEMPT.json",
+        "sha256": "5086eef47a04f714e7a739613fcbe00b48e65a356ce5fed2619a2f58faf3c465",
+        "bytes": 395
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json",
+        "sha256": "d24b64cd9c350f81077eb3322ec7f47a55e0a980f6b49baa39e36c1666d1631d",
+        "bytes": 1355
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-REVIEW.json",
+        "sha256": "a8febfcf752bff863629c79545e334fd5aad38fe249fdb6669630a6e22c0f6a5",
+        "bytes": 7570
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-SCOPE.json",
+        "sha256": "2ec29079e89504ed8ad7e2064d10485f6ac556904d72951df58308cd9d283a86",
+        "bytes": 4731
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-SCOPE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/OFFLINE-EXECUTION-RECEIPT.json",
+        "sha256": "cb492d36cb39b5e4cea13a8fc209831edef3c16f7efcab750e3c94d3a0294658",
+        "bytes": 1740
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/OFFLINE-EXECUTION-RECEIPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/PARAMETER-BINDING-AUDIT.json",
+        "sha256": "05f3c828f8951aba113ea801aebdd90a591830071026198a40053490618396f1",
+        "bytes": 24211
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/PARAMETER-BINDING-AUDIT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-PSQL-READER-DELIVERY.json",
+        "sha256": "eeba59248672794571daa5a39356734609ddcb632000461c9cb53d2dda19d2c1",
+        "bytes": 3628
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/R4-PSQL-READER-DELIVERY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-ROOT-EXECUTION-REVIEW.json",
+        "sha256": "033482729dd4890285670249fe53c24120c23f4d0e069ccba01c573f761c94c6",
+        "bytes": 5876
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/R4-ROOT-EXECUTION-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-ROOT-HELPER-DELIVERY.json",
+        "sha256": "a1c22c02bac20c3316eed45e6000dc85bcf53c682498f8e104ad90452ed379ee",
+        "bytes": 12843
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/R4-ROOT-HELPER-DELIVERY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-SOURCE-CORRECTION-REVIEW.json",
+        "sha256": "66542478c23603cb16ca09feedcb8e5d43c921eecc74680f81acc40cd2b0a406",
+        "bytes": 6610
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/R4-SOURCE-CORRECTION-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/RETAINED-ENVIRONMENT-REUSE-REVIEW.json",
+        "sha256": "6eba1c57dfd6345d14727fa247600b84277fbf8c668ea7b0779fd63a8d5e2aed",
+        "bytes": 10330
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/RETAINED-ENVIRONMENT-REUSE-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/ROOT-EXECUTION-REVIEW.json",
+        "sha256": "984a786a88e4d12db83fe164d0ff39d955d94cae7350eba18b5c7672d8cbc62a",
+        "bytes": 6180
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/ROOT-EXECUTION-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/SOURCE-CORRECTION-REVIEW.json",
+        "sha256": "79e4934e4f73b2431c2aceb178ce39d52684e17599858a70930c03fda1101e06",
+        "bytes": 5055
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/SOURCE-CORRECTION-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-ARCHIVE-ADDENDUM-REVIEW.json",
+        "sha256": "d3d8cdf66c1006cba6fa3fe6104a3f03934a018399eb3f47925149a81598e04b",
+        "bytes": 6085
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-ARCHIVE-ADDENDUM-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-ARCHIVE-ADDENDUM.json",
+        "sha256": "90131d8ae392b84ebcb8788480afdbe64879b7c0e0779d8dd36c461c9104e5f5",
+        "bytes": 4159
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-ARCHIVE-ADDENDUM.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-COLLECT-ATTEMPT.json",
+        "sha256": "b4c189aa1b6f30e237da84fbb710aee9c52a5b66bdb629ead1fc7b0f9c478353",
+        "bytes": 293
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-COLLECT-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-HELPER-DELIVERY.json",
+        "sha256": "61527802136ced452384e10a46f62c1f050532c512af36cf8aa2be576c444920",
+        "bytes": 65944
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-HELPER-DELIVERY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-HELPER-REVIEW.json",
+        "sha256": "62063ff8ca2255d43826c41b04c48751fdf20c39f09db4d1af0ef0277f7000a9",
+        "bytes": 9383
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/STAGE-HELPER-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/docs/09-交接清单.md.txt",
+        "sha256": "ff3e485f41098c1c45fad7473c2e310eac7975890487880ac158bf2da6b83843",
+        "bytes": 165060
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/docs/09-交接清单.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/docs/12-当前批次验收清单.md.txt",
+        "sha256": "22260579fe136766f8db9e31b4a1a6f76be36753cb52bdc3bcafa52075a88a75",
+        "bytes": 35661
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/docs/12-当前批次验收清单.md.txt"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/external/CURRENT-14-STATUS.json",
+        "sha256": "f5ef5f0b6dcaff9e78aa46db2ddbcf26bdaf66706253595431014295943d224c",
+        "bytes": 90882
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/evidence/contract-stage-frozen-public-inputs/external/CURRENT-14-STATUS.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "ced7299afcf4510570e9506ff3226b2e6e55f20bfb61f3860101b3631bc6fbae",
+        "bytes": 1677
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/evidence/FILE-ONLY-BUILDER-PREPARATION-ERROR.json",
+        "sha256": "57fe109e685723ee2c7214dfae04490816d76ff8f48be7d9f4cccecd79cf111f",
+        "bytes": 565
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/evidence/FILE-ONLY-BUILDER-PREPARATION-ERROR.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/evidence/PREPARATION-BASELINE.json",
+        "sha256": "ef4d599b5c725aabb8800d220514275bdfc58eb644af6c904da57490307c3cb2",
+        "bytes": 12605
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/EXECUTION-SPEC.json",
+        "sha256": "1ac08df43349f9afbd9cbc7b187d6a1d02f376ea0cb73f52b033fddcd5743b6b",
+        "bytes": 1749
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json",
+        "sha256": "c0403b7a5e2b7c8107f33c22fca3b287aff45b557d59dbf3347cfd3c96cd05c6",
+        "bytes": 586805
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-APPROVAL.json",
+        "sha256": "635775b26b4fee2233a7797b4cd7a85a8a6176f2274c1bc20055fff0a517308c",
+        "bytes": 1866
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "c2c93d61eee2c8e5aee14400411f791fb991811e13e63175bc45ae58ff1bddb4",
+        "bytes": 3628
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-EXECUTION-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-FIRST-FAILURE.json",
+        "sha256": "e488250f0ca3bb98280c6e7ce7e096048b076b3a5339534103e644622b77c53d",
+        "bytes": 149
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-FIRST-FAILURE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-MANIFEST.json",
+        "sha256": "5098d8ad3f4138a6e4ab135121d6491f733aa3d3c26347fd51016bb1e9822235",
+        "bytes": 24507
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "906ac476d83f0f618dc69866c68744d47558579a29768698befef951c98957a3",
+        "bytes": 443
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-RESULT.json",
+        "sha256": "0118dd748e478e9708a0217f4e7171ba025b36280ee67fbc0e6c4b0f79277ff7",
+        "bytes": 5150
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-PLAN.json",
+        "sha256": "83d65859e382ec1cb7c9bfbf6ae9e2bfd33a643915d060d600d34e8ae255af2c",
+        "bytes": 387925
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-READY.json",
+        "sha256": "19e44dd5b26bdd8ee8ce880280d043da199869218f855bbdc076018800f04468",
+        "bytes": 1000
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/A105-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+        "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+        "bytes": 7779
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "acf1424e05d4190c0556f79e069c8538d5fefde77b35ca166d91781d93d5add2",
+        "bytes": 1269
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/FILE-ONLY-BUILDER.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "097bddf4e97cb8c6d4533a09cf3dba68ab6975de3ab57eb6df3cff289760da35",
+        "bytes": 11973
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/NATIVE-BASELINE.json",
+        "sha256": "e1df3ac20f8b702853973d0faa7fc25ce7f82e4e1a6fcb4d3c2b02b26576593b",
+        "bytes": 12626
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "8daf43756d2388a6ae39660252a3c1e4443f9148dcb4e157f499ff13408a3773",
+        "bytes": 526898
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/POSTFLIGHT.json",
+        "sha256": "246e84f6fd0c0a66bfb1638dc6ed3832fe20e232822321e9a7f58127d166c865",
+        "bytes": 15188
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ACTUAL-REVIEW.json",
+        "sha256": "aeca7efbb026258a731828667e89de18629642ae57f543c11cbbfd7f1f41f311",
+        "bytes": 4166
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ATTEMPT.json",
+        "sha256": "91b45ef654b8185b602f52f60e45cfcd8bb1bb2df4a8a69dc8253233a0a841ce",
+        "bytes": 444
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-EXECUTION.json",
+        "sha256": "6a41951031d63745f2dfe3a463289c726552ce8177444a8f89e5e80f0cb18f60",
+        "bytes": 1701
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-EXECUTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-PROJECTION.json",
+        "sha256": "298a7e17a381bbd3c513891d7ec2038930643f6c462cf1ea5a8c03f9c303c0bf",
+        "bytes": 1268
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-PROJECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-REVIEW.json",
+        "sha256": "369083890a6b311c20d623fcf91947fbe5e36d0b444cde6e2f6a29492bcf8f7b",
+        "bytes": 4766
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-SCOPE.json",
+        "sha256": "61f0caef469d78aa79ec67dca98a92328b93e2e3d85aa5c3a85d6d3618aaebc0",
+        "bytes": 5908
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-SCOPE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/RESULT-COLLECTION.json",
+        "sha256": "f0685143b3b67aa588af131c6a306e744b44d2ff8086c99cdb4a46a950abf7b6",
+        "bytes": 738
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/EXECUTION-SPEC.json",
+        "sha256": "da309e2c8bb1c94d85ece0927aefe7338d81d324177d21b2fcdd40721f6d7656",
+        "bytes": 1732
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/SOURCE-FREEZE.json",
+        "sha256": "2478caaafc196b5df267db241d30c8ea9c74e8d21babe90d8968720b6ea2d84e",
+        "bytes": 585031
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-APPROVAL.json",
+        "sha256": "1290ee6e54382f234a2e98c71738f010002f41d588f12948e086bf61de3e0ae9",
+        "bytes": 1808
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "ca28d8bb0f9444aa62b8d88f00028c5d0cccc77e6dad6b0259513a0eb4d6873f",
+        "bytes": 3973
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-EXECUTION-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-MANIFEST.json",
+        "sha256": "f9555cadc0c5a4d8dfbac7b40c7d42a330f7417f5b85f11b9e26837eee041d33",
+        "bytes": 24508
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "544de59daa618b02746fcad485de4ee09f314f177ab913b87d6f27b523ef6851",
+        "bytes": 441
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-OUTER-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "60383f23b35f224cc1d80dd4961d87221605cd43f47fb64fa22ff3391efca521",
+        "bytes": 5243
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-PLAN.json",
+        "sha256": "59ce172be13ef25758355c068e2cdc4f046db708bb5b67889a9ccea3ef30d4f8",
+        "bytes": 387864
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-PRECLOSE-PROOF.json",
+        "sha256": "b0075e581dfb14cccba31e46e5b66db395036e9bdb60a6d464ac81ba33309d01",
+        "bytes": 1117
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-PRECLOSE-PROOF.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-READY.json",
+        "sha256": "7a7fbadb0bc78294b37cd5d2be1d4c7c6c357176ad7f1859229714d43888e63d",
+        "bytes": 1001
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "b22301337431aa644fa010e81e59590614849297ce4ce169b4ba58483c03d1f4",
+        "bytes": 7086
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "bbcbd9de8ac1d5a985d6d60ef4531227a8dced0be2e0825c46920aeb1af6ddd1",
+        "bytes": 1264
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/FILE-ONLY-BUILDER.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "c62ceae2f8f85c918b1a230b2a53a8741bdb869bb8e3389c15621923d54e2f4d",
+        "bytes": 9149
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "f383fd3af484bcc9d76fb866ec4ee29c857dd5eef5f3008819f2130410366a29",
+        "bytes": 12627
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "940bd2e690ce135c8867949707c808df5b9bf77b4eb2346c6a219a25b543deda",
+        "bytes": 526896
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/POSTFLIGHT.json",
+        "sha256": "a11eade55ab0aa1a619adbaed0775799868e3a7248e3fe15fcf473e236cdd060",
+        "bytes": 13663
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/RESULT-COLLECTION.json",
+        "sha256": "3790f6a32da7857b418212ceed931eb54c0cf64a4dc0c30889c4b9164ab2e334",
+        "bytes": 735
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/CONTINUATION-AUTHORIZATION.json",
+        "sha256": "c06b58921ad7a417a1890bdd42dc607890fc667b2bde9b787472aba615315408",
+        "bytes": 1375
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/CONTINUATION-AUTHORIZATION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/evidence/PREPARATION-BASELINE.json",
+        "sha256": "d75a84811633280eeb8cb387079b08597646a7db6fc8b19566c15b9c18a97dfa",
+        "bytes": 12109
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/evidence/PREPARATION-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/original/evidence/A105-MANIFEST.json",
+        "sha256": "d716658a9b91249b9e11c12c4ab1b77187192ae67fcce5147fe0ae66da294eea",
+        "bytes": 24507
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/original/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/original/evidence/A105-PLAN.json",
+        "sha256": "fe67a1cc0eb5851c72ea048f52f37cc812024d6afb2d4392db21f9f827ae87b5",
+        "bytes": 387910
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/original/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/original/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "56de879722dc51f95b623a04a354deb2710356eed4284f0929760527e9114ec9",
+        "bytes": 1434
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/original/evidence/FILE-ONLY-BUILDER.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/EXECUTION-SPEC.json",
+        "sha256": "3427e8e1a80e5a1ff93eb03835da3e3c5eee3d9cfc546910fb3a81b369ec7dd6",
+        "bytes": 1714
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/EXECUTION-SPEC.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/SOURCE-FREEZE.json",
+        "sha256": "4eee674acefdd8db6907f994e35e4fda687e2fb09518911308cb7ee7739081a6",
+        "bytes": 581927
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/SOURCE-FREEZE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-APPROVAL.json",
+        "sha256": "0bba6b55efbf4808cccec32052d06da1d6f4cb78641f3773771e1b523418b962",
+        "bytes": 1802
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-APPROVAL.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-EXECUTION-RESULT.json",
+        "sha256": "ff169cfdd889c0f2bfe9ffc4ed43c974c2995e1b803ff0d6c5c0267fe3b7fdd9",
+        "bytes": 2051
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-EXECUTION-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-FIRST-FAILURE.json",
+        "sha256": "d489268d5786ee143b0f4fd80a5a52cfc39a670facf280c213e939169c88338d",
+        "bytes": 145
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-FIRST-FAILURE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-MANIFEST.json",
+        "sha256": "95e9cc9429bad48f4a75a0676bffce83c549f97b771dfc5067020560ceb9518e",
+        "bytes": 24508
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-MANIFEST.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-OUTER-ATTEMPT.json",
+        "sha256": "560490caa1fba2a65247536d2444ad9de2666514fb445fa64baf59f1bbb7a180",
+        "bytes": 438
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-OUTER-ATTEMPT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-OUTER-RESULT.json",
+        "sha256": "fc21352139e950c85a9778773b7d3d28809a887cb78b2b6ad5de21536442af78",
+        "bytes": 3374
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-OUTER-RESULT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-PLAN.json",
+        "sha256": "ee035f60d994b72faf51a99057480dd2fe76729eb8c937bea81d222996835a23",
+        "bytes": 387849
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-PLAN.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-READY.json",
+        "sha256": "80fe3748bd2826e28140e91df587242c62f27928f7c9b07a5c55545225881e5f",
+        "bytes": 1001
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/A105-READY.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/ACTUAL-REVIEW.json",
+        "sha256": "0704e9039ec505a8fe6697534698b58d1a17225b041ac8689e1c5879da8e4219",
+        "bytes": 7860
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/ACTUAL-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/FILE-ONLY-BUILDER.json",
+        "sha256": "ab96599a6385dde4080075d7041f4f4f60a01872ea9aae9d457baff357dc03d8",
+        "bytes": 1430
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/FILE-ONLY-BUILDER.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json",
+        "sha256": "6253f4468ff77b02de2be25a1f5655d4036ce56b0330e7ac6f42f81cb896a2e5",
+        "bytes": 8592
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/FINAL-PREFLIGHT-REVIEW.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/NATIVE-BASELINE.json",
+        "sha256": "aa5fb79e9a8cbc963b2e6a3910ba2d720e7b278e9ce171ad2346dd4b60bc9ab3",
+        "bytes": 12130
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/NATIVE-BASELINE.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json",
+        "sha256": "c02e97b6f838f06c1a9acf8c7396acd1ce9c71261ed25fd40cfac5d257bd6e26",
+        "bytes": 526890
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/OWNER-PAYLOAD-PREFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/POSTFLIGHT.json",
+        "sha256": "e0e5a709728c3fd5bed6ea6aeadc17bdc39c3e7a90385beec4716a2288485d2e",
+        "bytes": 14692
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/POSTFLIGHT.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/RESULT-COLLECTION.json",
+        "sha256": "b6ef1c70c8c7e6e7c7b011e46d6bdb82d940e66680117252e0497c5693dc54b3",
+        "bytes": 732
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/execution/short/evidence/RESULT-COLLECTION.json"
+    },
+    {
+      "sourcePin": {
+        "path": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/playwright/a105-lifecycle-danger-dialog-20261020042238.png",
+        "sha256": "cf299da2207b4fb1e99d486cbf01fc6c7323a34ee998693255602cc6886766a3",
+        "bytes": 113581
+      },
+      "archiveRelative": "docs/plans/assets/a224-a105-recovery-contract-20261020-1139/screenshots/R4_SHORT/a105-lifecycle-danger-dialog-20261020042238.png"
+    }
+  ],
+  "publicOnly": true,
+  "privateStreamsJournalsCredentialsSqlRowsCopied": false,
+  "reviewBoundPublicPngCount": 1,
+  "undeclaredScreenshotsCopied": false
+}

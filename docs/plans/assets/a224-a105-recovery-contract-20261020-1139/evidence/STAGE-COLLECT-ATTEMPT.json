@@ -1,0 +1,10 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-contract-stage-collect-r2.py",
+    "sha256": "04fa2f1cf88b6bacdffa45a137f73ec556bed5107f089e32072ff55c47b8085a",
+    "bytes": 26688
+  },
+  "onceOnly": true,
+  "at": "2026-10-20T04:58:37.081486+00:00"
+}

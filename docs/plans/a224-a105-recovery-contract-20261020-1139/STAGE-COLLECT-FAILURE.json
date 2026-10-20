@@ -1,0 +1,34 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "at": "2026-10-20T05:00:25.466790+00:00",
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-contract-stage-collect-r2.py",
+    "sha256": "04fa2f1cf88b6bacdffa45a137f73ec556bed5107f089e32072ff55c47b8085a",
+    "bytes": 26688
+  },
+  "stageCollectClosedExitCode": 1,
+  "firstFailure": "DOC_COPY_EXISTS",
+  "classification": "STAGE_ARCHIVE_PREPARATION_ALREADY_IDENTICAL_TASK_COPY",
+  "existingTaskCopyPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/plans/a224-a105-recovery-contract-20261020-1139/TASK.json",
+    "sha256": "0ff100c38b1a0f6d411c0d9a93c9a41ba40f14c564a003d34f1595b9b4705c7b",
+    "bytes": 3226
+  },
+  "originalTaskPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/TASK.json",
+    "sha256": "0ff100c38b1a0f6d411c0d9a93c9a41ba40f14c564a003d34f1595b9b4705c7b",
+    "bytes": 3226
+  },
+  "bytesExactlyEqual": true,
+  "noTaskOverwrite": true,
+  "archiveOriginsPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/ARCHIVE-ORIGINS.json",
+    "sha256": "dabe2f4fbab1cf0c1bc5968dc67c46dde8b1882d49a307354f065453c95a717f",
+    "bytes": 45020
+  },
+  "checkpointManifestExists": false,
+  "businessResultChanged": false,
+  "businessReexecuted": false,
+  "stageReexecuted": false,
+  "recoveryScope": "Verify all completed public archives/helpers; copy only missing four task documents; reconstruct exact original manifest tail without re-running ledger/docs mutations, any business or source collector."
+}

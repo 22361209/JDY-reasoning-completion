@@ -1,0 +1,25 @@
+{
+  "task": "A105",
+  "at": "2026-10-20T03:44:09.313208+00:00",
+  "ports": [
+    {
+      "port": 55305,
+      "closed": true
+    },
+    {
+      "port": 64305,
+      "closed": true
+    },
+    {
+      "port": 19205,
+      "closed": true
+    },
+    {
+      "port": 16205,
+      "closed": true
+    }
+  ],
+  "sourceOnly": true,
+  "notFreshActualAdmission": true,
+  "nativeMutations": 0
+}

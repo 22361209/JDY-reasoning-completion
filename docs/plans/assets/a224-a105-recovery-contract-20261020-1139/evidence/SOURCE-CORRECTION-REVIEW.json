@@ -1,0 +1,115 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "sourceAccepted": true,
+  "accepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "actualDiagnosticApproved": false,
+  "original13Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "oldUnknownCleared": false,
+  "reviewedAt": "2026-10-20T03:52:57.591309+00:00",
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution.json",
+    "sha256": "bf1f076b41d311b1950cb6051e870f64fae88ab4aa7fe16eb85e73091ce08b01",
+    "bytes": 2755
+  },
+  "actualFiniteProofPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-PROJECTION.json",
+    "sha256": "d24b64cd9c350f81077eb3322ec7f47a55e0a980f6b49baa39e36c1666d1631d",
+    "bytes": 1355
+  },
+  "actualFiniteProofReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ACTUAL-REVIEW.json",
+    "sha256": "a08eb1033cdfcb7cc6d804673208ee737d8cbade21a328534d9885a69f16b9af",
+    "bytes": 4241
+  },
+  "status": "P3_STRICT_PRODUCER_CONTRACT_SOURCE_ACCEPTED",
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/DELIVERY.json",
+    "sha256": "4ebbc3f58b36a5415aa8d63ab3fb6e824b19d7cf8eda071b21e826c017582f74",
+    "bytes": 9207
+  },
+  "sourcePinsFilePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-PINS.json",
+    "sha256": "bd9ba90e3d2da5fa0e060409c978af9c90b00ee45e785662be9158cca22b5a39",
+    "bytes": 18385
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-DELTA.json",
+    "sha256": "86ef0cc4c39892ca3d9e67d79ba5505529f6eb2444a149ccd8b34698dd3d5597",
+    "bytes": 7184
+  },
+  "sourcePatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/SOURCE-DELTA.patch",
+    "sha256": "aaafdf264b0a8792780f2d8ddc43dc2673ba122f545e0eee3e748432e0db64b6",
+    "bytes": 21961
+  },
+  "priorDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/PRIOR-R2-DELIVERY.json",
+    "sha256": "590851796bd25a6a07fbe5f7ed1702d93effdd80d22974412c2c986e8f56aebb",
+    "bytes": 18456
+  },
+  "original13MappingPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/evidence/ORIGINAL-13-MAPPING.json",
+    "sha256": "d8cd81afd6281beb84eb5013200de49d49b5cf33ac46d635e1f17fc233363e5c",
+    "bytes": 7391
+  },
+  "syntaxFirstPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r3/evidence/SYNTAX-FIRST.json",
+    "sha256": "f9ca023d1ad087145874866516852d0e1caf3220565c1c0283639bcf4866640a",
+    "bytes": 2148
+  },
+  "verified": {
+    "runtimeFiles": 24,
+    "byteIdenticalToP2": 21,
+    "changedFiles": [
+      "stage/project/scripts/helpers/a105-owned-restore.mjs",
+      "stage/scripts/a105-initializer.mjs",
+      "stage/scripts/a105-mode.mjs"
+    ],
+    "allThreeInversesExactP2Bytes": true,
+    "helperSemanticCorrection": "Only two platform LOGIN before_state/after_state empty-object literals become JSON null; exact contiguous span once. No OR, no LOGOUT, no identity/receipt/baseline predicate removed.",
+    "all37GuardNamesOrderExact": true,
+    "allOtherRestoreBytesUnchanged": true,
+    "initializerOnlyFourPorts": {
+      "pg": 55305,
+      "redis": 64305,
+      "backend": 19205,
+      "frontend": 16205
+    },
+    "modeOnlyNewPackageOutputRunIdsAndShortOriginalSubdirectories": true,
+    "contextLiteralBindingsMatch": true,
+    "builderEntryOriginalLeafNativeIOOwnerPermissionsCleanupAndDecodeBytesExact": true,
+    "original13NormalUIStockNumber105RowMetadataCASOnceCOMMITAndPostverifyUnchanged": true,
+    "nativeAuthorizationSeparateFromOfflineAuthorization": true,
+    "existingSyntax3Of3ReceiptNotBusinessEvidence": true,
+    "oldTestsAndPureChecksNotRerun": true,
+    "authorPriorPortMetadataNotFreshAdmission": true
+  },
+  "evidenceLimits": {
+    "provenMismatchOnlyAtPriorFrozenPlanGuard": true,
+    "oldCommitOutcome": "UNKNOWN",
+    "rollbackProven": false,
+    "currentDatabaseRestorationProven": false,
+    "noRetainedOwnerCleanupOrReuseApproved": true,
+    "noShortFullOrNewResourceAdmission": true,
+    "futureCompleteOwnerAndModeFinalAdmissionRequired": true
+  },
+  "reviewerOperations": {
+    "publicSourceDeltaPinsOnly": true,
+    "runtime833Rehash": false,
+    "testsRun": 0,
+    "candidateImports": 0,
+    "builder": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "privateReadsOrStats": 0,
+    "newReviewFileOnly": true
+  }
+}

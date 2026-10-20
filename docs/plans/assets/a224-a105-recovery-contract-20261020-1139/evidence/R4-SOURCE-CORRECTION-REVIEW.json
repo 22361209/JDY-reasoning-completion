@@ -1,0 +1,148 @@
+{
+  "task": "A105",
+  "ordinal": 93,
+  "status": "R4_PORT_BINDING_SOURCE_ACCEPTED_PENDING_SHORT_MODE_ADMISSION",
+  "accepted": true,
+  "sourceAccepted": true,
+  "independentReview": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "original13Accepted": false,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "oldUnknownCleared": false,
+  "reviewedAt": "2026-10-20T04:19:02.514273+00:00",
+  "deliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/DELIVERY.json",
+    "sha256": "cba73113efa552c3dab763b00ac1cbf9c6e480fa1cf58a5d0630e40d33565599",
+    "bytes": 10573
+  },
+  "contextPin": {
+    "path": "/private/tmp/a224-current-a105-contract-execution-r4.json",
+    "sha256": "222d9f33eb5ef7740f3cb1179972e72eee69d18b164405d63889cccc10bb62f2",
+    "bytes": 3843
+  },
+  "sourcePinsFilePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/SOURCE-PINS.json",
+    "sha256": "290117c462a274f4445962e9821fe8e3edd74e8308048c63330199bed1fc1c7e",
+    "bytes": 18696
+  },
+  "sourceDeltaPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/SOURCE-DELTA.json",
+    "sha256": "c487847ffbde36bb5de6d630c293ca96322e5575ca50a725f62dedb5ec0c9f72",
+    "bytes": 4278
+  },
+  "exactPatchPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/SOURCE-DELTA.patch",
+    "sha256": "231d1971e8e7b61a0df800f049aece8c4ca0237490148159f7f5c7c0f3495056",
+    "bytes": 3924
+  },
+  "priorDeliveryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/PRIOR-P3-DELIVERY.json",
+    "sha256": "4ebbc3f58b36a5415aa8d63ab3fb6e824b19d7cf8eda071b21e826c017582f74",
+    "bytes": 9207
+  },
+  "configurationFirstReceiptPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/evidence/OPERATOR-CONFIG-FIRST.json",
+    "sha256": "017fe5cd07a2eac15fcdb9cbed8c3baa7bc7d4b2ec7434a99133196ab8838e5d",
+    "bytes": 2564
+  },
+  "configurationTestSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a105-simple-path-r4/tests/operator-config-current-first.mjs",
+    "sha256": "b538862fbc4c8f01aa825cbc3d424824e4e1980e8aef72836510e9e4fbdc502e",
+    "bytes": 5844
+  },
+  "rootHelperReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/R4-ROOT-EXECUTION-REVIEW.json",
+    "sha256": "033482729dd4890285670249fe53c24120c23f4d0e069ccba01c573f761c94c6",
+    "bytes": 5876
+  },
+  "phasePlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/PORT-BINDING-CORRECTION-PHASE.json",
+    "sha256": "d582db4c05c91a0363941cd1fe8ee7faf7f95cde33c5c9de0b1e61ec77d7dfe2",
+    "bytes": 3841
+  },
+  "nullGuardActualProofReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-ACTUAL-REVIEW.json",
+    "sha256": "a08eb1033cdfcb7cc6d804673208ee737d8cbade21a328534d9885a69f16b9af",
+    "bytes": 4241
+  },
+  "verified": {
+    "runtimeFiles": 24,
+    "byteExactP3": 22,
+    "changedOnly": [
+      "stage/scripts/a105-initializer.mjs",
+      "stage/scripts/a105-mode.mjs"
+    ],
+    "twoFileReversalRestoresP3ExactBytes": true,
+    "initializerOnlyFourHostPorts": {
+      "pg": 55405,
+      "redis": 64405,
+      "backend": 19105,
+      "frontend": 16105
+    },
+    "modeOnlyFreshRunIdsAndExecutionR4OutputLiteral": true,
+    "operatorHelperFullBytesAndEqualityChecksUnchanged": true,
+    "strictFrontendApiNowMatchActualInitializerConfigProducer": true,
+    "original13LeafBuilderEntryNativeIoPermissionsOwnerIdentityCleanupUnchanged": true,
+    "nullGuardStrictProducerCorrectionAndAll37OriginalGuardsUnchanged": true,
+    "allSourcePinsCurrentExact": true
+  },
+  "minimumConfigurationProof": {
+    "firstExecution": true,
+    "groups": 1,
+    "vectors": 5,
+    "actualInitializerAndModeModulesLoaded": true,
+    "realDefineProposalExecuted": true,
+    "scopeLoginCredentialPublicActorAndOperatorConfigStatementsExtractedUniquelyVerbatim": true,
+    "completeOriginalHelperAndOriginalAssertConsumerExecuted": true,
+    "sameRealmProducerObjects": true,
+    "P3ActualShortRejectsOriginalScopeCode": true,
+    "R4ActualShortAndFullVectorsAccepted": true,
+    "SingleWrongFrontendAndApiEachRejectSameOriginalScopeCode": true,
+    "replacementValidatorUsed": false,
+    "forbiddenCalls": 0,
+    "readinessStubDoesNotClaimReadiness": true,
+    "fixedPublicActorUuidIsInMemoryOnlyNoUserCredentialCreated": true,
+    "sourceSyntaxAndPureConfigOnlyNotBusinessPass": true,
+    "existingFirstReceiptReviewedWithoutRerun": true
+  },
+  "remainingActualGate": {
+    "currentRetainedAllocationKnown": true,
+    "currentDbPostimageOrReuseProven": false,
+    "oldP3SceneUnchangedNoClaimReset": true,
+    "freshOwnerPhaseReason": "No existing one-shot entry resume/adoption path; avoid unrequested adoption framework, preserve known failed allocation. Not a contamination or UNKNOWN inference.",
+    "freshCompleteOwnerManifestPlanSourceFreezeNativeAuthBaselineSpecFinalAndReadyRequired": true,
+    "oneShortOnlyBeforeAnyOriginal13Admission": true,
+    "fullRequiresShortRestoreAndPreciseCleanupAccepted": true,
+    "nativePortsMustBeFreshlyVerified": true,
+    "oldCommitOutcome": "UNKNOWN",
+    "currentP3RestoreFieldsRemainNullNotUnknownCommitClaim": true,
+    "nativeOrPrivateCleanupApproved": false,
+    "noBusinessOrNativeActualAuthorizedBySourceReview": true
+  },
+  "scopePreservation": {
+    "original13BusinessSecurityRecoveryAnd105RawRowMetadataNumberStockCasOnceCommitPostverify": true,
+    "normalUi1Logout1Screenshot1AndFullOriginal3Forms": true,
+    "ownerDualOneMiBAndSqlEightMiBUnchanged": true,
+    "firstRestoreCleanupErrorsRemainSeparate": true,
+    "builds": 0,
+    "projectFullRuns": 0,
+    "automaticRetries": 0
+  },
+  "operations": {
+    "publicSourceDeltaReceiptOnly": true,
+    "testsRerun": 0,
+    "candidateImports": 0,
+    "builder": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "HTTP": 0,
+    "privateReadsOrStats": 0,
+    "newWrapper": 0,
+    "oldBytesChanged": false,
+    "newReviewFileOnly": true
+  }
+}

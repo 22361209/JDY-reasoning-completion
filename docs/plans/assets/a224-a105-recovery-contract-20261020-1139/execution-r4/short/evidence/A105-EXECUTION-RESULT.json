@@ -1,0 +1,137 @@
+{
+  "contractVersion": 1,
+  "task": "A105",
+  "mode": "short",
+  "runId": "629ded9df20847f7bd2247b0b1bcd299",
+  "firstFailure": null,
+  "restorationErrors": [],
+  "cleanupErrors": [],
+  "status": "A105_PASS",
+  "beganAt": "2026-10-20T04:21:56.086Z",
+  "endedAt": "2026-10-20T04:24:43.700Z",
+  "bodyFailure": null,
+  "cleanupFailure": null,
+  "retainData": false,
+  "outerClosedExitRequired": true,
+  "actualAcceptance": false,
+  "wholeOrdinalAccepted": false,
+  "formalWrites": 0,
+  "ok": true,
+  "driverUsable": true,
+  "original13Accepted": false,
+  "body": {
+    "ok": true,
+    "failure": null,
+    "firstFailure": null,
+    "assertions": [
+      "前端普通按钮和作废危险区二次确认可见"
+    ],
+    "assertionCount": 1,
+    "businessRestore": {
+      "ok": true,
+      "originalRowsProtected": true,
+      "numberingPreserved": true,
+      "commitAttempts": 1
+    },
+    "cleanup": {
+      "clientsClosed": true,
+      "pendingRequests": null,
+      "errorCount": 0
+    },
+    "screenshots": 1,
+    "restorationErrors": [],
+    "cleanupErrors": []
+  },
+  "evidence": {
+    "started": true,
+    "admitted": true,
+    "closed": true,
+    "bodyEntered": true,
+    "firstFailure": null,
+    "requests": {
+      "unknown": false,
+      "sealed": true,
+      "admissionSealed": true,
+      "active": 0,
+      "queued": 0,
+      "completing": 0,
+      "unresolved": 0,
+      "completed": 8,
+      "consumed": 8
+    },
+    "restoration": {
+      "unknown": false,
+      "commitAttempted": true,
+      "commitSucceeded": true,
+      "postVerified": true
+    },
+    "pgCredentialProof": {
+      "positiveCount": 1,
+      "negativeCount": 1,
+      "wrongPasswordRejected": true
+    },
+    "operator": {
+      "humanLoginCount": 0,
+      "agentLoginAttempts": 1,
+      "sensitiveVoidAttempts": 0,
+      "agentLoginSubmissions": 1,
+      "sensitiveVoidSubmissions": 0,
+      "failed": false
+    },
+    "native": {
+      "unknown": false,
+      "pending": 0,
+      "cleanupComplete": true
+    },
+    "fixture": {
+      "verified": true,
+      "unknown": false
+    },
+    "precloseProof": {
+      "durable": true,
+      "pin": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-PRECLOSE-PROOF.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/short/evidence/A105-PRECLOSE-PROOF.json",
+        "sha256": "b0075e581dfb14cccba31e46e5b66db395036e9bdb60a6d464ac81ba33309d01"
+      },
+      "files": [
+        {
+          "path": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/a105-bill-lifecycle-regression.json",
+          "realpath": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/a105-bill-lifecycle-regression.json",
+          "sha256": "30ec87f214e01585efcb010467b476f3e4e5900b01afa445c5d154edf4c63637",
+          "bytes": 3417
+        },
+        {
+          "path": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/playwright/a105-lifecycle-danger-dialog-20261020042238.png",
+          "realpath": "/private/tmp/a224-a105-629ded9df20847f7bd2247b0b1bcd299/project/verification/playwright/a105-lifecycle-danger-dialog-20261020042238.png",
+          "sha256": "cf299da2207b4fb1e99d486cbf01fc6c7323a34ee998693255602cc6886766a3",
+          "bytes": 113581,
+          "width": 1366,
+          "height": 768
+        }
+      ]
+    },
+    "normalLogoutCount": 1
+  },
+  "cleanup": {
+    "closed": true,
+    "retainData": false,
+    "completed": [
+      "clients",
+      "gate",
+      "backend",
+      "frontend",
+      "substrate"
+    ],
+    "failures": []
+  },
+  "privateCleanup": {
+    "closed": true,
+    "filesRemoved": 4,
+    "credentialDirectoryRemoved": true,
+    "configurationDirectoryRemoved": true,
+    "privateSnapshotsRetained": true,
+    "journalsRetained": true,
+    "claimRetained": true
+  }
+}

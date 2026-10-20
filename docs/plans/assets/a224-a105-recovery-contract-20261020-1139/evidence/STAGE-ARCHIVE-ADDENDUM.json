@@ -1,0 +1,26 @@
+{
+  "task": "A105_RECOVERY_CONTRACT",
+  "at": "2026-10-20T04:56:59.204487+00:00",
+  "status": "ARCHIVE_WHITELIST_ADDENDUM_SOURCE_ONLY",
+  "priorCollectorPin": {
+    "path": "/private/tmp/a224-a105-contract-stage-collect.py",
+    "sha256": "b81caed61f82897cd7eb1d8bcf5a5a199f0c4589822682020606af62a1e52d72",
+    "bytes": 26301
+  },
+  "newCollectorPin": {
+    "path": "/private/tmp/a224-a105-contract-stage-collect-r2.py",
+    "sha256": "04fa2f1cf88b6bacdffa45a137f73ec556bed5107f089e32072ff55c47b8085a",
+    "bytes": 26688
+  },
+  "unchangedSavePin": {
+    "path": "/private/tmp/a224-a105-contract-checkpoint-save.py",
+    "sha256": "1d68cb4dfcb82408560feccaee983e13e2975ec3867610c2b2c4611ab2c1f32a",
+    "bytes": 7679
+  },
+  "sourceDelta": "--- prior-reviewed\n+++ r2-whitelist-only\n@@ -125,6 +125,8 @@\n rootnames=['TASK.json','CONTINUATION-AUTHORIZATION.json','SOURCE-CORRECTION-ADDENDUM.json','NATIVE-PHASE-PLAN.json','PORT-BINDING-CORRECTION-PHASE.json','SOURCE-FREEZE.json','CURRENT-14-STATUS.json','STATUS.json','RESULT.md',rootname]\n evidencenames=['ROOT-EXECUTION-REVIEW.json','OFFLINE-EXECUTION-RECEIPT.json','CANDIDATE-PORT-PRECHECK.json','CURRENT-PREBODY-METADATA.json','SOURCE-CORRECTION-REVIEW.json','R4-SOURCE-CORRECTION-REVIEW.json','R4-ROOT-EXECUTION-REVIEW.json','R4-ROOT-HELPER-DELIVERY.json','PARAMETER-BINDING-AUDIT.json','RETAINED-ENVIRONMENT-REUSE-REVIEW.json','LOG-GUARD-PROJECTION.json','LOG-GUARD-SCOPE.json','LOG-GUARD-REVIEW.json','LOG-GUARD-ATTEMPT.json','LOG-GUARD-ACTUAL-REVIEW.json','STAGE-HELPER-DELIVERY.json','STAGE-HELPER-REVIEW.json','STAGE-COLLECT-ATTEMPT.json','CONTRACT-STAGE-FROZEN-PUBLIC-INPUTS-PRESERVATION.json']\n modenames=['A105-PLAN.json','A105-MANIFEST.json','A105-APPROVAL.json','A105-READY.json','A105-OUTER-ATTEMPT.json','A105-EXECUTION-RESULT.json','A105-FIRST-FAILURE.json','A105-OUTER-RESULT.json','A105-PRECLOSE-PROOF.json','OWNER-PAYLOAD-PREFLIGHT.json','FINAL-PREFLIGHT-REVIEW.json','NATIVE-BASELINE.json','RESULT-COLLECTION.json','POSTFLIGHT.json','ACTUAL-REVIEW.json','FILE-ONLY-BUILDER.json']\n+evidencenames+=['R4-PSQL-READER-DELIVERY.json','STAGE-ARCHIVE-ADDENDUM.json','STAGE-ARCHIVE-ADDENDUM-REVIEW.json']\n+modenames+=['PSQL-RECEIPT-SCOPE.json','PSQL-RECEIPT-REVIEW.json','PSQL-RECEIPT-ATTEMPT.json','PSQL-RECEIPT-PROJECTION.json','PSQL-RECEIPT-EXECUTION.json','PSQL-RECEIPT-ACTUAL-REVIEW.json']\n public_optional(F,rootnames);public_optional(F/'evidence',evidencenames,pathlib.Path('evidence'))\n for r in preserved:source(r['preservedPin']['path'],pathlib.Path(r['preservedPin']['path']).relative_to(F))\n images=[]\n@@ -156,6 +158,7 @@\n    if p.is_relative_to(package):check(row);stage.add(p)\n helpers=['a224-current-a105-recovery-contract.json','a224-a105-r2-logguard.py','a224-current-a105-contract-execution.json','a224-current-a105-contract-execution-r4.json']+[f'a224-a105-contract-{prefix}{n}.py' for prefix in ['', 'r4-'] for n in ['baseline','prepare','protection','launch']]+['a224-a105-contract-stage-collect.py','a224-a105-contract-checkpoint-save.py']\n reader=read(pathlib.Path('/private/tmp/a224-current-a105-contract-execution.json'))['reader'];check(reader);helpers.append(pathlib.Path(reader['path']).name)\n+helpers+=['a224-a105-r4-psql-receipt.py','a224-a105-contract-stage-collect-r2.py']\n for name in helpers:\n  q=pathlib.Path('/private/tmp')/name;dest=D/name;need(not dest.exists(),'HELPER_DEST_EXISTS');shutil.copyfile(q,dest);stage.add(dest)\n gov=pathlib.Path('/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-simple-execution-20261020-1031/GOVERNANCE-CHECK.json');governance={'freshRun':False,'passed':False,'priorObservationPin':pin(gov),'priorObservedMissingLinkErrors':read(gov).get('observedMissingLinkErrors'),'historicalKnownInheritedBaseline':2236,'notCurrentMeasurement':True}\n",
+  "change": "Archive the newly admitted one-shot psql diagnostic and its exact reader/source review; no acceptance, phase, ledger, source preservation, PNG, cleanup, Git, bundle or safety changes. Original collector remains immutable.",
+  "syntaxASTAccepted": true,
+  "actualExecuted": false,
+  "nativeMutations": 0,
+  "onceOnlyStageCollectUnconsumed": true
+}

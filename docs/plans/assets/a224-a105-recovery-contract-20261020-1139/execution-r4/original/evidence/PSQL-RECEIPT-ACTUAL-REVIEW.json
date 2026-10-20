@@ -1,0 +1,104 @@
+{
+  "task": "A105",
+  "mode": "full",
+  "runId": "6578f93929b54dbb8884d9b6dd047867",
+  "status": "FINITE_PSQL_RECEIPT_CLASSIFICATION_ACCEPTED",
+  "reviewedAt": "2026-10-20T04:55:56.632624+00:00",
+  "independentReview": true,
+  "recordAccepted": true,
+  "classificationAccepted": true,
+  "actualRecordAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "projectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-PROJECTION.json",
+    "sha256": "298a7e17a381bbd3c513891d7ec2038930643f6c462cf1ea5a8c03f9c303c0bf",
+    "bytes": 1268
+  },
+  "executionReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-EXECUTION.json",
+    "sha256": "6a41951031d63745f2dfe3a463289c726552ce8177444a8f89e5e80f0cb18f60",
+    "bytes": 1701
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-ATTEMPT.json",
+    "sha256": "91b45ef654b8185b602f52f60e45cfcd8bb1bb2df4a8a69dc8253233a0a841ce",
+    "bytes": 444
+  },
+  "admissionReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-REVIEW.json",
+    "sha256": "369083890a6b311c20d623fcf91947fbe5e36d0b444cde6e2f6a29492bcf8f7b",
+    "bytes": 4766
+  },
+  "sourcePin": {
+    "path": "/private/tmp/a224-a105-r4-psql-receipt.py",
+    "sha256": "70416415f148cd8f623edf91329f5c46eceb54ced5c4dac7065be70164c6657f",
+    "bytes": 8899
+  },
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/PSQL-RECEIPT-SCOPE.json",
+    "sha256": "61f0caef469d78aa79ec67dca98a92328b93e2e3d85aa5c3a85d6d3618aaebc0",
+    "bytes": 5908
+  },
+  "fullActualReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/execution-r4/original/evidence/ACTUAL-REVIEW.json",
+    "sha256": "7be71a1ddf0efb6c14b3cafb19e2fb0e271f982834727c56e267f602046f5ca5",
+    "bytes": 7779
+  },
+  "observed": {
+    "actualExecutions": 1,
+    "closedExitCode": 0,
+    "toolWallSeconds": 0.688113334,
+    "journalEntries": 54,
+    "prefixBytesRead": 1935,
+    "matchingFailureReceipts": 1,
+    "psqlClosed": true,
+    "psqlCode": 3,
+    "psqlSignal": null,
+    "psqlTimedOut": false,
+    "stdoutUtf8Bytes": 0,
+    "stderrUtf8Bytes": 104,
+    "errorEntries": 1,
+    "category": "ORIGINAL_RESTORE_GUARD",
+    "originalGuard": "A105_NUMBERING_NATURAL_PROGRESS",
+    "structuredSqlstate": null,
+    "tokens": [
+      "a105_numbering_natural_progress"
+    ],
+    "rawExported": false,
+    "SQL": 0,
+    "nativeWrites": 0,
+    "browser": 0
+  },
+  "interpretation": {
+    "currentFailedReceiptGuardClassificationVerified": true,
+    "exactSubconditionOrProducerContractDefectProven": false,
+    "numberingProducerVersionOrBaselineAbsenceHypothesisProven": false,
+    "sqlStateMustNotBeInvented": true,
+    "restorationCommitOutcome": "UNKNOWN",
+    "rollbackProven": false,
+    "restorationSuccessProven": false,
+    "wholeOrdinalAccepted": false,
+    "businessAccepted": false,
+    "fullBusinessRestorationAccepted": false,
+    "resourceCleanupAccepted": false,
+    "reuseApproved": false,
+    "oldUnknownCleared": false,
+    "guardEditAuthorized": false,
+    "databaseResumeAuthorized": false,
+    "newFullActualApproved": false,
+    "newEnvironmentApproved": false,
+    "meaning": "Exactly one closed psql failure receipt identifies the original numbering natural-progress guard. This does not identify which guard conjunct failed or establish current database postimage, COMMIT, rollback, or recovery eligibility."
+  },
+  "reviewerOperations": {
+    "publicProjectionReceiptAndPinsOnly": true,
+    "privateReadsOrStats": 0,
+    "readerExecutionOrImport": 0,
+    "tests": 0,
+    "native": 0,
+    "DB": 0,
+    "browser": 0,
+    "existingArtifactsChanged": false,
+    "newReviewFileOnly": true
+  }
+}

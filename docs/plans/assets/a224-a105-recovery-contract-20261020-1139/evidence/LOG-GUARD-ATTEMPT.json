@@ -1,0 +1,13 @@
+{
+  "task": "A105",
+  "runId": "3b2c0925b9444acda5ebaf7c102673a2",
+  "scopePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-recovery-contract-20261020-1139/evidence/LOG-GUARD-SCOPE.json",
+    "sha256": "2ec29079e89504ed8ad7e2064d10485f6ac556904d72951df58308cd9d283a86",
+    "bytes": 4731
+  },
+  "attempts": 1,
+  "offline": true,
+  "SQL": 0,
+  "nativeWrites": 0
+}
