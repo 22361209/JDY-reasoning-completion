@@ -1,0 +1,82 @@
+{
+  "at": "2026-10-21T21:25:32.804365+00:00",
+  "status": "HANDLES_RELEASE_OBSERVED_TWO_MAIN_SERVICES_AWAIT_RESTORE_CONFIRMATION",
+  "a224Acceptance": "14/14_PRESERVED",
+  "currentObservedResources": {
+    "running": 0,
+    "stopped": 8,
+    "volumes": 11,
+    "networks": 6,
+    "originalSixStoppedPreserved": true
+  },
+  "handleEvidence": {
+    "at": "2026-10-21T21:22:33.972713+00:00",
+    "originalDeviceInodes": 174,
+    "all174AbsentInGlobalOpenFdView": true,
+    "matchingDescriptors": 0,
+    "globalRegDirEntriesWithCompleteIdentity": 20664,
+    "oldVmPid73835Absent": true,
+    "vmExitMechanism": "UNKNOWN",
+    "historicalActualIoUnknownPreserved": true
+  },
+  "nativeActionsThisWindow": {
+    "normalStopsCompleted": 2,
+    "dockerRestarts": 0,
+    "starts": 0,
+    "allCommandOutcomesKnown": true
+  },
+  "earlierFailurePreserved": "Original execute stopped on proven PG stopped-reference ordering KeyError. Original source/claim/firstFailure/106 journals remain unchanged.",
+  "unusedContinuationCandidate": "Source-reviewed fixed remaining3 candidate is dynamically ineligible because its old-VM precondition no longer holds. It was never executed.",
+  "nextProposal": "Only original PG start/health/cluster then original Redis start/health; no explicit Docker restart, no stop replay, no cleanup. Fresh identity checks and new failure-boundary/VM-transition user confirmation required.",
+  "scopePreserved": {
+    "publicCopyCleanupCumulative": 7400,
+    "approvalMetadataCleanupCumulative": 6258,
+    "removedOriginalCandidateRoots": 51,
+    "retainedCandidateRoots": 94,
+    "newBusinessOrFullRuns": 0,
+    "threeA119UnknownsUnchanged": true,
+    "a225A226NotActivated": true
+  },
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESUME-VM-IDENTITY-DIAGNOSTIC.json",
+      "sha256": "1d4c7be78c90ad40bd5021801e529be5a6d4fa0d3ad923538b8e01eb391007a3",
+      "bytes": 464
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/HANDLES-AFTER-OBSERVED-VM-EXIT.json",
+      "sha256": "bb8e2b7526f181890b18e9f886c00c10e015331514a608297d25d3185abdbbed",
+      "bytes": 716
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/VM-EXIT-DESKTOP-STATUS-READONLY.json",
+      "sha256": "d0db00ee376973db17b04a67a0e7f934db0db8139da42737f413f88a5962143b",
+      "bytes": 399
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESTART-WINDOW-FIRST-FAILURE.json",
+      "sha256": "1bb122e86978e55b30af5cbb3c91bc95dd098fbb0c3081ec7e58fd3eb9ad8e1a",
+      "bytes": 340
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESTART-WINDOW-FAILURE-READONLY-STATE.json",
+      "sha256": "667f4201da20048baf0d7c3a533840b7d89c153492a0046db8661a1b7ad9dbb2",
+      "bytes": 37728
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESUME-STOPPED-RESTART-SOURCE-REVIEW.json",
+      "sha256": "5b1a95c14efc3813ad22840db74b2d30af0ef094e5c14615a63bf249fc7ccc73",
+      "bytes": 11483
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/TWO-SERVICE-RESTORE-PROPOSAL.json",
+      "sha256": "0c5def52d75507b67c7db63845bffa39c1f61744f26945847465dc58a557b07d",
+      "bytes": 6177
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/MAINTENANCE-CHECKPOINT-COMMIT-RECEIPT.json",
+      "sha256": "64f73a3a8cf8a9a10147042da213cdb3b0d43982fbc3fa99914b3f39b97ed5f4",
+      "bytes": 843
+    }
+  ]
+}

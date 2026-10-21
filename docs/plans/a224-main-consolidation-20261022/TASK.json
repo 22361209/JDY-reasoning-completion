@@ -1,6 +1,6 @@
 {
   "taskId": "A224-MAIN-CONSOLIDATION-AND-RESIDUAL-CLEANUP",
-  "status": "MAINTENANCE_STOPPED_AFTER_KNOWN_DRIVER_LOOKUP_FAILURE",
+  "status": "HANDLES_RELEASE_OBSERVED_TWO_MAIN_SERVICES_AWAIT_RESTORE_CONFIRMATION",
   "objective": "Clean A224 residual handles/test environments/containers; integrate all changes into original main workspace/main worktree; preserve data and evidence then remove other project workspaces/worktrees",
   "authorization": "User authorized main integration and exact residual cleanup; latest user authorized normal Docker restart plus only empty default bridge Id/Created differences. Known driver failure has stopped the window; remaining-step continuation awaits explicit confirmation under retained failure boundary.",
   "timeBudgetMinutes": "unbounded",
@@ -29,9 +29,9 @@
     "Docker restart without explicit confirmation"
   ],
   "mainHead": "d077f188f4c582169df15f9f79fb1420f466d011",
-  "remainingKnownVmHandles": 174,
+  "remainingKnownVmHandles": 0,
   "remainingVmOwnedHostRoots": 9,
-  "commitsUsedAfterCheckpoint": 2,
+  "commitsUsedAfterCheckpoint": 3,
   "preservedAcceptance": "14/14",
   "executed": {
     "business": 0,
@@ -61,7 +61,7 @@
     "commitsUsedBeforeCheckpoint": 1,
     "checkpointCommitOrdinal": 2
   },
-  "currentMaintenanceHead": "36fe544265467796024c82def5b5de9d7f8fc6dc",
+  "currentMaintenanceHead": "16ae309ea4b339567e3b1466f53bb252f53a94e2",
   "latestRestartAuthorization": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESTART-USER-AUTHORIZATION.json",
   "maintenanceCheckpoint": {
     "at": "2026-10-21T21:13:56.826077+00:00",
@@ -88,5 +88,15 @@
     "original145RootsRemaining": 94,
     "acceptancePreserved": "14/14"
   },
-  "nextCheckpointCommitOrdinal": 3
+  "nextCheckpointCommitOrdinal": 4,
+  "latestObservedState": {
+    "at": "2026-10-21T21:25:32.804365+00:00",
+    "old174HandleDeviceInodesAbsent": true,
+    "oldVmExitedReason": "UNKNOWN",
+    "currentRunning": 0,
+    "currentStopped": 8,
+    "restartOrStartDispatched": 0,
+    "next": "Two exact original service starts only; no generic new wrapper; await user continuation confirmation and fresh admission."
+  },
+  "remainingKnownVmHandlesScope": "Original174 device/inodes, observed globally absent at2026-10-21T21:22:33.972713Z; no historical actual-I/O reclassification"
 }

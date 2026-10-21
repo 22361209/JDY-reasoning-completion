@@ -432,6 +432,36 @@
       "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/NONVM-REMAINDERS-DISPOSITION-REVIEW.json",
       "sha256": "ae74b153526efbacc62e04bf07bae1cb3f15ae21867f7603930548b8201d8487",
       "bytes": 244557
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESUME-VM-IDENTITY-DIAGNOSTIC.json",
+      "sha256": "1d4c7be78c90ad40bd5021801e529be5a6d4fa0d3ad923538b8e01eb391007a3",
+      "bytes": 464
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/HANDLES-AFTER-OBSERVED-VM-EXIT.json",
+      "sha256": "bb8e2b7526f181890b18e9f886c00c10e015331514a608297d25d3185abdbbed",
+      "bytes": 716
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/VM-EXIT-DESKTOP-STATUS-READONLY.json",
+      "sha256": "d0db00ee376973db17b04a67a0e7f934db0db8139da42737f413f88a5962143b",
+      "bytes": 399
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESUME-STOPPED-RESTART-SOURCE-REVIEW.json",
+      "sha256": "5b1a95c14efc3813ad22840db74b2d30af0ef094e5c14615a63bf249fc7ccc73",
+      "bytes": 11483
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/TWO-SERVICE-RESTORE-PROPOSAL.json",
+      "sha256": "0c5def52d75507b67c7db63845bffa39c1f61744f26945847465dc58a557b07d",
+      "bytes": 6177
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/MAINTENANCE-CHECKPOINT-COMMIT-RECEIPT.json",
+      "sha256": "64f73a3a8cf8a9a10147042da213cdb3b0d43982fbc3fa99914b3f39b97ed5f4",
+      "bytes": 843
     }
   ],
   "continuationAt": "2026-10-21T20:14:41.466097+00:00",
@@ -439,5 +469,10 @@
     "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a224-main-consolidation-20261022/MAINTENANCE-CHECKPOINT.json",
     "sha256": "b5943c00fc388608a008592d08ed267bb8210994b7ee08a9c4ab150cad8edd6b",
     "bytes": 8882
+  },
+  "latestObservedState": {
+    "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a224-main-consolidation-20261022/POST-FAILURE-OBSERVED-STATE.json",
+    "sha256": "9c774c31d253c7e7a456367858c72c200f22d5f9f43b5d81096a7aaa97569d1e",
+    "bytes": 3866
   }
 }
