@@ -1,0 +1,21 @@
+{
+  "kind": "A119_FEASIBILITY_CURRENT_STATIC_MATCH_CHECK",
+  "browserVersion": "151.0.7922.34",
+  "browserBuild": "7922.34",
+  "frameworkUUID": "4C4C4410-5555-3144-A19F-8CD8E479B51F",
+  "architecture": "arm64",
+  "UUIDBasis": "root readonly dwarfdump observation in this review; browser not launched",
+  "packageDSYMBundles": [],
+  "playwrightVersion": "1.62.1",
+  "coreBundle": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a222-mac-validation-20261008/project/node_modules/playwright-core/lib/coreBundle.js",
+    "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+    "bytes": 3425603
+  },
+  "lldbAvailable": true,
+  "systemSecurityStatus": "Developer mode is currently disabled.",
+  "attachAuthorizationProven": false,
+  "nativeBrowserStarts": 0,
+  "systemSecurityChanges": false,
+  "notProven": "No global filesystem search for symbols; no debugger attach, download, upgrade or repeat probe."
+}

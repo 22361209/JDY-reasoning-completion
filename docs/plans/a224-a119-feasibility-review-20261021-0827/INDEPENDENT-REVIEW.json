@@ -1,0 +1,26 @@
+{
+  "reviewer": "/root/a119_startup_review",
+  "recordedBy": "root",
+  "at": "2026-10-21T00:38:35.598365+00:00",
+  "reviewAcceptedForUserDecision": true,
+  "runtimeApprovalGranted": false,
+  "openP1": 0,
+  "openP2": 0,
+  "publicPinsVerified": 20,
+  "sourceProvenanceAccepted": true,
+  "alternativeNotClaimedFullyEquivalent": true,
+  "userContractDecisionStillRequired": true,
+  "strictContextBindingNotYetRuntimeProven": true,
+  "A224AndHourlyRemainPaused": true,
+  "wholeAcceptanceCountUnchanged": 12,
+  "qualifiedReceiptCountUnchanged": 12,
+  "nonBlockingClarificationApplied": "terminalAddedAt renamed to terminalFirstVerifiableSavedAt; earliest saved record, not earliest writing time. No semantic standard or execution change.",
+  "finalReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-feasibility-review-20261021-0827/REVIEW.json",
+    "sha256": "9b21af493b4d5cc3413985a1eeda571bd58680f9ffccabeeddf26c3d1881d5dc",
+    "bytes": 12055
+  },
+  "newNativeRuns": 0,
+  "newBusinessRuns": 0,
+  "privateOriginalsRead": false
+}

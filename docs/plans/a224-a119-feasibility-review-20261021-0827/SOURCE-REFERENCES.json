@@ -1,0 +1,164 @@
+{
+  "kind": "A119_FEASIBILITY_SOURCE_REFERENCES",
+  "gitHead": "ec0597e119a12c1b5f7a770aefa272f21aaa9d6f",
+  "currentSourcePins": [
+    {
+      "key": "originalProduct",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/docs/archive/2026-06-A119-multi-account-migration-plan.md",
+      "sha256": "d0c2c0b21058ad6749a0cfbc4c1d3ed8663fc4be1be1be3752942fee8ea50097",
+      "bytes": 7616,
+      "relevantLines": [
+        135,
+        150,
+        168,
+        184
+      ]
+    },
+    {
+      "key": "originalUI",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "ae6fd9cbdc260f1f9bcf55111cea960840d0bea0d263804ccf32d8ff56c13166",
+      "bytes": 19233,
+      "relevantLines": [
+        242,
+        287
+      ]
+    },
+    {
+      "key": "currentTerminalHelper",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "b5abfa32a23f812bf02bbc4f0e09cc9755834764fcf87e029ae66ddaa67b1f4d",
+      "bytes": 9554,
+      "relevantLines": [
+        25,
+        80
+      ]
+    },
+    {
+      "key": "currentUI",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "3b8ba364c1ddbd851add08e61784ebda69d8523a28b0854be7be5ed99007efa9",
+      "bytes": 33264,
+      "relevantLines": [
+        154,
+        254,
+        256,
+        352
+      ]
+    },
+    {
+      "key": "switchProduct",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/app/App.vue",
+      "sha256": "1407ae7ae5c4dc506f0cf59f8230a0f9586cfc5558d7d04b758629015b1428a6",
+      "bytes": 177086,
+      "relevantLines": [
+        1734,
+        1808
+      ]
+    },
+    {
+      "key": "listLateGuard",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/components/DataListPage.vue",
+      "sha256": "4ca9db36bc9fe3049b062c74301668d48d20ad906deee3ebf9a8082961b5af82",
+      "bytes": 101658,
+      "relevantLines": [
+        1247,
+        1253,
+        1300,
+        1365
+      ]
+    },
+    {
+      "key": "normalListFetch",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/listApi.ts",
+      "sha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b",
+      "bytes": 19635,
+      "relevantLines": [
+        137,
+        160
+      ]
+    },
+    {
+      "key": "switchHttp",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/services/systemApi.ts",
+      "sha256": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e",
+      "bytes": 33365,
+      "relevantLines": [
+        327,
+        339
+      ]
+    },
+    {
+      "key": "serverSessionSwitch",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+      "bytes": 46531,
+      "relevantLines": [
+        238,
+        259
+      ]
+    },
+    {
+      "key": "tabsClose",
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/frontend/src/stores/tabs.ts",
+      "sha256": "c54779cf56b4fe3afe05e77ac531c54cefdaf4a3bb4139f834ad55ccdee1339f",
+      "bytes": 2742,
+      "relevantLines": [
+        69,
+        75
+      ]
+    }
+  ],
+  "historicalSources": [
+    {
+      "commit": "f086e8d634a6e998cc9ba0382aaa5ba544566a80",
+      "authorDate": "2026-06-30T05:20:54+08:00",
+      "path": "docs/guides/a119-multi-account-migration-plan.md",
+      "sourceSha256": "ed84bca46376f7537b1a3873eefd982ca7fce17951ec76df8581a6b343b68666",
+      "excerpts": [
+        {
+          "startLine": 19,
+          "endLine": 19,
+          "text": "容器始终运行。切换账套时不启动/停止容器，只切换后端 session/request 上的账套上下文；前端刷新工作台并关闭或重置旧账套页签，避免旧上下文误操作。"
+        },
+        {
+          "startLine": 139,
+          "endLine": 142,
+          "text": "验收：\n\n- 切账套后旧业务页签不再保留可编辑状态。\n- 未保存单据切账套有提示。"
+        },
+        {
+          "startLine": 172,
+          "endLine": 175,
+          "text": "验收：\n\n- 业务链路全在当前账套内闭环。\n- 跨账套数据泄漏为 0。"
+        }
+      ]
+    },
+    {
+      "commit": "390d8b8215995d3495b07ef6a02f0a8d9a5ba024",
+      "authorDate": "2026-06-30T08:42:22+08:00",
+      "path": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "sourceSha256": "bbc6b41704f77bab8557b38b8a69731f6b7e9865f7da4fc2196d595e0db31587",
+      "excerpts": [
+        {
+          "startLine": 104,
+          "endLine": 121,
+          "text": "  await page.getByTestId(\"account-menu-switch-account-set\").click();\n  assert(cancelDialogMessage.includes(\"未保存页签\"), `cancel dialog should mention dirty tabs, got: ${cancelDialogMessage}`);\n  await page.getByTestId(\"tab-sales-order-form\").waitFor({ state: \"visible\" });\n  const cancelSessionResponse = await browserFetch(page, \"/api/system/session\");\n  const cancelSession = JSON.parse(cancelSessionResponse.text);\n  assert(cancelSession.tenant?.code === \"BLD-TEST\", `cancel should keep BLD-TEST session, got ${cancelSession.tenant?.code}`);\n\n  await selectTargetFromUserMenu(page);\n  let acceptDialogMessage = \"\";\n  page.once(\"dialog\", async (dialog) => {\n    acceptDialogMessage = dialog.message();\n    await dialog.accept();\n  });\n  await page.getByTestId(\"account-menu-switch-account-set\").click();\n  await page.waitForLoadState(\"networkidle\");\n  await page.getByTestId(\"home-account-set-summary\").filter({ hasText: targetAccountSetCode }).waitFor({ state: \"visible\" });\n  await page.getByTestId(\"tab-sales-order-form\").waitFor({ state: \"detached\" });\n  assert(acceptDialogMessage.includes(\"未保存页签\"), `accept dialog should mention dirty tabs, got: ${acceptDialogMessage}`);"
+        }
+      ]
+    },
+    {
+      "commit": "bba24ec5718a3b872e1f2b7bdb0da2439ce04fb5",
+      "authorDate": "2026-10-19T03:47:30+08:00",
+      "path": "tools/a224-real-a119-ui/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sourceSha256": "8f97113a98578ff25d4dcc6c56c283374fffd96d79310c83fd8a563446425840",
+      "excerpts": [
+        {
+          "startLine": 58,
+          "endLine": 67,
+          "text": "    async releaseAfterSwitch() {\n      check(!closed, 'A119_LATE_READ_CLOSED'); check(switched && activeTask, 'A119_LATE_READ_SWITCH_ORDER_INVALID');\n      releasedAfterSwitch = true; release.resolve();\n      const [, end] = await bounded(Promise.all([activeTask, terminal.promise]));\n      const cancelled = end.kind === 'failed' && end.duringSwitch && end.errorText === 'net::ERR_ABORTED';\n      if (failure && !cancelled) throw failure;\n      check(cancelled || end.kind === 'finished', 'A119_LATE_READ_TERMINAL_INVALID');\n      check(releasedAfterSwitch && upstream && rows, 'A119_LATE_READ_INCOMPLETE');\n      const observable = rows.some(row => typeof row.billNo === 'string' && row.billNo.length > 0);\n      outcome = { status: observable ? 'OBSERVED' : 'INCONCLUSIVE', transport: cancelled ? 'cancelled-on-account-switch' : 'transport-finished', oldBillCount: this.oldBillNumbers().length, frontendConsumptionProven: false, leakOracle: observable ? 'TARGET_LIST_REQUIRED' : null };"
+        }
+      ]
+    }
+  ],
+  "historySearchLimit": "Earliest verifiable saved implementation; not a claim of earliest writing time or proof of an original human instruction."
+}

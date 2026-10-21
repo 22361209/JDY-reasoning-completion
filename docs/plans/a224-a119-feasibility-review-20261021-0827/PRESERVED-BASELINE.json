@@ -1,0 +1,62 @@
+{
+  "at": "2026-10-21T00:26:58Z",
+  "A224Accepted": 12,
+  "A220Accepted": true,
+  "A153QualifiedReceipts": 12,
+  "formalA153Started": false,
+  "goalStatus": "paused",
+  "automationStatus": "PAUSED",
+  "pins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/CURRENT-14-STATUS.json",
+      "sha256": "694137002759c3f64ffab8096cc7307e14b3a9c58362055c45a9642038e3bd1f",
+      "bytes": 177633
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/RESULT.json",
+      "sha256": "af05b8f30cfcaa985bf6ebd37b07822d3be56b52bc145f20d5ff505442771a83",
+      "bytes": 3332
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/ROOT-RESULT.json",
+      "sha256": "d5dc3f8e9a9a6dd317c85e1c6d187611965819a462662a4c5f4cfb0c86e84542",
+      "bytes": 2689
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/STATIC-DEBUG-CAPABILITY.json",
+      "sha256": "07b743ee4ebbd3fff9b4a9334a3114ba74eb7aeaa88638897310a214c9954633",
+      "bytes": 852
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/SYMBOL-UUID-COMPARISON.json",
+      "sha256": "3f7979436f96416ce75150b09bf2b6530ceeffb75f9f862c8e5ec982b43c9330",
+      "bytes": 1840
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/TERMINAL-ALTERNATIVES-SOURCE-REVIEW.json",
+      "sha256": "771dd65788a488ef897edb99672c286d9411125d09df345f79d300f88778f305",
+      "bytes": 3845
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/A153-RECEIPT-FIELD-RECONCILIATION.json",
+      "sha256": "da1648c4b3f38511138bc389bf698e3b67e6af40e95eb4dce008b71c01f4d11f",
+      "bytes": 11596
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/A153-FIELD-RECONCILIATION-REVIEW.json",
+      "sha256": "6c6c61d78932614ff015d6a11e1d8495517022dba0b9d488c0cf9cc467481b9d",
+      "bytes": 1449
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-headed-terminal-20261021-0003/BLOCKED-AUDIT.json",
+      "sha256": "b4b4dc54f759089baec9eb8f1131c6683087c55fddc453200102a3dc5d15a351",
+      "bytes": 2983
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a220-guest-publication-20261020-2216/ROOT-A220-ACCEPTANCE.json",
+      "sha256": "9ec3e8b7baf08d8cff3360bebae4183659504c1e2a913b1b7d5c3efbd6e774c1",
+      "bytes": 2981
+    }
+  ],
+  "preservedHistoricalFiles": true
+}
