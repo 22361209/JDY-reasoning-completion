@@ -1,0 +1,240 @@
+{
+  "kind": "A119_APPROVED_C_SOURCE_DELIVERY_AND_SINGLE_MINIMUM_RESULT",
+  "status": "MINIMUM_FAILED_NATIVE_CLEANUP",
+  "at": "2026-10-21T02:59:35.383153+00:00",
+  "authorization": "用户批准方案C、定向实现/正负例/独审后只跑一次最小隔离验证；不视为整项。",
+  "sourceBaseCommit": "9cf98cb79391d9ec5883c6aa0ad7b3e3c6c897f3",
+  "candidate": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11",
+  "branch": "a224/real-acceptance-20261018",
+  "implementationCommit": "见本文件所属Git提交；真实执行使用baseCommit加SOURCE-FREEZE中候选摘要，不能将后续提交当作重跑版本。",
+  "implementation": {
+    "businessGoal": "切账套后，旧响应不能污染目标账套数据、页面、身份；维持鉴权、恢复与精确清理。",
+    "evidenceMethod": "A119_C_COMBINED_V1",
+    "component": "实际生产DataList完整setup+真实Vue/store/listApi，通过受控旧body/原reload Promise完成证据与同步写入/身份观察验证因果；含非空目标数据正例。",
+    "native": "正常UI密码登录、真实旧资源GET1:1归属及200代理、目标API/DOM/身份前后核对、被动同Page只读窗口及正控、原快照/恢复/归属清理；无请求终态或context销毁事件门槛。",
+    "sourceAndDependenciesBound": true,
+    "productionFilesChanged": false,
+    "buildReused": true,
+    "generalFrameworkAdded": false,
+    "oldDriversPreserved": true
+  },
+  "gateResults": {
+    "currentComponentGate": "PASS",
+    "positiveCases": 6,
+    "negativeGroups": 5,
+    "negativeVariants": 8,
+    "allNegativeVariantsDetected": true,
+    "componentEvidenceIsRealBrowserConsumption": false,
+    "pureProofReceiverInitialTests": 8,
+    "incrementalBodyReceiverTest": "PASS",
+    "independentP2MutationWindowTest": "PASS",
+    "firstGateSourceChanged": "保留ATTEMPT01及SOURCE-CHANGE；最终637731...版本已重新执行必需组件门禁ATTEMPT02后才准入，未把旧版本通过复用为新版本结论。",
+    "independentSourceReview": "PASS after fixed P2；最终native准入独审PASS"
+  },
+  "singleNative": {
+    "starts": 1,
+    "budget": 1,
+    "businessBodyInvocations": 1,
+    "automaticRetries": 0,
+    "mode": "short-normal-only",
+    "durationSeconds": 84.742892,
+    "exitCode": 1,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "normalBusinessAssertions": "PASS",
+    "restorationAndIdentity": "PASS",
+    "nativeCleanupProtocol": "FAIL",
+    "privateCredentialRemoval": "NOT_COMPLETED",
+    "minimumAccepted": false,
+    "wholeOrdinalAccepted": false
+  },
+  "actualWitness": {
+    "snapshotPsqlCalls": 4,
+    "normalUiLogins": 1,
+    "normalLogouts": 1,
+    "identityPermissionCount": 80,
+    "beforeAfterIdentityEqual": true,
+    "targetApiAndDomEmptyAsNativeFixture": true,
+    "oldBillAbsent": true,
+    "passiveWindowRequests": 2,
+    "passiveWindowTargetListGet": 1,
+    "passiveWindowSessionGet": 1,
+    "passiveWindowMutationRequests": 0,
+    "oldResponseProxyBranch": "BODY_NOT_SENT_CLIENT_ALREADY_CLOSED",
+    "oldResponseBodyWasSentToRealBrowser": false,
+    "realBrowserConsumptionProven": false,
+    "nonEmptyTargetProtectionEvidence": "组件正例覆盖，不能把真实空目标单独当作非空目标因果证明。"
+  },
+  "failure": {
+    "firstBusinessFailure": null,
+    "firstUncompletedStage": "NATIVE_CLEANUP",
+    "persistedCode": "A119_ENTRY_OPERATION_FAILED",
+    "exactInternalCause": "UNKNOWN",
+    "firstFailureJsonPresent": false,
+    "explanation": "业务没有首个失败；清理阶段保留在closeout.errors。该细码被旧safeCode泛化，不能事后伪造首因。",
+    "noHistoricalRecordRewritten": true,
+    "sourceAfterRunChanged": false
+  },
+  "cleanup": {
+    "businessOwnedRowsAndIdentity": "PASS",
+    "nativePhysicalResources": "新增资源归零，原65容器/59卷/30网络及身份保持",
+    "portsAndBrowser": "4端口闭合，CFT进程0",
+    "nativeProtocolReceipt": "未完成/未发布，不能据物理归零判PASS",
+    "privateFilesRemaining": 2,
+    "privateFileContentsRead": false,
+    "oldUnknownScenesCleaned": false,
+    "postFailureCleanupAttempts": 0,
+    "retentionRequired": true
+  },
+  "nextBoundedWork": {
+    "currentAuthorizationSpent": "一次最小隔离验证额度已用完，本轮不重跑、不进入整项。",
+    "technicalPrerequisites": [
+      "以固定脱敏类别保留native清理阶段原细码及最后完成步骤；只做相应小验证，不改已冻结源与历史run。",
+      "核准本次两份保留文件的原始身份，按已有CAS保护完成精确清理；当前路径/uid/mode不足以替代身份。",
+      "任何后续真实启动需新一次明确安排，不能用当前失败结果冒充driver准入。"
+    ],
+    "notDoing": [
+      "A119整项",
+      "A153",
+      "A225/A226",
+      "A224或小时汇报恢复",
+      "旧UNKNOWN现场清理",
+      "新通用工具或底层浏览器调试"
+    ]
+  },
+  "preserved": {
+    "A224Accepted": 12,
+    "A224Total": 14,
+    "A220Accepted": true,
+    "A153QualifiedReceipts": 12,
+    "formalA153Runs": 0,
+    "A224Goal": "paused",
+    "hourlyAutomation": "PAUSED",
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN",
+    "historicalFailures": true,
+    "originalWorktreeFilesUnchanged": 6343,
+    "historicalEvidencePinsUnchanged": 10,
+    "frozenPublicFilesUnchanged": 1401
+  },
+  "budgetUsed": {
+    "startedAt": "2026-10-21T02:22:02Z",
+    "reportElapsedSeconds": 2253.383153,
+    "localCommitsPlanned": 1,
+    "commitMaximum": 3,
+    "subagentsUsed": 2,
+    "subagentMaximum": 2,
+    "fullRuns": 0,
+    "fullMaximum": 0,
+    "nativeRuns": 1,
+    "nativeMaximum": 1,
+    "sourceScope": "49 files in isolated candidate, 1,170,508 bytes; includes preserved inherited runtime/historical copies. No product diff."
+  },
+  "canonicalRecords": {
+    "runtimePins": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-PINS.json",
+    "externalInputs": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/EXTERNAL-INPUTS.json",
+    "nativeFreeze": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/short/SOURCE-FREEZE.json",
+    "componentGate": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE.json",
+    "actualReview": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/short/admission/ACTUAL-REVIEW.json",
+    "donorReceiptWarning": "候选内R1/R2/runtime-r1-preservation、旧DELIVERY与旧tests报告是原驱动历史副本，不能解释为本C版本的门禁或真实结果；当前C结论只认此交付及上述当次固定回执。"
+  },
+  "evidencePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-PINS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-PINS.json",
+      "sha256": "628ae8dcbfeb4d40345eb74657fdcb15fba7fe8aa5a1155493d386eed50e2986",
+      "bytes": 12527
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/EXTERNAL-INPUTS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/EXTERNAL-INPUTS.json",
+      "sha256": "df72c1c5982c304b74b93de5089f5a8f47268964a464db5c8b42ac326844b52d",
+      "bytes": 596201
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/a119-effect-contract.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/a119-effect-contract.mjs",
+      "sha256": "63773177fb74ae9ad191ca8109bd2471f20d93ea3660a36ed17db1a13b485787",
+      "bytes": 46078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/control.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/control.py",
+      "sha256": "91e8ef83bc89461f1e85168a60c9de236de44d5f8d0db59179b5886529e37b47",
+      "bytes": 16793
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE.json",
+      "sha256": "4c69d6ab1e24a6fd28509045354ed08b1371588d8a05fbd3f07ac2c7d924a749",
+      "bytes": 62828
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE-ATTEMPT-01.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE-ATTEMPT-01.json",
+      "sha256": "8aa62c207cd8d6e2553efc268be458eed4a35fe278bc728d0cdc67da9b7dc3d3",
+      "bytes": 62828
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE-SOURCE-CHANGE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE-SOURCE-CHANGE.json",
+      "sha256": "004118652a2022b410956d986908c41406a0fc24280038d380d9a125d3cde525",
+      "bytes": 465
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE-ATTEMPT-02.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE-ATTEMPT-02.json",
+      "sha256": "4c69d6ab1e24a6fd28509045354ed08b1371588d8a05fbd3f07ac2c7d924a749",
+      "bytes": 62828
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/C-PROOF-GATE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/C-PROOF-GATE.json",
+      "sha256": "530e655758baf5484f2ce90fbda9710789c0da4282f01f10f47190c0818a9d2b",
+      "bytes": 623
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/C-BODY-GATE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/C-BODY-GATE.json",
+      "sha256": "7b80bd5465887c77a7bbbcc41f8567b11e99d95f55dc0b6139f73e10fafa3fd9",
+      "bytes": 587
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/C-WINDOW-P2-GATE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/C-WINDOW-P2-GATE.json",
+      "sha256": "a54b8ad989b5f8eba127fbd22a29982de0426456ea54711cd3d9c3f976b5705d",
+      "bytes": 624
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/ROOT-COMPONENT-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/ROOT-COMPONENT-REVIEW.json",
+      "sha256": "908495bc34b6d25e862d6a4ff6a65909be01f01e8f81bec515d54e59765c7046",
+      "bytes": 1740
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/evidence/INDEPENDENT-C-SOURCE-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/evidence/INDEPENDENT-C-SOURCE-REVIEW.json",
+      "sha256": "84800c06adacf108b84202f860d6d6058cccdd3d4b2a15b2fdb8d70ce6cdd40d",
+      "bytes": 5663
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/short/admission/FINAL-PREFLIGHT-REVIEW.json",
+      "sha256": "4987a1fc35edcbeb516085e4404bacf1576fa2ddc44045a3eee571bb2142936c",
+      "bytes": 1585
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/short/admission/ACTUAL-REVIEW.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/short/admission/ACTUAL-REVIEW.json",
+      "sha256": "eb2035daa81efb443897fa2b2e9629374b2377d37c291cc53f86f77061914177",
+      "bytes": 5833
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/evidence/FINAL-PRESERVATION.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/evidence/FINAL-PRESERVATION.json",
+      "sha256": "fcd07aaf813bbe2492efabebea5d503e1d591d42bb007ca1e9ef6be0263d78e6",
+      "bytes": 23326
+    }
+  ]
+}

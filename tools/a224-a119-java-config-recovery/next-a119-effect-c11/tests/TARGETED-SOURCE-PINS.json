@@ -1,0 +1,44 @@
+{
+  "runnerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/tests/binding-window-targeted.mjs",
+    "sha256": "2a77ec03f2963922a70e38e7b0dcc6526d96cda0bc8f8d858d8835f9f0e5f58c",
+    "bytes": 13856
+  },
+  "runtimeSourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sha256": "9f4c97f1ef0d36fbbf5a4b0258a406ba48b41d1a29ed6e428e9794087be865f9",
+      "bytes": 12150
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read.mjs",
+      "sha256": "b5abfa32a23f812bf02bbc4f0e09cc9755834764fcf87e029ae66ddaa67b1f4d",
+      "bytes": 9554
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read-transport.mjs",
+      "sha256": "e6164acfb05a64c3602bb0672ad12fb4341a490467dfcb69c6024c07c8ec8a57",
+      "bytes": 1294
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read-diagnostics.mjs",
+      "sha256": "c3904c90d8fef3d0a70fc9d835171898db16cd4d6d2975385776803971f8e506",
+      "bytes": 3248
+    }
+  ],
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "reusedVectorSourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-browser-handoff/tests/late-response-gate.test.mjs",
+    "sha256": "c3303ae803a21f6cb4960e1420e5cf849003352d7dc6c42155589ce1d87171ee",
+    "bytes": 13559
+  },
+  "runtimeManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-PINS.json",
+    "sha256": "3e25a0218d9ab1e51ea5ea968525e93b7356686c666f2a173e9d8d60053d3ebd",
+    "bytes": 11940
+  }
+}

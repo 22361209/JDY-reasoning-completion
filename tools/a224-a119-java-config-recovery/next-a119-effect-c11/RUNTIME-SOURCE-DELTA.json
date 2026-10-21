@@ -1,0 +1,446 @@
+{
+  "task": "A119_BINDING_WINDOW_R6",
+  "donorRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-observe-before-throw-r5",
+  "candidateRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6",
+  "changes": [
+    {
+      "relative": "stage/project/scripts/helpers/a119-late-read.mjs",
+      "kind": "BINDING_LOGIC",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 1387,
+          "donorEnd": 1387,
+          "candidateStart": 1387,
+          "candidateEnd": 1410,
+          "before": "",
+          "after": "enrollmentSealed=false,"
+        },
+        {
+          "donorStart": 1611,
+          "donorEnd": 1618,
+          "candidateStart": 1634,
+          "candidateEnd": 1641,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 2703,
+          "donorEnd": 2703,
+          "candidateStart": 2726,
+          "candidateEnd": 2744,
+          "before": "",
+          "after": "||enrollmentSealed"
+        },
+        {
+          "donorStart": 2881,
+          "donorEnd": 2888,
+          "candidateStart": 2922,
+          "candidateEnd": 2929,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 2912,
+          "donorEnd": 2919,
+          "candidateStart": 2953,
+          "candidateEnd": 2960,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 2941,
+          "donorEnd": 2948,
+          "candidateStart": 2982,
+          "candidateEnd": 2989,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 4091,
+          "donorEnd": 4098,
+          "candidateStart": 4132,
+          "candidateEnd": 4139,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 5312,
+          "donorEnd": 5319,
+          "candidateStart": 5353,
+          "candidateEnd": 5360,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 5621,
+          "donorEnd": 5621,
+          "candidateStart": 5662,
+          "candidateEnd": 5934,
+          "before": "",
+          "after": ");const binding=transport.freezeBinding();check(binding.bindingFrozen===true&&binding.browserBindingCount===1&&binding.proxyBindingCount===1&&binding.ordinaryBindingMatched===true,'A119_LATE_READ_ORDINARY_ASSOCIATION');enrollmentSealed=true;context.off('request',onRequest"
+        },
+        {
+          "donorStart": 6637,
+          "donorEnd": 6644,
+          "candidateStart": 6950,
+          "candidateEnd": 6957,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 6666,
+          "donorEnd": 6673,
+          "candidateStart": 6979,
+          "candidateEnd": 6986,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 6712,
+          "donorEnd": 6712,
+          "candidateStart": 7025,
+          "candidateEnd": 7053,
+          "before": "",
+          "after": "===true&&proof.bindingFrozen"
+        },
+        {
+          "donorStart": 7173,
+          "donorEnd": 7180,
+          "candidateStart": 7514,
+          "candidateEnd": 7521,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 7456,
+          "donorEnd": 7456,
+          "candidateStart": 7797,
+          "candidateEnd": 7858,
+          "before": "",
+          "after": "bindingFrozen:true,browserBindingCount:1,proxyBindingCount:1,"
+        }
+      ]
+    },
+    {
+      "relative": "stage/scripts/assembled-entry.mjs",
+      "kind": "MECHANICAL_WIRING",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 1076,
+          "donorEnd": 1077,
+          "candidateStart": 1076,
+          "candidateEnd": 1076,
+          "before": "o",
+          "after": ""
+        },
+        {
+          "donorStart": 1078,
+          "donorEnd": 1083,
+          "candidateStart": 1077,
+          "candidateEnd": 1083,
+          "before": "serve",
+          "after": "inding"
+        },
+        {
+          "donorStart": 1084,
+          "donorEnd": 1094,
+          "candidateStart": 1084,
+          "candidateEnd": 1088,
+          "before": "before-thr",
+          "after": "wind"
+        },
+        {
+          "donorStart": 1107,
+          "donorEnd": 1110,
+          "candidateStart": 1101,
+          "candidateEnd": 1104,
+          "before": "640",
+          "after": "722"
+        }
+      ]
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "kind": "MECHANICAL_WIRING",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 678,
+          "donorEnd": 679,
+          "candidateStart": 678,
+          "candidateEnd": 679,
+          "before": "2",
+          "after": "3"
+        },
+        {
+          "donorStart": 690,
+          "donorEnd": 691,
+          "candidateStart": 690,
+          "candidateEnd": 691,
+          "before": "2",
+          "after": "3"
+        },
+        {
+          "donorStart": 704,
+          "donorEnd": 705,
+          "candidateStart": 704,
+          "candidateEnd": 705,
+          "before": "2",
+          "after": "3"
+        },
+        {
+          "donorStart": 719,
+          "donorEnd": 720,
+          "candidateStart": 719,
+          "candidateEnd": 720,
+          "before": "2",
+          "after": "3"
+        }
+      ]
+    },
+    {
+      "relative": "stage/scripts/helpers/a119-late-response-gate.mjs",
+      "kind": "BINDING_LOGIC",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 1414,
+          "donorEnd": 1421,
+          "candidateStart": 1414,
+          "candidateEnd": 1421,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 1434,
+          "donorEnd": 1441,
+          "candidateStart": 1434,
+          "candidateEnd": 1441,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 1471,
+          "donorEnd": 1471,
+          "candidateStart": 1471,
+          "candidateEnd": 1491,
+          "before": "",
+          "after": "=false,bindingFrozen"
+        },
+        {
+          "donorStart": 2004,
+          "donorEnd": 2011,
+          "candidateStart": 2024,
+          "candidateEnd": 2031,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 2022,
+          "donorEnd": 2029,
+          "candidateStart": 2042,
+          "candidateEnd": 2049,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 2057,
+          "donorEnd": 2057,
+          "candidateStart": 2077,
+          "candidateEnd": 2091,
+          "before": "",
+          "after": ",bindingFrozen"
+        },
+        {
+          "donorStart": 3683,
+          "donorEnd": 3690,
+          "candidateStart": 3717,
+          "candidateEnd": 3724,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 3701,
+          "donorEnd": 3708,
+          "candidateStart": 3735,
+          "candidateEnd": 3742,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 3736,
+          "donorEnd": 3736,
+          "candidateStart": 3770,
+          "candidateEnd": 3784,
+          "before": "",
+          "after": ",bindingFrozen"
+        },
+        {
+          "donorStart": 4395,
+          "donorEnd": 4402,
+          "candidateStart": 4443,
+          "candidateEnd": 4450,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 4426,
+          "donorEnd": 4433,
+          "candidateStart": 4474,
+          "candidateEnd": 4481,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 4462,
+          "donorEnd": 4469,
+          "candidateStart": 4510,
+          "candidateEnd": 4517,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 5116,
+          "donorEnd": 5116,
+          "candidateStart": 5164,
+          "candidateEnd": 5530,
+          "before": "",
+          "after": "const freezeBinding=()=>{active();need(!bindingFrozen&&bound&&accepted&&ordinaryBindingMatched&&readyObserved&&upstreamComplete&&phase==='READY'&&!releaseRequested&&browserBindingCount===1&&proxyBindingCount===1,'A119_GATE_FREEZE_ORDER');bindingFrozen=true;return Object.freeze({bindingFrozen:true,browserBindingCount,proxyBindingCount,ordinaryBindingMatched});};\n  "
+        },
+        {
+          "donorStart": 5149,
+          "donorEnd": 5149,
+          "candidateStart": 5563,
+          "candidateEnd": 5577,
+          "before": "",
+          "after": ",freezeBinding"
+        },
+        {
+          "donorStart": 5342,
+          "donorEnd": 5342,
+          "candidateStart": 5770,
+          "candidateEnd": 5785,
+          "before": "",
+          "after": "bindingFrozen&&"
+        },
+        {
+          "donorStart": 5916,
+          "donorEnd": 5923,
+          "candidateStart": 6359,
+          "candidateEnd": 6366,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 5939,
+          "donorEnd": 5946,
+          "candidateStart": 6382,
+          "candidateEnd": 6389,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 6208,
+          "donorEnd": 6208,
+          "candidateStart": 6651,
+          "candidateEnd": 6667,
+          "before": "",
+          "after": "bindingFrozen&&!"
+        },
+        {
+          "donorStart": 6455,
+          "donorEnd": 6462,
+          "candidateStart": 6914,
+          "candidateEnd": 6921,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 6484,
+          "donorEnd": 6491,
+          "candidateStart": 6943,
+          "candidateEnd": 6950,
+          "before": "Request",
+          "after": "Binding"
+        },
+        {
+          "donorStart": 6505,
+          "donorEnd": 6505,
+          "candidateStart": 6964,
+          "candidateEnd": 6980,
+          "before": "",
+          "after": "!bindingFrozen&&"
+        },
+        {
+          "donorStart": 6529,
+          "donorEnd": 6536,
+          "candidateStart": 7004,
+          "candidateEnd": 7011,
+          "before": "Request",
+          "after": "Binding"
+        }
+      ]
+    },
+    {
+      "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+      "kind": "MECHANICAL_WIRING",
+      "inverseExact": true,
+      "replacements": [
+        {
+          "donorStart": 191,
+          "donorEnd": 192,
+          "candidateStart": 191,
+          "candidateEnd": 192,
+          "before": "2",
+          "after": "3"
+        },
+        {
+          "donorStart": 2585,
+          "donorEnd": 2586,
+          "candidateStart": 2585,
+          "candidateEnd": 2586,
+          "before": "2",
+          "after": "3"
+        },
+        {
+          "donorStart": 2617,
+          "donorEnd": 2618,
+          "candidateStart": 2617,
+          "candidateEnd": 2618,
+          "before": "2",
+          "after": "3"
+        },
+        {
+          "donorStart": 2648,
+          "donorEnd": 2649,
+          "candidateStart": 2648,
+          "candidateEnd": 2649,
+          "before": "2",
+          "after": "3"
+        },
+        {
+          "donorStart": 2678,
+          "donorEnd": 2679,
+          "candidateStart": 2678,
+          "candidateEnd": 2679,
+          "before": "2",
+          "after": "3"
+        },
+        {
+          "donorStart": 2795,
+          "donorEnd": 2796,
+          "candidateStart": 2795,
+          "candidateEnd": 2796,
+          "before": "2",
+          "after": "3"
+        }
+      ]
+    }
+  ],
+  "allInverseExact": true,
+  "observedFirstBoundedSpanExact": true,
+  "oldPortLiteralsAbsent": true,
+  "sourceOnly": true
+}

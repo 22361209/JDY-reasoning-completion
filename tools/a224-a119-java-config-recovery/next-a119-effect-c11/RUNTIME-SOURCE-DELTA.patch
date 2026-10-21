@@ -1,0 +1,163 @@
+--- donor/stage/project/scripts/helpers/a119-late-read.mjs
++++ candidate/stage/project/scripts/helpers/a119-late-read.mjs
+@@ -13,7 +13,7 @@
+  const transport=beginA119LateReadTransport(page,{expectedBillNumbers}),diagnostic=beginA119LateReadDiagnostics(page);
+  const captured=signal(),terminal=signal(),deadline=signal();
+  let request,rows,failure,expired,activeTask,outcome,readyPromise,closePromise;
+- let closed=false,captureSealed=false,switched=false,taskDrained=false,upstreamValidated=false,releaseRequested=false,responseReleaseStarted=false,responseReleaseSettled=false,mainFrameNavigated=false,terminalKind='NONE',deadlinePhase=null,lastPhase=null,browserRequestCount=0;
++ let closed=false,captureSealed=false,enrollmentSealed=false,switched=false,taskDrained=false,upstreamValidated=false,releaseRequested=false,responseReleaseStarted=false,responseReleaseSettled=false,mainFrameNavigated=false,terminalKind='NONE',deadlinePhase=null,lastPhase=null,browserBindingCount=0;
+  const cleanupRows=[];
+  const record=phase=>{lastPhase=phase;diagnostic?.record(phase,{captured:!!request,upstreamValidated,switchMarked:switched,releaseRequested,responseReleaseStarted,responseReleaseSettled,handlerDrained:taskDrained,mainFrameNavigated,terminal:terminalKind,deadlineReached:deadlinePhase!==null,deadlinePhase});};
+  const latch=error=>{failure??=error;captured.resolve();deadline.resolve({error:failure});return failure;};
+@@ -26,11 +26,11 @@
+  };
+  const target=url=>url.pathname===PATH&&url.searchParams.get('view')==='header';
+  const onRequest=observed=>{
+-  if(closed||captureSealed)return;
++  if(closed||captureSealed||enrollmentSealed)return;
+   try{
+    if(request&&observed.redirectedFrom()===request)check(false,'A119_LATE_READ_REDIRECT');
+    const url=new URL(observed.url());if(!target(url))return;
+-   browserRequestCount=Math.min(2,browserRequestCount+1);check(browserRequestCount===1&&!request,'A119_LATE_READ_SINGLE_REQUEST');
++   browserBindingCount=Math.min(2,browserBindingCount+1);check(browserBindingCount===1&&!request,'A119_LATE_READ_SINGLE_REQUEST');
+    check(observed.method()==='GET'&&url.origin===front&&url.href===observed.url()&&url.searchParams.getAll('view').length===1&&!url.searchParams.has('__a119_hold')&&!url.username&&!url.password&&!url.hash,'A119_LATE_READ_REQUEST_SCOPE');
+    check(page.context()===context&&page.mainFrame()===frame&&observed.frame()===frame&&observed.frame().page()===page&&context.pages().length===1&&context.pages()[0]===page,'A119_LATE_READ_PAGE_SCOPE');
+    check(['fetch','xhr'].includes(observed.resourceType())&&!observed.redirectedFrom()&&!observed.redirectedTo(),'A119_LATE_READ_REQUEST_TYPE');
+@@ -44,7 +44,7 @@
+  const onTerminal=(kind,observed)=>{
+   if(closed||captureSealed||observed!==request)return;
+   try{
+-   check(browserRequestCount===1&&!observed.redirectedFrom()&&!observed.redirectedTo(),'A119_LATE_READ_REDIRECT');
++   check(browserBindingCount===1&&!observed.redirectedFrom()&&!observed.redirectedTo(),'A119_LATE_READ_REDIRECT');
+    check(terminalKind==='NONE','A119_LATE_READ_TERMINAL_DUPLICATE');
+    const errorText=kind==='failed'?observed.failure()?.errorText:undefined;
+    terminalKind=kind==='finished'?'FINISHED':switched&&errorText==='net::ERR_ABORTED'?'ABORTED_DURING_SWITCH':'FAILED_OTHER';
+@@ -58,9 +58,9 @@
+  return {
+   ready(){return readyPromise??=(async()=>{try{
+    check(!closed,'A119_LATE_READ_CLOSED');await bounded(captured.promise);if(failure)throw failure;
+-   check(request&&browserRequestCount===1,'A119_LATE_READ_NOT_CAPTURED');const result=await bounded(transport.ready());
++   check(request&&browserBindingCount===1,'A119_LATE_READ_NOT_CAPTURED');const result=await bounded(transport.ready());
+    check(result.status===200&&Array.isArray(result.rows),'A119_LATE_READ_UPSTREAM_INVALID');rows=result.rows;
+-   check(rows.length===1&&rows[0].billNo===expectedBillNumbers[0],'A119_LATE_READ_NOT_FROM_OWNED_CREATE');upstreamValidated=true;record('UPSTREAM_READY');
++   check(rows.length===1&&rows[0].billNo===expectedBillNumbers[0],'A119_LATE_READ_NOT_FROM_OWNED_CREATE');const binding=transport.freezeBinding();check(binding.bindingFrozen===true&&binding.browserBindingCount===1&&binding.proxyBindingCount===1&&binding.ordinaryBindingMatched===true,'A119_LATE_READ_ORDINARY_ASSOCIATION');enrollmentSealed=true;context.off('request',onRequest);upstreamValidated=true;record('UPSTREAM_READY');
+   }catch(error){throw latch(error);}})();},
+   markSwitchStarted(){try{check(!closed&&upstreamValidated&&!switched,'A119_LATE_READ_SWITCH_ORDER_INVALID');switched=true;record('SWITCH_MARKED');}catch(error){throw latch(error);}},
+   oldBillNumbers(){return (rows??[]).map(row=>row.billNo).filter(value=>typeof value==='string'&&value.length>0);},
+@@ -69,15 +69,15 @@
+    releaseRequested=true;record('RELEASE_REQUESTED');responseReleaseStarted=true;record('RESPONSE_RELEASE_STARTED');
+    const releasing=Promise.resolve().then(()=>transport.release()).then(proof=>{
+     check(proof.released===true&&proof.upstreamValidated===true&&proof.status===200&&proof.oldBillCount===1&&proof.bufferCleared===true&&proof.streamsClosed===true&&proof.browserRequestTerminalProven===false,'A119_LATE_READ_PROXY_RELEASE_INVALID');
+-    check(proof.browserRequestCount===1&&proof.proxyRequestCount===1&&proof.ordinaryBindingMatched===true,'A119_LATE_READ_ORDINARY_ASSOCIATION');
++    check(proof.browserBindingCount===1&&proof.proxyBindingCount===1&&proof.ordinaryBindingMatched===true&&proof.bindingFrozen===true,'A119_LATE_READ_ORDINARY_ASSOCIATION');
+     responseReleaseSettled=true;record('RESPONSE_RELEASE_SETTLED');return proof;
+    });
+    const [,,end]=await bounded(Promise.all([activeTask,releasing,terminal.promise]));
+    if(failure)throw failure;const cancelled=end.kind==='failed'&&end.duringSwitch&&end.errorText==='net::ERR_ABORTED';
+-   check(cancelled||end.kind==='finished','A119_LATE_READ_TERMINAL_INVALID');check(responseReleaseSettled&&rows&&browserRequestCount===1,'A119_LATE_READ_INCOMPLETE');
++   check(cancelled||end.kind==='finished','A119_LATE_READ_TERMINAL_INVALID');check(responseReleaseSettled&&rows&&browserBindingCount===1,'A119_LATE_READ_INCOMPLETE');
+    // Stop the old-read capture before the leaf intentionally opens the target list.
+    captureSealed=true;context.off('request',onRequest);const observable=rows.some(row=>typeof row.billNo==='string'&&row.billNo.length>0);
+-   outcome={status:observable?'OBSERVED':'INCONCLUSIVE',transport:cancelled?'cancelled-on-account-switch':'transport-finished',oldBillCount:this.oldBillNumbers().length,frontendConsumptionProven:false,leakOracle:observable?'TARGET_LIST_REQUIRED':null};
++   outcome={bindingFrozen:true,browserBindingCount:1,proxyBindingCount:1,status:observable?'OBSERVED':'INCONCLUSIVE',transport:cancelled?'cancelled-on-account-switch':'transport-finished',oldBillCount:this.oldBillNumbers().length,frontendConsumptionProven:false,leakOracle:observable?'TARGET_LIST_REQUIRED':null};
+    clearTimeout(timer);return outcome;
+   }catch(error){throw latch(error);}},
+   outcome(){check(outcome,'A119_LATE_READ_NO_OUTCOME');return {...outcome};},
+--- donor/stage/scripts/assembled-entry.mjs
++++ candidate/stage/scripts/assembled-entry.mjs
+@@ -12,7 +12,7 @@
+ import {startA119AssemblyProxy} from './a119-proxy-owner.mjs';
+ import {admitAssemblyProposal,claimAssemblyOnce,initializeAssemblyPrivate,writeAssemblyNativeOwner,waitAssemblyHealth,provisionAssemblyActors,cleanupAssemblyPrivate} from './future-initializer.mjs';
+ const packet=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+-const outputBase='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-observe-before-throw-20261020-1640/execution';
++const outputBase='/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-binding-window-20261020-1722/execution';
+ const hash=b=>createHash('sha256').update(b).digest('hex');
+ const publicErrorCodes=new Set(['ERR_ASSERTION','A119_ENTRY_OPERATION_FAILED','A119_PUBLIC_RECEIPT_FAILED','A119_UI_EXECUTION_FAILED','A119_PUBLIC_RECEIPT_UNKNOWN','A119_PRIVATE_RECEIPT_UNKNOWN','A119_CLIENT_CLOSE_UNKNOWN','A119_WAIT_UNKNOWN']);
+ const safeCode=e=>{let code;try{code=Object.getOwnPropertyDescriptor(e,'code')?.value;}catch{}return publicErrorCodes.has(code)?code:'A119_ENTRY_OPERATION_FAILED';};
+--- donor/stage/scripts/future-initializer.mjs
++++ candidate/stage/scripts/future-initializer.mjs
+@@ -10,7 +10,7 @@
+ const sha=b=>createHash('sha256').update(b).digest('hex');
+ const lit=s=>"'"+String(s).replaceAll("'","''")+"'";
+ const publicSet='00000000-0000-0000-0000-000000000001';
+-const fixed=Object.freeze({pg:55129,redis:64129,backend:19329,frontend:16329});
++const fixed=Object.freeze({pg:55139,redis:64139,backend:19339,frontend:16339});
+ export const a119CaseLabels=mode=>{assert(['short','full'].includes(mode),'A119_MODE_REQUIRED');return mode==='short'?['normal']:['normal','fault'];};
+ const phase='a119-ui';
+ const agentAuthorization=(runId,mode)=>({operator:'codex',normalUiLogin:true,originalForms:true,task:'A119_UI',runId,maxLogins:a119CaseLabels(mode).length});
+--- donor/stage/scripts/helpers/a119-late-response-gate.mjs
++++ candidate/stage/scripts/helpers/a119-late-response-gate.mjs
+@@ -15,11 +15,11 @@
+  if(front.origin===api.origin||typeof httpIO?.request!=='function')throw error('A119_GATE_TRANSPORT');
+  let phase='IDLE',opened=false,bound=false,accepted=false,closing=false,closed=false,failure,work,closePromise,timer;
+  let expectedBill,originalUrl,proxyUrl,incoming,upstream,response,body,headers,bytes=0,chunks=[];
+- let browserRequestCount=0,proxyRequestCount=0,ordinaryBindingMatched=false;
++ let browserBindingCount=0,proxyBindingCount=0,ordinaryBindingMatched=false,bindingFrozen=false;
+  let upstreamComplete=false,readyObserved=false,releaseRequested=false,responseStarted=false,responseFinished=false,clientClosed=false,naturalClientClose=false;
+  const ready=deferred(),release=deferred(),read=deferred(),responseClose=deferred(),deadline=deferred(),paired=deferred();
+  const objects=new Set();let changed=deferred();
+- const publicState=()=>Object.freeze({phase,opened,bound,accepted,upstreamComplete,ready:readyObserved,releaseRequested,responseStarted,responseFinished,clientClosed,naturalClientClose,browserRequestCount,proxyRequestCount,ordinaryBindingMatched,bufferBytes:bytes,streamsPending:objects.size,failed:!!failure,closed});
++ const publicState=()=>Object.freeze({phase,opened,bound,accepted,upstreamComplete,ready:readyObserved,releaseRequested,responseStarted,responseFinished,clientClosed,naturalClientClose,browserBindingCount,proxyBindingCount,ordinaryBindingMatched,bindingFrozen,bufferBytes:bytes,streamsPending:objects.size,failed:!!failure,closed});
+  const clearBody=()=>{if(body){body.fill(0);body=undefined;}for(const chunk of chunks)chunk.fill(0);chunks=[];headers=undefined;bytes=0;};
+  const destroyObjects=()=>{for(const object of [...objects]){try{object.destroy();}catch{if(!failure)failure=error('A119_GATE_DESTROY_UNKNOWN');}}};
+  const trip=code=>{if(!failure)failure=error(code);if(!closed)phase='FAILED';ready.reject(failure);release.reject(failure);read.reject(failure);responseClose.reject(failure);paired.reject(failure);clearBody();destroyObjects();return failure;};
+@@ -35,27 +35,28 @@
+  };
+  const allClosed=async()=>{while(objects.size)await wait(changed.promise);};
+  const onAbort=()=>{trip('A119_GATE_CANCELLED');close().catch(()=>{});};
+- const proof=()=>Object.freeze({released:true,upstreamValidated:true,status:200,oldBillCount:1,responseFinished,clientClosed,naturalClientClose,bufferCleared:bytes===0,streamsClosed:objects.size===0,browserRequestCount,proxyRequestCount,ordinaryBindingMatched,browserRequestTerminalProven:false});
++ const proof=()=>Object.freeze({released:true,upstreamValidated:true,status:200,oldBillCount:1,responseFinished,clientClosed,naturalClientClose,bufferCleared:bytes===0,streamsClosed:objects.size===0,browserBindingCount,proxyBindingCount,ordinaryBindingMatched,bindingFrozen,browserRequestTerminalProven:false});
+  function open({expectedBillNumbers}={}){
+   active();need(!opened,'A119_GATE_OPEN_ONCE');need(Array.isArray(expectedBillNumbers)&&expectedBillNumbers.length===1&&typeof expectedBillNumbers[0]==='string'&&expectedBillNumbers[0].length>0&&expectedBillNumbers[0].length<=128&&!/[\x00-\x1f\x7f]/.test(expectedBillNumbers[0]),'A119_GATE_OWNED_BILL');
+   opened=true;phase='OPEN';expectedBill=expectedBillNumbers[0];
+   timer=setTimeout(()=>{const e=trip('A119_GATE_TIMEOUT');deadline.reject(e);},DEADLINE_MS);
+   signal?.addEventListener('abort',onAbort,{once:true});
+   const bindRequest=({url,method}={})=>{
+-   active();browserRequestCount=Math.min(2,browserRequestCount+1);need(!bound&&browserRequestCount===1,'A119_GATE_BIND_ONCE');need(typeof url==='string'&&url.length<=8192,'A119_GATE_REQUEST_URL');let candidate;try{candidate=new URL(url);}catch{throw trip('A119_GATE_REQUEST_URL');}
++   active();browserBindingCount=Math.min(2,browserBindingCount+1);need(!bound&&browserBindingCount===1,'A119_GATE_BIND_ONCE');need(typeof url==='string'&&url.length<=8192,'A119_GATE_REQUEST_URL');let candidate;try{candidate=new URL(url);}catch{throw trip('A119_GATE_REQUEST_URL');}
+    need(method==='GET'&&candidate.origin===front.origin&&candidate.pathname===PATH&&!candidate.username&&!candidate.password&&!candidate.hash&&candidate.searchParams.getAll('view').length===1&&candidate.searchParams.get('view')==='header'&&!candidate.searchParams.has(CONTROL),'A119_GATE_REQUEST_SCOPE');
+    need(candidate.href===url,'A119_GATE_REQUEST_URL');originalUrl=candidate;bound=true;if(!accepted)phase='BOUND';pair();return originalUrl.href;
+   };
+-  return Object.freeze({bindRequest,ready:async()=>{active();await wait(ready.promise);active();return Object.freeze({status:200,rows:Object.freeze([Object.freeze({billNo:expectedBill})])});},release:async()=>{
+-   active();need(readyObserved&&work&&!releaseRequested,'A119_GATE_RELEASE_ORDER');releaseRequested=true;phase='RELEASING';release.resolve();await wait(work);active();need(phase==='RELEASED'&&objects.size===0,'A119_GATE_RELEASE_UNKNOWN');return proof();
++  const freezeBinding=()=>{active();need(!bindingFrozen&&bound&&accepted&&ordinaryBindingMatched&&readyObserved&&upstreamComplete&&phase==='READY'&&!releaseRequested&&browserBindingCount===1&&proxyBindingCount===1,'A119_GATE_FREEZE_ORDER');bindingFrozen=true;return Object.freeze({bindingFrozen:true,browserBindingCount,proxyBindingCount,ordinaryBindingMatched});};
++  return Object.freeze({bindRequest,freezeBinding,ready:async()=>{active();await wait(ready.promise);active();return Object.freeze({status:200,rows:Object.freeze([Object.freeze({billNo:expectedBill})])});},release:async()=>{
++   active();need(bindingFrozen&&readyObserved&&work&&!releaseRequested,'A119_GATE_RELEASE_ORDER');releaseRequested=true;phase='RELEASING';release.resolve();await wait(work);active();need(phase==='RELEASED'&&objects.size===0,'A119_GATE_RELEASE_UNKNOWN');return proof();
+   },close,drained,state:publicState});
+  }
+  function ordinary(url){return url.origin===front.origin&&url.pathname===PATH&&url.searchParams.getAll('view').length===1&&url.searchParams.get('view')==='header'&&!url.username&&!url.password&&!url.hash&&!url.searchParams.has(CONTROL);}
+- function pair(){if(!bound||!accepted)return;need(browserRequestCount===1&&proxyRequestCount===1&&ordinary(originalUrl)&&ordinary(proxyUrl)&&originalUrl.href===proxyUrl.href,'A119_GATE_ORDINARY_ASSOCIATION');ordinaryBindingMatched=true;paired.resolve();}
+- function handles(url){try{const u=new URL(url);return u.searchParams.has(CONTROL)||(opened&&!closing&&!closed&&phase!=='RELEASED'&&u.pathname===PATH&&u.searchParams.get('view')==='header');}catch{throw trip('A119_GATE_REQUEST_URL');}}
++ function pair(){if(!bound||!accepted)return;need(browserBindingCount===1&&proxyBindingCount===1&&ordinary(originalUrl)&&ordinary(proxyUrl)&&originalUrl.href===proxyUrl.href,'A119_GATE_ORDINARY_ASSOCIATION');ordinaryBindingMatched=true;paired.resolve();}
++ function handles(url){try{const u=new URL(url);return u.searchParams.has(CONTROL)||(opened&&!bindingFrozen&&!closing&&!closed&&phase!=='RELEASED'&&u.pathname===PATH&&u.searchParams.get('view')==='header');}catch{throw trip('A119_GATE_REQUEST_URL');}}
+  function handle({req,res,url,target,headers:requestHeaders,track:tracking}={}){
+   try{
+-   active();proxyRequestCount=Math.min(2,proxyRequestCount+1);need(opened&&!accepted&&proxyRequestCount===1,'A119_GATE_HANDLE_ONCE');
++   active();proxyBindingCount=Math.min(2,proxyBindingCount+1);need(!bindingFrozen&&opened&&!accepted&&proxyBindingCount===1,'A119_GATE_HANDLE_ONCE');
+    const u=new URL(url),t=new URL(target);
+    need(ordinary(u)&&req?.method==='GET','A119_GATE_REQUEST_MISMATCH');proxyUrl=u;
+    need(t.href===new URL(u.pathname+u.search,api).href&&typeof req.pipe==='function'&&tracking&&['upstream','response','socket'].every(k=>typeof tracking[k]==='function'),'A119_GATE_PROXY_MISMATCH');
+--- donor/stage/scripts/helpers/agent-ui-login.mjs
++++ candidate/stage/scripts/helpers/agent-ui-login.mjs
+@@ -2,7 +2,7 @@
+ import {constants} from 'node:fs';
+ import {inspectLoginDom, publicDomDiagnostic} from './login-dom-contract.mjs';
+ 
+-const ORIGIN = 'http://127.0.0.1:16329';
++const ORIGIN = 'http://127.0.0.1:16339';
+ const BASE_TENANT = '00000000-0000-0000-0000-000000000001';
+ const caseClaims = new Map();
+ const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+@@ -32,9 +32,9 @@
+     && a.operator === 'codex' && a.normalUiLogin === true && a.originalForms === true
+     && a.task === plan.task && a.runId === plan.runId && a.maxLogins === labels.length, 'AGENT_LOGIN_AUTHORIZATION');
+   check(plan.approvedDriver === true && plain(plan.admission) && plan.admission.approved === true, 'AGENT_LOGIN_ADMISSION');
+-  check(plain(plan.ports) && plan.ports.frontend === 16329 && plan.ports.backend === 19329
+-    && plan.ports.pg === 55129 && plan.ports.redis === 64129 && plain(plan.scope)
+-    && plan.scope.frontendOrigin === ORIGIN && plan.scope.apiOrigin === 'http://127.0.0.1:19329', 'AGENT_LOGIN_ORIGIN');
++  check(plain(plan.ports) && plan.ports.frontend === 16339 && plan.ports.backend === 19339
++    && plan.ports.pg === 55139 && plan.ports.redis === 64139 && plain(plan.scope)
++    && plan.scope.frontendOrigin === ORIGIN && plan.scope.apiOrigin === 'http://127.0.0.1:19339', 'AGENT_LOGIN_ORIGIN');
+   check(plan.runDir === `/private/tmp/a224-a119_ui-${plan.runId}` && plain(plan.pg)
+     && plan.pg.database === 'jdy_erp' && plan.pg.user === 'jdy'
+     && plan.loginCredentialFile === `${plan.runDir}/private/login-credentials.json`, 'AGENT_LOGIN_RUN_BINDING');

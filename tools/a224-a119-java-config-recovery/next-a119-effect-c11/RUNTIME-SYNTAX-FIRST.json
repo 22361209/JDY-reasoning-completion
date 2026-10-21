@@ -1,0 +1,79 @@
+{
+  "kind": "A119_BINDING_WINDOW_AFFECTED_SYNTAX",
+  "nodePin": {
+    "path": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+    "sha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+    "bytes": 68032
+  },
+  "checks": [
+    {
+      "relative": "stage/project/scripts/helpers/a119-late-read.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/project/scripts/helpers/a119-late-read.mjs",
+        "sha256": "b5abfa32a23f812bf02bbc4f0e09cc9755834764fcf87e029ae66ddaa67b1f4d",
+        "bytes": 9554
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.033576,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    },
+    {
+      "relative": "stage/scripts/assembled-entry.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/assembled-entry.mjs",
+        "sha256": "1b9e5f50ec99c2203e4319328dd4e92fff4760685664ac607caadc5af434b207",
+        "bytes": 17296
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.033346,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    },
+    {
+      "relative": "stage/scripts/future-initializer.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/future-initializer.mjs",
+        "sha256": "848d68fc5cff5d80dcb2fbc31fbc526129513593328bb31b8284ad4d9d35bf5c",
+        "bytes": 22019
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.033749,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    },
+    {
+      "relative": "stage/scripts/helpers/a119-late-response-gate.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/a119-late-response-gate.mjs",
+        "sha256": "d5dac72792c9bbd1287c6dd5293c1f9ebd7fa3725aea8081ab8633e4c1a02749",
+        "bytes": 12142
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.034395,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    },
+    {
+      "relative": "stage/scripts/helpers/agent-ui-login.mjs",
+      "sourcePin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/stage/scripts/helpers/agent-ui-login.mjs",
+        "sha256": "d61ec50029c84de2c6430e148c3f2402259f6faf0cc80e461f3b5c75dcb29b49",
+        "bytes": 16465
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.033298,
+      "stdout": "",
+      "stderr": "",
+      "importsExecuted": false
+    }
+  ],
+  "pureInvocations": 0,
+  "runtimeImports": 0,
+  "native": 0,
+  "private": 0
+}

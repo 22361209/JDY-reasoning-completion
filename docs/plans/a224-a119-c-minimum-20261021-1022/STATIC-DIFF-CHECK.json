@@ -1,0 +1,46 @@
+{
+  "kind": "A119_C_STATIC_DIFF_CHECK",
+  "firstCheck": {
+    "command": "git diff --cached --check",
+    "exitCode": 2,
+    "onlyFindings": [
+      {
+        "path": "tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-SOURCE-DELTA.patch",
+        "line": 145,
+        "bytesHex": "20",
+        "classification": "合法unified-diff空白上下文行；与旧driver原patch逐字节一致，保留历史/source freeze",
+        "donor": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA.patch",
+        "sha256": "04fb1f3cd6ce9e5a8257c1f60a6aea82a3fb15b9494f8090a9763258914e7b38",
+        "donorByteIdentical": true
+      },
+      {
+        "path": "tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-SOURCE-DELTA-R2.patch",
+        "line": 145,
+        "bytesHex": "20",
+        "classification": "合法unified-diff空白上下文行；与旧driver原patch逐字节一致，保留历史/source freeze",
+        "donor": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-binding-window-r6/RUNTIME-SOURCE-DELTA-R2.patch",
+        "sha256": "695d1f9b61a16f1d7b0863ccd28b8576f6c8b7890a36ed3e908f5f38ae5af3bd",
+        "donorByteIdentical": true
+      }
+    ]
+  },
+  "scopedCheck": {
+    "command": [
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":(exclude)tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-SOURCE-DELTA.patch",
+      ":(exclude)tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-SOURCE-DELTA-R2.patch"
+    ],
+    "exitCode": 0,
+    "outputEmpty": true,
+    "notAGateRerun": true
+  },
+  "sourceChanged": false,
+  "nativeStartsStill": 1,
+  "historyPreserved": true,
+  "businessAccepted": false,
+  "minimumAccepted": false
+}

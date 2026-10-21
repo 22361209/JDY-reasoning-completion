@@ -1,0 +1,97 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "at": "2026-10-21T02:45:51.779363+00:00",
+  "reviewMode": "READONLY_SOURCE_AND_REAL_OFFLINE_GATE_EVIDENCE",
+  "sourceAccepted": true,
+  "shortPreparationApproved": true,
+  "recordAccepted": true,
+  "smallGateAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "actualRunApproved": false,
+  "nativePending": "fresh spec/freeze/owner upper bound and original/resource/port baseline final review",
+  "fixedFinding": {
+    "priority": "P2",
+    "finding": "same Page write window ignored backend-origin/non-api request methods",
+    "fix": "bounded total+method first, exact origin/path witness second; passive only",
+    "minimalVerification": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/C-WINDOW-P2-GATE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/C-WINDOW-P2-GATE.json",
+      "sha256": "a54b8ad989b5f8eba127fbd22a29982de0426456ea54711cd3d9c3f976b5705d",
+      "bytes": 624
+    },
+    "historyPreserved": true
+  },
+  "uniquePublicPinsVerified": 1360,
+  "expectedOwnerPins": 1369,
+  "expectedOwnerFields": 23,
+  "originalRecoveryIdentityCasCleanupByteIdentical": true,
+  "businessAccepted": false,
+  "realBrowserConsumption": "UNKNOWN",
+  "transport": "UNKNOWN",
+  "contextDestruction": "UNKNOWN",
+  "originalTaskAndHourlyPausePreserved": true,
+  "pins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/control.py",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/control.py",
+      "sha256": "91e8ef83bc89461f1e85168a60c9de236de44d5f8d0db59179b5886529e37b47",
+      "bytes": 16793
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-PINS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/RUNTIME-PINS.json",
+      "sha256": "628ae8dcbfeb4d40345eb74657fdcb15fba7fe8aa5a1155493d386eed50e2986",
+      "bytes": 12527
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/EXTERNAL-INPUTS.json",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/EXTERNAL-INPUTS.json",
+      "sha256": "df72c1c5982c304b74b93de5089f5a8f47268964a464db5c8b42ac326844b52d",
+      "bytes": 596201
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/a119-effect-contract.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/a119-effect-contract.mjs",
+      "sha256": "63773177fb74ae9ad191ca8109bd2471f20d93ea3660a36ed17db1a13b485787",
+      "bytes": 46078
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/stage/project/scripts/helpers/a119-c-proof.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/stage/project/scripts/helpers/a119-c-proof.mjs",
+      "sha256": "44674b1f0f9cba2b1f495ed76a941c7c51a95bd1147280b074c20fd70a5eedf8",
+      "bytes": 6593
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/stage/project/scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "8f8b847371eb0c03944e1da32cc33d3a911ae996f8a4e7acf98cbf3d2c593c46",
+      "bytes": 35124
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/stage/scripts/assembled-entry.mjs",
+      "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/stage/scripts/assembled-entry.mjs",
+      "sha256": "f7d697b1850fa85ba91d6b7011ea470ba4a1d5102f04ed2862f9abe535e6305c",
+      "bytes": 19559
+    },
+    {
+      "path": "/private/tmp/a224-current-a119-c-execution.json",
+      "realpath": "/private/tmp/a224-current-a119-c-execution.json",
+      "sha256": "9afde462af3fca0f90b1a66b715135ff27404488a5afbd17da3570ba7e9bc709",
+      "bytes": 1953
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022/execution/evidence/COMPONENT-GATE.json",
+      "sha256": "4c69d6ab1e24a6fd28509045354ed08b1371588d8a05fbd3f07ac2c7d924a749",
+      "bytes": 62828
+    }
+  ],
+  "notes": [
+    "26manifest:18 original byte-identical+6 reviewed delta+2 new",
+    "component6 positives/5 negative groups8 variants accepted as controlled production component evidence only",
+    "no old terminal/context-destroyed event wait",
+    "normal UI auth/4psql/2PNG/3C2V1N/2private unchanged; short-only/no retry",
+    "whole A119 and A153 not run/accepted"
+  ]
+}
