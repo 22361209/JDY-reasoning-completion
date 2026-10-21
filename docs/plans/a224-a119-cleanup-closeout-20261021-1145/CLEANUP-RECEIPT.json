@@ -1,0 +1,85 @@
+{
+  "kind": "A119_C_SUPPLEMENTAL_EXACT_CLEANUP_RECEIPT",
+  "runId": "90107d43fe3b46a4b9ad02af086ce204",
+  "status": "CLEANUP_COMPLETE_SUPPLEMENT_ONLY",
+  "files": [
+    {
+      "runId": "90107d43fe3b46a4b9ad02af086ce204",
+      "relative": "private/login-credentials.json",
+      "status": "EXACT_REMOVAL_CONFIRMED_AFTER_POSTCHECK_REFUSAL",
+      "originalDevInoAndContentCas": true,
+      "preciseUnlink": true,
+      "exactPathAbsent": true,
+      "parentFsyncedBeforeRefusal": true,
+      "originalOpenInodeLinkZeroCheckPrecededParentRefusal": true,
+      "parentOriginalIdentityStillMatches": true,
+      "ownParentNamesAfterDeletion": [],
+      "ownParentLinkCountBefore": 3,
+      "ownParentLinkCountAfter": 2,
+      "initialPostcheckFailed": true,
+      "initialErrorCode": "PARENT_AFTER_DELETE_IDENTITY",
+      "sameFileRetry": false,
+      "originalNativeFailureChanged": false,
+      "allPrivateSecretsErased": false
+    },
+    {
+      "runId": "90107d43fe3b46a4b9ad02af086ce204",
+      "relative": "a119-ui/backend.properties",
+      "originalDevInoAndContentCas": true,
+      "preciseUnlink": true,
+      "parentFsynced": true,
+      "exactPathAbsent": true,
+      "originalOpenInodeLinks": 0,
+      "digestOrigin": "ORIGINAL_OWNER_EXECUTION_BASELINE_SHA256",
+      "secretValuesOrDigestsExported": false
+    }
+  ],
+  "firstCleanupPostcheckFailurePreserved": true,
+  "firstError": "PARENT_AFTER_DELETE_IDENTITY",
+  "completedContinuation": "only previously unattempted second file; first unlink not repeated",
+  "allFiveOwnedResourcesAbsent": true,
+  "bothCredentialFilePathsAbsent": true,
+  "preexistingResourcesPreserved": true,
+  "originalNativeExitCode": 1,
+  "originalNativeResultChanged": false,
+  "minimumAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "allPrivateSecretsErased": false,
+  "pins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/DELETE-01-ATTEMPT.json",
+      "sha256": "5ba51b48410b6104a78d0f2b788e4ab11157ffe73aff462e9550b2972d4551a8",
+      "bytes": 364
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/CLEANUP-EXECUTION-FAILURE-01.json",
+      "sha256": "e9bb2a6a79e4e0af2e08832750b716e3c6df24ef5c495379b79a40b01d860619",
+      "bytes": 1291
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/DELETE-01-RECONCILED-RECEIPT.json",
+      "sha256": "082e5051ee866a0ea4bada81ecb30beb8adf2dcfd6f689d3770fe914de903cce",
+      "bytes": 692
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/DELETE-02-ATTEMPT.json",
+      "sha256": "2565ed7ca47f34e31b8402aa6526ce784467a22d7b2e4e9560b4829107ba10dc",
+      "bytes": 306
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/DELETE-02-RECEIPT.json",
+      "sha256": "de805206edc660371054e456aa390d2840729dd9a896d7684738d313ec2a579e",
+      "bytes": 345
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/REMAINING-FILE-CLEANUP.json",
+      "sha256": "08685d645e97c049a22c0f91de43477ecb3426b8bea0bfd09b2fbee31293b60a",
+      "bytes": 670
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/CLEANUP-POSTFLIGHT.json",
+      "sha256": "a218e3786f42b0f96caa4ccd32ca3d3e5c123338b59d9b9723e6c1416c6aceb0",
+      "bytes": 16976
+    }
+  ]
+}

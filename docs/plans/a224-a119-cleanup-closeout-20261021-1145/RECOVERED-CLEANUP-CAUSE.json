@@ -1,0 +1,53 @@
+{
+  "kind": "A119_C_RECOVERED_ORIGINAL_CLEANUP_CAUSE_ADDENDUM",
+  "runId": "90107d43fe3b46a4b9ad02af086ce204",
+  "at": "2026-10-21T04:24:48.854264+00:00",
+  "reviewer": "/root/a126_a220_readiness",
+  "recoveredCleanupCause": "NETWORK_ABSENCE_MESSAGE_FORMAT_REJECTED",
+  "recoveredCode": "A119_ABSENCE_UNKNOWN",
+  "originalPersistedPublicCode": "A119_ENTRY_OPERATION_FAILED",
+  "method": "事后按5条原stderr的精确已归属ID/顺序及冻结源码重建；不声称当时已持久化原细码",
+  "proof": "原Docker/Node版本固定；execFileSync未设stdio会先转写stderr再throw。原5消息C1/C2/V1/V2/network按cleanup absence顺序；前4通过才到第5，network <exact ID> not found不在旧no-such判据；entry又将该码泛化。",
+  "sourceReconstructedLastCompletedStep": {
+    "stage": "VOLUME_ABSENT",
+    "ordinal": 2,
+    "resource": "owned redis volume"
+  },
+  "lastDestructiveOperationCompleted": "NETWORK_REMOVED",
+  "lastDurablyPersistedRuntimeStep": "CLIENTS_DRAINED",
+  "lastDurablyPersistedBackendStep": "BACKEND_REMOVED",
+  "originalRunRemainsExit1": true,
+  "originalFailureAndUnknownReportsRewritten": false,
+  "transport": "UNKNOWN",
+  "contextDestruction": "UNKNOWN",
+  "realBrowserConsumption": "UNKNOWN",
+  "minimumAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "pins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/ORIGINAL-STDERR-EXACT-CATEGORIES.json",
+      "sha256": "a0a3732ba057676542dbca808953b965844c065bbc496a6515964f8e20a7bb9d",
+      "bytes": 2029
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/NODE-EXECFILESYNC-STDERR-PROVENANCE.json",
+      "sha256": "158fffa3d0f67753147355873118efba1e1feb9d256333e7d1f852ae15553b19",
+      "bytes": 829
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/ABSENCE-PREDICATE-REPRODUCTION.json",
+      "sha256": "e2abcecc4c0a25fba779ff29b5987084d5dceef4cec49fe82438706c65dda02e",
+      "bytes": 2778
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/stage/scripts/local-runtime.mjs",
+      "sha256": "13015d8270c37b43b485d7fbf4373b72b5e3ccc0d3be4e89644646ab4fc25e9b",
+      "bytes": 45075
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-effect-c11/stage/scripts/assembled-entry.mjs",
+      "sha256": "f7d697b1850fa85ba91d6b7011ea470ba4a1d5102f04ed2862f9abe535e6305c",
+      "bytes": 19559
+    }
+  ]
+}

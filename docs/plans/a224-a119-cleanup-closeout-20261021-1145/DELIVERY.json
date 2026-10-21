@@ -1,0 +1,190 @@
+{
+  "kind": "A119_CLEANUP_CLOSEOUT_ONLY_DELIVERY",
+  "at": "2026-10-21T04:24:48.854264+00:00",
+  "startedAt": "2026-10-21T03:45:55.969991+00:00",
+  "status": "SUPPLEMENTAL_CLEANUP_COMPLETE_A119_NOT_ACCEPTED",
+  "baseCommit": "5287ba6864e4e2e2d6dad32188a6c95b0ed4f271",
+  "scope": "只本run清理收尾；无业务/登录/数据库/资源创建/完整打包/恢复演练重跑",
+  "recoveredOriginalFailure": {
+    "cause": "NETWORK_ABSENCE_MESSAGE_FORMAT_REJECTED",
+    "code": "A119_ABSENCE_UNKNOWN",
+    "originalPublicCode": "A119_ENTRY_OPERATION_FAILED",
+    "evidenceType": "按原有序脱敏stderr+冻结源码事后重建，原件不改",
+    "lastCompletedResourceAssertion": "VOLUME_ABSENT ordinal2",
+    "lastDurableRuntimeStep": "CLIENTS_DRAINED",
+    "lastDurableBackendStep": "BACKEND_REMOVED"
+  },
+  "repairs": {
+    "nativeAbsence": "仅接纳同kind/network/同精确ID/status1/无signal/killed/完整消息恰等的实际Docker network-not-found形式，daemon/归属/既有缺失/端口/结果保护不变",
+    "failureReporting": "原首错固定类别+最后成功阶段/有限ordinal落盘；收集回执次错另记，不替代首错；仅native-cleanup入口投影修正",
+    "fileCleanup": "原dev/ino+原配置hash或严格producer字节重建，稳定FD/父dirFD/flock/无writer/单次claim/CAS后定向unlink/fsync/absence及nlink0；不按路径授权",
+    "fixedReviewFindings": [
+      "独审接纳布尔须is True，拒字符串/数字提升",
+      "remaining文件必须与原plan backend整行严格相等及原childPid不变"
+    ],
+    "apfsPostcheck": "首文件移除后own-parent nlink3→2被误判，保留该新失败；按同FS最小复现修为自身精确-1+entry集合恰减basename，其他parent全签名不变。只续办尚未尝试的配置文件，未重试已删login。",
+    "activationBoundary": "C12独立候选及entry小patch，不修改冻结C11源、不替换其他条目、不新建通用框架；尚未经新真实业务链验证。"
+  },
+  "fileProof": {
+    "loginCredentialFile": "原创建dev16777230/ino155646252；原正常密码认证+固定producer字节重建并CAS，不冒称取回持久historicalSHA",
+    "backendProperties": "原创建dev16777230/ino155646258；原owner.executionBaseline中的内容SHA与稳定FD匹配",
+    "creationWindowAndParentIdentityVerified": true,
+    "concurrentWriteAndReplacementRejected": true,
+    "knownReadOnlyVmCache": "仅系统固定Virtualization进程r-only reader；w/u/unknown/其它reader拒绝；未停止Docker/VM，不声称内存擦除"
+  },
+  "actualCleanup": {
+    "loginExactUnlinks": 1,
+    "backendExactUnlinks": 1,
+    "firstFileRetried": false,
+    "credentialFilePathsRemaining": 0,
+    "nativeOwnedResourcesRemaining": 0,
+    "preexistingNativeInventory": "65 containers / 59 volumes / 30 networks, exact identity/state baseline unchanged",
+    "portsClosed": 4,
+    "nativeTestBrowserProcesses": 0,
+    "firstCleanupAction": "第一文件unlink已完成、postcheck因APFS规则失败，原退出1保留",
+    "secondCleanupAction": "仅完成第二文件首次unlink、完整postcheck退出0",
+    "finalSupplementalCleanupAcceptedByRoot": true,
+    "allPrivateSecretsErased": false,
+    "readonlyVmCacheMemoryErasureClaimed": false
+  },
+  "evidencePreserved": {
+    "originalWorktreeFiles": 6343,
+    "frozenC11PublicSourceFiles": 1401,
+    "originalNativeResultCloseoutAndLifecyclePins": 6,
+    "priorHistoricalPins": 10,
+    "priorNormalBusinessAndComponentStages": true,
+    "originalNativeExitCode": 1,
+    "originalRunMinimumAccepted": false,
+    "A119WholeAccepted": false,
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN",
+    "A224Accepted": 12,
+    "A224Total": 14,
+    "A220Accepted": true,
+    "A153QualifiedReceipts": 12,
+    "A153Runs": 0,
+    "A224Goal": "paused",
+    "hourlyAutomation": "PAUSED",
+    "oldUnknownScenesCleaned": false
+  },
+  "validation": {
+    "nativeCleanupMockGate": "4/4 for observed exact error format/rejected alternatives, original full cleanup sequence, first-error/last-step preservation and secondary persistence error separation",
+    "fileGuardGate": "2/2 original producer-byte and inode/content/mode/nlink negative checks",
+    "strictBooleanIncrementalGate": "1/1 with5 invalid type variants rejected before claim/credential read",
+    "apfsIncrementalGate": "1/1 actual synthetic file unlink on same filesystem; no original credential/old tests rerun",
+    "readOnlyOwnedAbsence": "5/5 exact owned identities absent after fix; no resources started or mutated",
+    "projectFullRuns": 0,
+    "newBusinessRuns": 0,
+    "newNativeValidationStarts": 0,
+    "newLogins": 0
+  },
+  "remainingA119": {
+    "missing": "原fault场景、修复后真实全链成功清理回执、原normal+fault完整结果及独审",
+    "why": "事后清理只能证明现场闭合，不能把原exit1改为成功或证明修复在业务生命周期生效；原short未执行fault。原完整入口要求normal+fault同份结果/8次快照查询。",
+    "proposal": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/NEXT-VALIDATION-PROPOSAL.json",
+    "authorizationRequired": "另批一次A119完整定向normal+fault及其精确临时资源/2身份/正常认证动作；不再额外跑短流程、无自动重试；A153仍不运行。",
+    "estimate": "执行3–5分钟，含准入与独审约15–30分钟；失败立即收束，不自动增额。"
+  },
+  "budgetUsed": {
+    "localCommitsPlanned": 1,
+    "maxCommits": 3,
+    "subagentsUsed": 1,
+    "maxConcurrentSubagents": 1,
+    "projectFullRuns": 0,
+    "businessRuns": 0,
+    "nativeValidationStarts": 0,
+    "exactUnlinks": 2,
+    "goalTokens": "未新建/恢复Goal，无单独计量不可伪报；沿用已授权unbounded",
+    "elapsedSecondsAtReport": 2332.884273
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-cleanup-c12/ENTRY-NATIVE-CLEANUP.patch",
+      "sha256": "6642bdfe07619456305e6d1ccf96106b7070c9972dfa682331274bea262e96e6",
+      "bytes": 2354
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-cleanup-c12/LOCAL-RUNTIME-CLEANUP.patch",
+      "sha256": "4d0a4beed847c3971210831d86d4f40c2d37815816c437404b08dc2c07ce7d15",
+      "bytes": 10740
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-cleanup-c12/cleanup-targeted.test.mjs",
+      "sha256": "294d6c8a787a3540e8f2eb4db10da54a112cc0864d61e7bfd57b73def52c9bc5",
+      "bytes": 4345
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-cleanup-c12/close-retained-files.py",
+      "sha256": "a74b8328cb1f42adebfb206a7e3c7a4fad5d2a9a29a6408db7a6a92b40047fe8",
+      "bytes": 18512
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-cleanup-c12/local-runtime.mjs",
+      "sha256": "12436eeecafe7459baed6a0294fadb5aad375b84edb6c66b50fb66941232b33f",
+      "bytes": 46930
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-cleanup-c12/test_retained_file_guards.py",
+      "sha256": "e187230147dbce8c4f08b69e6202aef0e4b9278d6163f5805ebe9e97fca5b9b8",
+      "bytes": 3011
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/RECOVERED-CLEANUP-CAUSE.json",
+      "sha256": "882689808d5afcd5532ac656eda228b26041d16e8f6267a6abe6bb119bf97c33",
+      "bytes": 2711
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/SUPPLEMENTAL-CLEANUP-RECEIPT.json",
+      "sha256": "bd36b69277ddaeaa89a7d972984cf7f7b8fd4584fe39aa7d9a0f616449087c18",
+      "bytes": 3651
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/NEXT-VALIDATION-PROPOSAL.json",
+      "sha256": "2ce8cbdc47ffef4ad0a1361411aa7d9f79356a0f5eff34f05e26216301ba2ee5",
+      "bytes": 3065
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/FILE-IDENTITY-ADMISSION.json",
+      "sha256": "e824b39a08b62fbad916f43daa76a37a6f4565aec605967e6011125081f765b2",
+      "bytes": 852
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/PRODUCER-BYTE-EQUALITY-REVIEW.json",
+      "sha256": "b10c65c2118bcd5fd91d1d7ea373510c6864e97d15ca081d5f774d69bee50c44",
+      "bytes": 2908
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/INDEPENDENT-CLEANUP-ADMISSION.json",
+      "sha256": "8dd1550c6006e511f8389e9b65561786538e910eb15e41e7d0d80ad40df4731f",
+      "bytes": 1096
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/INDEPENDENT-REMAINING-ADMISSION.json",
+      "sha256": "856e65a46100d3e71c907a6df27d2ec3339bf3e886e245e544fcea20e62a0e87",
+      "bytes": 818
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/CLEANUP-EXECUTION-FAILURE-01.json",
+      "sha256": "e9bb2a6a79e4e0af2e08832750b716e3c6df24ef5c495379b79a40b01d860619",
+      "bytes": 1291
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/APFS-PARENT-POSTCHECK-FIX.json",
+      "sha256": "9fd52d271aaa44636d55f221c92ac600b838db51889b124b19b46c7f297dc574",
+      "bytes": 917
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/REMAINING-PROVENANCE-FIX.json",
+      "sha256": "840c4974101df9f7765cf3ed768d4d9408a682cf670931c9005c6b36a8938e8a",
+      "bytes": 832
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-cleanup-closeout-20261021-1145/evidence/CLEANUP-POSTFLIGHT.json",
+      "sha256": "a218e3786f42b0f96caa4ccd32ca3d3e5c123338b59d9b9723e6c1416c6aceb0",
+      "bytes": 16976
+    }
+  ]
+}

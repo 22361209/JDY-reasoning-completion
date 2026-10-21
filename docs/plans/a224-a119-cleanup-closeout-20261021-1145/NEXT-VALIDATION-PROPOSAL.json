@@ -1,0 +1,58 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_AUTHORIZED",
+  "task": "A119_COMPLETE_DIRECTED_VALIDATION_AFTER_CLEANUP",
+  "existingEvidencePreserved": [
+    "C组件6正例/5组8负例及源码/依赖绑定可按未变摘要复用",
+    "单次short-normal的业务/UI/身份/恢复/精确业务清理通过",
+    "原short exit1及native清理失败保持，不改为成功",
+    "本轮supplemental cleanup单独记账，不直接接纳A119"
+  ],
+  "stillMissing": [
+    "原受控创建后故障case，及故障路径恢复/身份/精确清理全部断言",
+    "修复native absence及错误收尾后，真实业务→注销→恢复→身份→native清理→凭据清理的整条执行成功回执",
+    "原A119完整normal+fault整项结果及独立复核；当前C入口/C-body接收只准short，需定向接回原两例检查，不能拿short通过替代"
+  ],
+  "whyAnotherRealRun": "本轮没有运行业务；原native失败且fault未执行，离线mock和事后cleanup不能证明修复代码在真实生命周期中生效。正常路径已有证据保留，但原完整入口/result契约要求normal与fault同份结果/8次snapshot psql；为保持原口径建议仅一次A119完整两例，不再另跑短流程。若选择仅补fault并跨run接纳normal，属于单独的接纳方式决定，不能自动采用。",
+  "proposedNextAuthorization": {
+    "starts": 1,
+    "scope": "仅A119原normal+fault定向验收，不是ERP full",
+    "automaticRetries": 0,
+    "additionalMinimumRuns": 0,
+    "newIsolatedSubstrate": {
+      "postgresContainers": 1,
+      "redisContainers": 1,
+      "volumes": 2,
+      "networks": 1,
+      "backendContainers": 1,
+      "backendPeak": 1,
+      "frontendProxy": 1
+    },
+    "fixtureActors": 2,
+    "existingMigrationSeedActors": 3,
+    "normalUiPasswordLogins": 2,
+    "normalLogouts": 2,
+    "browserLaunches": 2,
+    "browserPeak": 1,
+    "independentSnapshots": 4,
+    "snapshotPsqlCalls": 8,
+    "originalPngs": 2,
+    "oldOwnedOrderAndProductFixtures": "仍仅原normal场景的1单1商品及对应行/审计，按原精确CAS清理",
+    "reusedBuild": "原已核JAR与frontend，摘要未变则复用，不重建",
+    "preExecution": "受审接回原full两例及C断言映射、修复candidate接线、新manifest/资源/权限/owner-size准入；正负例未改部分只复核适用性",
+    "stop": "任一未知/归属/恢复/清理失败立即收束保留，不自动重跑",
+    "notAuthorizedByThisDocument": [
+      "A153",
+      "A225",
+      "A226",
+      "ERP full",
+      "Goal/hourly恢复",
+      "正式写入/重置/提权",
+      "push/merge/deploy"
+    ]
+  },
+  "estimate": {
+    "executionMinutes": "约3–5，基于上次normal总85秒及新增fault准备/恢复",
+    "includingAdmissionAndIndependentReviewMinutes": "约15–30；若工具再失败立即报告实际证据与偏差，不自动增额"
+  },
+  "decisionRequired": "用户另行明确批准上述一次完整A119定向两例及相应临时资源/凭据/正常认证动作；当前额度已用完，不执行本提案。"
+}

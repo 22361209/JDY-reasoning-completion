@@ -1,0 +1,20 @@
+--- a/stage/scripts/assembled-entry.mjs
++++ b/stage/scripts/assembled-entry.mjs
+@@ -7,7 +7,7 @@
+ import {assertEffectReceipt} from '../../a119-effect-contract.mjs';
+ import {assertCBody,cCheck} from '../project/scripts/helpers/a119-c-proof.mjs';
+ import {waitAssemblySubstrate} from './assembly-substrate-ready.mjs';
+-import {createRuntime,concreteNativeIO,privateAtomicJournal,verifyInputPins,createBackendContainerPhases,nativePreflight} from './local-runtime.mjs';
++import {createRuntime,concreteNativeIO,privateAtomicJournal,verifyInputPins,safeNativeCleanupCode,createBackendContainerPhases,nativePreflight} from './local-runtime.mjs';
+ import {createA119NativeOwner} from './a119-native-owner.mjs';
+ import {projectOperatorReceipt} from './a119-public-receipt.mjs';
+ export {projectOperatorReceipt} from './a119-public-receipt.mjs';
+@@ -60,7 +60,7 @@
+ // This public sink accepts only the native owner's fixed non-secret projection.
+ export async function closeA119Runtime({plan,owner,backend,proxy,runtime,persist,body,writePublic}){
+  const o=plan.outcome;const errors=[];let clientsClosed=false,backendClosed=false,proxyClosed=false,nativeCleanupAttempted=false,nativeCleanupCompleted=false,nativeCleanupReceiptPublished=false,cleanup=null;
+- const note=(phase,e)=>{o.retainRequired=true;errors.push({phase,code:safeCode(e)});};
++ const note=(phase,e)=>{o.retainRequired=true;errors.push(phase==='native-cleanup'?{phase,code:safeNativeCleanupCode(e),lastCompletedStep:runtime.state.cleanupLastCompletedStep??null,failureReceiptFailed:runtime.state.cleanupFailureReceiptFailed===true}:{phase,code:safeCode(e)});};
+  if(body?.ok===true)try{assertCBody(body);cCheck(body.cComponentGate?.verified===true&&body.cComponentGate.kind==='A119_C_COMPONENT_GATE_PINNED','A119_C_GATE_INVALID');}catch(e){body.ok=false;o.retainRequired=true;note('C-proof',e);}
+  try{if(!owner)throw Error('A119_OWNER_NOT_CREATED');const c=await owner.closeClients();assert(c&&c.resourcesRemaining===0&&Array.isArray(c.errors)&&c.errors.length===0&&await owner.drained());clientsClosed=true;}catch(e){o.clientUnknown=true;note('clients',e);}
+  try{const before=backend.evidence();if(before.current)await backend.stopExactBackendContainer();const after=backend.evidence();assert(!after.current&&!after.pending&&!after.unknown);backendClosed=true;}catch(e){note('backend',e);}

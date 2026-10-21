@@ -1,0 +1,73 @@
+--- a/stage/scripts/local-runtime.mjs
++++ b/stage/scripts/local-runtime.mjs
+@@ -11,6 +11,15 @@
+  check(!o.sqlUnknown&&!o.sqlPending&&!o.httpUnknown&&!o.clientUnknown&&!o.receiptUnknown&&!o.retainRequired&&(allowHttpPending||o.httpPending===0),'A119_OUTCOME_RETAIN');
+ }
+ const retainA119=(plan,key)=>{if(plan.task==='A119_UI'&&plan.outcome){plan.outcome[key]=true;plan.outcome.retainRequired=true;}};
++export function exactNetworkNotFound(kind,id,error){
++ return kind==='network'&&error?.status===1&&!error.signal&&error.killed!==true
++  &&String(error.stderr??'').trim()===`Error response from daemon: network ${id} not found`;
++}
++const cleanupCodes=new Set(['DAEMON_CHANGED','DOCKER_OUTCOME_UNKNOWN','BACKEND_PHASE_OBSERVER_REQUIRED','BACKEND_CONTAINER_PENDING','RETAIN_SUBSTRATE','OWNER_CLOSED','OWNER_UNCERTAIN','CONTAINER_IDENTITY_CHANGED','STOP_IDENTITY_UNKNOWN','VOLUME_CHANGED','NETWORK_CHANGED','A119_ABSENCE_UNKNOWN','A119_RESOURCE_REMAINS','A119_PORT_REMAINS','A119_OUTCOME_RETAIN','A119_SHARED_OUTCOME_REQUIRED','A119_NATIVE_CLEANUP_UNKNOWN']);
++export function safeNativeCleanupCode(error){
++ let code;try{code=Object.getOwnPropertyDescriptor(error,'code')?.value;}catch{}
++ return cleanupCodes.has(code)?code:'A119_NATIVE_CLEANUP_UNKNOWN';
++}
+ const readOnlyA119Sql=statement=>/^\s*(?:\/\*[\s\S]*?\*\/\s*)?SELECT\b/i.test(statement);
+ export function validatePlan(p){
+  check(p?.approvedDriver===true&&p.admission?.approved===true,'ADMISSION_REQUIRED');
+@@ -54,7 +63,44 @@
+  async observeFixedPort(){return io.observeFixedPort(plan.backend.port);},
+  async observeProxy(){return io.observeExactProxy(plan.proxy);},
+  async drainClients(){try{check(await io.closeAndDrainClients(),'CLIENT_DRAIN_UNKNOWN');assertA119OutcomeClean(plan);state.clientsDrained=true;await persist();}catch(e){retainA119(plan,'clientUnknown');throw e;}},
+- cleanup(){if(cleanupPromise)return cleanupPromise;cleanupPromise=(async()=>{assertA119OutcomeClean(plan);check(typeof io.backendPhaseEvidence==='function','BACKEND_PHASE_OBSERVER_REQUIRED');const backendEvidence=await io.backendPhaseEvidence();check(backendEvidence&&!backendEvidence.pending&&!backendEvidence.unknown&&!backendEvidence.current,'BACKEND_CONTAINER_PENDING');check(state.clientsDrained&&!state.backend&&!state.pending.length&&!state.unknown,'RETAIN_SUBSTRATE');await assertCurrentIdentity();assertA119OutcomeClean(plan);for(const c of state.containers){assertA119OutcomeClean(plan);await docker(['stop','--time',String(plan.containerStopSeconds??10),c.id]);const stopped=await io.inspect('container',c.id);check(!stopped.running&&stopped.startedAt===c.startedAt&&stoppedContainerMatchesRunning(c,stopped),'STOP_IDENTITY_UNKNOWN');assertA119OutcomeClean(plan);await docker(['rm',c.id]);}for(const v of state.volumes){assertA119OutcomeClean(plan);check(io.matchesAllocation('volume',v,await io.inspect('volume',v.id),plan),'VOLUME_CHANGED');assertA119OutcomeClean(plan);await docker(['volume','rm',v.id]);}assertA119OutcomeClean(plan);check(io.matchesAllocation('network',state.network,await io.inspect('network',state.network.id),plan),'NETWORK_CHANGED');assertA119OutcomeClean(plan);await docker(['network','rm',state.network.id]);if(plan.task==='A119_UI'){for(const c of state.containers)await io.assertExactResourceAbsent('container',c.id);for(const v of state.volumes)await io.assertExactResourceAbsent('volume',v.id);await io.assertExactResourceAbsent('network',state.network.id);for(const port of Object.values(plan.ports))check(await io.fixedPortEmpty(port),'A119_PORT_REMAINS');assertA119OutcomeClean(plan);}state.cleanupComplete=true;state.cleanupReceipt={closed:true,runId:plan.runId,containers:state.containers.map(c=>c.id),volumes:state.volumes.map(v=>v.id),network:state.network.id};await persist();return state.cleanupReceipt;})().catch(error=>{state.cleanupComplete=false;state.cleanupReceipt=null;state.unknown=true;retainA119(plan,'retainRequired');throw error;});return cleanupPromise;}
++ cleanup(){
++  if(cleanupPromise)return cleanupPromise;
++  const done=(stage,ordinal=null)=>{state.cleanupLastCompletedStep={stage,ordinal};};
++  cleanupPromise=(async()=>{
++   assertA119OutcomeClean(plan);done('OUTCOME_GATE');
++   check(typeof io.backendPhaseEvidence==='function','BACKEND_PHASE_OBSERVER_REQUIRED');
++   const backendEvidence=await io.backendPhaseEvidence();
++   check(backendEvidence&&!backendEvidence.pending&&!backendEvidence.unknown&&!backendEvidence.current,'BACKEND_CONTAINER_PENDING');done('BACKEND_CLOSED');
++   check(state.clientsDrained&&!state.backend&&!state.pending.length&&!state.unknown,'RETAIN_SUBSTRATE');done('CLIENTS_DRAINED');
++   await assertCurrentIdentity();assertA119OutcomeClean(plan);done('ORIGINAL_CONTAINER_IDENTITIES');
++   for(const [i,c]of state.containers.entries()){
++    assertA119OutcomeClean(plan);await docker(['stop','--time',String(plan.containerStopSeconds??10),c.id]);done('CONTAINER_STOPPED',i+1);
++    const stopped=await io.inspect('container',c.id);
++    check(!stopped.running&&stopped.startedAt===c.startedAt&&stoppedContainerMatchesRunning(c,stopped),'STOP_IDENTITY_UNKNOWN');done('STOP_IDENTITY_VERIFIED',i+1);
++    assertA119OutcomeClean(plan);await docker(['rm',c.id]);done('CONTAINER_REMOVED',i+1);
++   }
++   for(const [i,v]of state.volumes.entries()){
++    assertA119OutcomeClean(plan);check(io.matchesAllocation('volume',v,await io.inspect('volume',v.id),plan),'VOLUME_CHANGED');done('VOLUME_IDENTITY_VERIFIED',i+1);
++    assertA119OutcomeClean(plan);await docker(['volume','rm',v.id]);done('VOLUME_REMOVED',i+1);
++   }
++   assertA119OutcomeClean(plan);check(io.matchesAllocation('network',state.network,await io.inspect('network',state.network.id),plan),'NETWORK_CHANGED');done('NETWORK_IDENTITY_VERIFIED');
++   assertA119OutcomeClean(plan);await docker(['network','rm',state.network.id]);done('NETWORK_REMOVED');
++   if(plan.task==='A119_UI'){
++    for(const [i,c]of state.containers.entries()){await io.assertExactResourceAbsent('container',c.id);done('CONTAINER_ABSENT',i+1);}
++    for(const [i,v]of state.volumes.entries()){await io.assertExactResourceAbsent('volume',v.id);done('VOLUME_ABSENT',i+1);}
++    await io.assertExactResourceAbsent('network',state.network.id);done('NETWORK_ABSENT');
++    for(const [i,port]of Object.values(plan.ports).entries()){check(await io.fixedPortEmpty(port),'A119_PORT_REMAINS');done('PORT_ABSENT',i+1);}
++    assertA119OutcomeClean(plan);done('FINAL_OUTCOME_GATE');
++   }
++   state.cleanupComplete=true;state.cleanupReceipt={closed:true,runId:plan.runId,containers:state.containers.map(c=>c.id),volumes:state.volumes.map(v=>v.id),network:state.network.id};done('CLEANUP_RECEIPT_READY');
++   await persist();return state.cleanupReceipt;
++  })().catch(async error=>{
++   state.cleanupComplete=false;state.cleanupReceipt=null;state.unknown=true;retainA119(plan,'retainRequired');
++   state.cleanupFailure={code:safeNativeCleanupCode(error),lastCompletedStep:state.cleanupLastCompletedStep??null};
++   try{await persist();}catch{state.cleanupFailureReceiptFailed=true;}
++   throw error;
++  });return cleanupPromise;
++ }
+  };}
+ 
+ // Concrete raw-text parsers; tests can pass captured fixture text without OS calls.
+@@ -95,7 +141,7 @@
+  signalExact:async(identity,signal)=>{const observed=await observeHost(identity);check(['pid','pgid','start','executable','cwd'].every(k=>identity[k]===observed[k]),'SIGNAL_IDENTITY_CHANGED');process.kill(-identity.pgid,signal);},
+  waitChildClose:(child,timeout)=>new Promise(resolve=>{if(child.a224Closed===true)return resolve(true);const timer=setTimeout(()=>resolve(false),timeout);child.once('close',()=>{clearTimeout(timer);resolve(true);});}),
+  sqlSync(cid,statement){check(typeof statement==='string'&&[...frozenStatements.values()].includes(statement),'SQL_SCOPE_REFUSED');check(/^([a-f0-9]{64})$/.test(cid),'EXACT_CID_REQUIRED');assertA119OutcomeClean(plan,{allowHttpPending:readOnlyA119Sql(statement)});assertDatabaseBindingSync(cid);check(sync('docker',['--host',plan.docker.socket,'info','--format','{{.ID}}']).trim()===plan.docker.daemonId,'DAEMON_CHANGED');if(plan.task==='A119_UI')plan.outcome.sqlPending=true;try{const output=sync('docker',['--host',plan.docker.socket,'exec','-i',cid,'psql','-X','-U',plan.pg.user,'-d','jdy_erp','-v','ON_ERROR_STOP=1','-tAq'],statement);if(plan.task==='A119_UI')plan.outcome.sqlPending=false;return output;}catch(e){retainA119(plan,'sqlUnknown');throw Object.assign(new Error('A119_SQL_OUTCOME_UNKNOWN'),{code:'A119_SQL_OUTCOME_UNKNOWN'});}},
+- async assertExactResourceAbsent(kind,id){check(['container','volume','network'].includes(kind),'A119_ABSENCE_KIND');check(typeof id==='string'&&/^[A-Za-z0-9_.-]+$/.test(id),'A119_ABSENCE_ID');check(sync('docker',['--host',plan.docker.socket,'info','--format','{{.ID}}']).trim()===plan.docker.daemonId,'DAEMON_CHANGED');try{sync('docker',['--host',plan.docker.socket,kind,'inspect',id]);}catch(e){const text=String(e.stderr??'');check(e.status===1&&text.includes(id)&&(text.toLowerCase().includes('no such '+kind)||text.toLowerCase().includes('no such object')),'A119_ABSENCE_UNKNOWN');return true;}throw Object.assign(new Error('A119_RESOURCE_REMAINS'),{code:'A119_RESOURCE_REMAINS'});},
++ async assertExactResourceAbsent(kind,id){check(['container','volume','network'].includes(kind),'A119_ABSENCE_KIND');check(typeof id==='string'&&/^[A-Za-z0-9_.-]+$/.test(id),'A119_ABSENCE_ID');check(sync('docker',['--host',plan.docker.socket,'info','--format','{{.ID}}']).trim()===plan.docker.daemonId,'DAEMON_CHANGED');try{sync('docker',['--host',plan.docker.socket,kind,'inspect',id]);}catch(e){const text=String(e.stderr??'');check(e.status===1&&text.includes(id)&&(text.toLowerCase().includes('no such '+kind)||text.toLowerCase().includes('no such object')||exactNetworkNotFound(kind,id,e)),'A119_ABSENCE_UNKNOWN');return true;}throw Object.assign(new Error('A119_RESOURCE_REMAINS'),{code:'A119_RESOURCE_REMAINS'});},
+  redisSync(cid,args,limits={}){check(/^([a-f0-9]{64})$/.test(cid),'EXACT_CID_REQUIRED');check(scopedRedisCommand(args,plan.redis),'REDIS_SCOPE_REFUSED');return dockerSync(['exec','-i',cid,'redis-cli','-n','0','--raw',...args],'',{maxBuffer:limits.maxBytes??32768,timeoutMs:limits.timeoutMs??10000});},
+  allowedRedis:ownedRedisCommand,
+  registerFrozenStatement(spec){check(spec&&['A105','A136','A119_UI','B4','B4_HUMAN_ONLY'].includes(spec.owner)&&typeof spec.statement==='string'&&spec.sha256===createHash('sha256').update(spec.statement).digest('hex')&&spec.privateOwnerCapability===plan.privateOwnerCapability&&plan.privateOwnerCapability,'FROZEN_SQL_CAPABILITY_REQUIRED');check(Buffer.byteLength(spec.statement)<=plan.sqlMaxBytes,'SQL_BUDGET');frozenStatements.set(spec.sha256,spec.statement);return spec.sha256;},

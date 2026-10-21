@@ -1,0 +1,51 @@
+{
+  "task": "A119_C_SINGLE_RUN_CLEANUP_CLOSEOUT_ONLY",
+  "startedAt": "2026-10-21T03:45:55.969991+00:00",
+  "baseCommit": "5287ba6864e4e2e2d6dad32188a6c95b0ed4f271",
+  "runId": "90107d43fe3b46a4b9ad02af086ce204",
+  "priorTask": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-c-minimum-20261021-1022",
+  "scope": "只诊断本run清理最后步骤/错误类别；修相关小问题；原文件创建身份与并发保护成立后精确移除2凭据文件；追加清理/复核回执，不重写原失败。",
+  "timeStrategy": "约30分钟形成可核验错误类别/身份可行性；每个关键证据缺口仅补一次；墙钟不设硬上限但不扩大调试；身份不能证明时保留并汇报。",
+  "goalTokenBudget": "unbounded under existing A207-A224 user authorization; no new/resumed Goal",
+  "maxCommits": 3,
+  "maxConcurrentSubagents": 1,
+  "maxTotalSubagents": 1,
+  "subagentPolicy": "只读独审，root唯一写者；无历史委派或既有只读agent定向followup",
+  "maxFullGateRuns": 0,
+  "maxNativeValidationStarts": 0,
+  "maxBusinessBodyInvocations": 0,
+  "maxCleanupAttemptsPerExactFile": 1,
+  "allowedTargetFiles": [
+    "/private/tmp/a224-a119_ui-90107d43fe3b46a4b9ad02af086ce204/private/login-credentials.json",
+    "/private/tmp/a224-a119_ui-90107d43fe3b46a4b9ad02af086ce204/a119-ui/backend.properties"
+  ],
+  "allowedReads": "当次公开/私有journal及只含必要字段的创建/归属身份、日志、元数据；密码/令牌/配置正文只在必要的本地hash/CAS或一致性计算中，不输出或归档秘密原值；不读取其他run私密内容。",
+  "cleanupProtection": "不按路径删除；创建时dev/ino/hash与来源可复核；父目录真实路径/O_NOFOLLOW/uid/mode/link/ctime/mtime/size前后检查、排除本run活动进程和占用、单一cleanup claim/竞争者拒绝、先验后精确unlink；缺任一原要求则保留。",
+  "ownership": {
+    "root": "仅新cleanup候选/证据/本run2文件精确清理",
+    "reviewer": "全部只读"
+  },
+  "preserve": [
+    "A22412/14",
+    "A220accepted",
+    "A15312qualified",
+    "UNKNOWN及历史失败",
+    "原6343files/原工作树dirty状态",
+    "原PlanC候选和run失败源/记录",
+    "未知场景及其资源",
+    "正常鉴权/tenant/恢复/CAS保护",
+    "Goal/hourly paused"
+  ],
+  "notDoing": [
+    "业务/最小验证/整项重跑",
+    "新环境/构建/登录/账号/数据库/权限写入",
+    "通用工具改造",
+    "原失败回执改写",
+    "A153",
+    "A225",
+    "A226",
+    "旧未知现场清理",
+    "push/merge/deploy",
+    "扩大验收口径"
+  ]
+}
