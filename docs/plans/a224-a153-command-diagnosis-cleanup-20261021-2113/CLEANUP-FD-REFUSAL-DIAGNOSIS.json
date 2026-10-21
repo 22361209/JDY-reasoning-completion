@@ -1,0 +1,91 @@
+{
+  "formalRuns": 0,
+  "cleanupAttempts": 0,
+  "rows": [
+    {
+      "root": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71",
+      "exitCode": 1,
+      "entries": [
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1383",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1389",
+          "type": "REG",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/fault.properties"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1390",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/control"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1391",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/tmp"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1397",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/tmp/tomcat.8080.12756436020449483202"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1401",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/tmp/tomcat.8080.12756436020449483202/work"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1402",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/tmp/tomcat.8080.12756436020449483202/work/Tomcat"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1403",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/tmp/tomcat.8080.12756436020449483202/work/Tomcat/localhost"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1406",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/tmp/tomcat.8080.12756436020449483202/work/Tomcat/localhost/ROOT"
+        },
+        {
+          "pid": 39129,
+          "command": "com.apple.Virtualization.Virtua",
+          "fd": "1407",
+          "type": "DIR",
+          "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/tmp/jdy-report-exports"
+        }
+      ]
+    },
+    {
+      "root": "/private/tmp/a153-evidence-aa90003b3cd04f7f8cd26e726ee53a71",
+      "exitCode": 1,
+      "entries": []
+    }
+  ]
+}

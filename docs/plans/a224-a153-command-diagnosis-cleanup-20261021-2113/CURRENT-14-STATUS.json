@@ -1,0 +1,290 @@
+{
+  "schema": "A224_CURRENT14_ACCEPTANCE_ADDENDUM_V1",
+  "at": "2026-10-21T13:48:43.895203+00:00",
+  "priorLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/CURRENT-14-STATUS.json",
+    "sha256": "c3c2c27c3d8f268b6f0b4e6bf02a4e8d7bbebe426d691a193e488ca7e4d0f114",
+    "bytes": 10403
+  },
+  "counts": {
+    "items": 14,
+    "wholeItemsAccepted": 13,
+    "pendingWholeItems": 1
+  },
+  "items": [
+    {
+      "ordinal": 93,
+      "name": "A105 单据生命周期",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_ORIGINAL13_AND_COMPLETE_RECOVERY",
+      "priorLedgerRowOrdinal": 93,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a105-numbering-prefix-20261020-1308/ROOT-ACCEPTANCE.json",
+        "sha256": "09040ba4a4c50a6b71f0e0f442d15d6aad982a26cfd3a65bea635c85342bab5a",
+        "bytes": 10488
+      }
+    },
+    {
+      "ordinal": 105,
+      "name": "A119 账套切换 UI",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_COMPLETE_NORMAL_FAULT_UNDER_APPROVED_C",
+      "priorLedgerRowOrdinal": 105,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/ROOT-A119-ACCEPTANCE.json",
+        "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/ROOT-A119-ACCEPTANCE.json",
+        "sha256": "16bb948c2adb188b853c00863b5c4b7dcbbfac7a681414fa428d08ffa631db71",
+        "bytes": 6933
+      },
+      "approvedMethod": "C_COMBINED_V1",
+      "unknowns": {
+        "transport": "UNKNOWN",
+        "contextDestruction": "UNKNOWN",
+        "realBrowserConsumption": "UNKNOWN"
+      }
+    },
+    {
+      "ordinal": 106,
+      "name": "A119 Java 完整隔离",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_ORIGINAL_34_EXACT_OWNER_CLEANUP",
+      "priorLedgerRowOrdinal": 106,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-java-config-recovery-20261019-1337/A119-JAVA-ROOT-ACCEPTANCE.json",
+        "sha256": "9aab30003ec81a6f6a80d68b1fd3898fa55bb23dfc12d61dfd359bccd9856b87",
+        "bytes": 7945
+      }
+    },
+    {
+      "ordinal": 107,
+      "name": "A126 日常销售",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_CURRENT_APPROVED_SCOPE_F021_EXCLUDED",
+      "priorLedgerRowOrdinal": 107
+    },
+    {
+      "ordinal": 111,
+      "name": "A135 公共安全边界续验",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_WITH_VERIFIED_HISTORICAL_RESET_AND_PROFILE_SECTIONS",
+      "priorLedgerRowOrdinal": 111
+    },
+    {
+      "ordinal": 112,
+      "name": "A136 操作人日志",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_CURRENT_NINE_PLUS_ORIGINAL_SEVEN",
+      "priorLedgerRowOrdinal": 112,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a136-cleanup-r6-20261020-0058/ROOT-ACCEPTANCE.json",
+        "sha256": "732e92d68f6b338136cc9d9fec261e59a1c94896f76fdb796849168647bc4976",
+        "bytes": 3081
+      }
+    },
+    {
+      "ordinal": 119,
+      "name": "A141 结算迁移恢复续验",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_CUMULATIVE_REAL_RUNTIME",
+      "priorLedgerRowOrdinal": 119,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-agent-a141-20261018-1520/A141-ROOT-ACCEPTANCE.json",
+        "sha256": "e4e6306fd25d3b672db9a2dd5dec7f54956c98c7dd4ed9dc050a71c2c7d61d16",
+        "size": 5938
+      }
+    },
+    {
+      "ordinal": 121,
+      "name": "A142 退货业务",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_ORIGINAL20_AND_COMPLETE_RECOVERY",
+      "priorLedgerRowOrdinal": 121,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-simple-pilot-20261020-0136/ROOT-ACCEPTANCE.json",
+        "sha256": "fd9087e651a625703431bafec41eec12132b034e63d4b65da5d7180ecb3290ed",
+        "bytes": 4170
+      }
+    },
+    {
+      "ordinal": 122,
+      "name": "A142 退货迁移",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_REAL_RUNTIME",
+      "priorLedgerRowOrdinal": 122,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a142-logout-20261019-0004/A142-ROOT-ACCEPTANCE.json",
+        "sha256": "79bbdbd65a6247a25648773e30cef70abe659bafc52d075af619ad123f7ec57d",
+        "size": 4787
+      }
+    },
+    {
+      "ordinal": 124,
+      "name": "A143 导入迁移",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_REAL_RUNTIME",
+      "priorLedgerRowOrdinal": 124,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a143-20261019-0022/A143-ROOT-ACCEPTANCE.json",
+        "sha256": "546f84a4f82bce556164d0014726e696e869987d8a8caa781df4a962105a9a64",
+        "size": 4392
+      }
+    },
+    {
+      "ordinal": 129,
+      "name": "A147 库存来源恢复",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_REAL_RUNTIME",
+      "priorLedgerRowOrdinal": 129,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a147-index-contract-20261019-0116/A147-ROOT-ACCEPTANCE.json",
+        "sha256": "bf7ab6a1efea01d8a8ce3e5db903b4a211fd27e1585bfac35b98cd069ba4abd4",
+        "size": 4753
+      }
+    },
+    {
+      "ordinal": 134,
+      "name": "A151 报废历史备份恢复",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "ACCEPTED_REAL_RUNTIME",
+      "priorLedgerRowOrdinal": 134,
+      "acceptanceReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-real-a151-20261019-0133/A151-ROOT-ACCEPTANCE.json",
+        "sha256": "13be05abe0d0935defcad4463f090426bb2d782542e75b7509329c2bb197d327",
+        "size": 5007
+      }
+    },
+    {
+      "ordinal": 136,
+      "name": "A153 最后组合验收",
+      "wholeOrdinalAccepted": false,
+      "wholeItemStatus": "COMMAND_DIAGNOSIS_REPAIRED_CLEANUP_DEFERRED_VIRTUALIZATION_OPEN_FDS",
+      "priorLedgerRowOrdinal": 136,
+      "formalStarted": true,
+      "formalApproved": true,
+      "formalAttemptUsed": 1,
+      "formalAttemptLimit": 1,
+      "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+      "firstFailure": {
+        "stage": "BOOTSTRAP_AUTH",
+        "phase": "fault",
+        "code": "A153_NATIVE_OUTCOME_UNKNOWN"
+      },
+      "cleanupComplete": false,
+      "evidence": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/OUTER-RESULT.json",
+        "sha256": "f92f0314de77d0e8d03ba924f3fab49a61fb827484d932fec784a75fc55b6a80",
+        "bytes": 5598
+      },
+      "newFormalApproved": false,
+      "previousStageRow": {
+        "ordinal": 136,
+        "name": "A153 最后组合验收",
+        "wholeOrdinalAccepted": false,
+        "wholeItemStatus": "DRIVER_REPAIRED_PRIOR_RUN_PRECISELY_CLEANED_FORMAL_RETEST_PENDING_AUTHORIZATION",
+        "priorLedgerRowOrdinal": 136,
+        "formalStarted": true,
+        "formalApproved": true,
+        "formalAttemptUsed": 1,
+        "formalAttemptLimit": 1,
+        "runId": "bf20d749543d487080e15f728c3e292e",
+        "firstFailure": {
+          "stage": "NATIVE_COMBINED_BODY",
+          "phase": null,
+          "code": "A153_OPERATION_FAILED"
+        },
+        "cleanupComplete": true,
+        "evidence": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/OUTER-RESULT.json",
+          "sha256": "a2a23e2efb843a2adb6e14369ca7ea805c97448d2dce88afd27aace947b370fc",
+          "bytes": 2595
+        },
+        "originalRunCleanupCompleteAtFailure": false,
+        "subsequentCleanupReceipt": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/CLEANUP-RESULT.json",
+          "sha256": "a9725c7fec76cbe3ffbe954dc85807e60c141f39c78627d82a432d8f4a0ff401",
+          "bytes": 1524
+        },
+        "repairReview": {
+          "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/CLEANUP-ADMISSION-REVIEW.json",
+          "sha256": "283bbbdb38e07275359004c7af54b1f6f9d980a8d24520f6031bbf69693b3b6e",
+          "bytes": 2331
+        },
+        "newFormalApproved": false,
+        "newFormalInvocations": 0,
+        "historicalExactThrow": "UNKNOWN"
+      },
+      "formalAttemptsCumulative": 2,
+      "diagnosisEvidence": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/READONLY-DIAGNOSIS.json",
+        "sha256": "c08b7e4e648bfc7fdbb16fa8175f94f3c8c8987ee82c8d4e4b44f51fb9b0f09f",
+        "bytes": 43894
+      },
+      "commandDriverReview": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/INDEPENDENT-REVIEW.json",
+        "sha256": "2b3e7a1e0b95323ad2f22650bbba285576df6c055503e2d0dea114c4cf7f7100",
+        "bytes": 1234
+      },
+      "cleanupDeferredReceipt": {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/ROOT-DEFERRED-CLEANUP-RECEIPT.json",
+        "sha256": "c6657df23a56f663b0fb269493914e2cb22cbd0e4028dbe711e178f711c08fb4",
+        "bytes": 981
+      },
+      "originalClientExceptionCategory": "UNKNOWN",
+      "serverDiagnosis": "EXACT_READ_ONLY_LOGIN_SELECT_REACHED_SERVER_SQL_UNDEFINED_TABLE"
+    },
+    {
+      "ordinal": 172,
+      "name": "A220 岗位权限",
+      "wholeOrdinalAccepted": true,
+      "wholeItemStatus": "BUSINESS_ACCEPTED_ORIGINAL28_CURRENT_GUEST_ATOMIC_PUBLICATION",
+      "priorLedgerRowOrdinal": 172
+    }
+  ],
+  "onlyAttemptedOrdinal": 136,
+  "newlyAcceptedOrdinals": [],
+  "allPrior13AcceptedPreserved": true,
+  "qualifiedA153PriorReceipts": 13,
+  "qualifiedReceiptEvidence": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/FINAL-READONLY-INPUT-VERIFICATION.json",
+    "sha256": "0294a8034e052c4e7b690d17a3c09c62cbbd641c498201a7687c04b3aa8b9430",
+    "bytes": 1007
+  },
+  "actualFormalInvocations": 2,
+  "automaticRetries": 0,
+  "ERPFullRuns": 0,
+  "A224Status": "PAUSED",
+  "hourlyReports": "PAUSED",
+  "A153Started": true,
+  "A153Accepted": false,
+  "A225Started": false,
+  "A226Started": false,
+  "historicalFailuresOrUnknownRecordsModified": false,
+  "threeA119UnknownsPreserved": {
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN"
+  },
+  "retainedNewResources": {
+    "containers": 2,
+    "volumes": 2,
+    "networks": 1
+  },
+  "preexistingResourcesPreserved": true,
+  "previousRunRetainedAtFailure": {
+    "containers": 1,
+    "volumes": 2,
+    "networks": 1
+  },
+  "newFormalInvocationsThisStage": 0,
+  "currentDriverRepairAccepted": true,
+  "currentCleanupComplete": false,
+  "currentAcceptanceEvidenceNote": "只读服务端日志精确关联和2个只读探针；3个相关驱动文件修正/16纯正负例及独审通过。未追加验收或清理写入，原13项/历史失败/3UNKNOWN保留。",
+  "currentStageFormalInvocations": 0,
+  "previousRunSubsequentCleanupComplete": true,
+  "cleanupDeferredCondition": "VIRTUALIZATION_PROCESS_RETAINS_PRIVATE_INPUT_AND_DIRECTORY_FDS",
+  "retestProposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/SINGLE-RETEST-PROPOSAL.json",
+    "sha256": "a4f4af1de52ff389930fce84b1d0fb5a9d0933a432c91010cbaca0b7fc5f012b",
+    "bytes": 3433
+  }
+}

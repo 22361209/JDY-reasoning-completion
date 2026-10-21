@@ -1,0 +1,39 @@
+{
+  "task": "A153",
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "at": "2026-10-21T13:42:56.194284+00:00",
+  "readOnly": true,
+  "originalContainersUnchangedSinceDiagnosis": true,
+  "ownedContainerIds": [
+    "3adff98073394143a8a505f0ee0c1bb497fe26974170cbe04705f7c8cda96371",
+    "c7eee2bdd3ada9bde6b24669090f5105d3bcaf2d3bf91e9e6e2ade618fdcdc1a"
+  ],
+  "ownedNetwork": {
+    "id": "645df40aa50469fd8612afd4529f2ccc2cbea55625ec401b8424e49cf2cc09e0",
+    "name": "a153-aa90003b3cd04f7f8cd26e726ee53a71-net",
+    "owner": "a153-aa90003b3cd04f7f8cd26e726ee53a71"
+  },
+  "volumeConsumers": [
+    {
+      "name": "a153-aa90003b3cd04f7f8cd26e726ee53a71-pgdata",
+      "consumers": [
+        "3adff98073394143a8a505f0ee0c1bb497fe26974170cbe04705f7c8cda96371"
+      ]
+    },
+    {
+      "name": "a153-aa90003b3cd04f7f8cd26e726ee53a71-redisdata",
+      "consumers": [
+        "c7eee2bdd3ada9bde6b24669090f5105d3bcaf2d3bf91e9e6e2ade618fdcdc1a"
+      ]
+    }
+  ],
+  "removedBackendStillAbsent": true,
+  "containerBindingsToPrivateRoots": [],
+  "fileHandlesReleased": false,
+  "cleanupReady": false,
+  "freshDatabaseActivityRecheckStillRequired": true,
+  "readonlyDatabaseProbesUsed": 2,
+  "formalRuns": 0,
+  "cleanupMutations": 0,
+  "rawCredentialsOrLogsExported": false
+}

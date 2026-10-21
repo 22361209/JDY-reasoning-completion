@@ -1,0 +1,78 @@
+{
+  "task": "A153",
+  "status": "PROPOSED_NOT_AUTHORIZED_AND_CLEANUP_NOT_READY",
+  "approved": false,
+  "ready": false,
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-6e-closure-regression.mjs",
+    "sha256": "d0881b5459ebe88b9df9ec9dbf787304b5fd75170686e48fb5a4ba07d6696857",
+    "bytes": 97126
+  },
+  "newRunId": "339a4601b64927dafbf5c5a708de8c40",
+  "reuseRetainedFailedRun": false,
+  "oneFormalParentInvocation": 1,
+  "automaticRetries": 0,
+  "extraShortFlows": 0,
+  "ERPFullRuns": 0,
+  "predecessorReruns": 0,
+  "maximumRuntimeSeconds": 1800,
+  "processWaitSeconds": 1680,
+  "shutdownReserveSeconds": 120,
+  "resourceBudget": {
+    "substrateContainers": 2,
+    "backendStarts": 2,
+    "containersCreatedTotal": 4,
+    "containersPeak": 3,
+    "networks": 1,
+    "volumes": 2,
+    "independentDatabases": 2,
+    "newActors": 4,
+    "seedAdminInitializations": 2,
+    "totalUserInstances": 10,
+    "normalUiPasswordLogins": 6,
+    "bootstrapNormalSessionApiLogouts": 2,
+    "formalBrowserUiLogouts": 4,
+    "browserLaunches": 3,
+    "contextsTotal": 8,
+    "contextsPeak": 3,
+    "sqlCalls": 2000,
+    "apiCalls": 3000,
+    "ports": [
+      54281,
+      63281,
+      19280,
+      16280,
+      16281
+    ]
+  },
+  "acceptance": {
+    "originalBusinessAndAuthenticationRequirementsUnchanged": true,
+    "faultThenFreshFormal": true,
+    "routes": 22,
+    "downloads": 28,
+    "roleChecks": 24,
+    "PNGs": 22,
+    "fullRestorationAndIdentityCASAndExactCleanupRequired": true,
+    "strictPublicationAndIndependentActualReviewRequired": true,
+    "A119CAndThreeUnknownPreserved": true
+  },
+  "prerequisites": [
+    "Docker VM releases all owned private-file and directory handles; prove empty lsof view and no remaining backend bind references",
+    "fresh exact container/network/volume ownership and no other PG/Redis clients or prepared transactions; only then exact cleanup of retained scene and four input pins with original FD-CAS protections",
+    "cleanup receipt and independent actual review accepted; no unknown or contaminated scene reused",
+    "new explicit human authorization for this proposed single formal call",
+    "fresh13 qualified receipts/HEAD source freeze/447 production sources/JAR/375 frontend asset binding and5free ports",
+    "fresh live schema catalog confirms canonical sys_permission and absence of invalid sys_role_permission, without re-running login/old SELECT",
+    "source and targeted classifier/UI propagation gate pins match final independent admission"
+  ],
+  "diagnosticGuarantee": {
+    "beforeEveryOwnedCommand": "fixed step/operation/sequence tracks identity check, daemon probe, exact exec and last success",
+    "normalExceptionPath": "safe fixed class with observed status/signal/errno and bounded explicitly observed SQLSTATE; no raw argv/SQL/stdout/stderr",
+    "UIAndCleanup": "command projection survives normal UI helper; receipt/close errors stay secondary; first failure latched",
+    "persistence": "first command diagnostic best-effort atomic original journal and finite failure DTO; persistence failure separately recorded",
+    "notClaimed": "OS kill/crash or genuinely missing process metadata can still be UNKNOWN; it will not be guessed or counted as pass"
+  },
+  "formalRunsThisTask": 0,
+  "hourlyReports": "PAUSED",
+  "A225OrA226": false
+}

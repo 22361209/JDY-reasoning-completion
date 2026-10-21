@@ -1,0 +1,37 @@
+{
+  "task": "A153",
+  "at": "2026-10-21T13:45:06.839426+00:00",
+  "counts": {
+    "containers": 67,
+    "volumes": 61,
+    "networks": 31
+  },
+  "inventoryUnchangedSinceDiagnosis": true,
+  "rows": [
+    {
+      "root": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71",
+      "exitCode": 1,
+      "observedOpenDescriptors": 10,
+      "rawStderrEmitted": false,
+      "enumerationNotAssumedComplete": true
+    },
+    {
+      "root": "/private/tmp/a153-evidence-aa90003b3cd04f7f8cd26e726ee53a71",
+      "exitCode": 1,
+      "observedOpenDescriptors": 0,
+      "rawStderrEmitted": false,
+      "enumerationNotAssumedComplete": true
+    }
+  ],
+  "cleanupReady": false,
+  "cleanupAttempts": 0,
+  "cleanupMutations": 0,
+  "formalRuns": 0,
+  "readonlyDatabaseProbesUsed": 2,
+  "privateInputsStillRetained": 4,
+  "historicalFailureOrUnknownModified": false,
+  "sourceFilesVerified": 6343,
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "originalWritten": false
+}

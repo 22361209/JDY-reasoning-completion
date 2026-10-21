@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-21T13:40:44.853196+00:00",
+  "task": "A153",
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "stage": "BEFORE_SNAPSHOT_AND_CLEANUP_ATTEMPT",
+  "code": "A153_CLEANUP_PRIVATE_FDS_BUSY",
+  "cleanupAttempts": 0,
+  "cleanupMutations": 0,
+  "snapshotCreated": false,
+  "cause": "Docker virtualization process39129 retains owned file/directory FDs",
+  "ownerMetadataProof": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/CLEANUP-FD-REFUSAL-DIAGNOSIS.json",
+    "sha256": "634aef15c698d538c9cc8148b144d918637005258a55da0731ec7119f577231b",
+    "bytes": 2934
+  },
+  "notClearedOrBypassed": true,
+  "originalFailureUnknownUnmodified": true,
+  "remainingReadonlyProbeBudget": 2
+}

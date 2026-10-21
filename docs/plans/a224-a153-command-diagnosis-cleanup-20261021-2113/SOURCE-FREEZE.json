@@ -1,0 +1,260 @@
+{
+  "task": "A153_COMMAND_DIAGNOSIS",
+  "at": "2026-10-21T13:45:06.852055+00:00",
+  "gitHead": "b236cf47fda523137638471b000d5d65501e92c3",
+  "formalApproved": false,
+  "cleanupApproved": false,
+  "cleanupDeferred": true,
+  "files": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/SINGLE-RETEST-PROPOSAL.json",
+      "sha256": "a4f4af1de52ff389930fce84b1d0fb5a9d0933a432c91010cbaca0b7fc5f012b",
+      "bytes": 3433
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/TASK.json",
+      "sha256": "81a078ad0802371fd2fd6c1674b39ba5873ada46c2f7d479ab788440ab5b2910",
+      "bytes": 2219
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/CLEANUP-FD-REFUSAL-DIAGNOSIS.json",
+      "sha256": "634aef15c698d538c9cc8148b144d918637005258a55da0731ec7119f577231b",
+      "bytes": 2934
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/CLEANUP-PREPARATION-REFUSAL.json",
+      "sha256": "4f38f8b454ca17202418a8457a69e0e4a183695c71a8a5c45544adf984c0e132",
+      "bytes": 766
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/DIAGNOSTIC-ATTEMPT.json",
+      "sha256": "da053c0f5a489552c2574e392f5d3e25d3f6dfbbe7e9757ff9bb78210f04d6a5",
+      "bytes": 156
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/DRAFT-UNADMITTED-CLEANUP.py",
+      "sha256": "f9c53ea80f74b9361b5239cd942226df6125838e30c9b0feb5f63f2a1efdbafb",
+      "bytes": 16942
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/DRIVER-SOURCE-DELTA.json",
+      "sha256": "bde1c80beb68845c870b6c3f3ea59a5cf3741306f372f06ce5c48017f5b3b66c",
+      "bytes": 15692
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/INDEPENDENT-REVIEW.json",
+      "sha256": "2b3e7a1e0b95323ad2f22650bbba285576df6c055503e2d0dea114c4cf7f7100",
+      "bytes": 1234
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/READONLY-DIAGNOSIS-ADMISSION.json",
+      "sha256": "3eb94688643dc75b58966edf4824cebc8c07cf8c9755d36e28eb583fd1f0b2c8",
+      "bytes": 1111
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/READONLY-DIAGNOSIS.json",
+      "sha256": "c08b7e4e648bfc7fdbb16fa8175f94f3c8c8987ee82c8d4e4b44f51fb9b0f09f",
+      "bytes": 43894
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/READONLY-PROBE-01.json",
+      "sha256": "067d16fa1cf72cd537431931c8ca4f185302e233c21fb55f45ecaad9dea14ea1",
+      "bytes": 155
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/READONLY-PROBE-02.json",
+      "sha256": "ff25b47dad5e2a47a6bb9c955632adaded1f29f474353a219e9702b86c33e04c",
+      "bytes": 151
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/RESOURCE-OWNERSHIP-PRECHECK.json",
+      "sha256": "15254d25797c3d8ff94378b3e7efd5f5bbebc590bd52aa797f9d22ce20f0825e",
+      "bytes": 1267
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/ROOT-DEFERRED-CLEANUP-RECEIPT.json",
+      "sha256": "c6657df23a56f663b0fb269493914e2cb22cbd0e4028dbe711e178f711c08fb4",
+      "bytes": 981
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/TARGETED-COMMAND-GATE.json",
+      "sha256": "58b84ac0a3ff6d2dc5899f5a926d69d292f17b782d16ef41f5f38144aba9a88a",
+      "bytes": 2080
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/command-targeted-gate.log",
+      "sha256": "55804780a59f2a643018d5c6fb7340a6b286ac156ccf543598da11e06974c90a",
+      "bytes": 1362
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/POSTFLIGHT.json",
+      "sha256": "9ddd651a42ae3573832e85732adfc7e9b66734d465247b5a4a268d204a7f073a",
+      "bytes": 16983
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/PROCESS-CLOSURE.json",
+      "sha256": "0916fa833c1c7c3c7e14cb5bccae9058a44f6f26fd641608dbb3247cad9b7756",
+      "bytes": 425
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/RETAINED-PUBLIC-PROJECTION.json",
+      "sha256": "abf7a2c4e7aa55ab35b686178b92d7794ef284b47dadfe26853bd3236bccac6f",
+      "bytes": 8422
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "sha256": "65a43e3f95b87ca0c36db0c513a29c3602394c3ee2d10d40b40e8ee43bb03823",
+      "bytes": 46531
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/backend/src/main/resources/db/migration/V5__advanced_business_closure.sql",
+      "sha256": "634202b24210e7fb73af60840ea38e550d503443e7bd44fdad5ee4524de7c19e",
+      "bytes": 4992
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/diagnose.py",
+      "sha256": "7caa37848a56880a4df60c84281eb42210203a3de1a6241f5339e45be16554b5",
+      "bytes": 11767
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/evidence/BROWSER-PINS.json",
+      "sha256": "8b897b0b37ccf624f7d246ef59e17395303891e685f6834e4fd55d5cc862a11a",
+      "bytes": 261731
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/evidence/build-applicability.json",
+      "sha256": "9aa0309c7ef6cbda5c47545053fd15d7db201bbf3ed15a8a42b2f3169db09eb1",
+      "bytes": 581421
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+      "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+      "bytes": 18855
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-6e-closure-regression.mjs",
+      "sha256": "d0881b5459ebe88b9df9ec9dbf787304b5fd75170686e48fb5a4ba07d6696857",
+      "bytes": 97126
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-evidence-delivery.mjs",
+      "sha256": "2aa625e1fe9c6c5e98ec5e6d9a146bfc4bc1c13610beb18406b9f1efa81935a4",
+      "bytes": 6453
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-failure.mjs",
+      "sha256": "b8ef22d6fde075ebd071962520210cb1d4d17ab650916e9254362b633507af18",
+      "bytes": 7230
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-frontend.mjs",
+      "sha256": "69f3794045d06559ca77d1e43f71af0aa5453280298066c7497b77f3f32ef306",
+      "bytes": 8349
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-manual-provider.mjs",
+      "sha256": "6b8cfaf25daf5083b2ce168be6d53d49092f11affd52dba3c041f35dfc4212de",
+      "bytes": 5329
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-native-owner.mjs",
+      "sha256": "cd28d695c0225864ee2fb69ee58d37754bdaf7c5f0aea5c771afd201cbddec90",
+      "bytes": 36691
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-pinned-browser.mjs",
+      "sha256": "5d0fae0a74fbc459da0e1a0d6d0849e052222a443975e9c95167a054a3319882",
+      "bytes": 1511
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-proposal.mjs",
+      "sha256": "8419363422564dee9255af717cb09e1f3ca67bf051340be41bf8dd6cadd4fd8b",
+      "bytes": 2434
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-seed-admin.mjs",
+      "sha256": "d7d51f12b7453c51006a876398abb8c920600b0ad4d2b3573a8d41b4519cb412",
+      "bytes": 4288
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-source-freeze.mjs",
+      "sha256": "7c75982a7563574b239cd7c65bc2437ab2f8827df60a370e12e2c4061565f447",
+      "bytes": 17961
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-ui-login.mjs",
+      "sha256": "47b03dd61b59ef228ef7fc17b959708d93ffd785c6942d78c655f3b422ccabff",
+      "bytes": 6992
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/helpers/a208-current-browser.mjs",
+      "sha256": "747bfc760032b9cf79ca665cce21834b1e98f6dadec6d7996f014f722f381f71",
+      "bytes": 61750
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/helpers/a208-current-fixture.mjs",
+      "sha256": "8caa0fc31b37d9830685ede7206fe41b62757a912590a42f842f590da1890518",
+      "bytes": 42857
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/helpers/a208-evidence-bundle.mjs",
+      "sha256": "9a54d897dec2a40f97d2038e6769c446e97571c5e31c7ca93ed01f8f4fe18c88",
+      "bytes": 26413
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/helpers/login-dom-contract.mjs",
+      "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+      "bytes": 5122
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/helpers/manual-api-sessions.mjs",
+      "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+      "bytes": 5597
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/helpers/manual-browser-runtime.mjs",
+      "sha256": "eff1eaffb642b1a74048955ae0f1da3fae3570bf8ffc75f507425fc80b99c3bf",
+      "bytes": 18322
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/helpers/password-hash.mjs",
+      "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+      "bytes": 553
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/local-runtime.mjs",
+      "sha256": "cc92b09e5621759cf8b53736cface45ec006cbfaf0226d45ecab4a19712ae17c",
+      "bytes": 36216
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/validate-regression-manifest.mjs",
+      "sha256": "cfc646464e7303d7fc649dabf915f51c9f4a0df38dfc64c20b1f88a79665be79",
+      "bytes": 5250
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/tests/command-boundary.test.mjs",
+      "sha256": "9d941fab5e915c2d1041637198aee0b17424939ff5677fb032a7453071328706",
+      "bytes": 7970
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/cleanup.py",
+      "sha256": "59c6ba1d7893e705902164b7b216174f96ff4170763b5a6a00acdb1f627ddad0",
+      "bytes": 21103
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-failure.mjs",
+      "sha256": "686c2254f54833c70bc46c25752c315ce77eeedbc7e50376873d20dfde89347c",
+      "bytes": 3683
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-native-owner.mjs",
+      "sha256": "b8bf35c377deb3eb179d19e602267e949a0b8f39c8d0dc78cc43a5e8161fb7cc",
+      "bytes": 34864
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-ui-login.mjs",
+      "sha256": "7b99c70d2e02e5caf6ad1e67500e913111e340c9226f3bdb145e842892dc4584",
+      "bytes": 6732
+    }
+  ]
+}

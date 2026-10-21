@@ -1,0 +1,31 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "reviewScope": "three driver modules, targeted gate, diagnosis and cleanup preparation refusal",
+  "sourceAccepted": true,
+  "targetedGateAccepted": true,
+  "targetedChecksPassed": 16,
+  "diagnosisAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "cleanupDeferredWithSpecificCondition": true,
+  "cleanupApproved": false,
+  "cleanupScriptFullyApproved": false,
+  "cleanupAttempts": 0,
+  "readonlyProbesUsed": 2,
+  "readonlyProbesRemaining": 2,
+  "formalApproved": false,
+  "newResourcesApproved": false,
+  "A153WholeAccepted": false,
+  "originalClientExceptionCategory": "UNKNOWN",
+  "historicalFailureAndThreeUnknownPreserved": true,
+  "gatePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/command-targeted-gate.log",
+    "sha256": "55804780a59f2a643018d5c6fb7340a6b286ac156ccf543598da11e06974c90a",
+    "bytes": 1362
+  },
+  "fdRefusalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/evidence/CLEANUP-FD-REFUSAL-DIAGNOSIS.json",
+    "sha256": "634aef15c698d538c9cc8148b144d918637005258a55da0731ec7119f577231b",
+    "bytes": 2934
+  }
+}

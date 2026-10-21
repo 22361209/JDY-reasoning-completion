@@ -1,0 +1,13 @@
+{
+  "task": "A153_COMMAND_DIAGNOSIS",
+  "at": "2026-10-21T13:50:02.071230+00:00",
+  "exitCode": 1,
+  "passed": false,
+  "runs": 1,
+  "inheritedLinkErrors": 2236,
+  "newTaskReportOrIndexErrors": [],
+  "identicalPriorLogDigest": true,
+  "logSha256": "bfe6804152054e751550a3e6f262eb3aa68f04f9c2c9e0ee7e46c7f12494916c",
+  "currentScopeAccepted": true,
+  "businessAcceptance": false
+}

@@ -1,0 +1,33 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "sourceAccepted": true,
+  "deliveryAccepted": true,
+  "localCommitApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "frozenPinsVerified": 50,
+  "stageFilesVerified": 21,
+  "changedDriverFiles": 3,
+  "targetedGateAccepted": true,
+  "targetedChecksPassed": 16,
+  "diagnosisAccepted": true,
+  "cleanupDeferred": true,
+  "cleanupDeferredReason": "A153_CLEANUP_PRIVATE_FDS_BUSY",
+  "cleanupApproved": false,
+  "cleanupAttempts": 0,
+  "candidateCleanupEntrypointAbsent": true,
+  "preservedCleanupDraftApproved": false,
+  "formalApproved": false,
+  "formalRuns": 0,
+  "readonlyProbesUsed": 2,
+  "readonlyProbeLimit": 4,
+  "privateInputsRetained": 4,
+  "A153WholeAccepted": false,
+  "priorAccepted": 13,
+  "historicalFailureAndThreeUnknownPreserved": true,
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-command-diagnosis-cleanup-20261021-2113/SOURCE-FREEZE.json",
+    "sha256": "1f53f407b1cbb0515f28a0221ec4493da7d1ce9e384b08a138e22ecb86542b4e",
+    "bytes": 14482
+  }
+}

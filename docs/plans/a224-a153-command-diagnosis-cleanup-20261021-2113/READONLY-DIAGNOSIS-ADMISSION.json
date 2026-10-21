@@ -1,0 +1,30 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "sourceScope": "diagnose.py only",
+  "sourceAccepted": true,
+  "readonlyDiagnosisApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "maximumDiagnosisAttempts": 1,
+  "maximumLogReads": 1,
+  "maximumNewReadonlyProbes": 2,
+  "taskReadonlyProbeLimit": 4,
+  "historicalInputPinsVerified": 4,
+  "diagnosticAttemptUnused": true,
+  "containerEnvironmentNotRequested": true,
+  "originalNanosecondWindowEnforced": true,
+  "uniqueExactStatementMatchRequired": true,
+  "ambiguousOrTruncatedResultRemainsUnknown": true,
+  "originalClientExceptionCategoryRemainsUnknown": true,
+  "originalFailureNotRewritten": true,
+  "rawSqlLogsOrCredentialsExportApproved": false,
+  "formalApproved": false,
+  "cleanupApproved": false,
+  "newResourcesApproved": false,
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/diagnose.py",
+    "sha256": "7caa37848a56880a4df60c84281eb42210203a3de1a6241f5339e45be16554b5",
+    "bytes": 11767
+  }
+}
