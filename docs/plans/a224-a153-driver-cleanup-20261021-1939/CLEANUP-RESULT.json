@@ -1,0 +1,63 @@
+{
+  "task": "A153_DRIVER_CLEANUP",
+  "runId": "bf20d749543d487080e15f728c3e292e",
+  "at": "2026-10-21T12:15:58.869754+00:00",
+  "ok": true,
+  "cleanupComplete": true,
+  "firstFailure": null,
+  "steps": [
+    {
+      "stage": "EXACT_UNSTARTED_CONTAINER_ABSENT",
+      "at": "2026-10-21T12:15:48.726957+00:00"
+    },
+    {
+      "stage": "EXACT_VOLUME_ABSENT_PGDATA",
+      "at": "2026-10-21T12:15:49.117446+00:00"
+    },
+    {
+      "stage": "EXACT_VOLUME_ABSENT_REDISDATA",
+      "at": "2026-10-21T12:15:49.483462+00:00"
+    },
+    {
+      "stage": "EXACT_NETWORK_ABSENT",
+      "at": "2026-10-21T12:15:56.326649+00:00"
+    },
+    {
+      "stage": "ALL_EXACT_PRIVATE_INPUTS_AND_TEMPORARY_DIRECTORIES_ABSENT",
+      "at": "2026-10-21T12:15:57.060241+00:00"
+    }
+  ],
+  "removedFiles": 12,
+  "privateInputsRemoved": 3,
+  "journalCopiesPreserved": 8,
+  "originalFailureCleanupReceiptPreserved": true,
+  "exactDockerResourcesRemoved": {
+    "containers": 1,
+    "volumes": 2,
+    "networks": 1
+  },
+  "inventoryExactlyOldBaseline": true,
+  "counts": {
+    "containers": 65,
+    "volumes": 59,
+    "networks": 30
+  },
+  "portsClosed": [
+    54281,
+    63281,
+    19280,
+    16280,
+    16281
+  ],
+  "originalFailureRecordsModified": false,
+  "threeUnknownPreserved": true,
+  "formalRuns": 0,
+  "nativeRuntimeStarts": 0,
+  "newResources": 0,
+  "credentialValuesExported": false,
+  "sourceFilesVerified": 6343,
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "originalWritten": false,
+  "cleanupErrors": []
+}

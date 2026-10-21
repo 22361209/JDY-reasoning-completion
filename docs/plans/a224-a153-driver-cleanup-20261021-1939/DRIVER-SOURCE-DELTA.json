@@ -1,0 +1,305 @@
+{
+  "task": "A153_DRIVER_CLEANUP",
+  "rows": [
+    {
+      "relative": "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+        "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+        "bytes": 18855
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+        "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+        "bytes": 18855
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/a153-6e-closure-regression.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-6e-closure-regression.mjs",
+        "sha256": "d0881b5459ebe88b9df9ec9dbf787304b5fd75170686e48fb5a4ba07d6696857",
+        "bytes": 97126
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-6e-closure-regression.mjs",
+        "sha256": "9c990aed1ff9b56f5b4be65c550a0c0a9f33b055824363aa14a2b219a4f90215",
+        "bytes": 97907
+      },
+      "unchanged": false
+    },
+    {
+      "relative": "scripts/a153-evidence-delivery.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-evidence-delivery.mjs",
+        "sha256": "2aa625e1fe9c6c5e98ec5e6d9a146bfc4bc1c13610beb18406b9f1efa81935a4",
+        "bytes": 6453
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-evidence-delivery.mjs",
+        "sha256": "2aa625e1fe9c6c5e98ec5e6d9a146bfc4bc1c13610beb18406b9f1efa81935a4",
+        "bytes": 6453
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/a153-failure.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-failure.mjs",
+        "sha256": "686c2254f54833c70bc46c25752c315ce77eeedbc7e50376873d20dfde89347c",
+        "bytes": 3683
+      },
+      "prior": null,
+      "unchanged": false
+    },
+    {
+      "relative": "scripts/a153-frontend.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-frontend.mjs",
+        "sha256": "69f3794045d06559ca77d1e43f71af0aa5453280298066c7497b77f3f32ef306",
+        "bytes": 8349
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-frontend.mjs",
+        "sha256": "69f3794045d06559ca77d1e43f71af0aa5453280298066c7497b77f3f32ef306",
+        "bytes": 8349
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/a153-manual-provider.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-manual-provider.mjs",
+        "sha256": "6b8cfaf25daf5083b2ce168be6d53d49092f11affd52dba3c041f35dfc4212de",
+        "bytes": 5329
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-manual-provider.mjs",
+        "sha256": "6b8cfaf25daf5083b2ce168be6d53d49092f11affd52dba3c041f35dfc4212de",
+        "bytes": 5329
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/a153-native-owner.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-native-owner.mjs",
+        "sha256": "b8bf35c377deb3eb179d19e602267e949a0b8f39c8d0dc78cc43a5e8161fb7cc",
+        "bytes": 34864
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-native-owner.mjs",
+        "sha256": "c67d6dd9c48108cd1453ba01874d0f02041e78fc6288d2f3775805b21ff62d99",
+        "bytes": 34197
+      },
+      "unchanged": false
+    },
+    {
+      "relative": "scripts/a153-pinned-browser.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-pinned-browser.mjs",
+        "sha256": "5d0fae0a74fbc459da0e1a0d6d0849e052222a443975e9c95167a054a3319882",
+        "bytes": 1511
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-pinned-browser.mjs",
+        "sha256": "5d0fae0a74fbc459da0e1a0d6d0849e052222a443975e9c95167a054a3319882",
+        "bytes": 1511
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/a153-proposal.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-proposal.mjs",
+        "sha256": "8419363422564dee9255af717cb09e1f3ca67bf051340be41bf8dd6cadd4fd8b",
+        "bytes": 2434
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-proposal.mjs",
+        "sha256": "8419363422564dee9255af717cb09e1f3ca67bf051340be41bf8dd6cadd4fd8b",
+        "bytes": 2434
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/a153-seed-admin.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-seed-admin.mjs",
+        "sha256": "d7d51f12b7453c51006a876398abb8c920600b0ad4d2b3573a8d41b4519cb412",
+        "bytes": 4288
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-seed-admin.mjs",
+        "sha256": "d7d51f12b7453c51006a876398abb8c920600b0ad4d2b3573a8d41b4519cb412",
+        "bytes": 4288
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/a153-source-freeze.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-source-freeze.mjs",
+        "sha256": "7c75982a7563574b239cd7c65bc2437ab2f8827df60a370e12e2c4061565f447",
+        "bytes": 17961
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-source-freeze.mjs",
+        "sha256": "7c75982a7563574b239cd7c65bc2437ab2f8827df60a370e12e2c4061565f447",
+        "bytes": 17961
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/a153-ui-login.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-ui-login.mjs",
+        "sha256": "7b99c70d2e02e5caf6ad1e67500e913111e340c9226f3bdb145e842892dc4584",
+        "bytes": 6732
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/a153-ui-login.mjs",
+        "sha256": "7b99c70d2e02e5caf6ad1e67500e913111e340c9226f3bdb145e842892dc4584",
+        "bytes": 6732
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/helpers/a208-current-browser.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/helpers/a208-current-browser.mjs",
+        "sha256": "747bfc760032b9cf79ca665cce21834b1e98f6dadec6d7996f014f722f381f71",
+        "bytes": 61750
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/helpers/a208-current-browser.mjs",
+        "sha256": "747bfc760032b9cf79ca665cce21834b1e98f6dadec6d7996f014f722f381f71",
+        "bytes": 61750
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/helpers/a208-current-fixture.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/helpers/a208-current-fixture.mjs",
+        "sha256": "8caa0fc31b37d9830685ede7206fe41b62757a912590a42f842f590da1890518",
+        "bytes": 42857
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/helpers/a208-current-fixture.mjs",
+        "sha256": "8caa0fc31b37d9830685ede7206fe41b62757a912590a42f842f590da1890518",
+        "bytes": 42857
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/helpers/a208-evidence-bundle.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/helpers/a208-evidence-bundle.mjs",
+        "sha256": "9a54d897dec2a40f97d2038e6769c446e97571c5e31c7ca93ed01f8f4fe18c88",
+        "bytes": 26413
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/helpers/a208-evidence-bundle.mjs",
+        "sha256": "9a54d897dec2a40f97d2038e6769c446e97571c5e31c7ca93ed01f8f4fe18c88",
+        "bytes": 26413
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/helpers/login-dom-contract.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/helpers/login-dom-contract.mjs",
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+        "bytes": 5122
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/helpers/login-dom-contract.mjs",
+        "sha256": "992943453229fa1fba397045960b4d25bd55570db51566579c53c9ffcf6d18cc",
+        "bytes": 5122
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/helpers/manual-api-sessions.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "bytes": 5597
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/helpers/manual-api-sessions.mjs",
+        "sha256": "28eec6313e74f993ca8a784517bfb8044a900ccfc0c55984eb74e07c3307ee3b",
+        "bytes": 5597
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/helpers/manual-browser-runtime.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "eff1eaffb642b1a74048955ae0f1da3fae3570bf8ffc75f507425fc80b99c3bf",
+        "bytes": 18322
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/helpers/manual-browser-runtime.mjs",
+        "sha256": "eff1eaffb642b1a74048955ae0f1da3fae3570bf8ffc75f507425fc80b99c3bf",
+        "bytes": 18322
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/helpers/password-hash.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/helpers/password-hash.mjs",
+        "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+        "bytes": 553
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/helpers/password-hash.mjs",
+        "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+        "bytes": 553
+      },
+      "unchanged": true
+    },
+    {
+      "relative": "scripts/local-runtime.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/local-runtime.mjs",
+        "sha256": "cc92b09e5621759cf8b53736cface45ec006cbfaf0226d45ecab4a19712ae17c",
+        "bytes": 36216
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/local-runtime.mjs",
+        "sha256": "008ae13d4b26d25a954fdedfea134cde1ed1b374fdfdec151f8f2d3dd2f9dc8b",
+        "bytes": 34532
+      },
+      "unchanged": false
+    },
+    {
+      "relative": "scripts/validate-regression-manifest.mjs",
+      "current": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/validate-regression-manifest.mjs",
+        "sha256": "cfc646464e7303d7fc649dabf915f51c9f4a0df38dfc64c20b1f88a79665be79",
+        "bytes": 5250
+      },
+      "prior": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/validate-regression-manifest.mjs",
+        "sha256": "cfc646464e7303d7fc649dabf915f51c9f4a0df38dfc64c20b1f88a79665be79",
+        "bytes": 5250
+      },
+      "unchanged": true
+    }
+  ],
+  "changedOrNew": [
+    "scripts/a153-6e-closure-regression.mjs",
+    "scripts/a153-failure.mjs",
+    "scripts/a153-native-owner.mjs",
+    "scripts/local-runtime.mjs"
+  ],
+  "originalFullBusinessAssertionSpanExact": true,
+  "originalFixtureExact": true,
+  "productSourceChanged": false,
+  "historicalP15Changed": false
+}

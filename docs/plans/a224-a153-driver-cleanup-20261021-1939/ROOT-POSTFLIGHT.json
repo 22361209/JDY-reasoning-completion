@@ -1,0 +1,52 @@
+{
+  "schema": "A153_DRIVER_CLEANUP_ROOT_POSTFLIGHT_V1",
+  "at": "2026-10-21T12:16:47.110496+00:00",
+  "strictCleanupResultAccepted": true,
+  "cleanupResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/CLEANUP-RESULT.json",
+    "sha256": "a9725c7fec76cbe3ffbe954dc85807e60c141f39c78627d82a432d8f4a0ff401",
+    "bytes": 1524
+  },
+  "frozenInputPinsVerified": 56,
+  "frozenInputDrift": 0,
+  "inventoryExactlyPreexisting": true,
+  "counts": {
+    "containers": 65,
+    "volumes": 59,
+    "networks": 30
+  },
+  "temporaryRootsAbsent": true,
+  "portsClosed": [
+    54281,
+    63281,
+    19280,
+    16280,
+    16281
+  ],
+  "originalRunClaimPreserved": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/evidence/run-claims/bf20d749543d487080e15f728c3e292e.json",
+    "sha256": "499eedebfa4234d5e2726264205f3c769ac70109c9c45bea98793688e08673f8",
+    "bytes": 197
+  },
+  "oldLedgerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/CURRENT-14-STATUS.json",
+    "sha256": "5b3b39457835d52fd2b83a4640d6b839520141f6d90572235dfdd4b251e2b36b",
+    "bytes": 8112
+  },
+  "wholeAccepted": 13,
+  "A153WholeAccepted": false,
+  "newFormalRuns": 0,
+  "newRuntimeStarts": 0,
+  "newResources": 0,
+  "originalFailureExactThrow": "UNKNOWN",
+  "threeA119UnknownsPreserved": {
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN"
+  },
+  "historicalPublicFrozenRecordsUnchanged": true,
+  "sourceFilesVerified": 6343,
+  "originalHeadPreserved": true,
+  "originalStatusPreserved": true,
+  "originalWritten": false
+}

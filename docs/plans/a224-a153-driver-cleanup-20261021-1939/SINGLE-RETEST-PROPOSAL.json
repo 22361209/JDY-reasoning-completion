@@ -1,0 +1,92 @@
+{
+  "schema": "A153_SINGLE_FORMAL_RETEST_PROPOSAL_V1",
+  "task": "A153",
+  "createdAt": "2026-10-21T12:07:43.880473+00:00",
+  "status": "PROPOSED_NOT_AUTHORIZED",
+  "approved": false,
+  "ready": false,
+  "oneFormalParentInvocation": 1,
+  "automaticRetries": 0,
+  "extraShortFlows": 0,
+  "ERPFullRuns": 0,
+  "predecessorReruns": 0,
+  "newRunId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "reuseFailedRunId": false,
+  "entryPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-6e-closure-regression.mjs",
+    "sha256": "d0881b5459ebe88b9df9ec9dbf787304b5fd75170686e48fb5a4ba07d6696857",
+    "bytes": 97126
+  },
+  "sourceStage": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage",
+  "sourceReviewReference": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/CLEANUP-ADMISSION-REVIEW.json",
+  "requiresNewUserAuthorization": true,
+  "requiresFreshHeadFreezeAndThirteenQualifiedPriorReceipts": true,
+  "requiresFreshBuildApplicabilityAndFivePortsEmpty": true,
+  "reuseAcceptedJarAnd375FrontendAssets": true,
+  "newBuildsExpected": 0,
+  "runDir": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71",
+  "evidenceRoot": "/private/tmp/a153-evidence-aa90003b3cd04f7f8cd26e726ee53a71",
+  "deliveryRoot": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/actual/aa90003b3cd04f7f8cd26e726ee53a71",
+  "maximumRuntimeSeconds": 1800,
+  "phases": [
+    "fault genuine after-fixture injection with full restoration and exact cleanup",
+    "formal fresh independent DB with original complete business assertions"
+  ],
+  "acceptance": {
+    "originalRequirementsUnchanged": true,
+    "routes": 22,
+    "downloads": 28,
+    "roleChecks": 24,
+    "originalPNGs": 22,
+    "sourceFreezeStableBeforeAfter": true,
+    "normalAuthentication": true,
+    "fullRestoration": true,
+    "exactCleanup": true,
+    "strictEvidencePublicationAndReadback": true,
+    "independentActualReviewRequired": true,
+    "shortFlowWouldNotCountAsWhole": true
+  },
+  "resourceBudget": {
+    "substrateContainers": 2,
+    "backendStarts": 2,
+    "containersCreatedTotal": 4,
+    "containersPeak": 3,
+    "networks": 1,
+    "volumes": 2,
+    "independentDatabases": 2,
+    "newActors": 4,
+    "seedAdminInitializations": 2,
+    "totalUserInstances": 10,
+    "normalUiPasswordLogins": 6,
+    "bootstrapNormalSessionApiLogouts": 2,
+    "formalBrowserUiLogouts": 4,
+    "browserLaunches": 3,
+    "contextsTotal": 8,
+    "contextsPeak": 3,
+    "sqlCalls": 2000,
+    "apiCalls": 3000,
+    "ports": [
+      54281,
+      63281,
+      19280,
+      16280,
+      16281
+    ]
+  },
+  "operator": "codex",
+  "passwordEntry": "same original normal UI under exact future authorization; no API password login/token export",
+  "failureHandling": "first fixed native or business code/stage retained; journal/restore/close errors separate; stop after first failure, no retries; retain unknown state; original input identity metadata written before resource allocation",
+  "notProvenByThisRepair": [
+    "real create-to-start lifecycle on a new environment",
+    "complete original A153 business run",
+    "A153 business restoration",
+    "whole A224 completion"
+  ],
+  "preservation": {
+    "priorAccepted": 13,
+    "historyFailureUnmodified": true,
+    "threeA119UnknownRemain": true,
+    "A224AndHourlyReportsPaused": true,
+    "A225OrA226": false
+  }
+}

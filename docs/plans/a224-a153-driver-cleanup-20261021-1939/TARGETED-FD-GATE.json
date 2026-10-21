@@ -1,0 +1,25 @@
+{
+  "task": "A153_DRIVER_CLEANUP",
+  "kind": "SYNTHETIC_FILES_ONLY_REAL_FD_CAS",
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/tests/cleanup-fd.py",
+    "sha256": "968f138a58e234a8c8f7e31f34cb48366dd487f09914f0efe7e909fa48950c50",
+    "bytes": 3501
+  },
+  "sourcePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/cleanup.py",
+    "sha256": "59c6ba1d7893e705902164b7b216174f96ff4170763b5a6a00acdb1f627ddad0",
+    "bytes": 21103
+  },
+  "tests": 7,
+  "passed": 7,
+  "failed": 0,
+  "durationSeconds": 0.006,
+  "sameFdHeldThroughUnlink": true,
+  "nlinkZeroObserved": true,
+  "changedBytesInodeHardlinkSymlinkAndCloseFailuresRefused": true,
+  "historicalOrRetainedFilesTouched": false,
+  "nativeRuntimeStarts": 0,
+  "formalRuns": 0,
+  "businessAcceptance": false
+}

@@ -1,0 +1,31 @@
+{
+  "task": "A153_DRIVER_CLEANUP",
+  "kind": "CAPTURED_PUBLIC_REAL_PROJECTION_PLUS_PURE_IO_MODELS",
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/tests/driver-contract.test.mjs",
+    "sha256": "cadcd088ba9cdc509e199d6b677f5e0e4e52f13acf7896f473624d4027e59e96",
+    "bytes": 9920
+  },
+  "sourcePins": [
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/local-runtime.mjs",
+      "sha256": "cc92b09e5621759cf8b53736cface45ec006cbfaf0226d45ecab4a19712ae17c",
+      "bytes": 36216
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/stage/scripts/a153-failure.mjs",
+      "sha256": "686c2254f54833c70bc46c25752c315ce77eeedbc7e50376873d20dfde89347c",
+      "bytes": 3683
+    }
+  ],
+  "tests": 25,
+  "passed": 25,
+  "failed": 0,
+  "durationMs": 60.723292,
+  "actualRetainedSnapshotUsed": true,
+  "realCreatedToStartedLifecycleExecuted": false,
+  "wrongImplementationNegativesIncluded": true,
+  "nativeRuntimeStarts": 0,
+  "formalRuns": 0,
+  "newDockerResources": 0
+}

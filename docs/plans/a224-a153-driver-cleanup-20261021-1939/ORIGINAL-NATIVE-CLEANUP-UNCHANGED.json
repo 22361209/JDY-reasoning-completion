@@ -1,0 +1,28 @@
+{
+  "clientsClosed": true,
+  "cleanupComplete": false,
+  "retainData": true,
+  "ownedDatabases": [],
+  "errors": [],
+  "cleanupLastCompletedStep": null,
+  "privateFilesVerifiedAndRemoved": null,
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 0,
+    "passwordSubmissions": 0,
+    "normalLogouts": 0,
+    "browserLaunches": 0,
+    "contextsStarted": 0,
+    "contextsClosed": 0,
+    "peakContexts": 0,
+    "receipts": []
+  },
+  "budgetUsed": {
+    "sqlCalls": 0,
+    "apiCalls": 0,
+    "actorCount": 0,
+    "bootstrapCount": 0,
+    "browserCount": 0,
+    "normalUiLoginAttempts": 0
+  }
+}

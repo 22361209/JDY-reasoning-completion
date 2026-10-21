@@ -1,0 +1,57 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "actualCleanupAccepted": true,
+  "sourceAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "scope": {
+    "runId": "bf20d749543d487080e15f728c3e292e",
+    "attempts": 1,
+    "automaticRetry": false,
+    "containersRemoved": 1,
+    "volumesRemoved": 2,
+    "networksRemoved": 1,
+    "filesRemoved": 12,
+    "directoriesRemoved": 10
+  },
+  "cleanupComplete": true,
+  "firstFailure": null,
+  "cleanupErrors": [],
+  "oldInventoryPreserved": true,
+  "inventory": {
+    "containers": 65,
+    "volumes": 59,
+    "networks": 30
+  },
+  "original6343Preserved": true,
+  "frozenPinsExact": 56,
+  "originalRunClaimPreserved": true,
+  "originalFailureAndEightJournalCopiesPreserved": true,
+  "originalExactThrow": "UNKNOWN",
+  "threeUnknownPreserved": true,
+  "acceptedPriorItemsPreserved": 13,
+  "A153WholeAccepted": false,
+  "formalRuns": 0,
+  "nativeRuntimeStarts": 0,
+  "newResources": 0,
+  "resultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/CLEANUP-RESULT.json",
+    "sha256": "a9725c7fec76cbe3ffbe954dc85807e60c141f39c78627d82a432d8f4a0ff401",
+    "bytes": 1524
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/ROOT-POSTFLIGHT.json",
+    "sha256": "407608f94809bfe265fe6c132f2ca14b25688d82dfebc9addb0a2479b7dfb6ad",
+    "bytes": 1746
+  },
+  "attemptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/CLEANUP-ATTEMPT.json",
+    "sha256": "f466ab67783777f7b61ce13afb07d3a4f50cc7cf5d78e267596e263ae353a260",
+    "bytes": 171
+  },
+  "readyPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/CLEANUP-READY.json",
+    "sha256": "b8020b941dc331b1eeeecc2cc39e20459630089ed20689c7067d15a8c2b588e1",
+    "bytes": 142
+  }
+}
