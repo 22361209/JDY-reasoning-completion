@@ -1,0 +1,130 @@
+{
+  "task": "A153",
+  "ok": false,
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "firstFailure": {
+    "stage": "BOOTSTRAP_AUTH",
+    "phase": "fault",
+    "code": "A153_NATIVE_OUTCOME_UNKNOWN"
+  },
+  "cleanupFailures": [
+    {
+      "stage": "PHASE_RESTORE_AND_CLEANUP",
+      "phase": "fault",
+      "code": "A153_STOP_NEW_WORK"
+    },
+    {
+      "stage": "NATIVE_CLOSE_OR_CLEANUP_RECEIPT",
+      "phase": null,
+      "code": "A153_NATIVE_CLEANUP_RETAINED"
+    }
+  ],
+  "nativeCleanup": {
+    "clientsClosed": true,
+    "cleanupComplete": false,
+    "retainData": true,
+    "ownedDatabases": [
+      "jdy_a208_fresh_aa90003b3cd0_f12c7a393fd3"
+    ],
+    "errors": [],
+    "cleanupLastCompletedStep": null,
+    "privateFilesVerifiedAndRemoved": null,
+    "retainedInputIdentityPins": [
+      {
+        "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/fault.properties",
+        "sha256": "3067774dfd9c0ba26355567b9088fd2ee636bb9608f03ab195aa023f4513a791",
+        "dev": 16777230,
+        "ino": 155824095,
+        "uid": 501,
+        "mode": 33152,
+        "nlink": 1,
+        "size": 1955
+      },
+      {
+        "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/formal.properties",
+        "sha256": "a30504087e8e7ed53a0c2e05410ed27beeed77a553f270d492e08c83982d56cc",
+        "dev": 16777230,
+        "ino": 155824096,
+        "uid": 501,
+        "mode": 33152,
+        "nlink": 1,
+        "size": 1955
+      },
+      {
+        "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/private/initialization.json",
+        "sha256": "aee3448983dd262be6ab2db842a61176f49cb6d06e76ed6a58f359992f78dd64",
+        "dev": 16777230,
+        "ino": 155824097,
+        "uid": 501,
+        "mode": 33152,
+        "nlink": 1,
+        "size": 243
+      },
+      {
+        "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/private/fault/manual-admin.txt",
+        "sha256": "3485f029cb0f535103c196ed23472e81701f0fdcfcf4edb01b62674a5679b0a4",
+        "dev": 16777230,
+        "ino": 155824223,
+        "uid": 501,
+        "mode": 33152,
+        "nlink": 1,
+        "size": 48
+      }
+    ],
+    "authentication": {
+      "operator": "codex",
+      "normalUiLogins": 0,
+      "passwordSubmissions": 0,
+      "normalLogouts": 0,
+      "browserLaunches": 1,
+      "contextsStarted": 1,
+      "contextsClosed": 1,
+      "peakContexts": 1,
+      "receipts": [
+        {
+          "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+          "phase": "fault",
+          "kind": "BROWSER_STARTED",
+          "headless": false
+        },
+        {
+          "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+          "phase": "fault",
+          "kind": "CONTEXT_STARTED",
+          "contextTrack": "context-1",
+          "contextKind": "API"
+        },
+        {
+          "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+          "phase": "fault",
+          "kind": "CONTEXT_CLOSED",
+          "contextTrack": "context-1",
+          "contextKind": "API"
+        },
+        {
+          "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+          "phase": "fault",
+          "kind": "BROWSER_CLEANUP",
+          "resourcesRemaining": 0,
+          "errors": [],
+          "contextsStarted": 1,
+          "peakContexts": 1,
+          "manualLoginCount": 0,
+          "agentNormalUiLoginCount": 0,
+          "passwordAutomation": 0
+        }
+      ]
+    },
+    "budgetUsed": {
+      "sqlCalls": 17,
+      "apiCalls": 0,
+      "actorCount": 0,
+      "bootstrapCount": 1,
+      "browserCount": 0,
+      "normalUiLoginAttempts": 1
+    }
+  },
+  "completedFacts": null,
+  "automaticRetry": false,
+  "originalWholeAccepted": false
+}

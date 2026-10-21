@@ -1,0 +1,53 @@
+{
+  "task": "A153",
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "authorizedBy": "DIRECT_USER_LATEST_MESSAGE",
+  "authorizationText": "批准按提案执行一次 A153 故障＋正常完整组合复验，资源和次数按提案上限，运行不超过30分钟。先核齐13份前置回执、源码和复用构建绑定并完成准入独审。保留全部业务、鉴权、恢复及精确清理要求，失败即收束、不自动重试；历史失败和三个 UNKNOWN 不改。不重跑已通过项或 ERP 全量回归，不启动 A225/A226。登录密码由你操作，小时汇报继续暂停。",
+  "proposalPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/SINGLE-RETEST-PROPOSAL.json",
+    "sha256": "6ac884ef331ea4da4c43a36baf8998ba30ed9a8383be14f2f7bf019dad33b41a",
+    "bytes": 3602
+  },
+  "formalInvocations": 1,
+  "maximumSeconds": 1800,
+  "automaticRetries": 0,
+  "extraShortFlows": 0,
+  "ERPFullRuns": 0,
+  "predecessorReruns": 0,
+  "resourceBudget": {
+    "substrateContainers": 2,
+    "backendStarts": 2,
+    "containersCreatedTotal": 4,
+    "containersPeak": 3,
+    "networks": 1,
+    "volumes": 2,
+    "independentDatabases": 2,
+    "newActors": 4,
+    "seedAdminInitializations": 2,
+    "totalUserInstances": 10,
+    "normalUiPasswordLogins": 6,
+    "bootstrapNormalSessionApiLogouts": 2,
+    "formalBrowserUiLogouts": 4,
+    "browserLaunches": 3,
+    "contextsTotal": 8,
+    "contextsPeak": 3,
+    "sqlCalls": 2000,
+    "apiCalls": 3000,
+    "ports": [
+      54281,
+      63281,
+      19280,
+      16280,
+      16281
+    ]
+  },
+  "normalUiPasswordLogins": 6,
+  "normalUiOnlyPasswordLogin": true,
+  "apiPasswordLogin": false,
+  "operator": "codex",
+  "preserveHistoricalFailures": true,
+  "preserveThreeUnknown": true,
+  "priorAccepted": 13,
+  "hourlyReports": "PAUSED",
+  "approvedAcceptanceChange": false
+}

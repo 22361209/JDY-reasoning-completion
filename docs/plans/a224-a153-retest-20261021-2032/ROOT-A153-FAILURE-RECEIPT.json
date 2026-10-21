@@ -1,0 +1,138 @@
+{
+  "task": "A153",
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "at": "2026-10-21T12:44:41.395084+00:00",
+  "rootAcceptedFailureReceipt": true,
+  "wholeOrdinalAccepted": false,
+  "businessAccepted": false,
+  "status": "FAILED_BOOTSTRAP_NATIVE_COMMAND_UNKNOWN_RETAINED_NO_RETRY",
+  "formalInvocations": 1,
+  "automaticRetries": 0,
+  "ERPFullRuns": 0,
+  "predecessorReruns": 0,
+  "runtimeSeconds": 25.218906,
+  "within1800Seconds": true,
+  "naturalExitCode": 1,
+  "processAndGroupAndDescriptorsClosed": true,
+  "firstFailure": {
+    "stage": "BOOTSTRAP_AUTH",
+    "phase": "fault",
+    "code": "A153_NATIVE_OUTCOME_UNKNOWN"
+  },
+  "preciseNativeExecutionErrorCategory": "UNKNOWN",
+  "productAuthenticationDefectProven": false,
+  "passwordOrRoleRootCauseProven": false,
+  "cleanupFailures": [
+    {
+      "stage": "PHASE_RESTORE_AND_CLEANUP",
+      "phase": "fault",
+      "code": "A153_STOP_NEW_WORK"
+    },
+    {
+      "stage": "NATIVE_CLOSE_OR_CLEANUP_RECEIPT",
+      "phase": null,
+      "code": "A153_NATIVE_CLEANUP_RETAINED"
+    }
+  ],
+  "initialAllocationAndBackendStartPassed": true,
+  "faultInjectionReached": false,
+  "faultFullBusinessChecksCompleted": false,
+  "formalNormalBranchEntered": false,
+  "restorationAccepted": false,
+  "cleanupComplete": false,
+  "retainUnknownState": true,
+  "rootMutationsAfterFailure": 0,
+  "retainedResourceCounts": {
+    "containers": 2,
+    "volumes": 2,
+    "networks": 1
+  },
+  "retainedInputIdentityPinsCount": 4,
+  "clientsClosed": true,
+  "authentication": {
+    "operator": "codex",
+    "normalUiLogins": 0,
+    "passwordSubmissions": 0,
+    "normalLogouts": 0,
+    "browserLaunches": 1,
+    "contextsStarted": 1,
+    "contextsClosed": 1,
+    "peakContexts": 1,
+    "receipts": [
+      {
+        "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+        "phase": "fault",
+        "kind": "BROWSER_STARTED",
+        "headless": false
+      },
+      {
+        "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+        "phase": "fault",
+        "kind": "CONTEXT_STARTED",
+        "contextTrack": "context-1",
+        "contextKind": "API"
+      },
+      {
+        "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+        "phase": "fault",
+        "kind": "CONTEXT_CLOSED",
+        "contextTrack": "context-1",
+        "contextKind": "API"
+      },
+      {
+        "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+        "phase": "fault",
+        "kind": "BROWSER_CLEANUP",
+        "resourcesRemaining": 0,
+        "errors": [],
+        "contextsStarted": 1,
+        "peakContexts": 1,
+        "manualLoginCount": 0,
+        "agentNormalUiLoginCount": 0,
+        "passwordAutomation": 0
+      }
+    ]
+  },
+  "budgetUsed": {
+    "sqlCalls": 17,
+    "apiCalls": 0,
+    "actorCount": 0,
+    "bootstrapCount": 1,
+    "browserCount": 0,
+    "normalUiLoginAttempts": 1
+  },
+  "oldInventoryPreserved": true,
+  "original6343Preserved": true,
+  "sourceFrozenFilesVerified": 2086,
+  "sourceDigestDrift": 0,
+  "historicalPublicPinsVerified": 16,
+  "historicalFailuresUnmodified": true,
+  "priorThirteenAcceptedPreserved": true,
+  "threeUnknownPreserved": {
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN"
+  },
+  "A224Accepted": 13,
+  "A153Accepted": false,
+  "A225Started": false,
+  "A226Started": false,
+  "hourlyReports": "PAUSED",
+  "privateRawStreamsRead": false,
+  "credentialValuesExported": false,
+  "outerResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/OUTER-RESULT.json",
+    "sha256": "f92f0314de77d0e8d03ba924f3fab49a61fb827484d932fec784a75fc55b6a80",
+    "bytes": 5598
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/POSTFLIGHT.json",
+    "sha256": "9ddd651a42ae3573832e85732adfc7e9b66734d465247b5a4a268d204a7f073a",
+    "bytes": 16983
+  },
+  "projectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/RETAINED-PUBLIC-PROJECTION.json",
+    "sha256": "abf7a2c4e7aa55ab35b686178b92d7794ef284b47dadfe26853bd3236bccac6f",
+    "bytes": 8422
+  }
+}

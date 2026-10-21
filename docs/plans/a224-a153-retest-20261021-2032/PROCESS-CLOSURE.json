@@ -1,0 +1,18 @@
+{
+  "task": "A153",
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792586408104305000,
+    "endedNs": 1792586433323211000
+  },
+  "resultParsingNotStarted": true
+}

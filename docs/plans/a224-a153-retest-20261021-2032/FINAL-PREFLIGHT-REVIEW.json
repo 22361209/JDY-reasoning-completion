@@ -1,0 +1,68 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "sourceAccepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "formalInvocationsApproved": 1,
+  "formalInvocationsObservedBeforeReview": 0,
+  "automaticRetries": 0,
+  "maximumSeconds": 1800,
+  "processWaitSeconds": 1680,
+  "shutdownReserveSeconds": 120,
+  "frozenPublicPinsVerified": 2086,
+  "approvedPlanDigestVerified": true,
+  "fourteenEntriesAndThirteenPriorReceiptsBound": true,
+  "priorQualificationRowsUnchanged": true,
+  "A126F021ExcludedAndOriginalWholeFalsePreserved": true,
+  "A135CumulativeEvidenceScopePreserved": true,
+  "A119ApprovedCAndThreeUnknownPreserved": true,
+  "buildBindingAccepted": {
+    "productionSources": 447,
+    "frontendAssets": 375,
+    "sanitizedMigrations": 128,
+    "jarReused": true,
+    "formalMigrationEquivalenceClaimed": false
+  },
+  "baselineAccepted": true,
+  "inventory": {
+    "containers": 65,
+    "volumes": 59,
+    "networks": 30
+  },
+  "original6343Preserved": true,
+  "fivePortsClosed": true,
+  "testBrowserProcesses": 0,
+  "newRunAndClaimUnused": true,
+  "headAndTrackedIndexVerified": true,
+  "historicalFailureAndThreeUnknownPreserved": true,
+  "ERPFullApproved": false,
+  "A225OrA226Approved": false,
+  "goalAndHourlyRemainPaused": true,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/EXECUTION-SPEC.json",
+    "sha256": "0382ed8978d32127ebd2e34c8644edf2e354c7971a5df4f15f69b60aa7caf6de",
+    "bytes": 1613
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/SOURCE-FREEZE.json",
+    "sha256": "6b9bbd3295d5aef4062c28d3a0d3087e8c5c7bdb9d44c4ded6ae9fc9fbb9b432",
+    "bytes": 600660
+  },
+  "approvedPlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/APPROVED-PLAN.json",
+    "sha256": "95c2df3df47609639cfcf7b62d09d4a66a8eb2b841eb988c4970dcbe1a4ff5ce",
+    "bytes": 270842
+  },
+  "controllerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/control-retest.py",
+    "sha256": "ce2753d7589539c678547924a3970ed3f332e982e4bfde8fd927a67f7324a98d",
+    "bytes": 10118
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/NATIVE-BASELINE.json",
+    "sha256": "a50c7aa0b5ce04ecd95437da977622ba3376a70da41cf9240ff42c6f00369fa2",
+    "bytes": 15874
+  }
+}

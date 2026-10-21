@@ -1,0 +1,24 @@
+{
+  "task": "A153",
+  "at": "2026-10-21T12:34:55.279Z",
+  "identity": {
+    "gitHead": "2527297244eb98585af16a17a1e83bcc2712b5fd",
+    "sourceSha256": "fe660c38f84eb8acb182ed2cb707726f0af757333834436a43a3b7c5531194b4",
+    "sourceFileCount": 2086,
+    "backendFingerprint": "113e9427c061eb0217c9134c5d902f82200dea91ce0b66b4abfafe4ede797551",
+    "runnerSha256": "d0881b5459ebe88b9df9ec9dbf787304b5fd75170686e48fb5a4ba07d6696857"
+  },
+  "priorAccepted": 13,
+  "strictOriginalValidatorPassed": true,
+  "originalTwelveReceiptsUnmodified": true,
+  "A119ApprovedCProjectedWithoutRawFlagRewrite": true,
+  "threeUnknownRetained": true,
+  "buildApplicability": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/evidence/build-applicability.json",
+    "sha256": "9aa0309c7ef6cbda5c47545053fd15d7db201bbf3ed15a8a42b2f3169db09eb1",
+    "size": 581421
+  },
+  "numberingSourceBound": true,
+  "nativeStarts": 0,
+  "formalRuns": 0
+}

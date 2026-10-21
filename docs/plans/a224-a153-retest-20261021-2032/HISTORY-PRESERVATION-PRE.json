@@ -1,0 +1,95 @@
+{
+  "at": "2026-10-21T12:38:14.268561+00:00",
+  "task": "A153",
+  "historicalPublicPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/OUTER-RESULT.json",
+      "sha256": "a2a23e2efb843a2adb6e14369ca7ea805c97448d2dce88afd27aace947b370fc",
+      "bytes": 2595
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/PROCESS-CLOSURE.json",
+      "sha256": "75f2e2fe8dbb88f0e6ad99851146f4d2e3e45f1217929bbe6acdeff30fdec002",
+      "bytes": 425
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/CURRENT-14-STATUS.json",
+      "sha256": "5b3b39457835d52fd2b83a4640d6b839520141f6d90572235dfdd4b251e2b36b",
+      "bytes": 8112
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/SOURCE-FREEZE-R2.json",
+      "sha256": "3738eee21400c4e6062984910545f08c5c06f747dad8a824d65e25cd78030cbd",
+      "bytes": 599208
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/DELIVERY-RECEIPT.json",
+      "sha256": "3442dac0a527c8c3f1a94a99a6bdd487e93fcad856de5198cc83da9b224b5969",
+      "bytes": 3901
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/CURRENT-14-STATUS.json",
+      "sha256": "69b8b4397632054c1575c626afc92b0d66799ed88afcd6cef8a77fb0b430ac63",
+      "bytes": 9499
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/ORIGINAL-NATIVE-CLEANUP-UNCHANGED.json",
+      "sha256": "2d05e210ee24525b78b918f890350e6598ff716b4e07f47681b90e278d64ce26",
+      "bytes": 607
+    },
+    {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/evidence/run-claims/bf20d749543d487080e15f728c3e292e.json",
+      "sha256": "499eedebfa4234d5e2726264205f3c769ac70109c9c45bea98793688e08673f8",
+      "bytes": 197
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/retained-journal/00000000.json",
+      "sha256": "6376b620267fffe842e7f1cfed6791198f2b7fb11246a7372eb1da73042fbeab",
+      "bytes": 237
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/retained-journal/00000001.json",
+      "sha256": "3f0c68c51dfdc914cfe859d99426ccb334bc557f65b02678b074b33fa8a274d3",
+      "bytes": 938
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/retained-journal/00000002.json",
+      "sha256": "7b2811e212e06b98916a008735a9b0788378ffcb21b1d94b93091c1312ac378b",
+      "bytes": 1018
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/retained-journal/00000003.json",
+      "sha256": "9fde22193efd9af38eeee0c92dfa145f6179220f7fac62a1c4049ff7cc9bf0de",
+      "bytes": 1282
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/retained-journal/00000004.json",
+      "sha256": "2fee1e51f6316374a456dfec93a2e79327bdc0ae885ddca3cdb04dce5d867ca5",
+      "bytes": 1365
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/retained-journal/00000005.json",
+      "sha256": "5eef11fa21fd2ab8b3a97cfb2af89d5de8f202fed51e9252a10006f629ece072",
+      "bytes": 1636
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/retained-journal/00000006.json",
+      "sha256": "a480d4bdfef83b62dc5505f49686e91cf46db1c02ea0be6df5f348c290381a94",
+      "bytes": 2059
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-driver-cleanup-20261021-1939/evidence/retained-journal/00000007.json",
+      "sha256": "a972214c86baf78d8cb3c03942c2527c9bc923cc6e907f36bbdbf90f84cf3b00",
+      "bytes": 2058
+    }
+  ],
+  "oldAccepted": 13,
+  "originalFailureExactThrow": "UNKNOWN",
+  "threeUnknown": {
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN"
+  },
+  "privateProcessStreamsRead": false,
+  "newFormalRuns": 0
+}

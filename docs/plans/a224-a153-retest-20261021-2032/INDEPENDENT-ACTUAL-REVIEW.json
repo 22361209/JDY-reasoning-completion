@@ -1,0 +1,65 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "recordAccepted": true,
+  "processClosureAccepted": true,
+  "failureAndSecondaryErrorsSeparated": true,
+  "openP1": 0,
+  "openP2": 0,
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "elapsedSeconds": 25.218906,
+  "naturalExitCode": 1,
+  "firstFailure": {
+    "stage": "BOOTSTRAP_AUTH",
+    "phase": "fault",
+    "code": "A153_NATIVE_OUTCOME_UNKNOWN"
+  },
+  "preciseNativeErrorCategory": "UNKNOWN",
+  "passwordRoleOrProductRootCauseProven": false,
+  "initialAllocationAndBackendStartObserved": true,
+  "faultInjectionReached": false,
+  "normalBranchEntered": false,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "A153WholeAccepted": false,
+  "clientsClosed": true,
+  "browserAndContextClosed": true,
+  "cleanupComplete": false,
+  "retainData": true,
+  "retainedResources": {
+    "containers": 2,
+    "volumes": 2,
+    "networks": 1
+  },
+  "retainedInputIdentityPins": 4,
+  "old65C59V30NPreserved": true,
+  "original6343Preserved": true,
+  "historicalPublicAnchorsVerified": 16,
+  "priorThirteenAcceptedPreserved": true,
+  "threeA119UnknownPreserved": true,
+  "formalInvocations": 1,
+  "automaticRetries": 0,
+  "remainingAuthorizedInvocations": 0,
+  "newExecutionApproved": false,
+  "cleanupApproved": false,
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/OUTER-RESULT.json",
+    "sha256": "f92f0314de77d0e8d03ba924f3fab49a61fb827484d932fec784a75fc55b6a80",
+    "bytes": 5598
+  },
+  "rawFailurePin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-driver-cleanup-r2/evidence/ACTUAL-aa90003b3cd04f7f8cd26e726ee53a71-FAILURE.json",
+    "sha256": "4f4f57dd0f71046da1ffc44260210d4637753007e8330f8876a27d26434702b3",
+    "bytes": 3626
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/evidence/POSTFLIGHT.json",
+    "sha256": "9ddd651a42ae3573832e85732adfc7e9b66734d465247b5a4a268d204a7f073a",
+    "bytes": 16983
+  },
+  "rootFailureReceiptPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-retest-20261021-2032/ROOT-A153-FAILURE-RECEIPT.json",
+    "sha256": "81f7bae53241d6d80701a6e206ed9e5a529653845b346b4fc261eb7d03452d97",
+    "bytes": 4146
+  }
+}

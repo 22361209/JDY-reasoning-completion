@@ -1,0 +1,12 @@
+{
+  "task": "A153",
+  "changes": [
+    "copy existing exact A153 prepare/control to current candidate with new run/task paths",
+    "current base HEAD and current candidate entry freeze; prior13 receipts unchanged",
+    "maximumSeconds1800; use existing supervised wait1680 to reserve120 for proven termination"
+  ],
+  "driverSourceChanges": 0,
+  "businessChecksChanged": false,
+  "newFramework": false,
+  "formalRuns": 0
+}

@@ -1,0 +1,276 @@
+{
+  "at": "2026-10-21T12:43:57.360526+00:00",
+  "task": "A153",
+  "runId": "aa90003b3cd04f7f8cd26e726ee53a71",
+  "journalProjections": [
+    {
+      "journalFile": "00000000.json",
+      "sha256": "ad4299402418bc8b6314297aa615494d400d295c800c6327555f78175ca975a1",
+      "bytes": 753,
+      "kind": "A153_PRIVATE_INPUT_IDENTITY"
+    },
+    {
+      "journalFile": "00000001.json",
+      "sha256": "eacb5e572a43459db9e0cae76628e1e70b29285eb531f2412de6a1f5eee22145",
+      "bytes": 237,
+      "containerRoles": [],
+      "containerIds": [],
+      "pendingKinds": [
+        "network"
+      ]
+    },
+    {
+      "journalFile": "00000002.json",
+      "sha256": "de587d393700ee325a11a162cd344880839705abd47356566a3c2ae5a8167d84",
+      "bytes": 938,
+      "containerRoles": [],
+      "containerIds": [],
+      "pendingKinds": []
+    },
+    {
+      "journalFile": "00000003.json",
+      "sha256": "429c710425de8ebb0132a8b11f6c33567341ce4b207cd85d51c1eaed6f7d3a27",
+      "bytes": 1018,
+      "containerRoles": [],
+      "containerIds": [],
+      "pendingKinds": [
+        "volume"
+      ]
+    },
+    {
+      "journalFile": "00000004.json",
+      "sha256": "04703b136a52d51437f9c71533e7fb1a6b089e4c0d7a9764e07ea0b06c47eb97",
+      "bytes": 1282,
+      "containerRoles": [],
+      "containerIds": [],
+      "pendingKinds": []
+    },
+    {
+      "journalFile": "00000005.json",
+      "sha256": "ccbabdc3474eb827b252bfb86acac8a3caebf28e5f55f2e2431ef13b8d05e961",
+      "bytes": 1365,
+      "containerRoles": [],
+      "containerIds": [],
+      "pendingKinds": [
+        "volume"
+      ]
+    },
+    {
+      "journalFile": "00000006.json",
+      "sha256": "964523308478c8e3a17261b7e952c90f3e891b1b510eeb87842307dfd2877557",
+      "bytes": 1636,
+      "containerRoles": [],
+      "containerIds": [],
+      "pendingKinds": []
+    },
+    {
+      "journalFile": "00000007.json",
+      "sha256": "e343efaad7138d94bd0df1cadb3a1d473c141b65315569809daaab24bebc13cf",
+      "bytes": 2059,
+      "containerRoles": [],
+      "containerIds": [],
+      "pendingKinds": [
+        "container"
+      ]
+    },
+    {
+      "journalFile": "00000008.json",
+      "sha256": "05b834eb9e496bb7cac6db8ab251a3491ee6414977c0735e49e7a643c14aeb89",
+      "bytes": 2654,
+      "containerRoles": [
+        "pg"
+      ],
+      "containerIds": [
+        "3adff98073394143a8a505f0ee0c1bb497fe26974170cbe04705f7c8cda96371"
+      ],
+      "pendingKinds": []
+    },
+    {
+      "journalFile": "00000009.json",
+      "sha256": "677e13f1c4e9a02d6e2f0b36f2efb7fb9232883550f29aa200fb76cd24bb6b2e",
+      "bytes": 3031,
+      "containerRoles": [
+        "pg"
+      ],
+      "containerIds": [
+        "3adff98073394143a8a505f0ee0c1bb497fe26974170cbe04705f7c8cda96371"
+      ],
+      "pendingKinds": [
+        "container"
+      ]
+    },
+    {
+      "journalFile": "00000010.json",
+      "sha256": "e1bf482034232f61ea8d0008227863156204843bf6f8de9a452c8d0aba19f83d",
+      "bytes": 3689,
+      "containerRoles": [
+        "pg",
+        "redis"
+      ],
+      "containerIds": [
+        "3adff98073394143a8a505f0ee0c1bb497fe26974170cbe04705f7c8cda96371",
+        "c7eee2bdd3ada9bde6b24669090f5105d3bcaf2d3bf91e9e6e2ade618fdcdc1a"
+      ],
+      "pendingKinds": []
+    },
+    {
+      "journalFile": "00000011.json",
+      "sha256": "1d8300a053eaa9a70f0c65c0076cbebc7fc06b7d66ce6dbcd685f887585f29bd",
+      "bytes": 3835,
+      "containerRoles": [
+        "pg",
+        "redis"
+      ],
+      "containerIds": [
+        "3adff98073394143a8a505f0ee0c1bb497fe26974170cbe04705f7c8cda96371",
+        "c7eee2bdd3ada9bde6b24669090f5105d3bcaf2d3bf91e9e6e2ade618fdcdc1a"
+      ],
+      "pendingKinds": []
+    },
+    {
+      "journalFile": "00000012.json",
+      "sha256": "8487c1f6442693b7d81d10cb8ca08f1194428f4517340c9d758d734174a8f04e",
+      "bytes": 9359,
+      "kind": "A153_BASELINE"
+    },
+    {
+      "journalFile": "00000013.json",
+      "sha256": "e2ebed8bf296137354ab5480dd7c4c1fd7ccf628eea588efefcdb87ce9b3abf3",
+      "bytes": 456,
+      "kind": "A153_SUBSTRATE_READY",
+      "ready": true,
+      "pgId": "3adff98073394143a8a505f0ee0c1bb497fe26974170cbe04705f7c8cda96371",
+      "redisId": "c7eee2bdd3ada9bde6b24669090f5105d3bcaf2d3bf91e9e6e2ade618fdcdc1a"
+    },
+    {
+      "journalFile": "00000014.json",
+      "sha256": "b08e3f09ae27e6749a68f36bfae0189c3b3f886352bb46f72cc010e007c17e7e",
+      "bytes": 99,
+      "kind": "A153_DATABASE_PENDING",
+      "phase": "fault"
+    },
+    {
+      "journalFile": "00000015.json",
+      "sha256": "33406cfefa945fe7d49e5125543adf9687d351e5038cfc396d45564df0f9bb06",
+      "bytes": 236,
+      "kind": "A153_DATABASE_OWNED"
+    },
+    {
+      "journalFile": "00000016.json",
+      "sha256": "134daf54b1bc61cbbdd8c146a3b11dacc51d4c7f277ad42f6d186f42a5c4f72a",
+      "bytes": 53,
+      "kind": "pending-backend-container",
+      "phase": "fault"
+    },
+    {
+      "journalFile": "00000017.json",
+      "sha256": "424b727ea53c86dba91ef798948ec84a3f077a0c35945c376b463c44ded8f3cd",
+      "bytes": 140,
+      "kind": "backend-created",
+      "phase": "fault",
+      "backendId": "f400425f0995ba04c4a5c3a5ef8a4e9167afa47749ccda50d28efd582eb6d962"
+    },
+    {
+      "journalFile": "00000018.json",
+      "sha256": "974bbc9b98ade9e8817d405239b97d40323a6e85b509c1f4d85d358ed68e4e94",
+      "bytes": 2283,
+      "kind": "backend-started",
+      "backendId": "f400425f0995ba04c4a5c3a5ef8a4e9167afa47749ccda50d28efd582eb6d962"
+    },
+    {
+      "journalFile": "00000019.json",
+      "sha256": "d3154a671d05c85b99c0617dcbe081e321d838fca8339cbe58ec26e85ce6bea1",
+      "bytes": 339,
+      "kind": "A153_SEED_ADMIN_INITIALIZED",
+      "phase": "fault"
+    },
+    {
+      "journalFile": "00000020.json",
+      "sha256": "b83782f84e262f6b56adfa00a4580c93adcd296748fe11e8b2140b0467ea24ed",
+      "bytes": 216,
+      "kind": "helpercontainercloseReceipt"
+    },
+    {
+      "journalFile": "00000021.json",
+      "sha256": "3c10271cf7f764cc7dc919bf4aadce73310c01288062fe8d432b986fe4ff7535",
+      "bytes": 27,
+      "kind": "backend-removed"
+    }
+  ],
+  "retainedInventoryDelta": {
+    "containers": [
+      "3adff98073394143a8a505f0ee0c1bb497fe26974170cbe04705f7c8cda96371 a153-aa90003b3cd04f7f8cd26e726ee53a71-pg running",
+      "c7eee2bdd3ada9bde6b24669090f5105d3bcaf2d3bf91e9e6e2ade618fdcdc1a a153-aa90003b3cd04f7f8cd26e726ee53a71-redis running"
+    ],
+    "volumes": [
+      "a153-aa90003b3cd04f7f8cd26e726ee53a71-pgdata",
+      "a153-aa90003b3cd04f7f8cd26e726ee53a71-redisdata"
+    ],
+    "networks": [
+      "645df40aa50469fd8612afd4529f2ccc2cbea55625ec401b8424e49cf2cc09e0 a153-aa90003b3cd04f7f8cd26e726ee53a71-net"
+    ]
+  },
+  "privateInputs": [
+    {
+      "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/fault.properties",
+      "sha256": "3067774dfd9c0ba26355567b9088fd2ee636bb9608f03ab195aa023f4513a791",
+      "dev": 16777230,
+      "ino": 155824095,
+      "uid": 501,
+      "mode": 33152,
+      "nlink": 1,
+      "size": 1955
+    },
+    {
+      "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/formal.properties",
+      "sha256": "a30504087e8e7ed53a0c2e05410ed27beeed77a553f270d492e08c83982d56cc",
+      "dev": 16777230,
+      "ino": 155824096,
+      "uid": 501,
+      "mode": 33152,
+      "nlink": 1,
+      "size": 1955
+    },
+    {
+      "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/private/initialization.json",
+      "sha256": "aee3448983dd262be6ab2db842a61176f49cb6d06e76ed6a58f359992f78dd64",
+      "dev": 16777230,
+      "ino": 155824097,
+      "uid": 501,
+      "mode": 33152,
+      "nlink": 1,
+      "size": 243
+    },
+    {
+      "path": "/private/tmp/a153-aa90003b3cd04f7f8cd26e726ee53a71/private/fault/manual-admin.txt",
+      "sha256": "3485f029cb0f535103c196ed23472e81701f0fdcfcf4edb01b62674a5679b0a4",
+      "dev": 16777230,
+      "ino": 155824223,
+      "uid": 501,
+      "mode": 33152,
+      "nlink": 1,
+      "size": 48
+    }
+  ],
+  "firstFailure": {
+    "stage": "BOOTSTRAP_AUTH",
+    "phase": "fault",
+    "code": "A153_NATIVE_OUTCOME_UNKNOWN"
+  },
+  "cleanupFailures": [
+    {
+      "stage": "PHASE_RESTORE_AND_CLEANUP",
+      "phase": "fault",
+      "code": "A153_STOP_NEW_WORK"
+    },
+    {
+      "stage": "NATIVE_CLOSE_OR_CLEANUP_RECEIPT",
+      "phase": null,
+      "code": "A153_NATIVE_CLEANUP_RETAINED"
+    }
+  ],
+  "credentialValuesReadOrExported": false,
+  "privateProcessStreamsRead": false,
+  "originalFailureExactCategory": "UNKNOWN",
+  "rootMutationsAfterFailure": 0
+}

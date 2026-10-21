@@ -1,6 +1,6 @@
 ---
-reportCount: 342
-reportFileListSha256: 9a2819e77a3b18d59a134853ba77820ab61fd547b1c2a963fecd73c2ee909043
+reportCount: 343
+reportFileListSha256: 218b1c2c2f9165d2772b2336073cb4f4db0f178957259ece64f1bf51dda898c1
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 9a2819e77a3b18d59a134853ba77820ab61fd547b1c2a963fecd73c2ee
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A153故障＋正常组合复验失败](验收报告-A224-A153组合复验失败检查点-20261021.md)：一次25.22秒，停于bootstrap原生命令层，恢复/清理未过且现场保留；仍13/14。
 
 - [A153驱动修复及精确清理](验收报告-A224-A153驱动修复及精确清理-20261021.md)：定点驱动获独审，本run精确清理完成；A153未重跑，A224仍13/14。
 
