@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-21T18:46:30.135578+00:00",
+  "main": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "expectedMainHead": "05f87f6f3bac6d91d6f3fb4186606aa06955c03c",
+  "source": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
+  "expectedSourceHead": "d077f188f4c582169df15f9f79fb1420f466d011",
+  "main19Preserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/MAIN-PRE-INTEGRATION.json",
+  "reviewer": "/root/main_merge_readonly",
+  "ancestryReviewAccepted": true,
+  "productReview": "/root/integration_evidence_review:447 accepted product files match M and R; no Git backend/frontend/config/infra changes",
+  "steps": [
+    "Archive all six exact A224 repositories including Git metadata, staged/untracked/ignored variants; verify archive bytes and source metadata",
+    "Revalidate exact main19/index/HEAD; stash only these19 paths with explicit message and retain original stash unchanged",
+    "Fetch only local R accepted branch, verify FETCH_HEAD expected, merge --ff-only; no remote fetch/push",
+    "Verify all accepted commits ancestors, tracked Git tree equals R, 17 original main files equal, doc09 old lines remain, doc12 inherited bytes match",
+    "Preserve unique checkpoint drafts and untracked/ignored artifacts under main archival storage with mapping; do not replace latest implementation with obsolete candidates",
+    "Create appended location mapping preserving all original histories/source pins",
+    "Independently review completion, refresh no-open-source-root/no-writer/resource identity gates; remove only six exact archived A224 repositories if every proof passes"
+  ],
+  "originalStash": "cdd15a36818c38df493e2f40745a945a41289e3c",
+  "A225FrozenDelivery": "retain; explicitly saved separate task artifacts, not an active A224 workspace; do not merge unaccepted implementation or run A225",
+  "businessRuns": 0,
+  "fullRuns": 0,
+  "DockerRestarts": 0,
+  "scopeStillIncompleteUntil": "VM-held residual cleanup verified; Docker restart awaiting explicit user confirmation if needed",
+  "exactInheritedDoc12": "docs/plans/a224-document-adapters-20261018/INHERITED-CURRENT-TASK.txt",
+  "oldMainDoc12NotReapplied": true
+}

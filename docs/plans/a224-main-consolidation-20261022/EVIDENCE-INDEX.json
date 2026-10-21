@@ -1,0 +1,86 @@
+{
+  "task": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z",
+  "at": "2026-10-21T19:09:25.040698+00:00",
+  "records": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/MAIN-FF.json",
+      "sha256": "0d9b2358d1ce63b44a348524340bb8c439d189bb3d158562aa406fbeefb4455f",
+      "bytes": 12530
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/MAIN-PRODUCT-BINDING.json",
+      "sha256": "81bcc024448c365c657bc1988c658748a70bd68aec2bd975edecf9807329bcc8",
+      "bytes": 547
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/WORKSPACE-REMOVAL.json",
+      "sha256": "0676e4bbd5156f5806f0b9c7e863bf26bae62136034ee59c5c955f78df325258",
+      "bytes": 510
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/MAIN-INTEGRATION-POSTFLIGHT.json",
+      "sha256": "97ff3f53238cf60d915b245ef77527a25a06cd9caedd266a0252d5555d41f78e",
+      "bytes": 589
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/WORKSPACE-REMOVAL-INDEPENDENT-REVIEW.json",
+      "sha256": "a61394d356c4536439ed35c5515f128cd825eddbae46eeb7fcc19184aeafb590",
+      "bytes": 503
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESIDUAL-HANDLES.json",
+      "sha256": "35e6b20217bfe63acf140613b06d6b0c89b6623854208f08f449012220fae256",
+      "bytes": 62025
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/MAIN-ARCHIVE-LOCATION-MAP.json",
+      "sha256": "3ea3dd5a963ce8533b75122c3bb5e90ec07449da789ac323b98c67dafcc26127",
+      "bytes": 5819
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/GOVERNANCE-CLASSIFICATION.json",
+      "sha256": "c21bdf6627a101eee9c5513bed78ade8aebd9be42ca1f4ae8eb6ee8a8ad8007d",
+      "bytes": 381
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/BARE-CLEANUP-PLAN.json",
+      "sha256": "df68bb502253e602cea6a4b3722d68ddd8e44db37e5e204e7f01bbe32c9028b9",
+      "bytes": 63432532
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/BARE-CLEANUP-RESULT.json",
+      "sha256": "9f5dd62a89a68f601af6c6ec2343a454f93692a55a630c6fd5c13c44eac7ede8",
+      "bytes": 1591
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/BARE-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "c01836bc0b7cbb79d14465b7ee6953aa8ee95fe4e35c4185dddba1ed6190a45d",
+      "bytes": 441
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESIDUAL-HANDLES-POST-BARE.json",
+      "sha256": "18f625299e42874a15604f479df11a666efc3a7f2d359806993d4c7ef0777d8d",
+      "bytes": 38751
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RUNTIME-CHECKPOINT.json",
+      "sha256": "832fce42f9a5ae3f78179fd40ccc092ac1b860f602748a92ccc337153a62ef24",
+      "bytes": 2004
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-PRIVATE-CLEANUP-RESULT.json",
+      "sha256": "ff0db1a9798642a6e70b0a024ddefcf8e077d05b9c1252721b249d71017b7d4c",
+      "bytes": 737
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/UPDATED-RESTART-PROPOSAL.json",
+      "sha256": "3f0d3b5755971723f9e9b4351884ecdb8052cdc79fb1385cd26e5bdb521e2083",
+      "bytes": 4231
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-PRIVATE-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "e1a0340160c262b987c96c552c27ea4bfb5bf71fd713c7ebe051521f894f6595",
+      "bytes": 334
+    }
+  ]
+}

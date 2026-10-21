@@ -1,0 +1,49 @@
+{
+  "at": "2026-10-21T19:24:59.912041+00:00",
+  "status": "PARTIAL_CLEANUP_CHECKPOINT_NOT_ALL_RESIDUALS_CLEARED",
+  "acceptance": "14/14 retained",
+  "mainAcceptedHead": "d077f188f4c582169df15f9f79fb1420f466d011",
+  "integratedCommits": 68,
+  "retainedTestDockerResourcesRemovedPreviously": {
+    "containers": 57,
+    "volumes": 48,
+    "networks": 24
+  },
+  "currentContainers": {
+    "runningHealthy": 2,
+    "originalStopped": 6
+  },
+  "workspacesRemoved": 6,
+  "workspaceParentDirectoriesRemoved": 3,
+  "fullPreservationArchives": 8,
+  "bareProofRepositoriesRemoved": 24,
+  "bareMetadataArchives": 24,
+  "uniqueExtraGitObjectsArchived": 1,
+  "privateInputFilesRemoved": 4,
+  "emptyCredentialDirectoriesRemoved": 1,
+  "privateBodiesReadOrArchived": false,
+  "remainingKnownVmReadonlyHandles": 174,
+  "remainingKnownVmHostRoots": 9,
+  "actualIoUse": "UNKNOWN",
+  "dockerRestartAuthorization": "PENDING_EXPLICIT_USER_CONFIRMATION",
+  "historicalStashesPreserved": 2,
+  "productFilesMatched": 447,
+  "governance": {
+    "runs": 1,
+    "exitCode": 1,
+    "inheritedFailures": 2236,
+    "newOrUnprovenFailures": 0
+  },
+  "elapsedStageSeconds": 2700.912,
+  "budget": {
+    "commitsUsedAfterCheckpoint": 1,
+    "maxCommits": 10,
+    "businessRuns": 0,
+    "fullRuns": 0,
+    "dockerRestarts": 0,
+    "goalTokens": "unbounded per active user goal"
+  },
+  "historicalFailuresUnknownsChanged": false,
+  "push": false,
+  "a225A226Activated": false
+}
