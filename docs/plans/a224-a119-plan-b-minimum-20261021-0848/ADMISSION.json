@@ -1,0 +1,117 @@
+{
+  "task": "A119_PLAN_B_DOCUMENT_CONTEXT_ADMISSION_AND_ONE_MINIMUM",
+  "status": "REFUSED_BEFORE_NATIVE_START",
+  "reviewedAt": "2026-10-21T01:01:03Z",
+  "baseCommit": "8873f9658fa68c5a8ec2040dd98d92071480763e",
+  "userApprovedB": true,
+  "approvalPreserved": "传输终态继续UNKNOWN，历史FAIL保留，其余业务、鉴权、恢复和清理要求不变；先严格准入、最多一次最小隔离验证，短通过不计整项；A224及小时汇报暂停，A153不运行。",
+  "decision": "当前严格旧context销毁证明机制不准入。固定Chrome151源码存在普通主框架reload先清组登记、后逐context释放的明确路径，不能保证发出同一旧executionContextUniqueId的executionContextDestroyed；不得用唯一一次真实验证去赌已知不满足的观测前提。",
+  "findingClass": "TEST_OBSERVATION_CONTRACT_BLOCKER_NOT_PRODUCT_FAILURE",
+  "firstAdmissionFailure": {
+    "phase": "SOURCE_ADMISSION",
+    "code": "A119_B_OLD_CONTEXT_DESTRUCTION_BRIDGE_NOT_ADMITTED",
+    "detail": "有协议字段、能绑定旧document身份，不等于能观察该旧context准确销毁。旧登记被清掉后，后续contextDestroyed可以不再产生指定ID通知。"
+  },
+  "approvedContractSource": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-feasibility-review-20261021-0827/REVIEW.json",
+    "sha256": "9b21af493b4d5cc3413985a1eeda571bd58680f9ffccabeeddf26c3d1881d5dc",
+    "bytes": 12055,
+    "clauses": ["alternativeCheckpointMatrix:原请求明确传输终态", "alternativeCheckpointMatrix:旧document生命周期", "alternatives:B", "afterDecision:beforeAnyRun"],
+    "interpretation": "保留原15秒窗口及cleanup前准确销毁要求；仅frameNavigated、executionContextsCleared、socket关闭、didFail、无回调均不足。用户批准的是此B合同，不是只有新文档出现的弱替代。"
+  },
+  "bindingDesignReviewedButNotImplemented": {
+    "scope": "仅复用原normal业务路径，单浏览器/单Page的一份owned CDPSession；不替换正常菜单切换、不注入新产品逻辑、不额外登录。",
+    "arm": "Page绑定的CDP会话必须先于业务操作启用Page/Runtime和普通请求身份观测。登录后既有reload发生在held GET前，不能错误沿用登录前context。",
+    "oldDocumentAnchor": "原GET前，在同Page主frame、稳定loader和default main-world uniqueContextId中读取document对象；DOM.describeNode与DOM.getDocument根Document的backendNodeId必须相等；二次frameTree及事件epoch必须稳定。所有临时remote object应释放。",
+    "documentFrameIdCorrection": "Document协议节点不具有可依赖的frameId。只对frame owner/documentElement存在该字段；不能把Document.frameId缺失当业务失败。应以根backendNodeId和稳定主frame/loader/default-context的关联作桥。",
+    "requestAnchor": "原普通GET保持URL/method/数据不变，同Page/frame/旧loader且无redirect；浏览器请求和proxy均恰一次，保留原owned bill与真实200。Playwright Request没有公开CDP requestId，必须在受控一对一前提下冻结严格匹配，歧义不准入。",
+    "ordering": "原ready→switch mark→正常菜单切换→已认证目标session→旧真实响应释放的次序不变。不得提前release、强制abort、关闭鉴权或换成注销重登。",
+    "requiredDestruction": "原15秒内、cleanup前，必须有能关联原GET起源的旧uniqueContextId的准确销毁证明；同时确认不同的新loader/document/main-world context，并保留目标API/DOM/最终session检查。cleanup销毁不得回填为业务证明。",
+    "boundedCollection": "只允许必要标识、阶段及布尔断言；不采集凭据、cookie、Authorization、私密配置、完整body或原始全量trace；首错和恢复/清理错误分栏。",
+    "currentDefect": "所选Runtime.executionContextDestroyed旧uniqueId桥没有满足当前正常reload的销毁可观测前提。修正Document身份桥无法弥补此缺口。"
+  },
+  "fixedSourceInference": {
+    "chromiumVersion": "151.0.7922.34",
+    "v8RevisionFromChromiumDEPS": "f479186c16abdb6fa05539fe957bb84deee830df",
+    "dependencyBindingVerified": true,
+    "sequence": [
+      "非initial-empty的已加载页面不复用旧Window，DocumentLoader进入SetDOMWindow。",
+      "LocalFrame::SetDOMWindow先oldWindow.Reset，再WindowProxyManager.ClearForNavigation。",
+      "LocalDOMWindow.Reset→FrameDestroyed→DidClearContextsForFrame；local root调用resetContextGroup。",
+      "V8 resetContextGroup先删除整组context及uniqueId登记，再session.reset；runtime reset通知executionContextsCleared。",
+      "后续WindowProxy.DisposeContext→ContextWillBeDestroyed→contextDestroyed→contextCollected，在旧登记已不存在时直接返回，可能不通知指定旧uniqueId的executionContextDestroyed。"
+    ],
+    "rootVerified": "已只读核实上述固定版本官方源码、DEPS关联及原始文件摘要；SOURCE-REFERENCES.json使用原始文件1起始行号，不使用网页提取后压缩行号。",
+    "doesNotProve": ["不声称当前ERP现场已经实际收到cleared", "不声称浏览器所有路径绝不发逐个destroyed", "不声称旧V8对象已经物理GC或所有闭包内存均释放", "不声称原网络请求已完成/取消", "不声称A119业务隔离已通过"]
+  },
+  "insufficientEvidenceRejected": [
+    "executionContextsCleared和新context出现只能证明登记/文档切换，不能单独当作指定旧context销毁",
+    "旧uniqueId查询失败、JSHandle失效、remote object不可达可能仅因inspector清组，不能补足销毁",
+    "新loader、旧tab关闭、socket关闭、内部didFail或无旧回调不替代准确销毁",
+    "协议schema存在事件和字段不等于当前场景必然发出",
+    "离线合成事件测试不可能补足真实Chrome本身未保证的事件语义"
+  ],
+  "unchangedCheckpoints": [
+    {"checkpoint":"真实旧数据及普通GET一对一", "requirement":"真实上游200、owned旧bill、精确1条、Page/Frame/Request/proxy身份保留", "thisRun":"NOT_RUN"},
+    {"checkpoint":"dirty cancel与正常菜单switch", "requirement":"原确认/取消及正常产品reload路径保留", "thisRun":"NOT_RUN"},
+    {"checkpoint":"目标业务隔离", "requirement":"原目标API200且total=0/rows=[]，DOM精确零且旧bill不泄漏，目标已认证session和最终session身份正确", "thisRun":"NOT_RUN"},
+    {"checkpoint":"鉴权及权限", "requirement":"原正常UI密码登录/注销、角色范围及所有原授权断言保留，不复制token或升权", "thisRun":"NOT_RUN"},
+    {"checkpoint":"恢复与身份", "requirement":"原normal两个独立snapshot/四次psql及恢复、CAS、身份/他账套/共享管理员不变等断言保留；fault属于整项，不能被short豁免", "thisRun":"NOT_RUN"},
+    {"checkpoint":"精确清理", "requirement":"原客户端/fence drain、owned业务/角色/tenant/schema与native/private CAS清理；未知旧现场继续隔离", "thisRun":"NOT_RUN_NO_NEW_RESOURCES"},
+    {"checkpoint":"首因与恢复/清理次错", "requirement":"原失败不覆写；运行首错、恢复及cleanup错误独立保存，成功仍须全部条件合取", "thisRun":"NO_RUNTIME_FAILURE_BECAUSE_NOT_STARTED"}
+  ],
+  "donorReadiness": {
+    "independentReviewer": "/root/a126_a220_readiness",
+    "method": "独立只读源代码及公开输入摘要核对，非实际准入或原生门禁执行",
+    "publicInputFiles": 1233,
+    "publicInputBreakdown": {"runtimeManifest":24,"jar":1,"frontend":375,"runtimeTree":833},
+    "aliases": 7,
+    "allMatch": true,
+    "rootRecheckedManifestPins": true,
+    "newCandidateExists": false,
+    "sourceOrPortAdaptationPerformed": false,
+    "reuseCaveat": "旧R6的claim已消费且旧现场未知，不能运行旧controller或复制旧approval。若以后新候选准入，须新run/ports/origin/output/pins/source review，body.ok形成及cleanup前严格接收B证明；当前不实施。"
+  },
+  "actualExecution": {
+    "nativeValidationStarts": 0,
+    "businessBodyInvocations": 0,
+    "remainingAuthorizedMinimumStarts": 1,
+    "minimumValidation": "NOT_RUN_PRE_ADMISSION_BLOCKED",
+    "wholeA119": "NOT_RUN",
+    "newBrowsers": 0,
+    "newContainers": 0,
+    "newVolumes": 0,
+    "newNetworks": 0,
+    "newAccounts": 0,
+    "newCredentials": 0,
+    "loginOrPasswordActions": 0,
+    "recovery": "NOT_RUN_NO_NEW_SCENE",
+    "cleanup": "NOT_APPLICABLE_NO_NEW_RESOURCES_CREATED",
+    "oldUnknownCleanupAttempted": false,
+    "privateOriginalsRead": false,
+    "browserDebugSecurityChanged": false,
+    "transportTerminal": "UNKNOWN",
+    "shortAccepted": false,
+    "wholeOrdinalAccepted": false,
+    "offlineMechanismGate": "NOT_RUN_NO_ADMISSIBLE_MECHANISM_IMPLEMENTED",
+    "projectFullRuns": 0,
+    "A153Runs": 0,
+    "pushMergeDeploy": false
+  },
+  "preservationVerified": {
+    "originalWorktreeFiles": 6343,
+    "originalHeadAndStatusUnchanged": true,
+    "originalWritten": false,
+    "historicalPinsCompared": 10,
+    "allHistoricalPinsUnchanged": true,
+    "A224Accepted": 12,
+    "A224Total": 14,
+    "A220AcceptancePreserved": true,
+    "A153QualifiedReceiptsPreserved": 12,
+    "goalStatus": "paused",
+    "hourlyStatus": "PAUSED",
+    "historicalResultsRewritten": false
+  },
+  "stopAndNextCondition": "本次准入审查到此停止，不消耗一次真实运行，不实现明知不足的observer或扩大浏览器调试工程。只有出现可核验且能关联原GET旧document/context的准确销毁机制，才重新评估准入；如改用只证明旧realm不能作用目标document的其他组合判据，必须先列出严格覆盖差异并单独获得用户确认。不会自动放宽当前B。",
+  "manualActionRequiredNow": "无。登录或密码无法解决源码观测契约缺口；不申请开启系统权限或下载/附加调试符号。"
+}

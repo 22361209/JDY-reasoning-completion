@@ -1,0 +1,36 @@
+{
+  "task": "A119_PLAN_B_DOCUMENT_CONTEXT_ADMISSION_AND_ONE_MINIMUM",
+  "reviewType": "PARALLEL_READONLY_SOURCE_AND_DONOR_ADMISSION",
+  "writers": ["root"],
+  "reviewersReadOnly": true,
+  "sourceReview": {
+    "reviewer": "/root/a119_startup_review",
+    "findingClass": "P2_ADMISSION_BLOCKER",
+    "openP1": 0,
+    "openP2": 1,
+    "verdict": "REFUSE_NATIVE_START",
+    "finding": "固定Chrome151正常主框架reload先Reset旧窗口并resetContextGroup，后ClearForNavigation逐context释放；V8清组后不保证准确旧uniqueId的Destroyed通知。不得用cleared/旧uniqueId查不到补足严格销毁。",
+    "documentBindingCorrection": "Document节点不能依赖frameId；使用同根backendNodeId加稳定frame/loader/default-context身份桥，但这不解决销毁观测阻断。",
+    "scopeOfConclusion": "固定源码的可行性判断，非当前现场事件实证；未写observer、未运行Chrome/DB/native测试、未写共享文件。",
+    "rootDisposition": "ACCEPTED_AS_BLOCKING；根端独立复核官方固定版本及DEPS，修正来源行号为原始文件1起始行号。"
+  },
+  "donorReview": {
+    "reviewer": "/root/a126_a220_readiness",
+    "verdict": "DONOR_REUSABLE_BUT_NO_NEW_ACTUAL_RUN_ADMISSION",
+    "inputVerification": {"uniquePublicFiles":1233,"matchingFiles":1233,"matchingAliases":7,"publicBytesHashed":849180392},
+    "manifestPins": [
+      {"name":"EXTERNAL-INPUTS.json","sha256":"143720c6344aef7b5331d165299b76cf8874f4b19b90823637ab5e759fae3089","bytes":550436},
+      {"name":"RUNTIME-PINS.json","sha256":"3e25a0218d9ab1e51ea5ea968525e93b7356686c666f2a173e9d8d60053d3ebd","bytes":11940},
+      {"name":"/private/tmp/a224-a119-binding-control.py","sha256":"9a792fc25c9b8011948f1e48988015a9255134a80ace825001616a480904385c","bytes":16778}
+    ],
+    "minimumShape": {"mode":"normal-only","headedBrowsers":1,"uiPages":1,"normalPasswordLogins":1,"normalLogouts":1,"businessHttpWrites":5,"containers":3,"volumes":2,"networks":1,"snapshots":2,"snapshotPsqlCalls":4,"originalPNGs":2},
+    "requiredBeforeAnyFutureRun": ["新run/claim/approval/owner/source freeze，不复用已消费旧R6", "四端口、UI/API origin、输出目录和全部源码引脚一致", "启动前fresh metadata基线及原6343文件守卫，旧未知现场不adopt/不删除", "body.ok前严格校验B完整绑定/销毁证明，entry cleanup依据body.ok前也必须验证", "结果接收禁止missing/null/string/顺序错/绑定歧义变通过；transport固定UNKNOWN/NONE", "首错锁存、恢复与cleanup另列，业务及关闭未证则保留现场"],
+    "privateDataRead": false,
+    "runtimeExecuted": false,
+    "rootDisposition": "当前R6公开引脚可复用的结论接纳；新B不准入，不进行机械适配及真实启动。"
+  },
+  "overallVerdict": "REFUSED_BEFORE_NATIVE_START",
+  "recordOfIndependentFindingsOnly": true,
+  "newCandidateReviewedAsImplemented": false,
+  "businessAcceptanceGranted": false
+}
