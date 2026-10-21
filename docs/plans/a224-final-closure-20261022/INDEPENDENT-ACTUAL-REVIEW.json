@@ -1,0 +1,94 @@
+{
+  "reviewer": "/root/a126_a220_readiness",
+  "at": "2026-10-21T17:27:19.053574+00:00",
+  "recordAccepted": true,
+  "businessAccepted": true,
+  "faultRecoveryAccepted": true,
+  "restorationAndIdentityAccepted": true,
+  "resourceCleanupAcceptedUnderFrozenContract": true,
+  "strictDeliveryAccepted": true,
+  "A153WholeAccepted": true,
+  "wholeOrdinalAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "runId": "339a4601b64927dafbf5c5a708de8c40",
+  "elapsedSeconds": 196.031782,
+  "verified": {
+    "formalInvocations": 1,
+    "exitCode": 0,
+    "processGroupAndOutputDescriptorsClosed": true,
+    "firstFailure": null,
+    "collectionErrors": [],
+    "cleanupErrors": [],
+    "sourcePinsMatched": 2088,
+    "originalBusinessSemanticsReceiverPassed": true,
+    "originalAuthenticationReceiverPassed": true,
+    "strictBundleCompleteDoubleReadPassed": true,
+    "routes": 22,
+    "downloads": 28,
+    "roleChecks": 24,
+    "pngsDecodedAndVerified": 22,
+    "visualSamplesInspected": 2,
+    "normalUiLogins": 6,
+    "normalLogouts": 6,
+    "contextsStartedAndClosed": 8,
+    "privateInputsVerifiedAndUnlinked": 9,
+    "deliveryPinsMatched": 28,
+    "finalInventoryExactlyBaseline": true,
+    "finalCounts": {
+      "containers": 65,
+      "volumes": 59,
+      "networks": 30
+    },
+    "other59StatePidStartedAtPreserved": true,
+    "originalSixRemainStopped": true,
+    "fivePortsClosed": true,
+    "original6343Preserved": true
+  },
+  "rawResultPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/evidence/ACTUAL-339a4601b64927dafbf5c5a708de8c40-RESULT.json",
+    "sha256": "3c5df9721910d536fc8716727cacb11e7b6b2011c9c585c0559875b0d1e4db71",
+    "bytes": 21156
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/evidence/OUTER-RESULT.json",
+    "sha256": "afc1350e119a029e781758e248d367577df013fb6653b87b6e453681ec29456f",
+    "bytes": 25804
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/evidence/POSTFLIGHT.json",
+    "sha256": "f80ef08590c01f6ed9152a9edace48efdfcb534c12d136307d4bb9a90a1d7a3a",
+    "bytes": 16281
+  },
+  "bundleSha256": "82c5c2cd9b4c5ba969d32b719528f82a5c63313273632ef681a9ad17c6c1f713",
+  "hostHandleBoundary": {
+    "disclosureRequired": true,
+    "remainingRecords": 46,
+    "pid": 73835,
+    "access": "r",
+    "regularFiles": 30,
+    "directories": 16,
+    "namespacePathsAbsent": true,
+    "handlesReleased": false,
+    "cachedOrUnusedProven": false,
+    "allPrivateSecretsSecurelyErased": false,
+    "zeroVmHandlePostconditionInApprovedFormalContract": false,
+    "waitForZeroHandlesRequiredForOriginalA153Acceptance": false,
+    "furtherRestartKillOrBusinessRunApproved": false,
+    "evidencePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/evidence/OWNED-HANDLE-RECHECK.json",
+      "sha256": "251b0f3a1aad19410af6109117cffdaae28499c0e766ca7e7b20c45ca80043ed",
+      "bytes": 27614
+    }
+  },
+  "historicalFailuresAndThreeUnknownPreserved": true,
+  "reviewAuxiliaryReadError": {
+    "category": "TypeError",
+    "cause": "review helper used delivery.relative as path",
+    "resolution": "only auxiliary read arguments corrected to actual schema",
+    "nativeOrBusinessReruns": 0
+  },
+  "reviewNativeOrBusinessCalls": 0,
+  "reviewPrivateReads": 0,
+  "reviewWrites": 0
+}

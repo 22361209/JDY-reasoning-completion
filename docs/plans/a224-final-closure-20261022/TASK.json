@@ -1,0 +1,31 @@
+{
+  "taskId": "A224-FINAL-CLOSURE",
+  "status": "COMPLETE",
+  "startedAt": "2026-10-21T15:57:26.128370+00:00",
+  "completedAt": "2026-10-21T17:28:48.643194+00:00",
+  "actualElapsedSecondsToDeliveryPreparation": 5482.515,
+  "timeStrategy": "maintenance restoration and exact old cleanup, fresh13 receipt/source/build admission, one full fault+normal A153, independent actual review, local delivery",
+  "goalTokenBudget": 15000000,
+  "goalTokenUsage": "not metered by a formal Goal in this phase; no fabricated count",
+  "maxCommits": 10,
+  "plannedLocalCommits": 1,
+  "maxConcurrentSubagents": 1,
+  "maxTotalSubagents": "reuse existing readonly reviewer only",
+  "maxFullGateRuns": 0,
+  "actualProjectFullRuns": 0,
+  "maxFormalA153Invocations": 1,
+  "actualFormalA153Invocations": 1,
+  "formalRuntimeMaximumSeconds": 1800,
+  "actualFormalRuntimeSeconds": 196.031782,
+  "automaticRetries": 0,
+  "A225": "NOT_STARTED",
+  "A226": "NOT_STARTED",
+  "hourlyReports": "PAUSED",
+  "originalPackage": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/TASK.json",
+    "sha256": "beaa0c1c7ee1232450c7271970890e84b0ae57b66a809a32583a584ae286e40d",
+    "bytes": 1610
+  },
+  "scope": "close only current A22414 under existing approved cumulative standard; no deployment/push/merge or original worktree edits",
+  "hostHandleLimitationDisclosed": 46
+}

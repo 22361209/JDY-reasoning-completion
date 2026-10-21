@@ -1,0 +1,93 @@
+{
+  "schema": "A224_A153_ROOT_ACCEPTANCE_V1",
+  "task": "A153",
+  "ordinal": 136,
+  "runId": "339a4601b64927dafbf5c5a708de8c40",
+  "accepted": true,
+  "businessAccepted": true,
+  "wholeOrdinalAccepted": true,
+  "actualRuntimeExecuted": true,
+  "synthetic": false,
+  "acceptedAt": "2026-10-21T17:27:19.054198+00:00",
+  "source": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/stage/scripts/a153-6e-closure-regression.mjs",
+    "sha256": "d0881b5459ebe88b9df9ec9dbf787304b5fd75170686e48fb5a4ba07d6696857",
+    "bytes": 97126
+  },
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/evidence/A153-RAW-RESULT.json",
+    "sha256": "3c5df9721910d536fc8716727cacb11e7b6b2011c9c585c0559875b0d1e4db71",
+    "bytes": 21156
+  },
+  "identity": {
+    "gitHead": "196b4c8b8fcd1f6de1a5af73268801196c9b8c0a",
+    "sourceSha256": "077ab2679a0ba73c4e74f9a83b512244e7bcc3648c4712fd88ad8b234f8918f3",
+    "sourceFileCount": 2088,
+    "backendFingerprint": "113e9427c061eb0217c9134c5d902f82200dea91ce0b66b4abfafe4ede797551",
+    "runnerSha256": "d0881b5459ebe88b9df9ec9dbf787304b5fd75170686e48fb5a4ba07d6696857"
+  },
+  "sourceFreeze": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/SOURCE-FREEZE.json",
+    "sha256": "4ab4df9c5e64931a9a819d5370a934cdf1d95589f92851a021a78dbf29fdc5e8",
+    "bytes": 601384
+  },
+  "buildApplicability": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-command-diagnosis-r3/evidence/build-applicability.json",
+    "sha256": "9aa0309c7ef6cbda5c47545053fd15d7db201bbf3ed15a8a42b2f3169db09eb1",
+    "bytes": 581421
+  },
+  "approvedPlan": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/APPROVED-PLAN.json",
+    "sha256": "7b72d144582aaa263f2107fd8c370913c8ab047c7fa8ff5060287ad38916feac",
+    "bytes": 270876
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/evidence/INDEPENDENT-ACTUAL-REVIEW.json",
+    "sha256": "6336d2b1b61242023c71ea12609b98b0e944dbc0127aac7fdaf524f39d1473af",
+    "bytes": 3525
+  },
+  "postflight": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/evidence/POSTFLIGHT.json",
+    "sha256": "f80ef08590c01f6ed9152a9edace48efdfcb534c12d136307d4bb9a90a1d7a3a",
+    "bytes": 16281
+  },
+  "archivedBundle": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/evidence/ARCHIVED-BUNDLE-VERIFICATION.json",
+    "sha256": "2ed83290478e173c91cb8779b814f4776bd000df285f0cb302fde7be59ed999f",
+    "bytes": 420
+  },
+  "elapsedSeconds": 196.031782,
+  "formalInvocations": 1,
+  "automaticRetries": 0,
+  "projectFullRuns": 0,
+  "firstFailure": null,
+  "cleanupErrors": [],
+  "namespaceAndOwnedResourceCleanupAccepted": true,
+  "hostHandleBoundary": {
+    "disclosureRequired": true,
+    "remainingRecords": 46,
+    "pid": 73835,
+    "access": "r",
+    "regularFiles": 30,
+    "directories": 16,
+    "namespacePathsAbsent": true,
+    "handlesReleased": false,
+    "cachedOrUnusedProven": false,
+    "allPrivateSecretsSecurelyErased": false,
+    "zeroVmHandlePostconditionInApprovedFormalContract": false,
+    "waitForZeroHandlesRequiredForOriginalA153Acceptance": false,
+    "furtherRestartKillOrBusinessRunApproved": false,
+    "evidencePin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/evidence/OWNED-HANDLE-RECHECK.json",
+      "sha256": "251b0f3a1aad19410af6109117cffdaae28499c0e766ca7e7b20c45ca80043ed",
+      "bytes": 27614
+    }
+  },
+  "historicalFailuresUnmodified": true,
+  "threeUnknownPreserved": {
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN"
+  },
+  "A126F021DeferredPreserved": true
+}
