@@ -1,0 +1,61 @@
+{
+  "task": "A119_UI",
+  "ordinal": 105,
+  "runId": "8ea205acfb664daa8b15bac8c848e5fa",
+  "mode": "full",
+  "recordAccepted": true,
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "identityCleanupAccepted": true,
+  "resourceCleanupAccepted": true,
+  "cleanupAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "at": "2026-10-21T08:05:07.226462+00:00",
+  "reviewer": "/root/a126_a220_readiness",
+  "reviewMode": "READ_ONLY_INDEPENDENT",
+  "recordedBy": "root from explicit independent actual review",
+  "approvedAcceptanceMethod": "C_COMBINED",
+  "actualSeconds": 104.62409,
+  "sourceFreezeFilesVerified": 1386,
+  "operatorRecordsVerified": 44,
+  "originalScreenshotPinsAndVisualsAccepted": 2,
+  "privateContentsRead": false,
+  "nativeMutations": 0,
+  "threeUnknownUnchanged": true,
+  "originalRawProtectionFlagsNotRewritten": true,
+  "formalA153Approved": false,
+  "actualPins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/result.json",
+      "sha256": "3c55f85ac535d6ade8ed18739103cb4b160876bc1e95be6fb7767f8bc41811af",
+      "bytes": 11676
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/business-result.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/business-result.json",
+      "sha256": "c518b9e0271974848c6f60c5117c75009525a2aebdb3f05dba59c8acd9663b55",
+      "bytes": 7189
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/closeout.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/closeout.json",
+      "sha256": "71a25762b4e34d09642057c218149ce3e9f17d7b1845ac2e8918311ba8d4fd73",
+      "bytes": 957
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/admission/OUTER-RESULT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/admission/OUTER-RESULT.json",
+      "sha256": "de4465535604ad79fadd1ba44d3248ca74fcdcacc22952f56ed4e796c8fe3fbc",
+      "bytes": 1505
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/admission/POSTFLIGHT.json",
+      "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/admission/POSTFLIGHT.json",
+      "sha256": "ad732f426568b7ca2b1006ab9d4639746374e5e98b29d669a19333fc5ac4daf8",
+      "bytes": 16617
+    }
+  ]
+}

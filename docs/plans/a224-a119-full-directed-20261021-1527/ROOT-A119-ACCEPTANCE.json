@@ -1,0 +1,135 @@
+{
+  "schema": "A224_ROOT_WHOLE_ORDINAL_ACCEPTANCE_V1",
+  "task": "A119_UI",
+  "ordinal": 105,
+  "name": "A119 账套切换 UI",
+  "runId": "8ea205acfb664daa8b15bac8c848e5fa",
+  "at": "2026-10-21T08:05:07.226462+00:00",
+  "status": "ACCEPTED_COMPLETE_NORMAL_FAULT_UNDER_APPROVED_C",
+  "scope": "BUSINESS_ACCEPTED",
+  "mode": "full",
+  "wholeOrdinalAccepted": true,
+  "businessAccepted": true,
+  "fullBusinessRestorationAccepted": true,
+  "identityCleanupAccepted": true,
+  "resourceCleanupAccepted": true,
+  "acceptedBy": "root after independent actual review",
+  "approvedAcceptanceMethod": "C_COMBINED_V1",
+  "testedBaseCommit": "c1a57d10f877c514c45378173743a56897436dba",
+  "sourceManifestPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-full-c13/RUNTIME-PINS.json",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-full-c13/RUNTIME-PINS.json",
+    "sha256": "73b742e1088103cca205cb707b460076cae5c04dcfe8232fa1332608411e9afa",
+    "bytes": 12427
+  },
+  "entrySource": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-full-c13/stage/scripts/assembled-entry.mjs",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-full-c13/stage/scripts/assembled-entry.mjs",
+    "sha256": "1b4e0afcdaf70e066e912b6189081796a8991a01598dc8b5480a0df9bbbd24ba",
+    "bytes": 20827
+  },
+  "receiver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-full-c13/stage/project/scripts/helpers/a119-c-proof.mjs",
+    "realpath": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-full-c13/stage/project/scripts/helpers/a119-c-proof.mjs",
+    "sha256": "26ec8d63291e0a9d6994c3e875f049995c9a2ce2511c3e9e0a20060bb3b35532",
+    "bytes": 7218
+  },
+  "authorizationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/NATIVE-FULL-AUTHORIZATION.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/NATIVE-FULL-AUTHORIZATION.json",
+    "sha256": "1f1f70719e3f976801c7fcb54469fbccd094b16293308f86e7e71b62df182523",
+    "bytes": 1049
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/SOURCE-FREEZE.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/SOURCE-FREEZE.json",
+    "sha256": "b9759ca3da907d8b0ec0b28e8ca4c1e58a774af0b6b81d76b14e28f9c19a415e",
+    "bytes": 612503
+  },
+  "independentReviewPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/INDEPENDENT-ACTUAL-REVIEW.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/INDEPENDENT-ACTUAL-REVIEW.json",
+    "sha256": "ec4fc805533c5f2add397a564f71affe6a23c9a15c8612bdc55714af50ddf050",
+    "bytes": 3002
+  },
+  "rawResultPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/result.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/result.json",
+    "sha256": "3c55f85ac535d6ade8ed18739103cb4b160876bc1e95be6fb7767f8bc41811af",
+    "bytes": 11676
+  },
+  "nativeCleanupPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/native-cleanup.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/native-cleanup.json",
+    "sha256": "7346cbabe6c3d7fc6c9e3cb83de3c7aad811043102316e8c459d4c6f320c35c9",
+    "bytes": 449
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/admission/POSTFLIGHT.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/admission/POSTFLIGHT.json",
+    "sha256": "ad732f426568b7ca2b1006ab9d4639746374e5e98b29d669a19333fc5ac4daf8",
+    "bytes": 16617
+  },
+  "evidenceIndexPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/ACTUAL-PUBLIC-EVIDENCE-INDEX.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/ACTUAL-PUBLIC-EVIDENCE-INDEX.json",
+    "sha256": "83c8c8e7a33c52205983fd9b73f0948e67da525d330875a8995e38bf44efd7a5",
+    "bytes": 25522
+  },
+  "checkpointMappingPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/ORIGINAL-CHECKPOINT-MAPPING.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/ORIGINAL-CHECKPOINT-MAPPING.json",
+    "sha256": "2ff8aa8523f020736f96be3416eaf519ea9fea601b09f4f4d0591428c4fbe8cd",
+    "bytes": 3041
+  },
+  "recoveryArchivePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/RECOVERY-ARCHIVE-PINS.json",
+    "realpath": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/RECOVERY-ARCHIVE-PINS.json",
+    "sha256": "bb9fa1c8a4ec525d160a04771c96d4f08f89340556a0aa1e7047096110e7e639",
+    "bytes": 2125
+  },
+  "snapshotPsqlCalls": 8,
+  "cases": [
+    "normal",
+    "fault"
+  ],
+  "controlledFaultObserved": true,
+  "normalUiAssertionsPassed": 4,
+  "actualAgentNormalUiLogins": 2,
+  "actualAgentNormalLogouts": 2,
+  "actualHumanLogins": 0,
+  "normalHttpCompleted": 5,
+  "faultHttpCompleted": 1,
+  "originalScreenshots": 2,
+  "actualSeconds": 104.62409,
+  "nativeStarts": 1,
+  "businessBodyInvocations": 1,
+  "extraShortRuns": 0,
+  "automaticRetries": 0,
+  "builds": 0,
+  "erpFullRuns": 0,
+  "firstFailure": null,
+  "cleanupErrors": [],
+  "postflight": {
+    "originalSourceFilesVerified": 6343,
+    "nativeInventoryExactlyBaseline": {
+      "containers": 65,
+      "volumes": 59,
+      "networks": 30
+    },
+    "allFourPortsClosed": true,
+    "nativeTestBrowserProcesses": 0,
+    "bothPrivateCredentialPathsAbsent": true
+  },
+  "unknowns": {
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN"
+  },
+  "oldFailuresRewritten": false,
+  "oldUnknownCleared": false,
+  "privateArtifactsRetained": true,
+  "allPrivateSecretsErased": false,
+  "A153Started": false,
+  "A224AndHourlyRemainPaused": true
+}

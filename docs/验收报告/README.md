@@ -1,6 +1,6 @@
 ---
-reportCount: 339
-reportFileListSha256: 2e4105dde725b3aef0b0706273f6434c3d17b41dc1188c9455e252f47335f1bd
+reportCount: 340
+reportFileListSha256: 77fbf7bfb54b02953cd4a089feb3f4f6bc71e588d21123859f4afbf8bb72d32f
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 2e4105dde725b3aef0b0706273f6434c3d17b41dc1188c9455e252f473
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A119方案C完整正常＋故障定向接纳](验收报告-A224-A119方案C完整定向-20261021.md)：本run完整恢复/身份/精确清理通过，累计13/14；A224及小时汇报暂停，A153未运行。
 
 - [A119 Java原34方法及精确清理接纳](验收报告-A224-A119Java原34方法与精确清理验收通过-20261019.md)：共同启动首因修复，A224为7/14。
 
