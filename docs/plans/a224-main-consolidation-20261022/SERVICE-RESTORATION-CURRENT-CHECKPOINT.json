@@ -1,0 +1,165 @@
+{
+  "at": "2026-10-21T22:19:38.363564+00:00",
+  "status": "SERVICES_HEALTHY_CLEANUP_FAILED_AFTER_70_NO_AUTOMATIC_RETRY",
+  "acceptancePreserved": "14/14",
+  "businessRuns": 0,
+  "fullRuns": 0,
+  "explicitDockerRestarts": 0,
+  "normalStarts": 2,
+  "normalStartExitCodes": [
+    0,
+    0
+  ],
+  "currentResources": {
+    "containers": 2,
+    "healthy": 2,
+    "volumes": 9,
+    "networks": 5
+  },
+  "original174DeviceInodesAbsent": true,
+  "originalMainIdentityMountsAndPgClusterPreserved": true,
+  "userDeletedOriginalStoppedContainers": 6,
+  "deletedExclusiveVolumes": 2,
+  "deletedExclusiveNetworks": 1,
+  "volumeNetworkDeletionActor": "UNKNOWN",
+  "fullOriginalEightContainerRecoveryAccepted": false,
+  "failureRecordsAndThreeUnknownsPreserved": true,
+  "knownOriginalCandidateRootsRemaining": 94,
+  "publicCopyFilesRemovedCumulative": 7470,
+  "next784Plan": "FAILED_RETAIN_AFTER_70",
+  "wholeCleanupComplete": false,
+  "evidence": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/TWO-SERVICE-RESTORE-USER-AUTHORIZATION.json",
+      "sha256": "c5caf0aa7eb9967fd65756bb237130e18a4e271fad9c1342fff365ecbd6db053",
+      "bytes": 1201
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/TWO-SERVICE-RESTORE-ADMISSION.json",
+      "sha256": "40eb020ac93e53719223bd751decebf26120ac3071e6abd82dc99b34c6cb2abb",
+      "bytes": 7671
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/TWO-SERVICE-RESTORE-PG-COMMAND-RESULT.json",
+      "sha256": "4eea8b0fcbe5b9d2875f22e3b7858860e94394130ab0b1f3e8bcf645df871a92",
+      "bytes": 508
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/TWO-SERVICE-RESTORE-PG-VERIFIED.json",
+      "sha256": "10d33b7d360c0dcf2f6c95bbee4b9dbe3461ab77a968556035fe89fa85f4c181",
+      "bytes": 37390
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/TWO-SERVICE-RESTORE-REDIS-COMMAND-RESULT.json",
+      "sha256": "fdf6dd091b7b3620506e5c59fbfc18797039cc5e2305e76a1372a22133bae942",
+      "bytes": 511
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/TWO-SERVICE-RESTORE-FIRST-FAILURE.json",
+      "sha256": "73d2488a3bbb62d7c4b300a3279b8cbcc635d53950359730361f6e455bb2e9b0",
+      "bytes": 244
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/USER-MANUAL-CONTAINER-DELETION-CLARIFICATION.json",
+      "sha256": "bb0ee8defe77f0685283e0a94a50b68f89318df30128596414a702b99ec8670f",
+      "bytes": 2578
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/POST-USER-DELETION-CURRENT-BASELINE.json",
+      "sha256": "e5e453c8045d54b89b2af974527d19a9edcb7878fe6bd1072723ae50094b3f64",
+      "bytes": 23896
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/TWO-SERVICE-RESTORE-POSTREVIEW.json",
+      "sha256": "41fb4017034a3ce4f953622f96c5de787ecaf14cfaa2a0e81595a788aca2484b",
+      "bytes": 6959
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/VM-PUBLIC-COPY-RUNTIME-READONLY-PREFLIGHT.json",
+      "sha256": "3c868e3a57d8280a380b3ec862ee0049bc79917082f63563d4cb85f54f3e365c",
+      "bytes": 428
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/VM-PUBLIC-COPY-EXECUTOR-REVIEW.json",
+      "sha256": "514e6e2b37a32a8aa852033494b69c319889f4602610a41f03002a479759d504",
+      "bytes": 8718
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/VM-PUBLIC-COPY-CLEANUP-ADMISSION.json",
+      "sha256": "d19f01f278c651a7819de9632d28c2f3cbc3c81889c9b1df7cae12db16c2156e",
+      "bytes": 95014
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/VM-PUBLIC-COPY-CLEANUP-CLAIM.json",
+      "sha256": "7767640995effa20b20c44fcb03a166dfa01482dc0440e5cefdec1b7aa865df9",
+      "bytes": 93201
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/VM-PUBLIC-COPY-CLEANUP-RESULT.json",
+      "sha256": "8b9057266d9e8f95669b9086f081f25617c5e829894a8f3fc0b4ea4313f9ec4a",
+      "bytes": 12363
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/VM-PUBLIC-COPY-CLEANUP-FIRST-FAILURE.json",
+      "sha256": "3cc999f515cdb0b943731b4c91547d0048d878965451a455a181a199841edd3d",
+      "bytes": 8707
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/VM-PUBLIC-COPY-FAILED-HANDLE-GUARD-CURRENT-OBSERVATION.json",
+      "sha256": "44e62fea2932b1c8ad5afd5cd98b84d27e7e68130cb997a5963ea981ad4996a2",
+      "bytes": 516
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/VM-PUBLIC-COPY-POST-FAILURE-RUNTIME.json",
+      "sha256": "3fe1679af6a1da78a0e7c60906eaf59c1351e5ae386f669cc7202f3e83f6a2af",
+      "bytes": 358
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/VM-PUBLIC-COPY-PARTIAL-FAILURE-POSTREVIEW.json",
+      "sha256": "698e3fddc211519d9ecb06a913065d42c5a916b1e7691432d44a86f0ed9054a6",
+      "bytes": 10170
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/VM-PUBLIC-COPY-CONCURRENT-READ-DIAGNOSIS.json",
+      "sha256": "5f2fd5a5969265565b50151ee11824e8d5f9ba9d68e329db2637b3127d9c5671",
+      "bytes": 14048
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/NONVM-11-APPROVAL-PRESERVATION-PLAN.json",
+      "sha256": "308143c9fbc7b6679c8c2f3f1da08064c1a3999ee9ee943a48622bc8acf88c70",
+      "bytes": 17793956
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/VM-REMAINING-PUBLIC-COPY-PLAN-PREPARATION.json",
+      "sha256": "0a344ae833be9a7296747b71a4e3d28f5741fd74c497fc5125ef0e8331cdf089",
+      "bytes": 3988765
+    }
+  ],
+  "latestPartialCleanup": {
+    "planned": 784,
+    "actuallyRemovedAndIndependentlyVerified": 70,
+    "remainingTargets": 714,
+    "retainedOtherEntries": 515,
+    "retainedRoots": 2,
+    "changedParentsExactlyCorrespondToRemovedFiles": 11,
+    "unchangedParents": 20,
+    "failedAt": "FILE_0071_RUNTIME_GUARDS",
+    "category": "ORIGINAL_174_NOT_RELEASED",
+    "pendingOperation": null,
+    "historicalMatchedProcessAndRows": "UNKNOWN",
+    "currentOriginal174MatchCount": 0,
+    "noFurtherDeletion": true,
+    "firstFailurePreserved": true,
+    "batchAccepted": false,
+    "postreviewHasNoNewIntegrityFindings": true
+  },
+  "diagnosticLimit": "Another bounded read preparation opened 7 public-file and 77 directory identities from the original174 set. Its recorded close bound predates failure logging by164.694ms; lsof sampling interval and matching rows were not captured. Scan overlap is possible but actual matching PID/FD and trigger are UNKNOWN. No VM reopening claim and no retroactive PASS.",
+  "preparedOnly": {
+    "otherVmPublicCopiesBound": 2100,
+    "otherVmChangedClassExcluded": 1,
+    "approvalMetadataRoots": 11,
+    "approvalMetadataMembers": 21710,
+    "deletionAdmitted": false
+  },
+  "nextSafePreparation": "Coordinate all readers of the original174 identity set; retain exact matching PID/FD/path classification on the existing guard boundary; establish a new exact remaining714 snapshot and independent admission before any authorized continuation. Do not replay the consumed784 claim or relax original safety guards."
+}

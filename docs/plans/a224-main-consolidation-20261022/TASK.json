@@ -1,8 +1,8 @@
 {
   "taskId": "A224-MAIN-CONSOLIDATION-AND-RESIDUAL-CLEANUP",
-  "status": "HANDLES_RELEASE_OBSERVED_TWO_MAIN_SERVICES_AWAIT_RESTORE_CONFIRMATION",
+  "status": "SERVICES_HEALTHY_CLEANUP_FAILED_AFTER_70_NO_AUTOMATIC_RETRY",
   "objective": "Clean A224 residual handles/test environments/containers; integrate all changes into original main workspace/main worktree; preserve data and evidence then remove other project workspaces/worktrees",
-  "authorization": "User authorized main integration and exact residual cleanup; latest user authorized normal Docker restart plus only empty default bridge Id/Created differences. Known driver failure has stopped the window; remaining-step continuation awaits explicit confirmation under retained failure boundary.",
+  "authorization": "User approved two original-ID normal starts; completed. User confirms manual deletion of six former stopped containers. Existing precise owned residual cleanup authority continues with independently reviewed current 2C/9V/5N baseline; no new Docker mutations.",
   "timeBudgetMinutes": "unbounded",
   "goalTokenBudget": "unbounded",
   "goalTokenAuthorization": "active user goal budget unbounded",
@@ -31,7 +31,7 @@
   "mainHead": "d077f188f4c582169df15f9f79fb1420f466d011",
   "remainingKnownVmHandles": 0,
   "remainingVmOwnedHostRoots": 9,
-  "commitsUsedAfterCheckpoint": 3,
+  "commitsUsedAfterCheckpoint": 4,
   "preservedAcceptance": "14/14",
   "executed": {
     "business": 0,
@@ -42,8 +42,8 @@
     "privateInputFilesRemoved": 28,
     "emptyPrivateInputDirectoriesRemoved": 7,
     "normalServiceStops": 2,
-    "serviceStarts": 0,
-    "publicCopiesRemoved": 7400,
+    "serviceStarts": 2,
+    "publicCopiesRemoved": 7470,
     "approvalMetadataRootsRemoved": 7,
     "approvalMetadataFilesRemoved": 6258
   },
@@ -61,7 +61,7 @@
     "commitsUsedBeforeCheckpoint": 1,
     "checkpointCommitOrdinal": 2
   },
-  "currentMaintenanceHead": "16ae309ea4b339567e3b1466f53bb252f53a94e2",
+  "currentMaintenanceHead": "a27ca57051ab9754fc512b466649ec31c6b15e8a",
   "latestRestartAuthorization": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESTART-USER-AUTHORIZATION.json",
   "maintenanceCheckpoint": {
     "at": "2026-10-21T21:13:56.826077+00:00",
@@ -88,7 +88,7 @@
     "original145RootsRemaining": 94,
     "acceptancePreserved": "14/14"
   },
-  "nextCheckpointCommitOrdinal": 4,
+  "nextCheckpointCommitOrdinal": 5,
   "latestObservedState": {
     "at": "2026-10-21T21:25:32.804365+00:00",
     "old174HandleDeviceInodesAbsent": true,
@@ -98,5 +98,26 @@
     "restartOrStartDispatched": 0,
     "next": "Two exact original service starts only; no generic new wrapper; await user continuation confirmation and fresh admission."
   },
-  "remainingKnownVmHandlesScope": "Original174 device/inodes, observed globally absent at2026-10-21T21:22:33.972713Z; no historical actual-I/O reclassification"
+  "remainingKnownVmHandlesScope": "Original174 device/inodes, observed globally absent at2026-10-21T21:22:33.972713Z; no historical actual-I/O reclassification",
+  "currentServiceRestorationCheckpoint": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a224-main-consolidation-20261022/SERVICE-RESTORATION-CURRENT-CHECKPOINT.json",
+  "currentRemainingNativeStartAllowance": 0,
+  "currentCleanupFailure": {
+    "planned": 784,
+    "actuallyRemovedAndIndependentlyVerified": 70,
+    "remainingTargets": 714,
+    "retainedOtherEntries": 515,
+    "retainedRoots": 2,
+    "changedParentsExactlyCorrespondToRemovedFiles": 11,
+    "unchangedParents": 20,
+    "failedAt": "FILE_0071_RUNTIME_GUARDS",
+    "category": "ORIGINAL_174_NOT_RELEASED",
+    "pendingOperation": null,
+    "historicalMatchedProcessAndRows": "UNKNOWN",
+    "currentOriginal174MatchCount": 0,
+    "noFurtherDeletion": true,
+    "firstFailurePreserved": true,
+    "batchAccepted": false,
+    "postreviewHasNoNewIntegrityFindings": true
+  },
+  "currentNextStep": "Coordinate all readers of the original174 identity set; retain exact matching PID/FD/path classification on the existing guard boundary; establish a new exact remaining714 snapshot and independent admission before any authorized continuation. Do not replay the consumed784 claim or relax original safety guards."
 }
