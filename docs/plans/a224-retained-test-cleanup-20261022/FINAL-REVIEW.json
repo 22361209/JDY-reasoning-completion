@@ -1,0 +1,45 @@
+{
+  "at": "2026-10-21T18:37:19.531307+00:00",
+  "reviewer": "/root/a126_a220_readiness",
+  "actualCleanupAccepted": true,
+  "protectedBaselineAccepted": true,
+  "openP1": 0,
+  "openP2": 0,
+  "completedUniqueSteps": 186,
+  "removed": {
+    "containers": 57,
+    "volumes": 48,
+    "networks": 24
+  },
+  "remaining": {
+    "containers": 8,
+    "volumes": 11,
+    "networks": 6
+  },
+  "mainTwoHealthyPidStartedAtUnchanged": true,
+  "originalSixRemainStoppedUnchanged": true,
+  "firstFailure": null,
+  "pendingOperation": null,
+  "duplicateStop": false,
+  "forceOrRestartOrScopeExpansion": false,
+  "hostFilesDeleted": 0,
+  "hostFdReleaseVerified": false,
+  "historicalBusinessRecoveryReclassified": false,
+  "commandsStartedAndClosed": 3936,
+  "allCommandsExitZeroStderrEmpty": true,
+  "verifySha256": "947e779e54f6c1acb82e5025b22c0de46ba290dcf14a03e69dce5f1a9cf5e18d",
+  "stateSha256": "c76f42bc95d5dd9d4ee45bc4f5d9f71a65567c572a2cd6ba8c8f2a02d3b08742",
+  "claimSha256": "fd0282915a24fd9aec5addb55762bcca91a7b1b01b0025709d2f20fb603b593f",
+  "handleReview": {
+    "reviewer": "/root/cleanup_a105_a119_provenance",
+    "same46ExactHandleIdentities": true,
+    "readOnlyRegularFiles": 30,
+    "readOnlyDirectories": 16,
+    "pathsAbsent": 46,
+    "ownerPid": 73835,
+    "actualIoUse": "UNKNOWN",
+    "atLeastNineHistoricalHostRootsNotDeletedByThisPlan": true,
+    "restartProposalNotAuthorizedNotExecuted": true,
+    "stopTimeoutEscalationConcern": "Resolved in proposal by explicit --timeout=-1; execution commands require future independent admission"
+  }
+}

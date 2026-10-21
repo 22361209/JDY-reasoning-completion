@@ -1,0 +1,32 @@
+{
+  "taskId": "A224-POSTCLOSURE-VM-HANDLES",
+  "startedAt": "2026-10-21T17:52:56.934234+00:00",
+  "timeStrategy": "bounded current-state read-only diagnosis; one independent review; normal exact release only if scoped and service-safe; stop for approval before Docker restart",
+  "timeBudgetMinutes": "unbounded",
+  "goalTokenBudget": 15000000,
+  "maxCommits": 10,
+  "plannedCommits": 1,
+  "maxConcurrentSubagents": 1,
+  "maxTotalSubagents": "reuse existing readonly reviewer",
+  "maxFullGateRuns": 0,
+  "maxBusinessRuns": 0,
+  "DockerRestartsAuthorized": 0,
+  "scope": "46 exact prior A153 run file handles; preserve A22414/14 and all history",
+  "runId": "339a4601b64927dafbf5c5a708de8c40",
+  "oldPid": 73835,
+  "no": [
+    "business acceptance rerun",
+    "other service restart/stop",
+    "force kill",
+    "global prune",
+    "private contents read",
+    "system security changes",
+    "A225/A226",
+    "push/merge/deploy"
+  ],
+  "writer": "root only",
+  "sourceEvidence": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/formal/evidence/OWNED-HANDLE-RECHECK.json",
+  "status": "READONLY_DIAGNOSIS_COMPLETE_46_HANDLES_RETAINED",
+  "followupPackage": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-retained-test-cleanup-20261021T180202Z",
+  "previousRestartProposalSuperseded": true
+}

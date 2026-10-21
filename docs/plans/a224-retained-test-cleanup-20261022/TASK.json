@@ -1,0 +1,56 @@
+{
+  "taskId": "A224-RETAINED-TEST-CLEANUP",
+  "startedAt": "2026-10-21T18:02:02.873941+00:00",
+  "status": "DOCKER_SCOPE_COMPLETE_VM_HANDLES_RETAINED_RESTART_NOT_AUTHORIZED",
+  "authorization": "user: 我授权你清理这些测试环境",
+  "timeStrategy": "read-only inventory and provenance in parallel; exclusive exact graceful cleanup serially after independent admission; no wall-clock hard stop",
+  "timeBudgetMinutes": "unbounded",
+  "goalTokenBudget": 15000000,
+  "maxCommits": 10,
+  "maxConcurrentSubagents": 3,
+  "maxTotalSubagents": "unbounded; readonly bounded scopes",
+  "maxFullGateRuns": 0,
+  "maxBusinessRuns": 0,
+  "DockerRestartsAuthorized": 0,
+  "maximumCandidateContainers": 63,
+  "scope": "historical test environments only; 57 currently running test containers plus6 stopped historical candidates need identity/provenance qualification",
+  "protectedMainNames": [
+    "/jdy-erp-postgres",
+    "/jdy-erp-redis"
+  ],
+  "protectedMainIds": [
+    "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+    "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805"
+  ],
+  "safety": "no names-only deletion; exact IDs/config/mount/volume/network/ownership and current-use checks; shared resources excluded; unknown or changed targets retained and reported",
+  "writer": "root owns plan/evidence/docs; /root/cleanup_a136_a142_provenance sole writer of cleanup.py candidate; root executes only after independent review",
+  "no": [
+    "Docker restart",
+    "force kill",
+    "bulk prune",
+    "business rerun",
+    "mainERP stop/delete",
+    "system permissions",
+    "history rewrite",
+    "push/merge/deploy",
+    "A225/A226"
+  ],
+  "qualifiedCandidateContainers": 57,
+  "protectedOriginalContainers": 8,
+  "protectedOriginalVolumes": 11,
+  "protectedOriginalNetworks": 6,
+  "privateHostFilesDeletionAuthorizedByThisPlan": false,
+  "qualifiedScope": "57 test containers, 48 exclusive volumes, 24 dedicated networks; original 8 containers, 11 volumes and 6 networks protected",
+  "executionStartedAt": "2026-10-21T18:24:22.454699+00:00",
+  "finishedAt": "2026-10-21T18:37:19.531307+00:00",
+  "budgetUsed": {
+    "cleanupExecutions": 1,
+    "fullRuns": 0,
+    "businessRuns": 0,
+    "DockerRestarts": 0,
+    "forceKills": 0,
+    "targetedOfflineChecksOnly": true,
+    "localCommitsPlanned": 1,
+    "tokenMeter": "No new Goal created; this maintenance package has no independent Goal token meter"
+  }
+}

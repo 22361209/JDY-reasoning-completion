@@ -1,0 +1,56 @@
+{
+  "at": "2026-10-21T18:36:02.941815+00:00",
+  "status": "PROPOSED_NOT_AUTHORIZED_NOT_EXECUTED",
+  "purpose": "release 46 deleted-path read-only descriptors held by VM PID 73835; do not rerun acceptance",
+  "basis": {
+    "cleanupReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-retained-test-cleanup-20261021T180202Z/evidence/CLEANUP-VERIFY.json",
+    "cleanupReceiptSha256": "947e779e54f6c1acb82e5025b22c0de46ba290dcf14a03e69dce5f1a9cf5e18d",
+    "handleEvidence": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-retained-test-cleanup-20261021T180202Z/evidence/POST-CLEANUP-OWNED-HANDLES.json",
+    "handleEvidenceSha256": "f9cf80aac390eccd4443977fb2525e04c59efc8e1d18be4d272434f4386a420e"
+  },
+  "impact": "Main ERP database and Redis unavailable during one normal Docker Desktop restart; host ERP connections may break and require reconnect. No business UAT/full rerun; zero interruption cannot be promised.",
+  "runningIds": [
+    "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+    "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805"
+  ],
+  "stoppedIds": [
+    "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56",
+    "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+    "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+    "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+    "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+    "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d"
+  ],
+  "expectedUnchangedCounts": {
+    "containers": 8,
+    "volumes": 11,
+    "networks": 6
+  },
+  "maximumDockerRestarts": 1,
+  "gracefulOnly": true,
+  "forceKill": false,
+  "automaticRetry": false,
+  "hostFilesDeletion": false,
+  "requiredBeforeExecution": [
+    "Explicit user restart approval",
+    "Fresh exact identities/config/mounts/runtime inventory; no unapproved resource differences",
+    "Verify current users, DB transactions and writers; settle activity before stopping",
+    "Independent admission of one-time commands and exact restore plan"
+  ],
+  "steps": [
+    "Normally stop only the 2 original ERP IDs using --timeout=-1, no implicit force escalation or retries",
+    "Normally stop and start Docker Desktop once; verify old VM PID and start-time process has exited",
+    "Restore original PostgreSQL ID, verify health, then original Redis ID and verify health; 6 original stopped IDs remain stopped",
+    "Verify original resource identity/configuration, service health and all 46 exact device/inode handles absent from global metadata scan"
+  ],
+  "stopOn": [
+    "new actual resource changes",
+    "concurrent writes that cannot be safely quiesced",
+    "maintenance or recovery failure",
+    "execution outcome unknown",
+    "need for force kill or second restart"
+  ],
+  "historicalFailuresAndUnknownsUnchanged": true,
+  "a224AcceptanceCount": "14/14 retained",
+  "normalStopContract": "Use exact-ID docker stop --timeout=-1, no timeout-triggered SIGKILL; outer timeout observes and retains outcome, never kills or retries. Docker Desktop normal stop must be independently reviewed for no forced escalation."
+}

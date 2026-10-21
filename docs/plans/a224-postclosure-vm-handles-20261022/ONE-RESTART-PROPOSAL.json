@@ -1,0 +1,498 @@
+{
+  "status": "SUPERSEDED_PENDING_AUTHORIZED_TEST_CLEANUP_NEW_INVENTORY",
+  "at": "2026-10-21T17:58:18.498418+00:00",
+  "scope": "one normal Docker Desktop maintenance restart solely to release exact46 prior A153 handles; no acceptance rerun",
+  "historicalRunId": "339a4601b64927dafbf5c5a708de8c40",
+  "oldVmPid": 73835,
+  "impact": {
+    "runningServicesInterrupted": 59,
+    "postgres": 25,
+    "redis": 25,
+    "applications": 9,
+    "originalStoppedMustRemainStopped": 6,
+    "sharedDockerVm": "all59 lose availability during the window",
+    "dataDeletion": false,
+    "duration": "not guaranteed; stop and preserve on timeout or unknown outcome",
+    "runningServiceComposition": {
+      "mainERPPostgresRedis": 2,
+      "historicalTestContainers": 57,
+      "byNameAndHistoricalTask": {
+        "A105": 14,
+        "A119": 13,
+        "A220": 12,
+        "A136": 9,
+        "A142": 9
+      }
+    },
+    "keptStoppedComposition": {
+      "A196Historical": 4,
+      "A207Preserved": 2
+    }
+  },
+  "resourceGroups": {
+    "postgres": [
+      {
+        "id": "f89ea1518f096a10b69e4823f32c00c61b9bf2d48d33953e8688d12f6c47afd4",
+        "name": "/a220-d6e7178761497d2259ba4f63f7fd7a07-pg",
+        "pid": 21141,
+        "startedAt": "2026-10-21T16:38:15.876721382Z"
+      },
+      {
+        "id": "3ce0c240d650f1e3e0031ab53fa3ff74ec5c3a2da0f4fc2e58105d0f32adcd41",
+        "name": "/a224-a119_ui-cd643e2c94f64464a9e85f3bfcf931f7-pg",
+        "pid": 17559,
+        "startedAt": "2026-10-21T16:37:21.773669052Z"
+      },
+      {
+        "id": "2dc50f94e3a20c2e9c2b9c732573e6b43240143ac3f20d8c33a3142b48666161",
+        "name": "/a224-a119_ui-16bebb9e477649fa94bc63d9a99ed4e2-pg",
+        "pid": 17398,
+        "startedAt": "2026-10-21T16:37:20.601832134Z"
+      },
+      {
+        "id": "fe655f61c7ae334adffb04a95b13ccd32eb863de5520c78dd34e1b99a659a896",
+        "name": "/a224-a119_ui-1221112fdf0048ba9c80ab05baaccf81-pg",
+        "pid": 21529,
+        "startedAt": "2026-10-21T16:38:23.859168803Z"
+      },
+      {
+        "id": "e50681a8c8068bca4fc22224025e76432c506bf34863bea951ca75486846adda",
+        "name": "/a220-78047989044528c844abe7cb1580d566-pg",
+        "pid": 20535,
+        "startedAt": "2026-10-21T16:38:03.997234043Z"
+      },
+      {
+        "id": "6f59eb4d5238fbcc1a8b03dfe0b0f3239912b76a385a00c27cf4d3a4a7ce4821",
+        "name": "/a224-a105-6578f93929b54dbb8884d9b6dd047867-pg",
+        "pid": 18395,
+        "startedAt": "2026-10-21T16:37:26.481745221Z"
+      },
+      {
+        "id": "bf8abb33a737b73a54649326a870715db3ae98d1c911de99213dbc32ff2246be",
+        "name": "/a224-a105-6be271e82446d8c926f8b63dfed7e59e-pg",
+        "pid": 19725,
+        "startedAt": "2026-10-21T16:37:48.090904425Z"
+      },
+      {
+        "id": "7aff0c725c570d4950b5dd56201a11e221585dfe300db512aca7dfe4bbd9a4b4",
+        "name": "/a220-a7cf94df8abea91577dc371aba0186e7-pg",
+        "pid": 18731,
+        "startedAt": "2026-10-21T16:37:28.29751818Z"
+      },
+      {
+        "id": "9a1a65c37468ca8c04c6f68874f3826850e490480edfa7c82b7ffedb55fdaa33",
+        "name": "/a224-a105-3b2c0925b9444acda5ebaf7c102673a2-pg",
+        "pid": 19069,
+        "startedAt": "2026-10-21T16:37:30.132627Z"
+      },
+      {
+        "id": "debeda764bac4d5ca74c9f0c08ee352ff2e9bf8a804bfb0f28cb7ea4db4a0bb8",
+        "name": "/a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-pg",
+        "pid": 20332,
+        "startedAt": "2026-10-21T16:37:59.962551083Z"
+      },
+      {
+        "id": "6b64d9242b75e945ca17cc1a9ed3fa68a21bb996fffa4d20a81d0209e6d6c1e9",
+        "name": "/a224-a136-e13df28a80efd212b98820efa9c0395b-pg",
+        "pid": 18236,
+        "startedAt": "2026-10-21T16:37:25.551012137Z"
+      },
+      {
+        "id": "79eb76253e112730adf5640eed98a1b4f0ae79dc05eb2ed1e89f60fa281126a1",
+        "name": "/a224-a136-54966481773b45bcd7e1143a4239a0b1-pg",
+        "pid": 18574,
+        "startedAt": "2026-10-21T16:37:27.380624304Z"
+      },
+      {
+        "id": "7ed39762fca95e392f85596714eaf3698f64b449f48d4e568cb86a15e0e318f7",
+        "name": "/a142-6fe5a9d58d57e66eb01d76aae52d9c91-pg",
+        "pid": 18911,
+        "startedAt": "2026-10-21T16:37:29.21369743Z"
+      },
+      {
+        "id": "ed64be40f8f9a192d9ceaffe1e198a13ddf47bcd0a92428e70db05d328cbb981",
+        "name": "/a224-a105-8edba7079fa14beea1c0e1acbaa0d282-pg",
+        "pid": 20944,
+        "startedAt": "2026-10-21T16:38:11.930861005Z"
+      },
+      {
+        "id": "68f8069147eb4f1aa7c25588c9f22537bcf1d7ed2a9f1dce47d737d7e4e65751",
+        "name": "/a224-a136-9b942bd79113491da1ff007b5f5cb331-pg",
+        "pid": 18078,
+        "startedAt": "2026-10-21T16:37:24.628936678Z"
+      },
+      {
+        "id": "15b2331cf3879d1cdbc2d48005c1d1e7b86b8c8ae87e6f315bae69239367c442",
+        "name": "/a142-9f5d4d73785529b0e1842650cf21e66a-pg",
+        "pid": 17218,
+        "startedAt": "2026-10-21T16:37:19.686215884Z"
+      },
+      {
+        "id": "618f5f6cc25e9564635c4846969e4462ebcfca3c30b09213a2665d8100e10e29",
+        "name": "/a224-a136-5c10dd82f694406fb17277e012047778-pg",
+        "pid": 17899,
+        "startedAt": "2026-10-21T16:37:23.732115219Z"
+      },
+      {
+        "id": "d616ab8dfd571b08e844d19a4afc92be6b1f052844524341d242f30c07cc1857",
+        "name": "/a142-03115cdf5788333cfa9e327bfa9fcafc-pg",
+        "pid": 19927,
+        "startedAt": "2026-10-21T16:37:52.071663677Z"
+      },
+      {
+        "id": "a2a23535e169d391622db6b8105d17780ab53218ae889acd14e9da3aafcdc5ae",
+        "name": "/a220-44211af2a318fe522f8aaa3ad6d66acb-pg",
+        "pid": 19522,
+        "startedAt": "2026-10-21T16:37:44.11624284Z"
+      },
+      {
+        "id": "fd516438b4c45dac3538918c44c9cfc9e9cfa2991e94b71dcc96bc441fbeea66",
+        "name": "/a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-pg",
+        "pid": 21325,
+        "startedAt": "2026-10-21T16:38:19.859140426Z"
+      },
+      {
+        "id": "ec25c0a053706d3437a7bb5064c2274659d37e5a3d6a7017ff3b1a71cfadbfdb",
+        "name": "/a224-a105-1faf049c385b40108a643647e7a562a1-pg",
+        "pid": 20738,
+        "startedAt": "2026-10-21T16:38:07.923551962Z"
+      },
+      {
+        "id": "de95a662ad2d107f6a2ed36c59fdc559dca6fb3fdc2a37d1dd818b10dc5adb87",
+        "name": "/a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-pg",
+        "pid": 20127,
+        "startedAt": "2026-10-21T16:37:56.033183304Z"
+      },
+      {
+        "id": "4b58fdb8c8649bbd0f600f37e2aab127b022863b707ae6a186759c0e09d886c1",
+        "name": "/a224-a119_ui-02a626b321de4470bc8be14029a14be3-pg",
+        "pid": 17739,
+        "startedAt": "2026-10-21T16:37:22.738331052Z"
+      },
+      {
+        "id": "9cbf8797c3a02544f72ebd6bf9a0c2f79d83fd67fafb935fed1d140fbfa9336b",
+        "name": "/a119-ce81d7bc90e54ab387bb1dfa79ffeb67-pg",
+        "pid": 19247,
+        "startedAt": "2026-10-21T16:37:31.030953542Z"
+      },
+      {
+        "id": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+        "name": "/jdy-erp-postgres",
+        "pid": 1156,
+        "startedAt": "2026-10-21T16:15:00.800261542Z"
+      }
+    ],
+    "redis": [
+      {
+        "id": "fec565e90cbf581b052665864f53ba5e231dec369618a86b8907fb7317047ee5",
+        "name": "/a220-d6e7178761497d2259ba4f63f7fd7a07-redis",
+        "pid": 27660,
+        "startedAt": "2026-10-21T16:40:29.537377555Z"
+      },
+      {
+        "id": "fd2b55f1bc191ed26d692c9964dd10aee9715494b2f929eec26b5e3b30beafaf",
+        "name": "/a224-a119_ui-cd643e2c94f64464a9e85f3bfcf931f7-redis",
+        "pid": 27365,
+        "startedAt": "2026-10-21T16:40:22.582510135Z"
+      },
+      {
+        "id": "f259fa226694819ec15142ed70ab18f38a6cb4fa13114782d1a6ac185af4ad40",
+        "name": "/a224-a119_ui-16bebb9e477649fa94bc63d9a99ed4e2-redis",
+        "pid": 26797,
+        "startedAt": "2026-10-21T16:40:08.50704692Z"
+      },
+      {
+        "id": "957152f78e7812e7d48cb079a9fec4c99ba4fddffa34fc276ed8f596a144d153",
+        "name": "/a224-a119_ui-1221112fdf0048ba9c80ab05baaccf81-redis",
+        "pid": 24682,
+        "startedAt": "2026-10-21T16:39:21.458237718Z"
+      },
+      {
+        "id": "b6e4d108c67939e319ff40a53bfbee7ffe4e7dab74e4c45cdba0751c7f91259f",
+        "name": "/a220-78047989044528c844abe7cb1580d566-redis",
+        "pid": 25166,
+        "startedAt": "2026-10-21T16:39:29.430073222Z"
+      },
+      {
+        "id": "3b2b557e0c41c8ad03ab31501a09248dff6f890f918bbc960d462905490ea448",
+        "name": "/a224-a105-6578f93929b54dbb8884d9b6dd047867-redis",
+        "pid": 23806,
+        "startedAt": "2026-10-21T16:39:05.503428919Z"
+      },
+      {
+        "id": "462ffa22547c3fc1962c2295d36d0b0fe827a5b853216444f4fc2fda40712aca",
+        "name": "/a224-a105-6be271e82446d8c926f8b63dfed7e59e-redis",
+        "pid": 24032,
+        "startedAt": "2026-10-21T16:39:09.509092421Z"
+      },
+      {
+        "id": "e84c8e6455fbed52075c421e55f8708a5a375ecf732b6173ed4727967bb7579d",
+        "name": "/a220-a7cf94df8abea91577dc371aba0186e7-redis",
+        "pid": 26506,
+        "startedAt": "2026-10-21T16:40:01.527297417Z"
+      },
+      {
+        "id": "8a3af3a28e9688a895908130ed443a527ce2966e65ab5a1554de7544df527e83",
+        "name": "/a224-a105-3b2c0925b9444acda5ebaf7c102673a2-redis",
+        "pid": 24457,
+        "startedAt": "2026-10-21T16:39:17.480807883Z"
+      },
+      {
+        "id": "000d94d428257a76913f69fa23e69efae72bc8a1095334c84362eccd4089894e",
+        "name": "/a224-a105-2a92e898f9ea4ac597b507e0d6972cc6-redis",
+        "pid": 22020,
+        "startedAt": "2026-10-21T16:38:34.083699627Z"
+      },
+      {
+        "id": "54ed6f28032e6a84fb4dfcba71fd8ca39cc2d6ebf3dcafad686ffb48049ad4bf",
+        "name": "/a224-a136-e13df28a80efd212b98820efa9c0395b-redis",
+        "pid": 24257,
+        "startedAt": "2026-10-21T16:39:13.510577798Z"
+      },
+      {
+        "id": "d34c5b589935af12fbbc5d76b2b137a5b116400681011e215e0f9ba6e458f110",
+        "name": "/a224-a136-54966481773b45bcd7e1143a4239a0b1-redis",
+        "pid": 25391,
+        "startedAt": "2026-10-21T16:39:33.60275421Z"
+      },
+      {
+        "id": "fb3cde9cbf456b1f2f8af69a690a19c178efdca739eab3807a59fd5f24759533",
+        "name": "/a142-6fe5a9d58d57e66eb01d76aae52d9c91-redis",
+        "pid": 27082,
+        "startedAt": "2026-10-21T16:40:15.612371757Z"
+      },
+      {
+        "id": "26e7c6bdb086f7b047c1a01ca051bf10f2274684216f16be2296e5d36905761b",
+        "name": "/a224-a105-8edba7079fa14beea1c0e1acbaa0d282-redis",
+        "pid": 23349,
+        "startedAt": "2026-10-21T16:38:57.636616846Z"
+      },
+      {
+        "id": "b2372c292b282bff8d6e44789e4d7da20a1e9fa4e7fef3cdda3143182546694d",
+        "name": "/a224-a136-9b942bd79113491da1ff007b5f5cb331-redis",
+        "pid": 24910,
+        "startedAt": "2026-10-21T16:39:25.446851178Z"
+      },
+      {
+        "id": "1a084bb4e9a8d587834d9913edd4671809cba4e2435b4c7343e8f96c0c10716f",
+        "name": "/a142-9f5d4d73785529b0e1842650cf21e66a-redis",
+        "pid": 22679,
+        "startedAt": "2026-10-21T16:38:45.845780257Z"
+      },
+      {
+        "id": "2e4128f21a821774f91570b0ffe48cfc11d4d454593bce032a19cf40b15e47cb",
+        "name": "/a224-a136-5c10dd82f694406fb17277e012047778-redis",
+        "pid": 23576,
+        "startedAt": "2026-10-21T16:39:01.573397292Z"
+      },
+      {
+        "id": "2258d054c96c657463941a0aeff67ed665e5abc41a040abc01aadf33484c87c4",
+        "name": "/a142-03115cdf5788333cfa9e327bfa9fcafc-redis",
+        "pid": 23127,
+        "startedAt": "2026-10-21T16:38:53.699974761Z"
+      },
+      {
+        "id": "dfbf93224928cebe764c5248a8588ac57374d84238c3277d9ba88da8f1795bf7",
+        "name": "/a220-44211af2a318fe522f8aaa3ad6d66acb-redis",
+        "pid": 25836,
+        "startedAt": "2026-10-21T16:39:41.522252547Z"
+      },
+      {
+        "id": "0080acb85ac58e09b6731a77b195cbc07ad6bc2208b7b595176538425ea7db79",
+        "name": "/a224-a105-6519b8f9fd63488f9e07fd360b8e9aff-redis",
+        "pid": 22219,
+        "startedAt": "2026-10-21T16:38:37.994846962Z"
+      },
+      {
+        "id": "d78628c47d8ffd8f00cc43ff22d0ec7cfbdc9dfb9bde16bec3789271c9792df4",
+        "name": "/a224-a105-1faf049c385b40108a643647e7a562a1-redis",
+        "pid": 25612,
+        "startedAt": "2026-10-21T16:39:37.545403878Z"
+      },
+      {
+        "id": "0b6ad96bef9605ae8df590a0c442ba7c5a2d815ec0a638d149acb332157c9810",
+        "name": "/a224-a119_ui-f1454aea9d484aeea2479ac98adc1052-redis",
+        "pid": 22447,
+        "startedAt": "2026-10-21T16:38:41.896472797Z"
+      },
+      {
+        "id": "206db98752433f4e1eacf7b49cd5cfd5acba77157f564ec43a5434412a269ecf",
+        "name": "/a224-a119_ui-02a626b321de4470bc8be14029a14be3-redis",
+        "pid": 22902,
+        "startedAt": "2026-10-21T16:38:49.795514759Z"
+      },
+      {
+        "id": "e0368164a4de7c0618bcab6a64cc4b249d83e168baf15fe510db825e6968f9f5",
+        "name": "/a119-ce81d7bc90e54ab387bb1dfa79ffeb67-redis",
+        "pid": 26061,
+        "startedAt": "2026-10-21T16:39:45.484400465Z"
+      },
+      {
+        "id": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+        "name": "/jdy-erp-redis",
+        "pid": 21734,
+        "startedAt": "2026-10-21T16:38:27.864667596Z"
+      }
+    ],
+    "application": [
+      {
+        "id": "164883b84b35200ade75b6be2c0afba978edda98bc27ad1a5893c26eb0fa0306",
+        "name": "/a220-d6e7178761497d2259ba4f63f7fd7a07-a220",
+        "pid": 27923,
+        "startedAt": "2026-10-21T16:40:36.510254086Z"
+      },
+      {
+        "id": "221dc134da3d957827d99fc5baf3a293a04e1afaead3bf945399881dffdb3885",
+        "name": "/a224-a119_ui-1221112fdf0048ba9c80ab05baaccf81-a119-ui",
+        "pid": 28324,
+        "startedAt": "2026-10-21T16:40:48.672643092Z"
+      },
+      {
+        "id": "eaf7dce9353c602557602b1cfcd65eea051b775025513d1eb5fba574449d1a52",
+        "name": "/a220-78047989044528c844abe7cb1580d566-a220",
+        "pid": 31165,
+        "startedAt": "2026-10-21T16:42:16.837983841Z"
+      },
+      {
+        "id": "5af60a84c3d8382f5e11e15258e9833e1753b962fe4a42a7e94867ac03e72aa5",
+        "name": "/a220-a7cf94df8abea91577dc371aba0186e7-a220",
+        "pid": 29116,
+        "startedAt": "2026-10-21T16:41:13.067660756Z"
+      },
+      {
+        "id": "e67f76883c04cfe7ef26d2a75144145dae42268ac763bbbe1ae8ce2a8cc0f666",
+        "name": "/a224-a136-54966481773b45bcd7e1143a4239a0b1-restart-read",
+        "pid": 30767,
+        "startedAt": "2026-10-21T16:42:04.552555627Z"
+      },
+      {
+        "id": "8e6ff2735fa0d352ce99a2f9fe063de8bef83509f0cb8f9bd14c9c05e4acd893",
+        "name": "/a142-6fe5a9d58d57e66eb01d76aae52d9c91-a142",
+        "pid": 29923,
+        "startedAt": "2026-10-21T16:41:38.534390379Z"
+      },
+      {
+        "id": "685e382f220b7495570573a157c5076b3fa3e22349ccef5c0d7e022adf09ae8c",
+        "name": "/a142-9f5d4d73785529b0e1842650cf21e66a-a142",
+        "pid": 29531,
+        "startedAt": "2026-10-21T16:41:26.322748595Z"
+      },
+      {
+        "id": "c34bde254e34dcc9ab7c4ef47a8f8eaf334cab21c5b045832376796e28c85a26",
+        "name": "/a142-03115cdf5788333cfa9e327bfa9fcafc-a142",
+        "pid": 30348,
+        "startedAt": "2026-10-21T16:41:52.041412968Z"
+      },
+      {
+        "id": "2e199a6bca59984df36dbb0af85c3396746e10cf46ca0682ae9b28529bf7ad0b",
+        "name": "/a220-44211af2a318fe522f8aaa3ad6d66acb-a220",
+        "pid": 28715,
+        "startedAt": "2026-10-21T16:41:00.879699375Z"
+      }
+    ],
+    "keepStopped": [
+      {
+        "id": "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+        "name": "/jdy-a196-canonical-redis-20260914",
+        "pid": 0,
+        "startedAt": "2026-09-14T14:33:00.025994634Z"
+      },
+      {
+        "id": "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+        "name": "/jdy-a196-canonical-postgres-20260914",
+        "pid": 0,
+        "startedAt": "2026-09-14T14:32:59.925181801Z"
+      },
+      {
+        "id": "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d",
+        "name": "/jdy-a196-postgres-20260914",
+        "pid": 0,
+        "startedAt": "2026-09-14T14:07:05.083586887Z"
+      },
+      {
+        "id": "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+        "name": "/jdy-a196-redis-20260914",
+        "pid": 0,
+        "startedAt": "2026-09-14T14:07:05.083992845Z"
+      },
+      {
+        "id": "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+        "name": "/jdy-erp-postgres-a207-preserved-7463523f02fc4b7dbffcb2f2c59a71a4",
+        "pid": 0,
+        "startedAt": "2026-08-17T16:59:58.364636679Z"
+      },
+      {
+        "id": "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56",
+        "name": "/jdy-erp-redis-a207-preserved-7463523f02fc4b7dbffcb2f2c59a71a4",
+        "pid": 0,
+        "startedAt": "2026-08-17T16:59:58.364958804Z"
+      }
+    ]
+  },
+  "observationPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-postclosure-vm-handles-20261021T175256Z/evidence/OBSERVATION-2.json",
+    "sha256": "06121f75bc57f1394e7d6e55dc053812a97fd89c6db279fdeed2b152713a768e",
+    "bytes": 92178
+  },
+  "steps": [
+    {
+      "step": 1,
+      "action": "fresh exact resource/config/mount/process snapshot and independent admission; verify no active test, external write, open/prepared database transaction; immutable resource changes refuse"
+    },
+    {
+      "step": 2,
+      "action": "normal stop original running IDs in application then Redis then PostgreSQL order; original6 stopped untouched; docker stop --timeout=-1; bounded observer never kills or retries on timeout"
+    },
+    {
+      "step": 3,
+      "action": "one docker desktop restart --timeout 120, only after all expected containers stopped; no force or second attempt"
+    },
+    {
+      "step": 4,
+      "action": "verify old VM process gone; global lsof exact46 device/inode/path matching must be zero; do not read file bodies or claim secure erase"
+    },
+    {
+      "step": 5,
+      "action": "restore original59 by exact IDs: PostgreSQL and Redis healthy before applications; original6 remain stopped; reuse prior exact health checks only, no business regressions"
+    },
+    {
+      "step": 6,
+      "action": "final inventory/config/mount identity and health plus exact handle absence; preserve before/after evidence and failures"
+    }
+  ],
+  "stopConditions": [
+    "any active external/database write or original identity/config drift",
+    "command outcome unknown or nonzero unapproved exit",
+    "normal shutdown fails or requires force",
+    "old VM stays alive or ownedFD remain",
+    "restore/health failure",
+    "second restart or wider scope needed",
+    "new actual resource difference not covered by existing exact protection"
+  ],
+  "authorizationRequired": "User explicitly required confirmation before another Docker restart; current message about whether restart clears FDs is a question, not approval",
+  "notGranted": [
+    "restart now",
+    "force kill",
+    "prune",
+    "delete resources or private inputs",
+    "change system security",
+    "business tests",
+    "automatic retry",
+    "acceptance rewrite",
+    "push/merge/deploy"
+  ],
+  "defaultBridge": "No new network identity waiver granted by this proposal; fresh admission must state any required exception before mutation",
+  "sourceReferences": [
+    "https://docs.docker.com/reference/cli/docker/desktop/",
+    "https://docs.docker.com/desktop/use-desktop/resource-saver/"
+  ],
+  "actualNativeMutations": 0,
+  "actualBusinessRuns": 0,
+  "roleBinding": {
+    "source": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-bridge-resume-20261021-2357/SERVICES-RESTORED.json",
+    "sha256": "dc8f184a1fc19e0149318e2f1dc4af662860c84b2a58f919bcd0bf6fdad1a757",
+    "method": "exact container ID and name to previously verified per-container role",
+    "previousIncorrectImageCategoryProposalPreserved": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-postclosure-vm-handles-20261021T175256Z/evidence/PROPOSAL-BEFORE-ROLE-FIX.json"
+  },
+  "reason": "User authorized test environment cleanup; restart not authorized; impact must be recalculated after cleanup."
+}

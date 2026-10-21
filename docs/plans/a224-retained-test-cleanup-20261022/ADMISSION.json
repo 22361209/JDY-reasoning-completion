@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-21T18:24:08.458665+00:00",
+  "reviewer": "/root/a126_a220_readiness",
+  "reviewerApproved": true,
+  "sourceAccepted": true,
+  "cleanupApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "scriptSha256": "890828082b47ad1698f85d8cb626bc706dd20f73c68418d5354390e48d2b8f09",
+  "planSha256": "e5cd98ea81fbce970b9845e60caba57d84249bbb305ae222c58b4f3e125f5fb6",
+  "scope": {
+    "containers": 57,
+    "volumes": 48,
+    "networks": 24,
+    "hostFilesDeleted": 0,
+    "dockerRestarts": 0
+  },
+  "requiredBeforeMutation": "fixed fresh use check passed and age less than 120 seconds",
+  "protectedBaseline": "8C11V6N exact identity and runtime state",
+  "historicalRecoveryReclassified": false,
+  "reviewEvidence": "Independent agent final review received in current conversation; atomic claim P2 resolved; no other P1/P2"
+}

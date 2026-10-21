@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-21T18:37:58.394664+00:00",
+  "root": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-postclosure-vm-handles-20261021T175256Z",
+  "files": [
+    {
+      "path": "ONE-RESTART-PROPOSAL.json",
+      "bytes": 19990,
+      "sha256": "a6e1764b01ffe187db7745f07ae35d5024015efe6d6628955b3c84de9673cf18"
+    },
+    {
+      "path": "RESULT.md",
+      "bytes": 3705,
+      "sha256": "45f3848de348c5a7329c43c4a9bea19468a6478dff3acbb51a0fd6a1601cb104"
+    },
+    {
+      "path": "TASK.json",
+      "bytes": 1338,
+      "sha256": "9b631322b12154b293b0b2c893e08c6303e9176f9db3ee3f7cc721ae83d2c751"
+    },
+    {
+      "path": "evidence/MOUNT-REFERENCE-REVIEW.json",
+      "bytes": 186,
+      "sha256": "08cb3d5549b196ebc4d941b1d9adadae511653c1a95798f1b25d7ea7d1cb6764"
+    },
+    {
+      "path": "evidence/OBSERVATION-1.json",
+      "bytes": 91140,
+      "sha256": "35b6d3daa1291768054b6cac2b8e1cc849c15495f76c32bb6f0a1da684e6966b"
+    },
+    {
+      "path": "evidence/OBSERVATION-2.json",
+      "bytes": 92178,
+      "sha256": "06121f75bc57f1394e7d6e55dc053812a97fd89c6db279fdeed2b152713a768e"
+    },
+    {
+      "path": "evidence/OBSERVATION-DIFF-CLASSIFICATION.json",
+      "bytes": 1643,
+      "sha256": "8fc35c536261409e915b3d66e833412f5c0bc50250f572c3c12a639e89a8b715"
+    },
+    {
+      "path": "evidence/PROPOSAL-BEFORE-ROLE-FIX.json",
+      "bytes": 19343,
+      "sha256": "d5c63d0422a2c0eff3584b3fa30e952bfa88deec60a8b52bf9d1f777703c80d4"
+    },
+    {
+      "path": "evidence/READ-OBSERVATION-ERROR.json",
+      "bytes": 548,
+      "sha256": "e0f7487333436986f3fc7f32ab64a364020132db1a1783c0b99a6e53f68713b9"
+    }
+  ],
+  "privateSourceBodiesExcluded": true
+}

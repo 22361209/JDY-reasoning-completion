@@ -1,0 +1,152 @@
+{
+  "at": "2026-10-21T18:37:58.404203+00:00",
+  "root": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-retained-test-cleanup-20261021T180202Z",
+  "files": [
+    {
+      "path": "ADMISSION.json",
+      "bytes": 830,
+      "sha256": "61ad367bb0d85ec2843658fa3a02739f94df1e20263cc760d20b12b39b547ffd"
+    },
+    {
+      "path": "FINAL-REVIEW.json",
+      "bytes": 1555,
+      "sha256": "a51a15b77e0651e999d2f07905930f8ec99288f0066840b8deebd239d659ee7e"
+    },
+    {
+      "path": "PLAN.json",
+      "bytes": 21353,
+      "sha256": "e5cd98ea81fbce970b9845e60caba57d84249bbb305ae222c58b4f3e125f5fb6"
+    },
+    {
+      "path": "PROVENANCE.json",
+      "bytes": 28606,
+      "sha256": "eb0618b03b17becf3f751a81c62996874edd0d8c57a381fc689a7647e20a7512"
+    },
+    {
+      "path": "RESULT.md",
+      "bytes": 3078,
+      "sha256": "78ab6e4480c61105e3454d943939c2eef6e7664de0bc61df038e49f618c517b3"
+    },
+    {
+      "path": "TASK.json",
+      "bytes": 2439,
+      "sha256": "f546ca89a44b7d3ad9d0bac44089360dfc3356f0fd1728b09c2e5b3ae55af4da"
+    },
+    {
+      "path": "TWO-SERVICE-RESTART-PROPOSAL.json",
+      "bytes": 3195,
+      "sha256": "cdc789cabb68bb8036ec41649abbab6c1b2a539ea0235f1169c9aca4015b8f00"
+    },
+    {
+      "path": "cleanup.py",
+      "bytes": 30136,
+      "sha256": "890828082b47ad1698f85d8cb626bc706dd20f73c68418d5354390e48d2b8f09"
+    },
+    {
+      "path": "evidence/ATOMIC-CLAIM-CHECK.json",
+      "bytes": 610,
+      "sha256": "11faf6d7da09543379a34936be32f7d5d6a9c76e621e7d2ef2c90d1788430ee8"
+    },
+    {
+      "path": "evidence/CLEANUP-EVENTS.jsonl",
+      "bytes": 2375086,
+      "sha256": "0cb96bfd0ca3e44d37d9bb80d6f63192150207997e6ae746472b8afbea0d1172"
+    },
+    {
+      "path": "evidence/CLEANUP-EXECUTION-CLAIM.json",
+      "bytes": 468,
+      "sha256": "fd0282915a24fd9aec5addb55762bcca91a7b1b01b0025709d2f20fb603b593f"
+    },
+    {
+      "path": "evidence/CLEANUP-PREFLIGHT.json",
+      "bytes": 3669,
+      "sha256": "7aa776e956fb1b6d28791ff9efce090bff4fcca2d7309c0ebd8f30156c0cda04"
+    },
+    {
+      "path": "evidence/CLEANUP-STATE.json",
+      "bytes": 84386,
+      "sha256": "c76f42bc95d5dd9d4ee45bc4f5d9f71a65567c572a2cd6ba8c8f2a02d3b08742"
+    },
+    {
+      "path": "evidence/CLEANUP-VERIFY.json",
+      "bytes": 35818,
+      "sha256": "947e779e54f6c1acb82e5025b22c0de46ba290dcf14a03e69dce5f1a9cf5e18d"
+    },
+    {
+      "path": "evidence/CURRENT-INVENTORY-v2.json",
+      "bytes": 257526,
+      "sha256": "45fe9409c8f332a7eba9e3a18355e04afde3a4df3cc5ce555837beafc4768933"
+    },
+    {
+      "path": "evidence/CURRENT-INVENTORY.json",
+      "bytes": 641,
+      "sha256": "a155f084aca659547247ac96b19a22b93c9909d0a48ec266955f28e82dcc3f0b"
+    },
+    {
+      "path": "evidence/CURRENT-USE-PREFLIGHT-FIRST-FAILED.json",
+      "bytes": 6131,
+      "sha256": "fa5380a4ba82856f9f8dcd0aba12dbdf124abfefaca5c68f1286200d389978cc"
+    },
+    {
+      "path": "evidence/CURRENT-USE-PREFLIGHT.json",
+      "bytes": 25339,
+      "sha256": "005b57a21b22f97abf8d3ab148b6bb1c0ea6eaa1b19a2c0ed43bb2ea001dddf1"
+    },
+    {
+      "path": "evidence/NATIVE-USE-READY-BEFORE-REDIS-REVIEW.json",
+      "bytes": 399,
+      "sha256": "a82f0f094168327d86e10145192d3a177bcce4cf0f4db683ee240220c16a2a5c"
+    },
+    {
+      "path": "evidence/NATIVE-USE-READY.json",
+      "bytes": 399,
+      "sha256": "752f0d7b1a6166b99a6087e5d8a053232ebe98d841afc0aa1bb156756b79402a"
+    },
+    {
+      "path": "evidence/PG-ROLE-BINDING-CORRECTION.json",
+      "bytes": 834,
+      "sha256": "11fef4c960fa4cb59cb102db15bda350ac33cf99d166b14191f297495620d77c"
+    },
+    {
+      "path": "evidence/POST-CLEANUP-OWNED-HANDLES.json",
+      "bytes": 15951,
+      "sha256": "f9cf80aac390eccd4443977fb2525e04c59efc8e1d18be4d272434f4386a420e"
+    },
+    {
+      "path": "evidence/REDIS-EXACT-CLIENT-ID-LIVE-READ.json",
+      "bytes": 358,
+      "sha256": "dd8d8b156d4f3896f74ce22a6335c0b204a71c3adac74037fd63b05fe5d270b5"
+    },
+    {
+      "path": "evidence/REDIS-EXACT-CLIENT-ID-PURE-CHECK.json",
+      "bytes": 220,
+      "sha256": "9bd85f280776738cc6c5068ee9af1dbdde272e38d8e05f8a69f7b1e90b7f690f"
+    },
+    {
+      "path": "evidence/USE-OBSERVATION-20261021T181336390343Z.json",
+      "bytes": 24307,
+      "sha256": "0cc7dea966eb8a732ea7557e422a3924bf4d9fe19f9d7fa466e25ddc01534b45"
+    },
+    {
+      "path": "evidence/USE-OBSERVATION-20261021T182359905358Z.json",
+      "bytes": 25339,
+      "sha256": "005b57a21b22f97abf8d3ab148b6bb1c0ea6eaa1b19a2c0ed43bb2ea001dddf1"
+    },
+    {
+      "path": "evidence/cleanup-before-atomic-claim.py",
+      "bytes": 28831,
+      "sha256": "54bfff71c3d8b3105379340457b76dbafdfb7000b1f015b727740740366d79c9"
+    },
+    {
+      "path": "evidence/read_use-before-exact-client-id.py",
+      "bytes": 6316,
+      "sha256": "9536d938e3631da048016202ce5e18e2013f35b5eb2fd92280388ab7b304ef79"
+    },
+    {
+      "path": "read_use.py",
+      "bytes": 6807,
+      "sha256": "8d0e5461c31a0730ed89eb3580e7166618c407af03a1a4d2522be7cd735c4b2a"
+    }
+  ],
+  "privateSourceBodiesExcluded": true
+}
