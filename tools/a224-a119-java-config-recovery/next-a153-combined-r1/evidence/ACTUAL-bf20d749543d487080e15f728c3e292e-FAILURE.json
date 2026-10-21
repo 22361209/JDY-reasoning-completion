@@ -1,0 +1,48 @@
+{
+  "task": "A153",
+  "ok": false,
+  "runId": "bf20d749543d487080e15f728c3e292e",
+  "firstFailure": {
+    "stage": "NATIVE_COMBINED_BODY",
+    "phase": null,
+    "code": "A153_OPERATION_FAILED"
+  },
+  "cleanupFailures": [
+    {
+      "stage": "NATIVE_CLOSE_OR_CLEANUP_RECEIPT",
+      "phase": null,
+      "code": "A153_NATIVE_CLEANUP_RETAINED"
+    }
+  ],
+  "nativeCleanup": {
+    "clientsClosed": true,
+    "cleanupComplete": false,
+    "retainData": true,
+    "ownedDatabases": [],
+    "errors": [],
+    "cleanupLastCompletedStep": null,
+    "privateFilesVerifiedAndRemoved": null,
+    "authentication": {
+      "operator": "codex",
+      "normalUiLogins": 0,
+      "passwordSubmissions": 0,
+      "normalLogouts": 0,
+      "browserLaunches": 0,
+      "contextsStarted": 0,
+      "contextsClosed": 0,
+      "peakContexts": 0,
+      "receipts": []
+    },
+    "budgetUsed": {
+      "sqlCalls": 0,
+      "apiCalls": 0,
+      "actorCount": 0,
+      "bootstrapCount": 0,
+      "browserCount": 0,
+      "normalUiLoginAttempts": 0
+    }
+  },
+  "completedFacts": null,
+  "automaticRetry": false,
+  "originalWholeAccepted": false
+}

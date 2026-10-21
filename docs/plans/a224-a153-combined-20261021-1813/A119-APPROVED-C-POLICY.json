@@ -1,0 +1,26 @@
+{
+  "policyExceptionId": "A119_C_APPROVED_COMBINED_EVIDENCE",
+  "accepted": true,
+  "sourceSha256": "1b4e0afcdaf70e066e912b6189081796a8991a01598dc8b5480a0df9bbbd24ba",
+  "decision": "existing-user-approved-C-combined-evidence",
+  "newAcceptanceChange": false,
+  "newBusinessRuns": 0,
+  "approvedMethod": "C_COMBINED_V1",
+  "rootAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/ROOT-A119-ACCEPTANCE.json",
+    "sha256": "16bb948c2adb188b853c00863b5c4b7dcbbfac7a681414fa428d08ffa631db71",
+    "size": 6933
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/INDEPENDENT-ACTUAL-REVIEW.json",
+    "sha256": "ec4fc805533c5f2add397a564f71affe6a23c9a15c8612bdc55714af50ddf050",
+    "size": 3002
+  },
+  "threeUnknownPreserved": {
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN"
+  },
+  "historicalFailuresUnmodified": true,
+  "rawOriginalWholeAccepted": false
+}

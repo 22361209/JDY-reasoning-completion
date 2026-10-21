@@ -1,0 +1,59 @@
+{
+  "schema": "A224_PRE_A153_ACCEPTANCE_V1",
+  "ordinal": 105,
+  "reviewer": "root",
+  "accepted": true,
+  "actualRuntimeExecuted": true,
+  "rawEvidenceKind": "REAL_RUNTIME",
+  "sourceSha256": "1b4e0afcdaf70e066e912b6189081796a8991a01598dc8b5480a0df9bbbd24ba",
+  "completedAt": "2026-10-21T08:05:07.226462+00:00",
+  "outcome": "BUSINESS_ACCEPTED",
+  "businessAccepted": true,
+  "rawResult": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/evidence/result.json",
+    "sha256": "3c55f85ac535d6ade8ed18739103cb4b160876bc1e95be6fb7767f8bc41811af",
+    "size": 11676
+  },
+  "actualReceiver": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-full-c13/stage/scripts/assembled-entry.mjs",
+    "sha256": "1b4e0afcdaf70e066e912b6189081796a8991a01598dc8b5480a0df9bbbd24ba",
+    "size": 20827
+  },
+  "rootAcceptance": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/ROOT-A119-ACCEPTANCE.json",
+    "sha256": "16bb948c2adb188b853c00863b5c4b7dcbbfac7a681414fa428d08ffa631db71",
+    "size": 6933
+  },
+  "independentActualReview": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/evidence/INDEPENDENT-ACTUAL-REVIEW.json",
+    "sha256": "ec4fc805533c5f2add397a564f71affe6a23c9a15c8612bdc55714af50ddf050",
+    "size": 3002
+  },
+  "actualOuter": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/admission/OUTER-RESULT.json",
+    "sha256": "de4465535604ad79fadd1ba44d3248ca74fcdcacc22952f56ed4e796c8fe3fbc",
+    "size": 1505
+  },
+  "actualSourceClosure": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a119-full-directed-20261021-1527/execution/full/SOURCE-FREEZE.json",
+    "sha256": "b9759ca3da907d8b0ec0b28e8ca4c1e58a774af0b6b81d76b14e28f9c19a415e",
+    "size": 612503
+  },
+  "finalFreezeEntryMustEqual": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a119-full-c13/stage/scripts/assembled-entry.mjs",
+    "sha256": "1b4e0afcdaf70e066e912b6189081796a8991a01598dc8b5480a0df9bbbd24ba",
+    "size": 20827
+  },
+  "formatProjectionOnly": true,
+  "newBusinessRuns": 0,
+  "oldResultsRewritten": false,
+  "acceptedMethod": "C_COMBINED_V1",
+  "threeUnknownPreserved": {
+    "transport": "UNKNOWN",
+    "contextDestruction": "UNKNOWN",
+    "realBrowserConsumption": "UNKNOWN"
+  },
+  "restorationAndPreciseCleanupAccepted": true,
+  "rawOriginalWholeAccepted": false,
+  "rawFlagsNotRewritten": true
+}

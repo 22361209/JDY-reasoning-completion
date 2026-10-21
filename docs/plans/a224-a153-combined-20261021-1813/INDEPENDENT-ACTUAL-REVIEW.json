@@ -1,0 +1,124 @@
+{
+  "task": "A153",
+  "runId": "bf20d749543d487080e15f728c3e292e",
+  "reviewer": "/root/a126_a220_readiness",
+  "independentReview": true,
+  "recordAccepted": true,
+  "processClosureAccepted": true,
+  "businessAccepted": false,
+  "fullBusinessRestorationAccepted": false,
+  "resourceCleanupAccepted": false,
+  "wholeOrdinalAccepted": false,
+  "reuseApproved": false,
+  "retryApproved": false,
+  "openP1": 0,
+  "openP2": 0,
+  "issueScope": "Public failure-record integrity only; runtime failure and retained resources remain unresolved",
+  "resultPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/evidence/ACTUAL-bf20d749543d487080e15f728c3e292e-FAILURE.json",
+    "sha256": "f6e19546af3f1a31b4aa8a463857699da756165daf21ee4d9b5d1aab8f8e4ce7",
+    "bytes": 1124
+  },
+  "outerPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/OUTER-RESULT.json",
+    "sha256": "a2a23e2efb843a2adb6e14369ca7ea805c97448d2dce88afd27aace947b370fc",
+    "bytes": 2595
+  },
+  "collectionPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/RESULT-COLLECTION.json",
+    "sha256": "5de4e3e8728991ee7dbbca08ea41526cd605e716dd72e9534e3a8b67f628a3ab",
+    "bytes": 2261
+  },
+  "processPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/PROCESS-CLOSURE.json",
+    "sha256": "75f2e2fe8dbb88f0e6ad99851146f4d2e3e45f1217929bbe6acdeff30fdec002",
+    "bytes": 425
+  },
+  "postflightPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/POSTFLIGHT.json",
+    "sha256": "a7da36517619a1ba3967d457131d846d60e2870f415bc67098b90421cafebc60",
+    "bytes": 16855
+  },
+  "allocationSummaryPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/RETAINED-ALLOCATION-PUBLIC-SUMMARY.json",
+    "sha256": "1647755b48aff8eac57628f0efbdbe0e45913746d537d06f3feb82ea25e9be36",
+    "bytes": 4934
+  },
+  "observed": {
+    "formalInvocations": 1,
+    "elapsedSeconds": 4.508505,
+    "exitCode": 1,
+    "cancelled": false,
+    "watchdogFailure": false,
+    "childClosed": true,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "collectionErrors": [],
+    "phaseEntered": false,
+    "sqlCalls": 0,
+    "apiCalls": 0,
+    "initializedActors": 0,
+    "bootstrapSessions": 0,
+    "normalUiLogins": 0,
+    "browserLaunches": 0,
+    "restorationStatus": "NOT_ENTERED",
+    "firstFailure": {
+      "stage": "NATIVE_COMBINED_BODY",
+      "phase": null,
+      "code": "A153_OPERATION_FAILED"
+    },
+    "cleanupFailures": [
+      {
+        "stage": "NATIVE_CLOSE_OR_CLEANUP_RECEIPT",
+        "phase": null,
+        "code": "A153_NATIVE_CLEANUP_RETAINED"
+      }
+    ],
+    "nativeCleanupComplete": false,
+    "retainData": true,
+    "currentCounts": [
+      66,
+      61,
+      31
+    ],
+    "retainedNewResources": {
+      "containers": 1,
+      "volumes": 2,
+      "networks": 1
+    },
+    "temporaryRunAndEvidenceDirectoriesRetained": true,
+    "allFivePortsClosed": true,
+    "nativeTestBrowserProcesses": 0
+  },
+  "diagnosticBoundary": {
+    "networkAndTwoVolumesRecordedComplete": true,
+    "lastRecordedStateUnknown": true,
+    "pendingContainerAllocations": 1,
+    "observedCreatedContainerNetworkIdEmpty": true,
+    "currentStrictAllocationPredicateMismatch": true,
+    "originalExceptionCauseRecovered": false,
+    "uniqueRootCauseProven": false,
+    "runtimeAcceptanceGapResolved": false
+  },
+  "preservation": {
+    "priorAcceptedCount": 13,
+    "thirteenPriorReceiptPinsUnchanged": true,
+    "publicFrozenPinsMatchedAfterRun": 2080,
+    "publicFrozenPinMismatches": 0,
+    "acceptedPrivateFrontendBuildLogNotOpenedByReviewer": true,
+    "original6343Preserved": true,
+    "allPreexistingInventoryEntriesExact": true,
+    "historicalFailuresUnmodified": true,
+    "threeUnknownPreserved": true,
+    "oldUnknownCleared": false
+  },
+  "nextScope": {
+    "failedStageLocalDeliveryOnly": true,
+    "businessRetryApproved": false,
+    "repairApproved": false,
+    "cleanupApproved": false,
+    "erpFullApproved": false,
+    "a225OrA226Approved": false,
+    "goalOrHourlyResumptionApproved": false
+  }
+}

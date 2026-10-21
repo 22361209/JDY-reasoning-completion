@@ -1,0 +1,204 @@
+{
+  "task": "A153",
+  "kind": "READONLY_PUBLIC_ALLOCATION_SUMMARY_AFTER_CLOSED_FAILURE",
+  "journalProjections": [
+    {
+      "journalFile": "00000000.json",
+      "bytes": 237,
+      "sha256": "6376b620267fffe842e7f1cfed6791198f2b7fb11246a7372eb1da73042fbeab",
+      "keys": [
+        "backend",
+        "cleanupComplete",
+        "cleanupReceipt",
+        "clientsDrained",
+        "containers",
+        "network",
+        "pending",
+        "unknown",
+        "volumes"
+      ],
+      "kind": null,
+      "unknown": false,
+      "pendingKinds": [
+        "network"
+      ],
+      "containersRecorded": 0,
+      "volumesRecorded": 0,
+      "networkRecorded": false
+    },
+    {
+      "journalFile": "00000001.json",
+      "bytes": 938,
+      "sha256": "3f0c68c51dfdc914cfe859d99426ccb334bc557f65b02678b074b33fa8a274d3",
+      "keys": [
+        "backend",
+        "cleanupComplete",
+        "cleanupReceipt",
+        "clientsDrained",
+        "containers",
+        "network",
+        "pending",
+        "unknown",
+        "volumes"
+      ],
+      "kind": null,
+      "unknown": false,
+      "pendingKinds": [],
+      "containersRecorded": 0,
+      "volumesRecorded": 0,
+      "networkRecorded": true
+    },
+    {
+      "journalFile": "00000002.json",
+      "bytes": 1018,
+      "sha256": "7b2811e212e06b98916a008735a9b0788378ffcb21b1d94b93091c1312ac378b",
+      "keys": [
+        "backend",
+        "cleanupComplete",
+        "cleanupReceipt",
+        "clientsDrained",
+        "containers",
+        "network",
+        "pending",
+        "unknown",
+        "volumes"
+      ],
+      "kind": null,
+      "unknown": false,
+      "pendingKinds": [
+        "volume"
+      ],
+      "containersRecorded": 0,
+      "volumesRecorded": 0,
+      "networkRecorded": true
+    },
+    {
+      "journalFile": "00000003.json",
+      "bytes": 1282,
+      "sha256": "9fde22193efd9af38eeee0c92dfa145f6179220f7fac62a1c4049ff7cc9bf0de",
+      "keys": [
+        "backend",
+        "cleanupComplete",
+        "cleanupReceipt",
+        "clientsDrained",
+        "containers",
+        "network",
+        "pending",
+        "unknown",
+        "volumes"
+      ],
+      "kind": null,
+      "unknown": false,
+      "pendingKinds": [],
+      "containersRecorded": 0,
+      "volumesRecorded": 1,
+      "networkRecorded": true
+    },
+    {
+      "journalFile": "00000004.json",
+      "bytes": 1365,
+      "sha256": "2fee1e51f6316374a456dfec93a2e79327bdc0ae885ddca3cdb04dce5d867ca5",
+      "keys": [
+        "backend",
+        "cleanupComplete",
+        "cleanupReceipt",
+        "clientsDrained",
+        "containers",
+        "network",
+        "pending",
+        "unknown",
+        "volumes"
+      ],
+      "kind": null,
+      "unknown": false,
+      "pendingKinds": [
+        "volume"
+      ],
+      "containersRecorded": 0,
+      "volumesRecorded": 1,
+      "networkRecorded": true
+    },
+    {
+      "journalFile": "00000005.json",
+      "bytes": 1636,
+      "sha256": "5eef11fa21fd2ab8b3a97cfb2af89d5de8f202fed51e9252a10006f629ece072",
+      "keys": [
+        "backend",
+        "cleanupComplete",
+        "cleanupReceipt",
+        "clientsDrained",
+        "containers",
+        "network",
+        "pending",
+        "unknown",
+        "volumes"
+      ],
+      "kind": null,
+      "unknown": false,
+      "pendingKinds": [],
+      "containersRecorded": 0,
+      "volumesRecorded": 2,
+      "networkRecorded": true
+    },
+    {
+      "journalFile": "00000006.json",
+      "bytes": 2059,
+      "sha256": "a480d4bdfef83b62dc5505f49686e91cf46db1c02ea0be6df5f348c290381a94",
+      "keys": [
+        "backend",
+        "cleanupComplete",
+        "cleanupReceipt",
+        "clientsDrained",
+        "containers",
+        "network",
+        "pending",
+        "unknown",
+        "volumes"
+      ],
+      "kind": null,
+      "unknown": false,
+      "pendingKinds": [
+        "container"
+      ],
+      "containersRecorded": 0,
+      "volumesRecorded": 2,
+      "networkRecorded": true
+    },
+    {
+      "journalFile": "00000007.json",
+      "bytes": 2058,
+      "sha256": "a972214c86baf78d8cb3c03942c2527c9bc923cc6e907f36bbdbf90f84cf3b00",
+      "keys": [
+        "backend",
+        "cleanupComplete",
+        "cleanupReceipt",
+        "clientsDrained",
+        "containers",
+        "network",
+        "pending",
+        "unknown",
+        "volumes"
+      ],
+      "kind": null,
+      "unknown": true,
+      "pendingKinds": [
+        "container"
+      ],
+      "containersRecorded": 0,
+      "volumesRecorded": 2,
+      "networkRecorded": true
+    }
+  ],
+  "createdContainerNetworks": [
+    {
+      "name": "a153-bf20d749543d487080e15f728c3e292e-net",
+      "networkID": ""
+    }
+  ],
+  "expectedNetworkID": "2e3fc1008f526db59df3f38ff96937241e00dbee761a6220fc2b1783eb7f79ea",
+  "firstFailureCodeUnchanged": "A153_OPERATION_FAILED",
+  "exceptionCauseRecovered": false,
+  "privateValuesOrRawErrorsExported": false,
+  "nativeMutations": 0,
+  "automaticRetry": false
+}

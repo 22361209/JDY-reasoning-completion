@@ -1,0 +1,46 @@
+{
+  "task": "A153",
+  "kind": "CURRENT_SIGNED_RUNTIME_DEPENDENCY_REBIND",
+  "changedPins": 1,
+  "unchangedPins": 504,
+  "signatureVerification": [
+    {
+      "i": 0,
+      "status": "fulfilled",
+      "result": {
+        "chunk_id": "9f24d3",
+        "wall_time_seconds": 0.000007792,
+        "exit_code": 0,
+        "original_token_count": 84,
+        "output": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node: valid on disk\n/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node: satisfies its Designated Requirement\n"
+      }
+    },
+    {
+      "i": 1,
+      "status": "fulfilled",
+      "result": {
+        "chunk_id": "8aa3c5",
+        "wall_time_seconds": 0.000005,
+        "exit_code": 0,
+        "original_token_count": 157,
+        "output": "Executable=/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node\nIdentifier=-928abb.out\nFormat=Mach-O universal (x86_64 arm64)\nCodeDirectory v=20400 size=687 flags=0x0(none) hashes=16+2 location=embedded\nSignature size=9129\nAuthority=Developer ID Application: OpenAI OpCo, LLC (2DC432GLL2)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\nTimestamp=Oct 17, 2026 at 01:43:43\nInfo.plist=not bound\nTeamIdentifier=2DC432GLL2\nSealed Resources=none\nInternal requirements count=1 size=172\nTotal signatures=1\nChosen signature=1\n"
+      }
+    },
+    {
+      "i": 2,
+      "status": "fulfilled",
+      "result": {
+        "chunk_id": "ae3940",
+        "wall_time_seconds": 0.000010209,
+        "exit_code": 0,
+        "original_token_count": 162,
+        "output": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit bundle x86_64] [arm64:Mach-O 64-bit bundle arm64]\n/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node (for architecture x86_64):\tMach-O 64-bit bundle x86_64\n/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node (for architecture arm64):\tMach-O 64-bit bundle arm64\n"
+      }
+    }
+  ],
+  "candidateOnly": true,
+  "sharedCacheWritten": false,
+  "historicalPinsetModified": false,
+  "nativeStarts": 0,
+  "causeOfOriginalHistoricalDifference": "UNKNOWN; actual installed signed runtime differs from the old source freeze"
+}

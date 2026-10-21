@@ -1,0 +1,41 @@
+{
+  "task": "A153",
+  "kind": "TARGETED_PURE_MOCK_GATE_AFTER_INDEPENDENT_SOURCE_FINDINGS",
+  "tests": 13,
+  "passed": 13,
+  "failed": 0,
+  "exitCode": 0,
+  "durationMs": 119.493625,
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/tests/admission-and-ui.test.mjs",
+    "sha256": "6078179ebdf6a9d20107231c164a9a7da3e3a6543ec7dd9766d6421afe560e83",
+    "size": 12204
+  },
+  "actualJarConfigurationDefaultsVerified": [
+    {
+      "key": "spring.datasource.hikari.pool-name",
+      "acceptedJarValue": "platform",
+      "candidateExplicitValue": "platform"
+    },
+    {
+      "key": "spring.flyway.locations",
+      "acceptedJarValue": "classpath:db/migration",
+      "candidateExplicitValue": "classpath:db/migration"
+    },
+    {
+      "key": "spring.session.store-type",
+      "acceptedJarValue": "redis",
+      "candidateExplicitValue": "redis"
+    },
+    {
+      "key": "mybatis.configuration.map-underscore-to-camel-case",
+      "acceptedJarValue": "true",
+      "candidateExplicitValue": "true"
+    }
+  ],
+  "passwordResetMandatoryConfigurationAdded": 13,
+  "authenticationBypassesEnabled": false,
+  "inventoryTestApi": false,
+  "nativeStarts": 0,
+  "businessRuns": 0
+}

@@ -1,0 +1,14 @@
+{
+  "task": "A153",
+  "kind": "REQUIRED_DOCUMENT_GOVERNANCE_CHECK",
+  "at": "2026-10-21T11:12:01.225250+00:00",
+  "exitCode": 1,
+  "passed": false,
+  "reportedErrors": 2236,
+  "knownInheritedLinkErrors": 2236,
+  "newTaskReportOrIndexErrors": [],
+  "currentScopeAccepted": true,
+  "logSha256": "bfe6804152054e751550a3e6f262eb3aa68f04f9c2c9e0ee7e46c7f12494916c",
+  "wholeProjectRegression": false,
+  "businessAcceptance": false
+}

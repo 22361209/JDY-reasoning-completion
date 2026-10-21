@@ -1,0 +1,121 @@
+{
+  "task": "A153",
+  "runId": "bf20d749543d487080e15f728c3e292e",
+  "reviewer": "/root/a126_a220_readiness",
+  "independentReview": true,
+  "sourceAccepted": true,
+  "actualRunApproved": true,
+  "openP1": 0,
+  "openP2": 0,
+  "specPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/EXECUTION-SPEC-R2.json",
+    "sha256": "0d871ba8fb3974cb1c0300fda926013380a381e3246a31a78db5efe49e1cd6ad",
+    "bytes": 1562
+  },
+  "sourceFreezePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/SOURCE-FREEZE-R2.json",
+    "sha256": "3738eee21400c4e6062984910545f08c5c06f747dad8a824d65e25cd78030cbd",
+    "bytes": 599208
+  },
+  "controllerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/control-r2.py",
+    "sha256": "bc175c31a1ccce09fed110f78a02498fa4a9081dfbc9368d11d02716854ce748",
+    "bytes": 10051
+  },
+  "approvedPlanPin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/APPROVED-PLAN-R2.json",
+    "sha256": "61342fcc286588c687068ba9ce266c15d788046bd500157ec9cf7deb5932a811",
+    "bytes": 270837
+  },
+  "baselinePin": {
+    "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/evidence/NATIVE-BASELINE-R2.json",
+    "sha256": "c314386f6b7ab474976643a6eb561ee7989cdf811a07090b7f46dfb483f21d24",
+    "bytes": 15874
+  },
+  "verification": {
+    "sixRuntimeFindingClassesResolved": true,
+    "originalFullAcceptanceSpanByteExact": true,
+    "originalFixtureByteExact": true,
+    "priorReceiptsQualified": 13,
+    "freezeFiles": 2081,
+    "independentlyHashedPublicFiles": 2080,
+    "acceptedPrivateFrontendBuildLog": "Referenced through pinned accepted build evidence; reviewer did not open it",
+    "r2FreezeDelta": "Only prepare/control replaced by their R2 files; all common pins and 14-entry/13-prior bindings unchanged",
+    "approvalCompactDigest": "c45690e6ca725b6f5c2fc72e2f68177d7698011dccfe203253ec09089f649f76",
+    "approvalDigestMatches": true,
+    "pureRuntimeChecksPassed": 13,
+    "pureCollectorCasesPassed": 2,
+    "collectorPersistsBeforeSemanticDecision": true,
+    "original6343Preserved": true,
+    "baselineCounts": [
+      65,
+      59,
+      30
+    ],
+    "fivePortsClosed": true,
+    "testBrowserProcesses": 0,
+    "futureClaimsAndRuntimePathsAbsent": true
+  },
+  "signedRuntimeRebind": {
+    "accepted": true,
+    "changedFiles": 1,
+    "unchangedFiles": 504,
+    "oldBinaryPin": {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-specific-gaps-offline-20261014-01/a153/stage/node_modules/playwright/node_modules/fsevents/fsevents.node",
+      "sha256": "944862a78a5e71e4f1d4ac85a05a0383b4c273920db11776931505e8904d687d",
+      "bytes": 197696
+    },
+    "currentSha256": "365893b145743e7626713cdcc394f31bdcfd048068070fc3bcdf6310ecb804d2",
+    "differenceBytes": 1766,
+    "allDifferencesInsideCodeSignatureRanges": [
+      [
+        80912,
+        99344
+      ],
+      [
+        179264,
+        197696
+      ]
+    ],
+    "loadCommandsEqual": true,
+    "nonSignatureBytesSha256": "02ccc05d3608f071892a3bdf665a7a66bed7e1efbf9c457d749d0c563d199c29",
+    "strictSignatureEvidenceAccepted": true,
+    "historicalDifferenceCause": "UNKNOWN"
+  },
+  "scope": {
+    "formalInvocations": 1,
+    "nativeStarts": 1,
+    "automaticRetries": 0,
+    "maximumSeconds": 1800,
+    "normalUiPasswordLogins": 6,
+    "normalLogouts": {
+      "bootstrapSessionApi": 2,
+      "formalBrowserUI": 4
+    },
+    "contextsTotal": 8,
+    "contextsPeak": 3,
+    "databases": 2,
+    "containersTotal": 4,
+    "containersPeak": 3,
+    "volumes": 2,
+    "networks": 1,
+    "screenshots": 22,
+    "downloads": 28,
+    "roleChecks": 24,
+    "requiresFreshRootReady": true
+  },
+  "limits": {
+    "nativeStartsObservedBeforeApproval": 0,
+    "formalRunsObservedBeforeApproval": 0,
+    "wholeOrdinalAccepted": false,
+    "a126F021ExcludedOriginalWholeFalsePreserved": true,
+    "a135CumulativeHistoricalScopePreserved": true,
+    "a119ThreeUnknownPreserved": true,
+    "historicalFailuresUnmodified": true,
+    "predecessorRerunsApproved": false,
+    "extraShortApproved": false,
+    "erpFullApproved": false,
+    "a225OrA226Approved": false,
+    "goalOrHourlyResumptionApproved": false
+  }
+}

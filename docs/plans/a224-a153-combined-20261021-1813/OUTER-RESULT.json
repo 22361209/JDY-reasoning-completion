@@ -1,0 +1,89 @@
+{
+  "task": "A153",
+  "runId": "bf20d749543d487080e15f728c3e292e",
+  "at": "2026-10-21T11:05:03.953951+00:00",
+  "ok": false,
+  "wholeOrdinalAccepted": false,
+  "status": "FORMAL_FAILED_NO_RETRY",
+  "lifecycle": {
+    "childStarted": true,
+    "childClosed": true,
+    "closed": true,
+    "exitCode": 1,
+    "signal": null,
+    "cancelled": false,
+    "failureCode": null,
+    "processGroupEmpty": true,
+    "outputDescriptorsClosed": true,
+    "startedNs": 1792580699444360000,
+    "endedNs": 1792580703952865000
+  },
+  "records": [
+    {
+      "kind": "FAILURE",
+      "pin": {
+        "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/evidence/ACTUAL-bf20d749543d487080e15f728c3e292e-FAILURE.json",
+        "sha256": "f6e19546af3f1a31b4aa8a463857699da756165daf21ee4d9b5d1aab8f8e4ce7",
+        "bytes": 1124
+      },
+      "result": {
+        "task": "A153",
+        "ok": false,
+        "runId": "bf20d749543d487080e15f728c3e292e",
+        "firstFailure": {
+          "stage": "NATIVE_COMBINED_BODY",
+          "phase": null,
+          "code": "A153_OPERATION_FAILED"
+        },
+        "cleanupFailures": [
+          {
+            "stage": "NATIVE_CLOSE_OR_CLEANUP_RECEIPT",
+            "phase": null,
+            "code": "A153_NATIVE_CLEANUP_RETAINED"
+          }
+        ],
+        "nativeCleanup": {
+          "clientsClosed": true,
+          "cleanupComplete": false,
+          "retainData": true,
+          "ownedDatabases": [],
+          "errors": [],
+          "cleanupLastCompletedStep": null,
+          "privateFilesVerifiedAndRemoved": null,
+          "authentication": {
+            "operator": "codex",
+            "normalUiLogins": 0,
+            "passwordSubmissions": 0,
+            "normalLogouts": 0,
+            "browserLaunches": 0,
+            "contextsStarted": 0,
+            "contextsClosed": 0,
+            "peakContexts": 0,
+            "receipts": []
+          },
+          "budgetUsed": {
+            "sqlCalls": 0,
+            "apiCalls": 0,
+            "actorCount": 0,
+            "bootstrapCount": 0,
+            "browserCount": 0,
+            "normalUiLoginAttempts": 0
+          }
+        },
+        "completedFacts": null,
+        "automaticRetry": false,
+        "originalWholeAccepted": false
+      }
+    }
+  ],
+  "collectionErrors": [],
+  "firstFailure": {
+    "stage": "NATIVE_COMBINED_BODY",
+    "phase": null,
+    "code": "A153_OPERATION_FAILED"
+  },
+  "automaticRetries": 0,
+  "projectFullRuns": 0,
+  "privateRawContentRead": false,
+  "historicalEvidenceModified": false
+}

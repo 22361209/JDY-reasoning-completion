@@ -1,0 +1,30 @@
+{
+  "task": "A153",
+  "kind": "PURE_COLLECTION_FAILURE_RECEIVER_GATE",
+  "cases": [
+    {
+      "case": "conflicting-result-and-failure",
+      "passed": true,
+      "firstErrorRetainedInRecords": true
+    },
+    {
+      "case": "missing-success-shape",
+      "passed": true,
+      "cannotPass": true
+    }
+  ],
+  "passed": 2,
+  "failed": 0,
+  "testPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/tests/result-collection.py",
+    "sha256": "1c9d08dfe0e77b655c235edd2178a7e45cca03fcd4119c1e311b5b1b767ce4d0",
+    "bytes": 2070
+  },
+  "controllerPin": {
+    "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/control-r2.py",
+    "sha256": "bc175c31a1ccce09fed110f78a02498fa4a9081dfbc9368d11d02716854ce748",
+    "bytes": 10051
+  },
+  "nativeStarts": 0,
+  "privateContentsRead": false
+}

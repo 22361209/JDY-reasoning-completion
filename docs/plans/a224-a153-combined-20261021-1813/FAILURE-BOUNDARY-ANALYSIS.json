@@ -1,0 +1,55 @@
+{
+  "task": "A153",
+  "runId": "bf20d749543d487080e15f728c3e292e",
+  "at": "2026-10-21T11:08:36.523838+00:00",
+  "classification": "NATIVE_PROVISIONING_DRIVER_CONTRACT_FAILURE_WITH_EXACT_ORIGINAL_EXCEPTION_UNKNOWN",
+  "nativeInvocationSeconds": 4.508505,
+  "formalAttemptUsed": 1,
+  "formalAttemptLimit": 1,
+  "automaticRetry": false,
+  "entryFailure": {
+    "stage": "NATIVE_COMBINED_BODY",
+    "phase": null,
+    "code": "A153_OPERATION_FAILED"
+  },
+  "separateCleanupFailures": [
+    {
+      "stage": "NATIVE_CLOSE_OR_CLEANUP_RECEIPT",
+      "phase": null,
+      "code": "A153_NATIVE_CLEANUP_RETAINED"
+    }
+  ],
+  "lastConfirmedSuccess": "run-owned network and both volume allocations; PostgreSQL container created but not accepted into owned container registry",
+  "knownMismatch": {
+    "sourcePin": {
+      "path": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository/tools/a224-a119-java-config-recovery/next-a153-combined-r1/stage/scripts/local-runtime.mjs",
+      "sha256": "008ae13d4b26d25a954fdedfea134cde1ed1b374fdfdec151f8f2d3dd2f9dc8b",
+      "bytes": 34532
+    },
+    "function": "allocationMatches",
+    "requiredPredicate": "actual.networks[0].id === plan.network.id",
+    "expectedNetworkID": "2e3fc1008f526db59df3f38ff96937241e00dbee761a6220fc2b1783eb7f79ea",
+    "observedNetworkID": "",
+    "predicateSatisfied": false,
+    "inference": "This independently blocks the original allocation acceptance. The historical thrown exception code is not recovered and remains UNKNOWN."
+  },
+  "notRun": [
+    "fault fixture",
+    "formal fixture",
+    "backend",
+    "normal UI login",
+    "business 22 routes/28 downloads/24 permissions/22 PNG",
+    "database recovery",
+    "evidence bundle delivery"
+  ],
+  "noBusinessProductDefectClaim": true,
+  "ownedSceneRetained": true,
+  "cleanupComplete": false,
+  "original6343Preserved": true,
+  "preexistingResourcesPreserved": true,
+  "privateCredentialValuesReadForDiagnosis": false,
+  "privateJournalReadOnlyPublicIdentityProjection": true,
+  "noBroadCleanup": true,
+  "privateRawCredentialOrProcessStreamRead": false,
+  "runOwnedNonsecretJournalRead": true
+}

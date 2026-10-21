@@ -1,0 +1,18 @@
+{
+  "task": "A153",
+  "stage": "READONLY_FREEZE_ASSEMBLY",
+  "firstFailure": {
+    "code": "A153_INPUT_DIGEST_CHANGED",
+    "input": "BROWSER_PINS"
+  },
+  "files": 505,
+  "mismatches": [
+    {
+      "path": "/Users/linzhenyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/node_modules/fsevents/fsevents.node",
+      "expected": "944862a78a5e71e4f1d4ac85a05a0383b4c273920db11776931505e8904d687d",
+      "actual": "365893b145743e7626713cdcc394f31bdcfd048068070fc3bcdf6310ecb804d2",
+      "bytes": 197696
+    }
+  ],
+  "nativeStarts": 0
+}

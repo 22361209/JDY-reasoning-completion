@@ -1,0 +1,24 @@
+{
+  "task": "A153",
+  "runId": "bf20d749543d487080e15f728c3e292e",
+  "authorizedBy": "DIRECT_USER_LATEST_MESSAGE",
+  "authorizationText": "继续处理A153，先核齐13项前置接纳、回执资格及源码和构建绑定，完成准入独审后只跑一次正式组合验收。保留历史失败和三个UNKNOWN，失败不自动重试，不重跑已通过项，不跑ERP全量回归，不启动A225/A226。登录和密码由Codex操作，小时汇报继续暂停。",
+  "formalInvocations": 1,
+  "nativeStarts": 1,
+  "automaticRetries": 0,
+  "extraShortFlows": 0,
+  "ERPFullRuns": 0,
+  "normalUiPasswordLogins": 6,
+  "normalLogouts": {
+    "bootstrapNormalSessionApi": 2,
+    "formalBrowserUI": 4
+  },
+  "preserveHistoricalFailures": true,
+  "preserveThreeUnknown": true,
+  "normalUiOnlyPasswordLogin": true,
+  "apiPasswordLogin": false,
+  "resourceBudgetReference": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a153-combined-20261021-1813/TASK.json",
+  "priorAccepted": 13,
+  "hourlyReports": "PAUSED",
+  "approvedAcceptanceChange": false
+}
