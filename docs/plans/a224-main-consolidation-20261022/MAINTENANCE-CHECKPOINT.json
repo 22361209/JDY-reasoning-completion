@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-21T21:15:26.722105+00:00",
+  "status": "MAINTENANCE_STOPPED_AFTER_CONFIRMED_DRIVER_LOOKUP_FAILURE",
+  "acceptance": "A22414/14_PRESERVED",
+  "businessRuns": 0,
+  "fullRuns": 0,
+  "a225A226Activated": false,
+  "latestPublicCopyCleanup": {
+    "A105": 2786,
+    "A136A142": 2378,
+    "A119": 1534,
+    "previousA220": 702,
+    "cumulative": 7400,
+    "allFourIndependentPostreviewsAccepted": true,
+    "unknownRuntimeFilesRetained": true
+  },
+  "approvalMetadataCleanup": {
+    "newRootsRemoved": 5,
+    "newMetadataFilesRemoved": 4470,
+    "cumulativeRootsRemoved": 7,
+    "cumulativeMetadataFilesRemoved": 6258,
+    "privateBodiesReadOrArchived": false
+  },
+  "originalCandidateRoots": {
+    "original": 145,
+    "removed": 51,
+    "retained": 94,
+    "retainedDoesNotMeanRunningContainers": true
+  },
+  "priorResourceCleanupUnchanged": {
+    "testContainersRemoved": 57,
+    "exclusiveVolumesRemoved": 48,
+    "exclusiveNetworksRemoved": 24,
+    "temporaryGitRepositoriesRemoved": 6,
+    "temporaryParentWorkspacesRemoved": 3,
+    "bareProofRootsRemoved": 28,
+    "privateInputFilesRemoved": 28,
+    "emptyPrivateInputRootsRemoved": 7
+  },
+  "maintenance": {
+    "normalStopsCompleted": 2,
+    "desktopRestartsDispatched": 0,
+    "startsDispatched": 0,
+    "nativeCommandCount": 51,
+    "nativeCommandResults": "All exit0; no timeout, signal or stderr; exact stop IDs and responses verified.",
+    "firstFailure": "KeyError",
+    "provedRootCause": "PG was compared against stopped_reference before its new stopped record had been inserted.",
+    "lastSuccessfulCheckpoint": "REDIS_STOP_VERIFIED",
+    "driverFailureIndependentReview": "Original fixed-window script has P1=1 and must not be replayed.",
+    "currentRunningContainers": 0,
+    "currentStoppedContainers": 8,
+    "originalSixStoppedUnchanged": true,
+    "allEightImmutableAndMountsUnchanged": true,
+    "volumes": 11,
+    "networks": 6,
+    "oldVmUnchanged": true,
+    "historical174ReadonlyHandlesNotProvedReleased": true,
+    "resumeState": "Prepare remaining one normal restart and exact PG then Redis start; fresh independent admission and explicit failure-boundary continuation confirmation required; no automatic execution."
+  },
+  "preservation": [
+    "Original failed script, 106 command/event journals and firstFailure remain unchanged.",
+    "A119 scheme C three UNKNOWN, all historical acceptance failures and A126 F021 deferred remain unchanged.",
+    "Original default-bridge snapshot and one-window ID/Created authorization retained; no bridge change occurred in this attempt."
+  ],
+  "knownUntouchedScope": [
+    "Nine VM roots: 2885 public copies are only eligibility candidates, not deletion-admitted.",
+    "Two A136 credential-slot inode differences mean those exact private targets remain protected.",
+    "Other missing ownership/preservation proofs remain explicit; no whole-root deletion."
+  ],
+  "sourcePins": [
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-PUBLIC-COPY-CLEANUP-RESULT.json",
+      "sha256": "3f47cc7ec06b0495a281460054019e5596897e797b70463a3ad3a359321a5d4d",
+      "bytes": 2840
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-PUBLIC-COPY-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "b88c72eeb7e1cdc2f08b6f133777c55501147778aa2e58c2bb0adcf43402c39a",
+      "bytes": 8813
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A136-A142-PUBLIC-COPY-CLEANUP-RESULT.json",
+      "sha256": "7e1f5d0d05251b95b65d16c9d71cdf37d63e52e547c24e53795751690d918371",
+      "bytes": 91444
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A136-A142-PUBLIC-COPY-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "858abaa7284913191260390f4b0bc2fe3881a101cdf9dfade1887031dbdad8df",
+      "bytes": 1751475
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A119-PUBLIC-COPY-CLEANUP-RESULT.json",
+      "sha256": "cf3aab235077b14f5a7f58db848d79e752c97f497d0e33c1c735babbd1f8f66c",
+      "bytes": 182519
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A119-PUBLIC-COPY-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "977336a85ddc8f1f4003ae180f7eb3f61b987553c1b02f7796320046d310e19d",
+      "bytes": 1194701
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-REMAINING-APPROVAL-CLEANUP-RESULT.json",
+      "sha256": "29132880503e4e20e1d2b02b7ff7341bf363a7be3b4f2b7ca7822c9860f55363",
+      "bytes": 693
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-REMAINING-APPROVAL-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "d021308664c895c13abcb5154010bf40ecb4dc9f97212bb00b0f713de77b32ab",
+      "bytes": 10491
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/TEMP-DISPOSITION-PUBLIC-COPY-CHECKPOINT.json",
+      "sha256": "7a72c6660afc99dbec92811a7dc2ad31ebd8c9b85d90649d7c12ecbb1477d947",
+      "bytes": 50989
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESTART-USER-AUTHORIZATION.json",
+      "sha256": "c0ca05eefeaa4f5e872ec7d2df071d816e751b0299b2142d365c7fa984b580b8",
+      "bytes": 915
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/NEW-WINDOW-EMPTY-BRIDGE-AUTHORIZATION.json",
+      "sha256": "26ee1eef899d6f9e421a8184706d3b5e66b2793dc25cc6e53cd176ea5fd9fdca",
+      "bytes": 2137
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/NEW-WINDOW-EMPTY-BRIDGE-PROPOSAL.json",
+      "sha256": "affffc0c742fd3f310ff187eea65eff325277f71754e96afcca9d260c8cd601e",
+      "bytes": 3502
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESTART-WINDOW-PLAN.json",
+      "sha256": "18cac4c7a24bf0735d8da7704a93d50b7a7d06cc3778572fa9799b04d9e6d04d",
+      "bytes": 7451
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESTART-WINDOW-ADMISSION.json",
+      "sha256": "d94e259a9c180798fff6543edf768339ad5ff3e2078058b4449e5fa8654fd148",
+      "bytes": 13372
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESTART-WINDOW-SNAPSHOT.json",
+      "sha256": "d11490cd79277e7905cfe3e48718e25b446288c21e7735bc3590c7d8bba77896",
+      "bytes": 80375
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESTART-WINDOW-FIRST-FAILURE.json",
+      "sha256": "1bb122e86978e55b30af5cbb3c91bc95dd098fbb0c3081ec7e58fd3eb9ad8e1a",
+      "bytes": 340
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESTART-WINDOW-FAILURE-READONLY-STATE.json",
+      "sha256": "667f4201da20048baf0d7c3a533840b7d89c153492a0046db8661a1b7ad9dbb2",
+      "bytes": 37728
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESTART-WINDOW-OUTER-CLOSED.json",
+      "sha256": "8158207b241ef521cf2b64d590fb67214f6f680a44788a33dd4bc41fb06ddbb8",
+      "bytes": 800
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESTART-READONLY-PREPARATION-FAILURES.json",
+      "sha256": "31c90f2adcc0b2e8dfc9371a8dd11dad8bfe747d6ee02d1422d4be96956d63db",
+      "bytes": 10407
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESTART-STOP-LOOKUP-FIX-REVIEW.json",
+      "sha256": "a1d49a09fb74d45c5fb86b1526e4e1284a5abaa88027e52ef8b9297fae0b2ddc",
+      "bytes": 6990
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/VM-ROOTS-POSTRELEASE-ELIGIBILITY.json",
+      "sha256": "0d2219c5d6554d5cae590cd2c4ef7389945e66939c7a570c0136358d81577054",
+      "bytes": 3405132
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/NONVM-REMAINDERS-DISPOSITION-REVIEW.json",
+      "sha256": "ae74b153526efbacc62e04bf07bae1cb3f15ae21867f7603930548b8201d8487",
+      "bytes": 244557
+    }
+  ]
+}

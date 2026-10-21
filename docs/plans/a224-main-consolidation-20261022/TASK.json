@@ -1,8 +1,8 @@
 {
   "taskId": "A224-MAIN-CONSOLIDATION-AND-RESIDUAL-CLEANUP",
-  "status": "MAIN_INTEGRATED_PRECISE_CLEANUP_CHECKPOINT_RESIDUAL_WORK_PENDING",
+  "status": "MAINTENANCE_STOPPED_AFTER_KNOWN_DRIVER_LOOKUP_FAILURE",
   "objective": "Clean A224 residual handles/test environments/containers; integrate all changes into original main workspace/main worktree; preserve data and evidence then remove other project workspaces/worktrees",
-  "authorization": "Active goal supplied by user; main integration and project workspace removal authorized; earlier explicit confirmation requirement for another Docker restart remains",
+  "authorization": "User authorized main integration and exact residual cleanup; latest user authorized normal Docker restart plus only empty default bridge Id/Created differences. Known driver failure has stopped the window; remaining-step continuation awaits explicit confirmation under retained failure boundary.",
   "timeBudgetMinutes": "unbounded",
   "goalTokenBudget": "unbounded",
   "goalTokenAuthorization": "active user goal budget unbounded",
@@ -11,13 +11,13 @@
   "maxTotalSubagents": "unbounded",
   "maxFullGateRuns": 0,
   "maxBusinessRuns": 0,
-  "maxDockerRestarts": 0,
-  "writer": "root only for source/docs/config/git/native changes; delegates readonly",
+  "maxDockerRestarts": 1,
+  "writer": "root only for main Git/docs/config/native; external preparation delegate writes narrowly assigned new files only",
   "main": "/Users/linzhenyue/Projects/JDY 推理补完",
   "knownAcceptanceRepository": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
   "acceptance": "A224 14/14 preserve; no rerun/reclassification",
   "allowed": "read inventory/ownership/runtime; backup with metadata and verify; safe main integration; exact cleanup proven owned and unused A224 residual resources; project workspace deletion only after preservation proof and no active use",
-  "stopOn": "unresolved ownership/active writer/conflicting user changes; destructive original data; restart requires separate explicit approval; no forced kill or broad prune",
+  "stopOn": "Unresolved ownership, concurrent writer, real unapproved resource change, destructive original data, unknown execution, maintenance or business failure; no forced kill, broad prune or automatic real-operation retry.",
   "no": [
     "push",
     "deploy",
@@ -31,16 +31,21 @@
   "mainHead": "d077f188f4c582169df15f9f79fb1420f466d011",
   "remainingKnownVmHandles": 174,
   "remainingVmOwnedHostRoots": 9,
-  "commitsUsedAfterCheckpoint": 1,
+  "commitsUsedAfterCheckpoint": 2,
   "preservedAcceptance": "14/14",
   "executed": {
     "business": 0,
     "full": 0,
     "dockerRestart": 0,
     "temporaryWorkspacesRemoved": 6,
-    "bareProofRepositoriesRemoved": 24,
-    "privateInputFilesRemoved": 4,
-    "emptyPrivateInputDirectoriesRemoved": 1
+    "bareProofRepositoriesRemoved": 28,
+    "privateInputFilesRemoved": 28,
+    "emptyPrivateInputDirectoriesRemoved": 7,
+    "normalServiceStops": 2,
+    "serviceStarts": 0,
+    "publicCopiesRemoved": 7400,
+    "approvalMetadataRootsRemoved": 7,
+    "approvalMetadataFilesRemoved": 6258
   },
   "continuationCheckpoint": {
     "at": "2026-10-21T20:14:41.466097+00:00",
@@ -55,5 +60,33 @@
     "dockerRestarts": 0,
     "commitsUsedBeforeCheckpoint": 1,
     "checkpointCommitOrdinal": 2
-  }
+  },
+  "currentMaintenanceHead": "36fe544265467796024c82def5b5de9d7f8fc6dc",
+  "latestRestartAuthorization": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESTART-USER-AUTHORIZATION.json",
+  "maintenanceCheckpoint": {
+    "at": "2026-10-21T21:13:56.826077+00:00",
+    "normalStopsCompleted": 2,
+    "desktopRestartsDispatched": 0,
+    "startsDispatched": 0,
+    "runningContainers": 0,
+    "stoppedContainers": 8,
+    "originalSixPreserved": true,
+    "resources": {
+      "containers": 8,
+      "volumes": 11,
+      "networks": 6
+    },
+    "rootCause": "PG stop result comparison accessed PG before insertion into stopped_reference",
+    "nativeStopOutcomes": "both exit0, no signal/timeout/stderr; exact intent and result identity known",
+    "firstFailureRecordUnchanged": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESTART-WINDOW-FIRST-FAILURE.json",
+    "knownReadonlyHandles": 174,
+    "handlesReleasedNotProved": true,
+    "continuationRequiresFreshIndependentAdmissionAndUserFailureBoundaryConfirmation": true,
+    "publicCopiesRemovedCumulative": 7400,
+    "approvalMetadataFilesRemovedCumulative": 6258,
+    "original145RootsRemoved": 51,
+    "original145RootsRemaining": 94,
+    "acceptancePreserved": "14/14"
+  },
+  "nextCheckpointCommitOrdinal": 3
 }
