@@ -81,6 +81,248 @@
       "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-PRIVATE-CLEANUP-INDEPENDENT-REVIEW.json",
       "sha256": "e1a0340160c262b987c96c552c27ea4bfb5bf71fd713c7ebe051521f894f6595",
       "bytes": 334
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/REMAINING-BARE-CLEANUP-PLAN.json",
+      "sha256": "785571805ff880b93c1768e6b2dceb5954b6d61ee203ce5218d3fefa18dfdc19",
+      "bytes": 11173717
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/REMAINING-BARE-CLEANUP-RESULT.json",
+      "sha256": "ad05de876ebf2ca0d8e23bd4bb94c9dbaf31ec36fe8e332a313079760c64c1c7",
+      "bytes": 449
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/REMAINING-BARE-CLEANUP-ADMISSION.json",
+      "sha256": "1345013a562f90e09ee2d3439c4babf77339d566a5279d90c281d686b1b083cb",
+      "bytes": 713
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/REMAINING-BARE-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "92d850a7e8d60e65850b1e9f154b056653af934c9e0f86e977e333247cfca5b9",
+      "bytes": 3721
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A220-SOURCE-CLEANUP-PLAN.json",
+      "sha256": "afb413fe7be34a1bcb68712abad896c24490569a985ed92ae0b91ff3c92f295b",
+      "bytes": 692402
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A220-SOURCE-CLEANUP-RESULT.json",
+      "sha256": "873f352c5e0d3a25874817a526fe2a033ffbabe3b29950905cb6392e5574a7ce",
+      "bytes": 1425
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A220-SOURCE-CLEANUP-ADMISSION.json",
+      "sha256": "d02326c4aa09af48fcb312eade304ee6fc5acf59437c6d9051ae785a2805981c",
+      "bytes": 1582
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A220-SOURCE-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "4baa282f7ce899b82c8be5b5ef543b5345a79db2a2948988bb1be3d03961e904",
+      "bytes": 182031
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-6519-PRIVATE-CLEANUP-PLAN.json",
+      "sha256": "548e4437b20ca792f5700348698fb4756a9e83411cc2579ec29d9ddd56bb12c6",
+      "bytes": 418689
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-6519-PRIVATE-CLEANUP-RESULT.json",
+      "sha256": "d53ccc0bba35b85782ddf41732dd69d761c5c48d4d75972e62b870d9a215d68a",
+      "bytes": 737
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-6519-PRIVATE-CLEANUP-ADMISSION.json",
+      "sha256": "15bf135734ecbe9c52d5b5e2924f5231128ca1eecb3be7e55ce042e10d12887a",
+      "bytes": 3018
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-6519-PRIVATE-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "34a2e5bcd40cb08dfd315c5b2b2b0cd7478b32707046576504543681cd08532c",
+      "bytes": 3517
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-APPROVAL-CLEANUP-PLAN.json",
+      "sha256": "9b3e8a74ef69545e7aa8a00d09689eee664901e9dcbe3c323de05edd722a13c6",
+      "bytes": 1178432
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-APPROVAL-CLEANUP-RESULT.json",
+      "sha256": "44c9268a936ad7598c3292b604354d6b716b36e0ba248fbd0f5a3f2f2de0bc8a",
+      "bytes": 478
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-APPROVAL-CLEANUP-ADMISSION.json",
+      "sha256": "6681d50682e51105c61d11eb1f9190e3d977a23543a98ef76db2437c49a8fd8d",
+      "bytes": 3598
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-APPROVAL-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "62e744d14680ff1f90eabb1f1af64714420d70a21741b2b117c4ff4dd77cd935",
+      "bytes": 3810
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A119-METADATA-CLEANUP-PLAN.json",
+      "sha256": "5227450ad246a0b29f4198f83d2989aba9f0213bea4c642bfbefaab8303a1974",
+      "bytes": 11021
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A119-METADATA-CLEANUP-RESULT.json",
+      "sha256": "3aca9e6aab934e421e8d3d4a4011ec756d3cf88aeee2f9fbfc5bd47851d51b5d",
+      "bytes": 634
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A119-METADATA-CLEANUP-ADMISSION.json",
+      "sha256": "3f6e56603067243e796249b38bcfc576177e599fd205ef84d810f4073ec7bf1c",
+      "bytes": 2102
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A119-METADATA-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "aeb9f4dcacfdd51859f3ebf68960ce86d48ca495296ae4394740a4445c870f8c",
+      "bytes": 75076
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-2A92-PRIVATE-CLEANUP-PLAN.json",
+      "sha256": "767f9b3e63250edde8fd234733b1a80c37c976cc841b5856785d6271955d54b1",
+      "bytes": 735319
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-2A92-PRIVATE-CLEANUP-RESULT.json",
+      "sha256": "b082c258f8a2f55c9e2d807239d43668603c54ec6767720b8779f303359d49cb",
+      "bytes": 772
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-2A92-PRIVATE-CLEANUP-ADMISSION.json",
+      "sha256": "aa5bc6727e626a7bcc2270202e5a39b00ce8c560bc559505b328dcc6826e6065",
+      "bytes": 4241
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-3B2C-PRIVATE-CLEANUP-PLAN.json",
+      "sha256": "c659ebe22dba56b1846f2b25339ba18687edeea27335ddb332959c07a7e9ff77",
+      "bytes": 735812
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-3B2C-PRIVATE-CLEANUP-RESULT.json",
+      "sha256": "f5b9bddf639348517be373cb4e0a5c700b2b218e84fa987ab8da3327e18cd50f",
+      "bytes": 772
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-3B2C-PRIVATE-CLEANUP-ADMISSION.json",
+      "sha256": "0ee82eee27823ab739917eb7d6d26d6db2beb7e87bc547bec2bc88a954314bb5",
+      "bytes": 4475
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-6578-PRIVATE-CLEANUP-PLAN.json",
+      "sha256": "df5eaf264e0ceaf8b4cd0523727209343aa1733fa02619d891650eb170be5870",
+      "bytes": 875027
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-6578-PRIVATE-CLEANUP-RESULT.json",
+      "sha256": "d0385ebcabf335ca3384130e1a13d68d085d70d166e6555b2edef2b4efc30e95",
+      "bytes": 772
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-6578-PRIVATE-CLEANUP-ADMISSION.json",
+      "sha256": "ab0fb7bc5975f327521444ae56f2cdb11c9c94159e92b71acd1cdddb4f5ee1ad",
+      "bytes": 4852
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-6BE2-PRIVATE-CLEANUP-PLAN.json",
+      "sha256": "32cfcb3362ab99f77f047e8c9898ea7789dbd80851cf593fdb5b6faab3e4035f",
+      "bytes": 711303
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-6BE2-PRIVATE-CLEANUP-RESULT.json",
+      "sha256": "65a96e73f53a0dacf3e15d3bd6efc7ea9b65ab3d480f269a40124d72c68f8983",
+      "bytes": 772
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-6BE2-PRIVATE-CLEANUP-ADMISSION.json",
+      "sha256": "41dbda5628d42be2dd3909d55d5aa753f0b339710eb65a47782eb10bb0713c39",
+      "bytes": 5137
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-8EDB-PRIVATE-CLEANUP-PLAN.json",
+      "sha256": "ec4ffb1435071d290e98d9302b75ce8856d7745ea8c988e47ea1fdde68277b2d",
+      "bytes": 849781
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-8EDB-PRIVATE-CLEANUP-RESULT.json",
+      "sha256": "035f58448764d7fe14c72f38d96dffb30798067f97c1bae9e46a1dd54567340b",
+      "bytes": 772
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-8EDB-PRIVATE-CLEANUP-ADMISSION.json",
+      "sha256": "ef7e50a3de991637ff12baf1afdfd55d7e925b7fba952127c9b3b3e715127343",
+      "bytes": 5418
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A119-NEXT-CLAIMS-CLEANUP-PLAN.json",
+      "sha256": "159f738f28808dd10f3ebb70077e01ce586266276bcbf6c4cf5f559d5863b8d6",
+      "bytes": 19365
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A119-NEXT-CLAIMS-CLEANUP-RESULT.json",
+      "sha256": "dd1f24666297d2aed7b124c56c4daa36cee191b01142cb39536a024740656834",
+      "bytes": 577
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A119-NEXT-CLAIMS-CLEANUP-ADMISSION.json",
+      "sha256": "67cc826946ac33b076f4bff55346182efd10887dc216dc54ba914c168d77fe53",
+      "bytes": 16801
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A119-NEXT-CLAIMS-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "225be963e7abeda53c021f647f72a96559d879be828725198c79c6a4237585ae",
+      "bytes": 18652
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-NEXT-TWO-PRIVATE-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "e66967078672f3e7915acce90f6e37c9e7d1d940ccf27ff25a96a5768877d36a",
+      "bytes": 5922
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/A105-LAST-THREE-PRIVATE-CLEANUP-INDEPENDENT-REVIEW.json",
+      "sha256": "f10341992fedc6c0e1cc592f14e0e63428309e42e5d48e43f25ffb562a93db10",
+      "bytes": 9003
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RESIDUAL-HANDLES-CONTINUATION.json",
+      "sha256": "98bb96d57f69bab4a9d64e61e7e7d0225b3214656d04c8c8f87f69e7e48d99a9",
+      "bytes": 38782
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/RUNTIME-CONTINUATION.json",
+      "sha256": "f3827e8bab8ffe75d12453f984b43eb5ab34fa010321bee7ff7b9cd6b3822570",
+      "bytes": 1830
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/TEMP-DISPOSITION-CONTINUATION.json",
+      "sha256": "d928966d332813fed0563b71d8da27a4de7a7901ffc7cc1a134481f2fd928ade",
+      "bytes": 50350
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/CONTINUATION-READ-DIAGNOSTIC-NOTES.json",
+      "sha256": "079a52eb4a488cb93c01103390f62dabb3ac7b4cef5c9ec17bd575c85c54f765",
+      "bytes": 952
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-WHOLE-HOST-FEASIBILITY.json",
+      "sha256": "03112dcb73e435485dce7e0b8cff8d2cf11967adc63fb850e2fa256ad02e4b77",
+      "bytes": 1000200
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/A105-LAST-THREE-SEQUENCE-RESULT.json",
+      "sha256": "37623b34e56dc8f4d2231db9b7073e389018d804ca4a9f8efe986d0d29d87fb4",
+      "bytes": 1010
+    },
+    {
+      "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/evidence/TEMP-DISPOSITION-CONTINUATION-PRE-FIELD-ERRATUM.json",
+      "sha256": "c06b58393fc2617de92b2b43a28fe10992bb40a5d9b442c9e85cb41a65d960f8",
+      "bytes": 35310,
+      "note": "Pre-erratum snapshot kept; current/prior approval flag semantics corrected in current inventory"
     }
-  ]
+  ],
+  "continuationAt": "2026-10-21T20:14:41.466097+00:00"
 }

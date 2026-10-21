@@ -41,5 +41,19 @@
     "bareProofRepositoriesRemoved": 24,
     "privateInputFilesRemoved": 4,
     "emptyPrivateInputDirectoriesRemoved": 1
+  },
+  "continuationCheckpoint": {
+    "at": "2026-10-21T20:14:41.466097+00:00",
+    "privateInputFilesRemoved": 28,
+    "emptyPrivateInputRootsRemoved": 7,
+    "bareProofRootsRemoved": 28,
+    "publicCopiesRemoved": 702,
+    "remainingCandidateRoots": 99,
+    "knownVmReadonlyHandles": 174,
+    "businessRuns": 0,
+    "fullRuns": 0,
+    "dockerRestarts": 0,
+    "commitsUsedBeforeCheckpoint": 1,
+    "checkpointCommitOrdinal": 2
   }
 }
