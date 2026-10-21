@@ -567,6 +567,131 @@
       "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/VM-REMAINING-PUBLIC-COPY-PLAN-PREPARATION.json",
       "sha256": "0a344ae833be9a7296747b71a4e3d28f5741fd74c497fc5125ef0e8331cdf089",
       "bytes": 3988765
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-714-PLAN.json",
+      "sha256": "1a18db3f458a6baf05efddcee53563beefe71b6ec49962a238cede043debeeb3",
+      "bytes": 3637474
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/remove_remaining_vm_public_copies.py",
+      "sha256": "121f2be8b5137383c17371964f9a53c7c4bba8a602acdb308493bbf834e35f80",
+      "bytes": 46869
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-714-CONTINUATION-BASIS.json",
+      "sha256": "21a4176ae0818568ffd2004b28d7bc99f24f5f6ff9d50c89ce56fe7229a0f455",
+      "bytes": 4502
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-714-READERS-CLOSED.json",
+      "sha256": "04a017c91eb6ddb5eb3854e0fdbd615b9c3e746f8aa38f0d04dc4b352aaeb5d1",
+      "bytes": 2766
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-714-AUTHORITY-REVIEW.json",
+      "sha256": "06bfe08593089672196e7dc7e61cfe69d036f7a71c5be81d8b8bf0a97fd193a1",
+      "bytes": 9155
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-714-ADMISSION.json",
+      "sha256": "0693ebf864ea677fda9cedd55e189b5e1e3d6c2eae4ab145ff5d522a1317745c",
+      "bytes": 88892
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-714-CLAIM.json",
+      "sha256": "ea5d48a5cfa769b282a9cb2793429ecaa73046df5148516fe3c4ac615c5b901c",
+      "bytes": 94099
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-714-RESULT.json",
+      "sha256": "91a7f2412c952b806ba558201b9de27d496ad37c95796ebf0c861799e49c6a53",
+      "bytes": 88080
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-714-POSTREVIEW.json",
+      "sha256": "9a43be214b05e125d3890b6423b04a63bd0ab7319a45cf5108b3a36a661095bc",
+      "bytes": 30125
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-APPROVAL-PRESERVATION-RESULT.json",
+      "sha256": "2c225800bed51f045674229b01a10694fcf0b32096a74397845aeb165d296424",
+      "bytes": 29469
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-PRESERVATION-POSTREVIEW.json",
+      "sha256": "3e9e1f3eb46b8da2237fcd1d15017daee40a959cf3f7cb9f0108a5575a953da3",
+      "bytes": 15649
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-APPROVAL-CLEANUP-PLAN.json",
+      "sha256": "77a3877e42533094e50fba258aa81c538ca1d09786487b2c4b9f1f4e44328c4f",
+      "bytes": 1105186
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/remove_nonvm_11_approval_roots.py",
+      "sha256": "e545e37b965e173f918baea76ed41d984c8be1e5d946ff86c507eda59b4433e0",
+      "bytes": 43544
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-CLEANUP-STATIC-REVIEW.json",
+      "sha256": "4d8f1625fafdc12a5268448243fcac82a2676bd4f47d3d0a8325bfb120b433bb",
+      "bytes": 12092
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-APPROVAL-CLEANUP-FRESH-SCOPE.json",
+      "sha256": "da248e0dcbb011c919a5acc70031c9bf9fc13ad63b589809ce78ab2048604de8",
+      "bytes": 1134034
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-CLEANUP-FRESH-RUNTIME.json",
+      "sha256": "57139ecbdd72c45b17bb6b3d9b697c217e6c985dc8a8d22e4c0d0cf1ee3bbf37",
+      "bytes": 2050
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-APPROVAL-CLEANUP-COORDINATION.json",
+      "sha256": "c79fe92cfde2db59b14798272ff234e5bebce22377fdfc225d94db0c9a1469fc",
+      "bytes": 2992
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-APPROVAL-CLEANUP-ADMISSION.json",
+      "sha256": "8a30cebc46a3ff2b49cd682e9e203d69a7781fe9b6a8cda2207551fb52dfa4f2",
+      "bytes": 7172
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-APPROVAL-CLEANUP-CLAIM.json",
+      "sha256": "6f0fec9456c93a92f62137d5b448c086afbe52087bfdb3017d820aff827b83b7",
+      "bytes": 1412
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-APPROVAL-CLEANUP-OPERATIONS.jsonl",
+      "sha256": "a1f257d8f1f7848d79624d2c9be79b49f2b8a3042200eda1f1671cc888f1b559",
+      "bytes": 12865715
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-APPROVAL-CLEANUP-RESULT.json",
+      "sha256": "bc0cf732b528cc9b02838400d88d2b10c9b220eece7381ddd15770bd8edf913c",
+      "bytes": 2314610
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-11-CLEANUP-POSTREVIEW.json",
+      "sha256": "b17ec13558553585fbfdb85db4c7fe277f8e55e739a4395224e4caac4de7450c",
+      "bytes": 50097
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/POST-714-MAIN-AND-ROOT-AUDIT.json",
+      "sha256": "82c50233e6eddf7c0ee1d3b9a52f4ddca0692f3cdafb79f04f0edcbf507f03ab",
+      "bytes": 43555
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/AFTER-NONVM-11-MAIN-AND-ROOT-AUDIT.json",
+      "sha256": "58dea5438b4e20a778c40c58348a2d2652b449d5c9007a9569f66a4651b0279e",
+      "bytes": 39715
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/REMAINING-2100-OWNERSHIP-REVIEW.json",
+      "sha256": "25b1a4031291edb1efdf250c5cdbd9889ca092d6bcd9a4c02a566d245eb3ebb3",
+      "bytes": 26873
     }
   ],
   "continuationAt": "2026-10-21T20:14:41.466097+00:00",
@@ -580,5 +705,7 @@
     "sha256": "9c774c31d253c7e7a456367858c72c200f22d5f9f43b5d81096a7aaa97569d1e",
     "bytes": 3866
   },
-  "latestServiceRestorationCheckpoint": "SERVICE-RESTORATION-CURRENT-CHECKPOINT.json"
+  "latestServiceRestorationCheckpoint": "SERVICE-RESTORATION-CURRENT-CHECKPOINT.json",
+  "latestResidualContinuationCheckpoint": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a224-main-consolidation-20261022/RESIDUAL-CONTINUATION-CHECKPOINT.json",
+  "latestResidualContinuationAt": "2026-10-21T23:07:54.766666+00:00"
 }

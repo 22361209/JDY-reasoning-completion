@@ -1,6 +1,6 @@
 {
   "taskId": "A224-MAIN-CONSOLIDATION-AND-RESIDUAL-CLEANUP",
-  "status": "SERVICES_HEALTHY_CLEANUP_FAILED_AFTER_70_NO_AUTOMATIC_RETRY",
+  "status": "TWO_EXACT_CLEANUP_BATCHES_INDEPENDENTLY_ACCEPTED_REMAINDER_PREPARATION",
   "objective": "Clean A224 residual handles/test environments/containers; integrate all changes into original main workspace/main worktree; preserve data and evidence then remove other project workspaces/worktrees",
   "authorization": "User approved two original-ID normal starts; completed. User confirms manual deletion of six former stopped containers. Existing precise owned residual cleanup authority continues with independently reviewed current 2C/9V/5N baseline; no new Docker mutations.",
   "timeBudgetMinutes": "unbounded",
@@ -12,7 +12,7 @@
   "maxFullGateRuns": 0,
   "maxBusinessRuns": 0,
   "maxDockerRestarts": 1,
-  "writer": "root only for main Git/docs/config/native; external preparation delegate writes narrowly assigned new files only",
+  "writer": "root sole Git/docs/config/native actor; subagents may write only explicitly assigned new preparation or review artifacts",
   "main": "/Users/linzhenyue/Projects/JDY 推理补完",
   "knownAcceptanceRepository": "/private/tmp/jdy-a224-admin-reuse-20261018-1412/repository",
   "acceptance": "A224 14/14 preserve; no rerun/reclassification",
@@ -31,7 +31,7 @@
   "mainHead": "d077f188f4c582169df15f9f79fb1420f466d011",
   "remainingKnownVmHandles": 0,
   "remainingVmOwnedHostRoots": 9,
-  "commitsUsedAfterCheckpoint": 4,
+  "commitsUsedAfterCheckpoint": 5,
   "preservedAcceptance": "14/14",
   "executed": {
     "business": 0,
@@ -43,9 +43,9 @@
     "emptyPrivateInputDirectoriesRemoved": 7,
     "normalServiceStops": 2,
     "serviceStarts": 2,
-    "publicCopiesRemoved": 7470,
-    "approvalMetadataRootsRemoved": 7,
-    "approvalMetadataFilesRemoved": 6258
+    "publicCopiesRemoved": 8184,
+    "approvalMetadataRootsRemoved": 18,
+    "approvalMetadataFilesRemoved": 27968
   },
   "continuationCheckpoint": {
     "at": "2026-10-21T20:14:41.466097+00:00",
@@ -61,7 +61,7 @@
     "commitsUsedBeforeCheckpoint": 1,
     "checkpointCommitOrdinal": 2
   },
-  "currentMaintenanceHead": "a27ca57051ab9754fc512b466649ec31c6b15e8a",
+  "currentMaintenanceHead": "666edd88480392020ea0bf737b6d5cb709084ed6",
   "latestRestartAuthorization": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/RESTART-USER-AUTHORIZATION.json",
   "maintenanceCheckpoint": {
     "at": "2026-10-21T21:13:56.826077+00:00",
@@ -88,7 +88,6 @@
     "original145RootsRemaining": 94,
     "acceptancePreserved": "14/14"
   },
-  "nextCheckpointCommitOrdinal": 5,
   "latestObservedState": {
     "at": "2026-10-21T21:25:32.804365+00:00",
     "old174HandleDeviceInodesAbsent": true,
@@ -99,6 +98,8 @@
     "next": "Two exact original service starts only; no generic new wrapper; await user continuation confirmation and fresh admission."
   },
   "remainingKnownVmHandlesScope": "Original174 device/inodes, observed globally absent at2026-10-21T21:22:33.972713Z; no historical actual-I/O reclassification",
+  "latestCheckpointCommitReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/SERVICE-RESTORATION-PARTIAL-CLEANUP-COMMIT-RECEIPT.json",
+  "nextCheckpointCommitOrdinal": 6,
   "currentServiceRestorationCheckpoint": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a224-main-consolidation-20261022/SERVICE-RESTORATION-CURRENT-CHECKPOINT.json",
   "currentRemainingNativeStartAllowance": 0,
   "currentCleanupFailure": {
@@ -119,5 +120,33 @@
     "batchAccepted": false,
     "postreviewHasNoNewIntegrityFindings": true
   },
-  "currentNextStep": "Coordinate all readers of the original174 identity set; retain exact matching PID/FD/path classification on the existing guard boundary; establish a new exact remaining714 snapshot and independent admission before any authorized continuation. Do not replay the consumed784 claim or relax original safety guards."
+  "currentNextStep": "Finish candidate preparation and independent review for exact2100 public copies; obtain coordinated fresh evidence before execution. Continue ownership evidence work for retained unknown items; no business/full/Docker mutation.",
+  "lastCommitReceipt": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-main-consolidation-20261021T183959Z/SERVICE-RESTORATION-PARTIAL-CLEANUP-COMMIT-RECEIPT.json",
+  "phase": "Prepare and review next fixed2100 public-copy cleanup; no further native execution admitted yet",
+  "phaseAt": "2026-10-21T23:07:54.766666+00:00",
+  "phaseOutput": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022",
+  "phaseWriter": "root sole Git/docs/config/native actor; assigned new artifacts only by delegates",
+  "phaseDeletionAllowance": 0,
+  "phaseDockerMutationAllowance": 0,
+  "automaticRetry": false,
+  "phaseMaximumCommitOrdinal": 6,
+  "priorGoalTurnClassification": "PROGRESS: services restored,70 exact files removed and independently reviewed,checkpoint666edd88 committed; cleanup guard failure retained",
+  "currentAdmission": null,
+  "currentAdmissionSha256": null,
+  "phaseFileUnlinks": 0,
+  "phaseEmptyRootRmdirs": 0,
+  "commitsUsedBeforeCurrentCheckpoint": 5,
+  "checkpointCommitOrdinal": 6,
+  "currentResidualContinuationCheckpoint": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a224-main-consolidation-20261022/RESIDUAL-CONTINUATION-CHECKPOINT.json",
+  "currentCleanupFailureIsHistorical": true,
+  "knownOriginalCandidateRootsRemaining": 83,
+  "latestReviewedContinuation": {
+    "new714Accepted": true,
+    "nonvm11Accepted": true,
+    "old784StillFailed": true,
+    "wholeCleanupComplete": false,
+    "phaseExecutionAllowanceRemaining": 0
+  },
+  "checkpointCommitStatus": "PLANNED_NOT_YET_COMMITTED_AT_THIS_SNAPSHOT",
+  "plannedCommitsAfterCheckpoint": 6
 }
