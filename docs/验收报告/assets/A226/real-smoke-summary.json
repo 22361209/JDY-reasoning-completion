@@ -1,0 +1,1446 @@
+{
+  "task": "A226-real-smoke-20261024",
+  "status": "PASS",
+  "sourceCommit": "53c7e6cce219eb9186198498c385c631bfafc210",
+  "taskStartedAt": "2026-10-23T18:15:23Z",
+  "goalTokenBudget": 100000000,
+  "goalTokenAuthorization": "user_authorized_20261023_a226_100m_tokens",
+  "tokenUsage": "exact incremental usage unavailable; Goal API returns null; previous 286729 not reset",
+  "commitBudget": 10,
+  "commitsBeforeThisPackage": 5,
+  "checkpointCommitCount": 6,
+  "fullGateRuns": 0,
+  "pushes": 0,
+  "deployments": 0,
+  "a225": "untouched",
+  "runId": "f0338e56-e333-4072-b2c8-b2853997dbcf",
+  "sourceBindings": {
+    "scripts/a59-formal-login-regression.mjs": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+    "scripts/a90-numbering-regression.mjs": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+    "scripts/a85-finance-posting-regression.mjs": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+    "scripts/a86-other-stock-in-regression.mjs": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+    "scripts/a87-other-stock-out-regression.mjs": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+    "scripts/a93-sales-out-source-selection-regression.mjs": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+    "scripts/a94-tax-amount-regression.mjs": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+    "scripts/a105-bill-lifecycle-regression.mjs": "078cf47145a78fad48d56910f38a9874300e5cc230383a8254e801158c899b34",
+    "scripts/a108-delivery-notice-reservation-regression.mjs": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+    "scripts/a110-table-display-brand-regression.mjs": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+    "scripts/a176-uat-defects-regression.mjs": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+    "scripts/a179-warehouse-selector-regression.mjs": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f"
+  },
+  "attempts": [
+    {
+      "invocation": 1,
+      "businessExecuted": 0,
+      "outcome": "FAIL",
+      "cause": "TMPDIR omitted from reduced outer environment; Node /tmp mismatched backend java.io.tmpdir; preflight refused"
+    },
+    {
+      "invocation": 2,
+      "businessExecuted": 0,
+      "outcome": "FAIL",
+      "runId": "1c5ea579302448a0af659fb0f5bb90b6",
+      "cause": "fullScripts is not defined before first A59 start gate; recovery metadata retained"
+    },
+    {
+      "invocation": 3,
+      "businessExecuted": 13,
+      "outcome": "PASS",
+      "runId": "9670d16682c749f288ae49787e70dbd0",
+      "continuation": "original signed stale-owner recovery with repaired committed clean sources; no passed business rerun"
+    }
+  ],
+  "suite": {
+    "runId": "9670d16682c749f288ae49787e70dbd0",
+    "ownedSmoke": {
+      "kind": "A226_OWNED_SMOKE",
+      "runId": "206e0dccaf964790b3ea22b10f8dc4fe",
+      "postgresId": "0a71ba549a3bd1c0bc43e3bad2fb600041d9b21456d861f212b7ec976b6ee747",
+      "redisId": "4db023daeeb36e6e206361c0d1cd68cbebd9467600a1f87c550c48921bc37d2a",
+      "manualAdaptation": "A105_CODEX_UI_401_200_409"
+    },
+    "generatedAt": "2026-10-23T18:49:51.433Z",
+    "tier": "smoke",
+    "scriptSelection": {
+      "mode": "tier",
+      "requestedScripts": [],
+      "scripts": [
+        "scripts/a59-formal-login-regression.mjs",
+        "scripts/a90-numbering-regression.mjs",
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a86-other-stock-in-regression.mjs",
+        "scripts/a87-other-stock-out-regression.mjs",
+        "scripts/a93-sales-out-source-selection-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a110-table-display-brand-regression.mjs",
+        "scripts/a176-uat-defects-regression.mjs",
+        "scripts/a179-warehouse-selector-regression.mjs",
+        "scripts/a180-warehouse-selector-initial-filter-regression.mjs"
+      ]
+    },
+    "ok": true,
+    "total": 13,
+    "expectedTotal": 13,
+    "badCount": 0,
+    "scriptBadCount": 0,
+    "skipped": 0,
+    "startedAt": "2026-10-23T18:43:00.962Z",
+    "finishedAt": "2026-10-23T18:49:51.433Z",
+    "manifest": "config/regression-manifest.json",
+    "setup": {
+      "ok": true,
+      "error": null
+    },
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "f9a2c60eae68cc29c8d098c4b533ac896f769c01f88bfef6ad2cd1d2f8b20f25",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "suiteIdentity": {
+      "mode": "suite-tombstone-admin",
+      "created": true,
+      "cleanup": {
+        "ok": true,
+        "mode": "suite-tombstone-admin",
+        "cleaned": false,
+        "runtimeAccessCleaned": true,
+        "closed": true,
+        "principalDeleted": false,
+        "retainedDisabled": true,
+        "reusableTombstone": true,
+        "forcedRedisSessionCount": 17,
+        "operationLogSchemaCount": 1,
+        "errorCount": 0,
+        "diagnostics": []
+      }
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 33,
+      "exposedFiles": [],
+      "remediatedFiles": [],
+      "classificationErrors": [],
+      "cleanupErrors": [],
+      "residueFiles": []
+    },
+    "terminationSignal": null,
+    "postflight": {
+      "ok": true,
+      "checkedAt": "2026-10-23T18:49:46.735Z",
+      "rolePermissionMatrix": {
+        "ADMIN": {
+          "enabled": true,
+          "permissionCodes": [
+            "document.lock.override",
+            "finance.cash_transfer.audit",
+            "finance.report.view",
+            "finance.settle",
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_in.create",
+            "inventory.other_stock_in.delete",
+            "inventory.other_stock_in.read",
+            "inventory.other_stock_in.reverse",
+            "inventory.other_stock_out.audit",
+            "inventory.other_stock_out.create",
+            "inventory.other_stock_out.delete",
+            "inventory.other_stock_out.read",
+            "inventory.other_stock_out.reverse",
+            "inventory.stock.view",
+            "inventory.stock_alert.manage",
+            "inventory.stock_count.audit",
+            "inventory.stock_count.create",
+            "inventory.stock_count.delete",
+            "inventory.stock_count.read",
+            "inventory.stock_count.reverse",
+            "inventory.stock_count_gain.audit",
+            "inventory.stock_count_gain.create",
+            "inventory.stock_count_gain.delete",
+            "inventory.stock_count_gain.read",
+            "inventory.stock_count_gain.reverse",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_count_loss.create",
+            "inventory.stock_count_loss.delete",
+            "inventory.stock_count_loss.read",
+            "inventory.stock_count_loss.reverse",
+            "inventory.stock_transfer.audit",
+            "inventory.stock_transfer.create",
+            "inventory.stock_transfer.delete",
+            "inventory.stock_transfer.read",
+            "inventory.stock_transfer.reverse",
+            "master.data.manage",
+            "production.document.audit",
+            "production.document.create",
+            "production.document.delete",
+            "production.document.read",
+            "production.document.reverse",
+            "production.task.audit",
+            "production.task.create",
+            "production.task.delete",
+            "production.task.read",
+            "production.task.reverse",
+            "purchase.in.audit",
+            "purchase.in.create",
+            "purchase.in.delete",
+            "purchase.in.read",
+            "purchase.in.reverse",
+            "purchase.order.audit",
+            "purchase.order.create",
+            "purchase.order.delete",
+            "purchase.order.read",
+            "purchase.order.reverse",
+            "purchase.return.audit",
+            "purchase.return.create",
+            "purchase.return.delete",
+            "purchase.return.read",
+            "purchase.return.reverse",
+            "sales.order.audit",
+            "sales.order.create",
+            "sales.order.delete",
+            "sales.order.read",
+            "sales.order.reverse",
+            "sales.out.audit",
+            "sales.out.create",
+            "sales.out.delete",
+            "sales.out.read",
+            "sales.out.reverse",
+            "system.account_set.manage",
+            "system.audit_log.view",
+            "system.notification_provider.manage",
+            "system.numbering_rule.manage",
+            "system.print_template.manage",
+            "system.role_permission.manage",
+            "system.security.manage"
+          ]
+        },
+        "FINANCE": {
+          "enabled": true,
+          "permissionCodes": [
+            "finance.cash_transfer.audit",
+            "finance.report.view",
+            "finance.settle",
+            "system.audit_log.view"
+          ]
+        },
+        "WAREHOUSE": {
+          "enabled": true,
+          "permissionCodes": [
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_in.create",
+            "inventory.other_stock_in.delete",
+            "inventory.other_stock_in.read",
+            "inventory.other_stock_in.reverse",
+            "inventory.other_stock_out.audit",
+            "inventory.other_stock_out.create",
+            "inventory.other_stock_out.delete",
+            "inventory.other_stock_out.read",
+            "inventory.other_stock_out.reverse",
+            "inventory.stock.view",
+            "inventory.stock_alert.manage",
+            "inventory.stock_count.audit",
+            "inventory.stock_count.create",
+            "inventory.stock_count.delete",
+            "inventory.stock_count.read",
+            "inventory.stock_count.reverse",
+            "inventory.stock_count_gain.audit",
+            "inventory.stock_count_gain.create",
+            "inventory.stock_count_gain.delete",
+            "inventory.stock_count_gain.read",
+            "inventory.stock_count_gain.reverse",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_count_loss.create",
+            "inventory.stock_count_loss.delete",
+            "inventory.stock_count_loss.read",
+            "inventory.stock_count_loss.reverse",
+            "inventory.stock_transfer.audit",
+            "inventory.stock_transfer.create",
+            "inventory.stock_transfer.delete",
+            "inventory.stock_transfer.read",
+            "inventory.stock_transfer.reverse",
+            "production.document.audit",
+            "production.document.create",
+            "production.document.delete",
+            "production.document.read",
+            "production.document.reverse",
+            "purchase.in.audit",
+            "purchase.in.create",
+            "purchase.in.delete",
+            "purchase.in.read",
+            "purchase.in.reverse",
+            "sales.out.audit",
+            "sales.out.create",
+            "sales.out.delete",
+            "sales.out.read",
+            "sales.out.reverse"
+          ]
+        }
+      },
+      "securitySettings": {
+        "repeatedLoginPolicy": "SINGLE_ACTIVE",
+        "sessionTimeoutMinutes": 30,
+        "sessionTimeoutSeconds": 1800,
+        "passwordPolicy": {
+          "minLength": 8,
+          "requireUppercase": true,
+          "requireLowercase": true,
+          "requireDigit": true,
+          "requireSymbol": true
+        }
+      },
+      "cleanWorktree": null
+    },
+    "rawSummarySha256": "8842c58aa9cd687b096d2847d1aa6f9a7a0bc5bf25de83f09ccde5a026932e45",
+    "rawSummaryBytes": 79777,
+    "dockerLeaseClosure": {
+      "complete": true,
+      "invocationCount": 13
+    },
+    "results": [
+      {
+        "script": "scripts/a59-formal-login-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 13848,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a90-numbering-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 16784,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a85-finance-posting-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 46193,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a86-other-stock-in-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 64649,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a87-other-stock-out-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 79859,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 15845,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a94-tax-amount-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 13044,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a105-bill-lifecycle-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 67354,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 20046,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a110-table-display-brand-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 13098,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a176-uat-defects-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 7561,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a179-warehouse-selector-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 7463,
+        "stderrTail": ""
+      },
+      {
+        "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 7472,
+        "stderrTail": ""
+      }
+    ],
+    "a105": {
+      "assertions": [
+        "销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用",
+        "冻结/解冻支持表头与行级并阻断执行",
+        "下推可选行跳过已冻结行",
+        "作废需要账号密码且草稿作废成功",
+        "已有下游影响禁止作废",
+        "前端普通按钮和作废危险区二次确认可见",
+        "批量审核接入真实 auditDocument 提交",
+        "发货通知单列表返回 closeStatus/frozenStatus",
+        "下推按钮不再依赖 outStatus/inStatus 展示文案",
+        "后端作废入口强校验 voidAllowed",
+        "新反审核逻辑不再转入 REVERSED",
+        "销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus",
+        "删除按钮弹出不可逆确认并接入真实 deleteDocument 提交"
+      ],
+      "codeContracts": {
+        "batchAuditSubmits": true,
+        "pushdownUsesRemainingQty": true,
+        "deliveryNoticeListLifecycleStatus": true,
+        "backendVoidAllowedEnforced": true,
+        "reverseReturnsDraft": true,
+        "aggregateSourceLineQuantityGuard": true,
+        "salesOrderLineCloseHidden": true,
+        "legacySalesOrderPushdownUsesAvailableNoticeQty": true
+      },
+      "lifecycle": {
+        "closeNo": "XSDD000011",
+        "freezeNo": "XSDD000012",
+        "lineBlockNo": "XSDD000013",
+        "voidNo": "XSDD000014",
+        "downstreamNo": "XSDD000015",
+        "wrongPasswordStatus": 401,
+        "blockedVoidStatus": 409,
+        "frozenAuditStatus": 409
+      },
+      "batchAuditUi": {
+        "draftNo": "XSDD000018",
+        "message": "已审核 1 张单据。"
+      },
+      "batchDeleteUi": {
+        "draftNo": "XSDD000019",
+        "message": "已删除 1 张草稿单据。"
+      }
+    },
+    "childEvidence": [
+      {
+        "file": "a105-bill-lifecycle-regression.json",
+        "sha256": "41470f7e6ea7be7d6a7321b1b10e00e95b31ad3b5b8ced4b38eb39313a114a26",
+        "bytes": 1888,
+        "observed": {
+          "assertions": [
+            "销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用",
+            "冻结/解冻支持表头与行级并阻断执行",
+            "下推可选行跳过已冻结行",
+            "作废需要账号密码且草稿作废成功",
+            "已有下游影响禁止作废",
+            "前端普通按钮和作废危险区二次确认可见",
+            "批量审核接入真实 auditDocument 提交",
+            "发货通知单列表返回 closeStatus/frozenStatus",
+            "下推按钮不再依赖 outStatus/inStatus 展示文案",
+            "后端作废入口强校验 voidAllowed",
+            "新反审核逻辑不再转入 REVERSED",
+            "销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus",
+            "删除按钮弹出不可逆确认并接入真实 deleteDocument 提交"
+          ],
+          "codeContracts": {
+            "batchAuditSubmits": true,
+            "pushdownUsesRemainingQty": true,
+            "deliveryNoticeListLifecycleStatus": true,
+            "backendVoidAllowedEnforced": true,
+            "reverseReturnsDraft": true,
+            "aggregateSourceLineQuantityGuard": true,
+            "salesOrderLineCloseHidden": true,
+            "legacySalesOrderPushdownUsesAvailableNoticeQty": true
+          },
+          "lifecycle": {
+            "closeNo": "XSDD000011",
+            "freezeNo": "XSDD000012",
+            "lineBlockNo": "XSDD000013",
+            "voidNo": "XSDD000014",
+            "downstreamNo": "XSDD000015",
+            "wrongPasswordStatus": 401,
+            "blockedVoidStatus": 409,
+            "frozenAuditStatus": 409
+          },
+          "batchAuditUi": {
+            "draftNo": "XSDD000018",
+            "message": "已审核 1 张单据。"
+          },
+          "batchDeleteUi": {
+            "draftNo": "XSDD000019",
+            "message": "已删除 1 张草稿单据。"
+          }
+        }
+      },
+      {
+        "file": "a108-delivery-notice-reservation-regression.json",
+        "sha256": "1b89e9832042708745838174a818752c779ed15b96e2c4ab860aaba8e8beb8d0",
+        "bytes": 837,
+        "observed": {
+          "directOutBlocked": {
+            "ok": true,
+            "status": 409
+          },
+          "stockAssertions": {
+            "beforeNotice": {
+              "onHand": 5683,
+              "reserved": 183,
+              "available": 5500
+            },
+            "afterNoticeAudit": {
+              "onHand": 5683,
+              "reserved": 190,
+              "available": 5493
+            },
+            "afterOutAudit": {
+              "onHand": 5676,
+              "reserved": 183,
+              "available": 5493
+            },
+            "afterOutReverse": {
+              "onHand": 5683,
+              "reserved": 190,
+              "available": 5493
+            },
+            "invariant": "qty_available = qty_on_hand - qty_reserved; all non-negative"
+          }
+        }
+      },
+      {
+        "file": "a110-table-display-brand-regression.json",
+        "sha256": "1b0023225799228299782bd04c5c4f75ba16d4621a3ee5a5a24c12a51402894a",
+        "bytes": 5099,
+        "observed": {
+          "ok": true,
+          "checks": {
+            "loginBrandText": "BLD",
+            "loginTitleText": "博莱德机械工作台",
+            "navBrandText": "BLD",
+            "detailListHasHorizontalOverflow": true,
+            "entryTableHasHorizontalOverflow": true,
+            "detailListQtyPaddingRight": 12,
+            "entryQtyPaddingRight": 2,
+            "entryQtyInputPaddingRight": 9,
+            "entryFilterRightGap": 2,
+            "entryQtyBulkRightGap": 17,
+            "entryQtyBulkButtonBackground": "rgb(243, 246, 249)",
+            "entryQtyAfterBulkFill": "7.5",
+            "blankEntryQtyAfterBulkFill": "0",
+            "listFilterRightGap": 2,
+            "entryQtyHeader": {
+              "thRect": {
+                "x": 634,
+                "y": 426,
+                "width": 104,
+                "height": 28.5,
+                "right": 738,
+                "bottom": 454.5
+              },
+              "headerRect": {
+                "x": 634.5,
+                "y": 426,
+                "width": 103,
+                "height": 28,
+                "right": 737.5,
+                "bottom": 454
+              },
+              "titleRect": {
+                "x": 642.5,
+                "y": 431.5,
+                "width": 59,
+                "height": 17,
+                "right": 701.5,
+                "bottom": 448.5
+              },
+              "actionsRect": {
+                "x": 705.5,
+                "y": 432,
+                "width": 30,
+                "height": 16,
+                "right": 735.5,
+                "bottom": 448
+              },
+              "bulkRect": {
+                "x": 705.5,
+                "y": 432,
+                "width": 15,
+                "height": 16,
+                "right": 720.5,
+                "bottom": 448
+              },
+              "filterRect": {
+                "x": 720.5,
+                "y": 432,
+                "width": 15,
+                "height": 16,
+                "right": 735.5,
+                "bottom": 448
+              },
+              "resizerRect": {
+                "x": 731.5,
+                "y": 426,
+                "width": 12,
+                "height": 28,
+                "right": 743.5,
+                "bottom": 454
+              },
+              "actionsRightGapToTh": 3,
+              "filterRightGapToTh": 3,
+              "bulkRightGapToTh": 18,
+              "resizerCenterDeltaToThRight": 0,
+              "titleToActionsGap": 4,
+              "headerRightGapToTh": 1
+            },
+            "entryUnitPriceHeader": {
+              "thRect": {
+                "x": 1362,
+                "y": 426,
+                "width": 112,
+                "height": 28.5,
+                "right": 1474,
+                "bottom": 454.5
+              },
+              "headerRect": {
+                "x": 1362.5,
+                "y": 426,
+                "width": 111,
+                "height": 28,
+                "right": 1473.5,
+                "bottom": 454
+              },
+              "titleRect": {
+                "x": 1370.5,
+                "y": 431.5,
+                "width": 67,
+                "height": 17,
+                "right": 1437.5,
+                "bottom": 448.5
+              },
+              "actionsRect": {
+                "x": 1441.5,
+                "y": 432,
+                "width": 30,
+                "height": 16,
+                "right": 1471.5,
+                "bottom": 448
+              },
+              "bulkRect": {
+                "x": 1441.5,
+                "y": 432,
+                "width": 15,
+                "height": 16,
+                "right": 1456.5,
+                "bottom": 448
+              },
+              "filterRect": {
+                "x": 1456.5,
+                "y": 432,
+                "width": 15,
+                "height": 16,
+                "right": 1471.5,
+                "bottom": 448
+              },
+              "resizerRect": {
+                "x": 1467.5,
+                "y": 426,
+                "width": 12,
+                "height": 28,
+                "right": 1479.5,
+                "bottom": 454
+              },
+              "actionsRightGapToTh": 3,
+              "filterRightGapToTh": 3,
+              "bulkRightGapToTh": 18,
+              "resizerCenterDeltaToThRight": 0,
+              "titleToActionsGap": 4,
+              "headerRightGapToTh": 1
+            },
+            "entryWarehouseHeader": {
+              "thRect": {
+                "x": 504,
+                "y": 426,
+                "width": 130,
+                "height": 28.5,
+                "right": 634,
+                "bottom": 454.5
+              },
+              "headerRect": {
+                "x": 504.5,
+                "y": 426,
+                "width": 129,
+                "height": 28,
+                "right": 633.5,
+                "bottom": 454
+              },
+              "titleRect": {
+                "x": 512.5,
+                "y": 431.5,
+                "width": 85,
+                "height": 17,
+                "right": 597.5,
+                "bottom": 448.5
+              },
+              "actionsRect": {
+                "x": 601.5,
+                "y": 432,
+                "width": 30,
+                "height": 16,
+                "right": 631.5,
+                "bottom": 448
+              },
+              "bulkRect": {
+                "x": 601.5,
+                "y": 432,
+                "width": 15,
+                "height": 16,
+                "right": 616.5,
+                "bottom": 448
+              },
+              "filterRect": {
+                "x": 616.5,
+                "y": 432,
+                "width": 15,
+                "height": 16,
+                "right": 631.5,
+                "bottom": 448
+              },
+              "resizerRect": {
+                "x": 627.5,
+                "y": 426,
+                "width": 12,
+                "height": 28,
+                "right": 639.5,
+                "bottom": 454
+              },
+              "actionsRightGapToTh": 3,
+              "filterRightGapToTh": 3,
+              "bulkRightGapToTh": 18,
+              "resizerCenterDeltaToThRight": 0,
+              "titleToActionsGap": 4,
+              "headerRightGapToTh": 1
+            },
+            "entryQtyCellHeight": 32.5,
+            "entryQtyInputHeight": 28
+          }
+        }
+      },
+      {
+        "file": "a59-formal-login-regression.json",
+        "sha256": "1a38347df51a6b0931b9f22671a25c26ca16a07eb7f1953d593f7c2e59907b6b",
+        "bytes": 469,
+        "observed": {
+          "preLoginManagedUsersStatus": 401,
+          "adminManagedUsersStatus": 200,
+          "postLogoutManagedUsersStatus": 401,
+          "warehouseManagedUsersStatus": 403
+        }
+      },
+      {
+        "file": "a85-finance-posting-regression.json",
+        "sha256": "c94e9cc942fb05710d73dc992497f7a61ec9da7f5ae21dc1b8cfd3fddfd930f4",
+        "bytes": 2863,
+        "observed": {
+          "ok": true,
+          "failure": null,
+          "cleanup": {
+            "attempted": true,
+            "remaining": {
+              "account": 0,
+              "receipt": 0,
+              "payment": 0,
+              "logs": 0
+            },
+            "cleanupError": ""
+          }
+        }
+      },
+      {
+        "file": "a86-other-stock-in-regression.json",
+        "sha256": "32a08f2ae90056cdeb2adce873c7043431c9e863262598561f41b3c87c998884",
+        "bytes": 21079,
+        "observed": {
+          "stock": {
+            "before": {
+              "rows": 0,
+              "onHand": "0",
+              "reserved": "0",
+              "available": "0"
+            },
+            "afterAudit": {
+              "rows": 1,
+              "onHand": "7.0000",
+              "reserved": "0.0000",
+              "available": "7.0000"
+            },
+            "afterReverse": {
+              "rows": 1,
+              "onHand": "0.0000",
+              "reserved": "0.0000",
+              "available": "0.0000"
+            }
+          },
+          "statuses": {
+            "afterAudit": "AUDITED",
+            "afterReverse": "DRAFT"
+          },
+          "cleanup": {
+            "attempted": true,
+            "passed": true,
+            "residue": {
+              "logs": 0,
+              "lines": 0,
+              "locks": 0,
+              "headers": 0,
+              "balances": 0,
+              "warehouse": 0,
+              "transactions": 0
+            }
+          },
+          "identityCleanup": {
+            "attempted": true,
+            "passed": true,
+            "residue": {
+              "logs": 0,
+              "locks": 0,
+              "roles": 0,
+              "users": 0,
+              "grants": 0,
+              "sessionScopes": 0
+            }
+          },
+          "failure": null,
+          "cleanupFailure": null
+        }
+      },
+      {
+        "file": "a87-other-stock-out-regression.json",
+        "sha256": "69c0ffb49f2c30c9e623e3ec631cd6673ed2db49b7a68ce1fe4d081f6157a3e0",
+        "bytes": 27632,
+        "observed": {
+          "stock": {
+            "beforeSeed": {
+              "rows": 0,
+              "onHand": "0",
+              "reserved": "0",
+              "available": "0"
+            },
+            "afterSeed": {
+              "rows": 1,
+              "onHand": "5.0000",
+              "reserved": "0.0000",
+              "available": "5.0000"
+            },
+            "afterAudit": {
+              "rows": 1,
+              "onHand": "2.0000",
+              "reserved": "0.0000",
+              "available": "2.0000"
+            },
+            "afterReverse": {
+              "rows": 1,
+              "onHand": "5.0000",
+              "reserved": "0.0000",
+              "available": "5.0000"
+            },
+            "beforeShortage": {
+              "rows": 1,
+              "onHand": "5.0000",
+              "reserved": "0.0000",
+              "available": "5.0000"
+            },
+            "afterShortage": {
+              "rows": 1,
+              "onHand": "5.0000",
+              "reserved": "0.0000",
+              "available": "5.0000"
+            }
+          },
+          "statuses": {
+            "afterAudit": "AUDITED",
+            "afterReverse": "DRAFT",
+            "shortage": 409,
+            "shortageReason": "库存不足，不能调整为负数"
+          },
+          "cleanup": {
+            "attempted": true,
+            "passed": true,
+            "residue": {
+              "logs": 0,
+              "lines": 0,
+              "locks": 0,
+              "headers": 0,
+              "balances": 0,
+              "warehouse": 0,
+              "transactions": 0
+            }
+          },
+          "identityCleanup": {
+            "attempted": true,
+            "passed": true,
+            "residue": {
+              "logs": 0,
+              "locks": 0,
+              "roles": 0,
+              "users": 0,
+              "grants": 0,
+              "sessionScopes": 0
+            }
+          },
+          "failure": null,
+          "cleanupFailure": null
+        }
+      },
+      {
+        "file": "a90-numbering-regression.json",
+        "sha256": "d81875807b24a041be8b53d4136680c076b31119a09c18f3debc2c702649b71a",
+        "bytes": 976,
+        "observed": {
+          "ok": true,
+          "expectedFormat": "fixed prefix + 6-digit zero-padded sequence without hyphen"
+        }
+      },
+      {
+        "file": "a93-sales-out-source-selection-regression.json",
+        "sha256": "95edc3a30e012ad7c6ea77b43c3fbd03053d88ca0393b404c19384b37e748c20",
+        "bytes": 2358,
+        "observed": {
+          "directPushLines": {
+            "sources": [
+              "XSDD000008 / #1",
+              "XSDD000008 / #2"
+            ],
+            "products": [
+              "CP-001",
+              "PJ-014"
+            ],
+            "warehouses": [
+              "CK-001",
+              "CK-002"
+            ],
+            "qtys": [
+              6,
+              4
+            ],
+            "prices": [
+              86,
+              12
+            ],
+            "remarks": [
+              "A93 第一行备注",
+              "A93 第二行备注"
+            ],
+            "planDates": [
+              "2026-07-01",
+              "2026-07-02"
+            ]
+          },
+          "sourceInputLines": {
+            "sources": [
+              "XSDD000009 / #1",
+              "XSDD000009 / #2"
+            ],
+            "products": [
+              "CP-001",
+              "PJ-014"
+            ],
+            "warehouses": [
+              "CK-001",
+              "CK-002"
+            ],
+            "qtys": [
+              6,
+              4
+            ],
+            "prices": [
+              86,
+              12
+            ],
+            "remarks": [
+              "A93 第一行备注",
+              "A93 第二行备注"
+            ],
+            "planDates": [
+              "2026-07-01",
+              "2026-07-02"
+            ]
+          },
+          "customerPickLines": {
+            "sources": [
+              "XSDD000010 / #1",
+              "XSDD000010 / #2"
+            ],
+            "products": [
+              "CP-001",
+              "PJ-014"
+            ],
+            "warehouses": [
+              "CK-001",
+              "CK-002"
+            ],
+            "qtys": [
+              6,
+              4
+            ],
+            "prices": [
+              86,
+              12
+            ],
+            "remarks": [
+              "A93 第一行备注",
+              "A93 第二行备注"
+            ],
+            "planDates": [
+              "2026-07-01",
+              "2026-07-02"
+            ]
+          },
+          "noPushConfirmDialog": true
+        }
+      },
+      {
+        "file": "a94-tax-amount-regression.json",
+        "sha256": "1b5161989d112f2f5b125951d77badcdca44d0dc94ee3ad2553ece95c89f8642",
+        "bytes": 1149,
+        "observed": {
+          "salesTotal": 389.5,
+          "purchaseTotal": 748.38,
+          "receivable": {
+            "billNo": "YS-XSCKD000005",
+            "sourceBillNo": "XSCKD000005",
+            "amount": "389.50"
+          },
+          "payable": {
+            "billNo": "YF-CGRK000005",
+            "sourceBillNo": "CGRK000005",
+            "amount": "748.38"
+          }
+        }
+      }
+    ]
+  },
+  "originalRestoration": {
+    "ok": true,
+    "ids": {
+      "postgres": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+      "redis": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189"
+    },
+    "dataSha256": "534646b39f0a52705843bf6026705fa990c9460a8b24a4a4b7b028b1fa604859",
+    "cluster": "7692132470695817254",
+    "redis": "ALL_DATABASES_EMPTY",
+    "healthy": true,
+    "applicationPortsFree": true
+  },
+  "ownedRuntimeClosed": {
+    "runId": "206e0dccaf964790b3ea22b10f8dc4fe",
+    "phase": "restored",
+    "pending": null,
+    "containers": {
+      "postgres": {
+        "id": "0a71ba549a3bd1c0bc43e3bad2fb600041d9b21456d861f212b7ec976b6ee747",
+        "removed": true,
+        "name": "jdy-erp-postgres"
+      },
+      "redis": {
+        "id": "4db023daeeb36e6e206361c0d1cd68cbebd9467600a1f87c550c48921bc37d2a",
+        "removed": true,
+        "name": "jdy-erp-redis"
+      }
+    },
+    "volumes": {
+      "postgres": {
+        "name": "jdy-a207-206e0dccaf964790b3ea22b10f8dc4fe-postgres",
+        "removed": true
+      },
+      "redis": {
+        "name": "jdy-a207-206e0dccaf964790b3ea22b10f8dc4fe-redis",
+        "removed": true
+      }
+    },
+    "network": {
+      "id": "f8f9613ecb4d885756598a92644445a0604d09f75076c9a5b035269bac42c19e",
+      "name": "jdy-a207-206e0dccaf964790b3ea22b10f8dc4fe",
+      "removed": true
+    },
+    "applicationMarkerAbsent": true,
+    "applicationStopMode": "graceful-only",
+    "applicationStopExit": 0
+  },
+  "hostTemporaryEvidence": {
+    "observedAt": 1792781465.299484,
+    "taskStartedAtEpoch": 1792779323,
+    "realpath": "/private/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T",
+    "rootDevice": 16777230,
+    "rootInode": 266793,
+    "entries": {
+      "playwright": [
+        {
+          "name": "playwright_chromiumdev_profile-5wdXD7",
+          "device": 16777230,
+          "inode": 149120292,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791553843.1730428,
+          "mtime": 1791833707.1165566
+        },
+        {
+          "name": "playwright_chromiumdev_profile-XAMDBv",
+          "device": 16777230,
+          "inode": 141080922,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1790958230.3978865,
+          "mtime": 1791228906.0568838
+        },
+        {
+          "name": "playwright-artifacts-K5N5rZ",
+          "device": 16777230,
+          "inode": 149120291,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791553843.1729312,
+          "mtime": 1791553843.1729312
+        },
+        {
+          "name": "playwright-artifacts-p5Gnqb",
+          "device": 16777230,
+          "inode": 141080921,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1790958230.3977554,
+          "mtime": 1790958230.3977554
+        }
+      ],
+      "suiteLocks": [
+        {
+          "name": "jdy-erp-regression-suite.lock.recovered-131ac27b3bb34e929bbbfe1d67d74ddc-a46690633fcf4eb598aa2687f8c3d23c",
+          "device": 16777230,
+          "inode": 146008950,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791237312.337558,
+          "mtime": 1791574506.032275
+        },
+        {
+          "name": "jdy-erp-regression-suite.lock.recovered-ad4dc94ef1fb4a76be9b8374bb61532f-0b79ddcf51354a628c62cb239c7d156f",
+          "device": 16777230,
+          "inode": 148247175,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791422563.9752755,
+          "mtime": 1791747306.478635
+        },
+        {
+          "name": "jdy-erp-regression-suite.lock.released-36e0a47620884609a4520ac055dce932-ed9643cd-7dc1-419d-83df-dbb15098ad5b",
+          "device": 16777230,
+          "inode": 147205779,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791310965.2577064,
+          "mtime": 1791574509.3734002
+        },
+        {
+          "name": "jdy-erp-regression-suite.lock.recovered-2d2054e2bfc14a0395faa54ab70472ce-b45700cb4fec465cab55abeb3a177758",
+          "device": 16777230,
+          "inode": 146358233,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791259679.861545,
+          "mtime": 1791574512.509137
+        },
+        {
+          "name": "jdy-erp-regression-suite.lock.released-63d8ee43c51a427f893ed6200a0a29ff-4055ae3a-64fa-4561-873d-a01c00e142b0",
+          "device": 16777230,
+          "inode": 142253933,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791047487.846557,
+          "mtime": 1791315308.02583
+        },
+        {
+          "name": "jdy-erp-regression-suite.lock.recovered-554e500eaa3b48348f084105176db0b7-c7cc2c399f454599af095ef22f780acf",
+          "device": 16777230,
+          "inode": 146225573,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791249373.8809288,
+          "mtime": 1791574514.760592
+        },
+        {
+          "name": "jdy-erp-regression-suite.lock.recovered-3aefbca6e17245eb80810a39e2595a5f-b4d9d5293ae042ecb5c723cb66214ba0",
+          "device": 16777230,
+          "inode": 145940085,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791233304.4992785,
+          "mtime": 1791574516.8942902
+        },
+        {
+          "name": "jdy-erp-regression-suite.lock.released-30d4d30abd4141a89824c04aedede37b-5997d31a-656d-48a5-906b-60e41dfe7f65",
+          "device": 16777230,
+          "inode": 146099547,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791241565.22331,
+          "mtime": 1791574518.7115276
+        },
+        {
+          "name": "jdy-erp-regression-suite.lock.recovered-cdca9249e5b04064947e51da7d6e078f-4b23b27e07be418c939c17b39cc564af",
+          "device": 16777230,
+          "inode": 145841707,
+          "uid": 501,
+          "mode": "0o40700",
+          "birthtime": 1791224887.222857,
+          "mtime": 1791574518.7789977
+        }
+      ]
+    },
+    "newResidueCount": 0,
+    "legacyPlaywrightPreservedCount": 4,
+    "legacyLocksPreservedCount": 9,
+    "currentCanonicalAndRecoveryAndReleasedLocksAbsent": true,
+    "releaseCleanupWarningCount": 0,
+    "inspection": "single directory level lstat only; no content read or removal",
+    "reportExportDirectory": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-report-exports",
+      "device": 16777230,
+      "inode": 141224067,
+      "birthtime": 1790964781.9605005,
+      "entryCount": 0,
+      "disposition": "pre-existing empty directory preserved"
+    }
+  },
+  "tests": [
+    {
+      "name": "owned-smoke-contract",
+      "passed": 14,
+      "runId": "57cac7cc-8c38-4c2c-9c53-42e2eb0aa0ae",
+      "cleanup": "PASS"
+    },
+    {
+      "name": "full-preparation-source-binding-contract",
+      "passed": 12,
+      "runId": "9f90acda-2885-4bba-a13a-900532d648a4",
+      "cleanup": "PASS"
+    },
+    {
+      "name": "admin-credential-contract",
+      "scripts": 172,
+      "adversarialCases": 286,
+      "a136Checks": 48,
+      "a58RestrictedChecks": 16,
+      "auditedLocalDependencies": 24,
+      "result": "PASS"
+    },
+    {
+      "name": "isolated-runtime-and-app-python-tests",
+      "passed": 39
+    },
+    {
+      "name": "regression-manifest",
+      "discovered": 198,
+      "full": 172,
+      "smoke": 13,
+      "exempt": 26,
+      "result": "PASS"
+    }
+  ],
+  "codeReview": {
+    "reviewer": "smoke_manual_boundary_audit",
+    "result": "no blocking P1/P2",
+    "reviewedCommit": "53c7e6cc",
+    "previousFiveFindings": "closed"
+  },
+  "cleanup": {
+    "status": "PASS",
+    "resourceReportSha256": "b930fa58d6b9e34c428f2be66d64284e141b984dec48c3187e4b3a3fb2a19e5f",
+    "deletionReceiptSha256": "86e090c9f800b349d7a052f18e7379e9b25287dd00747f977452df0f2707cc22",
+    "business": "PASS",
+    "resourceCleanup": "PASS",
+    "externalCleanup": "PASS",
+    "recoveryErrors": [],
+    "cleanupErrors": [],
+    "resourceTerminalStates": [
+      {
+        "kind": "tree",
+        "relative": "outputs",
+        "status": "DELETED"
+      },
+      {
+        "kind": "tree",
+        "relative": "temporary",
+        "status": "DELETED"
+      },
+      {
+        "kind": "file",
+        "relative": "runtime-control.py",
+        "status": "DELETED"
+      },
+      {
+        "kind": "file",
+        "relative": "runtime-control-v2.py",
+        "status": "DELETED"
+      },
+      {
+        "kind": "file",
+        "relative": "runtime-control-v3.py",
+        "status": "DELETED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-0",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-1",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-2",
+        "status": "RELEASED"
+      }
+    ],
+    "worktreeArchived": true,
+    "worktreePathAbsent": true,
+    "retainedFiles": [
+      "deletion.ndjson",
+      "resources.json",
+      "result.json"
+    ],
+    "endedAt": "2026-10-23T18:55:00.818Z",
+    "deletionPlanCount": 17,
+    "deletionReceiptCount": 17,
+    "independentFinalReview": {
+      "reviewer": "smoke_execution_resource_audit",
+      "result": "PASS",
+      "mainDeletionPlansAndReceiptsMatched": 17,
+      "deletedFiles": 15,
+      "deletedDirectories": 2,
+      "allPlannedPathsAbsent": true,
+      "mainOpenHandles": 0,
+      "relatedContractRuns": 5,
+      "relatedContractRunsCleanup": "PASS",
+      "initialContractFailurePreserved": true,
+      "managedWorktreeArchiveIndependentlyVerified": true
+    }
+  },
+  "externalReview": {
+    "reviewer": "smoke_execution_resource_audit",
+    "result": "PASS",
+    "dataProofIndependentlyRecomputed": true,
+    "ownedResourceIdsIndependentlyAbsent": true,
+    "registeredProcessGroupsAbsent": true,
+    "legacyTemporaryMetadataUnchanged": true
+  },
+  "documentationGate": {
+    "executions": 2,
+    "firstAttempt": {
+      "exitCode": 1,
+      "historicalMissingLinks": 2236,
+      "introducedErrors": [
+        "active task must use taskState: in_progress",
+        "current snapshot must name the active task"
+      ],
+      "fix": "use existing idle/null/无活动任务 contract after closure"
+    },
+    "finalExitCode": 1,
+    "finalResult": "KNOWN_HISTORICAL_LINK_FAILURES_ONLY",
+    "missingLinks": 2236,
+    "files": 29,
+    "countsByUnchangedFile": {
+      "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/CONFIG-COMPAT-PHASE.md": 1,
+      "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/2-12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/09-交接清单.md": 165,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/0-09-交接清单.md": 220,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/1-12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/checkpoint-metadata-before-review/root-12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/09-交接清单.md": 164,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/09-交接清单.md": 165,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/12-当前批次验收清单.md": 2
+    },
+    "allFailingFilesEqualHEAD": true,
+    "finalNewErrors": 0,
+    "finalDurationSeconds": 0.535,
+    "outputSha256": "bfe6804152054e751550a3e6f262eb3aa68f04f9c2c9e0ee7e46c7f12494916c"
+  },
+  "scopeVerification": {
+    "all13SourceHashesMatchCurrent": true,
+    "productBackendFrontendUnchanged": true,
+    "manifestScopeDeliveryUnchanged": true,
+    "a225Unchanged": true,
+    "historicalMatrixUnchanged": true
+  },
+  "documentationReview": {
+    "reviewer": "smoke_manual_boundary_audit",
+    "entrySemanticsCorrection": "--only retains manifest member selection; prepare-only returns a read-only report before owned admission; only exact tier13 is complete smoke",
+    "businessRetestRequired": false,
+    "codeChanged": false,
+    "result": "PASS",
+    "blockingFindings": 0
+  },
+  "archiveSanitization": {
+    "status": "PASS",
+    "method": "whitelist cleanup attempted/passed/residue counts; omit all raw target and identity snapshots",
+    "projectedCleanupObjects": 4,
+    "removedSessionTokenFields": 2,
+    "removedPasswordHashFields": 2,
+    "sensitiveFieldPresenceCheck": 0,
+    "originalSuiteSecretScanUnchanged": true,
+    "originalChildSha256AndBytesPreserved": true,
+    "rawFilesAlreadyRetiredWithManagedWorktree": true,
+    "independentReviewer": "smoke_manual_boundary_audit",
+    "retainedResourceReceiptsAlsoChecked": true
+  },
+  "taskFinishedAt": "2026-10-23T19:05:42.464Z",
+  "taskElapsedSeconds": 3019.464,
+  "taskElapsedMinutes": 50.32,
+  "commitsAfterThisPackage": 7
+}

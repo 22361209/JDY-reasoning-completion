@@ -25,6 +25,8 @@ node scripts/run-regression-tier.mjs db:core --list
 
 资源身份检查需要宿主允许 `ps` 和本轮目录的 `lsof`。沙箱拒绝时应按环境的权限机制执行；不能跳过身份和占用检查来换取通过。
 
+已经授权完整 smoke，并完成本轮 A207 专属运行时、同源应用、夹具和原环境恢复登记后，可在该 checkout 使用 `node scripts/run-regression-tier.mjs smoke --owned-smoke --continue-on-failure`。该入口会逐项复核专属运行时身份，只适配精确来源的 A105 浏览器密码确认；普通 smoke 的人工分类保持，实际执行不能用于 full、area 或 list。`--only` 保留原 smoke 成员选择语义，部分选择不算完整 smoke；`--prepare-only` 仍优先只读生成准备报告，不授予执行资格。外层若精简环境，须保留已核实的宿主 TMPDIR，使 Node 与后端 Java 使用同一协调锁。此命令不自动准备或恢复原环境；套件通过后仍须独立验收应用退出、专属资源删除、原数据恢复及宿主临时目录。见[真实 smoke 与清理验收](../验收报告/验收报告-A226真实smoke与清理验收-20261024.md)。
+
 ## 回执与故障
 
 一次命令会生成唯一 `verification/runs/A226/<UUID>/`，终端最后打印准确回执位置。`resources.json` 记录资源意图、准确身份、归属/责任与释放状态；`result.json` 记录源码/manifest/HEAD 绑定、原测试方法与结果、首个业务错误、恢复错误、清理错误以及分阶段耗时。两者均不记录口令或令牌；原始 Maven 日志仅存放在该 run 的受限 private 目录，结束后移除。
