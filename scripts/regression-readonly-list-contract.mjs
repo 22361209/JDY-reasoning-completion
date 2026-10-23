@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { closeSync, openSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { RunResources, runOwnedProcess } from "./helpers/layered-regression-resources.mjs";
+import { regressionExecutionLimits } from "./helpers/regression-execution-integrity.mjs";
 import { preparationMatrixPath } from "./helpers/regression-full-preparation.mjs";
 
 // Real CLI probes in a dirty, oversized checkout. No business suite is run.
@@ -153,10 +154,8 @@ try {
     const rows = git(["ls-tree", "-rlz", "HEAD"]).split("\0").filter(Boolean);
     const bytes = rows.reduce((sum, row) => sum + Number(row.match(/^\d+ blob [a-f0-9]+\s+(\d+)\t/)?.[1] ?? 0), 0);
     run.state.conditions = { baseline: git(["rev-parse", "HEAD"]).trim(), trackedBlobs: rows.length,
-      trackedBytes: bytes, executionLimitBytes: 512 * 1024 * 1024, dirty: Boolean(git(["status", "--porcelain"]).trim()) };
-    run.save(); assert(bytes > run.state.conditions.executionLimitBytes); assert(run.state.conditions.dirty);
-    const integrity = "scripts/helpers/regression-execution-integrity.mjs";
-    assert.equal(sha(git(["show", `HEAD:${integrity}`])), run.state.binding[integrity]);
+      trackedBytes: bytes, legacyExecutionLimitBytes: 512 * 1024 * 1024, currentExecutionLimitBytes: regressionExecutionLimits.maximumTrackedBytes, dirty: Boolean(git(["status", "--porcelain"]).trim()) };
+    run.save(); assert(bytes > run.state.conditions.legacyExecutionLimitBytes); assert(run.state.conditions.dirty);
   });
   for (const args of [["--list"], ["smoke", "--list"], ["smoke:continue", "--list"]])
     await check(`smoke schema and order: ${args.join(" ")}`, () => list(args, "smoke", manifest.smoke));

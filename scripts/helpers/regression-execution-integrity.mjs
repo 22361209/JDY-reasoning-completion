@@ -8,6 +8,7 @@ import {
   lstatSync,
   openSync,
   readFileSync,
+  readSync,
   readdirSync,
   renameSync,
   unlinkSync,
@@ -17,10 +18,11 @@ import path from "node:path";
 
 const trustedExecFileSync = nodeExecFileSync.bind(null);
 // The guard later replaces public fs methods and synchronizes ESM bindings.
-// Keep only stableFileBytes' private, fixed read-only opens and their matching
-// closes here; persistence and capability operations still use the public guard.
+// Keep only stableFileBytes' private, fixed read-only descriptor operations
+// here; persistence and capability operations still use the public guard.
 const trustedOpenExecutionFile = openSync;
 const trustedCloseExecutionFile = closeSync;
+const trustedReadExecutionFile = readSync;
 const executionReadFlags = fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW;
 const trustedJsonParse = JSON.parse.bind(JSON);
 const trustedJsonStringify = JSON.stringify.bind(JSON);
@@ -32,6 +34,8 @@ const trustedArrayPush = Function.call.bind(Array.prototype.push);
 const trustedArraySort = Function.call.bind(Array.prototype.sort);
 const trustedArrayJoin = Function.call.bind(Array.prototype.join);
 const trustedBufferFrom = Buffer.from.bind(Buffer);
+const trustedBufferAlloc = Buffer.alloc.bind(Buffer);
+const trustedBufferSubarray = Function.call.bind(Buffer.prototype.subarray);
 const trustedBufferToString = Function.call.bind(Buffer.prototype.toString);
 const trustedPathIsAbsolute = path.isAbsolute.bind(path);
 const trustedPathJoin = path.join.bind(path);
@@ -64,7 +68,15 @@ const trustedHashDigest = Function.call.bind(trustedHashProbe.digest);
 const trustedUid = typeof process.getuid === "function" ? process.getuid() : null;
 const maximumBaselineBytes = 8 * 1024 * 1024;
 const maximumTrackedFiles = 20_000;
-const maximumTrackedBytes = 512 * 1024 * 1024;
+// Bound total verification I/O separately from a single file and read buffer.
+// Every tracked file remains bound, including historical evidence and docs.
+const maximumTrackedBytes = 2 * 1024 * 1024 * 1024;
+const maximumTrackedFileBytes = 512 * 1024 * 1024;
+const executionReadChunkBytes = 1024 * 1024;
+export const regressionExecutionLimits = trustedObjectFreeze({
+  maximumBaselineBytes, maximumTrackedFiles, maximumTrackedBytes,
+  maximumTrackedFileBytes, executionReadChunkBytes
+});
 const gitExecutable = "/usr/bin/git";
 const gitEnvironment = trustedObjectFreeze({
   HOME: "/var/empty",
@@ -101,7 +113,7 @@ function canonicalObjectKeys(value) {
   return trustedArrayJoin(keys, ",");
 }
 
-function stableFileBytes(filePath, expected = null) {
+function stableFileBytes(filePath, expected = null, remainingBytes = maximumTrackedBytes) {
   const beforePath = lstatSync(filePath, { bigint: true });
   assert(trustedStatsIsFile(beforePath)
     && !trustedStatsIsSymbolicLink(beforePath)
@@ -116,9 +128,25 @@ function stableFileBytes(filePath, expected = null) {
       && before.ino === beforePath.ino
       && before.nlink === 1n
       && before.size >= 0n
-      && before.size <= trustedBigInt(maximumTrackedBytes),
+      && before.size <= trustedBigInt(maximumTrackedFileBytes),
     `tracked execution file changed before read: ${filePath}`);
-    const bytes = readFileSync(descriptor);
+    assert(before.size <= trustedBigInt(remainingBytes), "tracked execution baseline is oversized");
+    const size = trustedNumber(before.size);
+    const buffer = trustedBufferAlloc(size < executionReadChunkBytes ? size + 1 : executionReadChunkBytes);
+    const hash = createHash("sha256");
+    let bytesRead = 0;
+    while (bytesRead < size) {
+      const remaining = size - bytesRead;
+      const length = remaining < buffer.length ? remaining : buffer.length;
+      const count = trustedReadExecutionFile(descriptor, buffer, 0, length, bytesRead);
+      assert(trustedNumberIsInteger(count) && count > 0 && count <= length,
+        `tracked execution file changed while being read: ${filePath}`);
+      trustedHashUpdate(hash, trustedBufferSubarray(buffer, 0, count));
+      bytesRead += count;
+    }
+    // Refuse growth, including an append after the last expected chunk.
+    assert(trustedReadExecutionFile(descriptor, buffer, 0, 1, bytesRead) === 0,
+      `tracked execution file changed while being read: ${filePath}`);
     const after = fstatSync(descriptor, { bigint: true });
     const afterPath = lstatSync(filePath, { bigint: true });
     assert(after.dev === before.dev
@@ -132,14 +160,14 @@ function stableFileBytes(filePath, expected = null) {
       && afterPath.size === before.size
       && afterPath.mtimeNs === before.mtimeNs
       && afterPath.ctimeNs === before.ctimeNs
-      && trustedBigInt(bytes.length) === before.size,
+      && trustedBigInt(bytesRead) === before.size,
     `tracked execution file changed while being read: ${filePath}`);
     const snapshot = {
       device: trustedString(before.dev),
       inode: trustedString(before.ino),
       mode: trustedNumber(before.mode & 0o777n),
       size: trustedNumber(before.size),
-      sha256: sha256(bytes)
+      sha256: trustedHashDigest(hash, "hex")
     };
     if (expected != null && trustedJsonStringify(snapshot) !== trustedJsonStringify(expected)) {
       throw new TrustedError(`tracked execution file drifted: ${filePath}`);
@@ -268,6 +296,7 @@ function validateBaselineShape(baseline, rootDir) {
       && entry.mode <= 0o777
       && trustedNumberIsSafeInteger(entry.size)
       && entry.size >= 0
+      && entry.size <= maximumTrackedFileBytes
       && trustedRegExpTest(/^[0-9a-f]{64}$/, trustedString(entry.sha256 || "")),
     "tracked execution baseline entry is invalid");
     trustedSetAdd(seenPaths, entry.path);
@@ -353,7 +382,7 @@ export function captureRegressionExecutionBaselineSync({
   let totalBytes = 0;
   const entries = [];
   for (const entry of rosterBefore.entries) {
-    const file = stableFileBytes(trustedPathJoin(rootDir, entry.path));
+    const file = stableFileBytes(trustedPathJoin(rootDir, entry.path), null, maximumTrackedBytes - totalBytes);
     totalBytes += file.size;
     assert(totalBytes <= maximumTrackedBytes, "tracked execution baseline is oversized");
     trustedArrayPush(entries, { ...entry, ...file });

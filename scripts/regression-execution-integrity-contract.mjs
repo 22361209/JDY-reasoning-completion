@@ -7,13 +7,14 @@ import {
   closeSync,
   linkSync,
   mkdirSync,
-  mkdtempSync,
+  openSync,
+  readFileSync,
   renameSync,
   rmSync,
   unlinkSync,
   writeFileSync
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 import {
@@ -25,7 +26,50 @@ import {
   readPersistedRegressionExecutionBaselineSync
 } from "./helpers/regression-execution-integrity.mjs";
 
-const contractRoot = mkdtempSync(path.join(tmpdir(), "a174-execution-integrity-contract-"));
+import { RunResources, runOwnedProcess, processSnapshot } from "./helpers/layered-regression-resources.mjs";
+
+// The parent owns fixtures, child identities and exact cleanup, even on failure.
+if (process.argv.length === 2) {
+  const run = RunResources.create("contract-execution-integrity");
+  const fixtures = run.directory("fixtures", "small synthetic Git workspaces and baseline capabilities");
+  const outputs = run.directory("outputs", "bounded worker output removed after assertions");
+  const rootDir = path.resolve(import.meta.dirname, "..");
+  const binding = () => Object.fromEntries(["scripts/regression-execution-integrity-contract.mjs",
+    "scripts/helpers/regression-execution-integrity.mjs"].map(file => [file,
+    createHash("sha256").update(readFileSync(path.join(rootDir, file))).digest("hex")]));
+  run.state.binding = binding(); run.save();
+  let checks = null, outcome;
+  try {
+    const log = path.join(run.path(outputs), "worker.log"), fd = openSync(log, "wx", 0o600);
+    try { outcome = await runOwnedProcess(run, process.execPath, [import.meta.filename, "--owned-worker", run.state.runId],
+      { env: { PATH: "/usr/bin:/bin" }, log: fd, timeoutMs: 60000 }); }
+    finally { closeSync(fd); }
+    const output = readFileSync(log, "utf8");
+    assert.equal(outcome.interrupted, null); assert.equal(outcome.signal, null);
+    assert.equal(outcome.monitorError, null); assert.equal(outcome.timedOut, false); assert.notEqual(outcome.spawnError, true);
+    assert.equal(outcome.code, 0, output.slice(-6000));
+    checks = JSON.parse(output); assert.equal(checks.ok, true); assert.deepEqual(binding(), run.state.binding);
+    run.state.business = "PASS";
+  } catch (error) { run.firstError("EXECUTION_INTEGRITY_CONTRACT_ASSERTION", { message: error.message }); }
+  finally {
+    for (const resource of [fixtures, outputs]) {
+      try { if (resource.status === "CREATED") run.seal(resource); }
+      catch (error) { run.state.cleanupErrors.push({ code: error.code || "SEAL_FAILED" }); run.save(); }
+    }
+    run.cleanupFiles();
+    const result = run.report({ checks, outcome, servicesContacted: 0, testsExecutedInFull: 0 });
+    console.log(JSON.stringify({ ok: result.ok, runId: result.runId, business: result.business, cleanup: result.cleanup,
+      firstError: result.firstError, cleanupErrors: result.cleanupErrors, checks, result: path.join(run.root, "result.json") }, null, 2));
+    process.exit(result.ok ? 0 : 1);
+  }
+}
+assert.equal(process.argv.length, 4); assert.equal(process.argv[2], "--owned-worker");
+const ownerRun = RunResources.load(process.argv[3]);
+assert.equal(process.ppid, ownerRun.state.parent.pid);
+assert(processSnapshot().some(p => p.pid === ownerRun.state.parent.pid && p.lstart === ownerRun.state.parent.lstart));
+const fixtures = ownerRun.state.resources.find(r => r.kind === "tree" && r.relative === "fixtures" && r.status === "CREATED");
+assert(fixtures);
+const contractRoot = ownerRun.path(fixtures);
 const workspace = path.join(contractRoot, "workspace");
 mkdirSync(workspace, { mode: 0o700 });
 const lockDir = path.join(contractRoot, "lock");
@@ -35,7 +79,7 @@ const helperPath = path.join(workspace, "helper.mjs");
 const fsmonitorHook = path.join(contractRoot, "fsmonitor-hook.sh");
 const fsmonitorMarker = path.join(contractRoot, "fsmonitor-invoked");
 
-try {
+{
   writeFileSync(scriptPath, "export const value = 1;\n", { mode: 0o644 });
   writeFileSync(helperPath, "export const helper = true;\n", { mode: 0o644 });
   git(["init", "-q"]);
@@ -160,9 +204,8 @@ try {
     hardlinkReplacementRejected: true,
     rosterDriftRejected: true
   }));
-} finally {
-  rmSync(contractRoot, { recursive: true, force: true });
-}
+} // The registered parent seals and deletes this exact fixture tree.
+
 
 function git(args, directory = workspace) {
   return execFileSync("/usr/bin/git", ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-C", directory, ...args], {
