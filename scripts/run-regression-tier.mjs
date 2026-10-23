@@ -74,6 +74,49 @@ if (preparationArguments.prepareOnly) {
   process.exit(0);
 }
 assertFullPreparationExecutionBoundary(preparationArguments, preparationEntries);
+// Listing/help describe the verified manifest; they do not execute it. Keep
+// them ahead of tracked execution baselines, service helpers, locks and fixtures.
+if (preparationArguments.readOnlyListing) {
+  const { loadRegressionManifest } = await import("./validate-regression-manifest.mjs");
+  const { manifest, summary: manifestSummary } = await loadRegressionManifest(rootDir);
+  // Revalidate after asynchronous discovery: no changed manifest/source may
+  // slip between the preparation snapshot and the public listing.
+  const currentPreparation = loadFullPreparationMatrix(rootDir);
+  if (JSON.stringify(manifest) !== JSON.stringify(currentPreparation.manifest)) {
+    throw new Error("PREPARATION_MANIFEST_CHANGED_DURING_LISTING");
+  }
+  const printReadOnly = (text) => new Promise((resolve, reject) => {
+    process.stdout.write(text + "\n", error => error ? reject(error) : resolve());
+  });
+  if (args.includes("--help") || args.includes("-h")) {
+    await printReadOnly(`Usage: node scripts/run-regression-tier.mjs smoke|area:<module>|full [--continue-on-failure] [--only <manifest-script> ...] [--list]
+
+Examples:
+  node scripts/run-regression-tier.mjs smoke
+  node scripts/run-regression-tier.mjs area:sales
+  node scripts/run-regression-tier.mjs full
+  node scripts/run-regression-tier.mjs full --continue-on-failure
+  node scripts/run-regression-tier.mjs full --list
+
+Areas:
+  ${Object.keys(manifest.areas).sort().join(", ")}`);
+    process.exit(0);
+  }
+  const scripts = selectRegressionScripts(await scriptsForTier(tier, manifest), onlyScripts, tier);
+  if (onlyScripts.length) resultTier += regressionScriptSelectionSuffix(scripts);
+  const scriptSelection = { mode: onlyScripts.length ? "selected" : "tier", requestedScripts: onlyScripts, scripts };
+  if (listOnly) {
+    await printReadOnly(JSON.stringify({
+      tier,
+      resultTier,
+      scriptSelection,
+      total: scripts.length,
+      manifest: manifestSummary.manifest,
+      scripts
+    }, null, 2));
+    process.exit(0);
+  }
+}
 const {
   assertRegressionExecutionBaselineSync,
   assertRegressionExecutionSourcesTrackedSync,
@@ -188,40 +231,10 @@ const {
 assertRegressionExecutionBaselineSync({ rootDir, baseline: bootstrapExecutionBaseline });
 const { manifest, summary: manifestSummary } = await loadRegressionManifest(rootDir);
 assertRegressionExecutionBaselineSync({ rootDir, baseline: bootstrapExecutionBaseline });
-const smokeScripts = manifest.smoke;
-const areaScripts = manifest.areas;
-const fullScripts = manifest.full;
-
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(`Usage: node scripts/run-regression-tier.mjs smoke|area:<module>|full [--continue-on-failure] [--only <manifest-script> ...] [--list]
-
-Examples:
-  node scripts/run-regression-tier.mjs smoke
-  node scripts/run-regression-tier.mjs area:sales
-  node scripts/run-regression-tier.mjs full
-  node scripts/run-regression-tier.mjs full --continue-on-failure
-  node scripts/run-regression-tier.mjs full --list
-
-Areas:
-  ${Object.keys(areaScripts).sort().join(", ")}`);
-  process.exit(0);
-}
-
 const startedAt = new Date().toISOString();
-const scripts = selectRegressionScripts(await scriptsForTier(tier), onlyScripts, tier);
+const scripts = selectRegressionScripts(await scriptsForTier(tier, manifest), onlyScripts, tier);
 if (onlyScripts.length) resultTier += regressionScriptSelectionSuffix(scripts);
 const scriptSelection = { mode: onlyScripts.length ? "selected" : "tier", requestedScripts: onlyScripts, scripts };
-if (listOnly) {
-  console.log(JSON.stringify({
-    tier,
-    resultTier,
-    scriptSelection,
-    total: scripts.length,
-    manifest: manifestSummary.manifest,
-    scripts
-  }, null, 2));
-  process.exit(0);
-}
 const safeTier = resultTier.replace(/[^a-zA-Z0-9_-]/g, "-");
 const resultPath = path.join(verificationDir, `regression-tier-${safeTier}-latest.json`);
 const results = [];
@@ -462,7 +475,7 @@ try {
     finishedAt: new Date().toISOString(),
     resultPath: path.relative(rootDir, resultPath),
     manifest: manifestSummary.manifest,
-    availableAreas: Object.keys(areaScripts).sort(),
+    availableAreas: Object.keys(manifest.areas).sort(),
     preflight: { ok: false, error: message },
     suiteLock: { releasePrepared: suiteReleasePrepared, releaseCommitted: false },
     terminationSignal: terminationSignal || null,
@@ -1216,7 +1229,7 @@ const summary = {
   finishedAt: new Date().toISOString(),
   resultPath: path.relative(rootDir, resultPath),
   manifest: manifestSummary.manifest,
-  availableAreas: Object.keys(areaScripts).sort(),
+  availableAreas: Object.keys(manifest.areas).sort(),
   preflight: { ok: true, ...preflight },
   setup: { ok: !setupError, error: setupError || null },
   auxiliaryFixtures: { closed: auxiliaryFixturesClosed },
@@ -1293,19 +1306,19 @@ if (!summary.ok) {
   process.exitCode = terminationSignal === "SIGINT" ? 130 : terminationSignal === "SIGTERM" ? 143 : 1;
 }
 
-async function scriptsForTier(selectedTier) {
+async function scriptsForTier(selectedTier, manifest) {
   if (selectedTier === "smoke") {
-    return smokeScripts;
+    return manifest.smoke;
   }
   if (selectedTier === "full") {
-    return fullScripts;
+    return manifest.full;
   }
   if (selectedTier.startsWith("area:")) {
     const area = selectedTier.slice("area:".length);
-    if (!areaScripts[area]) {
-      throw new Error(`Unknown area "${area}". Available: ${Object.keys(areaScripts).sort().join(", ")}`);
+    if (!manifest.areas[area]) {
+      throw new Error(`Unknown area "${area}". Available: ${Object.keys(manifest.areas).sort().join(", ")}`);
     }
-    return unique([...smokeScripts, ...areaScripts[area]]);
+    return unique([...manifest.smoke, ...manifest.areas[area]]);
   }
   throw new Error("Usage: node scripts/run-regression-tier.mjs smoke|area:<module>|full");
 }

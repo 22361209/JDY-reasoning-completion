@@ -1,6 +1,6 @@
 ---
-reportCount: 348
-reportFileListSha256: e25f069705fae2627a9a74be739153e8d3d1de634c4f1acd22145aca5bd2e315
+reportCount: 349
+reportFileListSha256: 71a1600178de2722ce4d12e7e090d8de4da7d0ce86afca7f96ac9ad4e6ad9bf9
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: e25f069705fae2627a9a74be739153e8d3d1de634c4f1acd22145aca5b
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A226 旧列表只读入口修复](验收报告-A226旧列表只读入口修复-20261024.md)：解除只读列表/帮助的512MiB阻断，38＋12项定向合同及独立清理验收通过；真实执行限制保持，A225不动。
 
 - [A226 A143来源绑定修复](验收报告-A226-A143来源绑定修复-20261023.md)：合法来源兼容、172项准备加载、最终12项定向及清理通过；旧list体量上限独立保留，A225不动。
 

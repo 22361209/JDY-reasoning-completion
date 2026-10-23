@@ -34,7 +34,7 @@ const selectedLabels = new Set([
 const run = RunResources.create("contract-a143-preparation");
 const outputs = run.directory("outputs", "bounded offline CLI stdout, removed after assertions");
 const cases = [], cliResults = [];
-const binding = () => Object.fromEntries(["scripts/helpers/regression-full-preparation.mjs",
+const binding = () => Object.fromEntries(["scripts/run-regression-tier.mjs", "scripts/helpers/regression-full-preparation.mjs",
   "scripts/regression-full-preparation-contract.mjs", "scripts/a143-master-data-import-regression.mjs",
   "config/regression-manifest.json", preparationMatrixPath].map(file =>
   [file, createHash("sha256").update(readFileSync(path.join(rootDir, file))).digest("hex")]));
