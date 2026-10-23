@@ -23,7 +23,7 @@ const args = process.argv.slice(2);
 assert(args.length === 0 || (args.length === 1 && args[0] === "--source-binding-only"), "invalid contract selection");
 const sourceBindingOnly = args.length === 1;
 const selectedLabels = new Set([
-  "complete ordered manifest and matrix", "only the accepted A143 bytes use source compatibility",
+  "complete ordered manifest and matrix", "only the accepted A143 and adapted A105 bytes use source compatibility",
   "every one of 172 source edits remains rejected", "A143 compatibility cannot move to another path ordinal or frozen hash",
   "preparation report leaves frozen inventory untouched", "CLI interruption or signal cannot become PASS",
   "dirty offline preparation makes no writes, network or subprocesses",
@@ -64,10 +64,11 @@ check("complete ordered manifest and matrix", () => {
   assert.equal(loaded.matrix.entries.filter((entry) => entry.manualStopRequired).length, 18);
   assert.equal(createHash("sha256").update(readFileSync(path.join(rootDir, preparationMatrixPath))).digest("hex"), preparationMatrixSha256);
 });
-check("only the accepted A143 bytes use source compatibility", () => {
+check("only the accepted A143 and adapted A105 bytes use source compatibility", () => {
   const compatible = Object.entries(loaded.sourceBindings).filter(([, b]) => b.compatibility);
-  assert.deepEqual(compatible.map(([script]) => script), ["scripts/a143-master-data-import-regression.mjs"]);
-  assert.equal(compatible[0][1].compatibility.acceptedCommit, "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a");
+  assert.deepEqual(compatible.map(([script]) => script), ["scripts/a105-bill-lifecycle-regression.mjs", "scripts/a143-master-data-import-regression.mjs"]);
+  assert.equal(compatible[0][1].compatibility.id, "A226_A105_OWNED_UI_20261024");
+  assert.equal(compatible[1][1].compatibility.acceptedCommit, "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a");
 });
 check("every one of 172 source edits remains rejected", () => {
   for (const entry of loaded.matrix.entries) denied(() => preparationSourceBinding(entry,
@@ -82,8 +83,8 @@ check("preparation report leaves frozen inventory untouched", () => {
   const frozen = JSON.stringify(loaded.matrix), parsed = parseFullPreparationArguments(["full", "--prepare-only"]);
   const report = fullPreparationReport(loaded, parsed, selectFullPreparation(loaded, parsed));
   assert.equal(JSON.stringify(loaded.matrix), frozen);
-  assert.equal(report.scripts.filter(e => e.compatibility).length, 1);
-  assert.equal(report.scripts.filter(e => e.sourceSha256 === e.inventorySourceSha256).length, 171);
+  assert.equal(report.scripts.filter(e => e.compatibility).length, 2);
+  assert.equal(report.scripts.filter(e => e.sourceSha256 === e.inventorySourceSha256).length, 170);
 });
 check("CLI interruption or signal cannot become PASS", () => {
   const normal = { interrupted: null, signal: null, monitorError: null, timedOut: false, code: 0 };

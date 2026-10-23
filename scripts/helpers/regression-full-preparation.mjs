@@ -35,13 +35,20 @@ export function assertPreparationManifestCompatibility(bytes, expectedDigest) {
 export function preparationSourceBinding(entry, bytes) {
   const sourceSha256 = sha(bytes);
   const exact = sourceSha256 === entry.sourceSha256;
-  expect(exact || (entry.ordinal === 123
+  const a105Ui = entry.ordinal === 93 && entry.script === "scripts/a105-bill-lifecycle-regression.mjs"
+    && entry.sourceSha256 === "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc"
+    && sourceSha256 === "078cf47145a78fad48d56910f38a9874300e5cc230383a8254e801158c899b34";
+  expect(exact || a105Ui || (entry.ordinal === 123
     && entry.script === "scripts/a143-master-data-import-regression.mjs"
     && entry.sourceSha256 === "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668"
     && sourceSha256 === "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0"),
   "PREPARATION_SOURCE_DIGEST_CHANGED");
   return { sourceSha256, inventorySourceSha256: entry.sourceSha256,
-    compatibility: exact ? null : { id: "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
+    compatibility: exact ? null : a105Ui ? { id: "A226_A105_OWNED_UI_20261024",
+      adaptedFrom: "A224_A105_SIMPLE_PATH_R5_CODEX_UI",
+      change: "EXACT_ONE_IMPORT_ALIAS_ONLY_BUSINESS_ASSERTIONS_UNCHANGED",
+      executionRequires: "OWNED_SMOKE_RUNTIME_AND_SCOPED_CREDENTIAL_CAPABILITY",
+      inventoryReferences: "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS" } : { id: "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
       acceptedCommit: "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
       historicalStaticResultSha256: "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
       inventoryReferences: "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS" } };
@@ -74,11 +81,15 @@ function readPublicJson(file) {
 // This parser does not import execution helpers, open a target or create a lock.
 export function parseFullPreparationArguments(rawArgs) {
   let prepareOnly = false;
+  let ownedSmoke = false;
   let targetProposalFile = null;
   const remainingArgs = [];
   for (let i = 0; i < rawArgs.length; i += 1) {
     const arg = rawArgs[i];
-    if (arg === "--prepare-only") {
+    if (arg === "--owned-smoke") {
+      expect(!ownedSmoke, "PREPARATION_DUPLICATE_FLAG");
+      ownedSmoke = true;
+    } else if (arg === "--prepare-only") {
       expect(!prepareOnly, "PREPARATION_DUPLICATE_FLAG");
       prepareOnly = true;
     } else if (arg === "--target") {
@@ -101,7 +112,7 @@ export function parseFullPreparationArguments(rawArgs) {
   const requestedTier = positional[0] ?? "smoke";
   const tier = requestedTier.endsWith(":continue") ? requestedTier.slice(0, -9) : requestedTier;
   expect(tier === "smoke" || tier === "full" || /^area:[a-z0-9_-]+$/.test(tier), "PREPARATION_UNKNOWN_TIER");
-  return { prepareOnly, targetProposalFile, remainingArgs, onlyScripts, requestedTier, tier,
+  return { prepareOnly, ownedSmoke, targetProposalFile, remainingArgs, onlyScripts, requestedTier, tier,
     readOnlyListing: tierArgs.some((arg) => ["--help", "-h", "--list"].includes(arg)) };
 }
 

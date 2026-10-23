@@ -73,7 +73,11 @@ if (preparationArguments.prepareOnly) {
   });
   process.exit(0);
 }
-assertFullPreparationExecutionBoundary(preparationArguments, preparationEntries);
+let ownedSmoke = null;
+if (preparationArguments.ownedSmoke) {
+  const { admitOwnedSmoke } = await import("./helpers/regression-owned-smoke.mjs");
+  ownedSmoke = admitOwnedSmoke(preparationArguments, preparationEntries, rootDir, preparationLoaded.sourceBindings);
+} else assertFullPreparationExecutionBoundary(preparationArguments, preparationEntries);
 // Listing/help describe the verified manifest; they do not execute it. Keep
 // them ahead of tracked execution baselines, service helpers, locks and fixtures.
 if (preparationArguments.readOnlyListing) {
@@ -231,6 +235,9 @@ const {
 assertRegressionExecutionBaselineSync({ rootDir, baseline: bootstrapExecutionBaseline });
 const { manifest, summary: manifestSummary } = await loadRegressionManifest(rootDir);
 assertRegressionExecutionBaselineSync({ rootDir, baseline: bootstrapExecutionBaseline });
+// Ownership and stale-recovery checks must use the complete verified roster,
+// including a prior child outside the currently selected continuation subset.
+const fullScripts = Object.freeze([...manifest.full]);
 const startedAt = new Date().toISOString();
 const scripts = selectRegressionScripts(await scriptsForTier(tier, manifest), onlyScripts, tier);
 if (onlyScripts.length) resultTier += regressionScriptSelectionSuffix(scripts);
@@ -1211,6 +1218,7 @@ const verifiedOutcomeOk = bad.length === 0
 const verifiedOutcomeBadCount = bad.length + infrastructureBadCount;
 const summary = {
   runId,
+  ownedSmoke,
   generatedAt: new Date().toISOString(),
   tier,
   resultTier,
@@ -1510,6 +1518,10 @@ async function runScript(script, {
     });
   }
   try {
+    if (ownedSmoke) {
+      const { verifyOwnedSmokeRuntime } = await import("./helpers/regression-owned-smoke.mjs");
+      verifyOwnedSmokeRuntime(rootDir, ownedSmoke.runId);
+    }
     return await new Promise((resolve) => {
       const childEnvironment = {
         ...process.env,
@@ -1519,6 +1531,7 @@ async function runScript(script, {
       delete childEnvironment.JDY_REGRESSION_ADMIN_CREDENTIAL_FILE;
       delete childEnvironment.JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY;
       delete childEnvironment.JDY_REGRESSION_ISOLATED_BACKEND_ONLY;
+      delete childEnvironment.JDY_REGRESSION_OWNED_SMOKE_RUN_ID;
       delete childEnvironment.NODE_OPTIONS;
       delete childEnvironment.NODE_PATH;
       delete childEnvironment.PLAYWRIGHT_BROWSERS_PATH;
@@ -1561,6 +1574,9 @@ async function runScript(script, {
         childEnvironment.JDY_REGRESSION_ADMIN_CREDENTIAL_IDENTITY = `${credentialIdentity.device}:${credentialIdentity.inode}`;
       }
       if (isolatedBackend) childEnvironment.JDY_REGRESSION_ISOLATED_BACKEND_ONLY = "1";
+      if (ownedSmoke) {
+        childEnvironment.JDY_REGRESSION_OWNED_SMOKE_RUN_ID = ownedSmoke.runId;
+      }
       childEnvironment[regressionChildGuardTokenEnvironment] = childProcessGuardToken;
       childEnvironment.JDY_REGRESSION_SECRET_REPORT_FD = "3";
       childEnvironment[regressionDetachedSpawnLedgerFdEnvironment] = "4";

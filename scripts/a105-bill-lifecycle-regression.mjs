@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   installApiSession,
   loginAsAdmin,
-  requestWithRegressionAdminConfirmation
+  requestWithRegressionA105UiConfirmation as requestWithRegressionAdminConfirmation
 } from "./helpers/regression-auth.mjs";
 import { createSalesOutDraftViaDeliveryNotice } from "./helpers/sales-delivery-notice-flow.mjs";
 

@@ -1258,6 +1258,133 @@ export async function loginApi(apiBase, username = "admin", password = "admin123
   return sessionCookie;
 }
 
+// A224's accepted A105 operator route, adapted to the current suite's private
+// credential channel. Only A105 may import this entry. The two negative cases
+// use a fixed same-origin API test form; the successful case uses the product
+// dialog. Credentials never leave this trusted module or enter a request log.
+// Captured during trusted bootstrap, before the manifest can mutate argv/env.
+const a105OwnedRuntimeId = String(process.env.JDY_REGRESSION_OWNED_SMOKE_RUN_ID ?? "");
+const a105BootstrapBound = path.resolve(process.argv[1] ?? "") === path.join(import.meta.dirname, "regression-child-bootstrap.mjs")
+  && path.resolve(process.argv[2] ?? "") === path.resolve(import.meta.dirname, "../a105-bill-lifecycle-regression.mjs")
+  && /^[a-f0-9]{32}$/.test(process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN ?? "");
+delete process.env.JDY_REGRESSION_OWNED_SMOKE_RUN_ID;
+let a105UiNext = 0;
+let a105UiFirstPath = null;
+export async function requestWithRegressionA105UiConfirmation(apiBase, pathname, options = {}) {
+  const runtime = readRuntimeCredentials();
+  assert(runtime && /^[a-f0-9]{32}$/.test(a105OwnedRuntimeId), "A105 owned suite identity required");
+  assert(a105BootstrapBound, "A105 UI confirmation importer mismatch");
+  assert(canonicalOrigin(apiBase, "A105 API") === mainApiBase
+    && /^\/api\/document-lifecycle\/salesOrder\/[A-Za-z0-9_.-]+\/void$/.test(pathname), "A105 UI target refused");
+  const expectedStatus = [401, 200, 409][a105UiNext];
+  assert(expectedStatus && Boolean(options.invalidPassword) === (expectedStatus === 401), "A105 UI lane order changed");
+  if (a105UiNext === 0) a105UiFirstPath = pathname;
+  else assert((expectedStatus === 200) === (pathname === a105UiFirstPath), "A105 UI document binding changed");
+  a105UiNext += 1; // consume before any operation; no retry after an unknown result
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch({ headless: true });
+  let page, primaryError;
+  try {
+    page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    await page.goto(mainFrontendBase + "/", { waitUntil: "networkidle" });
+    await loginAsAdmin(page);
+    const billNo = pathname.split("/")[4];
+    let passwordId, submitId, expectedUrl;
+    if (expectedStatus === 200) {
+      await page.getByTestId("module-销售管理").hover();
+      await page.getByTestId("query-sales-order-form").click();
+      await page.getByTestId("tab-sales-order-form-list").waitFor({ state: "visible" });
+      await page.getByTestId("list-keyword").fill(billNo);
+      await page.getByTestId("list-query").click();
+      await page.getByTestId(`open-document-${billNo}`).click();
+      await page.waitForFunction(no => document.querySelector('[data-testid="sales-bill-no"]')?.value === no, billNo);
+      await page.getByTestId("void-document").click();
+      await page.getByTestId("lifecycle-action-dialog").waitFor({ state: "visible" });
+      await page.getByTestId("void-username").fill(runtime.username);
+      await page.getByTestId("lifecycle-reason").fill(options.reason || "A105 smoke void");
+      passwordId = "void-password"; submitId = "lifecycle-action-confirm"; expectedUrl = mainFrontendBase + "/";
+    } else {
+      expectedUrl = `${mainFrontendBase}/__a226_a105_void_${expectedStatus}`;
+      const config = JSON.stringify({ pathname, username: runtime.username, reason: options.reason || "A105 smoke negative" }).replaceAll("<", "\\u003c");
+      const form = `<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>A105 原 API 负例</title><form data-testid="a105-void-form" autocomplete="off"><input type="password" data-testid="a105-void-password" autocomplete="new-password" required><button type="submit" data-testid="a105-void-submit">提交本条测试</button></form><script>const cfg=${config};const f=document.querySelector('form');let used=false;f.addEventListener('submit',async e=>{e.preventDefault();if(used||!e.isTrusted||!navigator.userActivation.isActive)return;used=true;const p=f.querySelector('input');try{const r=await fetch(cfg.pathname,{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:cfg.username,password:p.value,reason:cfg.reason})});await r.arrayBuffer();}finally{p.value='';f.querySelector('button').disabled=true;}});</script>`;
+      await page.route(expectedUrl, async route => {
+        assert(route.request().method() === "GET", "A105 fixed form method changed");
+        await route.fulfill({ status: 200, contentType: "text/html", headers: { "cache-control": "no-store" }, body: form });
+      });
+      await page.goto(expectedUrl, { waitUntil: "domcontentloaded" });
+      passwordId = "a105-void-password"; submitId = "a105-void-submit";
+    }
+    const context = page.context(), document = await page.evaluateHandle(() => window.document);
+    let operationError;
+    try {
+      const bound = async () => {
+        assert(page.context() === context && page.url() === expectedUrl
+          && await page.evaluate(handle => window.document === handle, document), "A105 page binding changed");
+        assert(await page.evaluate(({ passwordId, submitId, billNo, product }) => {
+          const nodes = id => window.document.querySelectorAll(`[data-testid="${id}"]`);
+          const p = nodes(passwordId), s = nodes(submitId);
+          const visible = n => n && !n.disabled && !n.readOnly && n.getClientRects().length > 0;
+          if (p.length !== 1 || s.length !== 1 || p[0].type !== "password" || !visible(p[0]) || !visible(s[0])) return false;
+          if (!product) return p[0].form && p[0].form === s[0].form && s[0].type === "submit";
+          const root = nodes("lifecycle-action-dialog")[0];
+          return root && root.contains(p[0]) && root.contains(s[0]) && nodes("sales-bill-no")[0]?.value === billNo;
+        }, { passwordId, submitId, billNo, product: expectedStatus === 200 }), "A105 confirmation DOM changed");
+      };
+      await bound();
+      await page.getByTestId(passwordId).fill(runtime.password + (expectedStatus === 401 ? "-wrong" : ""));
+      await bound();
+      let submissions = 0;
+      const count = request => { if (new URL(request.url()).origin === mainFrontendBase
+        && new URL(request.url()).pathname === pathname && request.method() === "POST") submissions += 1; };
+      page.on("request", count);
+      try {
+        const pending = page.waitForResponse(response => response.url() === mainFrontendBase + pathname
+          && response.request().method() === "POST", { timeout: 15000 });
+        pending.catch(() => {});
+        await page.getByTestId(submitId).click({ noWaitAfter: true });
+        const response = await pending;
+        assert(await response.finished() === null, "A105 response incomplete");
+        const data = await response.json();
+        assert(submissions === 1 && response.status() === expectedStatus, "A105 confirmation status/submission mismatch");
+        if (expectedStatus === 200) {
+          const persisted = await page.evaluate(async no => (await fetch(`/api/sales-orders/${no}`)).json(), billNo);
+          assert(persisted.order?.status === "VOID", "A105 void not persisted");
+        }
+        return { ok: response.ok(), status: response.status(), data,
+          ui: { operator: "codex", kind: expectedStatus === 200 ? "product-dialog" : "original-api-negative-form", submissions } };
+      } finally { page.off("request", count); }
+    } catch (error) { operationError = error; throw error; }
+    finally {
+      try { await document.dispose(); }
+      catch (error) { if (!operationError) throw error; operationError.message += "; A105 document handle cleanup failed"; }
+    }
+  } catch (error) {
+    primaryError = error;
+    throw error;
+  } finally {
+    try {
+      if (page && !page.isClosed() && new URL(page.url()).origin === mainFrontendBase) {
+        const closed = await page.evaluate(async username => {
+          const request = (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(10000) });
+          const current = await (await request("/api/system/session")).json();
+          if (current.authenticated === false) return true;
+          if (current.user?.username !== username) return false;
+          const response = await request("/api/system/logout", { method: "POST" });
+          const session = await (await request("/api/system/session")).json();
+          return response.ok && session.authenticated === false;
+        }, runtime.username);
+        assert(closed, "A105 UI session cleanup failed");
+      }
+    } catch (cleanupError) {
+      if (!primaryError) throw cleanupError;
+      primaryError.message += "; A105 UI session cleanup failed; suite recovery required";
+    } finally {
+      try { await browser.close(); }
+      catch (error) { if (!primaryError) throw error; primaryError.message += "; A105 browser cleanup failed"; }
+    }
+  }
+}
+
 export async function requestWithRegressionAdminConfirmation(
   apiBase,
   pathname,

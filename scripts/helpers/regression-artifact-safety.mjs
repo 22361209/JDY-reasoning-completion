@@ -232,6 +232,26 @@ export async function restoreRegressionArtifactBaselineBackup({ root, lockDir, b
     if (targetMetadata && (!targetMetadata.isFile() || targetMetadata.isSymbolicLink() || targetMetadata.nlink !== 1)) {
       throw new Error("regression artifact restore target is unsafe");
     }
+    // Preserve live ownership markers and file capabilities when no recovery is
+    // necessary. Replacing unchanged bytes still destroys their inode identity.
+    if (targetMetadata?.size === metadata.size) {
+      const descriptor = openSync(target, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
+      try {
+        const before = fstatSync(descriptor), current = readFileSync(descriptor), after = fstatSync(descriptor);
+        if (![before, after].every(item => item.isFile() && item.nlink === 1
+          && item.dev === targetMetadata.dev && item.ino === targetMetadata.ino
+          && item.size === targetMetadata.size && item.mtimeMs === targetMetadata.mtimeMs
+          && item.ctimeMs === targetMetadata.ctimeMs)) throw new Error("regression artifact restore comparison changed");
+        if (current.equals(payload)) {
+          assertArtifactPathBoundarySync({ root, file: target, rootIdentity });
+          const currentPath = lstatSync(target);
+          if (currentPath.dev !== after.dev || currentPath.ino !== after.ino
+            || currentPath.size !== after.size || currentPath.mtimeMs !== after.mtimeMs
+            || currentPath.ctimeMs !== after.ctimeMs) throw new Error("regression artifact restore path changed");
+          continue;
+        }
+      } finally { closeSync(descriptor); }
+    }
     const temporary = `${target}.restore-${process.pid}`;
     await writeFile(temporary, payload, { mode: 0o600, flag: "wx" });
     await rename(temporary, target);

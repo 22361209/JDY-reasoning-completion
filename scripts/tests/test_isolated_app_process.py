@@ -186,6 +186,15 @@ class ApplicationProcessTests(unittest.TestCase):
         self.assertEqual(self.processes.signals, [(result["pgid"], signal.SIGTERM), (result["pgid"], signal.SIGKILL)])
         self.assertFalse(self.path.exists())
 
+    def test_graceful_only_retains_marker_without_force_when_term_times_out(self):
+        result = self.start()
+        self.processes.term_stops = False
+        with self.assertRaisesRegex(module.Refused, "without forced termination"):
+            self.app.stop(RUN_ID, term_timeout=0.2, graceful_only=True)
+        self.assertEqual(self.processes.signals, [(result["pgid"], signal.SIGTERM)])
+        self.assertTrue(self.path.exists())
+        self.assertEqual(json.loads(self.path.read_text())["phase"], "stopping")
+
     def test_failed_shutdown_retains_stopping_marker(self):
         self.start()
         self.processes.term_stops = self.processes.kill_stops = False

@@ -223,7 +223,7 @@ class Applications:
             require(identity and identity["cwd"] == str(self.root / role), "Application listener cwd mismatch")
         return {"phase": "ready", "role": role, "runId": run_id}
 
-    def stop(self, run_id, term_timeout=15, kill_timeout=5):
+    def stop(self, run_id, term_timeout=15, kill_timeout=5, graceful_only=False):
         if not self.load(run_id):
             require(not any(self.processes.listeners(port) for port in ROLES.values()), "Unregistered application listener")
             return {"phase": "stopped", "runId": run_id}
@@ -239,6 +239,8 @@ class Applications:
             if self.clock() >= deadline:
                 break
             self.sleep(0.1)
+        require(not graceful_only or not any(self.processes.members(record["identity"]["pgid"]) for record in records),
+                "Graceful stop incomplete; application marker retained without forced termination")
         for record in records:
             if self.owned_group(record):
                 self.processes.signal_group(record["identity"]["pgid"], signal.SIGKILL)
@@ -309,8 +311,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("start", "verify", "stop"))
     parser.add_argument("role", nargs="?", choices=tuple(ROLES))
+    parser.add_argument("--graceful-only", action="store_true")
     arguments = parser.parse_args()
     require((arguments.action == "stop") == (arguments.role is None), "start/verify require a role; stop does not")
+    require(not arguments.graceful_only or arguments.action == "stop", "graceful-only requires stop")
     applications = Applications(ROOT)
     for directory in (ROOT / "verification", applications.directory, ROOT / "verification/logs"):
         require(not directory.is_symlink(), "Refusing symlink artifact directory")
@@ -321,7 +325,7 @@ def main():
     if arguments.action == "stop":
         with lock_file(applications.directory / "isolated-runtime.lock"):
             with lock_file(applications.directory / "application-state.lock"):
-                result = applications.stop(trusted_runtime_run_id(ROOT))
+                result = applications.stop(trusted_runtime_run_id(ROOT), graceful_only=arguments.graceful_only)
                 print(json.dumps(result))
         return
     # The runtime manager takes the same lock. Verify before acquiring it, then

@@ -23,7 +23,7 @@ import sys
 import uuid
 
 sys.dont_write_bytecode = True
-WORKSPACE = Path("/Users/linzhenyue/Projects/JDY 推理补完")
+WORKSPACE = Path(__file__).resolve().parent.parent
 PRIVATE_ROOT = WORKSPACE / "verification/a210-r1"
 DOCKER = Path("/Applications/Docker.app/Contents/Resources/bin/docker")
 SOCKET = Path.home() / ".docker/run/docker.sock"

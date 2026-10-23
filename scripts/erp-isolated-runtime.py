@@ -13,7 +13,9 @@ import sys
 import time
 import uuid
 
-WORKSPACE = Path("/Users/linzhenyue/Projects/JDY 推理补完")
+# Each checked-out copy owns its state; a managed worktree must never consume
+# the primary checkout's historical A207 state.
+WORKSPACE = Path(__file__).resolve().parent.parent
 DOCKER = Path("/Applications/Docker.app/Contents/Resources/bin/docker")
 SOCKET = Path.home() / ".docker/run/docker.sock"
 RUN_LABEL = "jdy.erp.isolated.run"
@@ -427,7 +429,7 @@ class Runtime:
             actual = self.container(service)
             if actual:
                 if actual["state"]["Running"]:
-                    self.mutate("stop", "container", service, ["stop", "--time", "20", record["id"]], lambda: None)
+                    self.mutate("stop", "container", service, ["stop", "--time", "-1", record["id"]], lambda: None)
                 self.container(service)
                 self.mutate("remove", "container", service, ["rm", record["id"]], lambda r=record: r.update(removed=True))
         network = self.state["network"]

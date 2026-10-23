@@ -169,6 +169,7 @@ const regressionAuthAllowedManifestExports = new Set([
   "verifyRedisSessionReleased"
 ]);
 const regressionAuthRestrictedManifestExports = new Map([
+  ["requestWithRegressionA105UiConfirmation", new Set(["scripts/a105-bill-lifecycle-regression.mjs"])],
   ["captureUserSessionInvariant", new Set([
     "scripts/a58-user-management-regression.mjs",
     "scripts/a62-user-unlock-regression.mjs",
