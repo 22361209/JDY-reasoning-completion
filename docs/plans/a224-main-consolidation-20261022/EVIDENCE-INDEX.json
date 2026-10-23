@@ -932,6 +932,76 @@
       "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NONVM-NEXT7-TWO-PROPOSAL-REPORT-REVIEW.json",
       "sha256": "7a2e2e095950a9809daf3e83416de2c218e3252da2fa90f1c28ac8e657922276",
       "bytes": 5356
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/EIGHT-HOST-RELOCATION-ACCEPTANCE.json",
+      "sha256": "33690a10735a1d1742458c395f4b3c84980f46d8bb194e54ec726c351e3b0463",
+      "bytes": 1596
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/EIGHTEEN-HOST-NOINDEX-ACCEPTANCE.json",
+      "sha256": "a0a43079c26b80d6863969bca9f88beef0b0336ce32deeb48e5a90ad161455a2",
+      "bytes": 1534
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/TWENTYSIX-HOST-APPROVAL-NOINDEX-ACCEPTANCE.json",
+      "sha256": "cabc4f3ad8b03906986c0beda33bb3da7ac7b21b9ec992569e040532a71b02d7",
+      "bytes": 1034
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/FINAL14-HOST-GUARD-NOINDEX-ACCEPTANCE.json",
+      "sha256": "b08fe150ae3f33ac9cb4af68e9fe8dd99b6ed7b1630b003cc8519a23dfb120b8",
+      "bytes": 819
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/FINAL-SIX-EXCEPTION-NOINDEX-ACCEPTANCE.json",
+      "sha256": "758c31f14567e2ac1588ff1c48ca676ccbe627d00bebcf955b5ffb3034e0f077",
+      "bytes": 793
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/NINE-EMPTY-TREES-ACCEPTANCE.json",
+      "sha256": "8d5d7c6c29e6add7c2425b1b81165266a2ecf5b19f07e5258eee8ef989af995e",
+      "bytes": 740
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/ARCHIVED34-PRIVATE-UNLINK-ACCEPTANCE.json",
+      "sha256": "21c046429d69966352cb6c7e7eb7a26fbb479bcdfa79d5a725fc8866bfd5166e",
+      "bytes": 849
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/FINAL40-PRIVATE-UNLINK-ACCEPTANCE.json",
+      "sha256": "2e3c97aa8a8ec33cdb3bdf0d6f4889af701ee5edca69d3b71a70350389c886cf",
+      "bytes": 942
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/FINAL-MAIN-INTEGRATION-READONLY-REVIEW.json",
+      "sha256": "37f2331b981f23ea923e215d37f1e53784c7913427613590b3c9474175a63faf",
+      "bytes": 25355
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/TOPLEVEL244-BOUNDED-SOURCE-CONCLUSION.json",
+      "sha256": "20e6404c887391e9493532b53fc05676465a97ded94275d08173e6d518f0dee1",
+      "bytes": 27616
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/LAST-SEVEN-DEPENDENCY-ROOT-QUALIFICATION.json",
+      "sha256": "6773bbef776cdc5cade2b72c23d755f7682a3905a6cce292aed9a55d0303b903",
+      "bytes": 120759
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/USER-REQUESTED-STOP-20261022.json",
+      "sha256": "147c3607ee624da545ff7cff91bc6d9f8912efc8c67ef4e64da9940116fd8519",
+      "bytes": 814
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a224-main-consolidation-20261022/FINAL-CLEANUP-RESULT.json",
+      "sha256": "ec1786885452631b662cbea9af4f5349de7c43499ecc359a8a0c3e0cacb1fa0d",
+      "bytes": 7502
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a224-residual-continuation-20261022/A105-LAST-THREE-COPY-R2-POSTREVIEW.json",
+      "sha256": "72e3114ffe2c89154c418272a6e4fcd4fa1ba2e8d0fc02cafc690737f5d22f4a",
+      "bytes": 37435
     }
   ],
   "continuationAt": "2026-10-21T20:14:41.466097+00:00",
@@ -959,5 +1029,11 @@
     "sha256": "1deefc8690d05905391564536f72b706f2157be97cfe243c4b54946102cdadd8",
     "bytes": 13495
   },
-  "finiteMetadataAcceptedAt": "2026-10-22T01:12:21.220362+00:00"
+  "finiteMetadataAcceptedAt": "2026-10-22T01:12:21.220362+00:00",
+  "finalCleanupSummary": {
+    "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a224-main-consolidation-20261022/FINAL-CLEANUP-RESULT.json",
+    "sha256": "ec1786885452631b662cbea9af4f5349de7c43499ecc359a8a0c3e0cacb1fa0d",
+    "bytes": 7502
+  },
+  "finalSummaryAt": "2026-10-23T08:44:44.968989+00:00"
 }
