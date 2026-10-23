@@ -17,6 +17,7 @@ export async function loadRegressionManifest(rootDir) {
   const smoke = validateScriptList("smoke", manifest.smoke, errors);
   const areas = validateAreas(manifest.areas, errors);
   const exemptions = validateExemptions(manifest.exemptions, errors);
+  if (manifest.layers !== undefined) await validateLayers(rootDir, manifest.layers, full, errors);
 
   const discovered = (await readdir(path.join(rootDir, "scripts"), { withFileTypes: true }))
     .filter((entry) => entry.isFile() && entry.name.endsWith("-regression.mjs"))
@@ -76,6 +77,44 @@ export async function loadRegressionManifest(rootDir) {
       exemptionCount: exemptions.length
     }
   };
+}
+
+async function validateLayers(rootDir, layers, full, errors) {
+  if (!layers || typeof layers !== "object" || Array.isArray(layers)) {
+    errors.push("layers must be an object"); return;
+  }
+  const testsDir = path.join(rootDir, "backend/src/test/java");
+  const sourceFiles = [];
+  async function visit(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) await visit(file);
+      else if (entry.isFile() && entry.name.endsWith(".java")) sourceFiles.push(file);
+    }
+  }
+  await visit(testsDir);
+  for (const [name, layer] of Object.entries(layers)) {
+    if (!["fast", "db:pilot", "db:core"].includes(name)) errors.push(`unknown layer: ${name}`);
+    if (!layer || typeof layer !== "object") { errors.push(`invalid layer: ${name}`); continue; }
+    if (layer.database !== name.startsWith("db:")) errors.push(`${name} database boundary differs from its name`);
+    if (!Number.isInteger(layer.timeoutMs) || layer.timeoutMs < 1000 || layer.timeoutMs > 900000) errors.push(`${name} timeout must be bounded`);
+    if (!Array.isArray(layer.tests) || !layer.tests.length || new Set(layer.tests).size !== layer.tests.length) {
+      errors.push(`${name} tests must be nonempty and unique`); continue;
+    }
+    for (const test of layer.tests) {
+      if (typeof test !== "string" || !/^[A-Z][A-Za-z0-9]+Test(?:#[a-z][A-Za-z0-9]+)?$/.test(test)) {
+        errors.push(`${name} invalid test selection: ${test}`); continue;
+      }
+      const [cls, method] = test.split("#");
+      const files = sourceFiles.filter((f) => path.basename(f) === `${cls}.java`);
+      if (files.length !== 1) { errors.push(`${name} test source is missing or ambiguous: ${test}`); continue; }
+      const source = await readFile(files[0], "utf8");
+      if (method && !source.includes(`void ${method}(`)) errors.push(`${name} test method missing: ${test}`);
+      if (!layer.database && /@SpringBootTest|@JdbcTest|@DataJpaTest|@MybatisTest/.test(source)) errors.push(`${name} cannot include a database context: ${test}`);
+    }
+    if (!Array.isArray(layer.reuses) || !layer.reuses.length || layer.reuses.some((s) => !full.includes(s))) errors.push(`${name} must map to existing manifest full ownership`);
+    if (typeof layer.coverage !== "string" || layer.coverage.length < 12) errors.push(`${name} needs an explicit coverage boundary`);
+  }
 }
 
 function validateAreas(value, errors) {

@@ -1,0 +1,659 @@
+{
+  "task": "A226",
+  "status": "ACCEPTED_INCREMENTAL_BASELINE",
+  "baseline": "397555bdd2818710171189b55d16dc8e35494b3a",
+  "contractAcceptance": {
+    "mode": "cumulative_after_targeted_fixes",
+    "uniqueCases": 26,
+    "singleFullGreenRun": false,
+    "runs": [
+      {
+        "runId": "88489a41-fd89-450e-bef8-c47ac99dbd98",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "ok": false,
+        "firstError": {
+          "code": "CONTRACT_ASSERTION",
+          "name": 18,
+          "message": "Command failed: /opt/homebrew/Cellar/node/26.5.1/bin/node scripts/run-layered-regression.mjs recover 29e99925-664e-499d-b548-af383e39a370"
+        }
+      },
+      {
+        "runId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "ok": true,
+        "firstError": null
+      }
+    ],
+    "cases": [
+      {
+        "ordinal": 1,
+        "name": "success: registered tree and exact cleanup",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 2,
+        "name": "business failure survives independent cleanup failure and recovery",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 3,
+        "name": "business PASS + cleanup pending never passes",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 4,
+        "name": "owner mismatch blocks deletion",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 5,
+        "name": "inode replacement blocks deletion",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 6,
+        "name": "sealed content mutation blocks deletion",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 7,
+        "name": "root escape blocks deletion of owned sibling",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 8,
+        "name": "symlink and hardlink block deletion",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 9,
+        "name": "root replacement and symlink root are rejected",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 10,
+        "name": "unknown entry is preserved",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 11,
+        "name": "unreleased file handle prevents cleanup",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 12,
+        "name": "live owner is not an orphan",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 13,
+        "name": "PID reuse and unproven concurrent group member stay protected",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 14,
+        "name": "real process exit path: SIGINT",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 15,
+        "name": "real process exit path: SIGTERM",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 16,
+        "name": "real process exit path: timeout",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 17,
+        "name": "real process exit path: orphan",
+        "status": "PASS",
+        "sourceRunId": "88489a41-fd89-450e-bef8-c47ac99dbd98"
+      },
+      {
+        "ordinal": 18,
+        "name": "real process exit path: orphan-lease",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      },
+      {
+        "ordinal": 19,
+        "name": "exclusive admission blocks simultaneous normal runs",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      },
+      {
+        "ordinal": 20,
+        "name": "spawn failure releases a process with no PID",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      },
+      {
+        "ordinal": 21,
+        "name": "recovery errors never turn into cleanup PASS",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      },
+      {
+        "ordinal": 22,
+        "name": "partial deletion recovers only sealed identities from a durable plan",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      },
+      {
+        "ordinal": 23,
+        "name": "lease-only initialization crash has an exact recovery entry",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      },
+      {
+        "ordinal": 24,
+        "name": "setup await is covered by whole-run SIGINT",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      },
+      {
+        "ordinal": 25,
+        "name": "setup await is covered by whole-run SIGTERM",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      },
+      {
+        "ordinal": 26,
+        "name": "completed container removal is recognized by exact absent ID",
+        "status": "PASS",
+        "sourceRunId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13"
+      }
+    ]
+  },
+  "businessRuns": [
+    {
+      "runId": "3b21179a-ed4f-45ce-bc69-162c498489bb",
+      "tier": "fast",
+      "business": "PASS",
+      "cleanup": "PASS",
+      "firstError": null,
+      "recoveryErrors": [],
+      "cleanupErrors": [],
+      "binding": {
+        "head": "397555bdd2818710171189b55d16dc8e35494b3a",
+        "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+        "sourceSha256": "6d2ce6130cbdec2bef5b10c3214bc7e959b766100e1a7b432aa2bc6bd8d3af80",
+        "tests": [
+          "PostingPipelineTest",
+          "TaxAmountCalculatorTest",
+          "BillLifecyclePermissionIntegrationTest"
+        ]
+      },
+      "assertions": {
+        "tests": [
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[1]",
+            "seconds": 0.466,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[2]",
+            "seconds": 0.002,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[3]",
+            "seconds": 0.002,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[4]",
+            "seconds": 0.002,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[5]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[6]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[7]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[8]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[9]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[10]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[11]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[12]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[13]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[14]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[15]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[16]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[17]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[18]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[19]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[20]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[21]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "allowsTheMappedPermission",
+            "seconds": 0.013,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "exposesExactlyTheContractedDocumentTypes",
+            "seconds": 0.003,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "rejectsUnknownDocumentTypeAsNotFound",
+            "seconds": 0.012,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "documentLocksRetainTheirExplicitCapabilitiesWithinThePermissionRegistry",
+            "seconds": 0.103,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "lifecycleAndLockEndpointsDeclareTheExpectedAccessSemantics",
+            "seconds": 0.004,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "rejectsMissingPermissionBeforeTheControllerCanWrite",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.PostingPipelineTest",
+            "method": "failsWhenNoHookSupportsChannel",
+            "seconds": 0.004,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.PostingPipelineTest",
+            "method": "dispatchesOnlyMatchingHooks",
+            "seconds": 0.008,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.TaxAmountCalculatorTest",
+            "method": "calculatesExclusiveTaxAmounts",
+            "seconds": 0.002,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.TaxAmountCalculatorTest",
+            "method": "defaultsNullValuesSafely",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.TaxAmountCalculatorTest",
+            "method": "treatsUnitPriceAsExclusiveTaxPrice",
+            "seconds": 0,
+            "status": "PASS"
+          }
+        ],
+        "executed": 32,
+        "passed": 32,
+        "firstFailure": null
+      },
+      "timing": {
+        "setupMs": 0,
+        "executionMs": 8554,
+        "cleanupMs": 55349,
+        "totalMs": 64175
+      }
+    },
+    {
+      "runId": "4191dc5f-1839-4a75-a558-f7d5e68b88d0",
+      "tier": "db:pilot",
+      "business": "PASS",
+      "cleanup": "PASS",
+      "firstError": null,
+      "recoveryErrors": [],
+      "cleanupErrors": [],
+      "binding": {
+        "head": "397555bdd2818710171189b55d16dc8e35494b3a",
+        "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+        "sourceSha256": "7668e79ee777386a48752aa3d43738debd4134d7373d764a22fb5cdfb2a8ef98",
+        "tests": [
+          "InventoryFormalPostingTraceIntegrationTest#formalInventoryDocumentsPersistExactSourceFieldsAndReversalLinks"
+        ]
+      },
+      "assertions": {
+        "tests": [
+          {
+            "class": "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest",
+            "method": "formalInventoryDocumentsPersistExactSourceFieldsAndReversalLinks",
+            "seconds": 0.222,
+            "status": "PASS"
+          }
+        ],
+        "executed": 1,
+        "passed": 1,
+        "firstFailure": null
+      },
+      "timing": {
+        "setupMs": 828,
+        "executionMs": 14477,
+        "cleanupMs": 1708,
+        "totalMs": 17306
+      }
+    },
+    {
+      "runId": "e97853b0-d84a-4498-bae6-237cb8d897cd",
+      "tier": "db:core",
+      "business": "PASS",
+      "cleanup": "PASS",
+      "firstError": null,
+      "recoveryErrors": [],
+      "cleanupErrors": [],
+      "binding": {
+        "head": "397555bdd2818710171189b55d16dc8e35494b3a",
+        "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+        "sourceSha256": "7668e79ee777386a48752aa3d43738debd4134d7373d764a22fb5cdfb2a8ef98",
+        "tests": [
+          "TenantInventoryIsolationTest#inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+          "TenantPurchaseChainIsolationTest#purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+          "TenantSalesChainIsolationTest#salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+          "TenantProductionChainIsolationTest#productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped"
+        ]
+      },
+      "assertions": {
+        "tests": [
+          {
+            "class": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+            "method": "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+            "seconds": 1.353,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+            "method": "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+            "seconds": 0.984,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+            "method": "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+            "seconds": 1.342,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+            "method": "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+            "seconds": 1.288,
+            "status": "PASS"
+          }
+        ],
+        "executed": 4,
+        "passed": 4,
+        "firstFailure": null
+      },
+      "timing": {
+        "setupMs": 977,
+        "executionMs": 17317,
+        "cleanupMs": 1487,
+        "totalMs": 20025
+      }
+    },
+    {
+      "runId": "2f91cff0-153e-42e2-bc2f-ee510b327092",
+      "tier": "db:core",
+      "business": "PASS",
+      "cleanup": "PASS",
+      "firstError": null,
+      "recoveryErrors": [],
+      "cleanupErrors": [],
+      "binding": {
+        "head": "397555bdd2818710171189b55d16dc8e35494b3a",
+        "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+        "sourceSha256": "27962120db83d06bbfc172d77e911e1da2a03f5689206e35948ae7094708eafe",
+        "tests": [
+          "TenantInventoryIsolationTest#inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+          "TenantPurchaseChainIsolationTest#purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+          "TenantSalesChainIsolationTest#salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+          "TenantProductionChainIsolationTest#productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped"
+        ],
+        "unchangedAfterExecution": true
+      },
+      "assertions": {
+        "tests": [
+          {
+            "class": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+            "method": "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+            "seconds": 1.378,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+            "method": "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+            "seconds": 0.999,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+            "method": "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+            "seconds": 1.169,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+            "method": "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+            "seconds": 1.224,
+            "status": "PASS"
+          }
+        ],
+        "executed": 4,
+        "passed": 4,
+        "firstFailure": null
+      },
+      "timing": {
+        "setupMs": 1001,
+        "executionMs": 17937,
+        "cleanupMs": 1570,
+        "totalMs": 20839
+      }
+    }
+  ],
+  "review": {
+    "independentReviews": 1,
+    "initialP2": 6,
+    "disposition": "fixed_with_targeted_contracts_and_final_db_core_integration",
+    "scope": "read_only_no_ERP_full"
+  },
+  "cleanup": {
+    "pendingRuns": [],
+    "runCounts": {
+      "contract-case": 51,
+      "db:core": 2,
+      "contract-probe": 16,
+      "contract": 13,
+      "fast": 2,
+      "contract-setup-probe": 4,
+      "initialization": 3,
+      "db:pilot": 1
+    },
+    "resourceCounts": {
+      "file": 53,
+      "tree": 30,
+      "container": 7,
+      "process": 52
+    },
+    "activeLeaseExists": false,
+    "retained": "registered ledgers, deletion receipts and minimal redacted results only; known old A224 resources untouched"
+  },
+  "budgets": {
+    "projectTokenCap": 100000000,
+    "authorization": "user_authorized_20261023_a226_100m_tokens",
+    "runtimeGoalCap": 15000000,
+    "maxCommits": 10,
+    "fullExecuted": 0,
+    "push": 0,
+    "deployment": 0
+  },
+  "limits": [
+    "representative layers, not a full release or browser replacement",
+    "fast timing predates batched deletion; business assertions reused unchanged",
+    "initial failed fast run did not produce JUnit and its raw launch diagnosis was not retained; failure remains generic",
+    "one unchanged failed synthetic gate was mistakenly repeated; both original failed receipts remain",
+    "transient occupied run was preserved, then recovered after a separate zero-handle observation"
+  ],
+  "docsGovernance": {
+    "exitCode": 1,
+    "ok": false,
+    "totalErrors": 2236,
+    "missingLinkFileCount": 29,
+    "inheritedMissingLinkErrors": 2236,
+    "unexpectedErrors": [],
+    "counts": {
+      "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/CONFIG-COMPAT-PHASE.md": 1,
+      "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/2-12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/09-交接清单.md": 165,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/0-09-交接清单.md": 220,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/1-12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/checkpoint-metadata-before-review/root-12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/09-交接清单.md": 164,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/09-交接清单.md": 165,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/12-当前批次验收清单.md": 2
+    }
+  },
+  "changedDocumentLinks": {
+    "checked": 7,
+    "errors": []
+  },
+  "finalBudgetUsage": {
+    "goalTokensAtPreCommit": 278858,
+    "projectCap": 100000000,
+    "runtimeCap": 15000000,
+    "commitsPlanned": 1,
+    "subagents": 1,
+    "full": 0
+  }
+}

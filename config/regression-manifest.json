@@ -555,6 +555,52 @@
     {
       "script": "scripts/a222-sales-out-source-trace-regression.mjs",
       "reason": "A222 required source-window verification correction: offline source-field mapping, permissions and mounted notice link; run directly, Mac visible acceptance separate."
+    },
+    {
+      "script": "scripts/run-layered-regression.mjs",
+      "reason": "A226 分层执行入口，由 layers 注册已有 JUnit 断言；不是可被旧 full 递归调用的业务回归脚本。"
     }
-  ]
+  ],
+  "layers": {
+    "fast": {
+      "database": false,
+      "timeoutMs": 300000,
+      "tests": [
+        "PostingPipelineTest",
+        "TaxAmountCalculatorTest",
+        "BillLifecyclePermissionIntegrationTest"
+      ],
+      "reuses": [
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs"
+      ],
+      "coverage": "现有过账分派/金额规则/单据权限正负例；无 DB，不代表真实过账、UI 或完整 smoke"
+    },
+    "db:pilot": {
+      "database": true,
+      "timeoutMs": 300000,
+      "tests": [
+        "InventoryFormalPostingTraceIntegrationTest#formalInventoryDocumentsPersistExactSourceFieldsAndReversalLinks"
+      ],
+      "reuses": [
+        "scripts/a147-inventory-source-trace-regression.mjs"
+      ],
+      "coverage": "原五类库存审核/反审核及双写/来源追溯短链；会话为原测试 mock，不代表真实 HTTP 登录"
+    },
+    "db:core": {
+      "database": true,
+      "timeoutMs": 600000,
+      "tests": [
+        "TenantInventoryIsolationTest#inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+        "TenantPurchaseChainIsolationTest#purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+        "TenantSalesChainIsolationTest#salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+        "TenantProductionChainIsolationTest#productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped"
+      ],
+      "reuses": [
+        "scripts/a119-full-isolation-regression.mjs"
+      ],
+      "coverage": "原四模块 tenant 主链/同码隔离/库存财务事实；应用服务真实 DB，保留旧 UI、安全、迁移/备份专项入口，不等同全部 area/release/full"
+    }
+  }
 }

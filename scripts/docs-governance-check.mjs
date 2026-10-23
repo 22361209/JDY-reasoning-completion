@@ -168,7 +168,10 @@ async function checkTaskAndSnapshot() {
   expect(task.taskId && task.taskId !== "null", "active task must declare taskId");
   expect(task.title && task.title !== "无活动任务", "active task must declare a title");
   integerOrUnbounded(task.timeBudgetMinutes, "timeBudgetMinutes", 1, Number.MAX_SAFE_INTEGER);
-  integerOrUnbounded(task.goalTokenBudget, "goalTokenBudget", 1, 15000000);
+  const authorizedA226Budget = task.taskId === "A226" && task.goalTokenBudget === "100000000"
+    && task.goalTokenAuthorization === "user_authorized_20261023_a226_100m_tokens"
+    && taskBody.includes("user_authorized_20261023_a226_100m_tokens");
+  integerOrUnbounded(task.goalTokenBudget, "goalTokenBudget", 1, authorizedA226Budget ? 100000000 : 15000000);
   if (task.goalTokenBudget === "unbounded") {
     expect(/^user_authorized_[a-z0-9_-]+$/i.test(task.goalTokenAuthorization || ""),
       "an unbounded Goal token budget requires explicit user authorization");

@@ -38,6 +38,12 @@ import {
 
 import { parseRegressionScriptSelection, selectRegressionScripts, regressionScriptSelectionSuffix } from "./helpers/regression-script-selection.mjs";
 
+// These bounded layers have no dependency on shared-session/full-suite preparation.
+if (process.argv[2] === "fast" || process.argv[2]?.startsWith("db:")) {
+  await import("./run-layered-regression.mjs");
+  process.exit(process.exitCode ?? 0);
+}
+
 const rootDir = path.resolve(import.meta.dirname, "..");
 const verificationDir = path.join(rootDir, "verification");
 const preparationArguments = parseFullPreparationArguments(process.argv.slice(2));

@@ -29,6 +29,7 @@
 	<properties>
 		<java.version>21</java.version>
 		<spring-modulith.version>1.4.12</spring-modulith.version>
+		<jdy.build.directory>${project.basedir}/target</jdy.build.directory>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -133,6 +134,7 @@
 	</dependencyManagement>
 
 	<build>
+		<directory>${jdy.build.directory}</directory>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
