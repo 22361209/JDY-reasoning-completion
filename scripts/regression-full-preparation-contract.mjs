@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { closeSync, openSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   assertFullPreparationExecutionBoundary,
@@ -11,24 +9,88 @@ import {
   parseFullPreparationArguments,
   preparationMatrixPath,
   preparationMatrixSha256,
+  preparationSourceBinding,
+  fullPreparationReport,
   readExclusiveTargetProposal,
   selectFullPreparation
 } from "./helpers/regression-full-preparation.mjs";
 
+import { RunResources, runOwnedProcess } from "./helpers/layered-regression-resources.mjs";
+
 const rootDir = path.resolve(import.meta.dirname, "..");
 const loaded = loadFullPreparationMatrix(rootDir);
+const args = process.argv.slice(2);
+assert(args.length === 0 || (args.length === 1 && args[0] === "--source-binding-only"), "invalid contract selection");
+const sourceBindingOnly = args.length === 1;
+const selectedLabels = new Set([
+  "complete ordered manifest and matrix", "only the accepted A143 bytes use source compatibility",
+  "every one of 172 source edits remains rejected", "A143 compatibility cannot move to another path ordinal or frozen hash",
+  "preparation report leaves frozen inventory untouched", "CLI interruption or signal cannot become PASS",
+  "dirty offline preparation makes no writes, network or subprocesses",
+  "A143 selected preparation reports current and historical hashes separately",
+  "real full remains rejected before execution imports", "A143 compatible source grants no full execution authority",
+  "preparation branch precedes all original execution helpers and side effects", "tested source binding remains unchanged"
+]);
+const run = RunResources.create("contract-a143-preparation");
+const outputs = run.directory("outputs", "bounded offline CLI stdout, removed after assertions");
+const cases = [], cliResults = [];
+const binding = () => Object.fromEntries(["scripts/helpers/regression-full-preparation.mjs",
+  "scripts/regression-full-preparation-contract.mjs", "scripts/a143-master-data-import-regression.mjs",
+  "config/regression-manifest.json", preparationMatrixPath].map(file =>
+  [file, createHash("sha256").update(readFileSync(path.join(rootDir, file))).digest("hex")]));
+run.state.binding = binding(); run.save();
 let checks = 0;
-function check(label, fn) { fn(); checks += 1; }
+function check(label, fn) {
+  if (sourceBindingOnly && !selectedLabels.has(label)) return;
+  fn(); checks += 1; cases.push({ label, status: "PASS" });
+}
 function denied(fn, code) { assert.throws(fn, (error) => error.code === code); }
+function assertCliOutcome(outcome, expectedCode, diagnostic = "") {
+  assert.equal(outcome.interrupted, null);
+  assert.equal(outcome.signal, null);
+  assert.equal(outcome.monitorError, null);
+  assert.equal(outcome.timedOut, false);
+  assert.notEqual(outcome.spawnError, true);
+  assert.equal(outcome.code, expectedCode, diagnostic);
+}
 const choose = (args) => {
   const parsed = parseFullPreparationArguments(args);
   return { parsed, entries: selectFullPreparation(loaded, parsed) };
 };
+try {
 check("complete ordered manifest and matrix", () => {
   assert.equal(loaded.matrix.entries.length, 172);
   assert.deepEqual(loaded.matrix.entries.map((entry) => entry.script), loaded.manifest.full);
   assert.equal(loaded.matrix.entries.filter((entry) => entry.manualStopRequired).length, 18);
   assert.equal(createHash("sha256").update(readFileSync(path.join(rootDir, preparationMatrixPath))).digest("hex"), preparationMatrixSha256);
+});
+check("only the accepted A143 bytes use source compatibility", () => {
+  const compatible = Object.entries(loaded.sourceBindings).filter(([, b]) => b.compatibility);
+  assert.deepEqual(compatible.map(([script]) => script), ["scripts/a143-master-data-import-regression.mjs"]);
+  assert.equal(compatible[0][1].compatibility.acceptedCommit, "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a");
+});
+check("every one of 172 source edits remains rejected", () => {
+  for (const entry of loaded.matrix.entries) denied(() => preparationSourceBinding(entry,
+    Buffer.concat([readFileSync(path.join(rootDir, entry.script)), Buffer.from("\n// unaccepted edit\n")])), "PREPARATION_SOURCE_DIGEST_CHANGED");
+});
+check("A143 compatibility cannot move to another path ordinal or frozen hash", () => {
+  const entry = loaded.matrix.entries.find(e => e.ordinal === 123), bytes = readFileSync(path.join(rootDir, entry.script));
+  for (const patch of [{ script: "scripts/a58-user-management-regression.mjs" }, { ordinal: 124 }, { sourceSha256: "0".repeat(64) }])
+    denied(() => preparationSourceBinding({ ...entry, ...patch }, bytes), "PREPARATION_SOURCE_DIGEST_CHANGED");
+});
+check("preparation report leaves frozen inventory untouched", () => {
+  const frozen = JSON.stringify(loaded.matrix), parsed = parseFullPreparationArguments(["full", "--prepare-only"]);
+  const report = fullPreparationReport(loaded, parsed, selectFullPreparation(loaded, parsed));
+  assert.equal(JSON.stringify(loaded.matrix), frozen);
+  assert.equal(report.scripts.filter(e => e.compatibility).length, 1);
+  assert.equal(report.scripts.filter(e => e.sourceSha256 === e.inventorySourceSha256).length, 171);
+});
+check("CLI interruption or signal cannot become PASS", () => {
+  const normal = { interrupted: null, signal: null, monitorError: null, timedOut: false, code: 0 };
+  assertCliOutcome(normal, 0); assertCliOutcome({ ...normal, code: 1 }, 1);
+  for (const changed of [{ interrupted: "SIGINT" }, { interrupted: "SIGTERM" }, { signal: "SIGTERM" },
+    { monitorError: "PROCESS_IDENTITY_CHANGED" }, { timedOut: true }, { spawnError: true }, { code: 1 }])
+    assert.throws(() => assertCliOutcome({ ...normal, ...changed }, 0));
 });
 check("no classified entry is an execution PASS", () => {
   assert(loaded.matrix.entries.every((entry) => entry.notAnExecutionPass === true));
@@ -131,12 +193,9 @@ check("secret-bearing proposal refused without value echo", () => {
   }
 });
 
-// Exercise only --prepare-only in a process where execution and writes are
-// prohibited before any project module loads. Never invoke an execution tier.
-const probeDir = mkdtempSync(path.join(tmpdir(), "jdy-preparation-offline-contract-"));
-try {
-  const probe = path.join(probeDir, "deny-side-effects.mjs");
-  writeFileSync(probe, String.raw`
+// The preload lives only in the argument bytes. CLI output belongs to the
+// registered run; every child is tracked and normally closed before deletion.
+const probeSource = String.raw`
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import child from "node:child_process";
@@ -152,21 +211,44 @@ for (const key of ["request", "get"]) { http[key] = deny; https[key] = deny; }
 net.connect = deny; net.createConnection = deny; net.Socket.prototype.connect = deny;
 globalThis.fetch = deny;
 syncBuiltinESMExports();
-`, { mode: 0o600 });
-  check("dirty offline preparation makes no writes, network or subprocesses", () => {
-    const result = spawnSync(process.execPath, ["--import", probe, path.join(rootDir, "scripts/run-regression-tier.mjs"), "full", "--prepare-only", "--target", path.join(rootDir, "docs/plans/assets/A224-full-preparation-20261010/target-proposal.example.json")],
-      { cwd: rootDir, env: { PATH: "/nonexistent-offline-path" }, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
-    assert.equal(result.status, 0, result.stderr);
-    const report = JSON.parse(result.stdout);
-    assert.equal(report.mode, "prepare-only");
-    assert.equal(report.selectedCount, 172);
-    assert.equal(report.manualScripts.length, 18);
-    assert.equal(report.servicesContacted, 0);
-    assert.equal(report.testsExecuted, 0);
-    assert.equal(report.readyToExecute, false);
-    assert.equal(report.runtimeOwnershipVerified, false);
-  });
-} finally { rmSync(probeDir, { recursive: true, force: true }); }
+`;
+const probe = "data:text/javascript;base64," + Buffer.from(probeSource).toString("base64");
+async function invoke(args, expectedError = null) {
+  const file = path.join(run.path(outputs), `cli-${cliResults.length}.log`), fd = openSync(file, "wx", 0o600);
+  let outcome;
+  try { outcome = await runOwnedProcess(run, process.execPath, ["--import", probe, path.join(rootDir, "scripts/run-regression-tier.mjs"), ...args],
+    { env: { PATH: "/nonexistent-offline-path" }, log: fd, timeoutMs: 30000 }); }
+  finally { closeSync(fd); }
+  const output = readFileSync(file, "utf8");
+  assertCliOutcome(outcome, expectedError ? 1 : 0, output);
+  if (expectedError) assert(output.includes(expectedError), output);
+  const report = expectedError ? null : JSON.parse(output);
+  cliResults.push({ args, outcome, expectedError,
+    report: report ? { mode: report.mode, selectedCount: report.selectedCount, total: report.total,
+      testsExecuted: report.testsExecuted, servicesContacted: report.servicesContacted,
+      readyToExecute: report.readyToExecute, runtimeOwnershipVerified: report.runtimeOwnershipVerified,
+      manualScriptCount: report.manualScripts?.length,
+      a143: report.scripts.find(entry => entry.script === "scripts/a143-master-data-import-regression.mjs") } : null });
+  run.state.cliResults = cliResults; run.save(); return report;
+}
+const prepared = await invoke(["full", "--prepare-only", "--target", path.join(rootDir, "docs/plans/assets/A224-full-preparation-20261010/target-proposal.example.json")]);
+check("dirty offline preparation makes no writes, network or subprocesses", () => {
+  assert.equal(prepared.mode, "prepare-only"); assert.equal(prepared.selectedCount, 172);
+  assert.equal(prepared.manualScripts.length, 18); assert.equal(prepared.servicesContacted, 0);
+  assert.equal(prepared.testsExecuted, 0); assert.equal(prepared.readyToExecute, false);
+  assert.equal(prepared.runtimeOwnershipVerified, false);
+});
+const a143Only = await invoke(["full", "--prepare-only", "--only", "scripts/a143-master-data-import-regression.mjs"]);
+check("A143 selected preparation reports current and historical hashes separately", () => {
+  assert.equal(a143Only.selectedCount, 1);
+  assert.equal(a143Only.scripts[0].sourceSha256, loaded.sourceBindings[a143Only.scripts[0].script].sourceSha256);
+  assert.notEqual(a143Only.scripts[0].sourceSha256, a143Only.scripts[0].inventorySourceSha256);
+  assert.equal(a143Only.scripts[0].notAnExecutionPass, true);
+});
+await invoke(["full"], "REGRESSION_MANUAL_PASSWORD_REQUIRED");
+check("real full remains rejected before execution imports", () => {});
+await invoke(["full", "--only", "scripts/a143-master-data-import-regression.mjs"], "REGRESSION_EXCLUSIVE_TARGET_BINDING_NOT_READY");
+check("A143 compatible source grants no full execution authority", () => {});
 check("preparation branch precedes all original execution helpers and side effects", () => {
   const source = readFileSync(path.join(rootDir, "scripts/run-regression-tier.mjs"), "utf8");
   const gate = source.indexOf("assertFullPreparationExecutionBoundary(preparationArguments, preparationEntries)");
@@ -176,6 +258,20 @@ check("preparation branch precedes all original execution helpers and side effec
   assert(source.indexOf("await mkdir(path.dirname(resultPath)") > execution);
   assert(source.indexOf("strictClean: tier === \"full\"") > execution);
 });
-console.log(JSON.stringify({ ok: true, checks, mode: "pure-offline", testsExecutedInFull: 0,
-  serviceCalls: 0, resourcesOrCredentialsCreated: 0, runtimeTargetBindingProven: false,
-  resourceCeilingProven: false, fullExecutionAuthorized: false }, null, 2));
+check("tested source binding remains unchanged", () => assert.deepEqual(binding(), run.state.binding));
+if (sourceBindingOnly) assert.deepEqual(cases.map(c => c.label).sort(), [...selectedLabels].sort());
+else assert.equal(checks, 52);
+run.state.business = "PASS";
+} catch (error) { run.firstError("PREPARATION_CONTRACT_ASSERTION", { message: error.message }); }
+finally {
+  try { if (outputs.status === "CREATED") run.seal(outputs); }
+  catch (error) { run.state.cleanupErrors.push({ code: error.code || "OUTPUT_SEAL_FAILED" }); run.save(); }
+  run.cleanupFiles();
+  const result = run.report({ checks, cases, cliResults, selection: sourceBindingOnly ? "source-binding-only" : "all", mode: "pure-offline", testsExecutedInFull: 0,
+    serviceCalls: 0, credentialsCreated: 0, runtimeTargetBindingProven: false,
+    resourceCeilingProven: false, fullExecutionAuthorized: false });
+  console.log(JSON.stringify({ ok: result.ok, runId: result.runId, checks, business: result.business,
+    cleanup: result.cleanup, firstError: result.firstError, cleanupErrors: result.cleanupErrors,
+    result: path.join(run.root, "result.json") }, null, 2));
+  if (!result.ok) process.exitCode = 1;
+}

@@ -8,7 +8,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { RunResources, acquireLayerLease, canAwaitSignaledProcessExit, digest, hasExactLayerLeaseReleaseIntent, releaseRecoveredLayerLease,
   repoRoot, runOwnedProcess, selectLayerProcessMembers, signalLayerProcessLedger, taskRoot } from "./helpers/layered-regression-resources.mjs";
 import { captureLayerSourceBinding, resolveCachedMaven, sourceTreeDigest } from "./helpers/layered-regression-inputs.mjs";
-import { assertPreparationManifestCompatibility, loadFullPreparationMatrix, preparationMatrixPath } from "./helpers/regression-full-preparation.mjs";
+import { assertPreparationManifestCompatibility, loadFullPreparationMatrix, preparationMatrixPath, preparationSourceBinding } from "./helpers/regression-full-preparation.mjs";
 import { mergeRegressionProcessGroupLedger, signalRegressionProcessGroupLedger } from "./helpers/regression-process-tree.mjs";
 
 if (process.argv[2] === "--lease-gap") {
@@ -51,11 +51,16 @@ if (process.argv[2] === "--lease-gap") {
       assert.throws(() => assertPreparationManifestCompatibility(Buffer.from(manifestBytes.toString().replace('{', '{"version":1,')), legacyDigest));
       assert.throws(() => assertPreparationManifestCompatibility(manifestBytes, "0".repeat(64)));
     });
-    await check("legacy source guard still rejects the pre-existing A143 mismatch", () => {
+    await check("accepted A143 source loads while unaccepted source changes remain rejected", () => {
       const matrix = JSON.parse(readFileSync(path.join(repoRoot, preparationMatrixPath)));
       const changed = matrix.entries.filter(e => digest(readFileSync(path.join(repoRoot, e.script))) !== e.sourceSha256).map(e => e.script);
       assert.deepEqual(changed, ["scripts/a143-master-data-import-regression.mjs"]);
-      assert.throws(() => loadFullPreparationMatrix(repoRoot), { code: "PREPARATION_SOURCE_DIGEST_CHANGED" });
+      const loaded = loadFullPreparationMatrix(repoRoot), script = changed[0];
+      assert.equal(loaded.matrix.entries.length, 172);
+      assert.equal(loaded.sourceBindings[script].sourceSha256, digest(readFileSync(path.join(repoRoot, script))));
+      assert.equal(loaded.sourceBindings[script].compatibility.id, "A143_SHARED_NAVIGATION_ASSERTIONS_20261014");
+      const entry = matrix.entries.find(e => e.script === script);
+      assert.throws(() => preparationSourceBinding(entry, Buffer.concat([readFileSync(path.join(repoRoot, script)), Buffer.from("\n// unaccepted change\n")])), { code: "PREPARATION_SOURCE_DIGEST_CHANGED" });
     });
     await check("source binding detects add delete rename and content change", () => {
       const root = path.join(base, "source"); mkdirSync(path.join(root, "src"), { recursive: true });

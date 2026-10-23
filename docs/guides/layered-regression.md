@@ -21,7 +21,7 @@ node scripts/run-regression-tier.mjs db:core --list
 
 需要 Node、Python 3、项目 Java 21（沿用 `scripts/java-env.sh`）、已缓存的 Maven/依赖。启动先按当前 wrapper 配置核对准确缓存路径、可执行文件和发行版标记，缺失报 `MAVEN_DISTRIBUTION_NOT_CACHED`，不调用下载分支；随后通过 `backend-test.sh` 直接执行已核缓存并关闭用户 Maven shell rc，仍使用 `-o`。DB 层还需要可访问的 Docker 和已有本地 `postgres:16` 镜像；使用镜像完整 ID，不 pull、不创建卷/网络，不启动/重启原服务。保留现有认证、安全和 session 测试配置，不新增 dev-open-api 或测试库存调整权限。
 
-旧准备矩阵保留原字节，只有本次准确的 A226 清单增量通过有限兼容投影；172 成员、次序、来源和执行守卫继续校验。当前旧 A143 来源哈希不一致仍会拒绝旧准备入口，这属于独立既有问题，本包不将旧 smoke/area/full 计为已通过。
+旧准备矩阵保留原字节，准确的 A226 清单增量通过有限兼容投影；172 成员、次序、来源和执行守卫继续校验。A143 已接纳的共享导航断言版本通过准确序号、路径及新旧摘要的有限兼容校验；准备报告分别给出当前`sourceSha256`、历史`inventorySourceSha256`及兼容依据，旧资源行号仍是历史位置。`full --prepare-only`可加载全部172项，这不授予真实执行资格。旧`smoke --list`另受既有512MiB跟踪源码上限阻断；不把来源修复计为旧smoke/area/full通过。详见[A143来源修复验收](../验收报告/验收报告-A226-A143来源绑定修复-20261023.md)。
 
 资源身份检查需要宿主允许 `ps` 和本轮目录的 `lsof`。沙箱拒绝时应按环境的权限机制执行；不能跳过身份和占用检查来换取通过。
 

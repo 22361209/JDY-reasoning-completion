@@ -1,0 +1,1291 @@
+{
+  "task": "A226-A143-source-binding",
+  "status": "ACCEPTED_A143_SOURCE_BINDING_AND_CLEANUP",
+  "baseline": "e501caf9e28d36e733c3fc0ff7aa14664bce54d8",
+  "startedAt": "2026-10-23T15:35:40Z",
+  "authorization": "User requested A143 hash repair, review and acceptance; A225 untouched; no repeated approval",
+  "provenance": {
+    "ordinal": 123,
+    "script": "scripts/a143-master-data-import-regression.mjs",
+    "frozenSha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+    "acceptedSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+    "currentSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+    "oldRevision": "33ff0589cf3cc13539efe49d220ef17102b8d8c6",
+    "acceptedRevision": "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
+    "acceptedCommitIsBaselineAncestor": true,
+    "change": "Only adds homeNavigation read and replaces inline-array fallback assertion with shared-set membership/import/fallback checks; five added lines, one removed",
+    "historicalAcceptedAt": "2026-10-14",
+    "historicalStaticChecks": 569,
+    "historicalDynamicCoverage": false,
+    "historicalEvidence": [
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a143-test-writeback-and-unattended-close-20261014-01/A143-CURRENT-ACCEPTANCE.json",
+        "sha256": "35d24d2d6e5db717574dd18db158256813a6ca610aa590177cbd469a0e68d706"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a143-test-writeback-and-unattended-close-20261014-01/A143-INDEPENDENT-REVIEW.json",
+        "sha256": "657d970c0e77d0bff0502ee3efcb96dc53724117b543a688008503edf6b25d1c"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a143-test-writeback-and-unattended-close-20261014-01/MAIN-GATE-RESULT.json",
+        "sha256": "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a143-test-writeback-and-unattended-close-20261014-01/APPLIED.patch",
+        "sha256": "52eeab0d15d92291b783ee8ce6a3a294316d59f7e8972ce1cf51b94ee5c0ba48"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a143-test-writeback-and-unattended-close-20261014-01/WRITEBACK-RECEIPT.json",
+        "sha256": "e2a55c6d7c32ff9de6fcc3c2a692b9021d13646139fe2076b98f11d0a756a8f6"
+      },
+      {
+        "path": "/Users/linzhenyue/Documents/Codex/2026-10-05/task/a224-a143-test-writeback-and-unattended-close-20261014-01/FINAL-SEAL.json",
+        "sha256": "c67183d88f646c4851eb57476406548187f225291eec453e109395ef3a7f56e5"
+      }
+    ],
+    "subsequentFreezeReference": "docs/plans/a224-a153-retest-20261021-2032/SOURCE-FREEZE.json:10558"
+  },
+  "resolution": {
+    "strategy": "Exact ordinal/path/frozen/current compatibility under immutable matrix and manifest guards",
+    "matrixRewritten": false,
+    "sourceReverted": false,
+    "executionAuthorityChanged": false,
+    "currentAndHistoricalHashesSeparated": true,
+    "historicalLineReferencesExplicit": true,
+    "other171SourcesExact": true
+  },
+  "preserved": [
+    {
+      "path": "scripts/a143-master-data-import-regression.mjs",
+      "sha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+      "baselineSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0"
+    },
+    {
+      "path": "docs/plans/assets/A224-full-preparation-20261010/matrix-172.json",
+      "sha256": "b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471",
+      "baselineSha256": "b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471"
+    },
+    {
+      "path": "scripts/run-regression-tier.mjs",
+      "sha256": "a763652d043fc63f8b5889fc2c5340666bfa85c9e4188859c168d0369d685b22",
+      "baselineSha256": "a763652d043fc63f8b5889fc2c5340666bfa85c9e4188859c168d0369d685b22"
+    },
+    {
+      "path": "scripts/helpers/regression-execution-integrity.mjs",
+      "sha256": "2a3fd0925c73f3adecca9beccd7e791ad237b6bda7b3dbcf7fab9b5763c1d791",
+      "baselineSha256": "2a3fd0925c73f3adecca9beccd7e791ad237b6bda7b3dbcf7fab9b5763c1d791"
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+      "baselineSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04"
+    },
+    {
+      "path": "config/effective-feature-scope.json",
+      "sha256": "8c104f0d8541c066bdcbf1c5dfcd4466f5c1c8f1a824f01cd6dcb032e33ef82b",
+      "baselineSha256": "8c104f0d8541c066bdcbf1c5dfcd4466f5c1c8f1a824f01cd6dcb032e33ef82b"
+    },
+    {
+      "path": "config/feature-delivery-status.json",
+      "sha256": "ed5fc9591847d034b1a3c4cf14ebabc340825ce04833eb5e27f25e9e1e0ef8bf",
+      "baselineSha256": "ed5fc9591847d034b1a3c4cf14ebabc340825ce04833eb5e27f25e9e1e0ef8bf"
+    }
+  ],
+  "code": [
+    {
+      "path": "scripts/helpers/regression-full-preparation.mjs",
+      "sha256": "36d936e9315c3ad792166a61137379d96f5f472f8fc2537736998d8807eb491e"
+    },
+    {
+      "path": "scripts/regression-full-preparation-contract.mjs",
+      "sha256": "2d2828db4d284de83771e55461059f53db1f98f63c98d757c576b4628ecfbde9"
+    },
+    {
+      "path": "scripts/layered-regression-six-fixes-contract.mjs",
+      "sha256": "8388082a7061e21523508d39e181c5abd1675da38f477722dc6dc0f2004540fb"
+    }
+  ],
+  "acceptance": {
+    "mode": "Cumulative unchanged initial checks plus final affected checks, not a single final all-52 invocation",
+    "cumulativePassedChecks": 52,
+    "labelFamilies": 32,
+    "initialPassedChecks": 49,
+    "newlyCompletedChecks": [
+      {
+        "label": "CLI interruption or signal cannot become PASS",
+        "status": "PASS"
+      },
+      {
+        "label": "preparation branch precedes all original execution helpers and side effects",
+        "status": "PASS"
+      },
+      {
+        "label": "tested source binding remains unchanged",
+        "status": "PASS"
+      }
+    ],
+    "finalTargetedChecks": 12,
+    "finalTargetedRunId": "a9ce9507-f436-4250-bf51-bbc6a1768494",
+    "affectedA226Group": 2,
+    "affectedA226RunId": "c40a074f-f3f8-4a6d-9331-4355b761e3b5",
+    "mutatedSourcesRejected": 172,
+    "wrongPathOrdinalFrozenHashRejected": true,
+    "prepareOnlySelectedCount": 172,
+    "selectedA143PrepareOnlyCount": 1,
+    "fullExpectedRejection": "REGRESSION_MANUAL_PASSWORD_REQUIRED",
+    "selectedA143ExpectedRejection": "REGRESSION_EXCLUSIVE_TARGET_BINDING_NOT_READY",
+    "businessTestsExecuted": 0,
+    "servicesContacted": 0,
+    "runs": [
+      {
+        "runId": "d303e99f-cd36-4994-bc82-0946bcf1a73d",
+        "resultSha256": "eb9296b8c7b789f24e9c2b403902fac9044ae4db26f479d5072266abb1bb5f3c",
+        "startedAt": "2026-10-23T15:43:31.217Z",
+        "endedAt": "2026-10-23T15:43:34.400Z",
+        "durationMs": 3183,
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "checks": 49,
+        "cases": [
+          {
+            "label": "complete ordered manifest and matrix",
+            "status": "PASS"
+          },
+          {
+            "label": "only the accepted A143 bytes use source compatibility",
+            "status": "PASS"
+          },
+          {
+            "label": "every one of 172 source edits remains rejected",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 compatibility cannot move to another path ordinal or frozen hash",
+            "status": "PASS"
+          },
+          {
+            "label": "preparation report leaves frozen inventory untouched",
+            "status": "PASS"
+          },
+          {
+            "label": "no classified entry is an execution PASS",
+            "status": "PASS"
+          },
+          {
+            "label": "A119 transitive Java counts cannot become a resource hard wall",
+            "status": "PASS"
+          },
+          {
+            "label": "shared void helper cannot escape manual classification",
+            "status": "PASS"
+          },
+          {
+            "label": "A60 weak-password reset API negative cannot disappear or inherit successful manual reset",
+            "status": "PASS"
+          },
+          {
+            "label": "migration hash conversion is distinct from human password change",
+            "status": "PASS"
+          },
+          {
+            "label": "manual boundary under supported argument variant",
+            "status": "PASS"
+          },
+          {
+            "label": "manual boundary under supported argument variant",
+            "status": "PASS"
+          },
+          {
+            "label": "manual boundary under supported argument variant",
+            "status": "PASS"
+          },
+          {
+            "label": "manual boundary under supported argument variant",
+            "status": "PASS"
+          },
+          {
+            "label": "manual boundary under supported argument variant",
+            "status": "PASS"
+          },
+          {
+            "label": "manual boundary under supported argument variant",
+            "status": "PASS"
+          },
+          {
+            "label": "safe selected full still has no target execution permission",
+            "status": "PASS"
+          },
+          {
+            "label": "selection remains manifest-ordered",
+            "status": "PASS"
+          },
+          {
+            "label": "unsupported bypass flag refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unsupported bypass flag refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unsupported bypass flag refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unsupported bypass flag refused",
+            "status": "PASS"
+          },
+          {
+            "label": "malformed arguments refused",
+            "status": "PASS"
+          },
+          {
+            "label": "malformed arguments refused",
+            "status": "PASS"
+          },
+          {
+            "label": "malformed arguments refused",
+            "status": "PASS"
+          },
+          {
+            "label": "malformed arguments refused",
+            "status": "PASS"
+          },
+          {
+            "label": "malformed arguments refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unknown selection cannot evade matrix",
+            "status": "PASS"
+          },
+          {
+            "label": "special target file refused before any payload read",
+            "status": "PASS"
+          },
+          {
+            "label": "valid public proposal grants no ownership or execution",
+            "status": "PASS"
+          },
+          {
+            "label": "protected formal/guarded origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "protected formal/guarded origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "protected formal/guarded origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "protected formal/guarded origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "protected formal/guarded origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unbound or password-bearing origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unbound or password-bearing origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unbound or password-bearing origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unbound or password-bearing origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "unbound or password-bearing origin refused",
+            "status": "PASS"
+          },
+          {
+            "label": "canonical identity required",
+            "status": "PASS"
+          },
+          {
+            "label": "standard container cannot masquerade as own target",
+            "status": "PASS"
+          },
+          {
+            "label": "colliding ports refused",
+            "status": "PASS"
+          },
+          {
+            "label": "database identifier cannot carry SQL",
+            "status": "PASS"
+          },
+          {
+            "label": "secret-bearing proposal refused without value echo",
+            "status": "PASS"
+          },
+          {
+            "label": "dirty offline preparation makes no writes, network or subprocesses",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 selected preparation reports current and historical hashes separately",
+            "status": "PASS"
+          },
+          {
+            "label": "real full remains rejected before execution imports",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 compatible source grants no full execution authority",
+            "status": "PASS"
+          }
+        ],
+        "binding": {
+          "scripts/helpers/regression-full-preparation.mjs": "36d936e9315c3ad792166a61137379d96f5f472f8fc2537736998d8807eb491e",
+          "scripts/regression-full-preparation-contract.mjs": "479b6512b669c9c47e3eba5c540937f7256e55546c3529af0c0bfd6c9eae5f36",
+          "scripts/a143-master-data-import-regression.mjs": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+          "config/regression-manifest.json": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+          "docs/plans/assets/A224-full-preparation-20261010/matrix-172.json": "b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471"
+        },
+        "cliResults": [
+          {
+            "args": [
+              "full",
+              "--prepare-only",
+              "--target",
+              "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/assets/A224-full-preparation-20261010/target-proposal.example.json"
+            ],
+            "outcome": {
+              "code": 0,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": null,
+            "readOnlyGit": false,
+            "report": {
+              "mode": "prepare-only",
+              "selectedCount": 172,
+              "testsExecuted": 0,
+              "servicesContacted": 0,
+              "readyToExecute": false,
+              "runtimeOwnershipVerified": false,
+              "manualScriptCount": 18,
+              "a143": {
+                "script": "scripts/a143-master-data-import-regression.mjs",
+                "sourceSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+                "inventorySourceSha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+                "compatibility": {
+                  "id": "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
+                  "acceptedCommit": "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
+                  "historicalStaticResultSha256": "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
+                  "inventoryReferences": "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS"
+                },
+                "manualStopRequired": false,
+                "manualActions": [],
+                "resourceState": "STATIC_INVENTORY_NOT_AN_APPROVED_CEILING",
+                "notAnExecutionPass": true
+              }
+            }
+          },
+          {
+            "args": [
+              "full",
+              "--prepare-only",
+              "--only",
+              "scripts/a143-master-data-import-regression.mjs"
+            ],
+            "outcome": {
+              "code": 0,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": null,
+            "readOnlyGit": false,
+            "report": {
+              "mode": "prepare-only",
+              "selectedCount": 1,
+              "testsExecuted": 0,
+              "servicesContacted": 0,
+              "readyToExecute": false,
+              "runtimeOwnershipVerified": false,
+              "manualScriptCount": 0,
+              "a143": {
+                "script": "scripts/a143-master-data-import-regression.mjs",
+                "sourceSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+                "inventorySourceSha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+                "compatibility": {
+                  "id": "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
+                  "acceptedCommit": "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
+                  "historicalStaticResultSha256": "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
+                  "inventoryReferences": "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS"
+                },
+                "manualStopRequired": false,
+                "manualActions": [],
+                "resourceState": "STATIC_INVENTORY_NOT_AN_APPROVED_CEILING",
+                "notAnExecutionPass": true
+              }
+            }
+          },
+          {
+            "args": [
+              "full"
+            ],
+            "outcome": {
+              "code": 1,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": "REGRESSION_MANUAL_PASSWORD_REQUIRED",
+            "readOnlyGit": false,
+            "report": null
+          },
+          {
+            "args": [
+              "full",
+              "--only",
+              "scripts/a143-master-data-import-regression.mjs"
+            ],
+            "outcome": {
+              "code": 1,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": "REGRESSION_EXCLUSIVE_TARGET_BINDING_NOT_READY",
+            "readOnlyGit": false,
+            "report": null
+          }
+        ],
+        "firstError": {
+          "code": "PREPARATION_CONTRACT_ASSERTION",
+          "message": "tracked execution baseline is oversized"
+        },
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "resources": [
+          {
+            "kind": "tree",
+            "relative": "outputs",
+            "status": "DELETED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-1",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-2",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-3",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-4",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": false
+      },
+      {
+        "runId": "cbfb26fc-4e6f-4661-a1a2-895262656920",
+        "resultSha256": "0924477e1c7e20f787a44239c653add4877a8ae91559a70f638d2f1a4fdb7af1",
+        "startedAt": "2026-10-23T15:45:25.297Z",
+        "endedAt": "2026-10-23T15:45:26.509Z",
+        "durationMs": 1212,
+        "business": "PASS",
+        "cleanup": "PASS",
+        "selection": "source-binding-only",
+        "checks": 11,
+        "cases": [
+          {
+            "label": "complete ordered manifest and matrix",
+            "status": "PASS"
+          },
+          {
+            "label": "only the accepted A143 bytes use source compatibility",
+            "status": "PASS"
+          },
+          {
+            "label": "every one of 172 source edits remains rejected",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 compatibility cannot move to another path ordinal or frozen hash",
+            "status": "PASS"
+          },
+          {
+            "label": "preparation report leaves frozen inventory untouched",
+            "status": "PASS"
+          },
+          {
+            "label": "dirty offline preparation makes no writes, network or subprocesses",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 selected preparation reports current and historical hashes separately",
+            "status": "PASS"
+          },
+          {
+            "label": "real full remains rejected before execution imports",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 compatible source grants no full execution authority",
+            "status": "PASS"
+          },
+          {
+            "label": "preparation branch precedes all original execution helpers and side effects",
+            "status": "PASS"
+          },
+          {
+            "label": "tested source binding remains unchanged",
+            "status": "PASS"
+          }
+        ],
+        "binding": {
+          "scripts/helpers/regression-full-preparation.mjs": "36d936e9315c3ad792166a61137379d96f5f472f8fc2537736998d8807eb491e",
+          "scripts/regression-full-preparation-contract.mjs": "f42e696be2e6045d6d96b58886d3e4a852a88e5c8a32c0ff5b1d912fe5507e7d",
+          "scripts/a143-master-data-import-regression.mjs": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+          "config/regression-manifest.json": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+          "docs/plans/assets/A224-full-preparation-20261010/matrix-172.json": "b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471"
+        },
+        "cliResults": [
+          {
+            "args": [
+              "full",
+              "--prepare-only",
+              "--target",
+              "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/assets/A224-full-preparation-20261010/target-proposal.example.json"
+            ],
+            "outcome": {
+              "code": 0,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": null,
+            "report": {
+              "mode": "prepare-only",
+              "selectedCount": 172,
+              "testsExecuted": 0,
+              "servicesContacted": 0,
+              "readyToExecute": false,
+              "runtimeOwnershipVerified": false,
+              "manualScriptCount": 18,
+              "a143": {
+                "script": "scripts/a143-master-data-import-regression.mjs",
+                "sourceSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+                "inventorySourceSha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+                "compatibility": {
+                  "id": "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
+                  "acceptedCommit": "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
+                  "historicalStaticResultSha256": "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
+                  "inventoryReferences": "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS"
+                },
+                "manualStopRequired": false,
+                "manualActions": [],
+                "resourceState": "STATIC_INVENTORY_NOT_AN_APPROVED_CEILING",
+                "notAnExecutionPass": true
+              }
+            }
+          },
+          {
+            "args": [
+              "full",
+              "--prepare-only",
+              "--only",
+              "scripts/a143-master-data-import-regression.mjs"
+            ],
+            "outcome": {
+              "code": 0,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": null,
+            "report": {
+              "mode": "prepare-only",
+              "selectedCount": 1,
+              "testsExecuted": 0,
+              "servicesContacted": 0,
+              "readyToExecute": false,
+              "runtimeOwnershipVerified": false,
+              "manualScriptCount": 0,
+              "a143": {
+                "script": "scripts/a143-master-data-import-regression.mjs",
+                "sourceSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+                "inventorySourceSha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+                "compatibility": {
+                  "id": "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
+                  "acceptedCommit": "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
+                  "historicalStaticResultSha256": "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
+                  "inventoryReferences": "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS"
+                },
+                "manualStopRequired": false,
+                "manualActions": [],
+                "resourceState": "STATIC_INVENTORY_NOT_AN_APPROVED_CEILING",
+                "notAnExecutionPass": true
+              }
+            }
+          },
+          {
+            "args": [
+              "full"
+            ],
+            "outcome": {
+              "code": 1,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": "REGRESSION_MANUAL_PASSWORD_REQUIRED",
+            "report": null
+          },
+          {
+            "args": [
+              "full",
+              "--only",
+              "scripts/a143-master-data-import-regression.mjs"
+            ],
+            "outcome": {
+              "code": 1,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": "REGRESSION_EXCLUSIVE_TARGET_BINDING_NOT_READY",
+            "report": null
+          }
+        ],
+        "firstError": null,
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "resources": [
+          {
+            "kind": "tree",
+            "relative": "outputs",
+            "status": "DELETED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-1",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-2",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-3",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": true
+      },
+      {
+        "runId": "a9ce9507-f436-4250-bf51-bbc6a1768494",
+        "resultSha256": "d6929b4ecc5e25085e0dd96e5063fb2eb540ddb04d61e45c6de309ea1ee5fe26",
+        "startedAt": "2026-10-23T15:46:10.091Z",
+        "endedAt": "2026-10-23T15:46:11.060Z",
+        "durationMs": 969,
+        "business": "PASS",
+        "cleanup": "PASS",
+        "selection": "source-binding-only",
+        "checks": 12,
+        "cases": [
+          {
+            "label": "complete ordered manifest and matrix",
+            "status": "PASS"
+          },
+          {
+            "label": "only the accepted A143 bytes use source compatibility",
+            "status": "PASS"
+          },
+          {
+            "label": "every one of 172 source edits remains rejected",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 compatibility cannot move to another path ordinal or frozen hash",
+            "status": "PASS"
+          },
+          {
+            "label": "preparation report leaves frozen inventory untouched",
+            "status": "PASS"
+          },
+          {
+            "label": "CLI interruption or signal cannot become PASS",
+            "status": "PASS"
+          },
+          {
+            "label": "dirty offline preparation makes no writes, network or subprocesses",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 selected preparation reports current and historical hashes separately",
+            "status": "PASS"
+          },
+          {
+            "label": "real full remains rejected before execution imports",
+            "status": "PASS"
+          },
+          {
+            "label": "A143 compatible source grants no full execution authority",
+            "status": "PASS"
+          },
+          {
+            "label": "preparation branch precedes all original execution helpers and side effects",
+            "status": "PASS"
+          },
+          {
+            "label": "tested source binding remains unchanged",
+            "status": "PASS"
+          }
+        ],
+        "binding": {
+          "scripts/helpers/regression-full-preparation.mjs": "36d936e9315c3ad792166a61137379d96f5f472f8fc2537736998d8807eb491e",
+          "scripts/regression-full-preparation-contract.mjs": "2d2828db4d284de83771e55461059f53db1f98f63c98d757c576b4628ecfbde9",
+          "scripts/a143-master-data-import-regression.mjs": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+          "config/regression-manifest.json": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+          "docs/plans/assets/A224-full-preparation-20261010/matrix-172.json": "b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471"
+        },
+        "cliResults": [
+          {
+            "args": [
+              "full",
+              "--prepare-only",
+              "--target",
+              "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/assets/A224-full-preparation-20261010/target-proposal.example.json"
+            ],
+            "outcome": {
+              "code": 0,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": null,
+            "report": {
+              "mode": "prepare-only",
+              "selectedCount": 172,
+              "testsExecuted": 0,
+              "servicesContacted": 0,
+              "readyToExecute": false,
+              "runtimeOwnershipVerified": false,
+              "manualScriptCount": 18,
+              "a143": {
+                "script": "scripts/a143-master-data-import-regression.mjs",
+                "sourceSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+                "inventorySourceSha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+                "compatibility": {
+                  "id": "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
+                  "acceptedCommit": "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
+                  "historicalStaticResultSha256": "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
+                  "inventoryReferences": "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS"
+                },
+                "manualStopRequired": false,
+                "manualActions": [],
+                "resourceState": "STATIC_INVENTORY_NOT_AN_APPROVED_CEILING",
+                "notAnExecutionPass": true
+              }
+            }
+          },
+          {
+            "args": [
+              "full",
+              "--prepare-only",
+              "--only",
+              "scripts/a143-master-data-import-regression.mjs"
+            ],
+            "outcome": {
+              "code": 0,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": null,
+            "report": {
+              "mode": "prepare-only",
+              "selectedCount": 1,
+              "testsExecuted": 0,
+              "servicesContacted": 0,
+              "readyToExecute": false,
+              "runtimeOwnershipVerified": false,
+              "manualScriptCount": 0,
+              "a143": {
+                "script": "scripts/a143-master-data-import-regression.mjs",
+                "sourceSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+                "inventorySourceSha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+                "compatibility": {
+                  "id": "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
+                  "acceptedCommit": "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
+                  "historicalStaticResultSha256": "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
+                  "inventoryReferences": "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS"
+                },
+                "manualStopRequired": false,
+                "manualActions": [],
+                "resourceState": "STATIC_INVENTORY_NOT_AN_APPROVED_CEILING",
+                "notAnExecutionPass": true
+              }
+            }
+          },
+          {
+            "args": [
+              "full"
+            ],
+            "outcome": {
+              "code": 1,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": "REGRESSION_MANUAL_PASSWORD_REQUIRED",
+            "report": null
+          },
+          {
+            "args": [
+              "full",
+              "--only",
+              "scripts/a143-master-data-import-regression.mjs"
+            ],
+            "outcome": {
+              "code": 1,
+              "signal": null,
+              "interrupted": null,
+              "timedOut": false,
+              "monitorError": null
+            },
+            "expectedError": "REGRESSION_EXCLUSIVE_TARGET_BINDING_NOT_READY",
+            "report": null
+          }
+        ],
+        "firstError": null,
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "resources": [
+          {
+            "kind": "tree",
+            "relative": "outputs",
+            "status": "DELETED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-1",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-2",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-3",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": true
+      },
+      {
+        "runId": "c40a074f-f3f8-4a6d-9331-4355b761e3b5",
+        "resultSha256": "cfb41314d976b427c64e2457dba7fd2745cbb8288dc1641c05eab79853cf3c70",
+        "startedAt": "2026-10-23T15:46:25.702Z",
+        "endedAt": "2026-10-23T15:46:26.180Z",
+        "durationMs": 478,
+        "business": "PASS",
+        "cleanup": "PASS",
+        "cases": [
+          {
+            "ordinal": 2,
+            "name": "accepted A143 source loads while unaccepted source changes remain rejected",
+            "status": "PASS"
+          }
+        ],
+        "binding": {
+          "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+          "sourceSha256": "9cea50d03f1f11a20bcba7d86e9429a2eccc1fd5d856580380f10e5669f08866",
+          "sourceFilesSha256": "1b5f8381c270e6df4ef923f75722643e4cbb0e7d0c0d89ee4c82f5d859528b1c",
+          "sourceFileCount": 557,
+          "contractSha256": "8388082a7061e21523508d39e181c5abd1675da38f477722dc6dc0f2004540fb"
+        },
+        "firstError": null,
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "resources": [
+          {
+            "kind": "tree",
+            "relative": "fixtures",
+            "status": "DELETED"
+          }
+        ],
+        "ok": true
+      }
+    ]
+  },
+  "review": {
+    "provenanceReviewer": "a143_provenance_audit",
+    "codeReviewer": "a143_binding_review",
+    "closedFindings": [
+      {
+        "priority": "P2",
+        "finding": "Interrupted CLI could pass with zero exit code",
+        "fix": "Shared outcome validator rejects interruption, signal, monitoring error, timeout and spawn failure; pure negative checks and all real CLI callers use it",
+        "confirmation": "Independent reviewer confirmed closed"
+      }
+    ],
+    "openP1P2": 0,
+    "cleanupReview": "PASS"
+  },
+  "outOfScope": [
+    {
+      "id": "LEGACY_LIST_TRACKED_BASELINE_SIZE",
+      "status": "RECORDED_NOT_FIXED",
+      "command": "node scripts/run-regression-tier.mjs smoke --list",
+      "error": "tracked execution baseline is oversized",
+      "baseline": "e501caf9",
+      "trackedBlobCount": 15389,
+      "baselineTrackedBlobBytes": 539835570,
+      "guardLimitBytes": 536870912,
+      "source": "scripts/helpers/regression-execution-integrity.mjs",
+      "oldGuardUnchanged": true,
+      "initialFailurePreserved": true,
+      "decision": "No guard bypass or historical artifact deletion; no list-restored claim; separate future task"
+    },
+    {
+      "id": "HISTORICAL_DOC_LINKS",
+      "status": "INHERITED_2236_IN_29_UNCHANGED_FILES_NO_NEW_ERRORS"
+    }
+  ],
+  "budgets": {
+    "goalTokenCap": 100000000,
+    "authorization": "user_authorized_20261023_a226_100m_tokens",
+    "currentGoal": null,
+    "currentTurnExactTokens": null,
+    "previousClosedGoalTokens": 286729,
+    "wallClock": "unbounded",
+    "maxCommits": 10,
+    "priorA226Commits": 2,
+    "maxConcurrentSubagents": 3,
+    "maxTotalSubagents": "unbounded",
+    "actualDistinctReadOnlySubagents": 2,
+    "fullRuns": 0,
+    "maxFullGateRuns": 0,
+    "thisPackageCommits": 1,
+    "cumulativeA226Commits": 3
+  },
+  "boundaries": {
+    "A225": "UNTOUCHED",
+    "productCode": "UNTOUCHED",
+    "A143Actual569": "HISTORICAL_STATIC_EVIDENCE_NOT_RERUN",
+    "ERPFull": "NOT_RUN",
+    "databaseAndBrowser": "NOT_USED",
+    "push": false,
+    "deploy": false,
+    "historicalResources": "UNTOUCHED"
+  },
+  "staticChecks": {
+    "manifest": "PASS",
+    "diff": "PASS"
+  },
+  "cleanup": {
+    "status": "PASS",
+    "reviewer": "a143_provenance_audit",
+    "reviewCompletedAt": "2026-10-23T15:48:24Z",
+    "runs": 4,
+    "resultResourceCleanupConsistent": true,
+    "deletedFiles": 13,
+    "deletedDirectories": 4,
+    "deletedPathsAbsent": 17,
+    "remainingEvidenceFiles": 12,
+    "allowedEvidenceNames": [
+      "resources.json",
+      "result.json",
+      "deletion.ndjson"
+    ],
+    "rootIdentitiesPreserved": true,
+    "registeredChildProcesses": 13,
+    "parentProcesses": 4,
+    "currentPidStartMatches": 0,
+    "activeLeaseAbsent": true,
+    "cleanupErrors": 0,
+    "recoveryErrors": 0,
+    "containerOrServiceResourcesCreated": 0,
+    "owner": "A226 primary agent",
+    "retentionReviewDate": "2026-10-24",
+    "reviewDateDoesNotAuthorizeDeletion": true
+  },
+  "docsGovernance": {
+    "exitCode": 1,
+    "ok": false,
+    "errorsSha256": "bfe6804152054e751550a3e6f262eb3aa68f04f9c2c9e0ee7e46c7f12494916c",
+    "totalErrors": 2236,
+    "missingLinkFileCount": 29,
+    "counts": {
+      "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/CONFIG-COMPAT-PHASE.md": 1,
+      "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/2-12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/09-交接清单.md": 165,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/0-09-交接清单.md": 220,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/1-12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/checkpoint-metadata-before-review/root-12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/09-交接清单.md": 164,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/09-交接清单.md": 165,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/12-当前批次验收清单.md": 2
+    },
+    "historicalFilesUnchanged": [
+      {
+        "file": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/CONFIG-COMPAT-PHASE.md",
+        "sha256": "cc84e9615ff696479f0a80b62ee8ffc8873107cf59a84273d39c42b52f66626d",
+        "baselineSha256": "cc84e9615ff696479f0a80b62ee8ffc8873107cf59a84273d39c42b52f66626d"
+      },
+      {
+        "file": "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "91cf53d5436e3df9c0742a004bdfd8c0cb76ad24f779d74a61622ec32c7769dc",
+        "baselineSha256": "91cf53d5436e3df9c0742a004bdfd8c0cb76ad24f779d74a61622ec32c7769dc"
+      },
+      {
+        "file": "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "5d2edfecc3497cf35bb6e25345b886e5d471579fe88d6b1c7eb988be270ac4c5",
+        "baselineSha256": "5d2edfecc3497cf35bb6e25345b886e5d471579fe88d6b1c7eb988be270ac4c5"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/2-12-当前批次验收清单.md",
+        "sha256": "62bc3398b0b531287b6dda552eec32cfec54bf50545924e57c44bac3830a747b",
+        "baselineSha256": "62bc3398b0b531287b6dda552eec32cfec54bf50545924e57c44bac3830a747b"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "1b40ab22c16f57fb47d4884ed2e578a2058d39dccf9d222dd2c405f075530291",
+        "baselineSha256": "1b40ab22c16f57fb47d4884ed2e578a2058d39dccf9d222dd2c405f075530291"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "2cca313edcb720caca67ce98069ea9ec7f7529243a217e8877276a67e6c5bdb4",
+        "baselineSha256": "2cca313edcb720caca67ce98069ea9ec7f7529243a217e8877276a67e6c5bdb4"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/09-交接清单.md",
+        "sha256": "55c11d96092faf5828b76a656cca094abf4e63072c7f9f62141757b2df20383f",
+        "baselineSha256": "55c11d96092faf5828b76a656cca094abf4e63072c7f9f62141757b2df20383f"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/12-当前批次验收清单.md",
+        "sha256": "eb07b9e8042b1f10ad8a2f6db2f6acae62c14cda242a97bf638398e5613f3425",
+        "baselineSha256": "eb07b9e8042b1f10ad8a2f6db2f6acae62c14cda242a97bf638398e5613f3425"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/0-09-交接清单.md",
+        "sha256": "e5b59a2ebc4d56e77e3272fe4a6e0dc849ef57fcb84cc6383623fe7e68c9f632",
+        "baselineSha256": "e5b59a2ebc4d56e77e3272fe4a6e0dc849ef57fcb84cc6383623fe7e68c9f632"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/1-12-当前批次验收清单.md",
+        "sha256": "1cffaf99f9de3b39c4091453cb8962e7c3f34a228f6b2414031d59fff100bc52",
+        "baselineSha256": "1cffaf99f9de3b39c4091453cb8962e7c3f34a228f6b2414031d59fff100bc52"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/09-交接清单.md",
+        "sha256": "f13719681c4e4204b369ffa1d99c7cf78c02a86b863f7d63bc6e5324cedeea95",
+        "baselineSha256": "f13719681c4e4204b369ffa1d99c7cf78c02a86b863f7d63bc6e5324cedeea95"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/12-当前批次验收清单.md",
+        "sha256": "be53f19daea29edb62480970ea200b49498aba0fb00bb02e7b5008dd55f45c26",
+        "baselineSha256": "be53f19daea29edb62480970ea200b49498aba0fb00bb02e7b5008dd55f45c26"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "bf0058d1f90cdc4138bf560da1be1bdfbece9f9d613434c44cb8d755800bd543",
+        "baselineSha256": "bf0058d1f90cdc4138bf560da1be1bdfbece9f9d613434c44cb8d755800bd543"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "f3b72a9bea84ef12220d99c10ac48e3e0160e9606bc23c732dfeb561228a02e8",
+        "baselineSha256": "f3b72a9bea84ef12220d99c10ac48e3e0160e9606bc23c732dfeb561228a02e8"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "1a83f62921bdb4ebbb3712511729d26c2ab63a601a914af2d315d291ab3a6caa",
+        "baselineSha256": "1a83f62921bdb4ebbb3712511729d26c2ab63a601a914af2d315d291ab3a6caa"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "1dd5d3fcc5daf4186775cdf30341e99a3c70a02a49ce95e79ffee852acf44d1f",
+        "baselineSha256": "1dd5d3fcc5daf4186775cdf30341e99a3c70a02a49ce95e79ffee852acf44d1f"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "f5884061e3ac1c44b07424d717e6a4551b65a34324d32ed0957dbe1e01148f93",
+        "baselineSha256": "f5884061e3ac1c44b07424d717e6a4551b65a34324d32ed0957dbe1e01148f93"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "819978ef0ca5b52cbcb0a876b5329f173bf15e79b3deab01407c97c702d63f39",
+        "baselineSha256": "819978ef0ca5b52cbcb0a876b5329f173bf15e79b3deab01407c97c702d63f39"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "b8b586379942c7d855e6640a8983aa72167e30494abfd8c59c64b51bd26e6701",
+        "baselineSha256": "b8b586379942c7d855e6640a8983aa72167e30494abfd8c59c64b51bd26e6701"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "b28ff24a8c1dcfe77be4571f4c6be4e43e1475bae1f70ffad220d113701ff9f7",
+        "baselineSha256": "b28ff24a8c1dcfe77be4571f4c6be4e43e1475bae1f70ffad220d113701ff9f7"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/checkpoint-metadata-before-review/root-12-当前批次验收清单.md",
+        "sha256": "20d035c57d0c82d5566c0fd12522044a231c08274e0093d9a98df49eabf7d58f",
+        "baselineSha256": "20d035c57d0c82d5566c0fd12522044a231c08274e0093d9a98df49eabf7d58f"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "bb036a1c1aa5dc52df7b1e9e92f26fc62e56decefb3803b71024a7acde81c63a",
+        "baselineSha256": "bb036a1c1aa5dc52df7b1e9e92f26fc62e56decefb3803b71024a7acde81c63a"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "eba49c15c3f797bab86a73097960d9ceb64f5e23b34e6cca98decde9f30b2832",
+        "baselineSha256": "eba49c15c3f797bab86a73097960d9ceb64f5e23b34e6cca98decde9f30b2832"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "2276c8547514424d66c148458b504ec0d0c69a13a9946e5c573bf8c91c06c45a",
+        "baselineSha256": "2276c8547514424d66c148458b504ec0d0c69a13a9946e5c573bf8c91c06c45a"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "0d06e1e52553596004881aa6e0fd602e432e539a53c7d8a3f68b2ce97cff89bf",
+        "baselineSha256": "0d06e1e52553596004881aa6e0fd602e432e539a53c7d8a3f68b2ce97cff89bf"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/09-交接清单.md",
+        "sha256": "da4e8a994865a3a4d288d54178983fdc0ebefdda55672a427ddaa5e68553b87c",
+        "baselineSha256": "da4e8a994865a3a4d288d54178983fdc0ebefdda55672a427ddaa5e68553b87c"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/12-当前批次验收清单.md",
+        "sha256": "350520c5454fe2b458bb2283d0329732619fb0f796cf5eaa65cf6136b7c1b82d",
+        "baselineSha256": "350520c5454fe2b458bb2283d0329732619fb0f796cf5eaa65cf6136b7c1b82d"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/09-交接清单.md",
+        "sha256": "b749a8954ce702ec9af8c8b6e2f1c79317dcdc8fe2c1734548782f453700b4ad",
+        "baselineSha256": "b749a8954ce702ec9af8c8b6e2f1c79317dcdc8fe2c1734548782f453700b4ad"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/12-当前批次验收清单.md",
+        "sha256": "3e6037beb1a4cd202d231d69ac894d95f008ee4a209815d71939f0a3a7928309",
+        "baselineSha256": "3e6037beb1a4cd202d231d69ac894d95f008ee4a209815d71939f0a3a7928309"
+      }
+    ],
+    "unexpectedErrors": [],
+    "differentialAcceptance": "PASS_NO_NEW_ERRORS"
+  },
+  "changedDocumentLinks": {
+    "checked": [
+      {
+        "file": "docs/09-交接清单.md",
+        "target": "验收报告/验收报告-A226-A143来源绑定修复-20261023.md"
+      },
+      {
+        "file": "docs/09-交接清单.md",
+        "target": "plans/a226-a143-source-binding-20261023.md"
+      },
+      {
+        "file": "docs/12-当前批次验收清单.md",
+        "target": "验收报告/验收报告-A226-A143来源绑定修复-20261023.md"
+      },
+      {
+        "file": "docs/12-当前批次验收清单.md",
+        "target": "plans/a226-a143-source-binding-20261023.md"
+      },
+      {
+        "file": "docs/guides/layered-regression.md",
+        "target": "../验收报告/验收报告-A226-A143来源绑定修复-20261023.md"
+      },
+      {
+        "file": "docs/验收报告/README.md",
+        "target": "验收报告-A226-A143来源绑定修复-20261023.md"
+      },
+      {
+        "file": "docs/plans/a226-a143-source-binding-20261023.md",
+        "target": "../验收报告/验收报告-A226-A143来源绑定修复-20261023.md"
+      },
+      {
+        "file": "docs/验收报告/验收报告-A226-A143来源绑定修复-20261023.md",
+        "target": "../plans/a226-a143-source-binding-20261023.md"
+      },
+      {
+        "file": "docs/验收报告/验收报告-A226-A143来源绑定修复-20261023.md",
+        "target": "assets/A226/a143-source-binding-summary.json"
+      },
+      {
+        "file": "docs/验收报告/验收报告-A226-A143来源绑定修复-20261023.md",
+        "target": "../plans/a224-a153-retest-20261021-2032/SOURCE-FREEZE.json"
+      }
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  "acceptanceCompletedAt": "2026-10-23T15:53:21.416Z",
+  "elapsedSeconds": 1061
+}

@@ -27,6 +27,25 @@ export function assertPreparationManifestCompatibility(bytes, expectedDigest) {
   projected.exemptions.pop();
   expect(sha(JSON.stringify(projected, null, 2) + "\n") === expectedDigest, "PREPARATION_MANIFEST_DIGEST_CHANGED");
 }
+
+// A143's shared-navigation assertions were independently accepted on 2026-10-14
+// (569 static checks; no dynamic coverage), then committed by fc391fb0. The
+// immutable inventory remains tied to its OLD source/line references. This exact
+// compatibility admits no other edit and grants no runtime execution authority.
+export function preparationSourceBinding(entry, bytes) {
+  const sourceSha256 = sha(bytes);
+  const exact = sourceSha256 === entry.sourceSha256;
+  expect(exact || (entry.ordinal === 123
+    && entry.script === "scripts/a143-master-data-import-regression.mjs"
+    && entry.sourceSha256 === "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668"
+    && sourceSha256 === "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0"),
+  "PREPARATION_SOURCE_DIGEST_CHANGED");
+  return { sourceSha256, inventorySourceSha256: entry.sourceSha256,
+    compatibility: exact ? null : { id: "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
+      acceptedCommit: "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",
+      historicalStaticResultSha256: "f6cca9b35a30ee7db1eb192666e54dbeb2b7207f6a9a3456769550e23210a74c",
+      inventoryReferences: "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS" } };
+}
 function readPublicJson(file) {
   let descriptor;
   try { descriptor = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
@@ -98,14 +117,14 @@ export function loadFullPreparationMatrix(rootDir) {
   assertPreparationManifestCompatibility(bytes, matrix.manifestSha256);
   expect(Array.isArray(matrix.entries) && matrix.entries.length === manifest.full.length,
     "PREPARATION_MATRIX_INCOMPLETE");
+  const sourceBindings = {};
   for (let i = 0; i < manifest.full.length; i += 1) {
     const entry = matrix.entries[i];
     const script = manifest.full[i];
     expect(/^scripts\/[a-zA-Z0-9_/-]+\.mjs$/.test(script) && !script.includes(".."), "PREPARATION_SCRIPT_PATH_INVALID");
     expect(entry.script === script && typeof entry.manualStopRequired === "boolean" && entry.resources,
       "PREPARATION_MATRIX_ORDER_OR_CLASSIFICATION_CHANGED");
-    expect(entry.sourceSha256 === sha(readFileSync(path.join(rootDir, script))),
-      "PREPARATION_SOURCE_DIGEST_CHANGED");
+    sourceBindings[script] = preparationSourceBinding(entry, readFileSync(path.join(rootDir, script)));
   }
   const adapter = matrix.manualPageAdapter;
   expect(adapter?.leafImplemented === true && adapter.originalScriptsIntegrated === 0
@@ -117,7 +136,7 @@ export function loadFullPreparationMatrix(rootDir) {
   expect(sha(readFileSync(path.join(rootDir, adapter.modulePath))) === adapter.moduleSha256
     && sha(readFileSync(path.join(rootDir, adapter.mappingPath))) === adapter.mappingSha256,
     "PREPARATION_MANUAL_ADAPTER_DIGEST_CHANGED");
-  return { manifest, matrix };
+  return { manifest, matrix, sourceBindings };
 }
 
 export function selectFullPreparation(loaded, parsed) {
@@ -200,7 +219,7 @@ export function fullPreparationReport(loaded, parsed, entries, proposal = null) 
     servicesContacted: 0, credentialsCreated: 0, resourcesCreated: 0, testsExecuted: 0,
     proposal, matrixPath: preparationMatrixPath,
     requiredBeforeExecution: loaded.matrix.remainingGaps,
-    scripts: entries.map((entry) => ({ script: entry.script, sourceSha256: entry.sourceSha256,
+    scripts: entries.map((entry) => ({ script: entry.script, ...loaded.sourceBindings[entry.script],
       manualStopRequired: entry.manualStopRequired, manualActions: entry.password.passwordActions,
       resourceState: "STATIC_INVENTORY_NOT_AN_APPROVED_CEILING", notAnExecutionPass: true }))
   };
