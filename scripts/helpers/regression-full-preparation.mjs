@@ -15,6 +15,18 @@ function reject(code) {
   throw error;
 }
 function expect(value, code) { if (!value) reject(code); }
+// The historical matrix remains immutable. Only the exact reviewed A226 additive
+// manifest is compatible; every legacy field and all source guards still apply.
+export function assertPreparationManifestCompatibility(bytes, expectedDigest) {
+  if (sha(bytes) === expectedDigest) return;
+  expect(expectedDigest === "d1b5c8d4886bef6a6d9a91d3bc9ad9e51913e09bd6541a4cdeb86a86e43f3395"
+    && sha(bytes) === "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04", "PREPARATION_MANIFEST_DIGEST_CHANGED");
+  const projected = JSON.parse(bytes.toString("utf8"));
+  delete projected.layers;
+  expect(projected.exemptions.at(-1)?.script === "scripts/run-layered-regression.mjs", "PREPARATION_MANIFEST_DIGEST_CHANGED");
+  projected.exemptions.pop();
+  expect(sha(JSON.stringify(projected, null, 2) + "\n") === expectedDigest, "PREPARATION_MANIFEST_DIGEST_CHANGED");
+}
 function readPublicJson(file) {
   let descriptor;
   try { descriptor = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
@@ -83,7 +95,7 @@ export function loadFullPreparationMatrix(rootDir) {
     "PREPARATION_MATRIX_NOT_OFFLINE");
   expect(Array.isArray(manifest.full) && manifest.full.length === 172 && new Set(manifest.full).size === 172,
     "PREPARATION_MANIFEST_CHANGED");
-  expect(matrix.manifestSha256 === sha(bytes), "PREPARATION_MANIFEST_DIGEST_CHANGED");
+  assertPreparationManifestCompatibility(bytes, matrix.manifestSha256);
   expect(Array.isArray(matrix.entries) && matrix.entries.length === manifest.full.length,
     "PREPARATION_MATRIX_INCOMPLETE");
   for (let i = 0; i < manifest.full.length; i += 1) {

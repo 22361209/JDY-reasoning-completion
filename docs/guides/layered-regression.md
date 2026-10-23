@@ -19,7 +19,9 @@ node scripts/run-regression-tier.mjs db:core --list
 
 ## 运行准备
 
-需要 Node、Python 3、项目 Java 21（沿用 `scripts/java-env.sh`）、已缓存的 Maven/依赖。DB 层还需要可访问的 Docker 和已有本地 `postgres:16` 镜像；使用镜像完整 ID，不 pull、不创建卷/网络，不启动/重启原服务。若依赖未缓存，离线构建会明确失败，不自行联网安装。保留现有认证、安全和 session 测试配置，不新增 dev-open-api 或测试库存调整权限。
+需要 Node、Python 3、项目 Java 21（沿用 `scripts/java-env.sh`）、已缓存的 Maven/依赖。启动先按当前 wrapper 配置核对准确缓存路径、可执行文件和发行版标记，缺失报 `MAVEN_DISTRIBUTION_NOT_CACHED`，不调用下载分支；随后通过 `backend-test.sh` 直接执行已核缓存并关闭用户 Maven shell rc，仍使用 `-o`。DB 层还需要可访问的 Docker 和已有本地 `postgres:16` 镜像；使用镜像完整 ID，不 pull、不创建卷/网络，不启动/重启原服务。保留现有认证、安全和 session 测试配置，不新增 dev-open-api 或测试库存调整权限。
+
+旧准备矩阵保留原字节，只有本次准确的 A226 清单增量通过有限兼容投影；172 成员、次序、来源和执行守卫继续校验。当前旧 A143 来源哈希不一致仍会拒绝旧准备入口，这属于独立既有问题，本包不将旧 smoke/area/full 计为已通过。
 
 资源身份检查需要宿主允许 `ps` 和本轮目录的 `lsof`。沙箱拒绝时应按环境的权限机制执行；不能跳过身份和占用检查来换取通过。
 
@@ -30,6 +32,10 @@ node scripts/run-regression-tier.mjs db:core --list
 退出码：`0` 为业务与清理均通过；`1` 为业务失败且本轮清理通过；`2` 为清理未核清。`CLEANUP_PENDING` 无论业务是否通过都不算整项完成。构建错误给出脱敏诊断；JUnit 错误给出原 class/method、异常类型和源码栈位置，避免把后续恢复/清理问题当成首因。`--list` 的退出码仅表示选择/清单校验，不表示业务运行通过。
 
 SIGINT、SIGTERM 和超时进入有界正常关闭；只向核实身份的本轮进程发送 SIGTERM，不强杀。无法关闭或异常断电不能保证即时清理。后续普通运行先检查 A226 任务清单，未核清运行会阻断新环境创建；不得以新建环境掩盖故障。
+
+进程追踪同时检查登记 PID、移组和父子链。信号发出前的身份漂移始终阻断；成功发出信号后的命令名过渡只允许等待已登记进程全部消失，不能据此追加信号或提前通过。源码绑定在前后分别枚举路径和内容（含 Maven wrapper/config），新增、删除及修改均可见。
+
+已登记为删除的路径若同名重现（包括悬空链接），恢复会保留新对象并报告未核清。租约删除前持久记录准确释放意图；仅当原所有者已退出、租约准确缺失且登记/释放证明一致时，才补齐释放状态。
 
 只在原所有者已退出、准确资源身份和占用条件满足时恢复指定 run：
 
@@ -42,3 +48,5 @@ node scripts/run-layered-regression.mjs recover <准确UUID>
 成功保留最小清单/脱敏回执，临时数据、private 日志/口令及 build/tmp 精确移除。失败现场集中于本 run，责任为 A226 runner、次日复核；复核时间到达也不能跳过身份守卫。长期验收结论存入受版本控制的报告；本地 ignored 回执不单独构成交付。
 
 资源合同的合成测试入口是 `node scripts/layered-regression-contract.mjs`；它不运行 ERP full 或共享数据库。测试会在自己的登记 run 下模拟失败及误删保护，然后由测试所有者核清其主动制造的资源。
+
+六项复核缺陷另有定向入口 `node scripts/layered-regression-six-fixes-contract.mjs`，覆盖旧准备矩阵兼容、离组进程、删除后重现、租约释放窗口、源码集合变化和Maven缓存缺失拒绝。修复后只需续验受影响组时可用 `--only 5,7,8,9`；编号必须是1–9且无重复，报告精确执行集合，不将部分执行标为全量。

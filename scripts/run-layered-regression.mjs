@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, openSync, readFileSync, readdirSync } from "node:fs";
+import { closeSync, openSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { RunResources, acquireLayerLease, digest, installRunSignals, releaseRecoveredLayerLease, repoRoot, requireThat, runOwnedProcess, taskRoot } from "./helpers/layered-regression-resources.mjs";
+import { RunResources, acquireLayerLease, installRunSignals, releaseRecoveredLayerLease, repoRoot, requireThat, runOwnedProcess, taskRoot } from "./helpers/layered-regression-resources.mjs";
+import { captureLayerSourceBinding, resolveCachedMaven } from "./helpers/layered-regression-inputs.mjs";
 import { closePostgres, startPostgres } from "./helpers/layered-regression-postgres.mjs";
 import { loadRegressionManifest } from "./validate-regression-manifest.mjs";
 import { regressionArtifactPayloadContainsSecret } from "./helpers/regression-artifact-secret-detection.mjs";
@@ -55,15 +56,11 @@ if (tier === "recover") {
   const cancellation = installRunSignals(run);
   const timing = {};
   let output, privateData, temp, db, processResult;
-  let sources, sourceDigest;
   try {
-    const manifestBytes = readFileSync(path.join(repoRoot, "config/regression-manifest.json"));
-    sources = ["backend/pom.xml", "scripts/backend-test.sh", "scripts/java-env.sh", "scripts/run-layered-regression.mjs", "scripts/run-regression-tier.mjs", "scripts/validate-regression-manifest.mjs", "scripts/helpers/regression-process-tree.mjs", "scripts/helpers/regression-safe-unlink.py",
-      "scripts/helpers/layered-regression-resources.mjs", "scripts/helpers/layered-regression-postgres.mjs", "scripts/helpers/layered-regression-junit.py", "scripts/helpers/layered-regression-unlink.py",
-      ...sourceFiles(path.join(repoRoot, "backend/src"))];
-    sourceDigest = () => digest(sources.map((s) => `${s}:${digest(readFileSync(path.join(repoRoot, s)))}`).join("\n"));
+    const sourceBinding = captureLayerSourceBinding();
+    const cachedMaven = resolveCachedMaven();
     run.state.binding = { head: execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim(),
-      manifestSha256: digest(manifestBytes), sourceSha256: sourceDigest(),
+      ...sourceBinding,
       tests: profile.tests };
     run.save();
     output = run.directory("build", "Maven/JUnit outputs; no output in backend/target");
@@ -75,6 +72,10 @@ if (tier === "recover") {
     cancellation.check();
     timing.setupMs = Math.round(performance.now() - setupStarted);
     const env = { HOME: process.env.HOME, PATH: process.env.PATH, LANG: "en_US.UTF-8", TMPDIR: run.path(temp),
+      JDY_CACHED_MAVEN: cachedMaven.executable,
+      MAVEN_SKIP_RC: "1",
+      ...(process.env.JDY_JAVA_HOME ? { JDY_JAVA_HOME: process.env.JDY_JAVA_HOME } : {}),
+      ...(process.env.JAVA_HOME ? { JAVA_HOME: process.env.JAVA_HOME } : {}),
       ...databaseEnv, JDY_REDIS_HOST: "127.0.0.1", JDY_REDIS_PORT: "1",
       // Maven's shell launcher word-splits MAVEN_OPTS; this relative path has no spaces.
       MAVEN_OPTS: `-Djava.io.tmpdir=../verification/runs/A226/${run.state.runId}/tmp` };
@@ -100,8 +101,7 @@ if (tier === "recover") {
     }
     run.state.assertions = receipt; run.save();
     if (receipt.firstFailure) run.firstError("JUNIT_FAILURE", receipt.firstFailure);
-    requireThat(sourceDigest() === run.state.binding.sourceSha256
-      && digest(readFileSync(path.join(repoRoot, "config/regression-manifest.json"))) === run.state.binding.manifestSha256, "EXECUTION_SOURCE_CHANGED");
+    requireThat(JSON.stringify(captureLayerSourceBinding()) === JSON.stringify(sourceBinding), "EXECUTION_SOURCE_CHANGED");
     run.state.binding.unchangedAfterExecution = true; run.save();
     if (receipt.firstFailure) run.firstError("JUNIT_FAILURE", receipt.firstFailure);
     else if (processResult.timedOut) run.firstError("TIMEOUT");
@@ -138,10 +138,4 @@ if (tier === "recover") {
     process.exitCode = result.ok ? 0 : result.cleanup === "PASS" ? 1 : 2;
   }
   } finally { lease.release(); }
-}
-function sourceFiles(dir) {
-  return readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((e) => {
-    const file = path.join(dir, e.name);
-    return e.isDirectory() ? sourceFiles(file) : [path.relative(repoRoot, file)];
-  });
 }

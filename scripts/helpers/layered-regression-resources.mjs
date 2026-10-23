@@ -8,7 +8,7 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   classifyRegressionProcessGroupLedger, mergeRegressionProcessGroupLedger,
-  signalRegressionProcessGroupLedger
+  signalRegressionProcessGroupLedger, selectRegressionProcessOwnershipMembers
 } from "./regression-process-tree.mjs";
 
 export const repoRoot = path.resolve(import.meta.dirname, "../..");
@@ -28,6 +28,10 @@ function metadata(file) {
     ...(s.isFile() ? { sha256: digest(readFileSync(file)) } : {}) };
 }
 const sameIdentity = (a, b) => ["device", "inode", "uid", "kind"].every((k) => a[k] === b[k]);
+function pathIsAbsent(file) {
+  try { lstatSync(file); return false; }
+  catch (error) { if (error.code === "ENOENT") return true; throw error; }
+}
 function safeAncestors(file) {
   const relative = path.relative(repoRoot, file);
   requireThat(relative && !relative.startsWith("..") && !path.isAbsolute(relative), "ROOT_ESCAPE");
@@ -61,6 +65,32 @@ function identityState(expected, rows = processSnapshot()) {
   const found = rows.find((p) => p.pid === expected?.pid);
   return !found ? "ABSENT" : found.lstart === expected.lstart && found.commandFingerprint === expected.commandFingerprint ? "MATCH" : "DRIFT";
 }
+export function selectLayerProcessMembers(resource, rows = processSnapshot()) {
+  return selectRegressionProcessOwnershipMembers({ members: rows, groupId: resource.groupId,
+    persistedPids: resource.ledger.map((r) => r.pid),
+    persistedProcessGroups: resource.ledger.map((r) => r.pgidAtProof) });
+}
+export function canAwaitSignaledProcessExit(result, ledger) {
+  // A command-name transition observed AFTER a verified signal can be resolved
+  // by exact absence. Never forgive PID/start-time drift or an unsignaled member.
+  return Array.isArray(result.preSignalDrift) && result.preSignalDrift.length === 0
+    && result.unproven.length === 0 && result.drifted.length > 0
+    && result.drifted.every((p) => result.signaled.includes(p.pid)
+      && ledger.some((e) => e.pid === p.pid && e.lstart === p.lstart));
+}
+export function signalLayerProcessLedger(resource, { snapshotMembers = () => selectLayerProcessMembers(resource),
+  signalProcess = (pid, signal) => process.kill(pid, signal) } = {}) {
+  const sent = new Set(), preSignalDrift = new Set();
+  const result = signalRegressionProcessGroupLedger({ ledger: resource.ledger, groupId: resource.groupId, signal: "SIGTERM",
+    snapshotMembers: () => {
+      const members = snapshotMembers();
+      const observed = classifyRegressionProcessGroupLedger({ ledger: resource.ledger, members, groupId: resource.groupId });
+      for (const p of observed.drifted) if (!sent.has(p.pid)) preSignalDrift.add(p.pid);
+      return members;
+    },
+    signalProcess: (pid, signal) => { signalProcess(pid, signal); sent.add(pid); } });
+  return { ...result, preSignalDrift: [...preSignalDrift] };
+}
 export function installRunSignals(run) {
   const interrupt = (signal) => { run.state.interruptionSignal ??= signal; run.save(); };
   const int = () => interrupt("SIGINT"), term = () => interrupt("SIGTERM");
@@ -82,26 +112,52 @@ export function acquireLayerLease(runId = randomUUID()) {
   let released = false;
   return { token, runId, identity: expected, rootIdentity: root, release() {
     if (released) return;
-    releaseExactLease({ token, identity: expected, rootIdentity: root });
+    releaseExactLease({ token, runId, owner, identity: expected, rootIdentity: root });
     released = true;
   } };
 }
-function releaseExactLease({ token, identity: expected, rootIdentity: root }) {
+export function hasExactLayerLeaseReleaseIntent(entries, { token, runId, owner, identity: expected, rootIdentity: root }) {
+  const created = entries.filter((e) => e.event === "lease-created" && e.token === token);
+  requireThat(created.length === 1 && created[0].runId === runId
+    && JSON.stringify(created[0].owner) === JSON.stringify(owner)
+    && JSON.stringify(created[0].identity) === JSON.stringify(expected)
+    && sameIdentity(created[0].rootIdentity, root), "LEASE_REGISTRATION_CHANGED");
+  return entries.some((e) => e.event === "lease-release-intent" && e.token === token
+    && e.runId === runId && JSON.stringify(e.owner) === JSON.stringify(owner)
+    && JSON.stringify(e.identity) === JSON.stringify(expected) && sameIdentity(e.rootIdentity, root));
+}
+function releaseExactLease({ token, runId, owner, identity: expected, rootIdentity: root }) {
   const file = path.join(taskRoot, "active-run.json");
   safeAncestors(taskRoot);
-  requireThat(sameIdentity(metadata(taskRoot), root) && JSON.stringify(metadata(file)) === JSON.stringify(expected)
+  requireThat(sameIdentity(metadata(taskRoot), root), "LEASE_ROOT_CHANGED");
+  const journal = path.join(taskRoot, "run-intents.ndjson");
+  // Missing is accepted only after this exact identity had a durable release
+  // intent. A replacement lock (including a dangling symlink) is never absence.
+  const entries = readFileSync(journal, "utf8").trim().split("\n").map(JSON.parse);
+  const exactIntent = hasExactLayerLeaseReleaseIntent(entries, { token, runId, owner, identity: expected, rootIdentity: root });
+  if (pathIsAbsent(file)) {
+    requireThat(exactIntent, "LEASE_MISSING_WITHOUT_RELEASE_INTENT");
+    durableAppend(journal, { event: "lease-released", token, runId, owner, identity: expected, rootIdentity: root, disposition: "ABSENT_AFTER_RELEASE_INTENT" });
+    return;
+  }
+  requireThat(JSON.stringify(metadata(file)) === JSON.stringify(expected)
     && JSON.parse(readFileSync(file, "utf8")).token === token, "LEASE_IDENTITY_CHANGED");
+  if (!exactIntent) durableAppend(journal, { event: "lease-release-intent", token, runId, owner, identity: expected, rootIdentity: root });
+  requireThat(JSON.stringify(metadata(file)) === JSON.stringify(expected), "LEASE_IDENTITY_CHANGED");
   const rootFd = openSync(taskRoot, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
   const capability = { root: { device: root.device, inode: root.inode, uid: root.uid }, ancestors: [],
     leaf: { name: path.basename(file), device: expected.device, inode: expected.inode, uid: expected.uid, kind: "file", nlink: 1 } };
-  try { execFileSync("/usr/bin/python3", ["-I", "-S", unlinkHelper, JSON.stringify(capability)], { stdio: ["ignore", "ignore", "pipe", rootFd] }); }
+  try {
+    execFileSync("/usr/bin/python3", ["-I", "-S", unlinkHelper, JSON.stringify(capability)], { stdio: ["ignore", "ignore", "pipe", rootFd] });
+    fsyncSync(rootFd);
+  }
   finally { closeSync(rootFd); }
-  durableAppend(path.join(taskRoot, "run-intents.ndjson"), { event: "lease-released", token });
+  durableAppend(journal, { event: "lease-released", token, runId, owner, identity: expected, rootIdentity: root });
 }
 export function releaseRecoveredLayerLease(run) {
   if (!run.state.lease || run.state.lease.status === "RELEASED") return;
   run.assertOrphan(); requireThat(run.processesClosed(), "PROCESS_STILL_ACTIVE");
-  releaseExactLease(run.state.lease);
+  releaseExactLease({ ...run.state.lease, runId: run.state.runId, owner: run.state.parent });
   run.state.lease.status = "RELEASED"; run.save();
 }
 
@@ -222,7 +278,7 @@ export class RunResources {
     for (const r of this.state.resources.filter((r) => r.kind === "process")) {
       if (r.status === "RELEASED" && r.spawnFailed === true && !r.groupId) continue;
       if (r.status === "INTENT") return false;
-      const found = rows.filter((p) => p.pgid === r.groupId || r.ledger.some((e) => e.pid === p.pid));
+      const found = selectLayerProcessMembers(r, rows);
       const c = classifyRegressionProcessGroupLedger({ ledger: r.ledger, members: found, groupId: r.groupId });
       if (c.matching.length || c.drifted.length || c.unproven.length) return false;
     }
@@ -249,6 +305,9 @@ export class RunResources {
         resource.status = "RELEASED";
       }
       this.save();
+      for (const r of this.state.resources.filter((r) => ["file", "tree"].includes(r.kind) && r.status === "DELETED")) {
+        requireThat(pathIsAbsent(this.path(r)), "DELETED_RESOURCE_REAPPEARED");
+      }
       const files = this.state.resources.filter((r) => ["file", "tree"].includes(r.kind) && r.status !== "DELETED");
       // Check the whole finite set before deleting any member; unknown top-level files block cleanup.
       const allowed = new Set(["resources.json", "result.json", ...(this.state.deletionJournal ? ["deletion.ndjson"] : []), ...this.state.resources.filter((r) => ["file", "tree"].includes(r.kind)).map((r) => r.relative.split("/")[0])]);
@@ -258,7 +317,7 @@ export class RunResources {
         requireThat(r.status === "SEALED", "UNSEALED_RESOURCE");
         const plannedMissing = (relative, expected) => this.state.deletionPlan?.some((p) => p.relative === relative
           && sameIdentity(p.expected, expected) && (expected.kind !== "file" || p.expected.sha256 === expected.sha256));
-        if (!existsSync(this.path(r))) {
+        if (pathIsAbsent(this.path(r))) {
           requireThat(plannedMissing(r.relative, r.identity), "RESOURCE_MISSING_WITHOUT_DELETE_INTENT");
           r.status = "DELETED"; r.disposition = "ABSENT_AFTER_DELETE_INTENT"; continue;
         }
@@ -302,6 +361,10 @@ export class RunResources {
         execFileSync("/usr/bin/python3", ["-I", "-S", path.join(import.meta.dirname, "layered-regression-unlink.py")],
           { input: JSON.stringify(batch), stdio: ["pipe", "pipe", "pipe", fd, journal], timeout: 30000, maxBuffer: 1024 * 1024 });
       } finally { closeSync(journal); closeSync(fd); }
+      for (const r of this.state.resources.filter((r) => ["file", "tree"].includes(r.kind))) {
+        requireThat(pathIsAbsent(this.path(r)), "DELETED_RESOURCE_REAPPEARED");
+      }
+      requireThat(readdirSync(this.root).every((name) => ["resources.json", "result.json", "deletion.ndjson"].includes(name)), "UNKNOWN_RESOURCE");
       for (const r of files) r.status = "DELETED";
       this.state.cleanup = this.state.recoveryErrors.length === 0 && this.state.resources.every((r) => ["DELETED", "RELEASED"].includes(r.status)) ? "PASS" : "CLEANUP_PENDING";
     } catch (error) {
@@ -374,7 +437,7 @@ export async function runOwnedProcess(run, command, args, { env = {}, timeoutMs 
   resource.groupId = child.pid;
   resource.ledger = [];
   const refresh = () => {
-    const members = processSnapshot().filter((p) => p.pgid === resource.groupId);
+    const members = selectLayerProcessMembers(resource);
     if (members.length) resource.ledger = mergeRegressionProcessGroupLedger({ ledger: resource.ledger, members, groupId: resource.groupId });
     requireThat(resource.ledger.length > 0, "PROCESS_IDENTITY_UNPROVEN");
     resource.status = "CREATED"; run.save();
@@ -385,10 +448,12 @@ export async function runOwnedProcess(run, command, args, { env = {}, timeoutMs 
     interrupted = signal;
     try {
       refresh();
-      const result = signalRegressionProcessGroupLedger({ ledger: resource.ledger, groupId: resource.groupId, signal: "SIGTERM",
-        snapshotMembers: () => processSnapshot().filter((p) => p.pgid === resource.groupId || resource.ledger.some((m) => m.pid === p.pid)),
-        signalProcess: (pid, name) => process.kill(pid, name) });
-      requireThat(!result.ambiguous, "PROCESS_IDENTITY_CHANGED");
+      const result = signalLayerProcessLedger(resource);
+      if (result.ambiguous) {
+        resource.closeAmbiguity = { signaled: result.signaled, preSignalDrift: result.preSignalDrift, drifted: result.drifted, unproven: result.unproven,
+          disposition: canAwaitSignaledProcessExit(result, resource.ledger) ? "AWAITING_SIGNALED_EXIT" : "UNRESOLVED" }; run.save();
+      }
+      requireThat(!result.ambiguous || resource.closeAmbiguity.disposition === "AWAITING_SIGNALED_EXIT", "PROCESS_IDENTITY_CHANGED");
     } catch (error) { monitorError = error.code || "PROCESS_CLOSE_FAILED"; }
   };
   const onInt = () => stop("SIGINT"), onTerm = () => stop("SIGTERM");
@@ -407,7 +472,10 @@ export async function runOwnedProcess(run, command, args, { env = {}, timeoutMs 
     if (!run.processesClosed() && !interrupted) {
       stop("DESCENDANT_REMAINED"); await sleep(500);
     }
-    if (run.processesClosed() && !monitorError) resource.status = "RELEASED";
+    if (run.processesClosed() && !monitorError) {
+      resource.status = "RELEASED";
+      if (resource.closeAmbiguity?.disposition === "AWAITING_SIGNALED_EXIT") resource.closeAmbiguity.disposition = "SIGNALED_IDENTITIES_ABSENT";
+    }
     else run.state.recoveryErrors.push({ code: monitorError || "PROCESS_STILL_ACTIVE" });
     run.save();
     return { ...result, interrupted, timedOut, monitorError };

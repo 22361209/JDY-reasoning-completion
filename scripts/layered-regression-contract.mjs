@@ -33,11 +33,14 @@ if (mode === "--inspect-case") {
   const lease = process.argv[4] === "orphan-lease" ? acquireLayerLease(process.argv[3]) : null;
   const run = RunResources.create("contract-probe", process.argv[3], lease);
   run.fileResource("fixture.txt", "owned fixture");
+  const ready = () => { run.state.fixtureReady = true; run.save(); };
+  process.on("SIGUSR2", ready);
   const result = await runOwnedProcess(run, process.execPath, ["-e",
-    "process.on('SIGTERM',()=>process.exit(0));setTimeout(()=>process.exit(0)," + (process.argv[4].startsWith("orphan") ? "1500" : "30000") + ");"],
+    "process.on('SIGTERM',()=>setTimeout(()=>process.exit(0)," + (process.argv[4].startsWith("orphan") ? "400" : "0") + "));process.kill(process.ppid,'SIGUSR2');setTimeout(()=>process.exit(0)," + (process.argv[4].startsWith("orphan") ? "4000" : "30000") + ");"],
   { timeoutMs: process.argv[4] === "timeout" ? 500 : 10000 });
   if (result.interrupted || result.timedOut) run.firstError(result.timedOut ? "TIMEOUT" : "INTERRUPTED", { signal: result.interrupted });
   else run.state.business = "PASS";
+  process.removeListener("SIGUSR2", ready);
   run.save(); run.cleanupFiles(); run.report({ processResult: result });
   process.exitCode = run.state.cleanup === "PASS" ? 0 : 2;
 } else {
@@ -156,21 +159,29 @@ if (mode === "--inspect-case") {
         let state;
         for (let n = 0; n < 300; n++) {
           try { state = JSON.parse(readFileSync(runFile, "utf8")); } catch {}
-          if (state?.resources.some((r) => r.kind === "process" && r.status === "CREATED")) break;
+          if (state?.resources.some((r) => r.kind === "process" && r.status === "CREATED") && state.fixtureReady) break;
           await sleep(10);
         }
         assert(state?.resources.some((r) => r.kind === "process" && r.status === "CREATED"), "probe must register its exact child before interruption");
+        assert(state.fixtureReady, "probe child must install its signal handler before interruption");
         if (signal !== "timeout") {
           const owner = processSnapshot().find((p) => p.pid === probePid);
           assert.equal(owner?.lstart, state.parent.lstart);
           // SIGKILL is confined to this synthetic owner, after durable child registration.
           process.kill(probePid, signal.startsWith("orphan") ? "SIGKILL" : signal);
         }
+        if (signal.startsWith("orphan")) {
+          // The outer owner now correctly tracks the inner detached child too.
+          // Prove the live-orphan barrier before awaiting the outer normal close.
+          const observed = RunResources.load(id);
+          for (let n = 0; n < 100 && processSnapshot().some((p) => p.pid === probePid); n++) await sleep(10);
+          observed.assertOrphan();
+          assert.equal(observed.cleanupFiles(), "CLEANUP_PENDING", "a still-live orphan child must block cleanup");
+        }
         await promise;
         const run = RunResources.load(id); runs.push(run);
         if (signal.startsWith("orphan")) {
           run.assertOrphan();
-          assert.equal(run.cleanupFiles(), "CLEANUP_PENDING", "a still-live orphan child must block cleanup");
           for (let n = 0; n < 100 && !run.processesClosed(); n++) await sleep(50);
           assert.equal(run.processesClosed(), true);
           const result = execFileSync(process.execPath, ["scripts/run-layered-regression.mjs", "recover", id], { cwd: repoRoot, encoding: "utf8" });
@@ -239,7 +250,7 @@ if (mode === "--inspect-case") {
     });
     rootRun.state.business = "PASS"; rootRun.save();
   } catch (error) {
-    rootRun.firstError("CONTRACT_ASSERTION", { name: cases.length + 1, message: String(error.message).slice(0, 250) });
+    rootRun.firstError("CONTRACT_ASSERTION", { name: ordinal, message: String(error.message).slice(0, 250) });
     console.error(error);
   } finally {
     rootRun.cleanupFiles();

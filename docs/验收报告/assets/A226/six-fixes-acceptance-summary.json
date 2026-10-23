@@ -1,0 +1,1871 @@
+{
+  "task": "A226",
+  "status": "ACCEPTED_SIX_FIXES_AND_CLEANUP",
+  "baseline": "bb10c585f944a445eed3dc98245bd607a60a1099",
+  "startedAt": "2026-10-23T11:51:00Z",
+  "sourceBinding": {
+    "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+    "sourceSha256": "9cea50d03f1f11a20bcba7d86e9429a2eccc1fd5d856580380f10e5669f08866",
+    "sourceFilesSha256": "1b5f8381c270e6df4ef923f75722643e4cbb0e7d0c0d89ee4c82f5d859528b1c",
+    "sourceFileCount": 557
+  },
+  "code": [
+    {
+      "path": "scripts/backend-test.sh",
+      "sha256": "baebe468f4b376ec54599a534acda3fc82b2135217eb3033c2ba31e0bd487180"
+    },
+    {
+      "path": "scripts/helpers/layered-regression-resources.mjs",
+      "sha256": "0ea67d9317e73ed87f3c91c876de36812a298cb3953d4eec8e987ef0428559c5"
+    },
+    {
+      "path": "scripts/helpers/regression-full-preparation.mjs",
+      "sha256": "fa506ce833bcf3e7a019f22054ed2b46320b2c9d2b4dc6d8951f6fa06b0809d6"
+    },
+    {
+      "path": "scripts/layered-regression-contract.mjs",
+      "sha256": "e591331f7bdf0714a6a3b206e5a01951529b71ea6c836117ed081212daa8ba6c"
+    },
+    {
+      "path": "scripts/run-layered-regression.mjs",
+      "sha256": "02168fa11a8225b6e4eff3223524492c89f33fbe2686bea4fc4939de8d55b795"
+    },
+    {
+      "path": "scripts/helpers/layered-regression-inputs.mjs",
+      "sha256": "cd218c2670aff10a2b7c2c92a7826db451d7e0046e9159743d1e1c5919395600"
+    },
+    {
+      "path": "scripts/layered-regression-six-fixes-contract.mjs",
+      "sha256": "e010954dbc15992142b0c0219320fd828124ef8dc2047889c89f29f3b93d8afb"
+    }
+  ],
+  "unchanged": [
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+      "baselineSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04"
+    },
+    {
+      "path": "config/effective-feature-scope.json",
+      "sha256": "8c104f0d8541c066bdcbf1c5dfcd4466f5c1c8f1a824f01cd6dcb032e33ef82b",
+      "baselineSha256": "8c104f0d8541c066bdcbf1c5dfcd4466f5c1c8f1a824f01cd6dcb032e33ef82b"
+    },
+    {
+      "path": "config/feature-delivery-status.json",
+      "sha256": "ed5fc9591847d034b1a3c4cf14ebabc340825ce04833eb5e27f25e9e1e0ef8bf",
+      "baselineSha256": "ed5fc9591847d034b1a3c4cf14ebabc340825ce04833eb5e27f25e9e1e0ef8bf"
+    },
+    {
+      "path": "scripts/a143-master-data-import-regression.mjs",
+      "sha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0",
+      "baselineSha256": "4203faf956547a58f67eb4482f23fd64963883a5c07a8bb36917beee947faae0"
+    },
+    {
+      "path": "docs/plans/assets/A224-full-preparation-20261010/matrix-172.json",
+      "sha256": "b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471",
+      "baselineSha256": "b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471"
+    }
+  ],
+  "sixFixes": [
+    {
+      "id": 1,
+      "issue": "Additive manifest broke frozen preparation matrix digest",
+      "fix": "Exact reviewed raw manifest and legacy projection; all original 172 membership/order/source guards retained",
+      "groups": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 2,
+      "issue": "Moved descendants escaped PGID-only tracking",
+      "fix": "Full ownership selector; ordered pre-signal drift guard; proven post-signal transition waits for complete absence",
+      "groups": [
+        7,
+        8
+      ],
+      "originalAffectedCases": "14-26"
+    },
+    {
+      "id": 3,
+      "issue": "DELETED path recreation incorrectly passed cleanup",
+      "fix": "lstat absence before/after deletion; replacement file/directory/dangling link protected",
+      "groups": [
+        6
+      ]
+    },
+    {
+      "id": 4,
+      "issue": "Lease unlink before saved RELEASED state blocked recovery",
+      "fix": "Durable exact release intent and root/owner/token/identity proof; absent recovery and replacement protection",
+      "groups": [
+        9
+      ]
+    },
+    {
+      "id": 5,
+      "issue": "Cached file list missed newly added source",
+      "fix": "Independent source path/content enumeration including mvnw and .mvn",
+      "groups": [
+        3
+      ]
+    },
+    {
+      "id": 6,
+      "issue": "Offline wrapper could download Maven bootstrap",
+      "fix": "Read-only cache verification then direct offline cached executable; skip RC; no missing-cache bootstrap",
+      "groups": [
+        4,
+        5
+      ]
+    }
+  ],
+  "contractAcceptance": {
+    "mode": "cumulative after affected changes, not one final all-nine invocation",
+    "uniqueGroups": 9,
+    "coverage": [
+      {
+        "runId": "17a5d4c6-7190-481e-a307-57ab8fa34ede",
+        "ordinals": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "runId": "13472426-fc75-46d9-af7c-4403e2593d67",
+        "ordinals": [
+          6
+        ]
+      },
+      {
+        "runId": "30530a80-a6a1-4ca0-a952-5b2e90a2bb41",
+        "ordinals": [
+          5,
+          7,
+          8,
+          9
+        ]
+      }
+    ],
+    "runs": [
+      {
+        "runId": "17a5d4c6-7190-481e-a307-57ab8fa34ede",
+        "resultSha256": "9230df39c84672efe347ca8ea7a78344e64f4f7f4f99c0a2f89b369aea8cc8ad",
+        "tier": "contract-six-fixes",
+        "startedAt": "2026-10-23T12:01:40.986Z",
+        "endedAt": "2026-10-23T12:01:48.768Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "firstError": null,
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "binding": {
+          "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+          "sourceSha256": "60259a9bd8ec5a0186d658e70e9465726587b2c3629e265221bdef2496bde35f",
+          "sourceFilesSha256": "1b5f8381c270e6df4ef923f75722643e4cbb0e7d0c0d89ee4c82f5d859528b1c",
+          "sourceFileCount": 557,
+          "contractSha256": "d7acfc0e2e2a064be45cdc3f8e96d7660ce3443700524979fdab5ad32c659c30"
+        },
+        "cases": [
+          {
+            "ordinal": 1,
+            "name": "legacy and exact additive manifest are compatible; unrelated changes rejected",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 2,
+            "name": "legacy source guard still rejects the pre-existing A143 mismatch",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 3,
+            "name": "source binding detects add delete rename and content change",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 4,
+            "name": "cached Maven resolver rejects missing wrong and unsafe caches without bootstrap",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 5,
+            "name": "backend launcher uses exact cached executable; disappearance cannot bootstrap",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 6,
+            "name": "deleted same-name file and dangling link stay protected",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 7,
+            "name": "live relocated process remains owned and is normally closed",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 8,
+            "name": "PID reuse and signal-time fingerprint drift never receive a signal",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 9,
+            "name": "lease release gap recovers; another live lock remains protected",
+            "status": "PASS"
+          }
+        ],
+        "childRuns": [
+          "715cc255-8156-4fed-bddb-02489568ce82",
+          "4f915175-2cb2-472b-b1ae-1341e92cfc31"
+        ],
+        "resources": [
+          {
+            "kind": "tree",
+            "relative": "fixtures",
+            "status": "DELETED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-1",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-2",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-3",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": true
+      },
+      {
+        "runId": "13472426-fc75-46d9-af7c-4403e2593d67",
+        "resultSha256": "bb0e7210c54f230196d1d0f5cd70b385881da0120a3b1d72fa5943498107b649",
+        "tier": "contract-six-fixes",
+        "startedAt": "2026-10-23T12:03:37.252Z",
+        "endedAt": "2026-10-23T12:03:40.135Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "firstError": null,
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "binding": {
+          "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+          "sourceSha256": "60259a9bd8ec5a0186d658e70e9465726587b2c3629e265221bdef2496bde35f",
+          "sourceFilesSha256": "1b5f8381c270e6df4ef923f75722643e4cbb0e7d0c0d89ee4c82f5d859528b1c",
+          "sourceFileCount": 557,
+          "contractSha256": "3e5e3d5941a9273b411c14868b2f8b993041e238ea7e3fa091be23eec753c181"
+        },
+        "cases": [
+          {
+            "ordinal": 6,
+            "name": "deleted file/tree replacement and dangling links stay protected",
+            "status": "PASS"
+          }
+        ],
+        "childRuns": [
+          "d255179d-9991-4214-8709-a49039596eb2"
+        ],
+        "resources": [
+          {
+            "kind": "tree",
+            "relative": "fixtures",
+            "status": "DELETED"
+          }
+        ],
+        "ok": true
+      },
+      {
+        "runId": "30530a80-a6a1-4ca0-a952-5b2e90a2bb41",
+        "resultSha256": "ed8b4fb3f00dbb5f8c00dc575dd7e88bffd9c28503b92196c39ecf5518a6afff",
+        "tier": "contract-six-fixes",
+        "startedAt": "2026-10-23T12:10:50.467Z",
+        "endedAt": "2026-10-23T12:10:56.515Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "firstError": null,
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "binding": {
+          "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+          "sourceSha256": "9cea50d03f1f11a20bcba7d86e9429a2eccc1fd5d856580380f10e5669f08866",
+          "sourceFilesSha256": "1b5f8381c270e6df4ef923f75722643e4cbb0e7d0c0d89ee4c82f5d859528b1c",
+          "sourceFileCount": 557,
+          "contractSha256": "e010954dbc15992142b0c0219320fd828124ef8dc2047889c89f29f3b93d8afb"
+        },
+        "cases": [
+          {
+            "ordinal": 5,
+            "name": "backend launcher uses exact cached executable; disappearance cannot bootstrap",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 7,
+            "name": "live relocated process remains owned and is normally closed",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 8,
+            "name": "PID reuse and signal-time fingerprint drift never receive a signal",
+            "status": "PASS"
+          },
+          {
+            "ordinal": 9,
+            "name": "lease release gap recovers; another live lock remains protected",
+            "status": "PASS"
+          }
+        ],
+        "childRuns": [
+          "63159608-161a-451a-bda1-b421cbf63779"
+        ],
+        "resources": [
+          {
+            "kind": "tree",
+            "relative": "fixtures",
+            "status": "DELETED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-1",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-2",
+            "status": "RELEASED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-3",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": true
+      }
+    ],
+    "invalidSelections": {
+      "values": [
+        "10",
+        "abc",
+        "",
+        "1,10",
+        "1,1"
+      ],
+      "allExitCodes": 1,
+      "resourcesAllocated": false,
+      "source": "observed terminal negative checks before final integration"
+    },
+    "applicability": "Group 1-4 and 6 assertions and related logic unchanged after their PASS; later changes limited to process shutdown and CLI selection. Current final groups 5/7/8/9 and integrations use final source binding."
+  },
+  "affectedOriginalContract": {
+    "runId": "4746dc99-7d6e-467b-abf6-0a2c1c9faa65",
+    "resultSha256": "85fa05099d343259cb778a04d8a568131c5c46553fbcd2b77d7576dbfc7cde9d",
+    "tier": "contract",
+    "startedAt": "2026-10-23T12:12:13.516Z",
+    "endedAt": "2026-10-23T12:12:30.326Z",
+    "business": "PASS",
+    "cleanup": "PASS",
+    "firstError": null,
+    "recoveryErrors": [],
+    "cleanupErrors": [],
+    "cases": [
+      {
+        "ordinal": 14,
+        "name": "real process exit path: SIGINT",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 15,
+        "name": "real process exit path: SIGTERM",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 16,
+        "name": "real process exit path: timeout",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 17,
+        "name": "real process exit path: orphan",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 18,
+        "name": "real process exit path: orphan-lease",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 19,
+        "name": "exclusive admission blocks simultaneous normal runs",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 20,
+        "name": "spawn failure releases a process with no PID",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 21,
+        "name": "recovery errors never turn into cleanup PASS",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 22,
+        "name": "partial deletion recovers only sealed identities from a durable plan",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 23,
+        "name": "lease-only initialization crash has an exact recovery entry",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 24,
+        "name": "setup await is covered by whole-run SIGINT",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 25,
+        "name": "setup await is covered by whole-run SIGTERM",
+        "status": "PASS"
+      },
+      {
+        "ordinal": 26,
+        "name": "completed container removal is recognized by exact absent ID",
+        "status": "PASS"
+      }
+    ],
+    "caseRuns": [
+      "6d5df663-6c3d-4a21-8bda-45321942dd81",
+      "5fb86b14-de87-43e3-948a-0cb1a7f1ba8c",
+      "aa074507-8f4a-48c2-91a0-36d096f92273",
+      "bba99621-1c37-432e-9fd9-e0eab41be0e9",
+      "28e445d4-75cb-4d89-87bd-31fea95776ba",
+      "ee4f5094-8594-48e0-8f3b-15d20d71e5fc",
+      "cf586caa-834a-47b0-a427-c72cf6d7b76f",
+      "60c2c0b2-8123-4dfa-ac36-b5830de46cdd",
+      "8cd5ea67-5e89-4471-b257-368caa2c4de4",
+      "c74db789-f8eb-4723-a610-cd2e55b0b1ea",
+      "30cbca36-f3d2-4340-98e4-e16b612e1376",
+      "56ae6876-0061-4d57-8d67-8fdb8b5e2755"
+    ],
+    "resources": [
+      {
+        "kind": "process",
+        "relative": "process-0",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-1",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-2",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-3",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-4",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-5",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-6",
+        "status": "RELEASED"
+      },
+      {
+        "kind": "process",
+        "relative": "process-7",
+        "status": "RELEASED"
+      }
+    ],
+    "ok": true
+  },
+  "businessRuns": [
+    {
+      "runId": "7e9d9735-1d09-4b94-a27b-69ee7c03ac93",
+      "resultSha256": "e5669b0ded7a815dc00ea2ebb72870e9ee701acdf4d08bc82c7932986aa7c417",
+      "tier": "fast",
+      "startedAt": "2026-10-23T12:12:40.186Z",
+      "endedAt": "2026-10-23T12:12:50.056Z",
+      "business": "PASS",
+      "cleanup": "PASS",
+      "firstError": null,
+      "recoveryErrors": [],
+      "cleanupErrors": [],
+      "binding": {
+        "head": "bb10c585f944a445eed3dc98245bd607a60a1099",
+        "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+        "sourceSha256": "9cea50d03f1f11a20bcba7d86e9429a2eccc1fd5d856580380f10e5669f08866",
+        "sourceFilesSha256": "1b5f8381c270e6df4ef923f75722643e4cbb0e7d0c0d89ee4c82f5d859528b1c",
+        "sourceFileCount": 557,
+        "tests": [
+          "PostingPipelineTest",
+          "TaxAmountCalculatorTest",
+          "BillLifecyclePermissionIntegrationTest"
+        ],
+        "unchangedAfterExecution": true
+      },
+      "assertions": {
+        "tests": [
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[1]",
+            "seconds": 0.434,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[2]",
+            "seconds": 0.002,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[3]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[4]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[5]",
+            "seconds": 0.002,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[6]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[7]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[8]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[9]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[10]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[11]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[12]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[13]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[14]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[15]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[16]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[17]",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[18]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[19]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[20]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "mapsEverySupportedDocumentTypeToItsExistingModulePermission(String, String)[21]",
+            "seconds": 0,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "allowsTheMappedPermission",
+            "seconds": 0.012,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "exposesExactlyTheContractedDocumentTypes",
+            "seconds": 0.004,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "rejectsUnknownDocumentTypeAsNotFound",
+            "seconds": 0.012,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "documentLocksRetainTheirExplicitCapabilitiesWithinThePermissionRegistry",
+            "seconds": 0.1,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "lifecycleAndLockEndpointsDeclareTheExpectedAccessSemantics",
+            "seconds": 0.005,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+            "method": "rejectsMissingPermissionBeforeTheControllerCanWrite",
+            "seconds": 0.002,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.PostingPipelineTest",
+            "method": "failsWhenNoHookSupportsChannel",
+            "seconds": 0.003,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.PostingPipelineTest",
+            "method": "dispatchesOnlyMatchingHooks",
+            "seconds": 0.009,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.TaxAmountCalculatorTest",
+            "method": "calculatesExclusiveTaxAmounts",
+            "seconds": 0.002,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.TaxAmountCalculatorTest",
+            "method": "defaultsNullValuesSafely",
+            "seconds": 0.001,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.shared.application.TaxAmountCalculatorTest",
+            "method": "treatsUnitPriceAsExclusiveTaxPrice",
+            "seconds": 0,
+            "status": "PASS"
+          }
+        ],
+        "executed": 32,
+        "passed": 32,
+        "firstFailure": null
+      },
+      "timing": {
+        "setupMs": 0,
+        "executionMs": 8489,
+        "cleanupMs": 1144,
+        "totalMs": 9912
+      },
+      "resources": [
+        {
+          "kind": "tree",
+          "relative": "build",
+          "status": "DELETED"
+        },
+        {
+          "kind": "tree",
+          "relative": "private",
+          "status": "DELETED"
+        },
+        {
+          "kind": "tree",
+          "relative": "tmp",
+          "status": "DELETED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-0",
+          "status": "RELEASED"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "runId": "20bf47f5-d246-461b-85fe-37431e4467dc",
+      "resultSha256": "3e0dfde6ff301ad9a70ac8ab83433510fd76c04bc2189eaeb610803fe944cab8",
+      "tier": "db:core",
+      "startedAt": "2026-10-23T12:15:31.119Z",
+      "endedAt": "2026-10-23T12:15:50.324Z",
+      "business": "PASS",
+      "cleanup": "PASS",
+      "firstError": null,
+      "recoveryErrors": [],
+      "cleanupErrors": [],
+      "binding": {
+        "head": "bb10c585f944a445eed3dc98245bd607a60a1099",
+        "manifestSha256": "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04",
+        "sourceSha256": "9cea50d03f1f11a20bcba7d86e9429a2eccc1fd5d856580380f10e5669f08866",
+        "sourceFilesSha256": "1b5f8381c270e6df4ef923f75722643e4cbb0e7d0c0d89ee4c82f5d859528b1c",
+        "sourceFileCount": 557,
+        "tests": [
+          "TenantInventoryIsolationTest#inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+          "TenantPurchaseChainIsolationTest#purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+          "TenantSalesChainIsolationTest#salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+          "TenantProductionChainIsolationTest#productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped"
+        ],
+        "unchangedAfterExecution": true
+      },
+      "assertions": {
+        "tests": [
+          {
+            "class": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+            "method": "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+            "seconds": 1.343,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+            "method": "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+            "seconds": 0.973,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+            "method": "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+            "seconds": 1.15,
+            "status": "PASS"
+          },
+          {
+            "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+            "method": "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+            "seconds": 1.216,
+            "status": "PASS"
+          }
+        ],
+        "executed": 4,
+        "passed": 4,
+        "firstFailure": null
+      },
+      "timing": {
+        "setupMs": 1045,
+        "executionMs": 16365,
+        "cleanupMs": 1546,
+        "totalMs": 19250
+      },
+      "resources": [
+        {
+          "kind": "tree",
+          "relative": "build",
+          "status": "DELETED"
+        },
+        {
+          "kind": "tree",
+          "relative": "private",
+          "status": "DELETED"
+        },
+        {
+          "kind": "tree",
+          "relative": "tmp",
+          "status": "DELETED"
+        },
+        {
+          "kind": "container",
+          "relative": "postgres",
+          "status": "RELEASED",
+          "id": "05d79a7dd5bd124c725b6c11a228d935b80cdeec18eee4f044bec7e8498eb28e"
+        },
+        {
+          "kind": "file",
+          "relative": "postgres.env",
+          "status": "DELETED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-0",
+          "status": "RELEASED"
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "failureHistory": {
+    "reason": "Three affected SIGINT attempts exposed shutdown fingerprint transition. Final diagnostic recorded same PID/start with command fingerprint for (node); retries followed concrete fixture/diagnostic/implementation changes.",
+    "roots": [
+      {
+        "runId": "87139d78-eda7-49bb-9d5d-59092c6960bf",
+        "resultSha256": "53cd1363fd048e01177b62e3690ee323f0706abe8079280fdb04836efe9f9a07",
+        "tier": "contract",
+        "startedAt": "2026-10-23T12:05:03.240Z",
+        "endedAt": "2026-10-23T12:05:04.339Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "firstError": {
+          "code": "CONTRACT_ASSERTION",
+          "name": 1,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'CLEANUP_PENDING'\n- 'PASS'\n"
+        },
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "cases": [],
+        "caseRuns": [
+          "d537cb17-18fe-4dcc-9c39-1a393cfe16d5"
+        ],
+        "resources": [
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": false
+      },
+      {
+        "runId": "6eb0f6e5-01a6-450d-a8f4-1bd7b20f3218",
+        "resultSha256": "267392e84b9d4ba18484e62c84fc1f5369f9350ed9009cc4b7915f58fe984c8c",
+        "tier": "contract",
+        "startedAt": "2026-10-23T12:06:46.903Z",
+        "endedAt": "2026-10-23T12:06:47.994Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "firstError": {
+          "code": "CONTRACT_ASSERTION",
+          "name": 14,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'CLEANUP_PENDING'\n- 'PASS'\n"
+        },
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "cases": [],
+        "caseRuns": [
+          "bdf63a5d-161b-4576-a68d-fec4bd1bbe47"
+        ],
+        "resources": [
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": false
+      },
+      {
+        "runId": "63318761-4eef-4d5b-acdf-c767c5d0ecf2",
+        "resultSha256": "4d22dc64734b78a8000d608eb7e3be1b27399b334a606502066ee46fb06b9c9f",
+        "tier": "contract",
+        "startedAt": "2026-10-23T12:07:33.351Z",
+        "endedAt": "2026-10-23T12:07:34.455Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "firstError": {
+          "code": "CONTRACT_ASSERTION",
+          "name": 14,
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'CLEANUP_PENDING'\n- 'PASS'\n"
+        },
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "cases": [],
+        "caseRuns": [
+          "64e4d90d-6e26-46e9-9423-13689e515aea"
+        ],
+        "resources": [
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": false
+      }
+    ],
+    "recoveredChildren": [
+      {
+        "runId": "d537cb17-18fe-4dcc-9c39-1a393cfe16d5",
+        "resultSha256": "881f33ae145f36a53c49fb064d1c77a6d735e67aaa512efbfc4ae1f01bcb813a",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:05:03.334Z",
+        "endedAt": "2026-10-23T12:06:12.520Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "firstError": {
+          "code": "INTERRUPTED",
+          "signal": "SIGINT"
+        },
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "resources": [
+          {
+            "kind": "file",
+            "relative": "fixture.txt",
+            "status": "DELETED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": false
+      },
+      {
+        "runId": "bdf63a5d-161b-4576-a68d-fec4bd1bbe47",
+        "resultSha256": "2d21b1aca11e1589a8b0f58a1734184253709ab5656c3e4c6a2551a2f5867724",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:06:46.997Z",
+        "endedAt": "2026-10-23T12:07:33.250Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "firstError": {
+          "code": "INTERRUPTED",
+          "signal": "SIGINT"
+        },
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "resources": [
+          {
+            "kind": "file",
+            "relative": "fixture.txt",
+            "status": "DELETED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": false
+      },
+      {
+        "runId": "64e4d90d-6e26-46e9-9423-13689e515aea",
+        "resultSha256": "314f625381c0effa0254f4b485fb1349144ea27e148a7e0d4d89c748c8e39319",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:07:33.443Z",
+        "endedAt": "2026-10-23T12:09:03.497Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "firstError": {
+          "code": "INTERRUPTED",
+          "signal": "SIGINT"
+        },
+        "recoveryErrors": [],
+        "cleanupErrors": [],
+        "resources": [
+          {
+            "kind": "file",
+            "relative": "fixture.txt",
+            "status": "DELETED"
+          },
+          {
+            "kind": "process",
+            "relative": "process-0",
+            "status": "RELEASED"
+          }
+        ],
+        "ok": false
+      }
+    ],
+    "intermediateAffectedPass": {
+      "runId": "54ef39d0-359c-4abb-be0d-2c96f4bf6a7d",
+      "resultSha256": "4ca93c733b5e874d4c167c21724f31dd2b7c54111ea204272bc8d5f3e0e220da",
+      "tier": "contract",
+      "startedAt": "2026-10-23T12:09:03.599Z",
+      "endedAt": "2026-10-23T12:09:20.434Z",
+      "business": "PASS",
+      "cleanup": "PASS",
+      "firstError": null,
+      "recoveryErrors": [],
+      "cleanupErrors": [],
+      "cases": [
+        {
+          "ordinal": 14,
+          "name": "real process exit path: SIGINT",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 15,
+          "name": "real process exit path: SIGTERM",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 16,
+          "name": "real process exit path: timeout",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 17,
+          "name": "real process exit path: orphan",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 18,
+          "name": "real process exit path: orphan-lease",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 19,
+          "name": "exclusive admission blocks simultaneous normal runs",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 20,
+          "name": "spawn failure releases a process with no PID",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 21,
+          "name": "recovery errors never turn into cleanup PASS",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 22,
+          "name": "partial deletion recovers only sealed identities from a durable plan",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 23,
+          "name": "lease-only initialization crash has an exact recovery entry",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 24,
+          "name": "setup await is covered by whole-run SIGINT",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 25,
+          "name": "setup await is covered by whole-run SIGTERM",
+          "status": "PASS"
+        },
+        {
+          "ordinal": 26,
+          "name": "completed container removal is recognized by exact absent ID",
+          "status": "PASS"
+        }
+      ],
+      "caseRuns": [
+        "26cdad33-2e13-45b6-8301-bfaa730c4abc",
+        "1bebcf12-11e1-4a9a-a27e-906d7ac868a7",
+        "0dbb3319-44ad-4d93-ae37-b379ad5ed8dd",
+        "1eb1879e-e1c7-4a17-bc66-ea24f1b004e2",
+        "71d7e911-9cb3-47f8-b8de-0220baa703ed",
+        "237f8733-e632-45bc-9a26-5d8e4042c9b0",
+        "d9714dd2-9dc7-4593-996d-a0370deed386",
+        "8f8f7a41-3f99-4bdd-8fc4-6da47acff822",
+        "419f40f4-df99-4a55-ac34-d06e5504b8ab",
+        "43f8e760-248c-4770-98aa-15b9d646d679",
+        "df2ee016-0ad0-4e45-96ad-f3360e591a28",
+        "77c3e02f-e547-47ab-b351-77bb2077ea16"
+      ],
+      "resources": [
+        {
+          "kind": "process",
+          "relative": "process-0",
+          "status": "RELEASED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-1",
+          "status": "RELEASED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-2",
+          "status": "RELEASED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-3",
+          "status": "RELEASED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-4",
+          "status": "RELEASED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-5",
+          "status": "RELEASED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-6",
+          "status": "RELEASED"
+        },
+        {
+          "kind": "process",
+          "relative": "process-7",
+          "status": "RELEASED"
+        }
+      ],
+      "ok": true
+    },
+    "originalFailuresPreserved": true
+  },
+  "independentReview": {
+    "mode": "read-only; no duplicate tests",
+    "reviewers": [
+      "a226_fix_runner_review",
+      "a226_fix_resources_review"
+    ],
+    "closedFindings": [
+      {
+        "priority": "P2",
+        "finding": "Invalid --only could pass zero checks",
+        "fix": "Strict pre-allocation selection and exact executed set",
+        "confirmation": "runner reviewer confirmed closed"
+      },
+      {
+        "priority": "P2",
+        "finding": "Final signaled set did not prove drift followed signal",
+        "fix": "Ordered successful-signal tracking and two-member negative case",
+        "confirmation": "resource reviewer confirmed closed"
+      }
+    ],
+    "openP1P2": 0,
+    "cleanupReviewer": "a226_final_cleanup_check",
+    "cleanupReview": "PASS"
+  },
+  "staticChecks": {
+    "manifest": {
+      "ok": true,
+      "fullCount": 172,
+      "smokeCount": 13,
+      "discoveredCount": 198,
+      "exemptionCount": 26
+    },
+    "diffCheck": "PASS"
+  },
+  "budgets": {
+    "wallClock": "unbounded",
+    "goalTokenCap": 100000000,
+    "authorization": "user_authorized_20261023_a226_100m_tokens",
+    "previousClosedGoalUsage": 286729,
+    "previousToolGoalCap": 15000000,
+    "currentGoal": null,
+    "currentTurnTokenUsage": null,
+    "tokenAccountingNote": "Current runtime exposes no active Goal; historical usage not reset and current usage not fabricated",
+    "maxCommits": 10,
+    "priorCommits": 1,
+    "maxConcurrentSubagents": 3,
+    "maxTotalSubagents": "unbounded",
+    "fullRuns": 0,
+    "maxFullGateRuns": 0,
+    "thisRepairCommitCount": 1,
+    "cumulativeCommitCount": 2,
+    "commitCountNote": "One final local delivery commit; confirm hash and clean worktree after commit"
+  },
+  "limits": {
+    "A225": "NOT_STARTED_OR_CHANGED",
+    "erpFull": "NOT_RUN",
+    "dbPilot": "NOT_REPEATED",
+    "push": false,
+    "deploy": false,
+    "oldSmokeAreaFull": "NOT_CLAIMED_PASS",
+    "legacyA143": "Pre-existing PREPARATION_SOURCE_DIGEST_CHANGED; source and frozen matrix unchanged",
+    "historicalDocumentation": "Exactly 2236 inherited missing links in 29 unchanged files; no new errors",
+    "historicalResources": "Old 7 directories / 244 files and UNKNOWN records untouched"
+  },
+  "cleanup": {
+    "status": "PASS",
+    "reviewer": "a226_final_cleanup_check",
+    "reviewCompletedAt": "2026-10-23T12:19:28Z",
+    "snapshotTimeNote": "Completion time of independent review, not the exact timestamp of every ps/docker query",
+    "totalA226Runs": 133,
+    "priorRuns": 92,
+    "thisRepairRuns": 41,
+    "businessCounts": {
+      "PASS": 17,
+      "FAIL": 18,
+      "NOT_RUN": 6
+    },
+    "runs": [
+      {
+        "runId": "17a5d4c6-7190-481e-a307-57ab8fa34ede",
+        "tier": "contract-six-fixes",
+        "startedAt": "2026-10-23T12:01:40.986Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "9230df39c84672efe347ca8ea7a78344e64f4f7f4f99c0a2f89b369aea8cc8ad"
+      },
+      {
+        "runId": "715cc255-8156-4fed-bddb-02489568ce82",
+        "tier": "contract-reappearance",
+        "startedAt": "2026-10-23T12:01:44.402Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "243b00d46a15ffbf514f52f91258974c44151c31c5dd323d20568d5d2b0fcbbd"
+      },
+      {
+        "runId": "4f915175-2cb2-472b-b1ae-1341e92cfc31",
+        "tier": "contract-lease-gap",
+        "startedAt": "2026-10-23T12:01:47.367Z",
+        "business": "NOT_RUN",
+        "cleanup": "PASS",
+        "resultSha256": "dc3240f02424e3c355a54b4efc721ce23909ef09fec133b7497593381e0c1afe"
+      },
+      {
+        "runId": "13472426-fc75-46d9-af7c-4403e2593d67",
+        "tier": "contract-six-fixes",
+        "startedAt": "2026-10-23T12:03:37.252Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "bb0e7210c54f230196d1d0f5cd70b385881da0120a3b1d72fa5943498107b649"
+      },
+      {
+        "runId": "d255179d-9991-4214-8709-a49039596eb2",
+        "tier": "contract-reappearance",
+        "startedAt": "2026-10-23T12:03:37.426Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "6a41a47aedd247b19fcd671f1079f49dffc63e1f8e870e0cb1cd5d9495cab821"
+      },
+      {
+        "runId": "87139d78-eda7-49bb-9d5d-59092c6960bf",
+        "tier": "contract",
+        "startedAt": "2026-10-23T12:05:03.240Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "53cd1363fd048e01177b62e3690ee323f0706abe8079280fdb04836efe9f9a07"
+      },
+      {
+        "runId": "d537cb17-18fe-4dcc-9c39-1a393cfe16d5",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:05:03.334Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "881f33ae145f36a53c49fb064d1c77a6d735e67aaa512efbfc4ae1f01bcb813a"
+      },
+      {
+        "runId": "6eb0f6e5-01a6-450d-a8f4-1bd7b20f3218",
+        "tier": "contract",
+        "startedAt": "2026-10-23T12:06:46.903Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "267392e84b9d4ba18484e62c84fc1f5369f9350ed9009cc4b7915f58fe984c8c"
+      },
+      {
+        "runId": "bdf63a5d-161b-4576-a68d-fec4bd1bbe47",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:06:46.997Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "2d21b1aca11e1589a8b0f58a1734184253709ab5656c3e4c6a2551a2f5867724"
+      },
+      {
+        "runId": "63318761-4eef-4d5b-acdf-c767c5d0ecf2",
+        "tier": "contract",
+        "startedAt": "2026-10-23T12:07:33.351Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "4d22dc64734b78a8000d608eb7e3be1b27399b334a606502066ee46fb06b9c9f"
+      },
+      {
+        "runId": "64e4d90d-6e26-46e9-9423-13689e515aea",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:07:33.443Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "314f625381c0effa0254f4b485fb1349144ea27e148a7e0d4d89c748c8e39319"
+      },
+      {
+        "runId": "54ef39d0-359c-4abb-be0d-2c96f4bf6a7d",
+        "tier": "contract",
+        "startedAt": "2026-10-23T12:09:03.599Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "4ca93c733b5e874d4c167c21724f31dd2b7c54111ea204272bc8d5f3e0e220da"
+      },
+      {
+        "runId": "26cdad33-2e13-45b6-8301-bfaa730c4abc",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:09:03.709Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "ca679ba3022b2839c5bab7bac517f74ef31173906f866b6d7cc6a5a040069f0d"
+      },
+      {
+        "runId": "1bebcf12-11e1-4a9a-a27e-906d7ac868a7",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:09:04.539Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "e4727e3401f611610704a80196b4a37fe2641303e7bdd941854b33a75c8ae8b2"
+      },
+      {
+        "runId": "0dbb3319-44ad-4d93-ae37-b379ad5ed8dd",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:09:05.329Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "b1e41b31ace9ad985995ade438aa81355e9f048f9687e37c4d30501c73126124"
+      },
+      {
+        "runId": "1eb1879e-e1c7-4a17-bc66-ea24f1b004e2",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:09:06.575Z",
+        "business": "NOT_RUN",
+        "cleanup": "PASS",
+        "resultSha256": "27ecef66e7a3e6c69084b0a969b8dbbf5c696e142f4ae42d05ff8c05d2267cec"
+      },
+      {
+        "runId": "71d7e911-9cb3-47f8-b8de-0220baa703ed",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:09:11.202Z",
+        "business": "NOT_RUN",
+        "cleanup": "PASS",
+        "resultSha256": "1335fcfa80e56b976f8407fc0e9164d6e76b438c9d053062a5f0c05fa5e1dbd5"
+      },
+      {
+        "runId": "237f8733-e632-45bc-9a26-5d8e4042c9b0",
+        "tier": "contract-case",
+        "startedAt": "2026-10-23T12:09:16.099Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "8c3469ca204c9fc24bbbea84619687c74b3d62b8cd31b8bf84a6213ae2ea7d14"
+      },
+      {
+        "runId": "d9714dd2-9dc7-4593-996d-a0370deed386",
+        "tier": "contract-case",
+        "startedAt": "2026-10-23T12:09:16.481Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "71e13be1b49025041ad3b0046e7eaba289445dcf67d62d2a5d3443ee3bd918a3"
+      },
+      {
+        "runId": "8f8f7a41-3f99-4bdd-8fc4-6da47acff822",
+        "tier": "contract-case",
+        "startedAt": "2026-10-23T12:09:17.081Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "cd992b1e151cfbb40321c5e9d95f69f2ca122e9a69f741be546c1986560e7c0a"
+      },
+      {
+        "runId": "419f40f4-df99-4a55-ac34-d06e5504b8ab",
+        "tier": "initialization",
+        "startedAt": "2026-10-23T12:09:17.830Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "b7a6d5bea17c9921063e708879551fe469f6d0629fb43dba712cc2982de30dd8"
+      },
+      {
+        "runId": "43f8e760-248c-4770-98aa-15b9d646d679",
+        "tier": "contract-setup-probe",
+        "startedAt": "2026-10-23T12:09:18.641Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "9737d9cb7d94c5795c356572db5f88c1acd9904af901a73f879d4c8f2d147dbd"
+      },
+      {
+        "runId": "df2ee016-0ad0-4e45-96ad-f3360e591a28",
+        "tier": "contract-setup-probe",
+        "startedAt": "2026-10-23T12:09:19.212Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "d5cc77e21db9592a754cda111995f00532c7e86cb22434c43b8ef628470106bb"
+      },
+      {
+        "runId": "77c3e02f-e547-47ab-b351-77bb2077ea16",
+        "tier": "contract-case",
+        "startedAt": "2026-10-23T12:09:19.736Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "8fff9c5ae01b3b64285fd082d81efe010dfbb55de5ca5bdb609b97904407d9e8"
+      },
+      {
+        "runId": "30530a80-a6a1-4ca0-a952-5b2e90a2bb41",
+        "tier": "contract-six-fixes",
+        "startedAt": "2026-10-23T12:10:50.467Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "ed8b4fb3f00dbb5f8c00dc575dd7e88bffd9c28503b92196c39ecf5518a6afff"
+      },
+      {
+        "runId": "63159608-161a-451a-bda1-b421cbf63779",
+        "tier": "contract-lease-gap",
+        "startedAt": "2026-10-23T12:10:55.130Z",
+        "business": "NOT_RUN",
+        "cleanup": "PASS",
+        "resultSha256": "87c94bdadddaea9e36d3ea502c250d80b74783e0791d153fce4c94971bd293e7"
+      },
+      {
+        "runId": "4746dc99-7d6e-467b-abf6-0a2c1c9faa65",
+        "tier": "contract",
+        "startedAt": "2026-10-23T12:12:13.516Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "85fa05099d343259cb778a04d8a568131c5c46553fbcd2b77d7576dbfc7cde9d"
+      },
+      {
+        "runId": "6d5df663-6c3d-4a21-8bda-45321942dd81",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:12:13.613Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "080cd6cabb4924bf22c3d010326407bace88de3f4dedf09f6d042d416a65b819"
+      },
+      {
+        "runId": "5fb86b14-de87-43e3-948a-0cb1a7f1ba8c",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:12:14.409Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "74f3c03035853f2b553754125a5ed0dec18658bf0c6e83a00d87beca199ea560"
+      },
+      {
+        "runId": "aa074507-8f4a-48c2-91a0-36d096f92273",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:12:15.235Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "0789b560e5793cbb1ba343a1d9795612a68d174ce9643e172acd4b20ddfe52cf"
+      },
+      {
+        "runId": "bba99621-1c37-432e-9fd9-e0eab41be0e9",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:12:16.493Z",
+        "business": "NOT_RUN",
+        "cleanup": "PASS",
+        "resultSha256": "05e830c28e0c94224f645438de75b204afef4a906c36d396d446726946383982"
+      },
+      {
+        "runId": "28e445d4-75cb-4d89-87bd-31fea95776ba",
+        "tier": "contract-probe",
+        "startedAt": "2026-10-23T12:12:21.178Z",
+        "business": "NOT_RUN",
+        "cleanup": "PASS",
+        "resultSha256": "bd7a5c2f37797d71627b335aaf51a079bb676afb84b7e1db818f8a21555c5fdb"
+      },
+      {
+        "runId": "ee4f5094-8594-48e0-8f3b-15d20d71e5fc",
+        "tier": "contract-case",
+        "startedAt": "2026-10-23T12:12:25.997Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "bdab8586079789e74076c7f099a4d641e02603758e5971e00c694a636ce48111"
+      },
+      {
+        "runId": "cf586caa-834a-47b0-a427-c72cf6d7b76f",
+        "tier": "contract-case",
+        "startedAt": "2026-10-23T12:12:26.382Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "70409b87833e98be999b58e428c1519848094450c77b9cb3acc84da727c1d2e6"
+      },
+      {
+        "runId": "60c2c0b2-8123-4dfa-ac36-b5830de46cdd",
+        "tier": "contract-case",
+        "startedAt": "2026-10-23T12:12:26.993Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "e629bf22182b6b76ea3b0003af46e890263ab9850f7fda5f8fcee2e53ba9d5a1"
+      },
+      {
+        "runId": "8cd5ea67-5e89-4471-b257-368caa2c4de4",
+        "tier": "initialization",
+        "startedAt": "2026-10-23T12:12:27.748Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "85b8a548c41506978ebbf34e5200f5174fc26905f12c7eaf4ead300420fe0de0"
+      },
+      {
+        "runId": "c74db789-f8eb-4723-a610-cd2e55b0b1ea",
+        "tier": "contract-setup-probe",
+        "startedAt": "2026-10-23T12:12:28.558Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "62bfb4978123814a860572582be13392cc757954c9e7e5ef26a494cb77858d6e"
+      },
+      {
+        "runId": "30cbca36-f3d2-4340-98e4-e16b612e1376",
+        "tier": "contract-setup-probe",
+        "startedAt": "2026-10-23T12:12:29.128Z",
+        "business": "FAIL",
+        "cleanup": "PASS",
+        "resultSha256": "d4aa8b3b32ebafc8368c064a655b9bbcbbe43059d773c09d4a2faca79e92eb29"
+      },
+      {
+        "runId": "56ae6876-0061-4d57-8d67-8fdb8b5e2755",
+        "tier": "contract-case",
+        "startedAt": "2026-10-23T12:12:29.643Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "1626fbf07c5edcdb0f512dc6f4db1cd6f743ad8abdbcd1009bb91989b6f04e96"
+      },
+      {
+        "runId": "7e9d9735-1d09-4b94-a27b-69ee7c03ac93",
+        "tier": "fast",
+        "startedAt": "2026-10-23T12:12:40.186Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "e5669b0ded7a815dc00ea2ebb72870e9ee701acdf4d08bc82c7932986aa7c417"
+      },
+      {
+        "runId": "20bf47f5-d246-461b-85fe-37431e4467dc",
+        "tier": "db:core",
+        "startedAt": "2026-10-23T12:15:31.119Z",
+        "business": "PASS",
+        "cleanup": "PASS",
+        "resultSha256": "3e0dfde6ff301ad9a70ac8ab83433510fd76c04bc2189eaeb610803fe944cab8"
+      }
+    ],
+    "uniqueDeletedFileTreeRoots": 36,
+    "uniqueDeletedPlanPaths": 2111,
+    "countsNote": "Each count uses unique absolute paths; resource roots and recursive deletion paths overlap and must not be added",
+    "retainedFiles": 123,
+    "allowedFiles": [
+      "resources.json",
+      "result.json",
+      "deletion.ndjson"
+    ],
+    "activeLeaseAbsent": true,
+    "processResourcesReleased": 44,
+    "uniquePidStartIdentities": 83,
+    "currentMatchingIdentities": 0,
+    "realContainers": [
+      {
+        "runId": "20bf47f5-d246-461b-85fe-37431e4467dc",
+        "id": "05d79a7dd5bd124c725b6c11a228d935b80cdeec18eee4f044bec7e8498eb28e",
+        "startedAt": "2026-10-23T12:15:31.420010167Z",
+        "exactIdAbsent": true
+      }
+    ],
+    "syntheticAbsentContainerIds": [
+      {
+        "runId": "77c3e02f-e547-47ab-b351-77bb2077ea16",
+        "id": "1775f61166c454c31f616dc4e5398bb678b2535dabf29c458b9f9725fbbbccb7"
+      },
+      {
+        "runId": "56ae6876-0061-4d57-8d67-8fdb8b5e2755",
+        "id": "dfc91654191896a0084df87b280ffccfc8d89d69cf967a5c1edc6fad3d077e55"
+      }
+    ],
+    "syntheticContainersNeverCreated": true,
+    "originalServices": {
+      "baselineRunId": "20bf47f5-d246-461b-85fe-37431e4467dc",
+      "ids": [
+        "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+        "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189"
+      ],
+      "unchangedFields": [
+        "id",
+        "image",
+        "startedAt",
+        "running",
+        "restartCount",
+        "mounts",
+        "ports"
+      ],
+      "healthy": [
+        true,
+        true
+      ]
+    },
+    "owner": "A226 primary agent",
+    "evidenceReviewDate": "2026-10-24",
+    "reviewDateDoesNotAuthorizeDeletion": true
+  },
+  "docsGovernance": {
+    "exitCode": 1,
+    "ok": false,
+    "errorsSha256": "bfe6804152054e751550a3e6f262eb3aa68f04f9c2c9e0ee7e46c7f12494916c",
+    "totalErrors": 2236,
+    "missingLinkFileCount": 29,
+    "inheritedMissingLinkErrors": 2236,
+    "unexpectedErrors": [],
+    "counts": {
+      "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/CONFIG-COMPAT-PHASE.md": 1,
+      "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/2-12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/09-交接清单.md": 165,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/0-09-交接清单.md": 220,
+      "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/1-12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/checkpoint-metadata-before-review/root-12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/09-交接清单.md": 166,
+      "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md": 2,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/09-交接清单.md": 164,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/12-当前批次验收清单.md": 1,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/09-交接清单.md": 165,
+      "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/12-当前批次验收清单.md": 2
+    },
+    "historicalFilesUnchanged": [
+      {
+        "file": "docs/plans/assets/a224-a119-java-config-recovery-20261019-1337/CONFIG-COMPAT-PHASE.md",
+        "sha256": "cc84e9615ff696479f0a80b62ee8ffc8873107cf59a84273d39c42b52f66626d",
+        "baselineSha256": "cc84e9615ff696479f0a80b62ee8ffc8873107cf59a84273d39c42b52f66626d"
+      },
+      {
+        "file": "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "91cf53d5436e3df9c0742a004bdfd8c0cb76ad24f779d74a61622ec32c7769dc",
+        "baselineSha256": "91cf53d5436e3df9c0742a004bdfd8c0cb76ad24f779d74a61622ec32c7769dc"
+      },
+      {
+        "file": "docs/plans/assets/a224-a136-cleanup-r6-20261020-0058/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "5d2edfecc3497cf35bb6e25345b886e5d471579fe88d6b1c7eb988be270ac4c5",
+        "baselineSha256": "5d2edfecc3497cf35bb6e25345b886e5d471579fe88d6b1c7eb988be270ac4c5"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/checkpoint-metadata-before-review/2-12-当前批次验收清单.md",
+        "sha256": "62bc3398b0b531287b6dda552eec32cfec54bf50545924e57c44bac3830a747b",
+        "baselineSha256": "62bc3398b0b531287b6dda552eec32cfec54bf50545924e57c44bac3830a747b"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "1b40ab22c16f57fb47d4884ed2e578a2058d39dccf9d222dd2c405f075530291",
+        "baselineSha256": "1b40ab22c16f57fb47d4884ed2e578a2058d39dccf9d222dd2c405f075530291"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a105-r3-20261019-2110/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "2cca313edcb720caca67ce98069ea9ec7f7529243a217e8877276a67e6c5bdb4",
+        "baselineSha256": "2cca313edcb720caca67ce98069ea9ec7f7529243a217e8877276a67e6c5bdb4"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/09-交接清单.md",
+        "sha256": "55c11d96092faf5828b76a656cca094abf4e63072c7f9f62141757b2df20383f",
+        "baselineSha256": "55c11d96092faf5828b76a656cca094abf4e63072c7f9f62141757b2df20383f"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a126-20261019-1801/delivery/evidence/first-revision-public-inputs/12-当前批次验收清单.md",
+        "sha256": "eb07b9e8042b1f10ad8a2f6db2f6acae62c14cda242a97bf638398e5613f3425",
+        "baselineSha256": "eb07b9e8042b1f10ad8a2f6db2f6acae62c14cda242a97bf638398e5613f3425"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/0-09-交接清单.md",
+        "sha256": "e5b59a2ebc4d56e77e3272fe4a6e0dc849ef57fcb84cc6383623fe7e68c9f632",
+        "baselineSha256": "e5b59a2ebc4d56e77e3272fe4a6e0dc849ef57fcb84cc6383623fe7e68c9f632"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a126-20261019-1801/delivery/revision-r2/evidence/r2-public-frozen-inputs/1-12-当前批次验收清单.md",
+        "sha256": "1cffaf99f9de3b39c4091453cb8962e7c3f34a228f6b2414031d59fff100bc52",
+        "baselineSha256": "1cffaf99f9de3b39c4091453cb8962e7c3f34a228f6b2414031d59fff100bc52"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/09-交接清单.md",
+        "sha256": "f13719681c4e4204b369ffa1d99c7cf78c02a86b863f7d63bc6e5324cedeea95",
+        "baselineSha256": "f13719681c4e4204b369ffa1d99c7cf78c02a86b863f7d63bc6e5324cedeea95"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-20261019-2049/revision-r2/evidence/frozen-public-inputs/docs-/12-当前批次验收清单.md",
+        "sha256": "be53f19daea29edb62480970ea200b49498aba0fb00bb02e7b5008dd55f45c26",
+        "baselineSha256": "be53f19daea29edb62480970ea200b49498aba0fb00bb02e7b5008dd55f45c26"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "bf0058d1f90cdc4138bf560da1be1bdfbece9f9d613434c44cb8d755800bd543",
+        "baselineSha256": "bf0058d1f90cdc4138bf560da1be1bdfbece9f9d613434c44cb8d755800bd543"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r3-20261019-2206/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "f3b72a9bea84ef12220d99c10ac48e3e0160e9606bc23c732dfeb561228a02e8",
+        "baselineSha256": "f3b72a9bea84ef12220d99c10ac48e3e0160e9606bc23c732dfeb561228a02e8"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "1a83f62921bdb4ebbb3712511729d26c2ab63a601a914af2d315d291ab3a6caa",
+        "baselineSha256": "1a83f62921bdb4ebbb3712511729d26c2ab63a601a914af2d315d291ab3a6caa"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r4-20261019-2325/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "1dd5d3fcc5daf4186775cdf30341e99a3c70a02a49ce95e79ffee852acf44d1f",
+        "baselineSha256": "1dd5d3fcc5daf4186775cdf30341e99a3c70a02a49ce95e79ffee852acf44d1f"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "f5884061e3ac1c44b07424d717e6a4551b65a34324d32ed0957dbe1e01148f93",
+        "baselineSha256": "f5884061e3ac1c44b07424d717e6a4551b65a34324d32ed0957dbe1e01148f93"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a136-r5-20261020-0003/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "819978ef0ca5b52cbcb0a876b5329f173bf15e79b3deab01407c97c702d63f39",
+        "baselineSha256": "819978ef0ca5b52cbcb0a876b5329f173bf15e79b3deab01407c97c702d63f39"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "b8b586379942c7d855e6640a8983aa72167e30494abfd8c59c64b51bd26e6701",
+        "baselineSha256": "b8b586379942c7d855e6640a8983aa72167e30494abfd8c59c64b51bd26e6701"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-20261019-1958/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "b28ff24a8c1dcfe77be4571f4c6be4e43e1475bae1f70ffad220d113701ff9f7",
+        "baselineSha256": "b28ff24a8c1dcfe77be4571f4c6be4e43e1475bae1f70ffad220d113701ff9f7"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/checkpoint-metadata-before-review/root-12-当前批次验收清单.md",
+        "sha256": "20d035c57d0c82d5566c0fd12522044a231c08274e0093d9a98df49eabf7d58f",
+        "baselineSha256": "20d035c57d0c82d5566c0fd12522044a231c08274e0093d9a98df49eabf7d58f"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "bb036a1c1aa5dc52df7b1e9e92f26fc62e56decefb3803b71024a7acde81c63a",
+        "baselineSha256": "bb036a1c1aa5dc52df7b1e9e92f26fc62e56decefb3803b71024a7acde81c63a"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r2-20261019-2128/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "eba49c15c3f797bab86a73097960d9ceb64f5e23b34e6cca98decde9f30b2832",
+        "baselineSha256": "eba49c15c3f797bab86a73097960d9ceb64f5e23b34e6cca98decde9f30b2832"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/09-交接清单.md",
+        "sha256": "2276c8547514424d66c148458b504ec0d0c69a13a9946e5c573bf8c91c06c45a",
+        "baselineSha256": "2276c8547514424d66c148458b504ec0d0c69a13a9946e5c573bf8c91c06c45a"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a142-r3-20261019-2240/evidence/frozen-public-inputs/docs/12-当前批次验收清单.md",
+        "sha256": "0d06e1e52553596004881aa6e0fd602e432e539a53c7d8a3f68b2ce97cff89bf",
+        "baselineSha256": "0d06e1e52553596004881aa6e0fd602e432e539a53c7d8a3f68b2ce97cff89bf"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/09-交接清单.md",
+        "sha256": "da4e8a994865a3a4d288d54178983fdc0ebefdda55672a427ddaa5e68553b87c",
+        "baselineSha256": "da4e8a994865a3a4d288d54178983fdc0ebefdda55672a427ddaa5e68553b87c"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a220-20261019-1628/evidence/first-revision-public-docs/12-当前批次验收清单.md",
+        "sha256": "350520c5454fe2b458bb2283d0329732619fb0f796cf5eaa65cf6136b7c1b82d",
+        "baselineSha256": "350520c5454fe2b458bb2283d0329732619fb0f796cf5eaa65cf6136b7c1b82d"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/09-交接清单.md",
+        "sha256": "b749a8954ce702ec9af8c8b6e2f1c79317dcdc8fe2c1734548782f453700b4ad",
+        "baselineSha256": "b749a8954ce702ec9af8c8b6e2f1c79317dcdc8fe2c1734548782f453700b4ad"
+      },
+      {
+        "file": "docs/plans/assets/a224-real-a220-20261019-1628/evidence/r2-revision-public-inputs/12-当前批次验收清单.md",
+        "sha256": "3e6037beb1a4cd202d231d69ac894d95f008ee4a209815d71939f0a3a7928309",
+        "baselineSha256": "3e6037beb1a4cd202d231d69ac894d95f008ee4a209815d71939f0a3a7928309"
+      }
+    ],
+    "differentialAcceptance": "PASS_NO_NEW_ERRORS"
+  },
+  "changedDocumentLinks": {
+    "status": "PASS",
+    "checked": [
+      {
+        "file": "docs/09-交接清单.md",
+        "target": "验收报告/验收报告-A226六项复核修复-20261023.md"
+      },
+      {
+        "file": "docs/09-交接清单.md",
+        "target": "plans/a226-six-fixes-20261023.md"
+      },
+      {
+        "file": "docs/12-当前批次验收清单.md",
+        "target": "plans/a226-six-fixes-20261023.md"
+      },
+      {
+        "file": "docs/12-当前批次验收清单.md",
+        "target": "验收报告/验收报告-A226六项复核修复-20261023.md"
+      },
+      {
+        "file": "docs/验收报告/README.md",
+        "target": "验收报告-A226六项复核修复-20261023.md"
+      },
+      {
+        "file": "docs/plans/a226-six-fixes-20261023.md",
+        "target": "../验收报告/验收报告-A226六项复核修复-20261023.md"
+      },
+      {
+        "file": "docs/验收报告/验收报告-A226六项复核修复-20261023.md",
+        "target": "../plans/a226-six-fixes-20261023.md"
+      },
+      {
+        "file": "docs/验收报告/验收报告-A226六项复核修复-20261023.md",
+        "target": "assets/A226/six-fixes-acceptance-summary.json"
+      },
+      {
+        "file": "docs/验收报告/验收报告-A226六项复核修复-20261023.md",
+        "target": "../guides/layered-regression.md"
+      }
+    ],
+    "errors": []
+  },
+  "acceptanceCompletedAt": "2026-10-23T12:22:59.798Z",
+  "elapsedSeconds": 1920,
+  "finalSourceVerifiedAt": "2026-10-23T12:22:59.798Z"
+}

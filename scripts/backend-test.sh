@@ -10,6 +10,13 @@ ensure_project_java
 cd "$ROOT_DIR/backend"
 printf '[backend-test] JAVA_HOME=%s\n' "$JAVA_HOME"
 
+# A226 resolves the exact cached distribution before resource setup. Executing
+# that binary directly makes wrapper bootstrap/download impossible in this mode.
+if [[ -n "${JDY_CACHED_MAVEN:-}" ]]; then
+  [[ "$JDY_CACHED_MAVEN" = /* && -x "$JDY_CACHED_MAVEN" ]] || exit 1
+  exec "$JDY_CACHED_MAVEN" "$@"
+fi
+
 if [[ "$#" -eq 0 ]]; then
   exec ./mvnw test
 fi

@@ -1,6 +1,6 @@
 ---
-reportCount: 346
-reportFileListSha256: 70932dc2222fc64f2f6066e999ef9d973a2cc27c8c50a8ec3470c1b4b5ca185b
+reportCount: 347
+reportFileListSha256: 131045c9a164b2359eb039279ceed71f52157056b30d5743ee258c00c0b088e7
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 70932dc2222fc64f2f6066e999ef9d973a2cc27c8c50a8ec3470c1b4b5
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A226 六项复核修复](验收报告-A226六项复核修复-20261023.md)：取代原A226完整收尾判断；专项累计9组、受影响原合同13项、最终fast32/db:core4及独立清理验收。A225未启动，旧A143来源失配保留。
 
 - [A226 分层回归入口](验收报告-A226分层回归入口-20261023.md)：三个入口、原断言复用、累计26项资源合同与本轮精准清理；不替代完整release。
 
