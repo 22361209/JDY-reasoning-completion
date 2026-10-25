@@ -1,0 +1,4651 @@
+{
+  "schemaVersion": 1,
+  "kind": "reviewed-closed-history",
+  "scope": "A227-02-D1 exact 148 local terminal receipts; read-only admission, no resource capability",
+  "entries": [
+    {
+      "runId": "1ece727d-4bd4-4a91-bde2-3cef353b9b45",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/1ece727d-4bd4-4a91-bde2-3cef353b9b45",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156623814,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749069827.5923,
+        "ctimeMs": 1792749069827.6133
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "f481d0d2f032a15d842597e51e7a35e83edece34f0ab2616ceb49b07d99219a0",
+          "bytes": 636
+        },
+        {
+          "name": "result.json",
+          "sha256": "df769e5fe46e37ad92aa2d5067cd8d45746e450acc340c93a551796d5b3c98e4",
+          "bytes": 722
+        }
+      ],
+      "journalSha256": "40f0b7cd6c27d029e0055bf626abd628d01454d8a580afdc105d23df49795131"
+    },
+    {
+      "runId": "2fec5f8a-ed77-45e3-847b-d6720487bdb3",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/2fec5f8a-ed77-45e3-847b-d6720487bdb3",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156623912,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749108296.3604,
+        "ctimeMs": 1792749108296.392
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "5e0c7dff026f05e56529fbff895cd3e98bbee2e465ad1fb38389c1d04c776631",
+          "bytes": 1623
+        },
+        {
+          "name": "result.json",
+          "sha256": "7c5154cd41bab22c3077f90890d0c96217231d85fb5cf0460dafbe0c771c9ae6",
+          "bytes": 1703
+        }
+      ],
+      "journalSha256": "409a85ff1293b1640582f52827708070a1efca041fb0444a5290e192bdc4cc3c"
+    },
+    {
+      "runId": "6ddbe106-6bcf-4b37-afb7-f0631f5b6261",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/6ddbe106-6bcf-4b37-afb7-f0631f5b6261",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156623914,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749108346.342,
+        "ctimeMs": 1792749108346.374
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "40dde3fce6f22e304db37f857cf8730323e8eeac1999abfd13a0fa53ea1860ee",
+          "bytes": 2043
+        },
+        {
+          "name": "result.json",
+          "sha256": "627c8d868a23651a2feddce2bdaf8b659968603cfc9c756d1d3ff31823f65dde",
+          "bytes": 2098
+        }
+      ],
+      "journalSha256": "7561f1d95cc3cf70e9959f55f880259831477eb186cfe09adda6dd835831605d"
+    },
+    {
+      "runId": "a73d0fb2-3489-472a-abfa-970f9bdd90f8",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a73d0fb2-3489-472a-abfa-970f9bdd90f8",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156623932,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749109153.446,
+        "ctimeMs": 1792749109153.48
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "773f14aed0dba37a29e42ad22ec396b0c0ae67ad51bba7479d4e8c069b76990e",
+          "bytes": 2066
+        },
+        {
+          "name": "result.json",
+          "sha256": "80f403210bc64e40332767cfcf0a0b5873ff64f67fde303733cb97246072c19c",
+          "bytes": 2122
+        }
+      ],
+      "journalSha256": "fb92e430a417c7c8533782c7b9be2862edfd80ad23b7e19f0ce22a4144928e4f"
+    },
+    {
+      "runId": "4d8b118f-3398-4746-a817-e6d58485349c",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4d8b118f-3398-4746-a817-e6d58485349c",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156623947,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749109581.484,
+        "ctimeMs": 1792749109581.5112
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "28c9b46b781d5a2a377797602e6cd2b177d3b9114267843e4fc6fa17c06d6470",
+          "bytes": 1665
+        },
+        {
+          "name": "result.json",
+          "sha256": "d3093d9d2523b5d5b539853e6ba20cb11d145fd60642f826ac26491b1ccda27b",
+          "bytes": 1720
+        }
+      ],
+      "journalSha256": "10f51b17804a7a1251c7d5ff8fbed52c3db2dddad161fc05f31b4bc225f2e915"
+    },
+    {
+      "runId": "97ed2d6f-e35b-4712-92cc-434cf6980000",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/97ed2d6f-e35b-4712-92cc-434cf6980000",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156623962,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749110019.952,
+        "ctimeMs": 1792749110019.9824
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "e6f51b7a2672e9c9c2a8b7e72608c580cc4cc403f8f582ded779560cd17ff9a3",
+          "bytes": 1437
+        },
+        {
+          "name": "result.json",
+          "sha256": "00599986e51b934ac651c5be31be55e5b45047b0d62575c0df3b71816fa14285",
+          "bytes": 1492
+        }
+      ],
+      "journalSha256": "1d80d080880ef528c95964de4c185395c6a6c0bd25280520d20808f8a0d8cc5c"
+    },
+    {
+      "runId": "7f0477d6-7690-4221-b6c8-7e708f68b703",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/7f0477d6-7690-4221-b6c8-7e708f68b703",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156623974,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749110379.327,
+        "ctimeMs": 1792749110379.3547
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "98f75da109b06149dad1421c6293821b3ce848bc2c7526cdd92162da4ffaf6b2",
+          "bytes": 1435
+        },
+        {
+          "name": "result.json",
+          "sha256": "fb489c5d67e7e98c8e6849245480a113507531ce361616f8369806dad4a0af74",
+          "bytes": 1490
+        }
+      ],
+      "journalSha256": "16eb29053af8c92cd472c4ccb4637165aafe39f9a765588e9aaaeea1e2be4136"
+    },
+    {
+      "runId": "164469f0-e37e-4d13-b2df-2ea50d42e67f",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/164469f0-e37e-4d13-b2df-2ea50d42e67f",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156623986,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749110740.5935,
+        "ctimeMs": 1792749110740.6177
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "da7bcc5dfa81e475bd52e6f416a486c00889eae3b8e8be78d420a83b83950979",
+          "bytes": 2035
+        },
+        {
+          "name": "result.json",
+          "sha256": "cb7ae4010e8d29bc6ef1f572b921fa31da57510da65a04dfb6af87dc33e10f7b",
+          "bytes": 2090
+        }
+      ],
+      "journalSha256": "d7b148f7f5dbe40187ce2f129eab4e9222494545e7a58a0e87eb348633dce999"
+    },
+    {
+      "runId": "a13e0aeb-3ef0-4abf-996f-d258838384ca",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a13e0aeb-3ef0-4abf-996f-d258838384ca",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624001,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749111226.3225,
+        "ctimeMs": 1792749111226.3545
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "7db006d15bc9ef1127a7362af0afdc4edde3959cf2ea3eeee3f0f6b3c48840fb",
+          "bytes": 1438
+        },
+        {
+          "name": "result.json",
+          "sha256": "8fd6b1a6f2adee3d8398e93dd3d1c3a16be7ec1bfa1231272e20d127ae8bce17",
+          "bytes": 1493
+        }
+      ],
+      "journalSha256": "21d3b66d738d3374c5594a2c0053a8a0a902bb12c683867898de907e0a509449"
+    },
+    {
+      "runId": "84c90572-f2dd-41cf-9dcc-49504e5c8856",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/84c90572-f2dd-41cf-9dcc-49504e5c8856",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624014,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749111589.843,
+        "ctimeMs": 1792749111589.876
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "a2480753286d0c7a65c5344e2a9ca1d0f3066a2cf002eb84308f8a084193a58b",
+          "bytes": 2041
+        },
+        {
+          "name": "result.json",
+          "sha256": "7f1ed4739b29d997cedf5ad275a4464cc2825239a85d63258f7d4357b6e150ed",
+          "bytes": 2096
+        }
+      ],
+      "journalSha256": "9bc17023c47d12a23e272bd101fe576948b0c1aedf20179ade171c285c7cda4a"
+    },
+    {
+      "runId": "947346ec-dde7-40b6-b9f0-6834bf778a03",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/947346ec-dde7-40b6-b9f0-6834bf778a03",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624033,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749112121.8313,
+        "ctimeMs": 1792749112121.8645
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "eff5e5f10c01a4d52164ccbfaa21cd2bb2932ee1b487d7b92e10c071257835d0",
+          "bytes": 1436
+        },
+        {
+          "name": "result.json",
+          "sha256": "bb5bf2abd2fe94e838d45f0b6628a5e8f3f3cfd0a1cbadee0a9795ad11eaf81e",
+          "bytes": 1491
+        }
+      ],
+      "journalSha256": "76a40f64d43faa2c3fb1f911c3b87f6ef740d308996aef8c74226fbef1fe2819"
+    },
+    {
+      "runId": "5ec26675-20e5-4a18-8ccd-3c9671dcbe8e",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/5ec26675-20e5-4a18-8ccd-3c9671dcbe8e",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624045,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749112433.1921,
+        "ctimeMs": 1792749112433.2253
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "658cdac8d3184729af5355586b7f3f1367b713a9bd18409a7c04befcbe9210c6",
+          "bytes": 1436
+        },
+        {
+          "name": "result.json",
+          "sha256": "6375414c7058d74eef494a683af9d9d9529f23cb3801f831bab117a008985ca4",
+          "bytes": 1491
+        }
+      ],
+      "journalSha256": "957bf4f3f6ad35f50bd4697b1ba25c2b68dd9440468323982e11a75dfe70e555"
+    },
+    {
+      "runId": "7c233096-9071-41f1-b366-a6d0a858f0b4",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/7c233096-9071-41f1-b366-a6d0a858f0b4",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624057,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749112783.624,
+        "ctimeMs": 1792749112783.6538
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "24426d7f0cd8586dd221d203b63a6eca56fe2a4aeb21daed4550a113c5145b02",
+          "bytes": 1440
+        },
+        {
+          "name": "result.json",
+          "sha256": "44e410c11db60d50129f6d9e4062092cd79188d8f2dd53b44120118c8563eb7a",
+          "bytes": 1520
+        }
+      ],
+      "journalSha256": "f7d61aef81c6a1fbcdd3e2097f880ea8e78870f96bd0da063b6daf556f6a21e4"
+    },
+    {
+      "runId": "9684c368-aa77-4133-830e-6bc3004f7150",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/9684c368-aa77-4133-830e-6bc3004f7150",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624233,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749176729.7834,
+        "ctimeMs": 1792749176729.8135
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "2e62e8936670d7bdba9d5f5755b53843739a13e4416c2acea7e1bd73743b7a95",
+          "bytes": 1623
+        },
+        {
+          "name": "result.json",
+          "sha256": "59d915390b098270d8916776240ecd20126cd7ca2977c91f87e5cdc7b34ae8bd",
+          "bytes": 1758
+        }
+      ],
+      "journalSha256": "3675b0a409aa17639897f5afdf1905c88b64822d028a7d9145c00f19a10f246c"
+    },
+    {
+      "runId": "b4f817d2-c191-4f7c-b082-5028333dad96",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/b4f817d2-c191-4f7c-b082-5028333dad96",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624235,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749176779.7134,
+        "ctimeMs": 1792749176779.7417
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "68b6456cab943af884fb85a5f10cfd8001f225867b13ea883e78ff228152a2a6",
+          "bytes": 1438
+        },
+        {
+          "name": "result.json",
+          "sha256": "c33cff7720f79b125b5e8eb7f9e327e0900b6d7ae78f962087b655835e14bc72",
+          "bytes": 1493
+        }
+      ],
+      "journalSha256": "e4c933a943987759934e9ad5f51fc5ac493960d15734ecb88da971f971e9deeb"
+    },
+    {
+      "runId": "af186a05-525d-452d-842f-09c050b7c503",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/af186a05-525d-452d-842f-09c050b7c503",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624359,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749211065.397,
+        "ctimeMs": 1792749211065.439
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "c4e351dbe0be719495f928762560afcf4f829207425b037cce40a759ab3177ca",
+          "bytes": 5120
+        },
+        {
+          "name": "result.json",
+          "sha256": "30dfff08c5c5118386a72a8ad4672e25c74d75873b2857e3100fd526643152ca",
+          "bytes": 6146
+        }
+      ],
+      "journalSha256": "bc8cf1246c8fdccc2a520e1bf2cc495f461b73a7f14dd38751183642b6ccb6bb"
+    },
+    {
+      "runId": "e0b58d9f-da47-40d3-8424-4ab72565d985",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/e0b58d9f-da47-40d3-8424-4ab72565d985",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624361,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749211118.169,
+        "ctimeMs": 1792749211118.1975
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "8d67deb154d0428e62ca857d74e9b564365bbf54145951ba00573605fd3d8897",
+          "bytes": 1437
+        },
+        {
+          "name": "result.json",
+          "sha256": "fe5a0c2561850d7705530496cc56ae1d974dad75c579ee64f789bce8be9b5789",
+          "bytes": 1492
+        }
+      ],
+      "journalSha256": "a520b618eae482203979bc55b99b53b8ffd566c1d3ef4736da9371bea1f7c6d0"
+    },
+    {
+      "runId": "578d66a4-1a7a-4643-9ab7-62590ea8b840",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/578d66a4-1a7a-4643-9ab7-62590ea8b840",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624377,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749212470.3145,
+        "ctimeMs": 1792749212470.3735
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "0269adbcf1fce11a18029c456634ab595fcbe78000ee1cc8a0215e84a80b1cb5",
+          "bytes": 879
+        },
+        {
+          "name": "result.json",
+          "sha256": "4d7e348444155d879d54f5239ec966c2538412ffb65b3bba27c9841d415e3a26",
+          "bytes": 934
+        }
+      ],
+      "journalSha256": "c4a4167e44a0bd0072ad569663c72069b2ae525363fcac5008e002d2c03d755c"
+    },
+    {
+      "runId": "257a43ff-72e4-4272-afbf-4be72d8f4279",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/257a43ff-72e4-4272-afbf-4be72d8f4279",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624386,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749212835.6304,
+        "ctimeMs": 1792749212835.6702
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "c9f1c45a724a6456de5d47a9dcde6bb03c8b269cb4b60dce27d13e873f61636e",
+          "bytes": 2064
+        },
+        {
+          "name": "result.json",
+          "sha256": "15a65fa0350491b23d3488de06fd8517be4b8a826b4e3449ac9e8f7f9ffc2169",
+          "bytes": 2258
+        }
+      ],
+      "journalSha256": "b958ef77398151479c469208139436484fbf2d26a026ccfe421f9831d4f262c7"
+    },
+    {
+      "runId": "60b2f571-1d5b-4870-86e0-8f2804c4191c",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/60b2f571-1d5b-4870-86e0-8f2804c4191c",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624406,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749213615.8176,
+        "ctimeMs": 1792749213615.8425
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "124241caeaf003928be3818942d65d5f67046d1afa64bd4739ef14c0b7523493",
+          "bytes": 2065
+        },
+        {
+          "name": "result.json",
+          "sha256": "bb320a4ce7c37bd209a60524f052c6a659a3fc49fc8b0a2302ff3548797b9170",
+          "bytes": 2260
+        }
+      ],
+      "journalSha256": "03c255a7923adfce00310061c3d40ca99655cf744f1abce50adbe37d6e12b30e"
+    },
+    {
+      "runId": "174ef467-ea1f-495a-a1dc-bc57e000d100",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/174ef467-ea1f-495a-a1dc-bc57e000d100",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624425,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749214379.4167,
+        "ctimeMs": 1792749214379.4465
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "2d473dc669f09c22d839449a6d3b8f7d72e228172fd16b74dfd4e5cb43266b9f",
+          "bytes": 2059
+        },
+        {
+          "name": "result.json",
+          "sha256": "d029b60ef0a71a0687eecb66adaec5610ed3854449757638e4927e3e50c41fa2",
+          "bytes": 2253
+        }
+      ],
+      "journalSha256": "a410440017ffbcbbb6798d76b5c8474ee397ea03846b58105805a337eee17422"
+    },
+    {
+      "runId": "e33e53c3-43cf-486c-8206-e7400bd33ba1",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/e33e53c3-43cf-486c-8206-e7400bd33ba1",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624458,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749215597.5664,
+        "ctimeMs": 1792749215597.6018
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "004019245ec83a9bded705f9f9f2d641534fc2a3501e17352de8e3256f1c2e02",
+          "bytes": 2016
+        },
+        {
+          "name": "result.json",
+          "sha256": "3015896e349883e9e786272b9cbc1a778653149c12d632158b015b6c2f4edf1b",
+          "bytes": 2096
+        }
+      ],
+      "journalSha256": "de9e5117b0ef50e682198f2069382bc90bdecd428cb85f5bded2d32c828f33fc"
+    },
+    {
+      "runId": "fd748add-1021-4102-8932-547ef29c94b8",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/fd748add-1021-4102-8932-547ef29c94b8",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624553,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749250362.7754,
+        "ctimeMs": 1792749250362.8057
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "74394152ab2ac293c4f26a0972d11390bbf9beffa8e15c9c00fc393dd2291f99",
+          "bytes": 1449
+        },
+        {
+          "name": "result.json",
+          "sha256": "ec6873aa8a5e0d3533c68c706a997551adfe6aef118661704ed45a18235ca57a",
+          "bytes": 1690
+        }
+      ],
+      "journalSha256": "ab43b417e6b3b26c7968e7adb0834498fb6df87e0cb2bba3362a15151471048f"
+    },
+    {
+      "runId": "e6b98e7d-99fc-4e14-8356-2134261beeca",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/e6b98e7d-99fc-4e14-8356-2134261beeca",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624561,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749250456.6514,
+        "ctimeMs": 1792749250456.69
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "c6b07f8f61b0a3622f9f6f40b0b041e2fe9e19d6e1d779b6867b21b4e555c411",
+          "bytes": 2014
+        },
+        {
+          "name": "result.json",
+          "sha256": "fef84cc9665eacb4b6d2f96cc0770d3f56991d62ebfd133feaa4b27e121910fe",
+          "bytes": 2094
+        }
+      ],
+      "journalSha256": "7b464eead8d3f8a15b2c5498b15595a3842ed9b02400b48eb915c4b3f778ddc5"
+    },
+    {
+      "runId": "5ad1e2d8-2144-4165-922c-17ee44fc89fb",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/5ad1e2d8-2144-4165-922c-17ee44fc89fb",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156624690,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749291890.9426,
+        "ctimeMs": 1792749291890.9744
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "ff1f87c307f3338c4fd6e983623794f8e4f1cbf769060a2bcc07a96fccd5bff9",
+          "bytes": 4917
+        },
+        {
+          "name": "result.json",
+          "sha256": "a881a7a356193234466819ca55331b6bb7f5a5233a72c3475ad68a6fbbb7446a",
+          "bytes": 5076
+        }
+      ],
+      "journalSha256": "8c0a466eb1e948cfcb094da713eed80b6cb416355fa53a38cc65e9e3d2e865c3"
+    },
+    {
+      "runId": "3b21179a-ed4f-45ce-bc69-162c498489bb",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/3b21179a-ed4f-45ce-bc69-162c498489bb",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156625112,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749412766.287,
+        "ctimeMs": 1792749412766.3262
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "bf1086a1fe86209336317b44ca11a8945691f3d432afdcfe83df33197a31753f",
+          "bytes": 451074
+        },
+        {
+          "name": "result.json",
+          "sha256": "2bf9930a67fe2b31534ef967f6fa0c62e500e1b0c326d06c5def73abd8ae665c",
+          "bytes": 451236
+        }
+      ],
+      "journalSha256": "a32edc34ab4efbfa02566a694f48a739e92c8f794d25f2f1f52217aefaca33fb"
+    },
+    {
+      "runId": "e22b0652-ad10-4e23-9f70-d0e32f982267",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/e22b0652-ad10-4e23-9f70-d0e32f982267",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156627058,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749694539.5137,
+        "ctimeMs": 1792749694539.5496
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "d4be975d0853eb962704fec1b0a119c5e75e65de3ef085186064a827d6ff91a4",
+          "bytes": 1063
+        },
+        {
+          "name": "result.json",
+          "sha256": "da35bd60698b22e4099adeef221f7f4455fcc10575a93d6456339276fff19fe9",
+          "bytes": 1198
+        }
+      ],
+      "journalSha256": "6beae3b81cd9fdbbb8a0a748940ce35a527dec4b9941e275eba773427166c422"
+    },
+    {
+      "runId": "53bb0379-a31b-4efa-9587-205b1e12faa2",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/53bb0379-a31b-4efa-9587-205b1e12faa2",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156627060,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792749694588.4683,
+        "ctimeMs": 1792749694588.4976
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "73430962ffd5f972434d5e13f455187575ae1d43d2e368bf4e9fa3d00266d589",
+          "bytes": 2072
+        },
+        {
+          "name": "result.json",
+          "sha256": "1d8715ca5d8781ddcb1042c27ba563457baf4fe4f7b4c6e4a02fb1d052c8d67d",
+          "bytes": 2127
+        }
+      ],
+      "journalSha256": "a9135e8a236c057bd72a44ca007e5e3b8ab6e90b73bb761929ff252c4fd841f1"
+    },
+    {
+      "runId": "a33c4b75-4caa-44b0-ad11-df1319ccbf67",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a33c4b75-4caa-44b0-ad11-df1319ccbf67",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631875,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751454376.7642,
+        "ctimeMs": 1792751454376.825
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "231e21b9f18cb9ba6f4f727384904ad6b28b719c24daa845747448cecf4de787",
+          "bytes": 5488
+        },
+        {
+          "name": "result.json",
+          "sha256": "90e2ed73b2f2bf0b31849cad5b867f92b28c4982d808eeb0f039f2b4f2e5f2cd",
+          "bytes": 8485
+        }
+      ],
+      "journalSha256": "d0e62dc672deb0a642b85a42b5ff723023c661c5f2ce1f15057fc57c5835ca07"
+    },
+    {
+      "runId": "24035367-d075-40a0-a703-98c4ca934bab",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/24035367-d075-40a0-a703-98c4ca934bab",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631877,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751454427.7302,
+        "ctimeMs": 1792751454427.7642
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "a589fadd9b83cd402da59bab8631dde13910f921055e05a5e3d18c1f40f4d5bd",
+          "bytes": 2074
+        },
+        {
+          "name": "result.json",
+          "sha256": "6c129d639f13c84c5666ceb1abae2c0d08af4e02fa8ede8c02fa94a209da8e8e",
+          "bytes": 2129
+        }
+      ],
+      "journalSha256": "1bfd1328ad11067ed6d1f47cddb315113c8dee0c8450b89cdd9781f458b1cc6c"
+    },
+    {
+      "runId": "a03452c4-7ebe-45c5-ab7b-c06751624630",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a03452c4-7ebe-45c5-ab7b-c06751624630",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631893,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751454823.132,
+        "ctimeMs": 1792751454823.1665
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "3feb0942d59dcafac0646b7aa087c3d1c03f5fd62cd5b5b52f65aa82e4aaeb34",
+          "bytes": 2258
+        },
+        {
+          "name": "result.json",
+          "sha256": "1a5fb8f301ce1e9f7c6c31c4cc684acbf414ae6037de4035f78cb2180a8418f1",
+          "bytes": 2314
+        }
+      ],
+      "journalSha256": "1b699836c25bb987b2b1cef4d91ce450fb51529202e655c5e1490ec902bc7c3b"
+    },
+    {
+      "runId": "3084acbd-9e19-4520-aa8a-d86f8962a1ff",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/3084acbd-9e19-4520-aa8a-d86f8962a1ff",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631911,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751455241.3384,
+        "ctimeMs": 1792751455241.38
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "c3f247863cd2adec6db905e3b5734d07a8323885d3d4be7ebceacc551b28c1e1",
+          "bytes": 1858
+        },
+        {
+          "name": "result.json",
+          "sha256": "1481c24e7e5eb599deafff8720d3a5451841893837bfcdc13cb426e40adef49f",
+          "bytes": 1913
+        }
+      ],
+      "journalSha256": "1b3055160ca93d4ef0f22de5618393cc2393d8f4de1f9e072e847331228df0e9"
+    },
+    {
+      "runId": "eae48d72-b827-45ea-95cf-5ee8bce46548",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/eae48d72-b827-45ea-95cf-5ee8bce46548",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631927,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751455722.6519,
+        "ctimeMs": 1792751455722.688
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "591f978f93fb271162b136a600d32efa72830970029c45815d39e579eae09eb2",
+          "bytes": 1625
+        },
+        {
+          "name": "result.json",
+          "sha256": "32c58bfd0e16bbd1f98c95fdfea2e22d79d1817316a801873159c3d999df8e53",
+          "bytes": 1680
+        }
+      ],
+      "journalSha256": "4cb07396359dc6a2d2454f826cbd4c29f1056d1302a5878ccc4efe3762c54471"
+    },
+    {
+      "runId": "409c598a-ccd4-423d-aa7a-c87fed6e0a70",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/409c598a-ccd4-423d-aa7a-c87fed6e0a70",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631946,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751456145.115,
+        "ctimeMs": 1792751456145.15
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "c690368acadf598c7a534beb40a97ba7978b7d889e2d4935a2caa68317047290",
+          "bytes": 1624
+        },
+        {
+          "name": "result.json",
+          "sha256": "08478624e480d37acf159760e4ea50162ae1281c6300116c42642ed637775c0b",
+          "bytes": 1679
+        }
+      ],
+      "journalSha256": "c933d53fd84ab4d74f9eee6b4e587223d0bae61c44e86f0e59640afa42bb7d4c"
+    },
+    {
+      "runId": "56eb8609-876a-49be-bb56-1e991c8fd630",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/56eb8609-876a-49be-bb56-1e991c8fd630",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631961,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751456548.2854,
+        "ctimeMs": 1792751456548.315
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "51a79f306f57f520ad4aa80be3d8e8eda78b39cbedec329c69a4e06d7f786210",
+          "bytes": 2220
+        },
+        {
+          "name": "result.json",
+          "sha256": "827eb25c5d9a3f1d13a61a49f39e59ae9f6ad8d911468d1713589a8a8fd2f26c",
+          "bytes": 2275
+        }
+      ],
+      "journalSha256": "230d7a6f101dbec12f7c3cd83ff4b27f2be8c86e2242e1fa8f0f8d6d76e9c879"
+    },
+    {
+      "runId": "bdb5d843-581d-4fb3-b874-cc3738fdb466",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/bdb5d843-581d-4fb3-b874-cc3738fdb466",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631976,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751457021.0312,
+        "ctimeMs": 1792751457021.0703
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "ca104eea0d7c7b9e3bc3a042badd7f41f021fc4f1fc4ee9fa4366837860aa4da",
+          "bytes": 1626
+        },
+        {
+          "name": "result.json",
+          "sha256": "28e73021988df9b38d73261d6993593da86b994eb18cd31465428284e661a51d",
+          "bytes": 1681
+        }
+      ],
+      "journalSha256": "10c0b61c851d0b16c856f749e92750dcf82cc6c48c92292ebb92d9bbab827548"
+    },
+    {
+      "runId": "2ba5a229-139e-4532-80c2-f3f9c72e5325",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/2ba5a229-139e-4532-80c2-f3f9c72e5325",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156631992,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751457435.9246,
+        "ctimeMs": 1792751457435.955
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "915bc305073c13a51d6fbbcae505fa1509d9709402df66c39b2af25b2cb0fac2",
+          "bytes": 2369
+        },
+        {
+          "name": "result.json",
+          "sha256": "f6a82783da3221c0dd408f07982a74e75c2bbeef2103c22327050bde023f09c6",
+          "bytes": 2424
+        }
+      ],
+      "journalSha256": "b519e97eb443b5a4180cfedefb67758a802d78c14229ff89fea14956bfab35c8"
+    },
+    {
+      "runId": "c8217dfc-a546-4260-ab2b-3fa856866f68",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/c8217dfc-a546-4260-ab2b-3fa856866f68",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632012,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751457939.259,
+        "ctimeMs": 1792751457939.285
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "cc0f20c997a2112eac270e43e30bdeef974a0fdce09c72f110825beaefed7240",
+          "bytes": 1464
+        },
+        {
+          "name": "result.json",
+          "sha256": "1bd654887ce2e1d88e7dd9b16b925a0798a4a5f84bbc40edfc3969844150c09b",
+          "bytes": 1519
+        }
+      ],
+      "journalSha256": "e482378a2c7f1185f4534dcfda7ff1ff63e66dce001ad4bdf39084d17e430f41"
+    },
+    {
+      "runId": "eec6cd15-72e2-4a30-92bf-498d914e6395",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/eec6cd15-72e2-4a30-92bf-498d914e6395",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632023,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751458276.792,
+        "ctimeMs": 1792751458276.8247
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "cc3438a5201b886e8e7024ea0cb5a6003e56786d277e71cc7324df5a2891858c",
+          "bytes": 1627
+        },
+        {
+          "name": "result.json",
+          "sha256": "f789f4f3fa45f98ce6bf14aab639401f48d943352006aaed61cd051a777187b5",
+          "bytes": 1682
+        }
+      ],
+      "journalSha256": "d75d259fc0128d3d9dc83661d523b10fc28f0e4069180949bc2baaf1ba5642f5"
+    },
+    {
+      "runId": "6aee1ce7-2c1a-4b24-8f21-fe2e3d3d9f99",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/6aee1ce7-2c1a-4b24-8f21-fe2e3d3d9f99",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632038,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751458650.1902,
+        "ctimeMs": 1792751458650.222
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "33aec9f3681b04ce87adc7eeeec1a1413db3b6056c8444f0ec340730e84cd436",
+          "bytes": 1626
+        },
+        {
+          "name": "result.json",
+          "sha256": "7dd093ba15d9e8c7ba8466f55cab089bd72eebf2078a56f2500c3be3a82d4618",
+          "bytes": 1681
+        }
+      ],
+      "journalSha256": "453266e817babe8dfdeeebd909b7e6940e8e7a4dbfdb28831918d2cc14d919f0"
+    },
+    {
+      "runId": "a4679e22-c08a-46e0-a74f-c06eb613382c",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a4679e22-c08a-46e0-a74f-c06eb613382c",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632063,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751460010.237,
+        "ctimeMs": 1792751460010.2715
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "a59987be08e9384db6fa2904d3e6c1cc982f69b0e624e002b40df5fba5ebf724",
+          "bytes": 906
+        },
+        {
+          "name": "result.json",
+          "sha256": "15528e2a8266ee5a6b111141b92b2a26686b32f66f85b725737a42a3896cf922",
+          "bytes": 961
+        }
+      ],
+      "journalSha256": "1dc615dc42556753c2533c34383ec690bcbb14fc80ad3dbbb68023844bcb3fef"
+    },
+    {
+      "runId": "6f682feb-215d-4e3d-85ff-1b9d96032961",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/6f682feb-215d-4e3d-85ff-1b9d96032961",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632072,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751460414.154,
+        "ctimeMs": 1792751460414.1858
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "27f1e617e82cd1bd2c82b14e9c036424d37bbe6c32a3a5142c0e03dffba7e81a",
+          "bytes": 2091
+        },
+        {
+          "name": "result.json",
+          "sha256": "9246bac4e89aa1a3a2b44fc88cd2fcdd96a6f72d0a1d7313fde368ceed1f6d78",
+          "bytes": 2285
+        }
+      ],
+      "journalSha256": "569e89e7a1edc7b67f8536a584acc749915d36c63d0041870c18afa1e81d6335"
+    },
+    {
+      "runId": "1a5f8126-3c79-457e-81cd-e665f2703fc5",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/1a5f8126-3c79-457e-81cd-e665f2703fc5",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632093,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751461186.7595,
+        "ctimeMs": 1792751461186.7974
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "91ece126bf3e43227d1476e7ac5a27d207e74f4a08e9f0f65dee7455ba9f9734",
+          "bytes": 2087
+        },
+        {
+          "name": "result.json",
+          "sha256": "be982a5467a12c2b3990c4aac99ad03f114c8d9f33c46ef34532fd33ccfc9e96",
+          "bytes": 2282
+        }
+      ],
+      "journalSha256": "aa0f8831e49bd9d86e89f85a323df10a75a0e1a031b495640822eda79428c65e"
+    },
+    {
+      "runId": "37e6d95b-abb2-4275-aae5-4505eabc650a",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/37e6d95b-abb2-4275-aae5-4505eabc650a",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632113,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751461958.2341,
+        "ctimeMs": 1792751461958.2698
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "f075820b0867ce8dba22b027d6982fe27f8b4e972a0ba982f22d8cb5f63977f5",
+          "bytes": 2077
+        },
+        {
+          "name": "result.json",
+          "sha256": "e957d3a0994967d079a03f63f2b7ed5bbd6e37c26e426b929ba5b8034913ddc7",
+          "bytes": 2271
+        }
+      ],
+      "journalSha256": "6234b9f9a254338982055df0eb4bf0f7596821b8fa82598ebf32bb65f1eba813"
+    },
+    {
+      "runId": "54e76d26-0f62-487c-86f2-9ece41e53bad",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/54e76d26-0f62-487c-86f2-9ece41e53bad",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632138,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751463198.7256,
+        "ctimeMs": 1792751463198.7747
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "1553181c96f2babe89b1a32f86642e96a55688cdc9ee157d06e8d9e0666ae846",
+          "bytes": 2198
+        },
+        {
+          "name": "result.json",
+          "sha256": "4ca176b9c9d342418008fc0d80441de05815c7796c9b125ce87b826e15a909a8",
+          "bytes": 2278
+        }
+      ],
+      "journalSha256": "c96e79449d4788014247055cbbed41d5967fd701df65e5345a4259c92dea06c1"
+    },
+    {
+      "runId": "65e8e2f0-c8bd-4917-975b-d4ef6ca6316f",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/65e8e2f0-c8bd-4917-975b-d4ef6ca6316f",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156632159,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792751465351.3264,
+        "ctimeMs": 1792751465351.3635
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "5553ea07815700bf169c0306f329723d3b2d997b19f088ae7b08a4f220b79faa",
+          "bytes": 2847
+        },
+        {
+          "name": "result.json",
+          "sha256": "3a7477e468c23475a70787517721f81db2524278fe18e22c5ef0ff8fdad5dd53",
+          "bytes": 2927
+        }
+      ],
+      "journalSha256": "bde3e492b8401a5bcf7c6b42a7a9606243e057e5ac3af8650220dc3911bcbbf0"
+    },
+    {
+      "runId": "4191dc5f-1839-4a75-a558-f7d5e68b88d0",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4191dc5f-1839-4a75-a558-f7d5e68b88d0",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156636473,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753004291.017,
+        "ctimeMs": 1792753004291.0554
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "9c542e78c557cab9beeff83616509b604abebbf26b385359376ef21d1d5e6b02",
+          "bytes": 445764
+        },
+        {
+          "name": "result.json",
+          "sha256": "f0225dda79bd824cb3de184cf067dcae0fce5ccdd93f5f2576603ebce9f7eebb",
+          "bytes": 445928
+        }
+      ],
+      "journalSha256": "2cf26cd7af7b2d0d0040df13af70eac60c458d9ebfbf895fec5cfa8695b997b7"
+    },
+    {
+      "runId": "e97853b0-d84a-4498-bae6-237cb8d897cd",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/e97853b0-d84a-4498-bae6-237cb8d897cd",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156637827,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753075492.564,
+        "ctimeMs": 1792753075492.6003
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "resources.json",
+          "sha256": "ec253177609956718f5c20992ebb5542022915f4aa38dfcffe4bf2dff5fb22a8",
+          "bytes": 449371
+        },
+        {
+          "name": "result.json",
+          "sha256": "772dc863db4f16324242332354dd32874b70cdeaae02686cd453540dd5416f05",
+          "bytes": 449535
+        }
+      ],
+      "journalSha256": "046ed7a7f913b19b84280e847e411bc1b48fa2ef54e1caab778738751bb628b5"
+    },
+    {
+      "runId": "4ab8c479-9ee8-4d60-ba14-9f2f2e1dc955",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4ab8c479-9ee8-4d60-ba14-9f2f2e1dc955",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640546,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753595753.6016,
+        "ctimeMs": 1792753595753.639
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "3259bf20b2246be57fd9aa5e0bef975e3871f39f04120eea91ef214d19695778",
+          "bytes": 1483
+        },
+        {
+          "name": "result.json",
+          "sha256": "29968de75d21ade8574a0d7b0544690b7a73a458bafcdb78b95aa632d9c60520",
+          "bytes": 1618
+        }
+      ],
+      "journalSha256": "9e3b7df4658a29a742be0f18cca7a29894928c6a57c99043eaabacf6e3cacde4"
+    },
+    {
+      "runId": "5d7c1ac5-a0a0-4dc5-8ee1-770dae2f1ccc",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/5d7c1ac5-a0a0-4dc5-8ee1-770dae2f1ccc",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640548,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753595803.534,
+        "ctimeMs": 1792753595803.573
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "31008d38312be4552754d2e0a9f6085f6db2809218ef5d1d9cbd0293637d0a6f",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "ddf8ec88e1465670fedf84365ba2429c45ae278ed48fe1d8e3f5afc005ba07e7",
+          "bytes": 2992
+        },
+        {
+          "name": "result.json",
+          "sha256": "95b442b6ff7dc7f54c42306e80cf204478991971a5db836398da1cf403c4311b",
+          "bytes": 3072
+        }
+      ],
+      "journalSha256": "11e079f4b7e04d450574316064bd18e07a83e4d24329514082eed42c4f1122d6"
+    },
+    {
+      "runId": "84945406-8a3f-467f-bd46-d4ce1c10ab3e",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/84945406-8a3f-467f-bd46-d4ce1c10ab3e",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640706,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753638714.735,
+        "ctimeMs": 1792753638714.7852
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "f7e2cc61b89c086fdafbecc22524afd9df1f242f925076968570d77c5b77b7b6",
+          "bytes": 1482
+        },
+        {
+          "name": "result.json",
+          "sha256": "52f17f798fdc3dcd2ccea5891cfaea67f57b26510b3d62ac2cc2ad87d814cf61",
+          "bytes": 1617
+        }
+      ],
+      "journalSha256": "75100b04f85db1e1205af9bb39c6f9089d339974be76453aef5824f9957e8ec5"
+    },
+    {
+      "runId": "6ed0af19-0806-4959-9331-b282cb63d97d",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/6ed0af19-0806-4959-9331-b282cb63d97d",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640709,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753638764.5483,
+        "ctimeMs": 1792753638764.6133
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "cdce1d784b4e510347458d15e76077b6339748a7ea7de3a32be388c1c7c1c1e4",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "2f3674ba95605195ec52193f9ca8878aa1a5d32e39a58f0ca39ee664892d6eba",
+          "bytes": 2995
+        },
+        {
+          "name": "result.json",
+          "sha256": "c3c791a4daf51b19de1c43ad7736adb1436da628f95a845d3cf9c76524b36227",
+          "bytes": 3075
+        }
+      ],
+      "journalSha256": "9af623b48c9146b2d6bebd5d6dfa629853d85207e861666d4383bc62eb84c428"
+    },
+    {
+      "runId": "f2c55938-dd2c-4282-968d-c7a835c872ff",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/f2c55938-dd2c-4282-968d-c7a835c872ff",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640765,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753651877.1616,
+        "ctimeMs": 1792753651877.2002
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "9171f73dbc252f7d1dcf261b7ff67b7182733e39647eacbac3bf3f342cc37333",
+          "bytes": 4376
+        },
+        {
+          "name": "result.json",
+          "sha256": "a099a24d54745bbcec899927967f43e33734a4a84f5a35b28a16b2e829e1ed61",
+          "bytes": 5527
+        }
+      ],
+      "journalSha256": "679a423306540a4c77ec9f08340b9d1bd418aad75d45432eeac491c38973a344"
+    },
+    {
+      "runId": "0b340951-86c9-4c5c-a4b8-8f641f3e6097",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/0b340951-86c9-4c5c-a4b8-8f641f3e6097",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640767,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753651925.9368,
+        "ctimeMs": 1792753651925.9668
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "194c52fab8d9604cdcb2e9cb44525b001b65e6f8981b12d6ed815fe05c83ec61",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "962aec4f162b1f45641f7475a688b9f0ae3e8a4605f7d7ac94122787619719c9",
+          "bytes": 2893
+        },
+        {
+          "name": "result.json",
+          "sha256": "2a651c9f29325fdf04f1b89ec06c62eb57789f1fc84a1ad2d8cd8649e4f30d2a",
+          "bytes": 2948
+        }
+      ],
+      "journalSha256": "bd35e9e4f660d7fc14fb826f7bddb863e27c3a79e500facff9d13b8addf5fdde"
+    },
+    {
+      "runId": "9a0f55cd-e05c-4e2e-a8e7-ac59f7510a14",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/9a0f55cd-e05c-4e2e-a8e7-ac59f7510a14",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640785,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753652313.49,
+        "ctimeMs": 1792753652313.5278
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "50a39ab12e27bdb1a0159586416290a8518a411205557f86e459502654fe67ed",
+          "bytes": 1475
+        },
+        {
+          "name": "result.json",
+          "sha256": "eb0268d19ef5453e843483a4f60dbb2618beabf9a5aa248cdb0d312c7ec240b1",
+          "bytes": 1530
+        }
+      ],
+      "journalSha256": "d18bea5f432e04e551403343536b4215ee8d32db4f1f976fe1b51b550798f0c7"
+    },
+    {
+      "runId": "49d632a4-a998-475c-add7-6350ec924640",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/49d632a4-a998-475c-add7-6350ec924640",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640803,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753652924.7415,
+        "ctimeMs": 1792753652924.775
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "99c8fedc8c43f9c0fab3151830d29d904506f9369dd77484c1f645425b65d438",
+          "bytes": 170
+        },
+        {
+          "name": "resources.json",
+          "sha256": "9f569dbe5517207144a55af43c071614c2a925f97a8a4207dae15ae7601447ff",
+          "bytes": 5550
+        },
+        {
+          "name": "result.json",
+          "sha256": "ea6f042670e9bbb5384144e77ac8e8df9e270bd039599c1f304c1e4a2fcd92c7",
+          "bytes": 5605
+        }
+      ],
+      "journalSha256": "4097de00da65265f49e70c7e1dc2d0ed99e650bfcc47763a7daa06695f53b04b"
+    },
+    {
+      "runId": "d98656fc-a500-40e8-b658-bb42f059bfa8",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/d98656fc-a500-40e8-b658-bb42f059bfa8",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640829,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753653739.1255,
+        "ctimeMs": 1792753653739.1528
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "230133cbd27dc3c28ef58a9bbaefefe699eafe7484af51b949a95e6fc0fe3495",
+          "bytes": 2019
+        },
+        {
+          "name": "result.json",
+          "sha256": "654b5a61544d5be838a077388f9f90dd4e9fbc82799876382e66a7ec87da497b",
+          "bytes": 2099
+        }
+      ],
+      "journalSha256": "55bea34374c5de1737bd4e955f5f9d4d0490b633c28bdb295387232d500d9bb4"
+    },
+    {
+      "runId": "4f72a5f8-8491-469c-bb8c-42a4927e073c",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4f72a5f8-8491-469c-bb8c-42a4927e073c",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640850,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753654613.196,
+        "ctimeMs": 1792753654613.23
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "4228f5954d24dc29677b014b705a7d05989b9cad2b10ac9f545375500fab1571",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "8d13213f8c3638dbee24eaf3c91b83fbc7f0b40920df48a01065d6a78987a96f",
+          "bytes": 2697
+        },
+        {
+          "name": "result.json",
+          "sha256": "91df27263bcb6bc158a75095bd8dd9b55a9ea3e49afb10820f4dd07aca981438",
+          "bytes": 2753
+        }
+      ],
+      "journalSha256": "565c74ad12fb23e90184e31a7cf9664f8d2b240179bd0a56bf0ed581fb56ec1d"
+    },
+    {
+      "runId": "451d9d31-58ef-4f5b-9f83-244837afe49f",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/451d9d31-58ef-4f5b-9f83-244837afe49f",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640868,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753655187.1094,
+        "ctimeMs": 1792753655187.1414
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "3a0335e0560bda426a59a21beb8a9d6040e6526c6bee1b516f56f3b6ac46a85a",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "d463aad8a3af04c9f45e0c49d17fa03382c2e4c3f9b0e2ce4c396fda9fab2eeb",
+          "bytes": 2700
+        },
+        {
+          "name": "result.json",
+          "sha256": "fb6713c3140af5a491485ecf99602a8ed310cef31756dee49b21ad1c01123a63",
+          "bytes": 2756
+        }
+      ],
+      "journalSha256": "3856aa44bf54638489664ba24650e80d2b5168a0bff88b414cd1c4cb6c23fbb5"
+    },
+    {
+      "runId": "e676f98e-6f5f-48d8-b6b7-e08eefcc0296",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/e676f98e-6f5f-48d8-b6b7-e08eefcc0296",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156640886,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753655710.9246,
+        "ctimeMs": 1792753655711.119
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "f0a6282f59d7c73eba63763a7ceddb630e3faec380b76323b3af686fa7e3f944",
+          "bytes": 2023
+        },
+        {
+          "name": "result.json",
+          "sha256": "c9c813547e3e4737c30deb54ae09c7d24df58f2893e0f2aa1a63d0b4d806b033",
+          "bytes": 2103
+        }
+      ],
+      "journalSha256": "76a9eb422343098bbb98faaaf1e931e2c6ffe898db1e9d728d1ec2a556b60f11"
+    },
+    {
+      "runId": "b7c5aee5-8b94-44a9-9169-563de8295d5d",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/b7c5aee5-8b94-44a9-9169-563de8295d5d",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641024,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753696934.417,
+        "ctimeMs": 1792753696934.4612
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "efb18e15013e2cf5e4f0c6dd9510469b0ae26a509f6d2a9186e847270f8fa8f8",
+          "bytes": 1665
+        },
+        {
+          "name": "result.json",
+          "sha256": "8857fdc52f386c8adcb8c5c46838d0633ea52f72efbf78e26a6e7519b4fee849",
+          "bytes": 1800
+        }
+      ],
+      "journalSha256": "fcb1b7a4f051f869bf23024eb851ca0d576886e67d63e127dd93676ddc950c32"
+    },
+    {
+      "runId": "8ef5cdee-b5a4-4fc1-abbe-6b8476b5110c",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/8ef5cdee-b5a4-4fc1-abbe-6b8476b5110c",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641026,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753696985.4521,
+        "ctimeMs": 1792753696985.492
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "2cdbb0be9cc22e22fc1c868903f40f466ccfdaac7ecf052cedeb25d5565ebb94",
+          "bytes": 2138
+        },
+        {
+          "name": "result.json",
+          "sha256": "1597a800c9fcaacae0b47cc545d096314f0c6630b695c253babba1fcc3bfcce3",
+          "bytes": 2218
+        }
+      ],
+      "journalSha256": "c65a51d63d6e034ddd3a3770049fa54c89ffce83e5e9285b7919e6312da3bb22"
+    },
+    {
+      "runId": "6311b49e-3ce0-4c8e-8f90-99cfda4453c1",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/6311b49e-3ce0-4c8e-8f90-99cfda4453c1",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641107,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753722500.7214,
+        "ctimeMs": 1792753722500.7585
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "fd96c323f066d4dd21b3a7e559ceaf45ad40544439f64d363f2260a57d2cb4fb",
+          "bytes": 1333
+        },
+        {
+          "name": "result.json",
+          "sha256": "6f72daead5c71c37550e0c9aedbcb96b5f48e9f2d51be3bba81df3368fcb4bfc",
+          "bytes": 1604
+        }
+      ],
+      "journalSha256": "832bd08f89dbc11466687bcab68feecef1422e1c48f1a4d7621bccf2f9c8cda1"
+    },
+    {
+      "runId": "4c69b554-3c5d-4fef-a925-9407413d25c8",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4c69b554-3c5d-4fef-a925-9407413d25c8",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641109,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753722550.612,
+        "ctimeMs": 1792753722550.6516
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "12580c1e46ab06bf941aa499fea6ced2ef0c6f5440b93305f0490d2d8ecaf703",
+          "bytes": 1750
+        },
+        {
+          "name": "result.json",
+          "sha256": "2d6696adb918f344d26be2a6bf5f4b0c00be80713d417d2e31f15aa99d90a13c",
+          "bytes": 1805
+        }
+      ],
+      "journalSha256": "49db1ef8416d6ca916f1e9e756d77a98afb716afb24785fbd85e8253fc289754"
+    },
+    {
+      "runId": "88489a41-fd89-450e-bef8-c47ac99dbd98",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/88489a41-fd89-450e-bef8-c47ac99dbd98",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641248,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753751671.3,
+        "ctimeMs": 1792753751671.3425
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "1f4af9907a39315bdb7065bd8c719ec562427bdab8b2e360a4d703af80f1bc3d",
+          "bytes": 6115
+        },
+        {
+          "name": "result.json",
+          "sha256": "693c16955a3943b7d6cf0701c0e0e5072dbc3df41ee43cf2d29c0aed47147a57",
+          "bytes": 8876
+        }
+      ],
+      "journalSha256": "32c07567f900439cdbda2be4d5703ec9958ec39ecd195351b475e0154cfa934d"
+    },
+    {
+      "runId": "3dd62e8c-bb03-4963-a331-72278752f91b",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/3dd62e8c-bb03-4963-a331-72278752f91b",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641250,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753751721.292,
+        "ctimeMs": 1792753751721.3286
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "1717716b397df192ceeaeb4af9bd023c25ef89782525cd7cd4587525bdb7159c",
+          "bytes": 176
+        },
+        {
+          "name": "resources.json",
+          "sha256": "5d90d9de1bf38b58f7049affa5d5996d0b022b0da3e15402f97296b2951e4b2f",
+          "bytes": 4093
+        },
+        {
+          "name": "result.json",
+          "sha256": "312b7e47c980af660ac43924ab4711339a50d88acfe486345664f9e563d9967a",
+          "bytes": 4148
+        }
+      ],
+      "journalSha256": "d8b097568087b3bea6f1064593440653261ad2e4cc32141b5b4fa248603bbfc6"
+    },
+    {
+      "runId": "25b6f4f5-a387-43e8-a805-3930d98bb3c2",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/25b6f4f5-a387-43e8-a805-3930d98bb3c2",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641267,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753752105.433,
+        "ctimeMs": 1792753752105.4724
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "524fc60e8d4bcaaf65e6a4b83e46ed7c6683f20705e7bae798d19d18d15ba2c1",
+          "bytes": 177
+        },
+        {
+          "name": "resources.json",
+          "sha256": "08df55169632808656c6dfb50bf0084648a0f1a7ce2a9a491123bab9244c60cc",
+          "bytes": 4152
+        },
+        {
+          "name": "result.json",
+          "sha256": "af278d7d53ef539587bea6f58e58cd787c1e0373505b375d8bb71f466888f451",
+          "bytes": 4208
+        }
+      ],
+      "journalSha256": "ae1fa22ed5193a5e9c230a5f5e0b1baac7af4bc97ca354038d23b42e7ecd154d"
+    },
+    {
+      "runId": "8d97a628-12f7-4487-8d8b-a789cfa2d7c4",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/8d97a628-12f7-4487-8d8b-a789cfa2d7c4",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641286,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753752505.3853,
+        "ctimeMs": 1792753752505.4175
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "672a65f03c66eb62661fe8ca7c2058b88bc76b24580143cb79081ee9dbd3b3b2",
+          "bytes": 82
+        },
+        {
+          "name": "resources.json",
+          "sha256": "f094e2db1df34587abdac05e79f2ca7d06ef3b5ac93affc40bcd767e6528182d",
+          "bytes": 2960
+        },
+        {
+          "name": "result.json",
+          "sha256": "2e09f5514793e4c112b4b1b172a35c436fc5c61beae2718ad22b75ff0374fa25",
+          "bytes": 3015
+        }
+      ],
+      "journalSha256": "cbe09de71eb9257557455b362f9ae8c10895483c986c58ce34b7228acd89e815"
+    },
+    {
+      "runId": "2c5e6bcd-d556-4450-ba3f-c0f0e3d1b149",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/2c5e6bcd-d556-4450-ba3f-c0f0e3d1b149",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641306,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753752981.9373,
+        "ctimeMs": 1792753752981.9775
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "2b2851a7844ab6ca15ac5b8895bc392b1ffa8dd27bc4fa38c4c0bf01ad918776",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "dada2090aeea8306549cb0c33c2a546d6ddeb1b8b03a97033e7343615b6c24f8",
+          "bytes": 2791
+        },
+        {
+          "name": "result.json",
+          "sha256": "49eecefe755f66f378848dd6655887aaae72c285685891222ffb4f863272281c",
+          "bytes": 2846
+        }
+      ],
+      "journalSha256": "c7dbe7b34abc3426cb211b8e5d1be8d450331590a39deffe8fd9674ef988d6c5"
+    },
+    {
+      "runId": "854d091a-272d-489f-a1c9-f1c722e165be",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/854d091a-272d-489f-a1c9-f1c722e165be",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641323,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753753373.7107,
+        "ctimeMs": 1792753753373.7834
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "c81eab9072742c8f1a95282990ec0db4ec215aabc7ceaf047344ceb8324fa7a3",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "ff03a74035e55685bea4ac16efa4f3d94c5960f67992840d6d0fe91b524aad14",
+          "bytes": 2793
+        },
+        {
+          "name": "result.json",
+          "sha256": "09b209a737036c6a5a63f1a8d1b4b7f2e089bb5c7a19fc3fe8997bdebb7af31e",
+          "bytes": 2848
+        }
+      ],
+      "journalSha256": "78bc8d1c3e9578fe0a4d19efd01f60c86e6c14f7668b9d6793b0a7707885fe53"
+    },
+    {
+      "runId": "8dbd1bca-4b08-4fb2-92ad-d957d98bb8d0",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/8dbd1bca-4b08-4fb2-92ad-d957d98bb8d0",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641342,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753753765.5193,
+        "ctimeMs": 1792753753765.5535
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "afd7c8d0f279b1781e2b8f4173959c2013326e297c8f38604edb7a3b47f1d7d7",
+          "bytes": 166
+        },
+        {
+          "name": "resources.json",
+          "sha256": "50cb2dd715d4a0cc1d2c3bf8d67823d91c4531bf3075d8e37c3fbc34733e0976",
+          "bytes": 4217
+        },
+        {
+          "name": "result.json",
+          "sha256": "28f15005fef5d672e856c2c54785435019a3cd50265db2a9f41a16884c882627",
+          "bytes": 4272
+        }
+      ],
+      "journalSha256": "347a91cf21e513d29efcd19d819bfd83f1dbcab7f16d8c4d706366f50d67686b"
+    },
+    {
+      "runId": "dc0de704-2866-4ed4-b9de-aa88eca402c4",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/dc0de704-2866-4ed4-b9de-aa88eca402c4",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641360,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753754224.087,
+        "ctimeMs": 1792753754224.1248
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "b871335bd6a615aeb8e9312fe58d95494943651da4992f92d51975c9cee1c4dc",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "d0961cdcb31cb432bee07cfa527214f606074efc17871adee7be947707a1892b",
+          "bytes": 2786
+        },
+        {
+          "name": "result.json",
+          "sha256": "92f0dfcf91ff4980b7423ef5202c472110e1437c61aeb825f6f900f59d94b75a",
+          "bytes": 2841
+        }
+      ],
+      "journalSha256": "5c6ca94482f033d97fb11e6d015414b01a85a396d4c1c17c5deaa3d0872eeba1"
+    },
+    {
+      "runId": "0083f152-1d46-4734-a3d2-c62c11ef7b95",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/0083f152-1d46-4734-a3d2-c62c11ef7b95",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641377,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753754637.3438,
+        "ctimeMs": 1792753754637.3762
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "d4773c1310828436455a6d41f63bf7f7d36e3bd64c71aefa7066c674bd77f400",
+          "bytes": 172
+        },
+        {
+          "name": "resources.json",
+          "sha256": "5a60d2e1055ca7e2c298f0304afdec2f4c6a480798de931af90e4a8175d17f90",
+          "bytes": 4376
+        },
+        {
+          "name": "result.json",
+          "sha256": "b4e9916718527636f5a7ce966e7c7cb35989931192346cf6f541955b465351be",
+          "bytes": 4431
+        }
+      ],
+      "journalSha256": "77d6678639837a07f1210fbf21c764eceedcb665c1c75bb18cfd59b0d112c30b"
+    },
+    {
+      "runId": "7752ef55-d583-41ee-a135-716b2c96c19c",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/7752ef55-d583-41ee-a135-716b2c96c19c",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641401,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753755148.1226,
+        "ctimeMs": 1792753755148.1514
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "3a3f6e6a7e70e42df4d4464d119d6d4c8d7dddd38e2aede497c12bced5c1ac8a",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "191a3e1efb5a70e4e7d2b9cb16c5fdd6884f0ea9e90f69c72b7cfd7d9816d2f0",
+          "bytes": 2631
+        },
+        {
+          "name": "result.json",
+          "sha256": "9ec43c48f1030c0ba9b870ef4c7b5261fd96df363c0edd90543fc37f51595bce",
+          "bytes": 2686
+        }
+      ],
+      "journalSha256": "ebcc37fa57279c7b1dfd6df2f883ae55dfa0896f0828b0e3321896bb1e4d1832"
+    },
+    {
+      "runId": "212d1c4c-f608-4208-81bc-d2b150447ae4",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/212d1c4c-f608-4208-81bc-d2b150447ae4",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641415,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753755483.861,
+        "ctimeMs": 1792753755483.8916
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e181ab229c18f62b2de9b538a666a6472c699eab3494856595c40290f25927d0",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "77d7a46c6e6acc8123ac12c05ee54989a81703996ca04017948a31eefd72a39e",
+          "bytes": 2791
+        },
+        {
+          "name": "result.json",
+          "sha256": "e28a0dd259caf0ed7ada323cda3096847cc57f4f35ef1ceee4309e829742a1ac",
+          "bytes": 2846
+        }
+      ],
+      "journalSha256": "f53413bca94471f8a5c904f2e88c5621121bf7dc936d504ce84f98336e4ff82c"
+    },
+    {
+      "runId": "c56202e2-0168-439b-add4-86c3aa025f23",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/c56202e2-0168-439b-add4-86c3aa025f23",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641431,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753755862.8474,
+        "ctimeMs": 1792753755862.8774
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "3846cbb7bbe18d587f736afe60b95ed2efefd48f88e6047cd8c337ca7bba8cf4",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "3ac1c96b2ad36a289c9256a607edab25ec76d72dbdcf37a97f188cc29258ea7f",
+          "bytes": 2789
+        },
+        {
+          "name": "result.json",
+          "sha256": "028ffc4f5cbff93cfd704d746c9e61f01735b752a5b59cf7809d14f069d0eb95",
+          "bytes": 2844
+        }
+      ],
+      "journalSha256": "f01a2e6c49f4ac478caeca3090b4a241f78d6e133afaae5462c67e5581c1ee09"
+    },
+    {
+      "runId": "c5735597-956c-4431-954b-3cc7a847d3cb",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/c5735597-956c-4431-954b-3cc7a847d3cb",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641453,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753757239.249,
+        "ctimeMs": 1792753757239.293
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "332d7266d3a8058c361bc4585e15f993dfa58394c107a4dfc7371e1a6e489519",
+          "bytes": 1336
+        },
+        {
+          "name": "result.json",
+          "sha256": "0cc0a1380d776e06f3073de393b8cf71c2f43e6b4e45a23bbdde61851eb899d9",
+          "bytes": 1391
+        }
+      ],
+      "journalSha256": "3e01a644305bb5c2d0744c35616feb99f41aad0c29cc51201bcc7a4a3fa7a980"
+    },
+    {
+      "runId": "fe7e12cd-6c2b-488c-8a0e-b7bcd6d17fd6",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/fe7e12cd-6c2b-488c-8a0e-b7bcd6d17fd6",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641466,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753757657.5803,
+        "ctimeMs": 1792753757657.6113
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "beac396b8eace5736befd3ad804396bcd181263293d3f1f0eef357f0f0e77fb2",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "685a812aced4235a760c599d6ea71ba25ddad894f6f73767ba547d53b41fd498",
+          "bytes": 3253
+        },
+        {
+          "name": "result.json",
+          "sha256": "fb382d572654927a8c17eec5fc27cd6d1a42de02cc5af1063379517e981465b8",
+          "bytes": 3447
+        }
+      ],
+      "journalSha256": "4e533eed06556a1b970aa567e12b587f8a40f4aca30d1a67ef7b4d0f194c7a7b"
+    },
+    {
+      "runId": "0ddcd4ce-512a-4d39-b8a0-43cea56a6acd",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/0ddcd4ce-512a-4d39-b8a0-43cea56a6acd",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641491,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753758443.5273,
+        "ctimeMs": 1792753758443.559
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "a11b47980544ea101f80851091a4325a71fcdc8b99456fc30d30ea0285d766aa",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "c6026bc2fd753293eceaabff4116517eca42fbb7b6fb1646c6a62038c4d611b6",
+          "bytes": 3253
+        },
+        {
+          "name": "result.json",
+          "sha256": "fc6f200be959b25a6ee7564a88ebb731368da1f2add73cf123c9dfdfcdebea42",
+          "bytes": 3448
+        }
+      ],
+      "journalSha256": "20495a503a99f2ed6604bd009adfae470a2ca68f53471455ed80f6d1bb524273"
+    },
+    {
+      "runId": "3d087d44-3fed-46b4-bfea-9e7c23404997",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/3d087d44-3fed-46b4-bfea-9e7c23404997",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641523,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753759231.3408,
+        "ctimeMs": 1792753759231.3716
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "9215eb5b8634e9e8f176cc3140b9b4763782183af04607b57db3954aa5ad38d7",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "f12c8c4f89ff234cd17c214c5802e37597860a8d3f6cbb2548f7c4c9d805df8a",
+          "bytes": 3250
+        },
+        {
+          "name": "result.json",
+          "sha256": "5ff6513b72d56c1dd2f8dfcd5aff4846af6a99f4f58023ad4031c46455a3ae21",
+          "bytes": 3444
+        }
+      ],
+      "journalSha256": "c9c24a84505ebca33aa2eeb13a296cfdcc12776a064aaf31b8b9286e4d825766"
+    },
+    {
+      "runId": "dc52cb2a-3418-49c5-80ca-5be369306988",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/dc52cb2a-3418-49c5-80ca-5be369306988",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641549,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753760481.5286,
+        "ctimeMs": 1792753760481.5647
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "01946014a18398a7aebda5b42aa40a12b5c5e1abb4fddaea1c9c71b9c9200373",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "2fbf31d7bf49fc7adceec9ddeb2d67cdc5689ffc65ea4f17c18a60c69dd3fa6f",
+          "bytes": 3369
+        },
+        {
+          "name": "result.json",
+          "sha256": "a42b2b86d3ce23dc21de313ae923f120f6c11f8eed0ca64992fd61ddfdb5ee6b",
+          "bytes": 3449
+        }
+      ],
+      "journalSha256": "7466ad4128f643aa27c28a9eb89a6038062149303d1ba83806ad57a3e14d15b9"
+    },
+    {
+      "runId": "29e99925-664e-499d-b548-af383e39a370",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/29e99925-664e-499d-b548-af383e39a370",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641570,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753762632.9194,
+        "ctimeMs": 1792753762632.955
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "4650d4f4de796dec45bd5d9e6042f533e5af8e239e61142eb708b77ed1fe165e",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "418369f7c8e54c6a042fa853d90a2237a56c1f948312b7d5a88309aa3be4ff52",
+          "bytes": 4245
+        },
+        {
+          "name": "result.json",
+          "sha256": "a19fc8c9f924ad36f42ead826b86c2192319685e2ce1c4895730938e75b22eca",
+          "bytes": 4325
+        }
+      ],
+      "journalSha256": "7c467af34972bb2e5e55fb2bef7cd75a8bee5c21894622d4eac4a61a7321796e"
+    },
+    {
+      "runId": "13b32f40-e30e-4b21-8f82-4efe8fab3c13",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/13b32f40-e30e-4b21-8f82-4efe8fab3c13",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641805,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753845589.0078,
+        "ctimeMs": 1792753845589.038
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "24de2e0193e37cf14951588861e9b8996763c1bf58aa0b6581e643d452aa0e3c",
+          "bytes": 4792
+        },
+        {
+          "name": "result.json",
+          "sha256": "d896b372f5862e6b699286c09e797df3a52184c3ffd642b820e4001d8976e6a6",
+          "bytes": 6358
+        }
+      ],
+      "journalSha256": "dd7c588ac1f9dfe5b61b8ceb913c522de5b5268bb8eae7dc0970aed4931d7531"
+    },
+    {
+      "runId": "4051b0c2-eadf-477c-a1d7-6cda204f6818",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4051b0c2-eadf-477c-a1d7-6cda204f6818",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641810,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753845728.9963,
+        "ctimeMs": 1792753845729.031
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "cb88a25adcae91b648541c23d20be9d598cceff5907b0813e2975cc66c39fe27",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "6fd2cf2a91d8fcc39420f2f52fad5acc221a325f4f5edbd077047c29a817186c",
+          "bytes": 4014
+        },
+        {
+          "name": "result.json",
+          "sha256": "391074d40e95abe592174495afc80f57daa0755dab34b73ff94f17bc202d281a",
+          "bytes": 4094
+        }
+      ],
+      "journalSha256": "86c630764b4158893e0c6274a9f497807bacc399e9f494f2095791249478eebb"
+    },
+    {
+      "runId": "a63c81ff-6bce-44a1-9dc8-06cb5d694a8c",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a63c81ff-6bce-44a1-9dc8-06cb5d694a8c",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641830,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753848081.192,
+        "ctimeMs": 1792753848081.228
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "2729ade7ebed97643b62de37d518dbb91934ea764089063edc1710e0a27225db",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "30eac0be590bf204ce2cb2d393a2f6fa2632008f0c13ced9914a1a932c5f88cc",
+          "bytes": 2891
+        },
+        {
+          "name": "result.json",
+          "sha256": "d9dae5382d3bd1f7c3d9f9ea2cd34916a60c39714a599ce13904330749f6126f",
+          "bytes": 2946
+        }
+      ],
+      "journalSha256": "3b91584338132153b887575340b57d5c47f079196a288d8a8c9ef23256b47868"
+    },
+    {
+      "runId": "4812d6cf-35f3-4d2b-ba6b-05355dcc042a",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4812d6cf-35f3-4d2b-ba6b-05355dcc042a",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641847,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753848474.2969,
+        "ctimeMs": 1792753848474.338
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "f66f6e4da68aba332abf495f83644701654349404ce852fa10a9c950383bb961",
+          "bytes": 1474
+        },
+        {
+          "name": "result.json",
+          "sha256": "a9bb2bebfb9c4b88092f3a5b77faf62d62940e2c9e2b3d97f435c5df7405e66f",
+          "bytes": 1529
+        }
+      ],
+      "journalSha256": "4c4a5db2ca7bbfdc4ed6623bee9b8b0b9ff88b16811f9e572defcdf3b60d634d"
+    },
+    {
+      "runId": "7ffc8d37-41b7-4998-80b6-ca77cec03a47",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/7ffc8d37-41b7-4998-80b6-ca77cec03a47",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641870,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753849085.8293,
+        "ctimeMs": 1792753849085.8613
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "fbdb660ca6bb931dde21201c471d3bef76e4cc68bceec0afad0be3a8f7b17981",
+          "bytes": 170
+        },
+        {
+          "name": "resources.json",
+          "sha256": "980f983a9c9433621b25128d541dad685f16ca7150c09b09c25e88b025ccf0ba",
+          "bytes": 5561
+        },
+        {
+          "name": "result.json",
+          "sha256": "8507d67453c79de3614662edbbdd59ae13c586eabb938f5dda46895b79187cd6",
+          "bytes": 5616
+        }
+      ],
+      "journalSha256": "75b16045f333211a850a64c5af2d467a3a77d3ae39741f0bb3ad2ec48bab3aa9"
+    },
+    {
+      "runId": "c442b9d9-dad4-484e-a673-969c2c6c63e4",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/c442b9d9-dad4-484e-a673-969c2c6c63e4",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641896,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753849850.8423,
+        "ctimeMs": 1792753849850.8704
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "b0e78a24f305ae4b1101db9772b8aa88dd0a1af40ac2df9b6264ab4c7ba54161",
+          "bytes": 2020
+        },
+        {
+          "name": "result.json",
+          "sha256": "419b6a8fa6d4149b21e23a3d9da9b91c2861bd38f0dee66a96a8974ff2fc4ba4",
+          "bytes": 2100
+        }
+      ],
+      "journalSha256": "679466f205f3060b08d1af56c38e7a43a233647612761ad6e86b392a13cacc2b"
+    },
+    {
+      "runId": "fdffd2d7-5e91-4b8a-8955-de9912703165",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/fdffd2d7-5e91-4b8a-8955-de9912703165",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641914,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753850682.8926,
+        "ctimeMs": 1792753850682.9302
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "76c1eab242ca67780cf85870f7b86e3d51f3200c5152cc17f9a53631fdd2a52a",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "394647023027032ca6aa6b853668c4cbd75eb427e014227d963049f36c3db6a8",
+          "bytes": 2694
+        },
+        {
+          "name": "result.json",
+          "sha256": "fcfac51b8d2f6f8c9352883705f46af21b10295df101f3ea1d30fe9b9e323683",
+          "bytes": 2750
+        }
+      ],
+      "journalSha256": "9dd0bf3e46a8fa747350b30cf2a5595e7ca603f1c7d428680af799ad05804295"
+    },
+    {
+      "runId": "52f9af1d-1338-4c07-b074-745adca7609a",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/52f9af1d-1338-4c07-b074-745adca7609a",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641932,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753851257.0325,
+        "ctimeMs": 1792753851257.064
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "4e36b3745e2641d7d64b738f2563c8667cd8a89c54e9e5d5a951e8ed2351b899",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "3a62010f3ea945bcb6855cad8e7b2be0001cbc1fe5a0896d8459cfe6238aee93",
+          "bytes": 2698
+        },
+        {
+          "name": "result.json",
+          "sha256": "f2aab76353332a80079e68687f3bdd58dac80c76a9396d09bbd0a57d0b45aa64",
+          "bytes": 2754
+        }
+      ],
+      "journalSha256": "e0c27fe106171150c65f0bb6f3a191e56bb49c453dea8690665821c90415264a"
+    },
+    {
+      "runId": "fa1356f9-7eeb-4401-b527-c147743a1f05",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/fa1356f9-7eeb-4401-b527-c147743a1f05",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156641948,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753851782.2869,
+        "ctimeMs": 1792753851782.315
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "ece93b6d59cae7e10b02ba8038b31cb2b4dce1d8d95c0e2056a92d9070073652",
+          "bytes": 1751
+        },
+        {
+          "name": "result.json",
+          "sha256": "42ec2f4093490da069e45eec328eb687068f723a4e59bdde852db3108ccc7fd9",
+          "bytes": 1806
+        }
+      ],
+      "journalSha256": "bf7a91aa6e12114680484dd071f915119b4483324f1d35e799c1fd3e768f1be3"
+    },
+    {
+      "runId": "2f91cff0-153e-42e2-bc2f-ee510b327092",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/2f91cff0-153e-42e2-bc2f-ee510b327092",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156642054,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792753892158.8418,
+        "ctimeMs": 1792753892158.8801
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "6cc60462b6499149b5c74935bffce66d35a07228f0bbcebda5d804608036a2e6",
+          "bytes": 158311
+        },
+        {
+          "name": "resources.json",
+          "sha256": "816fc39ef63ccfbcfea5013439c43c85da46e0d7d762b28028de1435489dd782",
+          "bytes": 2304173
+        },
+        {
+          "name": "result.json",
+          "sha256": "9bdaa955129f9d8103748128b35071c660686a1457fb040995cd3427a332b12f",
+          "bytes": 2304338
+        }
+      ],
+      "journalSha256": "e0b40a04eec4e933720b58350bc960a2fefd6483ed0f289b68f7ecf68abb23d9"
+    },
+    {
+      "runId": "17a5d4c6-7190-481e-a307-57ab8fa34ede",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/17a5d4c6-7190-481e-a307-57ab8fa34ede",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156668158,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792756900981.8325,
+        "ctimeMs": 1792756900981.8696
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "eda31f34b96948fffae06b318985741f7b259a37c8a57644107d64c9bf32d5b2",
+          "bytes": 2756
+        },
+        {
+          "name": "resources.json",
+          "sha256": "05276433efdac863578b5e9185c407308c695ecd3c23661fac466b4091be50f8",
+          "bytes": 43546
+        },
+        {
+          "name": "result.json",
+          "sha256": "9230df39c84672efe347ca8ea7a78344e64f4f7f4f99c0a2f89b369aea8cc8ad",
+          "bytes": 44992
+        }
+      ],
+      "journalSha256": "079ebd985060abe37255d97c056786e3e67db835bedf7b4447e52b43412f84ff"
+    },
+    {
+      "runId": "715cc255-8156-4fed-bddb-02489568ce82",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/715cc255-8156-4fed-bddb-02489568ce82",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156668209,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792756904399.617,
+        "ctimeMs": 1792756904399.6555
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "26cad30a15b45db39041086649ebebb7adbbc8d14053205d484e67d7464c740b",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "606caf9eb71efec95ac656760652c1dad753e13fba29f494a3d78b4bf38ac9b5",
+          "bytes": 3212
+        },
+        {
+          "name": "result.json",
+          "sha256": "243b00d46a15ffbf514f52f91258974c44151c31c5dd323d20568d5d2b0fcbbd",
+          "bytes": 3267
+        }
+      ],
+      "journalSha256": "daf2bc7df396309694787f83a567a57bdb8a46adfa6077c629f3e3a44dbe9be0"
+    },
+    {
+      "runId": "4f915175-2cb2-472b-b1ae-1341e92cfc31",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4f915175-2cb2-472b-b1ae-1341e92cfc31",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156668265,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792756907364.0496,
+        "ctimeMs": 1792756907364.0837
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "4d49865d4af7028961913ea3370420f10aa83d282d3f8e88236be31235398539",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "aeed3f1e4f0ab560d6b14e23f38c332f9d3bda647e6d5dd9139ba4be5b5b4b54",
+          "bytes": 3277
+        },
+        {
+          "name": "result.json",
+          "sha256": "dc3240f02424e3c355a54b4efc721ce23909ef09fec133b7497593381e0c1afe",
+          "bytes": 3357
+        }
+      ],
+      "journalSha256": "73e40050b133e8e34b8452fd2aa4f7524d3ad8b4d7605660b82ae0f4a6879c28"
+    },
+    {
+      "runId": "13472426-fc75-46d9-af7c-4403e2593d67",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/13472426-fc75-46d9-af7c-4403e2593d67",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156668602,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757017248.004,
+        "ctimeMs": 1792757017248.044
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "4366c0c0dad920036af6de6e39eadd90d74a9e2e4d84f326c4742a4e5272e4b2",
+          "bytes": 86
+        },
+        {
+          "name": "resources.json",
+          "sha256": "014bd5b799f312e3d04ddac919f169b543282fb38c4ef95530644c60b297761b",
+          "bytes": 3252
+        },
+        {
+          "name": "result.json",
+          "sha256": "bb0e7210c54f230196d1d0f5cd70b385881da0120a3b1d72fa5943498107b649",
+          "bytes": 3526
+        }
+      ],
+      "journalSha256": "59e047ba4d5e854a3a9411e391745b55397770670b28986aff48d12685579cdf"
+    },
+    {
+      "runId": "d255179d-9991-4214-8709-a49039596eb2",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/d255179d-9991-4214-8709-a49039596eb2",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156668608,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757017422.8005,
+        "ctimeMs": 1792757017422.835
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "043fb087616f00e6c8ee5b962ef5353b2b7e8f858e7b9dfc42349ed45d4bbf8a",
+          "bytes": 176
+        },
+        {
+          "name": "resources.json",
+          "sha256": "44a440155242f1b03c18ae6f3ad61c4d80f49d58bb4c1707824c4afa510573e0",
+          "bytes": 5265
+        },
+        {
+          "name": "result.json",
+          "sha256": "6a41a47aedd247b19fcd671f1079f49dffc63e1f8e870e0cb1cd5d9495cab821",
+          "bytes": 5320
+        }
+      ],
+      "journalSha256": "b87e825f5b67aa0bc4a7656d05017ab8daf95e9e775cffbd87d8998558d4f44e"
+    },
+    {
+      "runId": "87139d78-eda7-49bb-9d5d-59092c6960bf",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/87139d78-eda7-49bb-9d5d-59092c6960bf",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156668963,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757103236.791,
+        "ctimeMs": 1792757103236.825
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "3b8e56c1c87e951db9b0d86dfe797c25a9fc16ef9c4b2da558186711f2a2d407",
+          "bytes": 2363
+        },
+        {
+          "name": "result.json",
+          "sha256": "53cd1363fd048e01177b62e3690ee323f0706abe8079280fdb04836efe9f9a07",
+          "bytes": 2498
+        }
+      ],
+      "journalSha256": "1dc381016dc4e7f027638f3e995a3ea011f30270c5261c469f30d99d09103f8c"
+    },
+    {
+      "runId": "d537cb17-18fe-4dcc-9c39-1a393cfe16d5",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/d537cb17-18fe-4dcc-9c39-1a393cfe16d5",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156668967,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757103330.6133,
+        "ctimeMs": 1792757103330.6477
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "4d1cebb12a858c08bf7f8ef0d90d420292695cf39ceafb490f6f53b53d99c968",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "3ada295a79f248546ce2ab3115d6c31ecb7897458fea74c754d7043ae6fb7d0d",
+          "bytes": 3430
+        },
+        {
+          "name": "result.json",
+          "sha256": "881f33ae145f36a53c49fb064d1c77a6d735e67aaa512efbfc4ae1f01bcb813a",
+          "bytes": 3510
+        }
+      ],
+      "journalSha256": "ad47840e708657f2c196a89c18833e988b27bbc62a4dfcff218ed317749fa0e4"
+    },
+    {
+      "runId": "6eb0f6e5-01a6-450d-a8f4-1bd7b20f3218",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/6eb0f6e5-01a6-450d-a8f4-1bd7b20f3218",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669254,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757206898.1025,
+        "ctimeMs": 1792757206898.1401
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "b65de5d066b070ab00bf1fc3f43aa65b8dbbff90b2bb6fb0f98000c392ab6c0e",
+          "bytes": 2364
+        },
+        {
+          "name": "result.json",
+          "sha256": "267392e84b9d4ba18484e62c84fc1f5369f9350ed9009cc4b7915f58fe984c8c",
+          "bytes": 2499
+        }
+      ],
+      "journalSha256": "809fa3a4fdf87a840556352d7b2866bacb56b4c15e46b7cc76d211ed9ecf51d4"
+    },
+    {
+      "runId": "bdf63a5d-161b-4576-a68d-fec4bd1bbe47",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/bdf63a5d-161b-4576-a68d-fec4bd1bbe47",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669258,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757206993.023,
+        "ctimeMs": 1792757206993.057
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "fd75ddba8c16e815d06b12e4d344339a4f1e450a73e440197d903abb98cf243f",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "30d89e0a1923af76898ff24dacbff9860787c11f6ef64cf3af7a0ff57c671296",
+          "bytes": 3452
+        },
+        {
+          "name": "result.json",
+          "sha256": "2d21b1aca11e1589a8b0f58a1734184253709ab5656c3e4c6a2551a2f5867724",
+          "bytes": 3532
+        }
+      ],
+      "journalSha256": "af3496a607bac460b1ccf8246dddd7a86131cdd3f060ac2058bfe1b9b7b70ecb"
+    },
+    {
+      "runId": "63318761-4eef-4d5b-acdf-c767c5d0ecf2",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/63318761-4eef-4d5b-acdf-c767c5d0ecf2",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669420,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757253347.4265,
+        "ctimeMs": 1792757253347.4602
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "f8965500737b86d0d69ae8a001e2ce5f460203d9115d0e29c8bd108b925bf057",
+          "bytes": 2365
+        },
+        {
+          "name": "result.json",
+          "sha256": "4d22dc64734b78a8000d608eb7e3be1b27399b334a606502066ee46fb06b9c9f",
+          "bytes": 2500
+        }
+      ],
+      "journalSha256": "14a21d6f9c2d65e9a5af8f996b00b8ac0a991c859f15b5796075bb56cbed489c"
+    },
+    {
+      "runId": "64e4d90d-6e26-46e9-9423-13689e515aea",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/64e4d90d-6e26-46e9-9423-13689e515aea",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669426,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757253439.4617,
+        "ctimeMs": 1792757253439.5007
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "de71fd14b3412cdabbf68559efee21947bd557a5cf06a73412a7e1ef5ad5f49a",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "ee150c25691c9dadb6bc528d2437e157e20f69b786cd6b26ca393c9efe33bc93",
+          "bytes": 3848
+        },
+        {
+          "name": "result.json",
+          "sha256": "314f625381c0effa0254f4b485fb1349144ea27e148a7e0d4d89c748c8e39319",
+          "bytes": 3928
+        }
+      ],
+      "journalSha256": "c1d3e82767f7b63edc970ce2a9145eefabf4f8a5a77a448f970c3bf4df0df030"
+    },
+    {
+      "runId": "54ef39d0-359c-4abb-be0d-2c96f4bf6a7d",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/54ef39d0-359c-4abb-be0d-2c96f4bf6a7d",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669681,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757343594.7498,
+        "ctimeMs": 1792757343594.7874
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "9cfc0c7f0e4e0d538d9106037bad1b0211543265572d111376cf1f0f7e00d8f0",
+          "bytes": 8566
+        },
+        {
+          "name": "result.json",
+          "sha256": "4ca93c733b5e874d4c167c21724f31dd2b7c54111ea204272bc8d5f3e0e220da",
+          "bytes": 10730
+        }
+      ],
+      "journalSha256": "d20cd900c8d56a9dd362696697f9e803dc89dee903d91beb40eec56b5bce3fef"
+    },
+    {
+      "runId": "26cdad33-2e13-45b6-8301-bfaa730c4abc",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/26cdad33-2e13-45b6-8301-bfaa730c4abc",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669689,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757343705.2605,
+        "ctimeMs": 1792757343705.2957
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "194aa2b2736bc35d0b7a153b87d87154388a44a7c13cca39d37df8ae3f8b4dc6",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "5bde2498659792022b55a0c8489555a741394d00d647d66341f70c8d0452fd1a",
+          "bytes": 3778
+        },
+        {
+          "name": "result.json",
+          "sha256": "ca679ba3022b2839c5bab7bac517f74ef31173906f866b6d7cc6a5a040069f0d",
+          "bytes": 3972
+        }
+      ],
+      "journalSha256": "7ebded74d708571fb37245364c08d5dd161c7b83f6adc7ff0bf0ceae01ecc1d5"
+    },
+    {
+      "runId": "1bebcf12-11e1-4a9a-a27e-906d7ac868a7",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/1bebcf12-11e1-4a9a-a27e-906d7ac868a7",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669714,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757344536.9626,
+        "ctimeMs": 1792757344537.0012
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "b65ec47320d9977596daf5814d7b7667d55b2c45750ac4c94914eb78aa7f24c9",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "76f429065fa4230b2618d46e028b270d7dd98eced8b957ace33f53bd48c68b90",
+          "bytes": 3779
+        },
+        {
+          "name": "result.json",
+          "sha256": "e4727e3401f611610704a80196b4a37fe2641303e7bdd941854b33a75c8ae8b2",
+          "bytes": 3974
+        }
+      ],
+      "journalSha256": "0832e4212e47beb016e7eb7bc1d1514af3fe0d33985cc33731a3d4acad8a3042"
+    },
+    {
+      "runId": "0dbb3319-44ad-4d93-ae37-b379ad5ed8dd",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/0dbb3319-44ad-4d93-ae37-b379ad5ed8dd",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669739,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757345325.8784,
+        "ctimeMs": 1792757345325.9106
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "84e5d5c007b1db4146ef994a2917b5d7a297a46f10fadf0d973b20ee1ef9b822",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "f81a17ae670a0629ba08d4a3af7e6ce2dddad947a14596f51d728006a1e57bf7",
+          "bytes": 3772
+        },
+        {
+          "name": "result.json",
+          "sha256": "b1e41b31ace9ad985995ade438aa81355e9f048f9687e37c4d30501c73126124",
+          "bytes": 3966
+        }
+      ],
+      "journalSha256": "053e1fb60b5f5cc9b6e5e16dda81a5fb6614f219013ed3cab7d3f36a473c8b38"
+    },
+    {
+      "runId": "1eb1879e-e1c7-4a17-bc66-ea24f1b004e2",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/1eb1879e-e1c7-4a17-bc66-ea24f1b004e2",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669766,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757346572.9788,
+        "ctimeMs": 1792757346573.0093
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "b42b6228225078e711f671a2b5f6c60c3a2558c062b91d2afaa39a53e2fa0c16",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "de676b9bde5cce8e5e7200585cee26e6c583aa41ce001054df48b67e563a5735",
+          "bytes": 3397
+        },
+        {
+          "name": "result.json",
+          "sha256": "27ecef66e7a3e6c69084b0a969b8dbbf5c696e142f4ae42d05ff8c05d2267cec",
+          "bytes": 3477
+        }
+      ],
+      "journalSha256": "13c2deec6df98f8830ec8aac03f95404ec99e3a4a511ed5f08c65e6ec4291e64"
+    },
+    {
+      "runId": "71d7e911-9cb3-47f8-b8de-0220baa703ed",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/71d7e911-9cb3-47f8-b8de-0220baa703ed",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669806,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757351198.8538,
+        "ctimeMs": 1792757351198.8826
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "fd97143bf4b31f2de52a6e1c602fdbc9deee00fc8dbea0b4f3a5278b8bb8eb49",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "39a4f2e960144ac208ca4d985632311d707c07ca15d895bc7afe81c3ccddb681",
+          "bytes": 4047
+        },
+        {
+          "name": "result.json",
+          "sha256": "1335fcfa80e56b976f8407fc0e9164d6e76b438c9d053062a5f0c05fa5e1dbd5",
+          "bytes": 4127
+        }
+      ],
+      "journalSha256": "3a3f6b73f8bde740614df51c0c97b9e952ca60682d872a8a9e107fc20b01e145"
+    },
+    {
+      "runId": "237f8733-e632-45bc-9a26-5d8e4042c9b0",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/237f8733-e632-45bc-9a26-5d8e4042c9b0",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669833,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757356096.9675,
+        "ctimeMs": 1792757356097.0034
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "46235966ec35774f2df5e337d169ea800163eb5921018d080e9c8ba7853a5f37",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "dc1341848acf648d19ff2897cdcc65263fdd475a5c2f793e02d33a67c085a711",
+          "bytes": 2893
+        },
+        {
+          "name": "result.json",
+          "sha256": "8c3469ca204c9fc24bbbea84619687c74b3d62b8cd31b8bf84a6213ae2ea7d14",
+          "bytes": 2948
+        }
+      ],
+      "journalSha256": "c1750f1263dbdcb6f73c62083e025232647ca512deaf83653679eb0b5abd95a1"
+    },
+    {
+      "runId": "d9714dd2-9dc7-4593-996d-a0370deed386",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/d9714dd2-9dc7-4593-996d-a0370deed386",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669848,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757356478.564,
+        "ctimeMs": 1792757356478.593
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "8b945c917319ef8ba72d08cfa65e0dcad787bb02c4dc6a010f4719d6cfa2ffd6",
+          "bytes": 1477
+        },
+        {
+          "name": "result.json",
+          "sha256": "71e13be1b49025041ad3b0046e7eaba289445dcf67d62d2a5d3443ee3bd918a3",
+          "bytes": 1532
+        }
+      ],
+      "journalSha256": "21eca3057dda69cbb53e6798e4d6ec5f639d9e12d32facf54eb877d702292098"
+    },
+    {
+      "runId": "8f8f7a41-3f99-4bdd-8fc4-6da47acff822",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/8f8f7a41-3f99-4bdd-8fc4-6da47acff822",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669863,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757357077.7556,
+        "ctimeMs": 1792757357077.781
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "73c06a318e30174970ecb9192a8aeaccbdb2032e32d3dbfc37c3b0d4adeed167",
+          "bytes": 170
+        },
+        {
+          "name": "resources.json",
+          "sha256": "26827aacca4dda15a17f72b256dc2ef95b568ecbeb23a2e8cbea312898195538",
+          "bytes": 5559
+        },
+        {
+          "name": "result.json",
+          "sha256": "cd992b1e151cfbb40321c5e9d95f69f2ca122e9a69f741be546c1986560e7c0a",
+          "bytes": 5614
+        }
+      ],
+      "journalSha256": "878b6462f3eaf68151ecf6705538f466f2ce207e6ec903c91e4cfe0ea9c4a4a1"
+    },
+    {
+      "runId": "419f40f4-df99-4a55-ac34-d06e5504b8ab",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/419f40f4-df99-4a55-ac34-d06e5504b8ab",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669887,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757357826.7373,
+        "ctimeMs": 1792757357826.7744
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "80dae2112c1d14fc482433582bfc39be6cac5d870791bd1a9eb0ff957ba94826",
+          "bytes": 2023
+        },
+        {
+          "name": "result.json",
+          "sha256": "b7a6d5bea17c9921063e708879551fe469f6d0629fb43dba712cc2982de30dd8",
+          "bytes": 2103
+        }
+      ],
+      "journalSha256": "e8acc312fe3353e5160341821e22843cad1db973a3549c92432e459508b7c2ff"
+    },
+    {
+      "runId": "43f8e760-248c-4770-98aa-15b9d646d679",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/43f8e760-248c-4770-98aa-15b9d646d679",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669907,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757358638.4924,
+        "ctimeMs": 1792757358638.526
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "a7a7f940dc3e27ef38ab4c7b2873b6f39b8a69d3c17c96833580c523b2245d9c",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "ddc208137d8775a6b348fd5470ee2606bf00041c90405f5b2f5e5e517000c3bf",
+          "bytes": 2698
+        },
+        {
+          "name": "result.json",
+          "sha256": "9737d9cb7d94c5795c356572db5f88c1acd9904af901a73f879d4c8f2d147dbd",
+          "bytes": 2754
+        }
+      ],
+      "journalSha256": "8dc2c6cc5e93bb272ea034fc2d87db14b53a583ea2e2b49087a29ee4c1110dc2"
+    },
+    {
+      "runId": "df2ee016-0ad0-4e45-96ad-f3360e591a28",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/df2ee016-0ad0-4e45-96ad-f3360e591a28",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669933,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757359209.291,
+        "ctimeMs": 1792757359209.3252
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "64c34e8f3554fc30d0bf877fb6b5727cf639e5c43510737628c6cc8a865a422d",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "c031c19393ff9fcd4c28d70d93253216ea8aeb0a2187a21fafaa092c0c25ab0c",
+          "bytes": 2703
+        },
+        {
+          "name": "result.json",
+          "sha256": "d5cc77e21db9592a754cda111995f00532c7e86cb22434c43b8ef628470106bb",
+          "bytes": 2759
+        }
+      ],
+      "journalSha256": "eb71a3d79640f2609f0391d92a1ae99e36a6e694cfdeadf10edde93befcd8818"
+    },
+    {
+      "runId": "77c3e02f-e547-47ab-b351-77bb2077ea16",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/77c3e02f-e547-47ab-b351-77bb2077ea16",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156669950,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757359733.0195,
+        "ctimeMs": 1792757359733.062
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "48952d8153c565ddec9d23e5d7a74a09508b83072e5aea25a8e3f43832fcc20a",
+          "bytes": 1753
+        },
+        {
+          "name": "result.json",
+          "sha256": "8fff9c5ae01b3b64285fd082d81efe010dfbb55de5ca5bdb609b97904407d9e8",
+          "bytes": 1808
+        }
+      ],
+      "journalSha256": "ba9063cb4c9e489e83fc1790f2b5bfb7fc3a5fca1bb83389aa8590110d165d9f"
+    },
+    {
+      "runId": "30530a80-a6a1-4ca0-a952-5b2e90a2bb41",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/30530a80-a6a1-4ca0-a952-5b2e90a2bb41",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670201,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757450463.1372,
+        "ctimeMs": 1792757450463.1743
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "b52712b572e46d729b0f89adae6ab40fd875f99b0fb547f780d3d3cfd04ae14b",
+          "bytes": 575
+        },
+        {
+          "name": "resources.json",
+          "sha256": "8e8fc2190795be06a53b56b4d709c070a65bbcd91bb68e9f332bee268c82fc6c",
+          "bytes": 12913
+        },
+        {
+          "name": "result.json",
+          "sha256": "ed8b4fb3f00dbb5f8c00dc575dd7e88bffd9c28503b92196c39ecf5518a6afff",
+          "bytes": 13611
+        }
+      ],
+      "journalSha256": "cc38f5768a6cb560df5448df00b425b94f295220c456b683331b37af97e01c8c"
+    },
+    {
+      "runId": "63159608-161a-451a-bda1-b421cbf63779",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/63159608-161a-451a-bda1-b421cbf63779",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670248,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757455126.6338,
+        "ctimeMs": 1792757455126.6653
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "7d8241d16481712292417e28cf228f999b1a918daf5679445ce5583e41a0a1d3",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "e1efe21373bf7d1681a8afada91afe0c1a330b230970ef73ba6bf235f3bc38f1",
+          "bytes": 3285
+        },
+        {
+          "name": "result.json",
+          "sha256": "87c94bdadddaea9e36d3ea502c250d80b74783e0791d153fce4c94971bd293e7",
+          "bytes": 3365
+        }
+      ],
+      "journalSha256": "3e25901812effd047b87b6d62949edd9b2141bdbfc618fd5692f011a0531cd90"
+    },
+    {
+      "runId": "4746dc99-7d6e-467b-abf6-0a2c1c9faa65",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4746dc99-7d6e-467b-abf6-0a2c1c9faa65",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670478,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757533511.4045,
+        "ctimeMs": 1792757533511.4458
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "20b7414185b4fc966a9f86b25738cf26728247e7b121036940b6839b90c90a7d",
+          "bytes": 8566
+        },
+        {
+          "name": "result.json",
+          "sha256": "85fa05099d343259cb778a04d8a568131c5c46553fbcd2b77d7576dbfc7cde9d",
+          "bytes": 10730
+        }
+      ],
+      "journalSha256": "feb3f180c0db63b6dce98e12e805747939e642498927da3cdb4bf6eee9d900d0"
+    },
+    {
+      "runId": "6d5df663-6c3d-4a21-8bda-45321942dd81",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/6d5df663-6c3d-4a21-8bda-45321942dd81",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670482,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757533608.3042,
+        "ctimeMs": 1792757533608.347
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "85a06aff557e1180bdab9d4789828be39c3b6b0863a4b5a182dc1d703bcddc8f",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "ad7e8d4ee6daf3d00c6320a256eb5db94ba4b61020305c01e0bc63837bca1114",
+          "bytes": 3283
+        },
+        {
+          "name": "result.json",
+          "sha256": "080cd6cabb4924bf22c3d010326407bace88de3f4dedf09f6d042d416a65b819",
+          "bytes": 3477
+        }
+      ],
+      "journalSha256": "9ab37eb6d06eba87404a8c34bd94a440db7508ea93738bea80d4debe559444fd"
+    },
+    {
+      "runId": "5fb86b14-de87-43e3-948a-0cb1a7f1ba8c",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/5fb86b14-de87-43e3-948a-0cb1a7f1ba8c",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670512,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757534405.9043,
+        "ctimeMs": 1792757534405.939
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "50fcd50f6ff268fee59789be6d68118066cf237fd0b537198f04379be570da86",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "73441f9feb6393f831c12a7410888b0499b55f1e407daaf59a98d584ea0298bd",
+          "bytes": 3808
+        },
+        {
+          "name": "result.json",
+          "sha256": "74f3c03035853f2b553754125a5ed0dec18658bf0c6e83a00d87beca199ea560",
+          "bytes": 4003
+        }
+      ],
+      "journalSha256": "9aa4fe0f87a87d55f840a953e211ccdfd1e27a87792704d32a68f12d8821be21"
+    },
+    {
+      "runId": "aa074507-8f4a-48c2-91a0-36d096f92273",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/aa074507-8f4a-48c2-91a0-36d096f92273",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670538,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757535230.7976,
+        "ctimeMs": 1792757535230.829
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "b8c710642d1e091c4cb18e4aa4c9646303d30b2c52d8356d6fac7c53f7673351",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "9704ad1a4ba31dd51b4168f15fb5c5c650be74adc18c238bdb560b8fc3a5a34e",
+          "bytes": 3805
+        },
+        {
+          "name": "result.json",
+          "sha256": "0789b560e5793cbb1ba343a1d9795612a68d174ce9643e172acd4b20ddfe52cf",
+          "bytes": 3999
+        }
+      ],
+      "journalSha256": "9900fccb021810744caf73c6f95f5c40896dc60868f7cd3782f6fab1a4aeef5a"
+    },
+    {
+      "runId": "bba99621-1c37-432e-9fd9-e0eab41be0e9",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/bba99621-1c37-432e-9fd9-e0eab41be0e9",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670568,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757536489.245,
+        "ctimeMs": 1792757536489.2769
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "a336bcf5dcd10a7d9e5d80f5d2a403ca7c85223125bfc10a8645e62602252b34",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "c987b675d23dfc195b0a1cdc4f8d2a3bd0f9a17d02f4c1cd2a0d3be76be4aee2",
+          "bytes": 3400
+        },
+        {
+          "name": "result.json",
+          "sha256": "05e830c28e0c94224f645438de75b204afef4a906c36d396d446726946383982",
+          "bytes": 3480
+        }
+      ],
+      "journalSha256": "f187666ba15a7abdb4e581cb9c300dd66c3d2ba7b3ebc35034fd20151a8b1e25"
+    },
+    {
+      "runId": "28e445d4-75cb-4d89-87bd-31fea95776ba",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/28e445d4-75cb-4d89-87bd-31fea95776ba",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670604,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757541175.852,
+        "ctimeMs": 1792757541175.8816
+      },
+      "business": "NOT_RUN",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "c0ee4121a438ed070115686c6961d83c4c5e4e4cda9fe314f79af2f4857a6329",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "5727406b39a8a5035c67ffdfad11d070166a6205fe1c9f6433e91f778eae4333",
+          "bytes": 4046
+        },
+        {
+          "name": "result.json",
+          "sha256": "bd7a5c2f37797d71627b335aaf51a079bb676afb84b7e1db818f8a21555c5fdb",
+          "bytes": 4126
+        }
+      ],
+      "journalSha256": "44f4fc1dc7d695511ff5822859fdeb55977446773dcf2180fe523f4859632237"
+    },
+    {
+      "runId": "ee4f5094-8594-48e0-8f3b-15d20d71e5fc",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/ee4f5094-8594-48e0-8f3b-15d20d71e5fc",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670630,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757545994.6921,
+        "ctimeMs": 1792757545994.7227
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "10136e60395a283aa283435fe5bf88c5acdb13f29c8074c99521af8dd7d0e6c2",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "e38cab1728da68305b57c2626a3899c137b2a251bc78ec6ecd0db5bf8e73369e",
+          "bytes": 2895
+        },
+        {
+          "name": "result.json",
+          "sha256": "bdab8586079789e74076c7f099a4d641e02603758e5971e00c694a636ce48111",
+          "bytes": 2950
+        }
+      ],
+      "journalSha256": "8b8a0aee481808aa1df6557be4ea328f348b53f6e4c9354339cdad22d05d3515"
+    },
+    {
+      "runId": "cf586caa-834a-47b0-a427-c72cf6d7b76f",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/cf586caa-834a-47b0-a427-c72cf6d7b76f",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670645,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757546378.7178,
+        "ctimeMs": 1792757546378.7576
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "7910ef7ff0d087599b6bb21c36f089cfcb28daf949242925e0ed873cfffd050b",
+          "bytes": 1479
+        },
+        {
+          "name": "result.json",
+          "sha256": "70409b87833e98be999b58e428c1519848094450c77b9cb3acc84da727c1d2e6",
+          "bytes": 1534
+        }
+      ],
+      "journalSha256": "a4ae87bb83559133e92f2c9b420449f8341b60c607f59d14c00968269de263a3"
+    },
+    {
+      "runId": "60c2c0b2-8123-4dfa-ac36-b5830de46cdd",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/60c2c0b2-8123-4dfa-ac36-b5830de46cdd",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670661,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757546989.8296,
+        "ctimeMs": 1792757546989.8652
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "1f6f94c6ce951825ef8022cc2e46d18767a19a1fad76d9be3bd48acb96d4130a",
+          "bytes": 170
+        },
+        {
+          "name": "resources.json",
+          "sha256": "6126ab096909e9b021437101f18206cd9be77c78f5516f1565a47f3a8dbd66ad",
+          "bytes": 5564
+        },
+        {
+          "name": "result.json",
+          "sha256": "e629bf22182b6b76ea3b0003af46e890263ab9850f7fda5f8fcee2e53ba9d5a1",
+          "bytes": 5619
+        }
+      ],
+      "journalSha256": "6040982d4bc2dfa636712ac88dbfccdf0c4401f4219a8bcd51c509fed95c6cc2"
+    },
+    {
+      "runId": "8cd5ea67-5e89-4471-b257-368caa2c4de4",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/8cd5ea67-5e89-4471-b257-368caa2c4de4",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670685,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757547744.8083,
+        "ctimeMs": 1792757547744.8525
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "f30f85429c3d5fbae54526c24c215c72c1e2299f306c21db6b00610fead44621",
+          "bytes": 2024
+        },
+        {
+          "name": "result.json",
+          "sha256": "85b8a548c41506978ebbf34e5200f5174fc26905f12c7eaf4ead300420fe0de0",
+          "bytes": 2104
+        }
+      ],
+      "journalSha256": "e25b0870f482ac94a5fdbc70938d32d6183ceb3fa8b638da40f94febbbbbf55d"
+    },
+    {
+      "runId": "c74db789-f8eb-4723-a610-cd2e55b0b1ea",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/c74db789-f8eb-4723-a610-cd2e55b0b1ea",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670701,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757548554.4565,
+        "ctimeMs": 1792757548554.5005
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "3c62678405581b4aff26226b58a3c4651a915e9f6abccb990a3e9a60768f022c",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "fd3f7e1e5afb5435e0c1c17ba59f113b586334c435f0de281bd028e3255ca023",
+          "bytes": 2702
+        },
+        {
+          "name": "result.json",
+          "sha256": "62bfb4978123814a860572582be13392cc757954c9e7e5ef26a494cb77858d6e",
+          "bytes": 2758
+        }
+      ],
+      "journalSha256": "07f79d368cd743aab43e933ad17aed3fbfac29c39796b4714b500e5359405c63"
+    },
+    {
+      "runId": "30cbca36-f3d2-4340-98e4-e16b612e1376",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/30cbca36-f3d2-4340-98e4-e16b612e1376",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670728,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757549125.4531,
+        "ctimeMs": 1792757549125.496
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "8ef8bbdfb83b3e800bdb7435c3a1036a0cb7a496aa400c03bd55eb416a9a463f",
+          "bytes": 89
+        },
+        {
+          "name": "resources.json",
+          "sha256": "31c7eed2fb6303b8acd598800a26abd6c699289f821faa40b55d45c860eba75f",
+          "bytes": 2693
+        },
+        {
+          "name": "result.json",
+          "sha256": "d4aa8b3b32ebafc8368c064a655b9bbcbbe43059d773c09d4a2faca79e92eb29",
+          "bytes": 2749
+        }
+      ],
+      "journalSha256": "ea769c863b1ea136de0eb4b37cfc060d87429622a58a20dddaf303dadc622f07"
+    },
+    {
+      "runId": "56ae6876-0061-4d57-8d67-8fdb8b5e2755",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/56ae6876-0061-4d57-8d67-8fdb8b5e2755",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670745,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757549639.4368,
+        "ctimeMs": 1792757549639.4683
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "name": "resources.json",
+          "sha256": "26963f49ee58350d526ada60f946fea1fa5028a2740c09cf221da319d4cb9c52",
+          "bytes": 1754
+        },
+        {
+          "name": "result.json",
+          "sha256": "1626fbf07c5edcdb0f512dc6f4db1cd6f743ad8abdbcd1009bb91989b6f04e96",
+          "bytes": 1809
+        }
+      ],
+      "journalSha256": "4624ae7e018511785b60899fbf200d879e7b06058da99b153e466d62e598c255"
+    },
+    {
+      "runId": "7e9d9735-1d09-4b94-a27b-69ee7c03ac93",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/7e9d9735-1d09-4b94-a27b-69ee7c03ac93",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156670794,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757560183.519,
+        "ctimeMs": 1792757560183.5535
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "2582a11cfc439a29d8afc8e80908bd3915e15eaa89dbb7b9b111cade6bdd257e",
+          "bytes": 157798
+        },
+        {
+          "name": "resources.json",
+          "sha256": "d74c6331686ef2fb87625e5b3387088e444f6bb3380582a96a3c327be9990607",
+          "bytes": 2302564
+        },
+        {
+          "name": "result.json",
+          "sha256": "e5669b0ded7a815dc00ea2ebb72870e9ee701acdf4d08bc82c7932986aa7c417",
+          "bytes": 2302724
+        }
+      ],
+      "journalSha256": "dc8fc04494c63e128dc97601e729ab610a249bd1ddb164308e10104c90bc359a"
+    },
+    {
+      "runId": "20bf47f5-d246-461b-85fe-37431e4467dc",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/20bf47f5-d246-461b-85fe-37431e4467dc",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156672324,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792757731114.7683,
+        "ctimeMs": 1792757731114.8008
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "ab7154ca1878ec88abd51be2047248d92fae90de7433853a52eb3f68e22db3a9",
+          "bytes": 158311
+        },
+        {
+          "name": "resources.json",
+          "sha256": "3b98ce58feaefc74cb55ba8642d0f3553595f61a43197d3a5a4aeb1c109c33be",
+          "bytes": 2304305
+        },
+        {
+          "name": "result.json",
+          "sha256": "3e0dfde6ff301ad9a70ac8ab83433510fd76c04bc2189eaeb610803fe944cab8",
+          "bytes": 2304470
+        }
+      ],
+      "journalSha256": "6b7334237068b504c0e4d543640fc3150e817a3f879241b4425ebf122620e022"
+    },
+    {
+      "runId": "d303e99f-cd36-4994-bc82-0946bcf1a73d",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/d303e99f-cd36-4994-bc82-0946bcf1a73d",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156705667,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792770211214.1096,
+        "ctimeMs": 1792770211214.1455
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "87e2a956f04f029899e31f5c54820f85373588fa94d402b2bae926bf187276cc",
+          "bytes": 560
+        },
+        {
+          "name": "resources.json",
+          "sha256": "69e6ac73358081f88f8c29009ef4aa06d9f28d67f0effc9063d1fdaa08dfe2fb",
+          "bytes": 17432
+        },
+        {
+          "name": "result.json",
+          "sha256": "eb9296b8c7b789f24e9c2b403902fac9044ae4db26f479d5072266abb1bb5f3c",
+          "bytes": 22612
+        }
+      ],
+      "journalSha256": "67cf2b5f893ddce428d91d0cef2dc79613b0797d904e8e122b2907fb0727670c"
+    },
+    {
+      "runId": "cbfb26fc-4e6f-4661-a1a2-895262656920",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/cbfb26fc-4e6f-4661-a1a2-895262656920",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156706028,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792770325292.5056,
+        "ctimeMs": 1792770325292.7407
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "8ec57c445beeef9137208d17e71e2a653967c4c10e90e8c866daab2024556a17",
+          "bytes": 465
+        },
+        {
+          "name": "resources.json",
+          "sha256": "d7b01c0b213c5cce0d227dd31a1f1acad2b38710f53606d39f0d94ac1af6ebc4",
+          "bytes": 14641
+        },
+        {
+          "name": "result.json",
+          "sha256": "0924477e1c7e20f787a44239c653add4877a8ae91559a70f638d2f1a4fdb7af1",
+          "bytes": 16201
+        }
+      ],
+      "journalSha256": "82e25cf9251d01d11a77b686a6e5a7cbf0165ad4610da87ab58ad1ed462fb966"
+    },
+    {
+      "runId": "a9ce9507-f436-4250-bf51-bbc6a1768494",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a9ce9507-f436-4250-bf51-bbc6a1768494",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156706173,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792770370086.7148,
+        "ctimeMs": 1792770370086.9822
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "21c1213cb038b1a2b5543dd99f86ec2834318cccbf395bf4e377bbe3506a9e29",
+          "bytes": 465
+        },
+        {
+          "name": "resources.json",
+          "sha256": "c46f03f245991071c1fa9779cd7f3ddb45012475e678d60c7abe6a1216c66a3f",
+          "bytes": 14633
+        },
+        {
+          "name": "result.json",
+          "sha256": "d6929b4ecc5e25085e0dd96e5063fb2eb540ddb04d61e45c6de309ea1ee5fe26",
+          "bytes": 16293
+        }
+      ],
+      "journalSha256": "0fee9f55471923092061341084755a1720573726ee282febb98bd30bcd1b0896"
+    },
+    {
+      "runId": "c40a074f-f3f8-4a6d-9331-4355b761e3b5",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/c40a074f-f3f8-4a6d-9331-4355b761e3b5",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156706253,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792770385699.8088,
+        "ctimeMs": 1792770385699.8457
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "0f8b364024f7caaf83c969aa7100c34715361effe67a264433b961d87dbeaac4",
+          "bytes": 86
+        },
+        {
+          "name": "resources.json",
+          "sha256": "8affccba92cc2ebd4da0e4207374629b54ca60b49508fece382ee4c2cbe29610",
+          "bytes": 3255
+        },
+        {
+          "name": "result.json",
+          "sha256": "cfb41314d976b427c64e2457dba7fd2745cbb8288dc1641c05eab79853cf3c70",
+          "bytes": 3494
+        }
+      ],
+      "journalSha256": "1e222d09a09d8174f52317beb372f24cb7c9cacec18e427e642cc88fecff2275"
+    },
+    {
+      "runId": "4fa4275f-a654-4765-b383-62fbe8a97d5d",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/4fa4275f-a654-4765-b383-62fbe8a97d5d",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156712872,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792771493015.9136,
+        "ctimeMs": 1792771493015.956
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "68491de4d6a36dba04fc5c7ff1c9602b8f5eec354e482f0fe51b6eb5affda3fe",
+          "bytes": 3531
+        },
+        {
+          "name": "resources.json",
+          "sha256": "45284f04267c1bbeeec36337b4a7298adcd3f147eba44c3f9bff9ced1b19fe5f",
+          "bytes": 87172
+        },
+        {
+          "name": "result.json",
+          "sha256": "c1734806d8b1eddc244a1227eea8d3fa78129f7888120ede5f382fb72e24def8",
+          "bytes": 91434
+        }
+      ],
+      "journalSha256": "bd9a9d8191e9fa02991a0da0125455ee4114ed6c6af7dccfdc6e368da0e2764c"
+    },
+    {
+      "runId": "a41d52f3-a07d-4ed5-9db6-814cee009a5a",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a41d52f3-a07d-4ed5-9db6-814cee009a5a",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156713125,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792771512552.098,
+        "ctimeMs": 1792771512552.139
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "e3097b4ff5c9959fdec277e96ca3b04eec0cceafdf3ef5fdd50c6639d73124d1",
+          "bytes": 465
+        },
+        {
+          "name": "resources.json",
+          "sha256": "b407835c0347057ffad7df67e386d936ddf213497e6f66223ee7bca3ea728982",
+          "bytes": 14741
+        },
+        {
+          "name": "result.json",
+          "sha256": "03a89343f8cc5259a558fef050dafea8b163bd41f213ece161b35ebf6ab9e595",
+          "bytes": 16401
+        }
+      ],
+      "journalSha256": "05887b449fc12359e219786e33bce66e0bd0765dd35679fca7dc75b5462fb7da"
+    },
+    {
+      "runId": "cf80ddb7-f232-45b2-9ef6-730d70491777",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/cf80ddb7-f232-45b2-9ef6-730d70491777",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156716300,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792772576449.3281,
+        "ctimeMs": 1792772576449.3752
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "33602e4a0864035fc1d7aeb3260df008bcff4edd0f33061933642a99421517e6",
+          "bytes": 8175
+        },
+        {
+          "name": "resources.json",
+          "sha256": "5eddfb939590ced7344d36cf70c69d4890c24bfab9a6a58d9a52c65ef70d2628",
+          "bytes": 127299
+        },
+        {
+          "name": "result.json",
+          "sha256": "5d9f368dcc47268fdadfc0b4cc10c1520c4006bb9158f951e1c44601ee5f835e",
+          "bytes": 129814
+        }
+      ],
+      "journalSha256": "9404e850425dfde28e58c1c87fb343b7747c732c356c25d44d1c5b0480c9f503"
+    },
+    {
+      "runId": "9ac2f322-c876-46f2-ada9-30c458f9067b",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/9ac2f322-c876-46f2-ada9-30c458f9067b",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156716541,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792772601830.6338,
+        "ctimeMs": 1792772601830.828
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "da596bd39eb1bd4a604c5d604bcc1d3757327c0c7894705ad2a35392832a4ddd",
+          "bytes": 6642
+        },
+        {
+          "name": "resources.json",
+          "sha256": "2c1a3b868bd1d70dc116f628c296d7c2b739797d8b5881966682826eef1f61af",
+          "bytes": 97353
+        },
+        {
+          "name": "result.json",
+          "sha256": "3caf0476ef93efb4bdd32824fa1cfee20be3da444602b38827921abb9748dbde",
+          "bytes": 98170
+        }
+      ],
+      "journalSha256": "b495121915f03fa6c7d5afb45d3d8b2e44d974b43bd5b0408c36ef6dc395682e"
+    },
+    {
+      "runId": "b0883217-e41a-466c-928e-cc527b1880e5",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/b0883217-e41a-466c-928e-cc527b1880e5",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156716542,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792772601833.904,
+        "ctimeMs": 1792772601833.927
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "b297631db190aec8fb649ad6d8f83924064e33b69c854e69f171b31da61055b8",
+          "bytes": 3531
+        },
+        {
+          "name": "resources.json",
+          "sha256": "6d6e0ee4f212fd8531d51af42ca0a3f2d9844f12ac8a20e7906eb12dcd7e0855",
+          "bytes": 87217
+        },
+        {
+          "name": "result.json",
+          "sha256": "e9664f3540d1fea78c70bf66d85f45de30484b66403e24eec509baab5f3161b6",
+          "bytes": 91479
+        }
+      ],
+      "journalSha256": "567fae6dbbffec5a8e9c276f11e0bd832a2126533570d5c5c615c0bc61eb15d1"
+    },
+    {
+      "runId": "f0338e56-e333-4072-b2c8-b2853997dbcf",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/f0338e56-e333-4072-b2c8-b2853997dbcf",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156757363,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792780134757.0002,
+        "ctimeMs": 1792780134757.044
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "86e090c9f800b349d7a052f18e7379e9b25287dd00747f977452df0f2707cc22",
+          "bytes": 1757
+        },
+        {
+          "name": "resources.json",
+          "sha256": "8213a2d567c440fc90cab7cb35f3926656911b43d586168a2c7e50e3b8000fb0",
+          "bytes": 57966
+        },
+        {
+          "name": "result.json",
+          "sha256": "b930fa58d6b9e34c428f2be66d64284e141b984dec48c3187e4b3a3fb2a19e5f",
+          "bytes": 58203
+        }
+      ],
+      "journalSha256": "2e375d04c1d35b499865bbc16d7b5fc065d0004ad3776dcdbf1201b4a0126b29"
+    },
+    {
+      "runId": "f64f3728-425e-4606-beb7-df8a37dae898",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/f64f3728-425e-4606-beb7-df8a37dae898",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156759644,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792780249439.2065,
+        "ctimeMs": 1792780249439.2417
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "1b4b5b4aacd130fc92d0e4c695e05a67a12c3187286c8d114f44dd9b1d8f061e",
+          "bytes": 502
+        },
+        {
+          "name": "resources.json",
+          "sha256": "5542a154626afcf64c2ee34ef267ed8fc836acb40986ea2834eaf219bb10c93a",
+          "bytes": 8325
+        },
+        {
+          "name": "result.json",
+          "sha256": "306d52382db2362ee7157c35e90dfd26799519ab3be1af48868453038ef3b8ee",
+          "bytes": 9191
+        }
+      ],
+      "journalSha256": "cf972265aefa36f30e5957c3a231b89ecaf9814596570b3014660b9ce0ad648e"
+    },
+    {
+      "runId": "a72f50c9-5525-4766-9236-8b72111ddce4",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/a72f50c9-5525-4766-9236-8b72111ddce4",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156760012,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792780378275.203,
+        "ctimeMs": 1792780378275.2383
+      },
+      "business": "FAIL",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "735e952a95cd51b4401909af0a54706383bc0c223034d8c5ffdc051f81203dc2",
+          "bytes": 85
+        },
+        {
+          "name": "resources.json",
+          "sha256": "938beb9b644b323dd3c262c27b9b02e8e9a6cb96b2a71c21e96e6bb3cba5718c",
+          "bytes": 3697
+        },
+        {
+          "name": "result.json",
+          "sha256": "7d3866763efc252b603161e73c97a4dc251729a2fe2ba3f7942c5b102eab5d9f",
+          "bytes": 4478
+        }
+      ],
+      "journalSha256": "e1c8bb0d01aa3a2eccb1f3953a89dc3944e5c75ced2c9a3afcdf359dbef826df"
+    },
+    {
+      "runId": "48d1f3ee-2bfe-4b95-95a9-8741aca49690",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/48d1f3ee-2bfe-4b95-95a9-8741aca49690",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156760019,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792780378339.2175,
+        "ctimeMs": 1792780378339.2532
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "8ac09fb4e6df289c9cf2fec469fae8472185eac71906934dce5e79b4ecbe16b7",
+          "bytes": 502
+        },
+        {
+          "name": "resources.json",
+          "sha256": "19ea6c93a5c6122ce79c201b042bea6df2823c0920c5d09824ba4d76925b280d",
+          "bytes": 8326
+        },
+        {
+          "name": "result.json",
+          "sha256": "2258579466ea6115463243a92aee73fc52f404c13e1961197b2b966216f97761",
+          "bytes": 9260
+        }
+      ],
+      "journalSha256": "2195da37edc3533c923d5797cf7d5725a47ae4c256c9df65baa7a65349d68f67"
+    },
+    {
+      "runId": "9f90acda-2885-4bba-a13a-900532d648a4",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/9f90acda-2885-4bba-a13a-900532d648a4",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156760188,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792780425662.1255,
+        "ctimeMs": 1792780425662.1587
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "28fb732021a51db74084ccb0a82a15c8f77b4f35bc289726b82d00fcd64f3f24",
+          "bytes": 465
+        },
+        {
+          "name": "resources.json",
+          "sha256": "421403c17919bc2be52023a3b4b809e1f62848e562a6bfe90d87730fe9d7772e",
+          "bytes": 14738
+        },
+        {
+          "name": "result.json",
+          "sha256": "fa43f6557bb9a678458397b87ad76c93fcc2d622cc7167011c0c832976f3c377",
+          "bytes": 16415
+        }
+      ],
+      "journalSha256": "3bb3a104c329f8075e5835565e65d35349e5234115a9c1766fe633b1e5da92d1"
+    },
+    {
+      "runId": "57cac7cc-8c38-4c2c-9c53-42e2eb0aa0ae",
+      "root": "/Users/linzhenyue/Projects/JDY 推理补完/verification/runs/A226/57cac7cc-8c38-4c2c-9c53-42e2eb0aa0ae",
+      "rootIdentity": {
+        "device": 16777230,
+        "inode": 156762790,
+        "uid": 501,
+        "kind": "directory",
+        "nlink": 2,
+        "size": 64,
+        "mtimeMs": 1792780626225.2927,
+        "ctimeMs": 1792780626225.3293
+      },
+      "business": "PASS",
+      "files": [
+        {
+          "name": "deletion.ndjson",
+          "sha256": "08e1de64ec86b72b12c37a56fbba848d7f4178903a45844c24af7d61cf66d2be",
+          "bytes": 502
+        },
+        {
+          "name": "resources.json",
+          "sha256": "6d03b87d3f4dc0f0c92f391c4dc3a5feee081bb6fdc9d74a5f1ec7f1ff0fb7a0",
+          "bytes": 8318
+        },
+        {
+          "name": "result.json",
+          "sha256": "10bfa05719d1d0650aae523392234fd0855b669d14fb0f497462ed69e37407f5",
+          "bytes": 9252
+        }
+      ],
+      "journalSha256": "d980b27dd9c6bc8275eb6082be9840e7af78fda00d952f6e5ad70aad609b4a44"
+    }
+  ]
+}

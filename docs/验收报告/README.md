@@ -1,6 +1,6 @@
 ---
-reportCount: 352
-reportFileListSha256: 7fa7a88bd86c338373207c70a05b47fbd87cc575c1b79d7f0469a4f1a0b2b40e
+reportCount: 353
+reportFileListSha256: 0eb9c01a402d950c2cf42097286f95ba09a79242607ea003ca19a44eba0fc876
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 7fa7a88bd86c338373207c70a05b47fbd87cc575c1b79d7f0469a4f1a0
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A227-02-D1 终态历史只读准入](验收报告-A227-02-D1终态历史准入-20261026.md)：准确148项历史兼容、fast32/32及精确清理通过；保留历史业务失败和未来归档义务。
 
 - [A227-01 全测试入口与时间治理基线](验收报告-A227-01全测试入口与时间基线-20261026.md)：全部入口登记、准确冻结、新增准入与计时基础；947未测及64未决保留，不代表性能达标。
 

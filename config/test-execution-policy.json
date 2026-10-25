@@ -4712,7 +4712,7 @@
       "owner": "project-test-maintainers",
       "applicability": "test/contract/regression entry filename",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "02168fa11a8225b6e4eff3223524492c89f33fbe2686bea4fc4939de8d55b795",
+      "sourceSha256": "3becac247bff1122dfa007bef3c7ed1af00d2b51831be13d72b04d55581af8ca",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -4911,6 +4911,17 @@
       "applicability": "Node/browser test framework import",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
       "sourceSha256": "863c428fc975e6b620c0107969912725fc163767388fbe6d6ac3dd0e9f9ecde7",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/layered-closed-history.test.mjs": {
+      "path": "scripts/tests/layered-closed-history.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Reviewed terminal history admission, exact receipt identity, legacy journal compatibility and read races",
+      "classificationReason": "Pure in-memory history admission contracts; no cleanup authority or external resources.",
+      "sourceSha256": "bff0ff890d4a90774fccfff48ecabe14c753143af23fa8c65e1074d94312ed93",
       "timingStatus": "unmeasured",
       "measurement": null
     },

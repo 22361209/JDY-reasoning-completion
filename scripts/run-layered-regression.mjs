@@ -9,6 +9,7 @@ import { captureLayerSourceBinding, resolveCachedMaven } from "./helpers/layered
 import { closePostgres, startPostgres } from "./helpers/layered-regression-postgres.mjs";
 import { loadRegressionManifest } from "./validate-regression-manifest.mjs";
 import { regressionArtifactPayloadContainsSecret } from "./helpers/regression-artifact-secret-detection.mjs";
+import { loadClosedHistoryAdmission } from "./helpers/layered-closed-history.mjs";
 
 const args = process.argv.slice(2);
 const tier = args[0];
@@ -47,7 +48,11 @@ if (tier === "recover") {
   try { intentions = readFileSync(path.join(taskRoot, "run-intents.ndjson"), "utf8").trim().split("\n").map(JSON.parse); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
   const ids = [...new Set(intentions.filter((r) => r.event === "intent").map((r) => r.runId))];
+  const closedHistory = ids.length ? loadClosedHistoryAdmission({ repoRoot,
+    expectedManifestSha256: "01bb83609e2e9caa08d2ba454e5d34b4b071b9472e4de3087a85352103c6bae2" }) : null;
   for (const id of ids) {
+    // Frozen terminal receipts are read-only history, never resource capabilities.
+    if (closedHistory?.assertClosed(id)) continue;
     const old = RunResources.load(id);
     requireThat(old.state.cleanup === "PASS", `INCOMPLETE_RUN_${id}`);
   }
