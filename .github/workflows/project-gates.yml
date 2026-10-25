@@ -56,6 +56,14 @@ jobs:
       - name: Validate regression manifest
         run: node scripts/validate-regression-manifest.mjs
 
+      - name: Validate all-test registration and proposed time budgets
+        timeout-minutes: 3
+        run: node scripts/test-execution-policy.mjs check
+
+      - name: Verify inventory and timing contracts without external services
+        timeout-minutes: 3
+        run: node --test scripts/tests/test-inventory.test.mjs scripts/tests/test-stage-timing.test.mjs scripts/tests/test-execution-policy.test.mjs
+
       - name: Prove full tier is checkout-reproducible
         run: node scripts/run-regression-tier.mjs full --list
 

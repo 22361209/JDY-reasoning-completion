@@ -1,6 +1,6 @@
 ---
-reportCount: 351
-reportFileListSha256: 21ba6ae2fa3468fa6c1d5cc0aafd1c6d80e17619a18a4ba863cc0cba9ef32538
+reportCount: 352
+reportFileListSha256: 7fa7a88bd86c338373207c70a05b47fbd87cc575c1b79d7f0469a4f1a0b2b40e
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 21ba6ae2fa3468fa6c1d5cc0aafd1c6d80e17619a18a4ba863cc0cba9e
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A227-01 全测试入口与时间治理基线](验收报告-A227-01全测试入口与时间基线-20261026.md)：全部入口登记、准确冻结、新增准入与计时基础；947未测及64未决保留，不代表性能达标。
 
 - [A226 真实 smoke 与清理验收](验收报告-A226真实smoke与清理验收-20261024.md)：13/13 真实业务通过，必要入口/身份恢复修复、原库数据与服务恢复、专属资源清理；A225不动。
 

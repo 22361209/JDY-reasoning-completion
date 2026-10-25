@@ -34,6 +34,8 @@ JDY 资料是业务术语、信息架构、常用流程、关键交互和视觉�
 
 ## 分层回归门禁（A111 起）
 
+2026-10-25起，全部现有及后续测试适用[全项目测试选择与时间规则](docs/guides/test-execution-policy.md)，授权 `user_authorized_20261025_all_tests_time_governance`。按风险冻结一个去重执行集合，area已含smoke；登记和预算检查用 `node scripts/test-execution-policy.mjs check`，通过不代表性能已测。以下A207—A224授权保留历史适用期，后续新任务以新规则为准；已冻结验收义务和full额度不追溯取消。
+
 A226 新增轻量入口 `node scripts/run-regression-tier.mjs fast|db:pilot|db:core`，选择来自同一 manifest 的 `layers`；详见[分层回归使用说明](docs/guides/layered-regression.md)。它们只覆盖已登记的原 JUnit 规则/代表 DB 主链，不替代下方原 smoke/area/full 或浏览器/迁移/备份合同；是否执行仍按当前任务授权。新层必须同时报告业务和清理结果，`CLEANUP_PENDING` 不得算通过。
 
 回归入口统一用：
