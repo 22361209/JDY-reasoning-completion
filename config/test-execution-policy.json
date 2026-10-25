@@ -4936,6 +4936,17 @@
       "timingStatus": "unmeasured",
       "measurement": null
     },
+    "scripts/tests/regression-owned-runtime-context.test.mjs": {
+      "path": "scripts/tests/regression-owned-runtime-context.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 owned HTTP/UI descriptor or canonical target derivation changes",
+      "classificationReason": "Pure in-memory data contract; parsing grants no operational authority and does not access external resources.",
+      "sourceSha256": "b3bc170fcab3a9ee3c729c49e5aa39593e5f46267cfc8f897e3fb070cd8eb1d1",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
     "scripts/tests/test_a223_backup_application.py": {
       "path": "scripts/tests/test_a223_backup_application.py",
       "kind": "python",

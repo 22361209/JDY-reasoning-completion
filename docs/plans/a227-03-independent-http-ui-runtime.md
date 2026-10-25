@@ -1,0 +1,74 @@
+---
+taskKind: governance
+roadmapItemIds: []
+roadmapGateId: null
+taskId: A227-03
+timeBudgetMinutes: unbounded
+goalTokenBudget: 15000000
+maxCommits: 10
+maxConcurrentSubagents: 3
+maxTotalSubagents: unbounded
+maxFullGateRuns: 0
+outOfScopePolicy: record-and-stop
+---
+# A227-03 独立HTTP/UI运行环境与A86剩余义务
+
+状态in_progress；2026-10-26，基线e8564791，开包工作区干净。沿用全测试治理与Docker启动授权，A227-02服务/DB部分已通过且独立提交；本包推进已批准的独立运行环境，原A86完整成员和断言保持。A225不进入本包。
+
+## 预算和当前阶段
+
+墙钟/累计代理unbounded，Goal规划15,000,000持续累计，提交最多10、目标不超过3，并发3子代理；仅无历史委派，默认只读。Goal卡片仍blocked、最后可见1,067,957，本轮增量不可得，不自行重置或声称0。full0，不push/部署；既定70%等停止规则保持。root唯一写docs/config和共享接线，各独立源码文件委派前明确唯一写者。
+
+当前先做有界只读接线盘点，复用现有隔离运行/认证/子进程/资源/计时helper，形成准确改动清单后才实现。每阶段仅一次针对性门禁；失败或新diff只复验受影响部分，不重复已通过A227-02或fast/full。预期正常A86真实1次、必要失败/中断保护各一次，具体命令和资源身份合同在运行前冻结；不得以计划替代成功证据。
+
+## 交付合同
+
+1. 独属PostgreSQL/Redis与Java/Vite可以使用动态loopback端点，不占用或停止原开发服务；完整运行上下文必须来源可验证，不能由任意环境变量绕过原认证/tenant/fixture/清理限制。
+2. JS认证/凭据/SQL/浏览器目标、Python进程/环境、Java回归登录守卫消费同一准确上下文；默认旧路径和旧合同保持，拒绝混合原/新端点及来源不符上下文。
+3. 原A86的真实登录、HTTP、UI、业务、身份恢复及清理不变量保持；DB矩阵只复用已验收部分，不能凭容器销毁删除原共享库CAS拒删证明。是否复用旧A86完整脚本，按直接调用图及当前冻结合同决定，不重写业务断言。
+4. 能力探测、准备、构建、执行、恢复、清理、落盘及首个有效反馈能分开报告。原A226内部total边界明确；不据JUnit方法时间或缺前后阶段的total宣称完整端到端时间。
+5. 成功、失败、中断和身份/端点拒绝边界均有证据；全部资源集中登记、精确清理及独审，业务与清理分判。
+
+## 初始阅读范围与实现准入
+
+直接阅读scripts/erp-isolated-runtime.py、isolated-app-process.py、a86-other-stock-in-regression.mjs、helpers/regression-owned-smoke.mjs、regression-auth.mjs、regression-process-tree.mjs、test-stage-timing.mjs及它们直接依赖的认证/租约/上下文helper；现有相关合同和Java RegressionSharedAdminLoginGuard/Test；docs/guides中相关运行/认证规则。只读调用图调查可以指出必要扩展，具体允许修改路径在实现前记录。
+
+明确不做：原服务启停或原库读写、全仓业务修复、一般测试框架重建、历史大扫描/改写/清理、隐式镜像/依赖下载、全量smoke/area/full、删断言或提高timeout冒充性能、修改范围/交付真相源、A225、push/部署。
+
+当前只读阶段不创建临时资源。实现和运行复用既有资源账本，若需新增专属运行根限定verification/runs/A227-03/<UUID>/，创建前登记意图及清理责任；已有受控runner需要原根时明确复用理由，不能散落/tmp。原服务可以保持exited或running，均按运行前准确身份和状态保全。
+
+## 阶段一冻结：纯运行描述与目标派生
+
+三路只读调查证实现有A207运行器会要求原服务停止并改原容器名，原父/子/认证/Java守卫又绑定固定端点；本包不通过放宽这些旧分支准入。优先复用A226动态端口与tmpfs服务资源、Python已登记supervisor握手、现有租约/凭据与进程守卫。需注意A226 runOwnedProcess当前按全账本判断进程关闭，不可直接并行托管两个常驻应用。
+
+先允许新增scripts/helpers/regression-owned-runtime-context.mjs及scripts/tests/regression-owned-runtime-context.test.mjs，由明确委派的单一子代理写入；root维护本包、docs09/12、总计划及config/test-execution-policy.json新测试登记。此阶段只建立纯数据合同，不接入真实运行/守卫，不创建文件或外部资源；通过不构成独立HTTP/UI环境已实现。
+
+数据仅version=1、kind=jdy-regression-owned-http-ui、taskId=A227-03、runId=canonical UUIDv4、ports={api,frontend,postgres,redis}、containers={postgres,redis}。准确字段集、纯JSON对象及标量类型；四端口整数1024..65535、两两不同且不等于原8080/5173/5432/6379；两个容器ID为准确64位小写hex且不同。要求可信调用参数expectedTaskId/expectedRunId一致。没有密码、签名私钥、cookie、任意URL/路径、skipGuard、verified或部分ready状态。
+
+仅从可信workspaceRoot和已校验数据派生任务根verification/runs/A227-03/<runId>、tmp/private/artifacts、suite lock、canonical 127.0.0.1 origins/JDBC、固定jdy_erp/jdy、Redis DB0、准确容器selector；返回不可变副本。纯函数不验证磁盘/容器/PID，不授执行或清理权限。后续owner adapter必须另核根/ledger/daemon/准确资源及端口/监听进程/源码/读取不变，并通过现有私有capability将描述摘要与suite身份绑定。
+
+当前旧runtimeId与suiteId本来独立，保持旧模式不变。新模式拟每个独属runtime只承载一个suite，使用UUID去连字符作为32hex suiteId；该派生仅数据约定，真正身份绑定/使用及复用限制仍须后续adapter实现证明，不能在本阶段修改旧父入口的随机ID算法。
+
+门禁为一次纯正负合同（内存、无工具/进程/文件/网络），随后新测试登记检查和一次独立review；修复仅复验改变部分。原已通过DB/fast/完整smoke/full均不重跑。
+
+## 直接调用图结论与后续顺序
+
+- erp-isolated-runtime.py prepare要求原PG/Redis停止、四标准端口空闲，且rename原容器；本包的新模式不能以旧ready状态冒充全独立。原State全量比较含健康日志也不能直接套用于仍运行的原服务。
+- layered-regression-postgres.mjs的准确ID、tmpfs、动态loopback端口和原服务只读baseline可复用；Redis需同样tmpfs /data避免匿名卷，记录实际NetworkSettings.Ports。A86所需DB固定jdy_erp/jdy，容器内5432/6379不随主机动态端口变化。
+- Python Applications已有进程组/nonce/PID/启动时间/cwd/命令、fsync后stdin launch握手和graceful-only关闭。后续优先复用，目录/环境/监听端口取自经验证context，不放开任意env，也不走固定dev-up/down。产品application.yml及vite.config.ts已有端点配置，原则上无业务代码更改。
+- 复用现有父入口smoke --only scripts/a86-other-stock-in-regression.mjs选单成员；不把它加入spawned-backend exclusion来跳过套件守卫。父链在执行前先capture Docker ownership/scavenge closed receipts，必须先绑定专属目标，原名容器的lease回执不参与新模式。
+- regression-owned-smoke/preflight/auth/child guard/docker lease、Java RegressionSharedAdminLoginGuard及所有失败恢复路径都要消费同一已证明context。A86自建a86_*用户会绕过旧共享用户origin替换分支，新模式须对全部身份约束准确目标；网络guard还要禁止直接访问本轮动态PG/Redis端口，保留经lease的docker操作。
+- 当前A86 ordinal71、旧SHA9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e；任何目标适配须添加准确旧→新来源兼容并更新当前合同，不改历史matrix或原业务/CAS断言。新import需准入静态依赖白名单。TMPDIR可统一套件锁和浏览器profile，但截图/result另需任务根接线。
+- 后续顺序：数据合同→真实owner/进程上下文证明→Docker lease和child guard→auth/preflight/Java/父入口及恢复→A86仅目标/输出适配→准确来源兼容→一次正常A86及已冻结失败/中断/拒绝、资源独审。当前阶段不宣称后续接线已完成。
+
+## 阶段一验收检查点
+
+2026-10-25T22:25:35.573Z：13组纯内存合同一次13/13 PASS、50.785708ms，未跳过/取消；独立只读审查0 P1/P2。helper仅path/util依赖，没有执行能力；当前只有新测试消费，旧runner/auth/Java/子guard均未接线。suite锁候选路径明确为<runRoot>/private/suite.lock，后续Java须显式绑定相同地址。
+
+新测试及其源码摘要已登记，真实登记门禁1,014入口、950未测64未决、performanceComplete=false；不把一次纯合同命令时间填为可信运行器测量。阶段无临时文件/运行根/外部资源创建，清理not_required。新文档链接/任务元数据及diff空白定向核对，旧2236缺链不重跑；DB/fast/full均未重复。开包至阶段检查点实际666秒，含三路调查/实现/审查；当前包阶段提交1/10，full0/0，push/部署0。Goal卡片仍blocked且计数冻结，已请用户恢复自动Goal运行，当前阶段代码按既有授权完成。A227-03整体仍in_progress。
+
+## 下一阶段准入要点（尚未实现）
+
+复用layered-regression-resources.mjs，代码内仅A226和A227-03固定scope，A226默认API/目录/历史兼容保持；A227-03 scope由owner调用显式选择，不能从descriptor/env/待加载state选择任意根。租约获取/释放、RunResources.create/load/constructor/assertRoot与恢复均须携带一致scope/runId/root身份；特别create先拒跨scope或不同run lease，release精确访问原scope journal/fd。普通资源删除继续复用现有身份/路径/句柄守卫。
+
+RunResources.load存在lease-only/空根恢复写入，不能用于只读descriptor解析。新owner只检查自己有限journal，A226 frozen历史例外不能跨scope复用；原recover默认仍仅A226。后续专项应覆盖默认兼容、同UUID跨scope隔离、跨scope/错run lease拒绝、准确释放意图/链接/替换保护、未完成/活动owner拒绝和各scope中断恢复。scope租约不自动授权并行环境或跳过既有凭据协调。下一阶段先冻结准确改动与资源验证方案再实现，未运行真实新环境。
