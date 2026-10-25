@@ -44,7 +44,7 @@ export async function startPostgres(run, checkCancellation = () => {}) {
   checkCancellation();
   const baseline = sharedPostgresRedisBaseline();
   run.state.sharedServices = baseline; run.save();
-  const image = JSON.parse(docker(["image", "inspect", "postgres:16"]))[0].Id;
+  const image = JSON.parse(docker(["image", "inspect", "docker.io/library/postgres:16"]))[0].Id;
   const resource = run.intent("container", "postgres", "one isolated PostgreSQL with tmpfs data, no new volume or network");
   resource.image = image;
   resource.status = "INTENT"; run.save();
