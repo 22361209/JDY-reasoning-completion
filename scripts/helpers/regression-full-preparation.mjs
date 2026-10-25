@@ -15,12 +15,15 @@ function reject(code) {
   throw error;
 }
 function expect(value, code) { if (!value) reject(code); }
-// The historical matrix remains immutable. Only the exact reviewed A226 additive
-// manifest is compatible; every legacy field and all source guards still apply.
+// The historical matrix remains immutable. Only exact reviewed additive
+// manifests are compatible; every legacy field and all source guards still apply.
 export function assertPreparationManifestCompatibility(bytes, expectedDigest) {
   if (sha(bytes) === expectedDigest) return;
   expect(expectedDigest === "d1b5c8d4886bef6a6d9a91d3bc9ad9e51913e09bd6541a4cdeb86a86e43f3395"
-    && sha(bytes) === "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04", "PREPARATION_MANIFEST_DIGEST_CHANGED");
+    && [
+      "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04", // A226 exact additive layers
+      "a96f43be8f2cfec4ddd7707f3b907d1e503be710c22917c086cd3645919f1de8", // A227-02 adds only db:a86
+    ].includes(sha(bytes)), "PREPARATION_MANIFEST_DIGEST_CHANGED");
   const projected = JSON.parse(bytes.toString("utf8"));
   delete projected.layers;
   expect(projected.exemptions.at(-1)?.script === "scripts/run-layered-regression.mjs", "PREPARATION_MANIFEST_DIGEST_CHANGED");

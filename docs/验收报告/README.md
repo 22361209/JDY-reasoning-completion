@@ -1,6 +1,6 @@
 ---
-reportCount: 354
-reportFileListSha256: 5e33d018332c9021ced8103bb3a92e82e95bca132dabb43bef88efdcf2076361
+reportCount: 355
+reportFileListSha256: aa12a8afe30e8a663d79ebd71da94578b4944c7a72fa1b9a35adb3fbebc3d5c4
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5e33d018332c9021ced8103bb3a92e82e95bca132dabb43bef88efdcf2
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A227-02 A86数据库等价部分](验收报告-A227-02-A86数据库等价部分-20261026.md)：真实保存/审核/反审核方法1/1、内部15.436秒及独立清理通过；保留UI/认证/完整A86和全范围义务。
 
 - [A227-02-D2 缓存镜像完整引用](验收报告-A227-02-D2缓存镜像完整引用-20261026.md)：完整名称解析同一缓存ID，无下载或原服务变化；真实DB留父包验证。
 

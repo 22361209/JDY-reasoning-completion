@@ -204,7 +204,7 @@
       "owner": "project-test-maintainers",
       "applicability": "Java test annotation or framework import",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "c34d276b335edbce93b8ea88d878d023306192d4c741b016ffe5bfbd457b83e0",
+      "sourceSha256": "c1b247a3a64ee5706347f21635a9fef3168e6bcf1f5c4a33a7ee374952dc8b4b",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -4914,6 +4914,17 @@
       "timingStatus": "unmeasured",
       "measurement": null
     },
+    "scripts/tests/a227-layer-manifest-compatibility.test.mjs": {
+      "path": "scripts/tests/a227-layer-manifest-compatibility.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "A227 db:a86 additive layer or legacy preparation manifest compatibility changes",
+      "classificationReason": "Pure in-memory positive and negative compatibility contract; no runtime authority or external resources.",
+      "sourceSha256": "4ad1c245416275ed3188ee002e1af2673a662f576fe00beec2d0c779e78ba962",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
     "scripts/tests/layered-closed-history.test.mjs": {
       "path": "scripts/tests/layered-closed-history.test.mjs",
       "kind": "node",
@@ -5020,7 +5031,7 @@
       "owner": "project-test-maintainers",
       "applicability": "test/contract/regression entry filename",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "23be03a67a7dfb16d518e83b0acc8e4105021c228e612a3776c87ec6419ce4f2",
+      "sourceSha256": "eb8cce938f1c92375939cc2aa0445ce59b561709264ffebfde59aadcf2701461",
       "timingStatus": "unmeasured",
       "measurement": null
     },

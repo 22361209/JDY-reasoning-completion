@@ -601,6 +601,17 @@
         "scripts/a119-full-isolation-regression.mjs"
       ],
       "coverage": "原四模块 tenant 主链/同码隔离/库存财务事实；应用服务真实 DB，保留旧 UI、安全、迁移/备份专项入口，不等同全部 area/release/full"
+    },
+    "db:a86": {
+      "database": true,
+      "timeoutMs": 300000,
+      "tests": [
+        "InventoryFormalPostingTraceIntegrationTest#a86OtherStockInSaveAuditReversePreservesExactStockAndSourceFacts"
+      ],
+      "reuses": [
+        "scripts/a86-other-stock-in-regression.mjs"
+      ],
+      "coverage": "A86真实服务保存/首次入库/审核反审核的精确库存与来源流水；mock会话，不代表真实登录、HTTP/UI、原身份恢复或完整A86通过"
     }
   }
 }

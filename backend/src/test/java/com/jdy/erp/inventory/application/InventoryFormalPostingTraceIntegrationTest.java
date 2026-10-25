@@ -138,6 +138,110 @@ class InventoryFormalPostingTraceIntegrationTest {
     }
 
     @Test
+    void a86OtherStockInSaveAuditReversePreservesExactStockAndSourceFacts() {
+        // The session is mocked by setUp; this covers real service transactions and DB facts,
+        // not the original A86 login, HTTP, or browser obligations.
+        assertA86TargetStock("0", 1, 0);
+        assertThat(jdbcTemplate.update("""
+            DELETE FROM inv_stock_balance
+            WHERE account_set_id = ?::uuid AND product_id = ?::uuid AND warehouse_id = ?::uuid
+              AND qty_on_hand = 0 AND qty_available = 0 AND qty_reserved = 0
+            """, accountSetId, productId, targetWarehouseId)).isEqualTo(1);
+        assertA86TargetStock("0", 0, 0);
+        var inventoryBeforeSave = capabilityInventorySnapshot();
+        var fixtureKey = runPrefix + "-A86";
+        var saved = otherStockInAppService.saveDraft(new OtherStockInAppService.OtherStockInDraftRequest(
+            null, null, BUSINESS_DATE.toString(), fixtureKey, "A86 验收员", fixtureKey,
+            List.of(new OtherStockInAppService.OtherStockInLineRequest(
+                null, productCode, targetWarehouseCode, null, new BigDecimal("7"), BigDecimal.ONE, fixtureKey))
+        ));
+        var billId = (String) saved.get("id");
+        var billNo = (String) saved.get("billNo");
+        assertThat(UUID.fromString(billId)).isNotNull();
+        assertThat(billNo).matches("QTRK\\d{6}");
+        var headerSql = """
+            SELECT id::text AS id, bill_no AS "billNo", to_char(bill_date, 'YYYY-MM-DD') AS "billDate",
+                   department, business_type AS "businessType", total_amount AS "totalAmount", remark
+            FROM other_stock_in WHERE id = ?::uuid
+            """;
+        var savedHeader = jdbcTemplate.queryForMap(headerSql, billId);
+        assertThat(savedHeader)
+            .containsEntry("id", billId)
+            .containsEntry("billNo", billNo)
+            .containsEntry("billDate", BUSINESS_DATE.toString())
+            .containsEntry("department", fixtureKey)
+            .containsEntry("businessType", "其他入库")
+            .containsEntry("remark", fixtureKey);
+        assertThat((BigDecimal) savedHeader.get("totalAmount")).isEqualByComparingTo("7");
+        var lineSql = """
+            SELECT id::text AS id, bill_id::text AS "billId", line_no AS "lineNo",
+                   product_id::text AS "productId", warehouse_id::text AS "warehouseId",
+                   qty, unit_price AS "unitPrice", amount, line_remark AS "lineRemark"
+            FROM other_stock_in_line WHERE bill_id = ?::uuid ORDER BY line_no
+            """;
+        var savedLines = jdbcTemplate.queryForList(lineSql, billId);
+        assertThat(savedLines).hasSize(1);
+        var savedLine = savedLines.getFirst();
+        var savedLineId = (String) savedLine.get("id");
+        assertThat(UUID.fromString(savedLineId)).isNotNull();
+        assertThat(savedLine)
+            .containsEntry("billId", billId)
+            .containsEntry("lineNo", 1)
+            .containsEntry("productId", productId)
+            .containsEntry("warehouseId", targetWarehouseId)
+            .containsEntry("lineRemark", fixtureKey);
+        assertThat((BigDecimal) savedLine.get("qty")).isEqualByComparingTo("7");
+        assertThat((BigDecimal) savedLine.get("unitPrice")).isEqualByComparingTo("1");
+        assertThat((BigDecimal) savedLine.get("amount")).isEqualByComparingTo("7");
+        var document = new DocumentFixture(billId, savedLineId, billNo, "OTHER_STOCK_IN");
+        assertThat(otherStockInStatus(document)).isEqualTo("DRAFT");
+        assertThat(((Map<?, ?>) otherStockInAppService.detail(billNo).get("document")).get("status"))
+            .isEqualTo("DRAFT");
+        assertThat(capabilityInventorySnapshot()).as("saving a draft must not post stock").isEqualTo(inventoryBeforeSave);
+        assertA86TargetStock("0", 0, 0);
+        assertThat(a86DocumentFacts(document)).isEmpty();
+
+        assertThat(otherStockInAppService.audit(billNo))
+            .containsEntry("id", billId).containsEntry("billNo", billNo).containsEntry("status", "AUDITED");
+        assertThat(otherStockInStatus(document)).isEqualTo("AUDITED");
+        assertThat(((Map<?, ?>) otherStockInAppService.detail(billNo).get("document")).get("status"))
+            .isEqualTo("AUDITED");
+        assertThat(jdbcTemplate.queryForMap(headerSql, billId)).isEqualTo(savedHeader);
+        assertThat(jdbcTemplate.queryForList(lineSql, billId)).isEqualTo(savedLines);
+        assertA86TargetStock("7", 1, 1);
+        assertBalanceAndLedger(targetWarehouseId, "7");
+        var auditFacts = a86DocumentFacts(document);
+        assertThat(auditFacts).hasSize(1);
+        var auditFact = auditFacts.getFirst();
+        assertA86FormalFact(auditFact, document, "OTHER_STOCK_IN", "AUDIT", "7", "7", null);
+        var completeAuditFact = jdbcTemplate.queryForMap(
+            "SELECT * FROM inv_stock_txn WHERE id = ?::uuid", auditFact.get("id")
+        );
+
+        assertThat(otherStockInAppService.reverse(billNo))
+            .containsEntry("id", billId).containsEntry("billNo", billNo).containsEntry("status", "DRAFT");
+        assertThat(otherStockInStatus(document)).isEqualTo("DRAFT");
+        assertThat(((Map<?, ?>) otherStockInAppService.detail(billNo).get("document")).get("status"))
+            .isEqualTo("DRAFT");
+        assertThat(jdbcTemplate.queryForMap(headerSql, billId)).isEqualTo(savedHeader);
+        assertThat(jdbcTemplate.queryForList(lineSql, billId)).isEqualTo(savedLines);
+        assertA86TargetStock("0", 1, 2);
+        assertBalanceAndLedger(targetWarehouseId, "0");
+        assertBalanceAndLedger(sourceWarehouseId, "100");
+        var reverseFacts = a86DocumentFacts(document);
+        assertThat(reverseFacts).hasSize(2);
+        var persistedAudit = reverseFacts.stream().filter(row -> "AUDIT".equals(row.get("postingAction"))).toList();
+        var reversal = reverseFacts.stream().filter(row -> "REVERSE".equals(row.get("postingAction"))).toList();
+        assertThat(persistedAudit).containsExactly(auditFact);
+        assertThat(jdbcTemplate.queryForMap("SELECT * FROM inv_stock_txn WHERE id = ?::uuid", auditFact.get("id")))
+            .as("reversal preserves the complete original audit fact").isEqualTo(completeAuditFact);
+        assertThat(reversal).hasSize(1);
+        assertA86FormalFact(persistedAudit.getFirst(), document, "OTHER_STOCK_IN", "AUDIT", "7", "7", null);
+        assertA86FormalFact(reversal.getFirst(), document, "OTHER_STOCK_IN_REVERSE", "REVERSE", "-7", "0", (String) auditFact.get("id"));
+        assertThat(reversal.getFirst().get("id")).isNotEqualTo(auditFact.get("id"));
+    }
+
+    @Test
     void formalInventoryDocumentsPersistExactSourceFieldsAndReversalLinks() {
         var otherIn = insertWarehouseDocument("other_stock_in", "other_stock_in_line", "QTRK-IN", new BigDecimal("10"));
         otherStockInAppService.audit(otherIn.billNo());
@@ -1414,6 +1518,56 @@ class InventoryFormalPostingTraceIntegrationTest {
             case "QTRK-LOSS" -> "STOCK_COUNT_LOSS";
             default -> throw new IllegalArgumentException("未知库存单据测试类型: " + billKind);
         };
+    }
+
+    private void assertA86TargetStock(String expectedQuantity, int expectedBalanceCount, int expectedFactCount) {
+        var balances = jdbcTemplate.queryForList("""
+            SELECT account_set_id::text AS "accountSetId", product_id::text AS "productId",
+                   qty_on_hand AS "onHand", qty_available AS available, qty_reserved AS reserved
+            FROM inv_stock_balance WHERE warehouse_id = ?::uuid
+            """, targetWarehouseId);
+        assertThat(balances).hasSize(expectedBalanceCount);
+        for (var balance : balances) {
+            assertThat(balance).containsEntry("accountSetId", accountSetId).containsEntry("productId", productId);
+            assertThat((BigDecimal) balance.get("reserved")).isEqualByComparingTo("0");
+        }
+        for (var quantityField : List.of("onHand", "available")) {
+            assertThat(balances.stream().map(balance -> (BigDecimal) balance.get(quantityField))
+                .reduce(BigDecimal.ZERO, BigDecimal::add)).isEqualByComparingTo(expectedQuantity);
+        }
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT count(*)::int FROM inv_stock_txn WHERE warehouse_id = ?::uuid", Integer.class, targetWarehouseId
+        )).isEqualTo(expectedFactCount);
+    }
+
+    private List<Map<String, Object>> a86DocumentFacts(DocumentFixture document) {
+        // Read every fact for this header before checking tenant/product/warehouse identities.
+        return jdbcTemplate.queryForList("""
+            SELECT id::text AS id, account_set_id::text AS "accountSetId", txn_type AS "txnType",
+                   product_id::text AS "productId", warehouse_id::text AS "warehouseId",
+                   source_bill_type AS "sourceBillType", source_bill_id::text AS "sourceBillId",
+                   source_bill_line_id::text AS "sourceBillLineId", source_bill_no AS "sourceBillNo",
+                   to_char(source_bill_date, 'YYYY-MM-DD') AS "sourceBillDate",
+                   posting_action AS "postingAction", trace_quality AS "traceQuality",
+                   qty_delta AS "qtyDelta", qty_on_hand_after AS "qtyOnHandAfter",
+                   reversal_of_txn_id::text AS "reversalOfTxnId"
+            FROM inv_stock_txn WHERE source_bill_id = ?::uuid ORDER BY occurred_at, id
+            """, document.billId());
+    }
+
+    private void assertA86FormalFact(
+        Map<String, Object> fact, DocumentFixture document, String txnType, String action,
+        String expectedQuantity, String expectedAfter, String reversalOfTxnId
+    ) {
+        assertExactSource(fact, document, action, expectedQuantity);
+        assertThat(UUID.fromString((String) fact.get("id"))).isNotNull();
+        assertThat(fact)
+            .containsEntry("accountSetId", accountSetId)
+            .containsEntry("productId", productId)
+            .containsEntry("warehouseId", targetWarehouseId)
+            .containsEntry("txnType", txnType)
+            .containsEntry("reversalOfTxnId", reversalOfTxnId);
+        assertThat((BigDecimal) fact.get("qtyOnHandAfter")).isEqualByComparingTo(expectedAfter);
     }
 
     private void assertReversibleTrace(
