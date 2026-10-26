@@ -4165,6 +4165,17 @@
       "timingStatus": "unmeasured",
       "measurement": null
     },
+    "scripts/layered-resource-scope-contract.mjs": {
+      "path": "scripts/layered-resource-scope-contract.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Fixed task resource scope, lease admission or close changes",
+      "classificationReason": "One owned A227-03 lease and file round trip, with exact cleanup and A226 ledger preservation",
+      "sourceSha256": "929b57a4a811a8c75b519e58e7dff5ecf1c5f907b46d39ca3d6f9a18ce01520f",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
     "scripts/legacy-backup-material-return-compatibility.mjs": {
       "path": "scripts/legacy-backup-material-return-compatibility.mjs",
       "kind": "node",
@@ -4933,6 +4944,17 @@
       "applicability": "Reviewed terminal history admission, exact receipt identity, legacy journal compatibility and read races",
       "classificationReason": "Pure in-memory history admission contracts; no cleanup authority or external resources.",
       "sourceSha256": "bff0ff890d4a90774fccfff48ecabe14c753143af23fa8c65e1074d94312ed93",
+      "timingStatus": "unmeasured",
+      "measurement": null
+    },
+    "scripts/tests/layered-resource-scope.test.mjs": {
+      "path": "scripts/tests/layered-resource-scope.test.mjs",
+      "kind": "node",
+      "timeClass": "contract",
+      "owner": "project-test-maintainers",
+      "applicability": "Fixed task resource scope, lease admission or close changes",
+      "classificationReason": "VM in-memory scope, exact lease and failure-close contracts; no external resources",
+      "sourceSha256": "a7996e3e6de3577d6cb41f0531815984c12e02e9c90a0d5bff299438d21923b1",
       "timingStatus": "unmeasured",
       "measurement": null
     },

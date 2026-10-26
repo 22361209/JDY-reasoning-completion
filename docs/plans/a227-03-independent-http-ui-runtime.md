@@ -72,3 +72,29 @@ outOfScopePolicy: record-and-stop
 复用layered-regression-resources.mjs，代码内仅A226和A227-03固定scope，A226默认API/目录/历史兼容保持；A227-03 scope由owner调用显式选择，不能从descriptor/env/待加载state选择任意根。租约获取/释放、RunResources.create/load/constructor/assertRoot与恢复均须携带一致scope/runId/root身份；特别create先拒跨scope或不同run lease，release精确访问原scope journal/fd。普通资源删除继续复用现有身份/路径/句柄守卫。
 
 RunResources.load存在lease-only/空根恢复写入，不能用于只读descriptor解析。新owner只检查自己有限journal，A226 frozen历史例外不能跨scope复用；原recover默认仍仅A226。后续专项应覆盖默认兼容、同UUID跨scope隔离、跨scope/错run lease拒绝、准确释放意图/链接/替换保护、未完成/活动owner拒绝和各scope中断恢复。scope租约不自动授权并行环境或跳过既有凭据协调。下一阶段先冻结准确改动与资源验证方案再实现，未运行真实新环境。
+
+## 阶段二冻结：固定任务资源scope
+
+2026-10-26用户明确已恢复Goal，工具已核active，沿用1,067,957累计基点继续计量。上一轮分类为progress：A227-02真实DB及独立清理、D1/D2修复、阶段一纯合同均已提交，不重置全范围目标。
+
+允许修改scripts/helpers/layered-regression-resources.mjs（唯一实施代理），新增scripts/tests/layered-resource-scope.test.mjs（独立测试代理）及必要的有限真实scope合同入口scripts/layered-resource-scope-contract.mjs（root）；root维护当前任务/快照/时间登记。只接固定A226/A227-03作用域，旧A226默认和历史回执不改写；新scope UUIDv4，未知scope在任何资源创建前拒绝。租约必须绑定准确scope/runId/owner/root及journal/live文件；create不得接纳伪造、跨scope、错run或已释放lease。恢复只能以显式scope与原身份为准，不能从待加载state自动切换根。
+
+验证：一次纯内存scope专项，覆盖默认兼容、根与journal隔离、错scope/错run/伪造租约、准确释放意图、身份/链接替换、初始化恢复及未决不冒充通过；不创建真实负例残留。随后一次新scope真实成功往返，仅一个A227-03 UUID根、一份无秘密合成文件及准确清理；原A226只读基线前后保持、原服务不探测或操作。真实合同命令与资源意图在执行前补齐，现阶段尚不执行。纯合同和真实资源分别由独审核验，改动失败只复验对应项；旧DB/fast/full不重复。
+
+阶段二准确命令：纯专项`node --experimental-vm-modules --test scripts/tests/layered-resource-scope.test.mjs`，以内存fs/ps/安全unlink double执行真实helper模块，不创建磁盘夹具；真实成功往返`node scripts/layered-resource-scope-contract.mjs`，在独审通过且确认当前A227-03根无未决后执行一次。真实入口由acquire登记租约意图、create登记准确UUID根，一份scope-fixture.txt，finally准确文件清理及租约释放；只留resources/result/deletion最小回执。A226根目录身份、目录条目及intent/active ledger只读前后比较，不声称重扫了全部历史内容。脚本明确区分publication前后计时，该scope合同不充当应用端到端耗时证明。
+
+新scope进一步约束：A227-03 create必须携带真实当前scope租约；A226旧无租约合成合同兼容保持。新scope空根/lease-only恢复必须证明原owner已消失；无准确租约归属、owner仍活或身份漂移不得写恢复回执。真实合同在独审中发现的两个本diff问题（cleanup/首错落盘异常跳过lease关闭、最终source变化仅记布尔而未失败）已分别修正并获定点复核关闭；纯VM门禁补对应故障路径，正式真实调用尚未执行。
+
+## 阶段二验收检查点
+
+2026-10-26T01:14:50.487Z：固定A226/A227-03 scope资源接线已通过实现、定向门禁和独立资源审查。默认A226持久格式保持；新scope UUIDv4/真实租约/唯一runId、私有批准的根与owner及lease、journal准确文件身份、显式scope恢复与不可跨域操作均已接线。journal热路径仅lstat，不随每个path/save重复读取历史内容。
+
+首次纯VM合同15/15 PASS（120.559625ms）；随后新增消费runId及低开销journal保护2项，并连同直接受影响2项定点4/4 PASS（74.70825ms）。累计17个不同用例分阶段通过，不声称最后一次完整17同跑；原scope/core成功门禁未重复。新入口登记1,016、952 unmeasured/64 blocked、performanceComplete=false。
+
+独审发现5项本diff P2并关闭：真实合同首错/cleanup抛错仍关闭租约，最终源码漂移必须失败；持久及内存双owner篡改/直接构造不得取得操作权；journal同内容换inode/链接替换须拒并持续核验；消费过的runId不得产生无法关闭的第二租约。上述问题均在真实调用前修正，未出现真实资源失败或残留。
+
+唯一真实命令node scripts/layered-resource-scope-contract.mjs，准确run1a0b8c93-61bb-45a8-be94-2038fd396b5c，业务PASS/清理PASS/首错null/次错空；publication前与through-publication计时均四舍五入507ms，不能冒称HTTP/UI耗时。A226根目录/条目/ledger前后保持、两源码摘要保持；不声称重扫所有历史内容。
+
+独立只读资源验收确认唯一scope-fixture.txt登记身份/删除计划/journal一致且实际缺失；租约创建到准确释放链完整，active-run缺失；父PID31543已退出，限定根lsof无句柄，state/result一致，根仅resources.json/result.json/deletion.ndjson三份回执。无容器/数据库/应用进程或原服务操作。最小SHA256：result af67dea5605b3dfa57dd919a1ef1b421baa495336a35ba7107c88ddbb1ea23d0；resources b293fbdf7305eda8a217d2034021e15c92a3fd5d14f3b45f89b32ea640deb7e5；deletion 595ffa1f42bb2e6e50a3b8ca590080b98e81781d7e96e72b1578fa307f4d5369。
+
+本轮恢复Goal至此实际经过1299秒（包含调查/实施/审查/验收），Goal最新已计累计1,408,379，恢复后截至该计数增340,422，占项目规划15,000,000约9.4%；工具本身未设数值上限，规划不重置。当前包阶段提交2/10、full0/0、并发最多3，push/部署0。当前包及全目标均继续active/in_progress，下一阶段接专属PG/Redis与应用进程owner，然后统一认证/guard/Java和A86目标；真实HTTP/UI、故障/中断、全阶段计时/可信发布、全部测试实测和未来归档仍待完成。
