@@ -663,6 +663,36 @@
         "scripts/a86-other-stock-in-regression.mjs"
       ],
       "coverage": "A86真实服务保存/首次入库/审核反审核的精确库存与来源流水；mock会话，不代表真实登录、HTTP/UI、原身份恢复或完整A86通过"
+    },
+    "db:transactional": {
+      "database": true,
+      "timeoutMs": 600000,
+      "tests": [
+        "CoreBusinessFastIntegrationTest",
+        "A210PurchaseCapabilityIntegrationTest",
+        "A210SalesCapabilityIntegrationTest",
+        "ListFilterPresetCreatorIntegrationTest",
+        "SalesReturnFinanceAppServiceIntegrationTest",
+        "A209MasterMaintenanceIntegrationTest",
+        "MasterDataCreateServiceIntegrationTest",
+        "PurchaseOrderRemarkIntegrationTest",
+        "ProductCandidatePaginationIntegrationTest",
+        "TenantContextInterceptorTest"
+      ],
+      "reuses": [
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a135-public-security-boundary-regression.mjs",
+        "scripts/a142-sales-return-regression.mjs",
+        "scripts/a143-master-data-import-regression.mjs",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs",
+        "scripts/a209-master-maintenance-regression.mjs",
+        "scripts/a210-material-capability-regression.mjs",
+        "scripts/a213-master-batch-name-import-regression.mjs",
+        "scripts/a128-list-query-unification-regression.mjs"
+      ],
+      "coverage": "10个现有@Transactional整类：核心过账/预留、采购销售能力、筛选方案创建人、退货财务、基础资料、备注、商品候选与tenant请求上下文；共用一次专属PG和构建，保持原真实DB及mock边界。事务内回滚隔离不替代真实提交/并发、HTTP服务、Redis、迁移/备份或完整smoke/full"
     }
   }
 }

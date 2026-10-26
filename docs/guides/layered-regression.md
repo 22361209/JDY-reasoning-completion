@@ -6,6 +6,7 @@
 node scripts/run-regression-tier.mjs fast --list
 node scripts/run-regression-tier.mjs db:pilot --list
 node scripts/run-regression-tier.mjs db:core --list
+node scripts/run-regression-tier.mjs db:transactional --list
 ```
 
 | 入口 | 适用改动及真实检查 | 外部资源 |
@@ -13,11 +14,14 @@ node scripts/run-regression-tier.mjs db:core --list
 | `node scripts/run-regression-tier.mjs fast` | 39个现有JUnit类；过账/金额、权限/会话、列表/报表、附件/导入、架构、导出清理、备份目录、密码及回归控制规则，准确集合用`fast --list`查看 | 无外部数据库/Redis/HTTP服务或浏览器；任务tmp内文件/链接、有界线程，以及密码格式测试的Node子进程 |
 | `node scripts/run-regression-tier.mjs db:pilot` | 原库存五类单据审核/反审核、来源流水及余额原断言 | 一个本轮 PostgreSQL 容器，loopback 随机端口、tmpfs 数据 |
 | `node scripts/run-regression-tier.mjs db:core` | 原库存/采购/销售/生产四个 tenant 主链方法，同码隔离及业务事实 | 同上；四项串行共用一次准备 |
+| `node scripts/run-regression-tier.mjs db:transactional` | 10个现有事务集成测试类；核心业务、采购销售能力、筛选方案创建人、退货财务、基础资料、备注、候选分页和tenant上下文 | 同上；一次专属PG/构建，保留原事务及session mock边界，无真实Redis |
 | 原 `smoke` / `area:<module>` / `full` | 原有浏览器、安全、迁移、备份等完整合同 | 仍按原驱动、任务授权及守卫执行 |
 
 选择和复用关系只认 `config/regression-manifest.json` 的 `layers`。新层没有新增产品断言，也没有删除原有断言。快速层不是完整 smoke；DB 层是现有应用服务集成测试，部分会话使用原测试 mock，不能计为真实 HTTP 登录或浏览器通过。四个代表方法不是全部 area 或 release。A225 完成后按实际 diff 增量补充；不预设新业务规则。
 
 A227-04将fast按批扩到39类，原测试方法和参数化案例保持；`reuses`表示相关领域的部分覆盖，不表示替代对应full脚本。密码跨语言格式测试保留Node执行并绑定准确helper来源；文件/链接由本轮tmp与现有清理守卫承接，未知残留不算通过。全程观察目标为60秒；现有runner对Maven子进程应用180秒受控关闭截止，准备/清理/落盘仍须单独报告，不冒称已有全程硬截止。新增无外部服务的JUnit应先核资源/上下文清理边界，再纳入同一manifest选择并实测该批次；不要为每个测试单独重建运行器。所有入口仍适用全项目时间登记和准入规则。
+
+事务批次的总耗时观察目标为180秒，Maven子进程受控关闭截止600秒；准确类集合用`db:transactional --list`查看。事务内测试不证明真实提交、并发或恢复成功；真实Redis、固定旧数据库地址、迁移/备份及逐例创建账套的测试须按自身资源边界安排，不混入这一批来冒称全量通过。
 
 ## 运行准备
 

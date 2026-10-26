@@ -4932,7 +4932,7 @@
       "owner": "project-test-maintainers",
       "applicability": "A227 db:a86 additive layer or legacy preparation manifest compatibility changes",
       "classificationReason": "Pure in-memory positive and negative compatibility contract; no runtime authority or external resources.",
-      "sourceSha256": "4ad1c245416275ed3188ee002e1af2673a662f576fe00beec2d0c779e78ba962",
+      "sourceSha256": "bda944ddf9946043861cfff496984e05ae24a3a7f9ba1c0d77cea26ccceaf535",
       "timingStatus": "unmeasured",
       "measurement": null
     },
@@ -5064,7 +5064,7 @@
       "owner": "project-test-maintainers",
       "applicability": "test/contract/regression entry filename",
       "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
-      "sourceSha256": "eb8cce938f1c92375939cc2aa0445ce59b561709264ffebfde59aadcf2701461",
+      "sourceSha256": "cd8cdca9026084574f09086b48c45b2f0601122a51daa1a999b6fbc12a7404e8",
       "timingStatus": "unmeasured",
       "measurement": null
     },

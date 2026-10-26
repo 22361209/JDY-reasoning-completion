@@ -14,7 +14,7 @@ outOfScopePolicy: record-and-stop
 ---
 # A227-04 公共执行路径批量提速与实测
 
-当前活动，已提交第1/10检查点`b6f9a59e`及独立依赖95b247ea；第二批39类297例14.182秒全绿及清理独审PASS，本次为父包第2/10提交。首批及原失败回执保持，不无改动重跑；全范围治理仍未完成。
+当前活动但停止继续实现、等待范围决定。已提交父包第2/10检查点`564ee0d6`；第二批39类297例14.182秒全绿。第三批10类74例18.729秒，67通过、7失败，清理独审PASS；4类既有原因触发范围外停止规则。本次仅保留失败检查点，以本地提交成功计父包第3/10，不称数据库批次验收通过。全范围治理仍未完成。
 
 前置输出隔离依赖A227-03-D1已提交34ffe5cd，通过原32例及输出/清理验收。公共读取诊断已淘汰：同一15452文件/542971327字节的baseline完全相同，原4次verify平均791.695ms、候选746.158ms，节省45.537ms（5.752%）；capture原首次2135ms与后续788ms有缓存顺序偏差，不用于收益宣称。生产helper未修改。现有测试按批接入，不将3类与28类不同工作量比较提速。
 
@@ -91,3 +91,30 @@ Root唯一写manifest fast的11个追加类/关联及覆盖说明、`layered-reg
 代码/范围独审及资源独审PASS：任务target/test-classes正确登记，1106项封存/能力/删除逐项一致且全缺失，含`target/target/generated-spring-modulith/javadoc.json`；准确PID/PGID、Node/JVM、租约与句柄闭合，原target1175项快照SHA保持。562来源摘要`30bff3e7b27cb44a146e550b03ead3e562f9fba0fc9731e5e22d3f5e8958a866`、manifest及runner登记匹配，result SHA`bf5d7bba8c0cc0632b79f7519ed73d8e0fd98391b7065c104239ebeb48eabaae`。首次失败不掩盖，其他既有/未来测试义务继续，full/push/部署0。
 
 下一批只读已选出10个普通@Transactional数据库整类，可共用专属PG和约两个Spring上下文；需要新增明确db:transactional映射并一次实测，不能把现有CI的单次Maven谎称逐类执行。真实Redis、固定数据库URL、并发/非事务及逐例新账套类别另保留，未执行即未验收。
+
+## 第三批冻结：事务数据库整类批次
+
+第二批已独立提交564ee0d6，本包2/10、full0。新增`db:transactional`，准确10类为CoreBusinessFastIntegrationTest、A210PurchaseCapabilityIntegrationTest、A210SalesCapabilityIntegrationTest、ListFilterPresetCreatorIntegrationTest、SalesReturnFinanceAppServiceIntegrationTest、A209MasterMaintenanceIntegrationTest、MasterDataCreateServiceIntegrationTest、PurchaseOrderRemarkIntegrationTest、ProductCandidatePaginationIntegrationTest、TenantContextInterceptorTest，静态期望74案例；均普通SpringBootTest+Transactional，无DirtiesContext/额外profile/NOT_SUPPORTED/条件跳过或真实Redis，前4类共享session mock、后6类无mock，预计两种Spring上下文。原事务、权限和清理断言全保留；事务内测试不冒称提交/并发/真实浏览器等价。
+
+Root唯一写manifest新层、validator显式层名单、preparation准确manifest摘要、对应登记SHA、guide/任务记录；runner/PG helper/测试体不改。子进程截止沿database的600000ms，不增加现有类预算；总180秒为本批观察目标，不冒称已全程强制。一次既有`node scripts/run-regression-tier.mjs db:transactional`使用一个新专属PG（已有镜像、动态loopback、tmpfs）及本轮target/tmp/private；原PG/Redis身份/运行状态前后保持，不启动/重启原服务、不访问原业务数据、不下载。Docker当前已可用（29.5.3），沿既有授权，不需再启动。沿A226先登记后创建、关闭及准确清理、目标输出前后快照和资源独审。
+
+同时修复本包早先扩大fast引入的历史兼容测试夹具问题：`a227-layer-manifest-compatibility.test.mjs`不能再从不断扩大的current仅删除db:a86来伪造旧A226。以已核e4097b7c的准确旧layers（完整manifest SHA4354b007…3dbe04）构造固定历史夹具，保留原当前/历史兼容及所有变异拒绝断言，补新db层篡改拒绝。该修复归当前manifest接入diff，不放宽生产兼容检查。门禁为这一个纯测试文件一次、只读列表/登记检查、一次真实DB批次；不重复成功fast或原六修门禁。失败保留首错、清理单独验收；既有业务问题另记独立任务，不顺修生产业务。
+
+## 第三批失败检查点与范围停止
+
+run `c044e7ee-386e-4643-96ef-73714cab20cf` 执行10类、45个不同方法、74案例，67 PASS、7 FAIL、0 SKIP。外层命令18728.93125ms；内部18285ms，其中专属PG准备2080、Maven构建/执行14429、清理1512。外层不包含原输出快照及独审尾程，构建与执行未分别计时；这是一次实际运行观察，不是可信全阶段measurement，也不是通过验收。原测试体与生产业务代码均未改动，失败回执保留。
+
+兼容纯测试一次2/2通过（50.588542ms），db:transactional列表10类、原full列表172及1030项登记检查通过；登记仍966未测、64未决、0可信measured。代码独审通过。资源独审另行PASS：1049项准确删除回执逐项闭合，凭据及任务生成物移除，专属容器`5742deadc21d2f014ca0ecb12aee30206c5ec011601e8fff61dcf1a7af00fb49`已不存在，登记PID/PGID、租约和句柄关闭。原PG/Redis身份与状态保持；原backend/target的1175项前后快照相同，SHA `01b40091100fffd2216b07310b87611493e4aa016cb3311cc1497b3b29160ced`。独审不冒称重建了执行前快照。
+
+最小结果证据：result SHA `b4a4fcdbeb17745a2a8b5d8e99ed2c77dd1bde37846cda7a7323ba40b09c0b1f`；resources SHA `5b4fada9ab94a77259d46019b9bdb9ccf4393bebfebd7ed41c36394c63526c42`；deletion SHA `b6bc9af68d016c28857c1fef808bea01be8da4e34b3b0d0b486c50314f2ab53b`。562项来源摘要`a3cd127b71b5fe3eda545d1c1a9b21667394eb55221166da4d0b091d53f7d4e3`，本批manifest SHA `a8f326f3ce06bd43b262f1a5d82ace51695b1c7bdb1ccf69f0f1c886d70b32e2`。
+
+只读源码复核及独审将7个失败归为以下4项独立既有问题；无共享批次顺序污染证据。以下仅为独立待处理项，尚未激活或实现；恢复后仍需逐项冻结任务预算、文件与验收，不在父包顺修。
+
+| 待处理项 | 已有证据与失败数 | 最小候选范围 |
+| --- | --- | --- |
+| A227-04-D2 商品能力夹具 | Core两例商品没有is_sale，触发ProductSnapshotService能力检查；PurchaseOrderRemark一例找不到is_purchase商品，共3例 | 仅补测试自身事务内的商品能力夹具，保留生产能力校验及断言，不改全局种子 |
+| A227-04-D3 tenant夹具 | Core预留/过账两例的TenantContext未带databaseName，激活服务按已登记数据库身份拒绝，共2例 | 仅使夹具携带真实已登记数据库字段，tenant生产守卫保持 |
+| A227-04-D4 来源选择器合同 | Core在途详情12已通过，来源选择器在途字段断言失败；A220投影白名单不含stockInTransit，共1例 | 先核已有业务/权限决策；不直接扩白名单或删除断言，若存在业务取舍另行确认 |
+| A227-04-D5 价格输入夹具 | A209将合法十进制字符串9.9作为非法输入；当前解析器明确接受合法数字字符串，共1例 | 核对并修测试负例，保留非法输入时价格/引用更新原子性，补合法字符串正例，不改生产解析器 |
+
+AGENTS.md范围外规则仍生效：达到3个范围外失败须停止继续实现并等待决定；本批已有4类。已取消的token和提交70%停等不覆盖该规则，A207—A224的历史豁免不自动扩大至A227。现在只归档现有接线/失败/清理证据，不再实现或补跑；父包full/push/部署0。用户待决定是否允许A227将必要既有问题独立拆包后连续处理；每包10提交、业务/安全/原数据及发布边界保持。

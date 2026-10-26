@@ -25,6 +25,7 @@ export function assertPreparationManifestCompatibility(bytes, expectedDigest) {
       "a96f43be8f2cfec4ddd7707f3b907d1e503be710c22917c086cd3645919f1de8", // A227-02 adds only db:a86
       "48cc1b1f2f51b9ff68fe7395a83238ea75d4a60d984dd14bf70a831471c4528d", // A227-04 expands only fast to 28 existing JUnit classes
       "dabc350196d906ecb87cefa8dcafb501b93a5a86059b96e94e5eccd9598c0632", // A227-04 adds 11 reviewed rule classes to fast
+      "a8f326f3ce06bd43b262f1a5d82ace51695b1c7bdb1ccf69f0f1c886d70b32e2", // A227-04 adds the reviewed transactional DB batch
     ].includes(sha(bytes)), "PREPARATION_MANIFEST_DIGEST_CHANGED");
   const projected = JSON.parse(bytes.toString("utf8"));
   delete projected.layers;

@@ -94,7 +94,7 @@ async function validateLayers(rootDir, layers, full, errors) {
   }
   await visit(testsDir);
   for (const [name, layer] of Object.entries(layers)) {
-    if (!["fast", "db:pilot", "db:core", "db:a86"].includes(name)) errors.push(`unknown layer: ${name}`);
+    if (!["fast", "db:pilot", "db:core", "db:a86", "db:transactional"].includes(name)) errors.push(`unknown layer: ${name}`);
     if (!layer || typeof layer !== "object") { errors.push(`invalid layer: ${name}`); continue; }
     if (layer.database !== name.startsWith("db:")) errors.push(`${name} database boundary differs from its name`);
     if (!Number.isInteger(layer.timeoutMs) || layer.timeoutMs < 1000 || layer.timeoutMs > 900000) errors.push(`${name} timeout must be bounded`);
