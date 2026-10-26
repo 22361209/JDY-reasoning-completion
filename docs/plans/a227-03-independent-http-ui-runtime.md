@@ -4,7 +4,8 @@ roadmapItemIds: []
 roadmapGateId: null
 taskId: A227-03
 timeBudgetMinutes: unbounded
-goalTokenBudget: 15000000
+goalTokenBudget: unbounded
+goalTokenAuthorization: user_authorized_20261026_a227_unbounded_tokens
 maxCommits: 10
 maxConcurrentSubagents: 3
 maxTotalSubagents: unbounded
@@ -12,6 +13,44 @@ maxFullGateRuns: 0
 outOfScopePolicy: record-and-stop
 ---
 # A227-03 独立HTTP/UI运行环境与A86剩余义务
+
+## 阶段六当前检查点：关闭与计时观察合同接纳，整包继续
+
+本检查点的第6/10归档计数以本次本地提交成功为生效条件；提交前已用仍为5/10，不据待提交文案宣称提交已经完成。
+
+2026-10-26 15:58（上海）：两片生产/测试独审0剩余P1/P2。新增7组及直接受影响原1组共8个不同合同分片通过：第一片2/2、56.839792ms；第二片7/7、99.617792ms；独审后补真实timing helper合成钟，仅重验受影响成功组1/1、54.281459ms。合成钟证明基础发布/读取计入26ms、reporting6ms、首次反馈17ms，观察发行后时钟140ms不回填进26ms；这只是确定性合同数值，不是实际A86耗时。
+
+原suite关闭身份观察和完整timing观察进入既有resources；result保持原provisional。完整资源回读逐字节绑定，基准结果绑定实际bytes/SHA和运行身份。保存、读取或漂移失败不能由先前PASS掩盖，第一业务错和发行次错分开，无法核清时CLEANUP_PENDING。观察固定eligibleForMeasurement:false，入口前缀/动态导入/build/recovery独立计时及发行尾程未冒报完成。
+
+本轮真实DB/HTTP/UI/full执行0，新增临时或外部资源0，A227-03无active lease；正常最小保留集合未扩展。全量登记仍1,030=966未测+64未决、0measured，performanceComplete=false。代码/测试两个入口保持原分类并更新来源摘要；当前任务元数据及格式检查通过，旧2236缺链及阶段四原javadoc恢复UNPROVEN保持，不扩修历史。
+
+本阶段以第6/10本地提交归档，full0、push/部署0；A227-03仍in_progress。自授权落盘15:45:14至本检查点15:58:01约12分47秒，不含此前对话时间。用户取消本Goal token上限及70%停等已经落盘；用户随后恢复Goal，后台实读active、token无数值上限；累计计量仍为10,596,197，blocked期间未更新，不能当本轮准确新增用量。下一阶段先冻结真实拒绝/中断的安全关闭与业务恢复证明，再补独立build/可信计时消费者，之后转A227-04全范围实测；不重跑未改动的阶段五正常A86。
+
+以下保留本阶段冻结与历史检查点；旧预算停等已由本轮授权解除。
+
+## 阶段六第二切片冻结：完成计时观察落盘
+
+第一切片已独审0剩余P1/P2，新增两组纯VM合同一次2/2 PASS，56.839792ms；审前修正私有首错消息夹具并补partial/unsealed覆盖，未启动真实资源。两入口来源摘要更新，登记1,030=966未测+64未决、0measured。预算/任务元数据选择性检查首轮缺当前任务全名，补本轮交接摘要后原checkTaskAndSnapshot定点PASS；不重跑已知2236历史缺链检查。
+
+本片root唯一写runner及docs/config；指定测试代理仅写既有owned-suite测试，独审只读。复用原readOwnedA86Evidence和RunResources.save，在reporting内读取、逐字节核对本次result并固定bytes/SHA；finish后把完整计时观察及固定边界说明写入既有resources.ownedTimingObservation，再回读核对该字段与原result未变。不增加文件、恢复权限、关闭信号或计时通用框架。
+
+观察仍为observationalOnly/eligibleForMeasurement:false：计时从现有timer构造至基础result发布和读取验证结束；resources观察保存/回读/终端输出为明确排除的发行尾程，Node启动/入口解析、异步构建独立段、恢复独立段及人工独审尚未完整分段，不能以FINISHED字段冒充全范围可信测量。原result保留当时provisional，不改写已接纳历史run。保存/回读/基准漂移均使outer非0并保留第一业务错；无法证明发行收束则清理CLEANUP_PENDING，不能因原清理已PASS而忽略可能的.next残留。正常保留文件集合仍为三回执和原两PNG。
+
+只运行新增观察/发行失败纯VM与直接受接线影响的原outer两组，另一次登记检查；真实资源验证与阶段六后续拒绝/中断集合合并，不重跑未改动的阶段五正常A86。未实现独立build、可信消费者或全范围实测准入。
+
+## 阶段六第一切片冻结：保留可复核的suite关闭观察
+
+2026-10-26预算续行授权：用户明确“取消上限，以治理为目标”，记录为`user_authorized_20261026_a227_unbounded_tokens`。本Goal及后续治理包取消token上限与70%停等，累计10,596,197不清零；提交仍5/10、full0/0，其他范围和安全边界保持。本轮root接回已中断测试写者的文件写权，先独审既有两组候选，再执行冻结专项及入口摘要登记，不重跑阶段五正常A86。后台Goal仍blocked已请求界面恢复，当前工作按本次用户授权继续。下段停等记录保留为已解除的历史预算检查点。
+
+预算停等检查点（2026-10-26T07:24Z）：Goal实读10,539,315，已越本包10,500,000的70%阈值；按AGENTS.md停止继续实现，并中断测试写者，已向用户请求后续预算决定。Goal仍active、任务仍in_progress，未擅自改为paused/complete，也未变更15,000,000规划。当前无A227-03 active lease，无本轮真实运行或新外部资源。
+
+未提交候选保持：runner17行观察字段/保存接线，代码只读独审0P1/P2；owned-suite测试已新增两组但中断前未完成交接，尚未运行/验收。docs仅保存冻结和此停等记录。不得将这些候选当已通过或直接启动真实测试；入口登记摘要尚未更新。最后接纳提交仍94cba101（5/10、full0），阶段五188.426秒与原独审证据不变。用户决定后，先接回测试写权、核实际diff和新增测试、完成单次冻结专项及必要登记，再继续真实中断/拒绝和计时工作；不得重跑未改动的阶段五正常A86。
+
+2026-10-26继续Goal，上一轮为progress；基线94cba101干净，5/10提交/full0，Goal最近10,320,156，70%停实现阈值10,500,000保持。本片只解决正常关闭后原suite子孙账本已删除、独审无法再次按准确PID核对的证据缺口，不增加新的关闭权限，不把观察记录作为恢复授权。root唯一写run-regression-tier.mjs及docs/config，指定测试者唯一写既有owned-suite.test.mjs；独审只读。仍只有A227-03活动，不修改业务、Java/Bootstrap/guard、生命周期信号、ACK/fixture/清理算法或真实故障入口。
+
+复用原ownedSuiteResult：复制现有suiteRunId/执行来源摘要、原9项闭合布尔、实际child PID/脚本/完整命令摘要及其原process ledger的PID/父PID/PGID/lstart/comm摘要；只保留明确字段，不带guardToken、凭据、原命令行、SQL、私有路径或原signed内容。signed invocation只保存既有安全摘要中的bytes/SHA/sealed/partial/available。该输出标为observationalOnly，仅供复核，不能伪造未发生的seal/ACK，也不能替代旧实时关闭屏障。outer在suite返回后、删私有树前将原结果和此观察写入既有resources；run.report随原回执保留，不新增文件或PID能力账本。无child、失败或不完整结果仍保持原非PASS；保存失败不能绕过原清理/首错规则。
+
+仅追加既有VM合同，执行真实ownedSuiteResult函数并覆盖字段白名单/深拷贝、无child/不完整、原closure异常保持，以及实际outer保存顺序/保存失败仍收束。不重跑已过A86正常流程或full，真实证据在阶段六后续冻结验证合并一次产生。该片不能声称已验证真实中断、可信计时或全部测试性能。后续需解决的已确认边界：未开门/授权前缺seal与ACK，现规则不能预设可正常关闭；中断后的原业务CAS不能由容器删除代签。build由spring-boot:run异步执行至test-compile，不能仅包startOwnedRuntime冒充独立build；持久完成回执需明确发行尾程且读取/校验后才可被全局measurement准入。
 
 ## 阶段五验收检查点：正常A86真实全链通过，整包继续
 

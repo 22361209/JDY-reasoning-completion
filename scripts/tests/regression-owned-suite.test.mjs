@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { createContext, runInContext } from "node:vm";
 import { classifyRegressionProcessGroupLedger, signalRegressionProcessGroupLedger } from "../helpers/regression-process-tree.mjs";
+import { createTestStageTiming } from "../helpers/test-stage-timing.mjs";
 
 const runnerSource = readFileSync(new URL("../run-regression-tier.mjs", import.meta.url), "utf8");
 const a86Source = readFileSync(new URL("../a86-other-stock-in-regression.mjs", import.meta.url), "utf8");
@@ -169,6 +170,222 @@ function parentDiagnosticsFixture() {
   return { run, file, files, events, control, context, persist: payload => context.persistOwnedA86ParentDiagnostics(run, payload) };
 }
 
+function timingObservationFixture(f = parentDiagnosticsFixture()) {
+  const receiptFiles = new Map(), reads = new Map();
+  const timingControl = { saveError: null, beforeRead: null, afterSave: null };
+  f.run.scope = "A227-03"; f.run.state.runId = "memory-run";
+  const identity = { owner: f.run.scope, runId: f.run.state.runId, root: f.run.root };
+  Object.assign(f.run.state, identity);
+  const result = { ...identity, ok: true, note: "计时观察", timingBeforePublication: { state: "RUNNING" } };
+  const publishResult = value => receiptFiles.set("result.json", Buffer.from(JSON.stringify(value, null, 2) + "\n"));
+  publishResult(result);
+  const save = f.run.save.bind(f.run), report = f.run.report?.bind(f.run);
+  f.run.save = () => {
+    if (f.run.state.ownedTimingObservation) {
+      f.events.push("timing-save");
+      if (timingControl.saveError) throw timingControl.saveError;
+    }
+    save();
+    receiptFiles.set("resources.json", Buffer.from(JSON.stringify(f.run.state, null, 2) + "\n"));
+    if (f.run.state.ownedTimingObservation) timingControl.afterSave?.(receiptFiles);
+  };
+  if (report) f.run.report = options => {
+    const published = { ...identity, ...report(options) };
+    publishResult(published); return published;
+  };
+  f.context.readOwnedA86Evidence = (file, limit) => {
+    assert.equal(limit, 16 * 1024 * 1024);
+    const relative = path.relative(f.run.root, file);
+    assert(["resources.json", "result.json"].includes(relative));
+    f.events.push(["evidence-read", relative]); reads.set(relative, (reads.get(relative) ?? 0) + 1);
+    timingControl.beforeRead?.(relative, reads.get(relative));
+    assert(receiptFiles.has(relative), `missing memory receipt ${relative}`);
+    return Buffer.from(receiptFiles.get(relative));
+  };
+  runInContext(["captureOwnedA86ResultEvidence", "persistOwnedA86TimingObservation"]
+    .map(name => productionFunction(runnerSource, name)).join("\n"), f.context);
+  return { ...f, result, receiptFiles, reads, timingControl, publishResult,
+    capture: (value = result) => f.context.captureOwnedA86ResultEvidence(f.run, value),
+    persistTiming: (baseline, elapsed) => f.context.persistOwnedA86TimingObservation(f.run, baseline, elapsed) };
+}
+
+test("owned integration timing capture binds exact result bytes hash and owner before accepting publication", () => {
+  const f = timingObservationFixture(), original = Buffer.from(f.receiptFiles.get("result.json"));
+  assert.deepEqual(copy(f.capture()), { relative: "result.json", bytes: original.length,
+    sha256: createHash("sha256").update(original).digest("hex") });
+  assert(original.length > original.toString("utf8").length, "the baseline counts UTF-8 bytes, not characters");
+  assert.deepEqual(f.events, ["root-proof", ["evidence-read", "result.json"]]);
+  assert(f.receiptFiles.get("result.json").equals(original));
+  for (const invalid of [null, { ...f.result, owner: "A226" }, { ...f.result, runId: "other-run" },
+    { ...f.result, root: "/memory/other" }]) {
+    const g = timingObservationFixture(); g.publishResult(invalid);
+    assert.throws(() => g.capture(invalid), /OWNED_A86_RESULT_OWNER_CHANGED/);
+    assert.deepEqual(g.events, ["root-proof"], "cross-run receipts are refused before reading");
+  }
+  for (const bytes of [Buffer.from(JSON.stringify(f.result)), Buffer.concat([original, Buffer.from(" ")]),
+    Buffer.from(JSON.stringify({ ...f.result, ok: false }, null, 2) + "\n")]) {
+    const g = timingObservationFixture(); g.receiptFiles.set("result.json", bytes);
+    assert.throws(() => g.capture(), /OWNED_A86_RESULT_PUBLICATION_CHANGED/);
+  }
+  const unreadable = timingObservationFixture(), readError = new Error("memory result read failed");
+  unreadable.timingControl.beforeRead = () => { throw readError; };
+  assert.throws(() => unreadable.capture(), error => error === readError);
+  const changedRoot = timingObservationFixture(), rootError = new Error("memory result root changed");
+  changedRoot.control.rootError = rootError;
+  assert.throws(() => changedRoot.capture(), error => error === rootError);
+  assert.equal(changedRoot.reads.size, 0);
+});
+
+test("owned integration timing observation retains finished copied timing with fixed measurement boundaries", () => {
+  let clockMs = 0;
+  const timing = createTestStageTiming({ clock: () => clockMs,
+    metadata: { cacheState: "mixed", machine: { platform: "darwin", arch: "arm64", cpuCount: 12, memoryGiB: 24 },
+      workload: { testCount: 1, concurrency: 1 } },
+    budget: { targetMs: 1000, gracefulDeadlineMs: 2000, cleanupMs: 100 } });
+  timing.startStage("setup"); clockMs = 5; timing.endStage("setup");
+  timing.startStage("execution"); clockMs = 17; timing.markFirstMeaningfulResult(); timing.endStage("execution");
+  timing.startStage("cleanup"); clockMs = 20; timing.endStage("cleanup");
+  timing.startStage("reporting");
+  const f = timingObservationFixture();
+  clockMs += 2; // The simulated base report publication belongs in reporting.
+  f.timingControl.beforeRead = () => { clockMs += 4; };
+  const baseline = f.capture();
+  timing.endStage("reporting");
+  timing.recordOutcome("business", "PASS"); timing.recordOutcome("recovery", "NOT_REQUIRED"); timing.recordOutcome("cleanup", "PASS");
+  const elapsed = timing.finish();
+  f.timingControl.afterSave = () => { clockMs += 100; };
+  f.timingControl.beforeRead = () => { clockMs += 7; };
+  const original = Buffer.from(f.receiptFiles.get("result.json")), expected = {
+    version: 1, observationalOnly: true, eligibleForMeasurement: false,
+    runId: "memory-run", scope: "A227-03", baseResult: copy(baseline),
+    boundary: { start: "OWNED_TIMER_CONSTRUCTION", end: "TIMING_FINISH_AFTER_BASE_RESULT_READBACK",
+      excludedTail: ["OBSERVATION_SAVE_AND_READBACK", "TERMINAL_OUTPUT", "INDEPENDENT_ACCEPTANCE"],
+      unresolved: ["NODE_STARTUP_AND_ENTRY_PREPARATION", "PRE_TIMER_DYNAMIC_IMPORTS", "BUILD_WITHIN_SETUP", "RECOVERY_WITHIN_EXECUTION"] },
+    timing: copy(elapsed)
+  };
+  f.events.length = 0;
+  assert.equal(f.persistTiming(baseline, elapsed), true);
+  assert.deepEqual(copy(f.run.state.ownedTimingObservation), expected);
+  assert.deepEqual(JSON.parse(f.receiptFiles.get("resources.json")).ownedTimingObservation, expected);
+  assert.equal(elapsed.totalMs, 26); assert.equal(elapsed.automatedMs, 26);
+  assert.equal(elapsed.firstMeaningfulResultMs, 17); assert.equal(elapsed.stages.reporting.durationMs, 6);
+  assert.equal(elapsed.budgetEvaluation.target.status, "WITHIN_BUDGET");
+  assert.equal(elapsed.metadata.workload.testCount, 1);
+  assert.equal(clockMs, 140, "observation save and readback advance the clock without changing the finished 26 ms interval");
+  assert.deepEqual(f.events, ["root-proof", "timing-save", "save", ["evidence-read", "resources.json"],
+    ["evidence-read", "result.json"], "root-proof"]);
+  elapsed.stages.reporting.durationMs = 999; elapsed.outcomes.business = "FAIL";
+  baseline.bytes++; baseline.sha256 = "f".repeat(64);
+  assert.deepEqual(copy(f.run.state.ownedTimingObservation), expected, "caller mutations cannot rewrite the retained observation");
+  assert(f.receiptFiles.get("result.json").equals(original), "the provisional base result is never rewritten");
+  assert.equal(JSON.parse(original).timingBeforePublication.state, "RUNNING");
+});
+
+test("owned integration timing observation refuses unfinished timing and invalid result baselines before save", () => {
+  const valid = timingObservationFixture().capture();
+  const cases = [
+    ...[null, {}, { state: "RUNNING" }, { state: "INCOMPLETE" }, { state: "finished" }]
+      .map(elapsed => ({ baseline: valid, elapsed })),
+    ...[null, {}, { ...valid, relative: "resources.json" }, { ...valid, relative: "../result.json" },
+      { ...valid, bytes: 0 }, { ...valid, bytes: -1 }, { ...valid, bytes: 1.5 },
+      { ...valid, bytes: Number.MAX_SAFE_INTEGER + 1 }, { ...valid, bytes: "1" },
+      { ...valid, sha256: "" }, { ...valid, sha256: "a".repeat(63) },
+      { ...valid, sha256: "A".repeat(64) }, { ...valid, sha256: "g".repeat(64) }]
+      .map(baseline => ({ baseline, elapsed: { state: "FINISHED", status: "PASS" } }))
+  ];
+  for (const { baseline, elapsed } of cases) {
+    const f = timingObservationFixture();
+    assert.throws(() => f.persistTiming(baseline, elapsed), /OWNED_A86_TIMING_OBSERVATION_INVALID/);
+    assert.equal(f.run.state.ownedTimingObservation, undefined);
+    assert.deepEqual(f.events, ["root-proof"]); assert.equal(f.receiptFiles.size, 1);
+  }
+});
+
+test("owned integration timing observation rejects save readback tampering and result drift", () => {
+  const elapsed = { state: "FINISHED", status: "PASS" };
+  for (const failure of ["save", "resources-read", "result-read"]) {
+    const f = timingObservationFixture(), baseline = f.capture(), error = new Error(`memory ${failure} failed`);
+    if (failure === "save") f.timingControl.saveError = error;
+    else f.timingControl.beforeRead = relative => { if (relative === `${failure.split("-")[0]}.json`) throw error; };
+    assert.throws(() => f.persistTiming(baseline, elapsed), observed => observed === error);
+    assert.equal(f.reads.get("resources.json") ?? 0, failure === "save" ? 0 : 1);
+    assert.equal(f.reads.get("result.json"), failure === "result-read" ? 2 : 1);
+  }
+  for (const change of [saved => { saved.ownedTimingObservation.eligibleForMeasurement = true; },
+    saved => { delete saved.ownedTimingObservation; }, saved => { saved.owner = "A226"; },
+    saved => { saved.runId = "other-run"; }, saved => { saved.root = "/memory/other"; },
+    saved => { saved.cleanup = "PASS"; }, saved => { saved.resources[0].identity.inode++; }]) {
+    const f = timingObservationFixture(), baseline = f.capture();
+    f.timingControl.afterSave = files => {
+      const saved = JSON.parse(files.get("resources.json")); change(saved);
+      files.set("resources.json", Buffer.from(JSON.stringify(saved, null, 2) + "\n"));
+    };
+    assert.throws(() => f.persistTiming(baseline, elapsed), /OWNED_A86_TIMING_OBSERVATION_CHANGED/);
+  }
+  const rewritten = timingObservationFixture(), rewrittenBaseline = rewritten.capture();
+  rewritten.timingControl.afterSave = files => {
+    rewritten.run.state.cleanup = "PASS";
+    files.set("resources.json", Buffer.from(JSON.stringify(rewritten.run.state, null, 2) + "\n"));
+  };
+  assert.throws(() => rewritten.persistTiming(rewrittenBaseline, elapsed), /OWNED_A86_TIMING_OBSERVATION_CHANGED/,
+    "the entire expected receipt is fixed before save, including non-observation fields");
+  for (const sameLength of [false, true]) {
+    const f = timingObservationFixture(), baseline = f.capture();
+    f.timingControl.afterSave = files => {
+      const bytes = Buffer.from(files.get("result.json"));
+      if (sameLength) bytes[0] ^= 1;
+      files.set("result.json", sameLength ? bytes : Buffer.concat([bytes, Buffer.from(" ")]));
+    };
+    assert.throws(() => f.persistTiming(baseline, elapsed), /OWNED_A86_TIMING_OBSERVATION_CHANGED/);
+  }
+  const changedRoot = timingObservationFixture(), baseline = changedRoot.capture(), rootError = new Error("memory root changed after save");
+  changedRoot.timingControl.afterSave = () => { changedRoot.control.rootError = rootError; };
+  assert.throws(() => changedRoot.persistTiming(baseline, elapsed), error => error === rootError);
+});
+
+test("owned integration suite outcome retains only copied observational identities without changing closure", () => {
+  const privateFields = { token: "PRIVATE_TOKEN", secret: "PRIVATE_SECRET", rawSql: "PRIVATE_SQL",
+    command: "PRIVATE_COMMAND", path: "/PRIVATE_PATH" };
+  const member = { pid: 502, parentPidAtProof: 401, pgidAtProof: 502,
+    lstart: "Mon Oct 26 00:00:00 2026", commandFingerprint: "a".repeat(64), ...privateFields };
+  const invocation = { available: true, bytes: 123, sha256: "b".repeat(64), sealed: true, partial: false, ...privateFields };
+  const closure = { childProcessGroupClosed: false }, closureError = new Error("memory closure unavailable");
+  let failClosure = false;
+  const context = createContext({ results: [{}], scripts: ["scripts/a86-other-stock-in-regression.mjs"],
+    suiteIdentity: { cleanup: { ok: true, closed: true } }, postflight: { ok: true },
+    runId: "memory-suite", executionBaseline: { rootDigest: "c".repeat(64), ...privateFields },
+    lastChild: { child: { pid: 502 }, childScript: "scripts/a86-other-stock-in-regression.mjs",
+      childProcessFingerprint: "d".repeat(64), childProcessLedger: [member], invocationEvidence: invocation, ...privateFields },
+    ownedClosureProof() { if (failClosure) throw closureError; return closure; } });
+  runInContext(productionFunction(runnerSource, "ownedSuiteResult"), context);
+  const result = context.ownedSuiteResult(false), expected = {
+    version: 1, observationalOnly: true, suiteRunId: "memory-suite", sourceRootDigest: "c".repeat(64),
+    child: { pid: 502, script: "scripts/a86-other-stock-in-regression.mjs", processFingerprint: "d".repeat(64),
+      processes: [{ pid: 502, parentPidAtProof: 401, pgidAtProof: 502,
+        lstart: "Mon Oct 26 00:00:00 2026", commandFingerprint: "a".repeat(64) }],
+      invocation: { available: true, bytes: 123, sha256: "b".repeat(64), sealed: true, partial: false } }
+  };
+  assert.deepEqual(copy(result.observation), expected);
+  assert.equal(result.ok, false); assert.equal(result.total, 1); assert.equal(result.expectedTotal, 1);
+  assert.equal(result.closure, closure); assert.equal(result.closure.childProcessGroupClosed, false);
+  assert(!JSON.stringify(result).includes("PRIVATE_"));
+  member.pid = 999; invocation.sha256 = "e".repeat(64); context.lastChild.childProcessLedger.push({ ...member });
+  assert.deepEqual(copy(result.observation), expected, "later ledger changes cannot rewrite retained evidence");
+  context.lastChild.invocationEvidence = { ...invocation, sealed: false, partial: true };
+  const incomplete = context.ownedSuiteResult();
+  assert.deepEqual(copy(incomplete.observation.child.invocation), { available: true,
+    bytes: 123, sha256: "e".repeat(64), sealed: false, partial: true });
+  assert.equal(incomplete.ok, false); assert.equal(incomplete.closure, closure);
+  context.lastChild.invocationEvidence = { available: false, ...privateFields };
+  assert.deepEqual(copy(context.ownedSuiteResult().observation.child.invocation), { available: false });
+  context.lastChild = null; context.results = [];
+  const empty = context.ownedSuiteResult();
+  assert.equal(empty.observation.child, null); assert.equal(empty.total, 0); assert.equal(empty.ok, false);
+  assert.equal(empty.closure, closure);
+  failClosure = true;
+  assert.throws(() => context.ownedSuiteResult(true), error => error === closureError);
+});
+
 test("owned integration parent diagnostics preserve separate raw failures under the fixed private intent", () => {
   const payload = { firstFailure: { name: "Error", message: "PRIVATE_PARENT_PRIMARY", stack: "PRIVATE_PARENT_PRIMARY_STACK" },
     cleanupFailures: [{ operation: "preparation-cleanup", error: { name: "Error", message: "PRIVATE_PARENT_CLEANUP", stack: "PRIVATE_PARENT_CLEANUP_STACK" } }],
@@ -235,7 +452,7 @@ test("owned integration parent outer retains a pre-child suite failure and persi
     });
     Object.assign(f.context, { Error, began: 0, performance: { now: () => 1 }, runId: "memory-run", scope: "A227-03",
       sourceBinding: () => [{ path: "memory-source", sha256: "a".repeat(64) }],
-      timing: { startStage: stage => f.events.push(["stage", stage]), endStage() {}, markFirstMeaningfulResult() {}, snapshot: () => ({}), recordOutcome() {}, finish: () => ({ status: "FAIL" }) },
+      timing: { startStage: stage => f.events.push(["stage", stage]), endStage() {}, markFirstMeaningfulResult() {}, snapshot: () => ({}), recordOutcome() {}, finish: () => ({ state: "FINISHED", status: "FAIL" }) },
       RunResources: { create: () => f.run }, acquireLayerLease: () => ({ release: () => f.events.push("lease-release") }),
       runtime: { prepareOwnedRuntimeInputs: () => ({}), startOwnedRuntime: async () => {}, closeOwnedRuntime: async observed => {
         assert.equal(observed, f.run); f.events.push("runtime-close"); return { stopped: true };
@@ -250,6 +467,7 @@ test("owned integration parent outer retains a pre-child suite failure and persi
       retainOwnedA86Screenshots() { assert.fail("failed suite must not retain successful screenshots"); },
       setTimeout: () => ({ unref() {} }), clearTimeout() {}, process: { on() {}, off() {}, exitCode: null }, console: { log: value => logs.push(JSON.parse(value)) }
     });
+    timingObservationFixture(f);
     runInContext(["assertOwnedSuiteClosure", "createOwnedA86Control"].map(name => productionFunction(runnerSource, name)).join("\n"), f.context);
     runInContext(`async function executeOuter() {\n${body}\n}`, f.context);
     await f.context.executeOuter();
@@ -271,6 +489,164 @@ test("owned integration parent outer retains a pre-child suite failure and persi
     }
     assert.equal(logs.length, 1); assert.deepEqual(logs[0].firstError, { code: "OWNED_PRE_CHILD_FIRST" });
     assert(!JSON.stringify(logs).includes("PRIVATE_"));
+  }
+});
+
+test("owned integration parent outer saves suite outcome before cleanup and preserves finally on save failure", async () => {
+  const production = productionFunction(runnerSource, "runOwnedA86");
+  const marker = "  let binding, capability, lease, run, artifacts, targets, suiteResult, result, outcomeError = null;";
+  const start = production.indexOf(marker); assert(start > 0); assert.equal(start, production.lastIndexOf(marker));
+  for (const saveFails of [false, true]) {
+    const f = parentDiagnosticsFixture(), logs = [], saved = [];
+    const outcome = { ok: true, suiteIdentityClosed: true, postflightPassed: true,
+      observation: { observationalOnly: true, child: null } };
+    let outcomeAttempted = false;
+    Object.assign(f.run, {
+      save() {
+        if (this.state.ownedSuiteOutcome && !outcomeAttempted) {
+          outcomeAttempted = true; f.events.push("outcome-save");
+          assert.equal(this.state.business, "NOT_RUN", "evidence is saved before business acceptance");
+          if (saveFails) throw Object.assign(new Error("PRIVATE_OUTCOME_SAVE"), { code: "OWNED_A86_RECEIPT_FAILED" });
+          saved.push(copy(this.state.ownedSuiteOutcome));
+        }
+        f.events.push("save");
+      },
+      directory: relative => ({ relative, status: "CREATED" }),
+      firstError(code) { f.events.push(["first-error", code]); this.state.business = "FAIL"; },
+      cleanupFiles() { f.events.push("files-cleanup"); this.state.cleanup = "PASS"; },
+      seal() { f.events.push("artifacts-seal"); },
+      report() { f.events.push("report"); return { ok: this.state.business === "PASS" && this.state.cleanup === "PASS" }; }
+    });
+    Object.assign(f.context, { Error, began: 0, performance: { now: () => 1 }, runId: "memory-run", scope: "A227-03",
+      sourceBinding: () => [{ path: "memory-source", sha256: "a".repeat(64) }],
+      timing: { startStage: stage => f.events.push(["stage", stage]), endStage() {}, markFirstMeaningfulResult() {},
+        snapshot: () => ({}), recordOutcome() {}, finish: () => ({ state: "FINISHED", status: "PASS" }) },
+      RunResources: { create: () => f.run }, acquireLayerLease: () => ({ release: () => f.events.push("lease-release") }),
+      runtime: { prepareOwnedRuntimeInputs: () => ({}), startOwnedRuntime: async () => {}, closeOwnedRuntime: async observed => {
+        assert.equal(observed, f.run); f.events.push("runtime-close"); return { stopped: true };
+      } },
+      authContext: { initializeOwnedAuthParent: async () => ({ paths: { privateDir: "/memory/run/private" } }) },
+      executeSuite: async () => { f.events.push("suite-return"); return outcome; },
+      retainOwnedA86Screenshots() { assert.equal(saveFails, false); f.events.push("retain-screenshots"); return []; },
+      setTimeout: () => ({ unref() {} }), clearTimeout() {}, process: { on() {}, off() {}, exitCode: null },
+      console: { log: value => logs.push(JSON.parse(value)) }
+    });
+    timingObservationFixture(f);
+    runInContext(["assertOwnedSuiteClosure", "createOwnedA86Control"].map(name => productionFunction(runnerSource, name)).join("\n"), f.context);
+    runInContext(`async function executeOuter() {\n${production.slice(start, -1)}\n}`, f.context);
+    await f.context.executeOuter();
+    assert.equal(f.run.state.ownedSuiteOutcome, outcome);
+    assert(f.events.indexOf("suite-return") < f.events.indexOf("outcome-save"));
+    assert(f.events.indexOf("outcome-save") < f.events.indexOf("diagnostics-write"));
+    assert(f.events.indexOf("diagnostics-write") < f.events.indexOf("runtime-close"));
+    assert(f.events.indexOf("runtime-close") < f.events.indexOf("report"));
+    assert.deepEqual(saved, saveFails ? [] : [outcome]);
+    assert.equal(logs.length, 1); assert.equal(logs[0].ok, !saveFails);
+    assert.equal(f.context.process.exitCode, saveFails ? 2 : 0);
+    assert.equal(f.events.includes("files-cleanup"), !saveFails);
+    assert.equal(f.events.includes("lease-release"), !saveFails);
+    if (saveFails) {
+      assert.equal(f.run.state.business, "FAIL"); assert.equal(f.run.state.cleanup, "CLEANUP_PENDING");
+      assert.equal(f.run.state.evidenceRetention.status, "REVIEW_REQUIRED");
+      assert.deepEqual(logs[0].firstError, { code: "OWNED_A86_RECEIPT_FAILED" });
+      assert.equal(JSON.parse(f.files.get(f.file)).firstFailure.message, "PRIVATE_OUTCOME_SAVE");
+      assert(!JSON.stringify(logs).includes("PRIVATE_"));
+    }
+  }
+});
+
+test("owned integration parent outer publishes timing only after capture and finish while preserving publication failures", async () => {
+  const production = productionFunction(runnerSource, "runOwnedA86");
+  const marker = "  let binding, capability, lease, run, artifacts, targets, suiteResult, result, outcomeError = null;";
+  const start = production.indexOf(marker); assert(start > 0); assert.equal(start, production.lastIndexOf(marker));
+  for (const failure of [null, "base-read", "observation-save", "resources-read", "result-read", "observation-tamper", "base-drift"]) {
+    for (const primaryFails of [false, true]) {
+      const f = parentDiagnosticsFixture(), logs = [], outcomes = {};
+      const primary = Object.assign(new Error("PRIVATE_BUSINESS_FIRST"), { code: "OWNED_BUSINESS_FIRST" });
+      const later = new Error(`PRIVATE_PUBLICATION_${failure}`);
+      Object.assign(f.run, {
+        directory: relative => ({ relative, status: "CREATED" }),
+        firstError(code) { this.state.firstError ??= { code }; this.state.business = "FAIL"; this.save(); },
+        cleanupFiles() { f.events.push("files-cleanup"); this.state.cleanup = "PASS"; },
+        seal() { f.events.push("artifacts-seal"); },
+        report(options) {
+          f.events.push("report");
+          return { ok: this.state.business === "PASS" && this.state.cleanup === "PASS",
+            timingBeforePublication: options.timingBeforePublication };
+        }
+      });
+      Object.assign(f.context, { Error, began: 0, performance: { now: () => 1 }, runId: "memory-run", scope: "A227-03",
+        sourceBinding: () => [{ path: "memory-source", sha256: "a".repeat(64) }],
+        timing: { startStage: stage => f.events.push(["stage-start", stage]),
+          endStage: stage => f.events.push(["stage-end", stage]), markFirstMeaningfulResult() {},
+          snapshot: () => ({ state: "RUNNING", status: "INCOMPLETE" }),
+          recordOutcome: (kind, status) => { outcomes[kind] = status; },
+          finish() { f.events.push("timing-finish"); return { state: "FINISHED",
+            status: Object.values(outcomes).includes("FAIL") ? "FAIL" : "PASS", outcomes: copy(outcomes) }; } },
+        RunResources: { create: () => f.run }, acquireLayerLease: () => ({ release: () => f.events.push("lease-release") }),
+        runtime: { prepareOwnedRuntimeInputs: () => ({}), startOwnedRuntime: async () => {},
+          closeOwnedRuntime: async () => { f.events.push("runtime-close"); return { stopped: true }; } },
+        authContext: { initializeOwnedAuthParent: async () => ({ paths: { privateDir: "/memory/run/private" } }) },
+        executeSuite: async owned => {
+          if (primaryFails) { owned.captureFailure(primary); throw primary; }
+          return { ok: true, suiteIdentityClosed: true, postflightPassed: true };
+        },
+        retainOwnedA86Screenshots: () => [], setTimeout: () => ({ unref() {} }), clearTimeout() {},
+        process: { on() {}, off() {}, exitCode: null }, console: { log: value => logs.push(JSON.parse(value)) }
+      });
+      const t = timingObservationFixture(f);
+      const capture = f.context.captureOwnedA86ResultEvidence, persist = f.context.persistOwnedA86TimingObservation;
+      f.context.captureOwnedA86ResultEvidence = (...args) => { f.events.push("result-capture"); return capture(...args); };
+      f.context.persistOwnedA86TimingObservation = (...args) => { f.events.push("timing-persist"); return persist(...args); };
+      if (failure === "observation-save") t.timingControl.saveError = later;
+      t.timingControl.beforeRead = (relative, count) => {
+        if (failure === "base-read" && relative === "result.json" && count === 1
+          || failure === "resources-read" && relative === "resources.json"
+          || failure === "result-read" && relative === "result.json" && count === 2) throw later;
+      };
+      t.timingControl.afterSave = files => {
+        if (failure === "observation-tamper") {
+          const saved = JSON.parse(files.get("resources.json")); saved.ownedTimingObservation.eligibleForMeasurement = true;
+          files.set("resources.json", Buffer.from(JSON.stringify(saved, null, 2) + "\n"));
+        }
+        if (failure === "base-drift") files.set("result.json", Buffer.concat([files.get("result.json"), Buffer.from(" ")]));
+      };
+      runInContext(["assertOwnedSuiteClosure", "createOwnedA86Control"].map(name => productionFunction(runnerSource, name)).join("\n"), f.context);
+      runInContext(`async function executeOuter() {\n${production.slice(start, -1)}\n}`, f.context);
+      await f.context.executeOuter();
+      assert.equal(logs.length, 1);
+      const summary = logs[0], expectedFailure = failure === "base-read" ? "OWNED_A86_REPORT_FAILED" : "OWNED_A86_TIMING_PUBLICATION_FAILED";
+      assert(f.events.indexOf("report") < f.events.indexOf("result-capture"));
+      assert(f.events.indexOf("result-capture") < f.events.indexOf("timing-finish"));
+      const reportingEnded = f.events.findIndex(event => Array.isArray(event) && event[0] === "stage-end" && event[1] === "reporting");
+      assert(reportingEnded > f.events.indexOf("result-capture") && reportingEnded < f.events.indexOf("timing-finish"));
+      assert.equal(f.events.includes("timing-persist"), failure !== "base-read");
+      if (failure !== "base-read") assert(f.events.indexOf("timing-finish") < f.events.indexOf("timing-persist"));
+      assert.equal(summary.ok, !failure && !primaryFails);
+      assert.equal(summary.timingObservationPublished, !failure);
+      assert.equal(f.context.process.exitCode, failure || primaryFails ? 2 : 0);
+      assert.equal(summary.cleanup, failure || primaryFails ? "CLEANUP_PENDING" : "PASS");
+      assert.deepEqual(summary.firstError, primaryFails ? { code: "OWNED_BUSINESS_FIRST" } : failure ? { code: expectedFailure } : null);
+      if (failure) {
+        const operation = failure === "base-read" ? "base-result-publication" : "timing-publication";
+        assert(summary.errors.some(row => row.operation === operation && row.code === expectedFailure));
+        assert(f.run.state.recoveryErrors.some(row => row.operation === operation && row.code === expectedFailure));
+        assert.equal(f.run.state.ownedTimingObservation, undefined);
+        assert.equal(JSON.parse(t.receiptFiles.get("resources.json")).ownedTimingObservation, undefined,
+          "the failed observation is removed from the final resource receipt");
+      }
+      const base = JSON.parse(t.receiptFiles.get("result.json"));
+      assert.equal(base.ok, !primaryFails, "the earlier base result remains provisional even after publication fails");
+      assert.deepEqual(base.timingBeforePublication, { state: "RUNNING", status: "INCOMPLETE" });
+      if (primaryFails) {
+        assert.deepEqual(f.run.state.firstError, { code: "OWNED_BUSINESS_FIRST" });
+        assert.equal(JSON.parse(f.files.get(f.file)).firstFailure.message, primary.message);
+      } else if (failure && failure !== "base-read") {
+        assert.equal(summary.timingThroughResultPublication.status, "PASS",
+          "even a finished PASS timer and successful base result cannot mask a failed observation publication");
+      }
+      assert(!JSON.stringify(summary).includes("PRIVATE_"));
+    }
   }
 });
 

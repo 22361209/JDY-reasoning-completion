@@ -362,9 +362,23 @@ const ownedClosureProof = () => {
 };
 ownedContext?.control.setClosureProbe(ownedClosureProof);
 function ownedSuiteResult(ok = false) {
+  const invocation = lastChild?.invocationEvidence;
   return { ok: ok === true, total: results.length, expectedTotal: scripts.length,
     suiteIdentityClosed: suiteIdentity.cleanup?.ok === true && suiteIdentity.cleanup?.closed === true,
-    postflightPassed: postflight.ok === true, closure: ownedClosureProof() };
+    postflightPassed: postflight.ok === true, closure: ownedClosureProof(),
+    // This is a copy of the existing owner proof, never a recovery capability.
+    // Preserve enough identity to recheck absence after private ledgers close.
+    observation: { version: 1, observationalOnly: true, suiteRunId: runId,
+      sourceRootDigest: executionBaseline.rootDigest,
+      child: lastChild ? { pid: lastChild.child.pid, script: lastChild.childScript,
+        processFingerprint: lastChild.childProcessFingerprint,
+        processes: lastChild.childProcessLedger.map(member => ({ pid: member.pid,
+          parentPidAtProof: member.parentPidAtProof, pgidAtProof: member.pgidAtProof,
+          lstart: member.lstart, commandFingerprint: member.commandFingerprint })),
+        invocation: invocation?.available === true ? { available: true, bytes: invocation.bytes,
+          sha256: invocation.sha256, sealed: invocation.sealed, partial: invocation.partial } : { available: false }
+      } : null }
+  };
 }
 const onSigint = () => onTerminationSignal("SIGINT");
 const onSigterm = () => onTerminationSignal("SIGTERM");
@@ -3828,6 +3842,45 @@ function retainOwnedA86Screenshots(run, targets, suiteResult) {
     sha256: createHash("sha256").update(bytes).digest("hex") }));
 }
 
+function captureOwnedA86ResultEvidence(run, result) {
+  run.assertRoot();
+  if (result?.owner !== run.scope || result.runId !== run.state.runId || result.root !== run.root) {
+    throw new Error("OWNED_A86_RESULT_OWNER_CHANGED");
+  }
+  const bytes = readOwnedA86Evidence(path.join(run.root, "result.json"), 16 * 1024 * 1024);
+  if (!bytes.equals(Buffer.from(JSON.stringify(result, null, 2) + "\n"))) {
+    throw new Error("OWNED_A86_RESULT_PUBLICATION_CHANGED");
+  }
+  return { relative: "result.json", bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
+}
+
+function persistOwnedA86TimingObservation(run, resultEvidence, elapsed) {
+  run.assertRoot();
+  if (elapsed?.state !== "FINISHED" || resultEvidence?.relative !== "result.json"
+    || !Number.isSafeInteger(resultEvidence.bytes) || resultEvidence.bytes < 1
+    || !/^[a-f0-9]{64}$/.test(resultEvidence.sha256 ?? "")) {
+    throw new Error("OWNED_A86_TIMING_OBSERVATION_INVALID");
+  }
+  const observation = { version: 1, observationalOnly: true, eligibleForMeasurement: false,
+    runId: run.state.runId, scope: run.scope,
+    baseResult: { relative: "result.json", bytes: resultEvidence.bytes, sha256: resultEvidence.sha256 },
+    boundary: { start: "OWNED_TIMER_CONSTRUCTION", end: "TIMING_FINISH_AFTER_BASE_RESULT_READBACK",
+      excludedTail: ["OBSERVATION_SAVE_AND_READBACK", "TERMINAL_OUTPUT", "INDEPENDENT_ACCEPTANCE"],
+      unresolved: ["NODE_STARTUP_AND_ENTRY_PREPARATION", "PRE_TIMER_DYNAMIC_IMPORTS", "BUILD_WITHIN_SETUP", "RECOVERY_WITHIN_EXECUTION"] },
+    timing: JSON.parse(JSON.stringify(elapsed)) };
+  run.state.ownedTimingObservation = observation;
+  const expectedResources = Buffer.from(JSON.stringify(run.state, null, 2) + "\n");
+  run.save();
+  const saved = readOwnedA86Evidence(path.join(run.root, "resources.json"), 16 * 1024 * 1024);
+  const base = readOwnedA86Evidence(path.join(run.root, "result.json"), 16 * 1024 * 1024);
+  run.assertRoot();
+  if (!saved.equals(expectedResources)
+    || base.length !== resultEvidence.bytes || createHash("sha256").update(base).digest("hex") !== resultEvidence.sha256) {
+    throw new Error("OWNED_A86_TIMING_OBSERVATION_CHANGED");
+  }
+  return true;
+}
+
 async function runOwnedA86() {
   const began = performance.now();
   const [{ RunResources, acquireLayerLease }, runtime, authContext, { createTestStageTiming }, os] = await Promise.all([
@@ -3860,6 +3913,7 @@ async function runOwnedA86() {
     workload: { testCount: 1, concurrency: 1 } },
     budget: { targetMs: 300000, gracefulDeadlineMs: 900000, cleanupMs: 180000 } });
   let binding, capability, lease, run, artifacts, targets, suiteResult, result, outcomeError = null;
+  let resultEvidence = null, timingObservationPublished = false;
   let runtimeStopped = false, sourceUnchanged = false, outputWritten = false, suiteEntered = false, retainedScreenshots = [], feedback = false;
   let suitePrimaryFailure = null;
   const suiteCleanupFailures = [];
@@ -3918,6 +3972,7 @@ async function runOwnedA86() {
           outputWritten = true; run.state.ownedSuiteOutput.status = "CREATED"; run.save();
         }
       });
+      run.state.ownedSuiteOutcome = suiteResult; run.save();
       control.assertActive(); control.assertClosed();
       if (!suiteResult?.ok || !suiteResult.suiteIdentityClosed || !suiteResult.postflightPassed) throw fixedError("OWNED_A86_SUITE_FAILED");
       run.state.business = "PASS"; run.save();
@@ -3971,9 +4026,15 @@ async function runOwnedA86() {
       let provisional = null;
       try { provisional = timing.snapshot(); } catch { errors.push({ operation: "timing-snapshot", code: "TIMING_OBSERVATION_FAILED" }); }
       try {
-        if (run) result = run.report({ contract: { sourceUnchanged, originalA86Suite: true, runtimeStopped,
-          suitePassed: suiteResult?.ok === true, retainedScreenshots }, timingBeforePublication: provisional });
-      } catch (error) { recordFailure(error, "OWNED_A86_REPORT_FAILED"); }
+        if (run) {
+          result = run.report({ contract: { sourceUnchanged, originalA86Suite: true, runtimeStopped,
+            suitePassed: suiteResult?.ok === true, retainedScreenshots }, timingBeforePublication: provisional });
+          resultEvidence = captureOwnedA86ResultEvidence(run, result);
+        }
+      } catch (error) {
+        recordFailure(error, "OWNED_A86_REPORT_FAILED");
+        closeFailure("base-result-publication", fixedError("OWNED_A86_REPORT_FAILED"));
+      }
     });
     clearTimeout(deadline);
     process.off("SIGINT", onSignal); process.off("SIGTERM", onSignal);
@@ -3985,10 +4046,18 @@ async function runOwnedA86() {
     timing.recordOutcome("cleanup", run?.state.cleanup === "PASS" && errors.length === 0 ? "PASS" : "FAIL");
     elapsed = timing.finish();
   } catch { errors.push({ operation: "timing-finish", code: "TIMING_OBSERVATION_FAILED" }); }
-  const ok = Boolean(result?.ok && !outcomeError && errors.length === 0 && runtimeStopped && elapsed?.status === "PASS");
+  if (run && resultEvidence && elapsed) {
+    try { timingObservationPublished = persistOwnedA86TimingObservation(run, resultEvidence, elapsed); }
+    catch (error) {
+      delete run.state.ownedTimingObservation;
+      recordFailure(error, "OWNED_A86_TIMING_PUBLICATION_FAILED");
+      closeFailure("timing-publication", fixedError("OWNED_A86_TIMING_PUBLICATION_FAILED"));
+    }
+  }
+  const ok = Boolean(result?.ok && !outcomeError && errors.length === 0 && runtimeStopped && elapsed?.status === "PASS" && timingObservationPublished);
   console.log(JSON.stringify({ runId, scope, mode: "OWNED_A86", ok, business: run?.state.business ?? "NOT_RUN",
     cleanup: run?.state.cleanup ?? "CLEANUP_PENDING", suitePassed: suiteResult?.ok === true, runtimeStopped,
-    sourceUnchanged, firstError: outcomeError ? { code: outcomeError.code } : null, errors, retainedScreenshots,
+    sourceUnchanged, timingObservationPublished, firstError: outcomeError ? { code: outcomeError.code } : null, errors, retainedScreenshots,
     timingThroughResultPublication: elapsed, outerDurationMs: performance.now() - began,
     result: run ? path.join(run.root, "result.json") : null }, null, 2));
   process.exitCode = ok ? 0 : run?.state.cleanup === "PASS" && errors.length === 0 ? 1 : 2;
