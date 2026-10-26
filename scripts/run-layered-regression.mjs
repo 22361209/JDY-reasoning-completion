@@ -87,7 +87,7 @@ if (tier === "recover") {
     const fd = openSync(path.join(run.path(privateData), "maven.log"), "wx", 0o600);
     const executionStarted = performance.now();
     try {
-      processResult = await runOwnedProcess(run, "bash", ["scripts/backend-test.sh", "-o", "--no-transfer-progress",
+      processResult = await runOwnedProcess(run, "bash", ["scripts/backend-test.sh", "-o", "--no-transfer-progress", "-Powned-regression-runtime",
         `-Djdy.build.directory=${run.path(output)}`, `-Djava.io.tmpdir=${run.path(temp)}`,
         "-DtrimStackTrace=false", "-Dsurefire.skipAfterFailureCount=1", `-Dtest=${profile.tests.join(",")}`, "test"],
       { env, timeoutMs: profile.timeoutMs, log: fd });

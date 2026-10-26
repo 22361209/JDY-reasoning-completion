@@ -14,6 +14,8 @@ outOfScopePolicy: record-and-stop
 ---
 # A227-03 独立HTTP/UI运行环境与A86剩余义务
 
+**2026-10-26 挂起，未完成验收。** 用户否定持续扩建单试点的投入方式；第9/10提交8c5ae953保持，阶段九14文件已用限定pathspec保全至Git stash `4a17575ee4c9a6bf107a430435971c9c5a0f394f`（逐文件SHA验证），未计通过或主线提交。构建/恢复计时、写后取消及可信消费余项保留，不再作为全量公共瓶颈治理的串行前置。唯一活动包转[A227-04](a227-04-shared-test-throughput.md)，Goal仍覆盖全部现有/未来测试。原run与失败证据保持，无活动资源。
+
 ## 阶段八检查点：完整A86再次实测提速
 
 2026-10-26：正常run `18dfda3e-dcc9-4234-a1e2-1909c4a9d362`（exec19131，terminal exit0）business/suite/cleanup PASS，首错null、次错空。完整原A86业务/认证/UI/两套CAS恢复断言保持；静态正常SQL29→19，每命令前后guard均保留。14组新增/直接受影响纯合同一次14/14 PASS（302.293458ms），原静态172成员/27helper/435反例PASS。首次CLI在资源创建前因旧A86兼容pin拒绝，已保留；只更新准确ordinal71来源pin，原preparation合同5/5 PASS、历史matrix不改。生产、测试及pin定点独审均0 P1/P2。
