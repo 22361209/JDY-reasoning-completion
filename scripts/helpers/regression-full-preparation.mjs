@@ -43,7 +43,7 @@ export function preparationSourceBinding(entry, bytes) {
     && sourceSha256 === "078cf47145a78fad48d56910f38a9874300e5cc230383a8254e801158c899b34";
   const a86Owned = entry.ordinal === 71 && entry.script === "scripts/a86-other-stock-in-regression.mjs"
     && entry.sourceSha256 === "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e"
-    && sourceSha256 === "fc35631b5b0a556f723861e013a3cd2f3ab1bd1381289e0c9c24d92e9a9c3f16";
+    && sourceSha256 === "09f355f1e42a76087c8018e50301711e6c8c41cd9340a936a5f192608f9e8f1f";
   expect(exact || a105Ui || a86Owned || (entry.ordinal === 123
     && entry.script === "scripts/a143-master-data-import-regression.mjs"
     && entry.sourceSha256 === "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668"
@@ -55,7 +55,7 @@ export function preparationSourceBinding(entry, bytes) {
       change: "EXACT_ONE_IMPORT_ALIAS_ONLY_BUSINESS_ASSERTIONS_UNCHANGED",
       executionRequires: "OWNED_SMOKE_RUNTIME_AND_SCOPED_CREDENTIAL_CAPABILITY",
       inventoryReferences: "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS" } : a86Owned ? { id: "A227_A86_OWNED_TARGETS_20261026",
-      change: "EXACT_OWNED_TARGET_SQL_AND_PRIVATE_REPORT_ADAPTER_BUSINESS_ASSERTIONS_PRESERVED",
+      change: "EXACT_OWNED_TARGETS_BATCHED_READ_ONLY_SQL_AND_PRIVATE_REPORT_BUSINESS_ASSERTIONS_PRESERVED",
       executionRequires: "OWNED_A86_RUNTIME_AND_SCOPED_CREDENTIAL_CAPABILITY",
       inventoryReferences: "HISTORICAL_SOURCE_LINES_NOT_CURRENT_LOCATIONS" } : { id: "A143_SHARED_NAVIGATION_ASSERTIONS_20261014",
       acceptedCommit: "fc391fb0a47e9c2bf6897230c6b2442c1b0dbd5a",

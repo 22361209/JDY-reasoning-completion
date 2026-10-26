@@ -14,6 +14,50 @@ outOfScopePolicy: record-and-stop
 ---
 # A227-03 独立HTTP/UI运行环境与A86剩余义务
 
+## 阶段八检查点：完整A86再次实测提速
+
+2026-10-26：正常run `18dfda3e-dcc9-4234-a1e2-1909c4a9d362`（exec19131，terminal exit0）business/suite/cleanup PASS，首错null、次错空。完整原A86业务/认证/UI/两套CAS恢复断言保持；静态正常SQL29→19，每命令前后guard均保留。14组新增/直接受影响纯合同一次14/14 PASS（302.293458ms），原静态172成员/27helper/435反例PASS。首次CLI在资源创建前因旧A86兼容pin拒绝，已保留；只更新准确ordinal71来源pin，原preparation合同5/5 PASS、历史matrix不改。生产、测试及pin定点独审均0 P1/P2。
+
+| 同口径内部总观察 | 初始35107d8d | 前轮b67e2674 | 本轮18dfda3e |
+| --- | ---: | ---: | ---: |
+| 总时长 | 186.285秒 | 160.812秒 | 146.195秒 |
+| setup（含构建/启动） | 21.277秒 | 18.323秒 | 21.020秒 |
+| execution（含业务恢复） | 153.606秒 | 131.482秒 | 113.956秒 |
+| 外部资源清理 | 5.715秒 | 5.482秒 | 5.652秒 |
+| 父认证复核次数 | 178 | 178 | 178 |
+
+本轮比前轮减少14.617043秒（9.089545%），相对初始减少40.090854秒（21.521198%）；execution减少17.526285秒，setup增加2.697560秒，单次样本不把全部差异归因于SQL合并，不声称稳定/p95收益或达到期望30%。同机darwin/arm64/12CPU/24GiB、mixed缓存、新独立环境、单成员并发1、751应用来源完全相同；A86源码仅本片查询合并和固定观察marker改动，原80处业务断言及两套CAS正文已机械核对。
+
+新有限观测以owned owner入口为原点：suite进入26.580秒、preflight完成53.420秒、child等待57.715→108.136秒、postflight117.451→128.129秒、suite返回140.520秒。对应preflight26.840秒、pre-child4.295秒、child等待50.421秒、child后至postflight9.315秒、postflight10.677秒、postflight后12.391秒。首次审核业务断言通过在86.750秒（timer原点对应86.737秒）；此前首反馈在suite完成打点，定义不同，禁止把新旧首反馈直接相减宣称提速。未知build/recovery独立段仍null，正常recovery状态尚未单独修正，eligibleForMeasurement=false；不把这份诊断登记成可信measurement。
+
+来源独审34 binding/751 application/11 runtime helper全匹配后解除冻结。资源独审PASS：793项sealed/计划/journal精确身份、祖先、顺序和实际缺失一致；8个已保存PID/4PGID、四端口/根句柄均缺失，两准确owned容器消失，Docker与原PG/Redis完整基线保持（原均exited），准确lease释放且无active。九项closure true、仅原三回执两PNG、result到观察的bytes/SHA绑定通过；不声称逐一fresh核对未保存历史子孙，沿用signed invocation与完整closure证据。resources SHA009f6ba531cd3c1cbf6b41abca34eb002f23971db5e4ffbce8cb2ffc10db565d；result SHAe3486aa76fb63710f208a94df067d89bc7ea3306ca2bf479929efa87ca550016；deletion SHAd32e00949bc288843cb7c9807aea511bdde78c02b6575d4f8e3995d1afafe26e。
+
+预算：本片以第9/10本地提交成功为生效条件，提交前8/10，full/push/部署0。21:21后台Goal active，累计15,502,398 tokens/37,711秒；相对上一阶段末14,125,185/35,076秒增加1,377,213 tokens/2,635秒（43分55秒，包含成果核对及本片，归档尾程另计）。token/墙钟/累计代理无上限、并发最多3；每包10提交上限保持。登记1,030=966未测+64未决、0measured，完整全项目目标未完成；原2236历史缺链及既有javadoc恢复UNPROVEN不扩修。剩余优先闭合独立build/recovery、完整计时边界和业务写入后取消，随后进入已规划全量分类治理，不以持续增设观察字段代替交付。
+
+阶段八归档终审：原checkTaskAndSnapshot定向PASS；文档独审发现总计划当前状态替换误删旧尾部记录，已在明确历史标签下从HEAD逐字恢复全部1,631字符，定点复核关闭，剩余0 P1/P2。旧2236缺链不重跑；代码、测试及资源证据未因文档修正重测。最终diff空白检查通过。
+
+## 阶段八冻结：同业务状态的只读SQL快照合并
+
+2026-10-26：上一轮为progress，HEAD34a58805干净、第8/10本地提交、full0；唯一活动包A227-03及全现有/未来测试目标保持。token/墙钟/累计子代理unbounded，并发子代理最多3，原数据/服务/安全/发布和10提交上限不变。先把已定位的子端命令拆分开销降低，不减任何每命令前后来源校验，不以新的框架数量代替效果。
+
+静态证据：子guard安装2次完整baseline、每次正常spawn/spawnSync/execFileSync前后各一次；A86正常路径29次SQL对应58次完整baseline，另Chromium启动等仍有检查，尚无子端耗时实测。固定三个合并点：identity cleanup已验证users之后roleLinks/grants/sessionScopes/logs/locks五SELECT合一；business cleanup保留warehouse和headers独立查询及验证，再将lines/transactions/balances/logs/locks五SELECT合一；审核后、反审核后各自HTTP读取之后stock+transactions各二合一。正常SQL29→19，预期少20次完整baseline，实际节省须验证。
+
+边界：所有选择谓词/字段/排序/JSON类型、JS业务/身份/tenant/归属断言及其原序、两套锁内CAS/删除顺序/事务闭合/提交后残留检查保持；不跨HTTP写入、审核、反审核或CAS边界合并。日志与锁查询只提前到已验证标识的同一只读快照；无额外修改权限。查询异常可能早于原先较早的JS语义异常出现，只保留实际首错，不声称双重异常首错文本完全等价。JSON子查询保持jsonb，若复用原返回text的SQL须显式转回jsonb，禁止数组变字符串。
+
+写权：a227_profile_design仅写scripts/a86-other-stock-in-regression.mjs；a227_latency_path仅写原scripts/tests/regression-owned-suite.test.mjs；Root唯一写docs/config及必要静态准入来源，其他代理只读。复用原DB入口和VM，不增临时文件/服务或通用框架。候选先独审，并机械核对原assert及两套dbExecute CAS正文保持；一次准确纯合同集合验证合法快照/所有批量结果类型/错误归属阻断写入/非零残留/调用数。原静态准入及登记受影响部分一次检查。通过后原完整A86命令一次真实新run，对照b67e2674的160.812秒；单UUID根、原精确清理与独审及执行期间源码冻结。无改动不重跑其他已过合同或full，遇本diff失败保留并定点处理。
+
+阶段八计时补充冻结：Root另唯一写run-regression-tier.mjs，复用workProfile保存executeSuite入口、preflight完成、child调用前/返回、postflight前/后及suite最终返回7个固定单调时间戳；未知仍null、只作包含段诊断，不改业务/恢复/清理判定。A86写者在审核状态/库存/唯一正式流水全部原断言通过后发一个固定无业务数据的stdout观察标记（仅owned模式）；父端仅准确A86正常路径消费一次，记录firstBusinessResultMs并在尚未记录反馈时打首次有效反馈，最终suite完成不得覆盖它。预检错误反馈与业务首次反馈分开，标记不授予最终PASS或关闭权限。子进程恢复仍属于child等待段，不冒称已完成完整build/recovery计量；无需新FD、资源文件或计时框架。测试写者仍独占原suite测试，补分块/重复/非A86与负例忽略、后续失败/关闭要求保持的直接合同；与SQL专项合并一次冻结执行，真实对照仍只一轮。
+
+阶段八候选独审：SQL合并及marker/里程碑接线均0 P1/P2；机械对照原80处assert/assertUuid/assertFormalTxn字节与顺序、两套dbExecute CAS正文保持。先执行一次原静态准入`node scripts/regression-admin-credential-contract.mjs`；原435负例不得减少。测试写者正在复用原outer夹具补首次反馈与数值合同，交权后一次冻结新增/直接影响集合；未运行真实资源。
+
+阶段八验证冻结：原静态准入首次PASS（172成员、27helper、435负例）。测试写者已交权，一次执行`node --test --test-name-pattern='^(owned integration (A86 batched cleanup|A86 stock and transaction batches|first business checkpoint|outer milestones|parent (outer|child completion|watchdog owner EOF))|owned prestart (continuous outer|child stderr provenance))' scripts/tests/regression-owned-suite.test.mjs`，覆盖新增6组及直接受影响outer/child/EOF组；不重跑无关认证、Java或业务门禁。
+
+阶段八真实对照准入：冻结14组首次14/14 PASS，302.293458ms；outer补充独审亦0 P1/P2。三个原登记入口摘要已更新，登记检查PASS（1,030/966未测/64未决/0measured）。A227-03无active lease。唯一真实命令仍`node scripts/run-regression-tier.mjs area:inventory --only scripts/a86-other-stock-in-regression.mjs --owned-a86`；沿用同机/mixed缓存/单成员/751应用源码与原完整业务量，A86仅本片SQL合并和固定marker变化。原runner创建前持久意图、新UUID根与专属资源，原首错/恢复/九项关闭及精确删除保持；Root执行与清理，独立代理核来源和资源。全源码从启动至来源独审完成冻结，成功仅保留原三回执两截图；新数字测点仍不发行完整可信measurement。
+
+阶段八首次CLI在模块初始化loadFullPreparationMatrix处拒绝PREPARATION_SOURCE_DIGEST_CHANGED，exit1；尚未进入owned owner、无run/租约/外部资源或业务执行。原因是A86精确兼容pin仍为阶段五源码。Root仅扩展允许路径至原regression-full-preparation.mjs，刷新ordinal71/准确路径/原历史SHA约束下的当前已审源码SHA及描述，历史matrix不改。复用原preparation合同前5组的原代码，在内存中定向验证完整172清单、准确兼容、172任意追加拒绝及A143/A86错误路径/序号/历史SHA拒绝；不重跑已过14组或创建离线合同资源。修复获独审后按原同命令启动首次实际业务测量。
+
+阶段八准确来源兼容修复：当前A86 SHA09f355f1e42a76087c8018e50301711e6c8c41cd9340a936a5f192608f9e8f1f，原ordinal71/路径/历史SHA及matrix b9c5242d122cab07fa8b58a05b958e2fdde18e499100f8868879895ec7024471保持；原5组只读合同首次5/5 PASS，定点独审0 P1/P2，登记复验PASS。重新冻结全部来源，按前述同一命令进行首次实际业务测量；之前初始化拒绝保留为失败，不计业务运行。
+
 ## 阶段七检查点：完整A86首次同工作量实测提速
 
 两轮完整原A86均正常exit0、business/suite/cleanup PASS，原断言及两套恢复检查保持。生产/测试独审0 P1/P2；新增及直接影响19个不同纯合同分阶段通过，原435静态反例保持，两个夹具失败及定点修复保留。改动只有有限数字测点、同次认证内批量ps/lsof与必要来源pin/测试/登记/文档，不减少认证次数、不跨调用缓存、不改变timeout或业务源码。

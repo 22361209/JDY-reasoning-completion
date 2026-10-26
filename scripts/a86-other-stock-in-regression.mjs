@@ -91,6 +91,12 @@ function dbJson(sql) {
   return JSON.parse(raw);
 }
 
+function dbJsonBatch(queries) {
+  return dbJson(`SELECT jsonb_build_object(
+    ${Object.entries(queries).map(([name, sql]) => `${sqlLiteral(name)}, (${sql})::jsonb`).join(",\n")}
+  )::text`);
+}
+
 function uuidArray(values) {
   return values.length === 0
     ? "ARRAY[]::uuid[]"
@@ -181,7 +187,8 @@ function cleanupRunIdentity() {
   const userIds = uuidArray(knownUserIds);
   const identityUserId = runUserId || String(users[0]?.id ?? "");
 
-  const roleLinks = dbJson(`
+  const { roleLinks, grants, sessionScopes, identityLogs, identityLocks } = dbJsonBatch({
+    roleLinks: `
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
       'link', to_jsonb(link),
       'role', to_jsonb(role_row)
@@ -189,8 +196,8 @@ function cleanupRunIdentity() {
     FROM public.sys_user_role link
     JOIN public.sys_role role_row ON role_row.id = link.role_id
     WHERE link.user_id = ANY(${userIds})
-  `);
-  const grants = dbJson(`
+  `,
+    grants: `
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
       'grant', to_jsonb(grant_row),
       'accountSet', to_jsonb(account_set)
@@ -198,12 +205,27 @@ function cleanupRunIdentity() {
     FROM public.sys_user_account_set grant_row
     JOIN public.sys_account_set account_set ON account_set.id = grant_row.account_set_id
     WHERE grant_row.user_id = ANY(${userIds})
-  `);
-  const sessionScopes = dbJson(`
+  `,
+    sessionScopes: `
     SELECT COALESCE(jsonb_agg(to_jsonb(scope_row) ORDER BY scope_row.session_token), '[]'::jsonb)::text
     FROM public.sys_session_account_scope scope_row
     WHERE scope_row.user_id = ANY(${userIds})
-  `);
+  `,
+    identityLogs: `
+    SELECT COALESCE(jsonb_agg(to_jsonb(log_row) ORDER BY log_row.id), '[]'::jsonb)::text
+    FROM public.sys_operation_log log_row
+    WHERE log_row.operated_by = ANY(${userIds})
+       OR log_row.actor_username = ${sqlLiteral(runUsername)}
+       OR log_row.target_id = ANY(${userIds})
+       OR log_row.target_no = ${sqlLiteral(runUsername)}
+  `,
+    identityLocks: `
+    SELECT COALESCE(jsonb_agg(to_jsonb(lock_row) ORDER BY lock_row.document_type, lock_row.bill_no), '[]'::jsonb)::text
+    FROM public.doc_edit_lock lock_row
+    WHERE lock_row.holder_user_id = ANY(${userIds})
+       OR lock_row.holder_username = ${sqlLiteral(runUsername)}
+  `
+  });
   if (users.length === 0) {
     assert(roleLinks.length === 0 && grants.length === 0 && sessionScopes.length === 0,
       `A86 identity cleanup refused orphan identity links ${JSON.stringify({ roleLinks, grants, sessionScopes })}`);
@@ -232,14 +254,6 @@ function cleanupRunIdentity() {
   }
   const sessionTokens = sessionScopes.map((row) => String(row.session_token)).sort();
 
-  const identityLogs = dbJson(`
-    SELECT COALESCE(jsonb_agg(to_jsonb(log_row) ORDER BY log_row.id), '[]'::jsonb)::text
-    FROM public.sys_operation_log log_row
-    WHERE log_row.operated_by = ANY(${userIds})
-       OR log_row.actor_username = ${sqlLiteral(runUsername)}
-       OR log_row.target_id = ANY(${userIds})
-       OR log_row.target_no = ${sqlLiteral(runUsername)}
-  `);
   for (const logRow of identityLogs) {
     assertUuid(logRow.id, "A86 identity cleanup log id");
     assert(String(logRow.operated_by ?? "") === identityUserId && logRow.actor_username === runUsername,
@@ -247,12 +261,6 @@ function cleanupRunIdentity() {
   }
   const identityLogIds = identityLogs.map((row) => String(row.id)).sort();
 
-  const identityLocks = dbJson(`
-    SELECT COALESCE(jsonb_agg(to_jsonb(lock_row) ORDER BY lock_row.document_type, lock_row.bill_no), '[]'::jsonb)::text
-    FROM public.doc_edit_lock lock_row
-    WHERE lock_row.holder_user_id = ANY(${userIds})
-       OR lock_row.holder_username = ${sqlLiteral(runUsername)}
-  `);
   for (const lockRow of identityLocks) {
     assert(String(lockRow.holder_user_id ?? "") === identityUserId && lockRow.holder_username === runUsername,
       `A86 identity cleanup refused external or changed lock holder ${JSON.stringify(lockRow)}`);
@@ -389,8 +397,8 @@ async function request(pathname, options = {}) {
   return { status: response.status, body, text };
 }
 
-function stockState() {
-  return dbJson(`
+function stockStateSql() {
+  return `
     SELECT jsonb_build_object(
       'rows', count(*),
       'onHand', COALESCE(sum(balance.qty_on_hand), 0)::text,
@@ -401,7 +409,11 @@ function stockState() {
     WHERE balance.account_set_id = ${sqlLiteral(accountSetId)}::uuid
       AND balance.product_id = ${sqlLiteral(productId)}::uuid
       AND balance.warehouse_id = ${sqlLiteral(warehouseId)}::uuid
-  `);
+  `;
+}
+
+function stockState() {
+  return dbJson(stockStateSql());
 }
 
 function documentIdentity(targetBillNo) {
@@ -427,8 +439,8 @@ function documentIdentity(targetBillNo) {
   `);
 }
 
-function txnCandidates(sourceBillId) {
-  return dbJson(`
+function txnCandidatesSql(sourceBillId) {
+  return `
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
       'id', txn.id::text,
       'txnType', txn.txn_type,
@@ -450,7 +462,11 @@ function txnCandidates(sourceBillId) {
     WHERE txn.account_set_id = ${sqlLiteral(accountSetId)}::uuid
       AND txn.warehouse_id = ${sqlLiteral(warehouseId)}::uuid
       AND txn.source_bill_id = ${sqlLiteral(sourceBillId)}::uuid
-  `);
+  `;
+}
+
+function stockAndTxnState(sourceBillId) {
+  return dbJsonBatch({ stock: stockStateSql(), transactions: txnCandidatesSql(sourceBillId) });
 }
 
 function assertFormalTxn(txn, expected) {
@@ -560,7 +576,23 @@ function discoverCleanupArtifacts() {
   const headerIds = headers.map((row) => String(row.id)).sort();
   const billNos = headers.map((row) => String(row.bill_no)).sort();
 
-  const lines = dbJson(`SELECT COALESCE(jsonb_agg(to_jsonb(line) ORDER BY line.id), '[]'::jsonb)::text FROM public.other_stock_in_line line WHERE line.bill_id = ANY(${uuidArray(headerIds)}) OR line.warehouse_id = ${sqlLiteral(warehouseId)}::uuid`);
+  const logTargetIds = [...new Set([runUserId, ...headerIds].filter(Boolean))].sort();
+  const logTargetNos = [...new Set([runUsername, ...billNos].filter(Boolean))].sort();
+
+  const { lines, transactions, balances, logs, locks } = dbJsonBatch({
+    lines: `SELECT COALESCE(jsonb_agg(to_jsonb(line) ORDER BY line.id), '[]'::jsonb)::text FROM public.other_stock_in_line line WHERE line.bill_id = ANY(${uuidArray(headerIds)}) OR line.warehouse_id = ${sqlLiteral(warehouseId)}::uuid`,
+    transactions: `SELECT COALESCE(jsonb_agg(to_jsonb(txn) ORDER BY txn.id), '[]'::jsonb)::text FROM public.inv_stock_txn txn WHERE txn.warehouse_id = ${sqlLiteral(warehouseId)}::uuid OR txn.source_bill_id = ANY(${uuidArray(headerIds)})`,
+    balances: `SELECT COALESCE(jsonb_agg(to_jsonb(balance) ORDER BY balance.id), '[]'::jsonb)::text FROM public.inv_stock_balance balance WHERE balance.warehouse_id = ${sqlLiteral(warehouseId)}::uuid`,
+    logs: `
+    SELECT COALESCE(jsonb_agg(to_jsonb(log_row) ORDER BY log_row.id), '[]'::jsonb)::text
+    FROM public.sys_operation_log log_row
+    WHERE log_row.operated_by = ${sqlLiteral(runUserId)}::uuid
+       OR log_row.actor_username = ${sqlLiteral(runUsername)}
+       OR log_row.target_id = ANY(${uuidArray(logTargetIds)})
+       OR log_row.target_no = ANY(${textArray(logTargetNos)})
+  `,
+    locks: `SELECT COALESCE(jsonb_agg(to_jsonb(lock_row) ORDER BY lock_row.document_type, lock_row.bill_no), '[]'::jsonb)::text FROM public.doc_edit_lock lock_row WHERE lock_row.document_type = 'otherStockIn' AND lock_row.bill_no = ANY(${textArray(billNos)})`
+  });
   assert(lines.length === headers.length, `A86 cleanup refused: header/line closure mismatch ${JSON.stringify({ headers, lines })}`);
   for (const line of lines) {
     assertUuid(line.id, "A86 cleanup line id");
@@ -579,7 +611,6 @@ function discoverCleanupArtifacts() {
   const lineById = new Map(lines.map((row) => [String(row.id), row]));
   const headerById = new Map(headers.map((row) => [String(row.id), row]));
 
-  const transactions = dbJson(`SELECT COALESCE(jsonb_agg(to_jsonb(txn) ORDER BY txn.id), '[]'::jsonb)::text FROM public.inv_stock_txn txn WHERE txn.warehouse_id = ${sqlLiteral(warehouseId)}::uuid OR txn.source_bill_id = ANY(${uuidArray(headerIds)})`);
   const auditRows = [];
   const reverseRows = [];
   for (const txn of transactions) {
@@ -609,21 +640,10 @@ function discoverCleanupArtifacts() {
   }
   const transactionIds = transactions.map((row) => String(row.id)).sort();
 
-  const balances = dbJson(`SELECT COALESCE(jsonb_agg(to_jsonb(balance) ORDER BY balance.id), '[]'::jsonb)::text FROM public.inv_stock_balance balance WHERE balance.warehouse_id = ${sqlLiteral(warehouseId)}::uuid`);
   assert(balances.length <= 1 && balances.every((row) => String(row.account_set_id) === accountSetId && String(row.product_id) === productId && String(row.warehouse_id) === warehouseId),
     `A86 cleanup refused: balance ownership mismatch ${JSON.stringify(balances)}`);
   const balanceIds = balances.map((row) => String(row.id)).sort();
 
-  const logTargetIds = [...new Set([runUserId, ...headerIds].filter(Boolean))].sort();
-  const logTargetNos = [...new Set([runUsername, ...billNos].filter(Boolean))].sort();
-  const logs = dbJson(`
-    SELECT COALESCE(jsonb_agg(to_jsonb(log_row) ORDER BY log_row.id), '[]'::jsonb)::text
-    FROM public.sys_operation_log log_row
-    WHERE log_row.operated_by = ${sqlLiteral(runUserId)}::uuid
-       OR log_row.actor_username = ${sqlLiteral(runUsername)}
-       OR log_row.target_id = ANY(${uuidArray(logTargetIds)})
-       OR log_row.target_no = ANY(${textArray(logTargetNos)})
-  `);
   for (const logRow of logs) {
     assertUuid(logRow.id, "A86 cleanup operation-log id");
     assert(String(logRow.operated_by ?? "") === runUserId && logRow.actor_username === runUsername,
@@ -631,7 +651,6 @@ function discoverCleanupArtifacts() {
   }
   const logIds = logs.map((row) => String(row.id)).sort();
 
-  const locks = dbJson(`SELECT COALESCE(jsonb_agg(to_jsonb(lock_row) ORDER BY lock_row.document_type, lock_row.bill_no), '[]'::jsonb)::text FROM public.doc_edit_lock lock_row WHERE lock_row.document_type = 'otherStockIn' AND lock_row.bill_no = ANY(${textArray(billNos)})`);
   for (const lockRow of locks) {
     assert(lockRow.document_type === "otherStockIn"
       && billNos.includes(lockRow.bill_no)
@@ -883,8 +902,9 @@ try {
   assert(Number(identity.qty) === qty, `A86 saved line quantity should be ${qty}, got ${identity.qty}`);
 
   detailAfterAudit = (await request(`/api/other-stock-ins/${encodeURIComponent(billNo)}`)).body;
-  afterAuditState = stockState();
-  auditCandidates = txnCandidates(headerId);
+  const auditSnapshot = stockAndTxnState(headerId);
+  afterAuditState = auditSnapshot.stock;
+  auditCandidates = auditSnapshot.transactions;
   assert(detailAfterAudit?.document?.status === "AUDITED", `expected AUDITED, got ${detailAfterAudit?.document?.status}`);
   assert(Number(afterAuditState.onHand) === qty && Number(afterAuditState.available) === qty && Number(afterAuditState.reserved) === 0, `A86 audit should establish exact stock state ${qty}/${qty}/0, got ${JSON.stringify(afterAuditState)}`);
   assert(auditCandidates.length === 1, `A86 audit should have exactly one run-owned txn candidate, got ${JSON.stringify(auditCandidates)}`);
@@ -896,11 +916,13 @@ try {
     qtyOnHandAfter: qty
   });
   auditTxnId = auditCandidates[0].id;
+  if (executionTargets.owned) console.log('{"event":"A86_BUSINESS_CHECKPOINT","stage":"AUDIT_POSTING_ASSERTIONS_PASSED"}');
 
   await request(`/api/other-stock-ins/${encodeURIComponent(billNo)}/reverse`, { method: "POST" });
   detailAfterReverse = (await request(`/api/other-stock-ins/${encodeURIComponent(billNo)}`)).body;
-  afterReverseState = stockState();
-  reverseCandidates = txnCandidates(headerId);
+  const reverseSnapshot = stockAndTxnState(headerId);
+  afterReverseState = reverseSnapshot.stock;
+  reverseCandidates = reverseSnapshot.transactions;
   assert(detailAfterReverse?.document?.status === "DRAFT", `expected DRAFT, got ${detailAfterReverse?.document?.status}`);
   assert(Number(afterReverseState.onHand) === 0 && Number(afterReverseState.available) === 0 && Number(afterReverseState.reserved) === 0, `A86 reverse should return stock to zero, got ${JSON.stringify(afterReverseState)}`);
   assert(reverseCandidates.length === 2, `A86 audit+reverse should have exactly two run-owned txn candidates, got ${JSON.stringify(reverseCandidates)}`);

@@ -787,12 +787,13 @@ function timingObservationFixture(f = parentDiagnosticsFixture()) {
     persistTiming: (baseline, elapsed, profile) => f.context.persistOwnedA86TimingObservation(f.run, baseline, elapsed, profile) };
 }
 
-async function prestartOuterFixture(boundary, failure = null) {
+async function prestartOuterFixture(boundary, failure = null, observation = null) {
   const f = parentDiagnosticsFixture(), logs = [], outcome = prestartSuiteOutcome(boundary);
-  const primaryCode = failure === "business-and-cleanup" ? "OWNED_A86_BUSINESS_FIRST" : outcome.notStartedProof.reasonCode;
+  const primaryCode = ["business-and-cleanup", "after-business-checkpoint"].includes(failure) ? "OWNED_A86_BUSINESS_FIRST" : outcome.notStartedProof.reasonCode;
   const primary = Object.assign(new Error("PRIVATE_PRESTART_FIRST"), { code: primaryCode });
   const cleanup = Object.assign(new Error("PRIVATE_PRESTART_CLEANUP"), { code: "OWNED_A86_CLEANUP_SECOND" });
-  let clockMs = 0, invalidClock = false, sourceChanged = false;
+  const origin = observation?.origin ?? 0;
+  let clockMs = origin, invalidClock = false, sourceChanged = false;
   const timing = createTestStageTiming({ clock: () => invalidClock ? NaN : clockMs,
     metadata: { cacheState: "mixed", machine: { platform: "darwin", arch: "arm64", cpuCount: 12, memoryGiB: 24 },
       workload: { testCount: 1, concurrency: 1 } },
@@ -812,7 +813,7 @@ async function prestartOuterFixture(boundary, failure = null) {
     report(options) { clockMs += 2; f.events.push("report"); return { ok: this.state.business === "PASS" && this.state.cleanup === "PASS",
       contract: options.contract, timingBeforePublication: options.timingBeforePublication }; }
   });
-  Object.assign(f.context, { Error, began: 0, performance: { now: () => clockMs }, runId: "memory-run", scope: "A227-03", timing,
+  Object.assign(f.context, { Error, began: origin, performance: { now: () => clockMs }, runId: "memory-run", scope: "A227-03", timing,
     preparationArguments: { ownedA86Boundary: boundary },
     sourceBinding: () => [{ path: "memory-source", sha256: (sourceChanged ? "b" : "a").repeat(64) }],
     RunResources: { create: () => f.run }, acquireLayerLease: () => ({ release: () => f.events.push("lease-release") }),
@@ -823,6 +824,7 @@ async function prestartOuterFixture(boundary, failure = null) {
     executeSuite: async owned => {
       assert.equal(owned.boundary, boundary); f.events.push("suite-enter");
       owned.control.setClosureProbe(() => outcome.closure);
+      observation?.onSuite(owned, milliseconds => { clockMs += milliseconds; });
       if (failure !== "normal-success") {
         if (boundary === "before-start-cancel" && failure !== "business-and-cleanup") owned.control.revoke(primary);
         owned.captureFailure(primary);
@@ -901,6 +903,51 @@ test("owned prestart continuous outer rejects missing recovery extra failures cl
     }
     assert(!JSON.stringify(summary).includes("PRIVATE_"));
   }
+});
+
+test("owned integration outer milestones and first business time retain their first shared-origin observations through later failure", async () => {
+  const names = ["entered", "preflightComplete", "childWaitStarted", "childWaitComplete", "postflightStarted", "postflightComplete", "completed"];
+  const expected = { entered: 7, preflightComplete: 9, childWaitStarted: 11, childWaitComplete: 17,
+    postflightStarted: 19, postflightComplete: 21, completed: 23 };
+  for (const failedAfterMarker of [false, true]) {
+    const visited = failedAfterMarker ? names.slice(0, 4) : names;
+    const f = await prestartOuterFixture(null, failedAfterMarker ? "after-business-checkpoint" : "normal-success", {
+      origin: 1000,
+      onSuite(owned, advance) {
+        for (const name of visited) {
+          advance(2); owned.recordSuiteMilestone(name);
+          if (name === "childWaitStarted") {
+            advance(2); owned.recordFirstBusinessResult();
+            advance(2); owned.recordFirstBusinessResult();
+          }
+        }
+        advance(3);
+        for (const name of visited) owned.recordSuiteMilestone(name);
+        owned.recordSuiteMilestone("unknown"); owned.recordFirstBusinessResult();
+      }
+    });
+    const observation = f.run.state.ownedTimingObservation, profile = observation.workProfile;
+    const expectedMilestones = Object.fromEntries(names.map(name => [name, visited.includes(name) ? expected[name] : null]));
+    assert.equal(profile.milestoneOrigin, "OWNED_OWNER_ENTRY");
+    assert.deepEqual(copy(profile.suiteMilestonesMs), expectedMilestones);
+    assert.equal(Object.hasOwn(profile.suiteMilestonesMs, "unknown"), false);
+    assert.equal(profile.firstBusinessResultMs, 13);
+    assert.equal(observation.timing.firstMeaningfulResultMs, 13, "suite completion or a later error cannot replace the marker time");
+    assert(observation.timing.stages.execution.durationMs > 13);
+    assert.deepEqual(copy(observation.timing.instrumentationErrors), []);
+    assert.deepEqual(f.summary.errors, []);
+    assert.deepEqual(JSON.parse(f.receiptFiles.get("resources.json")).ownedTimingObservation.workProfile, copy(profile));
+    assert.equal(f.summary.ok, !failedAfterMarker); assert.equal(f.summary.business, failedAfterMarker ? "FAIL" : "PASS");
+    assert.equal(observation.timing.outcomes.business, failedAfterMarker ? "FAIL" : "PASS");
+    assert.deepEqual(f.summary.firstError, failedAfterMarker ? { code: "OWNED_A86_BUSINESS_FIRST" } : null);
+    if (failedAfterMarker) {
+      assert.equal(JSON.parse(f.files.get(f.file)).firstFailure.message, f.primary.message);
+      assert.equal(JSON.parse(f.receiptFiles.get("result.json")).ok, false);
+    }
+  }
+  const unobserved = await prestartOuterFixture(null, "normal-success"), profile = unobserved.run.state.ownedTimingObservation.workProfile;
+  assert.deepEqual(copy(profile.suiteMilestonesMs), Object.fromEntries(names.map(name => [name, null])));
+  assert.equal(profile.firstBusinessResultMs, null);
 });
 
 test("owned prestart timing acceptance keeps FAIL business but requires valid finished recovery cleanup and all budgets", () => {
@@ -1378,7 +1425,7 @@ test("owned integration parent outer publishes timing only after capture and fin
   }
 });
 
-function childCompletionFixture({ writeFails = false, boundary = null } = {}) {
+function childCompletionFixture({ writeFails = false, boundary = null, script = "scripts/a86-other-stock-in-regression.mjs" } = {}) {
   const start = runnerSource.indexOf('      let stdout = "";');
   const end = runnerSource.indexOf("      const scheduleSecretDescriptorFailure =", start);
   const closeTimerStart = runnerSource.indexOf("      const scheduleChildCloseFailure =", end);
@@ -1386,7 +1433,7 @@ function childCompletionFixture({ writeFails = false, boundary = null } = {}) {
   const eventsStart = runnerSource.indexOf('      child.stdout.on("data",', end);
   const eventsEnd = runnerSource.indexOf("      Promise.resolve(onChild(handle)).then(() => {", eventsStart);
   assert(start >= 0 && end > start && closeTimerStart > end && closeTimerEnd > closeTimerStart && eventsStart > closeTimerEnd && eventsEnd > eventsStart);
-  const production = `${runnerSource.slice(start, end)}\n${runnerSource.slice(closeTimerStart, closeTimerEnd)}\n${runnerSource.slice(eventsStart, eventsEnd)}`;
+  const production = `${productionFunction(runnerSource, "isOwnedA86BusinessCheckpoint")}\n${runnerSource.slice(start, end)}\n${runnerSource.slice(closeTimerStart, closeTimerEnd)}\n${runnerSource.slice(eventsStart, eventsEnd)}`;
     const child = new EventEmitter(), saved = [], results = [], calls = [], timers = [];
     child.stdout = new EventEmitter(); child.stderr = new EventEmitter(); child.stdin = new EventEmitter(); child.stdio = [];
     child.stdout.destroy = () => calls.push("stdout-destroy"); child.stderr.destroy = () => calls.push("stderr-destroy");
@@ -1394,7 +1441,7 @@ function childCompletionFixture({ writeFails = false, boundary = null } = {}) {
     const report = { ok: true, error: "", values: new Set(["PRIVATE_COMPLETION_SECRET"]) };
     const handle = { outputDescriptorsClosed: false, closeParentWatchdogControl: () => calls.push("fd6-close"),
       closeDockerWatchdogOwnerControl: () => calls.push("fd9-close") };
-    const context = createContext({ Error, Buffer, child, handle, processOwnershipComplete: true, setupError: "",
+    const context = createContext({ Error, Buffer, child, handle, script, processOwnershipComplete: true, setupError: "",
       RegressionSecretFrameCollector: class {
         push() {} fail(message) { report.ok = false; report.error = message; } finish() { return report; }
       },
@@ -1534,6 +1581,39 @@ test("owned prestart child stderr provenance survives parent diagnostics and chu
   }
 });
 
+test("owned integration first business checkpoint consumes one complete normal A86 stdout line without changing later failure", () => {
+  const marker = '{"event":"A86_BUSINESS_CHECKPOINT","stage":"AUDIT_POSTING_ASSERTIONS_PASSED"}\n';
+  for (const prefix of ["", "memory startup output\n"]) {
+    const f = childCompletionFixture(), observed = [];
+    f.context.ownedContext.recordFirstBusinessResult = () => observed.push("business-checkpoint");
+    for (const part of [prefix, marker.slice(0, 11), marker.slice(11, -1)]) f.child.stdout.emit("data", Buffer.from(part));
+    assert.deepEqual(observed, [], "a partial line is not a business result");
+    f.child.stdout.emit("data", Buffer.from("\n")); assert.deepEqual(observed, ["business-checkpoint"]);
+    f.child.stdout.emit("data", Buffer.from(marker + marker)); assert.equal(observed.length, 1);
+    assert.equal(f.results.length, 0, "the checkpoint cannot complete the child");
+    f.child.stderr.emit("data", Buffer.from("memory later reverse failed\n"));
+    f.child.emit("exit", 1, null); f.closeStreams(); f.child.emit("close", 1, null);
+    assert.equal(f.results[0].status, 1); assert.equal(f.saved[0].completion.finishStatus, 1);
+    assert.equal(f.saved[0].stdout, prefix + marker + marker + marker);
+    f.child.stdout.emit("data", Buffer.from(marker)); assert.equal(observed.length, 1); assert.equal(f.saved.length, 1);
+  }
+  for (const options of [{ boundary: "before-start-cancel" }, { boundary: "reject-child-binding" },
+    { script: "scripts/a87-other-stock-out-regression.mjs" }, { unowned: true }]) {
+    const f = childCompletionFixture(options), observed = [];
+    if (options.unowned) f.context.ownedContext = null;
+    else f.context.ownedContext.recordFirstBusinessResult = () => observed.push("business-checkpoint");
+    f.child.stdout.emit("data", Buffer.from(marker)); assert.deepEqual(observed, []);
+    assert.equal(runInContext("ownedBusinessCheckpointObserved", f.context), false);
+  }
+  for (const lookalike of ["prefix" + marker, marker.trimEnd(), marker.replace("PASSED", "PENDING"),
+    marker.replace('"stage":', '"extra":true,"stage":')]) {
+    const f = childCompletionFixture(), observed = [];
+    f.context.ownedContext.recordFirstBusinessResult = () => observed.push("business-checkpoint");
+    f.child.stdout.emit("data", Buffer.from(lookalike)); f.child.stderr.emit("data", Buffer.from(marker));
+    assert.deepEqual(observed, []); assert.equal(runInContext("ownedBusinessCheckpointObserved", f.context), false);
+  }
+});
+
 test("owned integration parent watchdog owner EOF avoids owned signals while retaining legacy TERM and ACK failure", () => {
   const stateStart = runnerSource.indexOf('      let stdout = "";');
   const stateEnd = runnerSource.indexOf("      const scheduleSecretDescriptorFailure =", stateStart);
@@ -1596,6 +1676,257 @@ test("owned integration parent watchdog owner EOF avoids owned signals while ret
     assert.deepEqual(legacy.calls, ["fd9-end", "fd9-destroy", "watchdog-pid", ["kill", 503, "SIGTERM"]]);
     assert.equal(legacy.ackError(), killError && killError.code !== "ESRCH"
       ? `regression Docker watchdog owner close failed: ${killError instanceof Error ? killError.message : killError}` : "");
+  }
+});
+
+function a86CleanupSqlFixture(kind) {
+  const ids = Array.from({ length: 16 }, (_, index) => `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`);
+  const [runUserId, accountSetId, roleId, grantId, sessionToken, scopeToken, warehouseId, productId,
+    headerId, lineId, auditId, reverseId, balanceId, logId, foreignId] = ids;
+  const values = { runUserId, accountSetId, warehouseId, productId, headerId, lineId,
+    runUsername: "a86_memory_admin", runDisplayName: "A86 memory admin", runPasswordHash: "memory-password-hash",
+    fixtureKey: "A86-MEMORY", warehouseCode: "A86-MEMORY", warehouseName: "A86 memory warehouse",
+    billNo: "QTRK123456", billDate: "2026-06-25", qty: 7, unitPrice: 1 };
+  const log = { id: logId, operated_by: runUserId, actor_username: values.runUsername, target_id: headerId, target_no: values.billNo };
+  const lock = { document_type: "otherStockIn", bill_no: values.billNo, holder_user_id: runUserId, holder_username: values.runUsername };
+  const identity = {
+    users: [{ id: runUserId, username: values.runUsername, display_name: values.runDisplayName,
+      password_hash: values.runPasswordHash, enabled: true, default_account_set_id: accountSetId }],
+    roleLinks: [{ link: { user_id: runUserId, role_id: roleId }, role: { id: roleId, code: "ADMIN", enabled: true } }],
+    grants: [{ grant: { id: grantId, user_id: runUserId, account_set_id: accountSetId, role_code: "ADMIN", is_default: true, enabled: true },
+      accountSet: { id: accountSetId, code: "BLD-TEST", schema_name: "public", enabled: true } }],
+    sessionScopes: [{ session_token: sessionToken, scope_token: scopeToken, user_id: runUserId, account_set_id: accountSetId }],
+    logs: [log], locks: [lock]
+  };
+  const transaction = { id: auditId, account_set_id: accountSetId, product_id: productId, warehouse_id: warehouseId,
+    source_bill_type: "OTHER_STOCK_IN", source_bill_id: headerId, source_bill_line_id: lineId, source_bill_no: values.billNo,
+    source_bill_date: values.billDate, trace_quality: "EXACT", posting_action: "AUDIT", txn_type: "OTHER_STOCK_IN",
+    qty_delta: "7", reversal_of_txn_id: null };
+  const business = {
+    warehouses: [{ id: warehouseId, code: values.warehouseCode, name: values.warehouseName, warehouse_type: "普通仓", manager: "A86",
+      allow_negative_stock: false, remark: values.fixtureKey, enabled: true, audit_status: "AUDITED" }],
+    headers: [{ id: headerId, bill_no: values.billNo, department: values.fixtureKey, bill_date: values.billDate,
+      business_type: "其他入库", status: "DRAFT", total_amount: "7" }],
+    lines: [{ id: lineId, bill_id: headerId, product_id: productId, warehouse_id: warehouseId,
+      line_no: 1, qty: "7", unit_price: "1", amount: "7", line_remark: values.fixtureKey }],
+    transactions: [transaction, { ...transaction, id: reverseId, posting_action: "REVERSE", txn_type: "OTHER_STOCK_IN_REVERSE",
+      qty_delta: "-7", reversal_of_txn_id: auditId }],
+    balances: [{ id: balanceId, account_set_id: accountSetId, product_id: productId, warehouse_id: warehouseId }],
+    logs: [copy(log)], locks: [copy(lock)]
+  };
+  const snapshots = kind === "identity" ? identity : business;
+  const batchKeys = kind === "identity" ? ["roleLinks", "grants", "sessionScopes", "identityLogs", "identityLocks"]
+    : ["lines", "transactions", "balances", "logs", "locks"];
+  const residue = Object.fromEntries((kind === "identity" ? ["users", "roles", "grants", "sessionScopes", "logs", "locks"]
+    : ["headers", "lines", "transactions", "balances", "warehouse", "logs", "locks"]).map(key => [key, 0]));
+  const calls = [], failure = new Error("memory SQL read failed"), control = { failRead: 0, failWrite: false, rawBatch: undefined };
+  let readCount = 0;
+  const context = createContext({ ...values, executionTargets: { owned: true }, cleanup: { attempted: false, passed: false },
+    identityCleanup: { attempted: false, passed: false },
+    executeRegressionSql(sql) {
+      const write = /^\s*BEGIN;/.test(sql); calls.push({ write, sql });
+      if (write) { if (control.failWrite) throw failure; return ""; }
+      const step = ++readCount;
+      if (control.failRead === step) throw failure;
+      if (kind === "identity" && step === 1) {
+        assert.match(sql, /SELECT id::text FROM public\.sys_account_set WHERE code = 'BLD-TEST' AND schema_name = 'public' AND enabled = TRUE/);
+        return accountSetId;
+      }
+      if (step < 3) {
+        const key = kind === "identity" ? "users" : step === 1 ? "warehouses" : "headers";
+        assert(sql.includes(kind === "identity" ? "FROM public.sys_user app_user" : step === 1 ? "FROM public.md_warehouse warehouse_row" : "FROM public.other_stock_in header"));
+        return JSON.stringify(snapshots[key]);
+      }
+      if (step === 3) {
+        for (const key of batchKeys) assert(sql.includes(`'${key}'`), `batch must contain ${key}`);
+        assert.equal((sql.match(/\)::jsonb/g) || []).length, 5, "each text subquery must become structured JSON in the same SQL read");
+        if (control.rawBatch !== undefined) return control.rawBatch;
+        return JSON.stringify(kind === "identity" ? { roleLinks: snapshots.roleLinks, grants: snapshots.grants,
+          sessionScopes: snapshots.sessionScopes, identityLogs: snapshots.logs, identityLocks: snapshots.locks }
+          : { lines: snapshots.lines, transactions: snapshots.transactions, balances: snapshots.balances, logs: snapshots.logs, locks: snapshots.locks });
+      }
+      assert.equal(step, 4, "cleanup retains exactly four SQL reads");
+      assert(calls.some(call => call.write), "post-commit residue must follow the CAS write");
+      assert.match(sql, /SELECT count\(\*\)/); return JSON.stringify(residue);
+    }
+  });
+  runInContext(["assert", "assertUuid", "sqlLiteral", "uuidArray", "textArray", "lockKeyPredicate", "dbScalar", "dbExecute", "dbJson", "dbJsonBatch",
+    "cleanupRunIdentity", "discoverCleanupArtifacts", "cleanupRun"].map(name => productionFunction(a86Source, name)).join("\n"), context);
+  return { values, foreignId, snapshots, residue, calls, control, failure, context,
+    state: kind === "identity" ? context.identityCleanup : context.cleanup,
+    run: () => kind === "identity" ? context.cleanupRunIdentity() : context.cleanupRun() };
+}
+
+test("owned integration A86 batched cleanup keeps structured snapshots and four reads around one CAS write", () => {
+  for (const kind of ["identity", "business"]) {
+    const f = a86CleanupSqlFixture(kind); f.run();
+    assert.equal(f.state.attempted, true); assert.equal(f.state.passed, true);
+    assert.deepEqual(f.calls.map(call => call.write), [false, false, false, true, false]);
+    assert.deepEqual(copy(f.state.targets.snapshots), f.snapshots);
+    for (const rows of Object.values(f.state.targets.snapshots)) {
+      assert.equal(Array.isArray(rows), true);
+      assert(f.calls[3].sql.includes(f.context.sqlLiteral(JSON.stringify(rows))), "CAS binds the exact discovered structured snapshot");
+    }
+    const batch = f.calls[2].sql, { runUserId, accountSetId, warehouseId, headerId, runUsername, billNo } = f.values;
+    if (kind === "identity") {
+      assert(batch.includes(`link.user_id = ANY(ARRAY['${runUserId}']::uuid[])`));
+      assert(batch.includes(`grant_row.user_id = ANY(ARRAY['${runUserId}']::uuid[])`));
+      assert(batch.includes(`scope_row.user_id = ANY(ARRAY['${runUserId}']::uuid[])`));
+      assert(batch.includes(`log_row.actor_username = '${runUsername}'`));
+      assert(batch.includes(`lock_row.holder_username = '${runUsername}'`));
+      assert.equal(f.state.targets.snapshots.grants[0].accountSet.id, accountSetId);
+    } else {
+      assert(batch.includes(`line.bill_id = ANY(ARRAY['${headerId}']::uuid[])`));
+      assert(batch.includes(`txn.source_bill_id = ANY(ARRAY['${headerId}']::uuid[])`));
+      assert(batch.includes(`balance.warehouse_id = '${warehouseId}'::uuid`));
+      assert(batch.includes(`log_row.actor_username = '${runUsername}'`));
+      assert(batch.includes(`lock_row.bill_no = ANY(ARRAY['${billNo}']::text[])`));
+      const discovered = a86CleanupSqlFixture("business"), artifacts = discovered.context.discoverCleanupArtifacts();
+      assert.deepEqual(copy(artifacts.snapshots), discovered.snapshots); assert.equal(discovered.calls.length, 3);
+      assert(discovered.calls.every(call => !call.write));
+    }
+  }
+});
+
+test("owned integration A86 batched cleanup rejects every changed owner and tenant before any CAS write", () => {
+  const cases = {
+    identity: [
+      ["users", f => { f.snapshots.users[0].default_account_set_id = f.foreignId; }, /changed user fields/, 2],
+      ["roleLinks", f => { f.snapshots.roleLinks[0].link.user_id = f.foreignId; }, /role-link semantics/, 3],
+      ["grants", f => { f.snapshots.grants[0].grant.account_set_id = f.foreignId; }, /grant semantics/, 3],
+      ["sessionScopes", f => { f.snapshots.sessionScopes[0].account_set_id = f.foreignId; }, /cross-account session scope/, 3],
+      ["logs", f => { f.snapshots.logs[0].operated_by = f.foreignId; }, /external actor log/, 3],
+      ["locks", f => { f.snapshots.locks[0].holder_user_id = f.foreignId; }, /changed lock holder/, 3]
+    ],
+    business: [
+      ["warehouses", f => { f.snapshots.warehouses[0].remark = "FOREIGN"; }, /warehouse ownership mismatch/, 1],
+      ["headers", f => { f.snapshots.headers[0].department = "FOREIGN"; }, /header ownership mismatch/, 2],
+      ["lines", f => { f.snapshots.lines[0].product_id = f.foreignId; }, /line ownership mismatch/, 3],
+      ["transactions", f => { f.snapshots.transactions[0].account_set_id = f.foreignId; }, /transaction ownership mismatch/, 3],
+      ["balances", f => { f.snapshots.balances[0].account_set_id = f.foreignId; }, /balance ownership mismatch/, 3],
+      ["logs", f => { f.snapshots.logs[0].operated_by = f.foreignId; }, /external actor log/, 3],
+      ["locks", f => { f.snapshots.locks[0].holder_user_id = f.foreignId; }, /document-lock holder/, 3]
+    ]
+  };
+  for (const [kind, mutations] of Object.entries(cases)) for (const [label, mutate, message, reads] of mutations) {
+    const f = a86CleanupSqlFixture(kind); mutate(f);
+    assert.throws(f.run, message, `${kind}.${label}`); assert.equal(f.state.passed, false);
+    assert.equal(f.calls.length, reads); assert(f.calls.every(call => !call.write));
+  }
+  for (const kind of ["identity", "business"]) {
+    const keys = kind === "identity" ? ["roleLinks", "grants", "sessionScopes", "logs", "locks"]
+      : ["lines", "transactions", "balances", "logs", "locks"];
+    for (const key of keys) for (const malformed of [null, {}, "[]"]) {
+      const f = a86CleanupSqlFixture(kind); f.snapshots[key] = malformed;
+      assert.throws(f.run, undefined, `${kind}.${key} must not accept a scalar or object as a row array`);
+      assert.equal(f.state.passed, false); assert.equal(f.calls.length, 3); assert(f.calls.every(call => !call.write));
+    }
+  }
+});
+
+test("owned integration A86 batched cleanup preserves read and CAS failures and rejects each post-commit residue", () => {
+  for (const kind of ["identity", "business"]) {
+    for (const read of [1, 2, 3]) {
+      const f = a86CleanupSqlFixture(kind); f.control.failRead = read;
+      assert.throws(f.run, error => error === f.failure); assert.equal(f.state.passed, false);
+      assert.equal(f.calls.length, read); assert(f.calls.every(call => !call.write));
+    }
+    for (const raw of ["", "{", "null"]) {
+      const f = a86CleanupSqlFixture(kind); f.control.rawBatch = raw;
+      assert.throws(f.run); assert.equal(f.state.passed, false); assert(f.calls.every(call => !call.write));
+    }
+    const writeFailure = a86CleanupSqlFixture(kind); writeFailure.control.failWrite = true;
+    assert.throws(writeFailure.run, error => error === writeFailure.failure);
+    assert.deepEqual(writeFailure.calls.map(call => call.write), [false, false, false, true]);
+    assert.equal(writeFailure.state.passed, false);
+    const residueFailure = a86CleanupSqlFixture(kind); residueFailure.control.failRead = 4;
+    assert.throws(residueFailure.run, error => error === residueFailure.failure);
+    assert.equal(residueFailure.calls.length, 5); assert.equal(residueFailure.state.passed, false);
+    for (const key of Object.keys(a86CleanupSqlFixture(kind).residue)) {
+      const f = a86CleanupSqlFixture(kind); f.residue[key] = 1;
+      assert.throws(f.run, /residue must be zero/, `${kind}.${key}`);
+      assert.deepEqual(f.calls.map(call => call.write), [false, false, false, true, false]); assert.equal(f.state.passed, false);
+    }
+  }
+});
+
+function a86BusinessSnapshotFixture() {
+  const f = a86CleanupSqlFixture("business"), events = [], queries = [], markers = [], control = { failAt: null }, failure = new Error("memory business snapshot failed");
+  const { accountSetId, productId, warehouseId, headerId, lineId, billNo, billDate } = f.values;
+  const auditId = f.snapshots.transactions[0].id, reverseId = f.snapshots.transactions[1].id;
+  const audit = { id: auditId, txnType: "OTHER_STOCK_IN", accountSetId, productId, warehouseId, qtyDelta: "7",
+    sourceBillType: "OTHER_STOCK_IN", sourceBillNo: billNo, sourceBillId: headerId, sourceBillLineId: lineId,
+    sourceBillDate: billDate, postingAction: "AUDIT", qtyOnHandAfter: "7", traceQuality: "EXACT", reversalOfTxnId: null };
+  const snapshots = {
+    AUDITED: { stock: { rows: 1, onHand: "7", available: "7", reserved: "0" }, transactions: [audit] },
+    DRAFT: { stock: { rows: 1, onHand: "0", available: "0", reserved: "0" }, transactions: [copy(audit),
+      { ...audit, id: reverseId, txnType: "OTHER_STOCK_IN_REVERSE", qtyDelta: "-7", postingAction: "REVERSE", qtyOnHandAfter: "0", reversalOfTxnId: auditId }] }
+  };
+  let status = "BEFORE";
+  Object.assign(f.context, { auditTxnId: "", reverseTxnId: "", detailAfterAudit: null, detailAfterReverse: null,
+    afterAuditState: null, afterReverseState: null, auditCandidates: [], reverseCandidates: [],
+    console: { log(value) { markers.push(value); events.push("business-checkpoint"); } },
+    async request(pathname, options = {}) {
+      if (options.method === "POST") {
+        assert.equal(pathname, `/api/other-stock-ins/${billNo}/reverse`); assert.equal(status, "AUDITED");
+        events.push("POST:reverse"); status = "DRAFT"; return { body: {} };
+      }
+      assert.equal(pathname, `/api/other-stock-ins/${billNo}`); events.push(`GET:${status}`);
+      return { body: { document: { status } } };
+    },
+    executeRegressionSql(sql) {
+      events.push(`SQL:${status}`); queries.push(sql);
+      assert(sql.includes(`balance.account_set_id = '${accountSetId}'::uuid`));
+      assert(sql.includes(`balance.product_id = '${productId}'::uuid`));
+      assert(sql.includes(`balance.warehouse_id = '${warehouseId}'::uuid`));
+      if (status === "BEFORE") {
+        assert(!sql.includes("inv_stock_txn")); return JSON.stringify({ rows: 0, onHand: "0", available: "0", reserved: "0" });
+      }
+      assert.equal(events.at(-2), `GET:${status}`, "each combined read follows its own HTTP state read");
+      assert(sql.includes(`txn.account_set_id = '${accountSetId}'::uuid`));
+      assert(sql.includes(`txn.warehouse_id = '${warehouseId}'::uuid`));
+      assert(sql.includes(`txn.source_bill_id = '${headerId}'::uuid`));
+      assert.equal((sql.match(/\)::jsonb/g) || []).length, 2);
+      if (control.failAt === status) throw failure;
+      return JSON.stringify(snapshots[status]);
+    }
+  });
+  runInContext(["stockStateSql", "stockState", "txnCandidatesSql", "stockAndTxnState", "assertFormalTxn"]
+    .map(name => productionFunction(a86Source, name)).join("\n"), f.context);
+  const start = a86Source.indexOf("  detailAfterAudit = (await request("), marker = "  reverseTxnId = reverseTxn.id;";
+  const end = a86Source.indexOf(marker, start);
+  assert(start > 0 && end > start);
+  runInContext(`async function businessChecks() {\n${a86Source.slice(start, end + marker.length)}\n}`, f.context);
+  return { ...f, events, queries, markers, snapshots, control, failure, auditId, reverseId,
+    run: () => { status = "AUDITED"; return f.context.businessChecks(); } };
+}
+
+test("owned integration A86 stock and transaction batches stay fresh on each side of the reverse write", async () => {
+  const good = a86BusinessSnapshotFixture();
+  assert.deepEqual(copy(good.context.stockState()), { rows: 0, onHand: "0", available: "0", reserved: "0" });
+  await good.run();
+  assert.deepEqual(good.events, ["SQL:BEFORE", "GET:AUDITED", "SQL:AUDITED", "business-checkpoint", "POST:reverse", "GET:DRAFT", "SQL:DRAFT"]);
+  assert.deepEqual(good.markers, ['{"event":"A86_BUSINESS_CHECKPOINT","stage":"AUDIT_POSTING_ASSERTIONS_PASSED"}']);
+  assert.equal(good.queries.length, 3);
+  assert.deepEqual(copy(good.context.afterAuditState), good.snapshots.AUDITED.stock);
+  assert.deepEqual(copy(good.context.afterReverseState), good.snapshots.DRAFT.stock);
+  assert.deepEqual(copy(good.context.auditCandidates), good.snapshots.AUDITED.transactions);
+  assert.deepEqual(copy(good.context.reverseCandidates), good.snapshots.DRAFT.transactions);
+  assert.equal(good.context.auditTxnId, good.auditId); assert.equal(good.context.reverseTxnId, good.reverseId);
+  for (const stage of ["AUDITED", "DRAFT"]) {
+    const f = a86BusinessSnapshotFixture(); f.control.failAt = stage;
+    await assert.rejects(f.run, error => error === f.failure);
+    assert.equal(f.events.filter(event => event.startsWith("SQL:")).length, stage === "AUDITED" ? 1 : 2);
+    assert.equal(f.events.includes("POST:reverse"), stage === "DRAFT"); assert.equal(f.context.reverseTxnId, "");
+    assert.equal(f.markers.length, stage === "DRAFT" ? 1 : 0);
+    for (const mutate of [snapshot => { snapshot.stock.onHand = "99"; },
+      snapshot => { snapshot.transactions[0].accountSetId = f.foreignId; },
+      snapshot => { snapshot.transactions = "[]"; }, snapshot => { snapshot.stock = null; }]) {
+      const invalid = a86BusinessSnapshotFixture(); mutate(invalid.snapshots[stage]);
+      await assert.rejects(invalid.run); assert.equal(invalid.events.includes("POST:reverse"), stage === "DRAFT");
+      assert.equal(invalid.context.reverseTxnId, "");
+      assert.equal(invalid.markers.length, stage === "DRAFT" ? 1 : 0);
+    }
   }
 });
 

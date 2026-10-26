@@ -125,6 +125,7 @@ Areas:
   }
 }
 async function executeSuite(ownedContext = null) {
+ownedContext?.recordSuiteMilestone?.("entered");
 // Owned diagnostics may contain private SQL snapshots; the public owner emits only its whitelist.
 const console = ownedContext ? { log: (...values) => ownedContext.diagnostics.push(values),
   error: (...values) => ownedContext.diagnostics.push(values), warn: (...values) => ownedContext.diagnostics.push(values) } : globalThis.console;
@@ -462,6 +463,7 @@ try {
       fixtureLedgerRunId: runId
     }
   });
+  ownedContext?.recordSuiteMilestone?.("preflightComplete");
   assertSuiteExecutionIntegrity();
   await suiteLock.update({
     state: "preflight",
@@ -667,6 +669,7 @@ try {
         secretDir, baseline: executionBaseline, rootDir
       });
     activeChildDetachedSpawnLedger = childDetachedSpawnLedger;
+    ownedContext?.recordSuiteMilestone?.("childWaitStarted");
     const result = await runScript(script, {
       credentials,
       secretDir,
@@ -722,6 +725,7 @@ try {
         }
       }
     });
+    ownedContext?.recordSuiteMilestone?.("childWaitComplete");
     assertSuiteExecutionIntegrity();
     for (const secret of result.sensitiveValues || []) childReportedSecrets.add(secret);
     if (result.secretReportComplete !== true) {
@@ -1126,6 +1130,7 @@ try {
     }
   }
   try {
+    ownedContext?.recordSuiteMilestone?.("postflightStarted");
     postflight = {
       ok: true,
       ...(await assertRegressionPostflight(preflight, "suite postflight", {
@@ -1139,6 +1144,7 @@ try {
   } catch (error) {
     postflight = { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
+  ownedContext?.recordSuiteMilestone?.("postflightComplete");
   // The suite fixture and postflight verifier both append CLOSED to this
   // parent ledger. Drain it only after both complete, so an already-closed
   // fixture is skipped rather than being hard-disabled before its own
@@ -1411,7 +1417,11 @@ console.log(JSON.stringify({
   resultPath: summary.resultPath
 }, null, 2));
 
-if (ownedContext) return ownedSuiteResult(summary.ok);
+if (ownedContext) {
+  const result = ownedSuiteResult(summary.ok);
+  ownedContext.recordSuiteMilestone?.("completed");
+  return result;
+}
 if (!summary.ok) {
   process.exitCode = terminationSignal === "SIGINT" ? 130 : terminationSignal === "SIGTERM" ? 143 : 1;
 }
@@ -1733,6 +1743,7 @@ async function runScript(script, {
       let stdout = "";
       let stderr = "";
       let childStderr = "";
+      let ownedBusinessCheckpointObserved = false;
       const secretCollector = new RegressionSecretFrameCollector();
       let dockerWatchdogAckPayload = "";
       let dockerWatchdogAckError = "";
@@ -1967,7 +1978,14 @@ async function runScript(script, {
         }
       };
       childHandle = handle;
-      child.stdout.on("data", (chunk) => { if (!settled) stdout += chunk.toString(); });
+      child.stdout.on("data", (chunk) => {
+        if (settled) return;
+        stdout += chunk.toString();
+        if (!ownedBusinessCheckpointObserved && isOwnedA86BusinessCheckpoint(ownedContext, script, stdout)) {
+          ownedBusinessCheckpointObserved = true;
+          ownedContext.recordFirstBusinessResult?.();
+        }
+      });
       child.stderr.on("data", (chunk) => {
         if (!settled) { const value = chunk.toString(); childStderr += value; stderr += value; }
       });
@@ -4144,6 +4162,12 @@ function captureOwnedA86ResultEvidence(run, result) {
   return { relative: "result.json", bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
 
+function isOwnedA86BusinessCheckpoint(ownedContext, script, output) {
+  if (!ownedContext || ownedContext.boundary || script !== "scripts/a86-other-stock-in-regression.mjs") return false;
+  const marker = '{"event":"A86_BUSINESS_CHECKPOINT","stage":"AUDIT_POSTING_ASSERTIONS_PASSED"}\n';
+  return output.startsWith(marker) || output.includes("\n" + marker);
+}
+
 function observeOwnedA86Sync(counter, operation) {
   if (!counter) return operation();
   const began = performance.now();
@@ -4216,6 +4240,9 @@ async function runOwnedA86() {
   let resultEvidence = null, timingObservationPublished = false;
   const integrityTiming = Object.fromEntries(["captureBaseline", "assertBaseline", "readPersistedBaseline"]
     .map(name => [name, { callCount: 0, failedCount: 0, durationMs: 0 }]));
+  const suiteMilestonesMs = Object.fromEntries(["entered", "preflightComplete", "childWaitStarted",
+    "childWaitComplete", "postflightStarted", "postflightComplete", "completed"].map(name => [name, null]));
+  let firstBusinessResultMs = null;
   const boundary = preparationArguments.ownedA86Boundary ?? null;
   let expectedBoundaryVerified = false;
   let runtimeStopped = false, sourceUnchanged = false, outputWritten = false, suiteEntered = false, retainedScreenshots = [], feedback = false;
@@ -4267,6 +4294,20 @@ async function runOwnedA86() {
     await observe("execution", async () => {
       suiteEntered = true;
       suiteResult = await executeSuite({ run, targets, control, diagnostics, boundary, integrityTiming,
+        recordSuiteMilestone: name => {
+          try { const value = performance.now() - began;
+            if (Object.hasOwn(suiteMilestonesMs, name) && suiteMilestonesMs[name] === null && Number.isFinite(value) && value >= 0)
+              suiteMilestonesMs[name] = value;
+          } catch { errors.push({ operation: "timing-suite-milestone", code: "TIMING_OBSERVATION_FAILED" }); }
+        },
+        recordFirstBusinessResult: () => {
+          if (firstBusinessResultMs !== null) return;
+          try { const value = performance.now() - began;
+            if (!Number.isFinite(value) || value < 0) throw fixedError("TIMING_OBSERVATION_FAILED");
+            firstBusinessResultMs = value;
+            if (!feedback) { timing.markFirstMeaningfulResult(); feedback = true; }
+          } catch { errors.push({ operation: "timing-business-feedback", code: "TIMING_OBSERVATION_FAILED" }); }
+        },
         recordChildStart: () => {},
         captureFailure: error => { suitePrimaryFailure ??= control.firstFailure() ?? error; },
         captureCleanupFailure: (operation, error) => { suiteCleanupFailures.push({ operation, error }); },
@@ -4282,7 +4323,7 @@ async function runOwnedA86() {
       control.assertActive(); control.assertClosed();
       if (!suiteResult?.ok || !suiteResult.suiteIdentityClosed || !suiteResult.postflightPassed) throw suitePrimaryFailure ?? fixedError("OWNED_A86_SUITE_FAILED");
       run.state.business = "PASS"; run.save();
-      feedback = true; try { timing.markFirstMeaningfulResult(); } catch { errors.push({ operation: "timing-feedback", code: "TIMING_OBSERVATION_FAILED" }); }
+      if (!feedback) { feedback = true; try { timing.markFirstMeaningfulResult(); } catch { errors.push({ operation: "timing-feedback", code: "TIMING_OBSERVATION_FAILED" }); } }
     });
   } catch (error) {
     suitePrimaryFailure ??= control.firstFailure() ?? error;
@@ -4374,7 +4415,8 @@ async function runOwnedA86() {
   if (run && resultEvidence && elapsed) {
     try { timingObservationPublished = persistOwnedA86TimingObservation(run, resultEvidence, elapsed, {
       scope: "PARENT_PROCESS_ONLY", durations: "INCLUSIVE_DO_NOT_SUM_WITH_STAGE_TOTALS",
-      integrity: integrityTiming, ownedAuth: authContext.readOwnedAuthTimingObservation()
+      integrity: integrityTiming, ownedAuth: authContext.readOwnedAuthTimingObservation(),
+      milestoneOrigin: "OWNED_OWNER_ENTRY", suiteMilestonesMs, firstBusinessResultMs
     }); }
     catch (error) {
       delete run.state.ownedTimingObservation;
