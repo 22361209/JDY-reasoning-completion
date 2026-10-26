@@ -23,7 +23,7 @@ export function captureLayerSourceBinding(root = repoRoot) {
       "scripts/helpers/regression-process-tree.mjs", "scripts/helpers/regression-safe-unlink.py",
       "scripts/helpers/layered-regression-resources.mjs", "scripts/helpers/layered-regression-postgres.mjs",
       "scripts/helpers/layered-regression-inputs.mjs", "scripts/helpers/layered-regression-junit.py", "scripts/helpers/layered-regression-unlink.py",
-      "scripts/helpers/layered-closed-history.mjs", "config/layered-closed-history.json"],
+      "scripts/helpers/layered-closed-history.mjs", "scripts/helpers/password-hash.mjs", "config/layered-closed-history.json"],
     ["backend/src", "backend/.mvn"]) };
 }
 

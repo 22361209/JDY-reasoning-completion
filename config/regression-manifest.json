@@ -593,7 +593,18 @@
         "PublicSessionEndpointPolicyTest",
         "SessionAuthenticationAuthorizationManagerTest",
         "WriteAccessPolicyContractTest",
-        "WriteEndpointAuthorizationIntegrationTest"
+        "WriteEndpointAuthorizationIntegrationTest",
+        "ArchitectureTest",
+        "ProductAttachmentValidatorTest",
+        "ReportQueryControllerTest",
+        "ReportExportArtifactTest",
+        "ReportExportCleanupManagerTest",
+        "BackupLocationServiceTest",
+        "PasswordHashServiceTest",
+        "RegressionActiveRequestTrackerTest",
+        "RegressionRequestCompletionFilterTest",
+        "RegressionSharedAdminLoginGuardTest",
+        "RegressionOwnedRuntimeContextTest"
       ],
       "reuses": [
         "scripts/a85-finance-posting-regression.mjs",
@@ -615,7 +626,7 @@
         "scripts/a219-purchase-return-replenishment-regression.mjs",
         "scripts/a220-document-role-regression.mjs"
       ],
-      "coverage": "28个现有JUnit类：过账分派、金额、权限/会话边界、列表/报表解析、附件/导入及单据规则；纯对象/Mockito/进程内MockMvc，无外部DB/Redis/HTTP服务，允许登记tmp内临时文件。reuses仅为领域关联和部分覆盖，不替代真实过账、登录、UI、迁移或完整smoke/full"
+      "coverage": "39个现有JUnit类：过账/金额、权限/会话、列表/报表、附件/导入、架构、导出清理/备份目录校验、密码格式及回归控制规则；无外部DB/Redis/HTTP服务，任务tmp内文件/链接和有界线程，密码格式测试会启动并等待Node子进程。reuses仅为领域关联和部分覆盖，不替代真实过账、登录、UI、迁移或完整smoke/full"
     },
     "db:pilot": {
       "database": true,

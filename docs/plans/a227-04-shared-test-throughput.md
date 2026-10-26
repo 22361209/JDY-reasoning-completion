@@ -14,7 +14,7 @@ outOfScopePolicy: record-and-stop
 ---
 # A227-04 公共执行路径批量提速与实测
 
-当前活动（以A227-04-D1独立提交成功为恢复条件），本包已提交第1/10检查点`b6f9a59e`。首批28类235例13.367秒全绿及清理独审PASS，直接复用依赖回执，不无改动重跑；全范围治理仍未完成。
+当前活动，已提交第1/10检查点`b6f9a59e`及独立依赖95b247ea；第二批39类297例14.182秒全绿及清理独审PASS，本次为父包第2/10提交。首批及原失败回执保持，不无改动重跑；全范围治理仍未完成。
 
 前置输出隔离依赖A227-03-D1已提交34ffe5cd，通过原32例及输出/清理验收。公共读取诊断已淘汰：同一15452文件/542971327字节的baseline完全相同，原4次verify平均791.695ms、候选746.158ms，节省45.537ms（5.752%）；capture原首次2135ms与后续788ms有缓存顺序偏差，不用于收益宣称。生产helper未修改。现有测试按批接入，不将3类与28类不同工作量比较提速。
 
@@ -71,3 +71,23 @@ outOfScopePolicy: record-and-stop
 A227-04-D1仅修既有权限夹具并补一项只读负例，原234案例全保留。最终run`32bf098b-e8bd-4981-807f-2e54e95b6199`的28类235/235、0跳过，外层13.367秒，内部12.901秒（Maven构建/执行11.429、清理1.230），低于本批60秒观察目标。原target1175项不变，1084项精确删除及来源/进程/租约/句柄独审PASS，详细摘要和边界见[依赖验收](a227-04-d1-purchase-permission-fixture.md)。本包复用该实测，不另重跑；前次233/234失败不覆盖。
 
 这一交付是现有测试批量可用及时间证据，不是旧同工作量提速比例。登记仍1030项、966未测/64未决/0可信measured；完整公共计时发布、其余现有测试、未来准入执行及公共净节省证明继续未完成。下一步有界核余下11个当前rule分类的Java类（架构、附件验证、导出/备份、密码与回归控制等资源边界），选择能复用同一公共路径的下一批；不逐项重造平台。A227-03剩余义务、原历史恢复未证及2236历史文档缺链保持。
+
+## 第二批冻结：剩余11个当前Java规则类
+
+基线95b247ea、工作区干净，父包1/10提交、full0。源码只读核实ArchitectureTest、ProductAttachmentValidatorTest、ReportQueryControllerTest、ReportExportArtifactTest、ReportExportCleanupManagerTest、BackupLocationServiceTest、PasswordHashServiceTest、RegressionActiveRequestTrackerTest、RegressionRequestCompletionFilterTest、RegressionSharedAdminLoginGuardTest、RegressionOwnedRuntimeContextTest共62个普通方法可共用现有fast；旧28类235例保持，预期39类297例，真实数仍以JUnit回执为准。文件/链接/权限探针限制在JUnit的本轮tmp，executor和appender有现存关闭，模拟PID/端口不启动服务；不改测试体、生产业务或密码强度。
+
+PasswordHashServiceTest会启动Node子进程，正常路径等待退出，异常路径沿现有进程组关闭/准确清理；其实际执行的`password-hash.mjs`只用内存同步PBKDF2，需加入已有`captureLayerSourceBinding`固定文件列表。已用backend cwd及现有PATH只读核当前Node解析到与主进程相同的`/opt/homebrew/Cellar/node/26.5.1/bin/node`。不新增runner或跳过跨语言格式断言。
+
+Root唯一写manifest fast的11个追加类/关联及覆盖说明、`layered-regression-inputs.mjs`该准确来源绑定、`regression-full-preparation.mjs`新manifest精确摘要、使用说明与当前记录；其他入口/层、完整来源/断言、60秒观察目标及180秒子进程截止保持。门禁冻结为six-fixes `--only 1,3`一次（准确清单及来源集合变更拒绝）、新fast39一次、只读登记/列表检查。继续复用已验收A226每命令一个UUID根；原target全部路径/身份/内容快照前后核对、无外部服务、准确资源独审。当前Maven构建/执行合计边界明确保留，未接完整计时发布前不修改可信measured状态。新增资源相关旧失败单独记录，不删断言换通过。
+
+第二批首轮run`400db305-ab88-400b-9a20-6a693e7bb962`真实39类196方法297例，296PASS/1FAIL/0SKIP；原235例全保留，新增62例执行。内部14954ms、外层15388.45575ms，唯一ArchitectureTest:19失败；1106项删除、562来源/密码helper、Node/JVM进程组/线程/租约/句柄独审PASS，原target1175项不变。sixfix run`71394a41-f760-4080-8360-dcf4d0fd28c7`仅1/3组通过、5项删除准确。结果SHA分别`e4996cf281ae4aeabb41c74c807e7ee2b365ecddff17b949b9bccf21b1b310da`与`39e4f96eaf866a7ca04ff46fa259dd1690893f79d8a14ebb03ad25e06e3d23b6`，失败不覆盖。
+
+当前接入diff的兼容修复冻结：本轮新增ArchitectureTest沿隔离路径执行后，缓存ArchUnit1.4.2字节码证明DoNotIncludeTests只识别`target/test-classes`、Gradle测试路径和`out/test`，当前`build/test-classes`误纳入所有编译测试类；没有证据把它判为既有业务架构违规。仅将`run-layered-regression.mjs`本轮资源名build改为target并刷新入口policy SHA，使新接入路径保留Maven常规后缀；构建参数、JUnit读取、封存/清理均跟随同一资源对象。ArchitectureTest及所有测试体/规则保持，原backend/target不动。一次补验同一fast39确认本次接入修正和完整覆盖，不重跑已通过的纯合同；独立核原输出、准确清理及来源。后续新run生成物路径为`verification/runs/A226/<UUID>/target/`，旧run回执不改。
+
+## 第二批验收：当前39个Java rule类全部接入fast
+
+补验run`93c73ef3-6d02-4ac8-aefa-3079c1b5af5a`：39类196方法297/297、0跳过，案例多重集合与前轮完全相同，Architecture及跨语言密码格式均PASS；本阶段测试体无改动。外层命令14182.217625ms，内部13730ms（Maven构建/执行12381、清理1129）；仍为热依赖/新构建的一次样本，低于60秒观察目标，不宣称稳定分位数或完整可信分阶段发布。
+
+代码/范围独审及资源独审PASS：任务target/test-classes正确登记，1106项封存/能力/删除逐项一致且全缺失，含`target/target/generated-spring-modulith/javadoc.json`；准确PID/PGID、Node/JVM、租约与句柄闭合，原target1175项快照SHA保持。562来源摘要`30bff3e7b27cb44a146e550b03ead3e562f9fba0fc9731e5e22d3f5e8958a866`、manifest及runner登记匹配，result SHA`bf5d7bba8c0cc0632b79f7519ed73d8e0fd98391b7065c104239ebeb48eabaae`。首次失败不掩盖，其他既有/未来测试义务继续，full/push/部署0。
+
+下一批只读已选出10个普通@Transactional数据库整类，可共用专属PG和约两个Spring上下文；需要新增明确db:transactional映射并一次实测，不能把现有CI的单次Maven谎称逐类执行。真实Redis、固定数据库URL、并发/非事务及逐例新账套类别另保留，未执行即未验收。

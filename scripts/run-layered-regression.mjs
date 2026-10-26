@@ -68,7 +68,8 @@ if (tier === "recover") {
       ...sourceBinding,
       tests: profile.tests };
     run.save();
-    output = run.directory("build", "Maven/JUnit outputs; no output in backend/target");
+    // Classpath scanners such as ArchUnit recognize Maven's target/test-classes suffix.
+    output = run.directory("target", "Maven/JUnit outputs; no output in backend/target");
     privateData = run.directory("private", "raw child logs; remove on every known close");
     temp = run.directory("tmp", "Java and native temporary files");
     let databaseEnv = { JDY_DB_URL: "jdbc:postgresql://127.0.0.1:1/a226-no-database", JDY_DB_USERNAME: "unavailable", JDY_DB_PASSWORD: "unavailable" };
