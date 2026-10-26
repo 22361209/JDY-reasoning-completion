@@ -783,10 +783,10 @@
     "backend/src/test/java/com/jdy/erp/shared/application/BillLifecyclePermissionIntegrationTest.java": {
       "path": "backend/src/test/java/com/jdy/erp/shared/application/BillLifecyclePermissionIntegrationTest.java",
       "kind": "java",
-      "timeClass": "database",
+      "timeClass": "rule",
       "owner": "project-test-maintainers",
       "applicability": "Java test annotation or framework import",
-      "classificationReason": "Initial source classification; proposed budget, workload and runtime remain to be measured.",
+      "classificationReason": "Reviewed A227-04: existing fast permission rules use Mockito including JdbcTemplate, without a real database or external service; original test body and assertions retained.",
       "sourceSha256": "7ae2eb09194359de1b4e6c0cb19d86105f3e590d585500f87e292b094ace0735",
       "timingStatus": "unmeasured",
       "measurement": null

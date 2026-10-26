@@ -23,6 +23,7 @@ export function assertPreparationManifestCompatibility(bytes, expectedDigest) {
     && [
       "4354b007c232bfc98dad5f28bc09bf8da4e4311e1f10560502030b386c3dbe04", // A226 exact additive layers
       "a96f43be8f2cfec4ddd7707f3b907d1e503be710c22917c086cd3645919f1de8", // A227-02 adds only db:a86
+      "48cc1b1f2f51b9ff68fe7395a83238ea75d4a60d984dd14bf70a831471c4528d", // A227-04 expands only fast to 28 existing JUnit classes
     ].includes(sha(bytes)), "PREPARATION_MANIFEST_DIGEST_CHANGED");
   const projected = JSON.parse(bytes.toString("utf8"));
   delete projected.layers;

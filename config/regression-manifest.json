@@ -564,18 +564,58 @@
   "layers": {
     "fast": {
       "database": false,
-      "timeoutMs": 300000,
+      "timeoutMs": 180000,
       "tests": [
         "PostingPipelineTest",
         "TaxAmountCalculatorTest",
-        "BillLifecyclePermissionIntegrationTest"
+        "BillLifecyclePermissionIntegrationTest",
+        "CashTransferControllerPermissionTest",
+        "InventoryDirectWriteBoundaryIntegrationTest",
+        "ProductAttachmentControllerTest",
+        "MasterDataImportWorkbookServiceTest",
+        "MaterialReturnControllerIntegrationTest",
+        "MaterialScrapControllerIntegrationTest",
+        "PurchaseReturnReplenishmentPermissionTest",
+        "ReportQueryParserPlannerTest",
+        "ReportQuerySpecRegistryTest",
+        "SalesReturnControllerIntegrationTest",
+        "DocumentActionPermissionIntegrationTest",
+        "DocumentSourceProjectionTest",
+        "BomListPermissionTest",
+        "ListFilterPresetAuthorizationIntegrationTest",
+        "ListStubControllerTest",
+        "SystemHealthControllerTest",
+        "AccountSetInventoryActivationPermissionTest",
+        "DocumentListActionPermissionTest",
+        "ListQueryContractRegistryTest",
+        "ListQueryServiceTest",
+        "SnapshotPagingListQueryAdapterTest",
+        "PublicSessionEndpointPolicyTest",
+        "SessionAuthenticationAuthorizationManagerTest",
+        "WriteAccessPolicyContractTest",
+        "WriteEndpointAuthorizationIntegrationTest"
       ],
       "reuses": [
         "scripts/a85-finance-posting-regression.mjs",
         "scripts/a94-tax-amount-regression.mjs",
-        "scripts/a105-bill-lifecycle-regression.mjs"
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a128-list-query-unification-regression.mjs",
+        "scripts/a134-security-boundary-regression.mjs",
+        "scripts/a135-public-security-boundary-regression.mjs",
+        "scripts/a139-list-fail-closed-regression.mjs",
+        "scripts/a142-sales-return-regression.mjs",
+        "scripts/a143-master-data-import-regression.mjs",
+        "scripts/a145-report-query-foundation-regression.mjs",
+        "scripts/a151-material-scrap-backend-regression.mjs",
+        "scripts/a163-cash-transfer-regression.mjs",
+        "scripts/a200-material-return-regression.mjs",
+        "scripts/a212-product-attachments-regression.mjs",
+        "scripts/a214-opening-activation-regression.mjs",
+        "scripts/a217-partial-completion-material-return-regression.mjs",
+        "scripts/a219-purchase-return-replenishment-regression.mjs",
+        "scripts/a220-document-role-regression.mjs"
       ],
-      "coverage": "现有过账分派/金额规则/单据权限正负例；无 DB，不代表真实过账、UI 或完整 smoke"
+      "coverage": "28个现有JUnit类：过账分派、金额、权限/会话边界、列表/报表解析、附件/导入及单据规则；纯对象/Mockito/进程内MockMvc，无外部DB/Redis/HTTP服务，允许登记tmp内临时文件。reuses仅为领域关联和部分覆盖，不替代真实过账、登录、UI、迁移或完整smoke/full"
     },
     "db:pilot": {
       "database": true,

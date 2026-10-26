@@ -10,16 +10,18 @@ node scripts/run-regression-tier.mjs db:core --list
 
 | 入口 | 适用改动及真实检查 | 外部资源 |
 | --- | --- | --- |
-| `node scripts/run-regression-tier.mjs fast` | 原有 PostingPipeline、TaxAmountCalculator、BillLifecyclePermission 测试；过账分派、金额和权限映射/拒绝/允许 | 无数据库/Redis/浏览器 |
+| `node scripts/run-regression-tier.mjs fast` | 28个现有JUnit类；过账分派、金额、权限/会话边界、列表/报表解析、附件/导入及单据规则，准确集合用`fast --list`查看 | 无外部数据库/Redis/HTTP服务或浏览器；允许任务tmp内临时文件 |
 | `node scripts/run-regression-tier.mjs db:pilot` | 原库存五类单据审核/反审核、来源流水及余额原断言 | 一个本轮 PostgreSQL 容器，loopback 随机端口、tmpfs 数据 |
 | `node scripts/run-regression-tier.mjs db:core` | 原库存/采购/销售/生产四个 tenant 主链方法，同码隔离及业务事实 | 同上；四项串行共用一次准备 |
 | 原 `smoke` / `area:<module>` / `full` | 原有浏览器、安全、迁移、备份等完整合同 | 仍按原驱动、任务授权及守卫执行 |
 
 选择和复用关系只认 `config/regression-manifest.json` 的 `layers`。新层没有新增产品断言，也没有删除原有断言。快速层不是完整 smoke；DB 层是现有应用服务集成测试，部分会话使用原测试 mock，不能计为真实 HTTP 登录或浏览器通过。四个代表方法不是全部 area 或 release。A225 完成后按实际 diff 增量补充；不预设新业务规则。
 
+A227-04将fast从3类扩到28类，所有原测试体和参数化案例保持；`reuses`表示相关领域的部分覆盖，不表示替代对应full脚本。全程观察目标为60秒；现有runner对Maven子进程应用180秒受控关闭截止，准备/清理/落盘仍须单独报告，不冒称已有全程硬截止。新增无外部服务的JUnit应先核资源/上下文清理边界，再纳入同一manifest选择并实测该批次；不要为每个测试单独重建运行器。所有入口仍适用全项目时间登记和准入规则。
+
 ## 运行准备
 
-需要 Node、Python 3、项目 Java 21（沿用 `scripts/java-env.sh`）、已缓存的 Maven/依赖。启动先按当前 wrapper 配置核对准确缓存路径、可执行文件和发行版标记，缺失报 `MAVEN_DISTRIBUTION_NOT_CACHED`，不调用下载分支；随后通过 `backend-test.sh` 直接执行已核缓存并关闭用户 Maven shell rc，仍使用 `-o`。DB 层还需要可访问的 Docker 和已有本地 `postgres:16` 镜像；使用镜像完整 ID，不 pull、不创建卷/网络，不启动/重启原服务。保留现有认证、安全和 session 测试配置，不新增 dev-open-api 或测试库存调整权限。
+需要 Node、Python 3、项目 Java 21（沿用 `scripts/java-env.sh`）、已缓存的 Maven/依赖。启动先按当前 wrapper 配置核对准确缓存路径、可执行文件和发行版标记，缺失报 `MAVEN_DISTRIBUTION_NOT_CACHED`，不调用下载分支；随后通过 `backend-test.sh` 直接执行已核缓存并关闭用户 Maven shell rc，仍使用 `-o`。运行器启用现有`owned-regression-runtime` profile，将注解处理生成物一并放入登记build树，保留注解处理。DB 层还需要可访问的 Docker 和已有本地 `postgres:16` 镜像；使用镜像完整 ID，不 pull、不创建卷/网络，不启动/重启原服务。保留现有认证、安全和 session 测试配置，不新增 dev-open-api 或测试库存调整权限。
 
 旧准备矩阵保留原字节，准确的 A226 清单增量通过有限兼容投影；172 成员、次序、来源和执行守卫继续校验。A143 已接纳的共享导航断言版本通过准确序号、路径及新旧摘要的有限兼容校验；准备报告分别给出当前`sourceSha256`、历史`inventorySourceSha256`及兼容依据，旧资源行号仍是历史位置。`full --prepare-only`可加载全部172项，这不授予真实执行资格。旧`--list`和`--help`/`-h`现已在完整manifest及172项来源校验后直接返回，超过512MiB且有未提交改动也可列举；`--prepare-only`优先于帮助，帮助优先于列表。列表保持smoke、area、full和`--only`的原字段及顺序，area仍合并smoke去重；area单选仅属于smoke而不在area原数组的脚本仍按既有准备边界拒绝。真实执行完整性基线现以每次最多1MiB分块计算全部跟踪文件哈希，整仓预算2GiB、单文件512MiB、文件数20,000及基线元数据8MiB分别限制；读取块上限不代表进程总内存上限。HEAD/index/配置/来源/身份及人工密码、独占目标、干净工作区守卫保持。列举和执行基线探针通过均不算smoke/area/full业务通过，详见[真实执行体量修复验收](../验收报告/验收报告-A226真实执行基线体量修复-20261024.md)。见[A143来源修复验收](../验收报告/验收报告-A226-A143来源绑定修复-20261023.md)及[旧列表入口修复验收](../验收报告/验收报告-A226旧列表只读入口修复-20261024.md)。
 
